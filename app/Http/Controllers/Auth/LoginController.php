@@ -1,0 +1,294 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Rules\Username;
+use Illuminate\Foundation\Auth\AuthenticatesUsers;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Kavenegar;
+use Laravel\Socialite\Facades\Socialite;
+
+class LoginController extends Controller
+{
+    /*
+    |--------------------------------------------------------------------------
+    | Login Controller
+    |--------------------------------------------------------------------------
+    |
+    | This controller handles authenticating users for the application and
+    | redirecting them to your home screen. The controller uses a trait
+    | to conveniently provide its functionality to your applications.
+    |
+    */
+
+    use AuthenticatesUsers;
+
+    /**
+     * Where to redirect users after login.
+     *
+     * @var string
+     */
+
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public $resendOTPLimit = 180; // per Seconds
+    public $validOTPLimit  = 600; // per Seconds
+
+    public function __construct()
+    {
+        $this->middleware('guest')->except('logout');
+    }
+    protected function redirectPath()
+    {
+        if (Auth::user()->type == 1) {
+            return route('admin.home');
+        } else {
+            return route('dashboard');
+        }
+    }
+    public function login(Request $request)
+    {
+        $login = request()->input('username');
+
+        $credentials = [
+            'remember' => ($request->remember == 'on'),
+            'data'     => $login,
+        ];
+
+        $validations = [];
+
+        if (is_numeric($login)) {
+            $credentials['dataType'] = 'phone';
+            $validations['phone']    = ['required', 'string', 'max:255'];
+        } elseif (filter_var($login, FILTER_VALIDATE_EMAIL)) {
+            $credentials['dataType'] = 'email';
+            $validations['email']    = ['required', 'email:rfc,dns', 'max:255'];
+        } else {
+            $credentials['dataType'] = 'username';
+            $validations['username'] = ['required', 'string', 'max:255'];
+        }
+
+        //Validation
+        $request->request->add([$credentials['dataType'] => $login]);
+        $validator = Validator::make($request->all(), $validations);
+        if ($validator->fails()) {
+            return view('auth.login', ['errors' => $validator->messages()]);
+        } else {
+            $request->session()->put('credentials', $credentials);
+            return Redirect::route('login.confirm', ['confirmWith' => 'password']);
+        }
+    }
+    public function showConfirmLogin(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'confirmWith' => ['required', 'string', 'in:password,otp'],
+            'device'      => ['required_if:confirmWith,otp', 'string', 'in:phone,email'],
+        ]);
+        if ($validator->fails() or !$request->session()->has('credentials')) {
+            return Redirect::route('login');
+        }
+        $session = $request->session()->get('credentials');
+        $user    = User::firstWhere($session['dataType'], $session['data']);
+        $data    = ['user' => $user];
+        //Check and Send Code
+        if ($request->confirmWith == 'otp') {
+            if (is_null($user[$request->device])) {
+                return Redirect::route('login');
+            }
+            $meta = $user->meta()->firstWhere('key', "otp_{$request->device}");
+            $code = mt_rand(1000, 9999);
+            if (!is_null($meta)) {
+                $differenceTime = verta()->timestamp - verta(is_null($meta->updated_at) ? $meta->created_at : $meta->updated_at)->timestamp;
+                if ($this->resendOTPLimit <= $differenceTime) {
+                    $meta->value = $code;
+                    $meta->save();
+                    $data['otp_sent']  = $this->sendOTP($user, $request->device, $code);
+                    $data['countdown'] = $this->resendOTPLimit;
+                } else {
+                    $data['countdown'] = $this->resendOTPLimit - $differenceTime;
+                }
+            } else {
+                $meta              = $user->meta()->create(['key' => "otp_{$request->device}", 'value' => $code]);
+                $data['otp_sent']  = $this->sendOTP($user, $request->device, $code);
+                $data['countdown'] = $this->resendOTPLimit;
+            }
+        }
+        return view('auth.login-confirm', $data)->with('success', 'thank you');
+    }
+    private function sendOTP(User $user, $device, $code)
+    {
+        if ($device == "phone") {
+            try {
+                $sender  = config('kavenegar.sender');
+                $message = str_replace('{code}', $code, str_replace(
+                    '{app.name}',
+                    config('app.name'),
+                    str_replace('{name}', $user->displayName(), __('auth.otpSMSText'))
+                ));
+                Kavenegar::verifyLookup($sender, $user->phone, $message);
+                return true;
+            } catch (\Kavenegar\Exceptions\ApiException $e) {
+                return false;
+            }
+        } elseif ($device == "email") {
+            try {
+                $email = $user->email;
+                $data  = ['code' => $code, 'name' => $user->displayName()];
+                Mail::send('mail.otp', $data, function ($message) use ($email) {
+                    $message->to($email);
+                    $message->subject(config('app.name') . ' - ' . __('auth.otpEmailSubject'));
+                });
+                return true;
+            } catch (\Exception $e) {
+                return false;
+            }
+        }
+    }
+
+    public function confirmLogin(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'confirmWith' => ['required', 'string', 'in:password,otp'],
+            'device'      => ['required_if:confirmWith,otp', 'string', 'in:phone,email'],
+            'otp'         => ['required_without:password', 'array', 'size:4'],
+            'otp.*'       => ['required', 'numeric'],
+            'password'    => ['required_without:otp', 'string'],
+        ]);
+        if ($validator->fails()) {
+            return Redirect::route('login.confirm', $request->only(['confirmWith', 'device']))->withErrors([$validator->messages()->first()]);
+        } elseif (!$request->session()->has('credentials')) {
+            return Redirect::route('login');
+        }
+        $session = $request->session()->get('credentials');
+        $user    = User::firstWhere($session['dataType'], $session['data']);
+        if ($request->confirmWith == 'password') {
+            $credentials = [
+                $session['dataType'] => $session['data'],
+                'password'           => $request->password,
+            ];
+            if (Auth::attempt($credentials, $session['remember'])) {
+                // Logged In
+                $request->session()->forget('credentials');
+                if (Auth::user()->type == '1') {
+                    return Redirect::route('admin.home');
+                } else {
+                    return Redirect::route('dashboard');
+                }
+            } else {
+                //Invalid Password
+                return Redirect::route('login.confirm', $request->only(['confirmWith', 'device']))->withErrors([__('auth.password')]);
+            }
+        } else {
+            $code    = collect($request->otp)->sortKeys()->implode('');
+            $metaOTP = $user->meta()->firstWhere('key', "otp_{$request->device}");
+            if (!is_null($metaOTP->value) && $metaOTP->value == $code) {
+                $sendAt   = is_null($metaOTP->updated_at) ? $metaOTP->created_at : $metaOTP->updated_at;
+                $timeDiff = verta()->timestamp - verta($sendAt)->timestamp;
+                if ($timeDiff > $this->validOTPLimit) {
+                    // Code Expired
+                    return Redirect::route('login.confirm', $request->only(['confirmWith', 'device']))->withErrors([__('auth.otp_expired')]);
+                } else {
+                    // Logged In
+                    Auth::login($user, $session['remember']);
+                    $metaOTP->value = null;
+                    $request->session()->forget('credentials');
+                    if (Auth::user()->type == '1') {
+                        return Redirect::route('admin.home');
+                    } else {
+                        return Redirect::route('dashboard');
+                    }
+                }
+            } else {
+                //Invalid OTP
+                return Redirect::route('login.confirm', $request->only(['confirmWith', 'device']))->withErrors([__('auth.otp')]);
+            }
+        }
+    }
+    protected function redirectToGoogle()
+    {
+        return Socialite::driver('google')->redirect();
+    }
+    protected function handleGoogleCallback()
+    {
+        try {
+            $user = Socialite::driver('google')->user();
+        } catch (\Exception $e) {
+            return redirect()->route('login');
+        }
+        $this->_registerOrLogin($user->getEmail(), [
+            'provider'    => 'Google',
+            'displayName' => !empty($user->getNickname()) ? $user->getNickname() : $user->getName(),
+        ]);
+        return redirect()->to($this->redirectPath());
+    }
+    protected function redirectToFacebook()
+    {
+        return Socialite::driver('facebook')->redirect();
+    }
+    protected function handleFacebookCallback()
+    {
+        try {
+            $user = Socialite::driver('facebook')->user();
+        } catch (\Exception $e) {
+            return redirect()->route('login');
+        }
+        $this->_registerOrLogin($user->getEmail(), [
+            'provider'    => 'Facebook',
+            'displayName' => !empty($user->getNickname()) ? $user->getNickname() : $user->getName(),
+        ]);
+        return redirect()->to($this->redirectPath());
+    }
+    protected function redirectToDiscord()
+    {
+        return Socialite::driver('discord')->redirect();
+    }
+    protected function handleDiscordCallback()
+    {
+        try {
+            $user = Socialite::driver('discord')->user();
+        } catch (\Exception $e) {
+            return redirect()->route('login');
+        }
+        $this->_registerOrLogin($user->getEmail(), [
+            'provider'    => 'Discord',
+            'displayName' => !empty($user->getNickname()) ? $user->getNickname() : $user->getName(),
+        ]);
+        return redirect()->to($this->redirectPath());
+    }
+    protected function _registerOrLogin(String $email, array $data, $remember = true)
+    {
+        $email = Str::lower($email);
+
+        //Make Random Password
+        $data['password'] = Hash::make(Str::random(15));
+
+        //Make Random Username
+        while (true) {
+            $data['username'] = Str::lower(Str::random(10));
+            $validator        = Validator::make($data, [
+                'username' => ['required', 'string', 'max:255', 'min:3', 'unique:users', new Username()],
+            ]);
+            if (!$validator->fails()) {
+                break;
+            }
+        }
+
+        $user = User::firstOrCreate(
+            ['email' => $email],
+            $data
+        );
+
+        Auth::login($user, $remember);
+    }
+}

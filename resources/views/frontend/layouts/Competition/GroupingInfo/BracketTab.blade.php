@@ -1,0 +1,63 @@
+<div data-tabc="apps-b" data-parent="popular">
+    {{-- bracket Alerts --}}
+    @if($matches->count() === 0)
+        <div class="alert-top-beraket">
+            <span><i class="icon-alert-tiangle"></i>هنوز مسابقه ای وجود ندارد</span>
+        </div>
+    @else
+        @if($competition->status === 1)
+            <div class="alert-top-beraket">
+                <span><i class="icon-alert-tiangle"></i>این براکت پیش نمایش است و تا زمان شروع مسابقات قابل تغییر است .</span>
+                <i class="icon-close close-alert-beraket"></i>
+            </div>
+        @endif
+    @endif
+    @if($matches->count() > 0)
+        <div class="container">
+            <div class="brackets">
+                @php($counter = 1)
+
+                @foreach($matches->when($competition->HasStepAble(), function ($query) {
+                                return $query->groupBy('step');
+                            }) as $step)
+                    <div>
+
+                        <header>مرحله {{$step->count() === 1 && $step->first()->isFinal()?'فینال':number2string($loop->iteration)}}</header>
+                        <ul>
+                            @foreach($step as $match)
+
+
+                                <li class="matchItem{{$match->isFinal()?' final':''}}{{$match->isRunning()?' playing':''}}" data-id="{{$match->id}}" data-number="{{$counter}}">
+                                    <div class="match">
+                                        @if($match->has_host())
+                                            <div class="{{ $match->winner === $match->host_id?'winner-brackt':'loser-brackt' }}">
+                                                <em>{{$match->host->score()}}</em>
+                                                <img src="{{$match->host->participant->avatar('xs')}}" alt="{{$match->host->displayName()}}" class="pic-abator-braket">
+                                                {{$match->host->displayName()}}
+                                                <span class="score">{{$match->host_score}}</span>
+                                                {!! !$match->isFinal() && $match->winner === $match->host_id?'<i class="icon-eleman2"></i>':'' !!}
+                                            </div>
+                                        @endif
+                                        @if($match->has_guest())
+                                            <div class="{{ $match->winner === $match->guest_id?'winner-brackt':'loser-brackt' }}">
+                                                <em>{{$match->guest->score()}}</em>
+                                                <img src="{{$match->guest->participant->avatar('xs')}}" alt="{{$match->guest->displayName()}}" class="pic-abator-braket">
+                                                {{$match->guest->displayName()}}
+                                                <span class="score">{{$match->guest_score}}</span>
+                                                {!! !$match->isFinal() && $match->winner === $match->guest_id?'<i class="icon-eleman2"></i>':'' !!}
+                                            </div>
+                                        @endif
+                                        @if($match->isRunning())
+                                            <i class="icon-eleman1 online-play"></i>
+                                        @endif
+                                    </div>
+                                </li>
+                                @php($counter++)
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
+</div>

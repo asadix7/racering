@@ -1,0 +1,204 @@
+<?php
+
+namespace App\Services\Complaint;
+
+use App\Enums\ComplaintStatus;
+use App\Models\Competition\Competition;
+use App\Models\Complaint;
+use App\Models\Traits\MatchModelTrait;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+
+class ComplaintService implements ComplaintServiceInterface
+{
+    protected function baseQuery(): \Illuminate\Database\Eloquent\Builder
+    {
+        return Complaint::with([
+            'user',
+            'ticket',
+            'matchable' => function ($query) {
+            },
+            'competition' => function ($q) {
+            },
+        ]);
+    }
+
+    public function createComplaint(array $data): Complaint
+    {
+        return Complaint::create($data);
+    }
+    private function addOwnerCondition(Builder $query, $user): Builder
+    {
+        if (!isAdmin()) {
+            $query->whereHas('competition', function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                ->orWhereHas('complaints', function ($adminQuery) use ($user) {
+                    $adminQuery->where('complaints.user_id', $user->id)
+                    ->orWhere("complaints.competitor_user_id", $user->id);
+                })
+                ;
+                /* ->orWhereHas('competitionAdmins', function ($adminQuery) use ($user) {
+                     $adminQuery->where('user_id', $user->id); // ادمین‌های اضافی
+                 });*/
+            });
+        }
+
+        return $query;
+    }
+    public function allowChangeStatus(Complaint $complaint, User $user)
+    {
+        /** @var Competition $competition */
+        $competition = $complaint->competition;
+        return $competition->caneEdit();
+    }
+
+    public function isComplaintOwner(Complaint $complaint, User $user)
+    {
+        return $complaint->user->id == $user->id;
+    }
+
+
+
+    public function allowRequestToAdmin(Complaint $complaint, User $user): array
+    {
+        $isOwner = $this->isComplaintOwner($complaint, $user);
+        $status = $complaint->status;
+
+        if($this->allowChangeStatus($complaint, $user)){
+            return [];
+        }
+
+        if ($isOwner && $status === ComplaintStatus::FAILED->value) {
+            return [ComplaintStatus::ADMIN_CHECK->value => ComplaintStatus::ADMIN_CHECK->label()];
+        }
+
+        if (!$isOwner && $status === ComplaintStatus::CONFIRMED->value) {
+            return [ComplaintStatus::ADMIN_CHECK->value => ComplaintStatus::ADMIN_CHECK->label()];
+        }
+
+        return [];
+    }
+
+
+    public function canOwnerChangeStatus(Complaint $complaint): bool
+    {
+        return $complaint->status < ComplaintStatus::ADMIN_CHECK->value || isAdmin();
+    }
+
+
+
+    public function getComplaints(Request $request, User $user)
+    {
+        $query = $this->addOwnerCondition($this->baseQuery(), $user);
+        // فیلتر جستجو
+        if ($request->has('s')) {
+            $search = $request->get('s');
+            $query->where(function ($query) use ($search) {
+                $query->where('id', 'LIKE', "%$search%")
+                    ->orWhereHas('ticket', function ($query) use ($search) {
+                        $query->where('subject', 'LIKE', "%$search%");
+                    });
+            });
+        }
+        // فیلتر وضعیت
+        if ($request->has('status')) {
+            $status_id = (int) $request->get('status');
+
+            if ($status_id == 1) {
+                $query->whereIn('status', [1, 3]);
+            }
+            else {
+                $query->where('status', $status_id);
+            }
+        }
+
+        return $query;
+    }
+
+    public function updateComplaintStatus(int $complaintId, int $status)
+    {
+        $complaint = Complaint::find($complaintId);
+        if (!$complaint) {
+            throw new \Exception('Complaint not found.');
+        }
+
+        $complaint->status = $status;
+        $complaint->save();
+        return $complaint;
+    }
+
+    public function getComplaintById(int $complaintId, User $user)
+    {
+        $row = $this->addOwnerCondition($this->baseQuery(), $user)
+                    ->where("id", $complaintId)
+                    ->first();
+
+        if (is_null($row)) {
+            abort(404);
+        }
+
+        return $row;
+    }
+
+    public function canComplaint(Competition $competition, $match): bool
+    {
+        if (!$competition->is_online) {
+            return false;
+        }
+        /** @var MatchModelTrait $match */
+
+        if (!$match->canUserComplain(auth()->id())) {
+            return false;
+        }
+
+        return true;
+    }
+
+    public function allStatus()
+    {
+        return ComplaintStatus::all();
+    }
+
+    public function getAvailableStatusForOwner(): array
+    {
+
+        if (isAdmin()) {
+            $status = ComplaintStatus::availableStatusForAdmin();
+        } else {
+            $status = ComplaintStatus::availableStatusForOwner();
+          //  $status[ComplaintStatus::CONFIRMED->value] = ComplaintStatus::CONFIRMED->label()."درخواست "  ;
+        }
+        return $status;
+    }
+
+    public function countOfComplaint(User $user, $status = null)
+    {
+        $query = Complaint::with([
+            'competition' => function ($q) {
+            },
+        ]);
+        $query = $this->addOwnerCondition($query, $user);
+
+        if (!is_null($status)) {
+            $query->where('status', $status);
+        }
+
+        $ticketsCount = $query->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->get();
+
+        if (!is_null($status)) {
+            return    $ticketsCount->first();
+        }
+
+        return $ticketsCount;
+    }
+
+
+    public function changeComplaintStatus(Complaint $complaint, $complaintStatus): void
+    {
+        $complaint->status = $complaintStatus;
+        $complaint->save();
+    }
+}

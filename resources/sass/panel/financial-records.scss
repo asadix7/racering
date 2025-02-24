@@ -1,0 +1,241 @@
+
+.financial-records-body ,.tickets-body{
+  li {
+    &.item {
+      color: #98a2ac;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    &.content-item{
+      color: #545b62;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    &.item__row {
+      width: 5.52%;
+    }
+
+    &.item__code {
+      width: 9.52%;
+    }
+
+    &.item__title {
+      width: 20.86%;
+    }
+
+    &.item__type {
+      width: 10.95%;
+    }
+
+    &.item__create-date {
+      width: 10.95%;
+    }
+
+    &.item__pay-date {
+      width: 11.6%;
+    }
+
+    &.item__status {
+      width: 13%;
+    }
+
+    &.item__price {
+      width: 7%;
+      text-align: left;
+
+      span {
+        color: #279439;
+        font-size: 12px;
+        font-weight: 700;
+      }
+    }
+
+    &.item__action {
+      width: 10.6%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: left;
+      span.action-icon{
+        margin-right: 12px;
+      }
+    }
+  }
+  &__header {
+    align-items: flex-start;
+    border-bottom: 1px solid #e9ecee;
+
+    &-title {
+      color: #959ea6;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    &-tabs {
+      flex-grow: 1;
+      margin-right: 49px;
+
+      .tab-title {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+
+        &__item {
+          color: #959ea6;
+          font-size: 14px;
+          font-weight: 700;
+          margin-left: 29px;
+          border-bottom: 2px solid white;
+          padding-bottom: 33px;
+          transition: all .3s ease-in;
+
+          &.active, &:hover {
+            color: #dd293f;
+          }
+
+          &.active {
+            border-bottom: 2px solid #dd293f;
+          }
+        }
+      }
+    }
+
+    &-left {
+      display: flex;
+      align-items: center;
+
+      a {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #3b9f4b;
+        font-size: 14px;
+        font-weight: 700;
+
+        &:hover {
+          animation: translateY .3s;
+        }
+      }
+
+      span {
+        &.separator {
+          display: inline-block;
+          width: 1px;
+          height: 18px;
+          background-color: #e9ecee;
+          margin: 0 30px;
+        }
+
+        &.icon-plus {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          width: 17px;
+          height: 17px;
+          background-color: #3eb151;
+          font-size: 9px;
+          color: #ffffff;
+          border-radius: 50%;
+          margin-right: 17px;
+        }
+      }
+        .form-tasvie{
+            span {
+                display: flex;
+                align-items: center;
+                width: 100%;
+                border: 1px solid #e5ebf2;
+                border-radius: 7px;
+                overflow: hidden;
+                padding: 0 0 0 23px;
+                margin-bottom: 14px;
+                justify-content: space-between;
+                align-items: center;
+                i {
+                    color: #acb6c0;
+                    font-size: 17px;
+                    cursor: pointer;
+                    transition: .3s;
+
+                }
+
+                .ative-pass {
+                    position: relative;
+
+                    .icon-eye-off {
+                        display: none;
+                    }
+
+                    &:before {
+                        content: "\e98a";
+                        font-family: 'icomoon' !important;
+                    }
+                }
+                label {
+                    width: 50%;
+                    text-align: center;
+                }
+                input {
+                    width: 50%;
+                    color: #545b62;
+                    font-size: 14px;
+                    font-weight: 700;
+                    outline: none;
+                    padding: 17px 22px 18px 22px;
+
+
+                    &::placeholder {
+                        opacity: 1;
+                    }
+                }
+
+                &:last-of-type {
+                    margin-bottom: 27px;
+                }
+            }
+
+            .title-forget-pass {
+                margin: 35px 0 41px 0 !important;
+            }
+        }
+    }
+  }
+
+  &__title {
+    display: flex;
+    li {
+      color: #98a2ac;
+      font-size: 14px;
+      font-weight: 700;
+      padding-bottom: 36px;
+      border-bottom: 1px solid #e9ecee;
+    }
+  }
+
+  .tab-content {
+    ul.content-list {
+      display: flex;
+      li {
+        &.content-item {
+          color: #545b62;
+          font-size: 15px;
+          font-weight: 700;
+          padding: 36px 0;
+          border-bottom: 1px solid #e9ecee;
+        }
+        &.item__price{
+          color: #279439;
+          font-size: 18px;
+          font-weight: 700;
+        }
+        &.item__action{
+          color: #279439;
+          font-size: 15px;
+          font-weight: 700;
+        }
+      }
+    }
+  }
+}

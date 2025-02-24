@@ -1,0 +1,334 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use App\Models\Options;
+use App\Models\SmsToken;
+use App\Models\User;
+use App\Rules\PhoneNumber;
+use App\Rules\Username;
+use App\Services\OTPService;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\RegistersUsers;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Validator;
+
+class RegisterController extends Controller
+{
+    /*
+    |--------------------------------------------------------------------------
+    | Register Controller
+    |--------------------------------------------------------------------------
+    |
+    | This controller handles the registration of new users as well as their
+    | validation and creation. By default this controller uses a trait to
+    | provide this functionality without requiring any additional code.
+    |
+    */
+
+    use RegistersUsers;
+
+    /**
+     * Where to redirect users after registration.
+     *
+     * @var string
+     */
+    private $resendOTPLimit = 180; // per Seconds
+
+    public const Device_type = ["phone", "email"];
+
+
+    /**
+     * Create a new controller instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        $this->middleware('guest');
+
+    }
+    protected function redirectPath()
+    {
+        return route('dashboard');
+    }
+    /**
+     * Get a validator for an incoming registration request.
+     *
+     * @param  array  $data
+     * @return \Illuminate\Contracts\Validation\Validator
+     */
+    protected function validator(array $data)
+    {
+        $collection  = collect($data);
+        $validations = [
+            'email_phone' => ['required', 'string'],
+            'username'    => ['required', 'string', 'min:3', 'max:255', 'unique:users', new Username()],
+            'password'    => ['required', 'string', 'min:8', 'confirmed'],
+        ];
+        if (is_numeric($collection->get('email_phone'))) {
+            $validations['phone'] = ['required', new PhoneNumber(), 'unique:users,phone'];
+            $collection->put('phone', $collection->get('email_phone'));
+        } else {
+            $validations['email'] = ['required', 'email:rfc,dns', 'unique:users,email'];
+            $collection->put('email', $collection->get('email_phone'));
+        }
+        return Validator::make($collection->all(), $validations);
+    }
+
+    /**
+     * Create a new user instance after a valid registration.
+     *
+     * @param  array  $data
+     * @return \App\Models\User
+     */
+    protected function create(array $data)
+    {
+        $collection = collect([
+            'username'   => $data['username'],
+            'password'   => Hash::make($data['password']),
+            'country_id' => 1, // Default Country is Iran
+        ]);
+        if (is_numeric($data['email_phone'])) {
+            $collection->put('phone', $data['email_phone']);
+        } else {
+            $collection->put('email', $data['email_phone']);
+        }
+        return User::create($collection->toArray());
+    }
+
+
+    public function WithToken(Request $request, OTPService $OTPService)
+    {
+        $validations['username'] = ['required'];
+        $username                = $request->get('username');
+        $is_mobile               = false;
+
+        if (!filter_var($username, FILTER_VALIDATE_EMAIL)) {
+            $is_mobile               = true;
+            $credentials['dataType'] = 'phone';
+            $OTPService->setDeviceType($OTPService::device_type_phone);
+
+
+            $validations['username'] = ['required', 'string', 'max:16', 'min:11', new PhoneNumber()];
+        } else {
+            $OTPService->setDeviceType($OTPService::device_type_email);
+            $credentials['dataType'] = 'email';
+            $validations['username'] = ['required'];
+            $is_mobile               = false;
+        }
+
+
+        //Validation
+        $validator = Validator::make($request->all(), $validations);
+
+        if ($validator->fails()) {
+            return view('auth.register', ['errors' => $validator->messages()]);
+        }
+
+        $res = $OTPService->setReceiverAddress($username)
+            ->setToken(generateNDigitRandomNumber(4))
+            ->set_for($OTPService::request_for_register)
+            ->setCallBackRouteName('auth.register')
+            ->set_otp_type(Options::firstWhere('key', 'OTPtype')->value)
+            ->handel_OTP();
+
+
+
+        if ($res) {
+            return redirect()->route('register.verify.token')->with(['success' => 'پیامک برای شما ارسال شد', 'username' => $username]);
+        }
+
+
+
+        $this->redirect_to_register('خطا در ارسال پیامک');
+
+
+        // Example 6 digit random number\
+    }
+
+    public function VerifyToken(Request $request)
+    {
+        $request_for   = $request->get('type') ?? "register";
+        $session_data  = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
+        $receiver_item = $session_data['user_phone'] ?? '';
+
+        if (!$receiver_item) {
+            return redirect()->route('register')->with(['error' => 'درخواست شما منقضی شده مجدد تلاش کنید ']);
+        }
+
+        $data['device']      = self::Device_type[0];
+        $data['countdown']   = $this->resendOTPLimit;
+        $data['receiver']    = $receiver_item;
+        $data['request_for'] = $request_for;
+        $data['errors']      = [$request->session()->get("error")];
+
+        return view('auth.verify-Token', $data)->with('success', 'thank you');
+    }
+
+
+    //  send message from user
+    public function SendToken(Request $request, OTPService $OTPService)
+    {
+        $session_data  = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
+        $receiver_item = $session_data['user_phone'] ?? '';
+        $token         = $session_data['token']      ?? '';
+
+        $OTPService->check_session();
+
+
+        if (empty($session_data)) {
+            return redirect()->route('login')->with(['error' => 'درخواست شما منقضی شده مجدد تلاش کنید ']);
+        }
+
+
+        if (!$receiver_item) {
+            return redirect()->route('register')->with(['error' => 'درخواست شما منقضی شده مجدد تلاش کنید ']);
+        }
+
+        $data['device']        = self::Device_type[0];
+        $data['countdown']     = $this->resendOTPLimit;
+        $data['receiver']      = $receiver_item;
+        $data['sender_number'] = $OTPService->sms_services->get_sender_number();
+        // $data['form_address']  = route("register.send_token");
+        $data['request_for'] = $session_data['create_for'];
+        $data['token']       = $token;
+
+        return view('auth.send_token', $data)->with('success', 'thank you');
+    }
+
+
+
+    public function ConfirmToken(Request $request, SmsToken $Sms_Model)
+    {
+        $session_data  = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
+        $receiver_item = $session_data['user_phone'] ?? '';
+        $active_token  = $session_data['token']      ?? '';
+        $request_for   = $request->get('request_for') == "forget" ?
+                        OTPService::request_for_forget :
+                        OTPService::request_for_register;
+        
+        
+        $type_of_otp = Options::firstWhere('key', 'OTPtype')->value;
+
+
+        $active_token_row = $Sms_Model->check_active_token($receiver_item);
+
+
+        if (!$active_token_row) {
+            return $this->manage_redirect($request_for);
+        }
+
+        if ($request->otp) {
+            $otp = implode('', array_reverse($request->otp));
+
+
+           if($this->isGetOTP($type_of_otp)){
+               $is_correct_token =  $this->handelGetOTPFromUser($active_token_row, $receiver_item);
+           }
+            else {
+                $is_correct_token = ($otp == $active_token_row->code);
+            }
+
+
+            if (!$is_correct_token) {
+                if ($request_for == 0) {
+                    return redirect()->route('register.verify.token')->with(['error' => "رمز وارد شده صحیح نمیباشد"]);
+                } else {
+                    return redirect()->route('register.verify.token', ['type' => "forget"])->with(['error' => "رمز وارد شده صحیح نمیباشد"]);
+                }
+            }
+
+            $user_collection = $this->getExistOrCreateGuestUser($receiver_item);
+
+            $user_id = $user_collection->id;
+
+            Auth::loginUsingId($user_id);
+
+            $active_token_row->delete();
+            $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
+
+            if ($request_for == OTPService::request_for_register) {
+                $message = " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست ";
+            } else {
+                $user_collection->meta()->UpdateOrCreate(['key' => 'AllowChangePass'], ['value' => true]);
+                $message = "لطفا رمز خود را تغییر بدید";
+            }
+
+            return redirect()->route('dashboard.settings')->with(['success' => $message]);
+        }
+    }
+
+
+
+
+    private function redirect_to_forget($message = 'توکن فعالی برای شما موجود نیست مجددا تلاش کنید')
+    {
+        return redirect()->route('password.request')->with(['error' => $message]);
+    }
+
+    private function redirect_to_register($message = 'توکن فعالی برای شما موجود نیست مجددا تلاش کنید')
+    {
+        return redirect()->route('register')->with(['error' => $message]);
+    }
+
+    private function getExistOrCreateGuestUser($user_phone)
+    {
+        $user_exist_row = User::where("phone", $user_phone)->first();
+
+        if ($user_exist_row) {
+            $user_exist_row->phone_verified_at = Carbon::now();
+            $user_exist_row->save();
+            return $user_exist_row;
+        }
+
+        return  User::create_guest_user($user_phone);
+    }
+
+    private function manage_redirect($request_for)
+    {
+        if ($request_for == 0) {
+            return $this->redirect_to_register();
+        } else {
+            return $this->redirect_to_forget();
+        }
+    }
+
+
+    private function isGetOTP($type_of_otp): bool
+    {
+        return $type_of_otp == OTPService::GET_OTP ;
+    }
+
+    private function handelGetOTPFromUser($active_token_row, $receiver_item)
+    {
+        $OTPService =  app()->get(OTPService::class);
+
+        sleep(20);
+        $messages          = $OTPService->get_message_list();
+        $check_user_number = substr($receiver_item, -10);
+
+        $result_of_list   = $messages->where('from', '+98' . $check_user_number);
+        $is_correct_token = false;
+
+        if ($result_of_list->isNotEmpty()) {
+            $result_of_list = $result_of_list->sortBy('createdAt', SORT_REGULAR, true);
+
+            foreach ($result_of_list->all() as $row) {
+                $message = trim($row->message);
+                echo '<br>';
+                if ((int) $message == $active_token_row->code) {
+                    $is_correct_token = true;
+                    break;
+                }
+            }
+        }
+        return $is_correct_token;
+
+    }
+}

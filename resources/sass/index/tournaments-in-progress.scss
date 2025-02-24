@@ -1,0 +1,31 @@
+.statistics-tournaments{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.statistics-tournaments-item{
+	display: flex;
+	justify-content: space-between;
+	padding: 64px 30px 61px;
+	box-shadow: -42px 0px 12px -36px #f6f7f8;
+	span{
+		color: #dd293f;
+		font-size: 33px;
+		font-weight: 700;
+	}
+	div{
+		display: flex;
+		align-items: center;
+		margin-left: 56px;
+		span{
+			color: #99a0a7;
+			font-size: 15px;
+			font-weight: 700;
+		}
+		i{
+			font-size: 21px;
+			color: #99a0a7;
+			margin-left: 13px;
+		}
+	}
+}

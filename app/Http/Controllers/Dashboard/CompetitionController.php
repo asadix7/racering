@@ -1,0 +1,711 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Competition\Commands\CommandHandler;
+use App\Competition\Commands\Traits\CompetitionCrudTrait;
+use App\Competition\Traits\Match\GroupRanking;
+use App\Enums\CompetitionTypes;
+use App\Events\Competition\AnnouncementCompetitionEvent;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreCompetitionRequest;
+use App\Models\Announcement;
+use App\Models\Competition\Competition;
+use App\Models\Game;
+use App\Models\Participant;
+use App\Models\User;
+use App\Rules\HTMLContent;
+use App\Services\CompetitionService;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\Validator;
+
+class CompetitionController extends Controller
+{
+    use CompetitionCrudTrait;
+    use GroupRanking;
+    public const COMPETITION_PER_PAGE = 10;
+    //Settings
+    public const MAX_NUMBERS_OF_AWARDS = 20;
+    public const MAX_CAPACITY          = 128;
+
+    public const MAX_ENTRY_PRICE = 200000;
+
+    public const MAX_RETRIES = 3;
+
+    public const DRAFT_COMPETITION_STATUS = 6;
+    public const MIN_RETRY_PRICE          = 1000;
+    public const MAX_RETRY_PRICE          = 100000;
+
+    /**
+     * @var
+     * @description Get Authenticated User
+     */
+    private User $user;
+    protected CommandHandler $commandHandler;
+    protected CompetitionService $competitionService;
+
+
+    public function __construct(CompetitionService $competitionService, CommandHandler $commandHandler)
+    {
+        $this->middleware('auth');
+        $this->middleware(function ($request, $next) {
+            $this->user = Auth::user();
+            return $next($request);
+        });
+        $this->commandHandler     = $commandHandler;
+        $this->competitionService = $competitionService;
+    }
+
+
+
+    public function myCompetitions()
+    {
+        return view('frontend.dashboard.myCompetitions', [
+            'user' => $this->user,
+        ]);
+    }
+
+    /**
+     * @param Request $request
+     * @return array
+     * @description get created tournament's list API
+     */
+    public function ajaxCompetitions(Request $request): array
+    {
+        $validator = Validator::make($request->all(), [
+            'page' => ['nullable', 'integer', 'min:1'],
+            's'    => ['nullable', 'string'],
+        ]);
+        $result = [];
+        if ($validator->fails()) {
+            $result['ok']  = false;
+            $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
+        } else {
+            $result['currentPage'] = $page = $request->has('page') ? (int)$request->get('page') : 1;
+            $result['perPage']     = self::COMPETITION_PER_PAGE;
+            $skip                  = ($page * self::COMPETITION_PER_PAGE) - self::COMPETITION_PER_PAGE;
+
+            //if adm//if adminin
+            if ($this->user->type == '1') {
+                $competitions = Competition::latest();
+            } else {
+                $competitions = $this->user->competitions()->latest();
+            }
+
+            //Search
+            if ($request->has('s')) {
+                $search = $request->get('s');
+                $competitions->where(function ($query) use ($search) {
+                    $query->where('id', 'LIKE', "%$search%")
+                        ->orWhere('title', 'LIKE', "%$search%")
+                        ->orWhere('slug', 'LIKE', "%$search%");
+                });
+            }
+            $status = (int)$request->get('status') ?? 0;
+            if ($status) {
+                if ($status == 6) {
+                    $competitions->when($status > 0, function ($query) {
+                        return $query->where('publish', 0);
+                    });
+                } else {
+                    $competitions->when($status > 0, function ($query) use ($status) {
+                        return $query->where('status', $status);
+                    });
+                }
+            }
+
+
+
+            $result['countAll'] = $competitions->count();
+
+            $result['competitions'] = $competitions->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
+                $game   = $competition->game();
+                $status = $competition->status;
+                if ($competition->publish == 0) {
+                    $status = 6;
+                }
+                $allPrizes = $competition->allPrizes() == 0 ? "ندارد" : $competition->allPrizes();
+
+
+                return [
+                    'id'        => $competition->id,
+                    'title'     => $competition->title,
+                    'url'       => $competition->url(),
+                    'allPrizes' => $allPrizes,
+                    'game'      => [
+                        'name' => $game->name(),
+                        'url'  => $game->url(),
+                    ],
+                    'type'      => $competition->type()->get('name'),
+                    'capacity'  => $competition->capacity,
+                    'filled'    => $competition->filledCapacity(),
+                    'createdAt' => verta($competition->created_at)->format('H:i Y.n.j'),
+                    'status'    => config("app.competitionStatuses.{$status}"),
+                    'editUrl'   => route('dashboard.competitions.edit', $competition->id),
+                ];
+            });
+        }
+
+        return $result;
+    }
+
+    public function createCompetitions()
+    {
+        if (!allow_to_create_tournaments()) {
+            return redirect()->route('dashboard.settings')->with(['success' => " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست "]);
+        }
+
+        return view('frontend.dashboard.create-tournament-new', [
+            'user'  => $this->user,
+            'types' => $this->competitionService->getAvailableTypes(),
+
+        ]);
+    }
+    public function createCustomCompetitions($tournamentType)
+    {
+        if (!$this->canCreateThisType($tournamentType)) {
+            return redirect()->route('dashboard.competitions.create')
+                ->with(['success' => "شما مجوز ساخت این مدل مسابقه را ندارید"]);
+        }
+
+
+        if (!$this->competitionService->canCreateMoreCompetitions()) {
+            $maxCount = $this->competitionService->getMaxCompetitionsCanCreate();
+            return redirect()->route('dashboard.competitions.create')
+                ->with(['error' => "تعداد مجاز برای ایجاد مسابقه در ماه $maxCount میباشد "]);
+        }
+
+
+
+        if (!allow_to_create_tournaments()) {
+            return redirect()->route('dashboard.settings')->with(['success' => " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست "]);
+        }
+        $games     = Game::where('publish', '1')->get(['id', 'name', 'faName']);
+        $provinces = $this->getUserProvinces();
+
+
+        $typeId                = CompetitionTypes::getTypeId($tournamentType);
+        $params['maxCapacity'] = $this->competitionService->getMaxCapacity($typeId);
+
+        return view('frontend.dashboard.create-tournament', [
+            'user'                       => $this->user,
+            'games'                      => $games,
+            'type_of_tournament'         => $tournamentType,
+            'type_of_tournament_name'    => CompetitionTypes::getLabel($tournamentType),
+            'type_id'                    => $typeId,
+            'provinces'                  => $provinces ?? [],
+            'ExtraData'                  => $this->competitionService->generateExtraData($tournamentType, $params),
+            'maxCapacity'                => $params['maxCapacity'],
+            'maxChances'                 => self::MAX_RETRIES,
+            'maxEntryPrice'              => $this->competitionService->getMaxEntryPrice(),
+            'MaxTotalAwards'             => $this->competitionService->getMaxTotalAwards(),
+            'allowSentSMSToParticipants' => $this->competitionService->getAllowSentSMSToParticipants(),
+
+            'maxAwards' => self::MAX_NUMBERS_OF_AWARDS,
+        ]);
+    }
+
+
+    public function ajaxCompetitionForm(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'action'  => ['required', 'string', 'in:check_slug,consoles'],
+            'slug'    => ['required_if:action,check_slug', 'string'],
+            'game_id' => ['required_if:action,consoles', 'integer', 'exists:games,id'],
+        ]);
+        $result = [];
+        if ($validator->fails()) {
+            $result['ok']  = false;
+            $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
+        } else {
+            $action = $request->get('action');
+            if ($action == 'check_slug') {
+                $slug           = slugify($request->get('slug'));
+                $result['ok']   = is_null(Competition::firstWhere('slug', $slug));
+                $result['slug'] = $slug;
+            } elseif ($action == 'consoles') {
+                $game               = Game::firstWhere('id', $request->get('game_id'));
+                $result['ok']       = true;
+                $result['consoles'] = $game->consoles()->get()->map(function ($console) {
+                    return [
+                        'id'   => $console->id,
+                        'name' => $console->name('en') ?? '',
+                    ];
+                });
+            }
+        }
+        return $result;
+    }
+
+    public function storeCompetitions(StoreCompetitionRequest $request, CompetitionService $competitionService)
+    {
+        try {
+            $competition = $competitionService->storeCompetition($request->validated(), $this->user);
+        } catch (\Exception $exception) {
+            return Redirect::back()->withErrors([$exception->getMessage()]);
+        }
+        return Redirect::route('dashboard.competitions.edit', $competition->id);
+    }
+
+
+
+    public function editCompetitions($competition_id)
+    {
+        //Collect Data to show
+        $competition = $this->getCompetition($competition_id);
+
+
+
+        // check access
+        if (!$competition->caneEdit()) {
+            abort(404);
+        }
+
+
+        $participants = $competition->participants()
+                                  ->with([
+                                      "participant",
+                                  ])
+                                    ->orderBy('placement', 'ASC')->get();
+
+
+
+        $invites = $competition->invites()->where('status', '<>', 0)->with('invited')->get();
+
+        $provinces = $this->getUserProvinces();
+
+
+
+
+        //Get Thumbnail Media ID
+        $thumbnail = $competition->meta()->firstWhere(['key' => 'thumbnail']);
+        if (!is_null($thumbnail)) {
+            $thumbnail = $thumbnail->value;
+        }
+
+        //Get Banner Media ID
+        $banner = $competition->meta()->firstWhere(['key' => 'banner']);
+        if (!is_null($banner)) {
+            $banner = $banner->value;
+        }
+
+        // return $competition->gallery;
+        $gallery = $competition->gallery()->get()->map(function ($item) use ($banner, $thumbnail) {
+            return [
+                'id'          => $item->media->id,
+                'name'        => $item->media->name,
+                'description' => $item->media->description,
+                'size'        => $item->media->size(config('app.media.competitions.disk')),
+                'type'        => $item->media->type,
+                'url'         => $item->media->pathAsUrl(),
+                'asThumbnail' => ($thumbnail == $item->media->id),
+                'asBanner'    => ($banner == $item->media->id),
+            ];
+        });
+
+
+        $view         = $competition->publish == 0 ? "frontend.dashboard.draft-tournament" : "frontend.dashboard.edit-tournament";
+        $retryChances = $competition->retryChances()->value ?? [];
+        if ($retryChances) {
+            $retryChances = json_decode($retryChances);
+        }
+
+        //Draft
+        if ($competition->publish == 0) {
+            $games = Game::where('publish', '1')->get(['id', 'name', 'faName']);
+            if (!allow_to_create_tournaments()) {
+                return redirect()->route('dashboard.settings')->with(['success' => " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست "]);
+            }
+            $prizes = $competition->prizes()->value ?? [];
+            //Save Location
+            if ($competition->is_online == 0) {
+                $latitude  = $competition->meta()->firstWhere(['key' => 'latitude'])->value;
+                $longitude = $competition->meta()->firstWhere(['key' => 'longitude'])->value;
+            }
+        }
+
+
+
+
+        $groupCompetitionData = $this->competitionService->getDependencies()->getWinnerRulesManager()
+                                 ->getGroupCompetitionData($competition);
+
+
+        $WinnerRuleValues = $this->competitionService->getDependencies()->getWinnerRulesManager()
+                                       ->getWinnerRulesFromCompetition($competition);
+
+
+        $competitionTypeSlug = $this->competitionService->competitionTypesToSlug($competition->type);
+
+
+
+        $params      = ['competition' => $competition];
+
+        $matchesView = $this->competitionService->generateMatchView($competition->type, $params);
+
+
+        if ( $competition->currentStep() == Competition::FIRST_STEP) {
+            $competition->fixNullMatches();
+        }
+
+
+
+        $maxCapacity = $this->competitionService->getMaxCapacity($competition->type);
+
+        $makeNewStepBTNText = "ثبت نتایج";
+        if($competition->isLeague()){
+            $makeNewStepBTNText = " ثبت و اتمام لیگ";
+        }
+
+        return view($view, [
+            'user'         => $this->user,
+            'competition'  => $competition,
+            'makeNewStepBTNText'  => $makeNewStepBTNText,
+            'participants' => $participants,
+            'provinces'    => $provinces,
+            'restrictions' => $competition->restrictions()->first() ?? [],
+            'invites'      => $invites,
+            'games'        => $games        ?? [],
+            'prizes'       => $prizes       ?? [],
+            'retryChances' => $retryChances ?? [],
+            'latitude'     => $latitude     ?? '',
+            'longitude'    => $longitude    ?? '',
+            'gallery'      => $gallery,
+            'ExtraData'    => $this->competitionService->generateExtraData(
+                $competitionTypeSlug,
+                [
+                   'groupCompetitionData' => $groupCompetitionData,
+                   'competition'          => $competition,
+                   'winnerRuleValues'     => $WinnerRuleValues,
+                   'maxCapacity'          => $maxCapacity,
+                ]
+            ),
+            'extraBtnsActions' => view('frontend.dashboard.CompetitionsTypes.ExtraBtnActions', [
+                    'competition' => $competition,
+                        ])->render(),
+            'matchesView'                => $matchesView,
+            'location'                   => $competition->getLocation(),
+            'maxCapacity'                => $maxCapacity,
+            'MaxTotalAwards'             => $this->competitionService->getMaxTotalAwards(),
+            'allowSentSMSToParticipants' => $this->competitionService->getAllowSentSMSToParticipants(),
+            'maxChances'                 => self::MAX_RETRIES,
+            'maxAwards'                  => self::MAX_NUMBERS_OF_AWARDS,
+        ]);
+    }
+
+
+
+    protected function getUserProvinces()
+    {
+        $country = $this->user->country()->first();
+
+        if ($country) {
+            return $country->provinces()->get();
+        }
+
+        return [];
+    }
+
+
+
+    protected function fetchParticipants($competition)
+    {
+        $participants = $competition->participants()->with('participant')->orderByRaw('RAND()')->get();
+
+        if (count($participants) <= 0) {
+            throw new Exception("شرکت کننده ایی برای این مسابقه ثبت نشده  ");
+        }
+
+        return $participants;
+    }
+
+
+    protected function createLeagueMatchesSeparated($teams, $isDoubleRound = true)
+    {
+        // مثال استفاده
+        //  $teams = ['Team A', 'Team B', 'Team C', 'Team D'];
+        //  $isDoubleRound = true; // برای لیگ رفت و برگشتی true و برای فقط رفت false
+        //   $matches = $this->createLeagueMatchesSeparated($teams, $isDoubleRound);
+        $totalRounds = count($teams) - 1; // تعداد دورهای کامل برای بازی‌های رفت
+        //  $isDoubleRound = count($matches) > $totalRounds; // بررسی آیا لیگ رفت و برگشتی است
+
+        $numberOfTeams = count($teams);
+        if ($numberOfTeams % 2 != 0) {
+            // افزودن تیم فرضی برای حفظ تعادل
+            $teams[] = null;
+            $numberOfTeams++;
+        }
+
+        $matchesReturn     = [];
+        $matchesFirstRound = [];
+        $totalRounds       = $numberOfTeams - 1;
+        $matchesPerRound   = $numberOfTeams / 2;
+
+        for ($round = 0; $round < $totalRounds * ($isDoubleRound ? 2 : 1); $round++) {
+            for ($match = 0; $match < $matchesPerRound; $match++) {
+                $home = ($round + $match)                      % ($numberOfTeams - 1);
+                $away = ($numberOfTeams - 1 - $match + $round) % ($numberOfTeams - 1);
+                if ($match == 0) {
+                    $away = $numberOfTeams - 1;
+                }
+
+                // تعیین اینکه آیا مسابقه جزو دور رفت یا برگشت است
+                if ($round < $totalRounds) {
+                    $matchesFirstRound[$round + 1][] = [$teams[$home], $teams[$away]];
+                } else {
+                    $matchesReturn[$round - $totalRounds + 1][] = [$teams[$away], $teams[$home]];
+                }
+            }
+        }
+
+        return ['firstRound' => $matchesFirstRound, 'returnRound' => $matchesReturn];
+    }
+
+
+
+
+
+    /**
+     * @param $competition_id
+     * @return mixed
+     * @description get competition by id only if user has access to manage it
+     */
+    private function getCompetition($competition_id)
+    {
+        /** @var Competition $competition */
+        $competition = Competition::query()
+            ->with(["allFrozenAssets"])
+            ->firstWhere('id', (int) $competition_id);
+        if (is_null($competition)) {
+            abort(404);
+        }
+
+
+        return $competition;
+    }
+
+
+
+    /**
+     * @return \Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+     * @description showing user played tournament's Page
+     */
+    public function myPlays()
+    {
+        return view('frontend.dashboard.history-game', [
+            'user' => $this->user,
+        ]);
+    }
+
+    /**
+     * @param Request $request
+     * @return array
+     * @description get user played tournament's API
+     */
+    public function ajaxMyPlays(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'page' => ['nullable', 'integer', 'min:1'],
+            's'    => ['nullable', 'string'],
+        ]);
+        $result = [];
+        if ($validator->fails()) {
+            $result['ok']  = false;
+            $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
+        } else {
+            $status = (int)$request->get('status') ?? 0;
+            $search = $request->get('s')           ?? 0;
+
+
+
+            $result['currentPage'] = $page = $request->has('page') ? (int)$request->get('page') : 1;
+            $result['perPage']     = self::COMPETITION_PER_PAGE;
+            $skip                  = ($page * self::COMPETITION_PER_PAGE) - self::COMPETITION_PER_PAGE;
+
+            $competitions = $this->user->participatedCompetitions()->latest();
+
+
+
+            $gameRanks = $this->user->gameRanks();
+
+            //Search
+            if ($search) {
+                $competitions->where(function ($query) use ($search) {
+                    $query->where('competitions.id', 'LIKE', "%$search%")
+                        ->orWhere('competitions.title', 'LIKE', "%$search%")
+                        ->orWhere('competitions.slug', 'LIKE', "%$search%");
+                });
+            }
+            if ($status) {
+                $competitions->when($status > 0, function ($query) use ($status) {
+                    return $query->where('competitions.status', $status);
+                });
+            }
+
+            $result['countAll'] = $competitions->count();
+
+
+
+            //  dd( $competitions->skip($skip)->take(self::COMPETITION_PER_PAGE)->get());
+
+            $result['competitions'] = $competitions->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
+                /** @var Participant $participants */
+                /** @var Competition $competition */
+
+                $game = $competition->game();
+
+
+
+                $participants = $competition->participants
+                    ->where('competition_id', $competition->id)
+                    ->where('participant_id', $this->user->id)
+                    ->first();
+
+                if (is_null($participants)) {
+                    return[];
+                }
+
+                //->participant->placement
+                $creator = $competition->creator();
+
+                $cansel_route = false;
+
+                if ($participants->can_cansel()) {
+                    $cansel_route = route('dashboard.competitions.cansel', ['id' => $competition->id]);
+                }
+                if ($competition->isEnd()) {
+                    $cansel_route = false;
+                }
+
+
+                $data = [
+                    'id'    => $competition->id,
+                    'title' => $competition->title,
+                    'url'   => $competition->url(),
+                    'game'  => [
+                        'name'         => $game->name(),
+                        'url'          => $game->url(),
+                        'cansel_route' => $cansel_route,
+                        'placement'    => $participants->placement ?? 0,
+
+                    ],
+                    'type'    => $competition->type()->get('name'),
+                    'creator' => [
+                        'displayName' => $creator->displayName(false),
+                        'url'         => $creator->url(),
+                    ],
+                    'createdAt' => verta($competition->created_at)->format('Y.n.j H:i'),
+                    'status'    => config("app.competitionStatuses.{$competition->status}"),
+                    'myScore'   => "", //$competition->playerData($this->user->id)->get('rank'),
+                ];
+                if (!is_null($notification = $competition->notifications()->first())) {
+                    $data['notification'] = [
+                        'text' => $notification->data['text'],
+                        'time' => verta($notification->created_at)->formatDifference(),
+                    ];
+                }
+                return $data;
+            });
+        }
+        return $result;
+    }
+
+    /**
+     * @param $participant_id
+     * @param $competition
+     * @return mixed
+     * @description it return's a player or a tournament if exists
+     */
+    private function getPlayer($participant_id, $competition)
+    {
+        $player = $competition->participants()->with('participant')->firstWhere(['id' => $participant_id]);
+        if (is_null($player)) {
+            abort(403);
+        }
+        return $player;
+    }
+
+    /**
+     * @param Request $request
+     * @param $competition_id
+     * @description get some actions by tournament manager and handle it with some private functions
+     */
+    public function actionHandler(Request $request, $competition_id)
+    {
+        $this->commandHandler->registerBaseCompetitionCommands();
+        $competition = $this->getCompetition($competition_id);
+        $action      = $request->get('action');
+
+        try {
+            return $this->commandHandler->handle($action, $competition);
+        } catch (Exception $exception) {
+
+            Log::channel('debug')->error('Error: ' . $exception->getMessage(), [
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+
+            return [
+                'ok'  => false,
+                'msg' => $exception->getMessage(),
+            ];
+        }
+    }
+
+
+
+    public function storeAnnouncement(Request $request)
+    {
+        $request->validate([
+            'title'       => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', new HTMLContent(), 'max:10240'],
+        ]);
+
+        $announcement                 = new Announcement();
+        $announcement->title          = $request->get('title');
+        $announcement->description    = $request->get('description');
+        $announcement->competition_id = $request->get('competition_id');
+        $announcement->save();
+
+
+        $competition = $this->getCompetition($request->get('competition_id'));
+
+        AnnouncementCompetitionEvent::dispatch($competition, $announcement);
+
+
+
+        $previousUrl = URL::previous();
+        $url         = $previousUrl . '#announcements';
+        return Redirect::to($url)->with(['message' => "با موفقیت ثبت شد"]);
+    }
+
+
+    // NEW
+
+
+    //User cansel match
+    public function cansel($id)
+    {
+        try {
+            $competition_id = (int) $id; // شناسه مسابقه مورد نظر
+            $this->commandHandler->registerWithdrawTournamentCommands();
+            $competition = Competition::find($competition_id);
+            $this->commandHandler->handle('withdraw-from-tournament', $competition);
+
+            return redirect()->back()->with('success', 'شما با موفقیت از مسابقه انصراف دادید.');
+        } catch (Exception $exception) {
+            return redirect()->back()->with('error', $exception->getMessage());
+        }
+    }
+
+    private function canCreateThisType($tournamentType): bool
+    {
+        $allowTypes = array_column($this->competitionService->getAvailableTypes(), "name");
+        return in_array($tournamentType, $allowTypes);
+    }
+}

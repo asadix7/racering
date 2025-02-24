@@ -1,0 +1,130 @@
+.tickets-body{
+  &__header{
+    &-left{
+      form{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        input#search-tickets{
+          width: 55px;
+          color: #abb2ba;
+          font-size: 14px;
+          font-weight: 700;
+          transition: all .3s ease-in;
+          &:focus-visible{
+            width: 150px;
+          }
+        }
+        button[type=submit]{
+          width: 15px;
+          height: 15px;
+          font-size: 15px;
+          color: #c0c8d1;
+          background-color: rgba(0,0,0,0);
+        }
+      }
+    }
+    &-tabs{
+      .tab-title{
+        &__item{
+          cursor: pointer;
+        }
+      }
+    }
+  }
+  &__title,.content-list{
+    .item__row{
+      width: 5.42% !important;
+    }
+    .item__code{
+      width: 7.61% !important;
+    }
+    .item__title{
+      width: 40% !important;
+    }
+    .item__update-date{
+      width: 12.8% !important;
+    }
+    .item__expert{
+      width: 13.8% !important;
+    }
+    .item__status{
+      width: 10.7% !important;
+      text-align: left;
+    }
+    .item__action{
+      width: 10.14% !important;
+      text-align: left;
+    }
+  }
+  
+  .content-list{
+    .content-item{
+      padding: 26px 0 !important;
+    }
+    .item__row{
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      width: 5.42% !important;
+    }
+    .item__code{
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      width: 7.61% !important;
+    }
+    .item__title{
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      width: 40% !important;
+    }
+    .item__update-date{
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      width: 12.8% !important;
+    }
+    .item__expert{
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      img{
+        max-width: 27px;
+        max-height: 26px;
+        margin-left: 15px;
+      }
+    }
+    .item__status{
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: left;
+    }
+    .item__action{
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      text-align: left;
+      a{
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        color: #545b62;
+        font-size: 15px;
+        font-weight: 700;
+        &.disabled{
+          span{
+            cursor: not-allowed;
+            color: #979fa8 !important;
+          }
+        }
+        .action-icon{
+          font-size: 17px;
+          color: #545b62;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,133 @@
+.faq-creat-left {
+	position: relative;
+	margin-bottom: 52px;
+
+	&__mains {
+		box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
+		border-radius: 16px;
+		padding: 134px 0px 149px 0px;
+		margin-bottom: 32px;
+		display: flex;
+		align-items: center;
+		flex-direction: column;
+		background: #ffffff;
+		position: relative;
+
+		&:before {
+			content: url("../img/question-faq.svg");
+			position: absolute;
+			top: 76px;
+			left: 89px;
+			animation-name: question-faq;
+			animation-duration: 4s;
+			animation-iteration-count: infinite;
+		}
+	}
+
+	&__main {
+		h1 {
+			color: #3c4349;
+			font-size: 22px;
+			font-weight: 700;
+			margin-bottom: 30px;
+			text-align: center;
+		}
+
+		p {
+			color: #9aa0a5;
+			font-size: 14px;
+			font-weight: 700;
+			margin-bottom: 47px;
+			z-index: 2;
+			text-align: center;
+
+		}
+
+		input {
+			border: 1px solid #e5e8ec;
+			background-color: #f9fafb;
+			color: #9aa0a5;
+			font-size: 14px;
+			font-weight: 700;
+			outline: none;
+			padding: 25px 25px 23px;
+			width: 518px;
+			border-radius: 8px;
+			transition: all 0.3s;
+			display: block;
+			margin: 0 auto;
+			margin-bottom: 37px;
+			transition: 0.3s;
+
+			&:focus {
+				color: #42484e;
+				padding: 25px 28px 23px;
+			}
+		}
+
+		button {
+			background-color: #dadfe4;
+			font-size: 18px;
+			font-weight: 700;
+			width: 518px;
+			padding: 27px 24px 25px 25px;
+			color: #fff;
+			border-radius: 8px;
+			text-align: right;
+			display: block;
+			margin: 0 auto;
+			outline: none;
+			transition: 0.3s;
+
+			span {
+				position: relative;
+				display: block;
+
+				&:before {
+					content: "\ea31";
+					position: absolute;
+					font-family: icomoon;
+					top: 0;
+					left: 0;
+					font-weight: 500;
+				}
+			}
+
+			&:hover{
+				background-color: #dd293f;
+				transform: translateY(-3px);			}
+		}
+	}
+
+	&__result {
+		width: 503px;
+		margin: 0 auto;
+		margin-bottom: 30px;
+
+		span {
+			color: #343b42;
+			font-size: 14px;
+			font-weight: 700;
+			display: block;
+			margin-bottom: 10px;
+		}
+
+		a {
+			color: #dd293f;
+			font-size: 14px;
+			font-weight: 700;
+			text-decoration: underline;
+			display: block;
+			line-height: 42px;
+		}
+	}
+}
+
+@keyframes question-faq {
+	0%   {left: 76px; top: 89px;}
+
+	50%  {left: 56px; top: 69px;transform: rotate(10deg)}
+
+	100% {left: 76px; top: 89px;}
+
+}

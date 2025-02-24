@@ -1,0 +1,1088 @@
+.edit-tournament {
+    //Status Cards
+    .stats {
+        display: flex;
+        align-items: center;
+        justify-content:space-between;
+        row-gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+        color: #838d98;
+        font-size: 14px;
+        font-weight: 500;
+        .stats-item {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            border: 1px solid #e3e9ed;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 334px;
+            width: 100%;
+        }
+        .stats-title {
+            font-size: 17px;
+            color: #545b62;
+        }
+    }
+    //Player list
+    .players {
+        .form-header {
+            display:flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #545b62;
+            max-width:none;
+            font-weight: 700;
+            .add-participant {
+                font-size: 12px;
+                display: flex;
+                align-items: center;
+                font-weight: 600;
+                color: #3daa4f;
+                cursor: pointer;
+                i {
+                    padding-right: 5px;
+                    transition: 0.2s ease all;
+                }
+                &:hover i {
+                    padding-right: 8px;
+                }
+            }
+        }
+        .players-body {
+            .player-item {
+                display: flex;
+                align-items: center;
+                font-weight: 600;
+                font-size: 14px;
+                color: #545b62;
+                flex-grow:1;
+                padding: 20px 10px 0;
+                &:nth-child(1) {
+                    color: #98a2ac;
+                }
+                .player-actions {
+                    width: 30%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    button {
+                        background: #fff7f7;
+                        color: #545b62;
+                        font-weight: 700;
+                        padding: 5px 10px;
+                        border-radius: 5px;
+                        transition: 0.2s ease all;
+                        &:hover {
+                            background: #efe9e9;
+                        }
+                        &.ban-button {
+                            color: #dd293f;
+                        }
+                        &.set-time {
+                            color: #3d9baa;
+                        }
+                        &.set-result {
+                            color: #3daa4f;
+                        }
+                    }
+                }
+                .player-score .number {
+                    color: #dd293f;
+                    font-weight: 700;
+                    font-size: 19px;
+                    i {
+                        font-size:13px;
+                    }
+                }
+                .player-number,.player-score {
+                    width: 10%;
+                }
+                .player-name,.player-status {
+                    width: 25%;
+                }
+                .player-number,.player-score,.player-name,.player-status {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+            }
+        }
+    }
+
+    //Invite List
+    .invites {
+        .form-header {
+            display:flex;
+            justify-content: space-between;
+            font-size: 14px;
+            color: #545b62;
+            max-width:none;
+            font-weight: 700;
+        }
+        .invites-body {
+            .invite-item {
+                display: flex;
+                align-items: center;
+                font-weight: 600;
+                font-size: 14px;
+                color: #545b62;
+                flex-grow:1;
+                padding: 20px 10px 0;
+                &:nth-child(1) {
+                    color: #98a2ac;
+                }
+                .invite-actions {
+                    width: 30%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    button {
+                        background: #fff7f7;
+                        color: #545b62;
+                        font-weight: 700;
+                        padding: 5px 10px;
+                        border-radius: 5px;
+                        transition: 0.2s ease all;
+                        &:hover {
+                            background: #efe9e9;
+                        }
+                        &.ban-button {
+                            color: #dd293f;
+                        }
+                        &.set-time {
+                            color: #3d9baa;
+                        }
+                        &.set-result {
+                            color: #3daa4f;
+                        }
+                    }
+                }
+                .invite-number {
+                    width: 10%;
+                }
+                .invite-name,.invite-status {
+                    width: 30%;
+                }
+                .player-number, .invite-name,.invite-status {
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+            }
+        }
+    }
+    //Match list
+    .matches .matches-body {
+        .match-item {
+            display: flex;
+            align-items: center;
+            font-weight: 600;
+            font-size: 14px;
+            color: #545b62;
+            flex-grow:1;
+            padding: 20px 10px 0;
+            &:nth-child(1) {
+                color: #98a2ac;
+            }
+            .match-order {
+                width: 7%;
+            }
+            .match-host,.match-guest {
+                width: 13%;
+                text-overflow: ellipsis;
+                text-align: center;
+            }
+            .match-status,.match-time {
+                width: 21%;
+                text-align: center;
+                text-overflow: ellipsis;
+            }
+            .match-time {
+                direction: ltr;
+            }
+            .match-actions {
+                width: 25%;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                button {
+                    background: #fff7f7;
+                    color: #545b62;
+                    font-weight: 700;
+                    padding: 5px 10px;
+                    border-radius: 5px;
+                    transition: 0.2s ease all;
+                    &:hover {
+                        background: #efe9e9;
+                    }
+                    &.ban-button {
+                        color: #dd293f;
+                    }
+                    &.set-time {
+                        color: #3d9baa;
+                    }
+                    &.set-result {
+                        color: #3daa4f;
+                    }
+                }
+            }
+        }
+    }
+    //Forms
+    .edit-form {
+        border: 1px solid #e3e9ed;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        font-weight: 700;
+        font-size: 14px;
+        color: #545b62;
+        .form-header {
+            width: 100%;
+            font-size: 17px;
+            color: #959ea6;
+            padding: 5px 0;
+            margin-bottom: 5px;
+        }
+        .form-body {
+            form {
+                display: flex;
+                flex-direction: column;
+            }
+            .fields {
+                label {
+                    display: flex;
+                    flex-direction: column;
+                    row-gap: 10px;
+                    margin-bottom: 15px;
+                }
+                input[type=text] {
+                    border: 1px solid #e3e9ed;
+                    color: #959ea6;
+                    font-weight: 700;
+                    font-size: 15px;
+                    padding: 13px 19px 12px;
+                    background-color: #ffffff;
+                    border-radius: 7px;
+                }
+
+                #form-match__address-label {
+                    display: flex;
+                    flex-grow: 1;
+                    flex-direction: column;
+                    color: #545b62;
+                    font-size: 14px;
+                    font-weight: 700;
+
+                    .form-match__address-container {
+                        display: flex;
+                        overflow: hidden;
+                        justify-content: flex-start;
+                        align-items: center;
+                        border: 1px solid #e3e9ed;
+                        background-color: #ffffff;
+                        border-radius: 7px;
+
+                        .form-match__address-icon {
+                            margin: 0 20px;
+                            font-size: 11px;
+                            color: #3eb151;
+                        }
+
+                        .form-match__address-message {
+                            color: #899098;
+                            font-size: 13px;
+                            font-weight: 700;
+                        }
+
+                        #form-match__address {
+                            border: none;
+                            flex-grow: 1;
+                            padding: 14px;
+                            font-weight: 700;
+                            text-align: left;
+                            color: #545b62;
+                            font-size: 14px;
+                        }
+
+                        .form-match__address-domain {
+                            overflow: hidden;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            padding: 21px 29px 16px;
+                            height: 100%;
+                            background-color: #eff2f5;
+                            span {
+                                direction: ltr;
+                                display: inline-block;
+                                line-height: 1;
+                                color: #545b62;
+                                font-size: 13px;
+                                font-weight: 700;
+                                height: 100%;
+                            }
+                        }
+                    }
+                }
+
+                div.tox {
+                    border-radius: 7px;
+                }
+            }
+            .tournament-checkboxes {
+                .custom-checkbox {
+                    margin:10px 0;
+                    &:hover label a {
+                        color: #dd293f;
+                        transition: 0.2s ease all;
+                    }
+                }
+                .is_presence {
+                    gap: 20px;
+                }
+                .is_presence label , .chances label{
+                    max-width: 320px;
+                    width: 100%;
+                }
+            }
+            .selectize-input {
+                box-shadow: none;
+                border: 1px solid #e3e9ed;
+                background-color: #ffffff;
+                border-radius: 7px;
+                padding: 13px 19px 12px;
+                margin-top: 18px;
+            }
+            .buttons {
+                margin:10px 0 5px;
+                display: flex;
+                column-gap:15px;
+                button {
+                    color: #2d2d2d;
+                    font-size: 16px;
+                    font-weight: 500;
+                    border-radius: 7px;
+                    padding: 16px 17px;
+                    margin:0 3px;
+                    opacity: 0.85;
+                    transition: 0.2s ease all;
+                    background: #eee;
+                    &:hover {
+                        opacity: 1;
+                    }
+                    &:disabled {
+                        color: #545b62 !important;
+                        background-color: #e1e2e3 !important;
+                    }
+                    &.success {
+                        color: #fff;
+                        background-color: #3daa4f;
+                    }
+                    &.error {
+                        color: #fff;
+                        background-color: #dd293f;
+                    }
+                    &.info {
+                        color: #fff;
+                        background-color: #3d9baa;
+                    }
+                }
+                button:disabled,input:disabled,select:disabled {
+                    opacity: 0.8;
+                }
+            }
+            #dropzone {
+                border:none;
+            }
+        }
+    }
+    //Popups
+    #add-participant {
+        .first-step {
+            align-items: center;
+            justify-content: space-between;
+            flex-direction:column;
+            gap: 20px;
+            button {
+                width: 70%;
+                font-size: 16px;
+                font-weight: 600;
+                border-radius: 10px;
+                padding: 20px 10px;
+                transition: 0.2s ease;
+                span {
+                    padding: 0 3px;
+                    transition: 0.2s ease;
+                }
+                &:hover span {
+                    padding: 0;
+                }
+                &.registered {
+                    background: #3daa4f;
+                    color: #fff;
+                    &:hover {
+                        background: #dcdcdc;
+                        color: #3daa4f;
+                    }
+                }
+                &.unregistered {
+                    background: #3d9baa;
+                    color: #fff;
+                    &:hover {
+                        background: #dcdcdc;
+                        color: #3d9baa;
+                    }
+                }
+            }
+        }
+
+        // User invite input
+        input.invite_input {
+            direction: ltr;
+        }
+        .step {
+            display: none;
+            &.active {
+                display: flex;
+            }
+            button {
+                &.return {
+                    font-size: 14px;
+                    font-weight: 600;
+                    color: #848e98;
+                    opacity: 0.8;
+                    background: transparent;
+                    display: flex;
+                    align-items: center;
+                    transition: 0.2s ease all;
+                    &:hover {
+                        opacity: 1;
+                    }
+                    i {
+                        color: #3d9baa;
+                        font-size: 10px;
+                        margin-left: 3px;
+                        transition: 0.2s ease all;
+                    }
+                    &:hover i {
+                        margin-left: 5px;
+                    }
+                }
+            }
+        }
+        .invite-container {
+            width: 100%;
+            .invite-list {
+                margin-top: 10px;
+                display: flex;
+                max-height: 200px;
+                overflow-y: scroll;
+                justify-content: space-between;
+                row-gap: 5px;
+                flex-direction: column;
+                li {
+                    display: flex;
+                    column-gap: 13px;
+                    align-items: center;
+                    justify-content: space-around;
+                    font-weight: 500;
+                    cursor: pointer;
+                    padding:5px 10px;
+                    margin: 0 5px;
+                    border-radius: 5px;
+                    background: #fff;
+                    transition: all 0.2s ease;
+                    &:hover {
+                        background: #f5f5f5;
+                    }
+                    .avatar {
+                        width: 45px;
+                        img {
+                            border-radius: 50%;
+                        }
+                    }
+                    .info {
+                        display: flex;
+                        justify-content: space-between;
+                        width: 100%;
+                        column-gap: 5px;
+                        max-width: 150px;
+                        .name, .username {
+                            width: 50%;
+                            text-overflow: ellipsis;
+                            overflow: hidden;
+                            white-space: nowrap;
+                        }
+                        .username {
+                            direction: ltr;
+                            text-align: left;
+                        }
+                    }
+                    b {
+                        font-weight: 600;
+                    }
+                }
+            }
+        }
+    }
+}
+
+.tickets-body__header-left a.open-tournament {
+    color: #dd293f;
+}
+.tickets-body__header-left a.open-tournament span {
+    margin-right: 5px;
+}
+.edit-tournament .stats {
+    display: flex;
+    align-items: center;
+    justify-content:space-between;
+    row-gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+    color: #838d98;
+    font-size: 14px;
+    font-weight: 500;
+}
+.edit-tournament .stats .stats-item {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    border: 1px solid #e3e9ed;
+    border-radius: 10px;
+    text-align: center;
+    max-width: 334px;
+    width: 100%;
+}
+.edit-tournament .stats .stats-title {
+    font-size: 17px;
+    color: #545b62;
+}
+.edit-tournament .section {
+    width: 100%;
+}
+.edit-tournament .section .section-header {
+    display: flex;
+}
+.edit-tournament .section .section-header {
+    display:flex;
+    justify-content: space-between;
+    font-size: 14px;
+    color: #545b62;
+    max-width:none;
+    font-weight: 700;
+}
+.players-body .player-item ,.matches-body .match-item {
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: #545b62;
+    flex-grow:1;
+    padding: 20px 10px 0;
+}
+.matches-body .step-title {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    color:#3e444b;
+    padding-top: 20px;
+
+}
+.matches-body .step-title hr {
+    width: 30%;
+    border-top: 1px dashed #dd293f;
+}
+.matches-body .match-item.ended{
+    opacity: 0.8;
+}
+.players-body .player-item:nth-child(1),.matches-body .match-item:nth-child(1){
+    color: #98a2ac;
+}
+.players-body .player-item .player-score span.number {
+    color: #dd293f;
+    font-weight: 700;
+    font-size: 19px;
+}
+.players-body .player-item .player-score span.number i {
+    font-size:13px;
+}
+.players-body .player-item .player-number,.players-body .player-item .player-score {
+    width: 10%;
+}
+.players-body .player-item .player-name,.players-body .player-item .player-status {
+    width: 25%;
+}
+.matches-body .match-item .match-order {
+    width: 10%;
+}
+.matches-body .match-item .match-host,.matches-body .match-item .match-guest {
+    width: 15%;
+    text-overflow: ellipsis;
+}
+.matches-body .match-item .match-status {
+    width: 30%;
+    text-align: center;
+    text-overflow: ellipsis;
+}
+.players-body .player-item .player-actions,.matches-body .match-item .player-actions {
+    width: 30%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.players-body .player-item .player-actions button,.matches-body .match-item .match-actions button {
+    background: #fff7f7;
+    color: #545b62;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 5px;
+    transition: 0.2s ease all;
+}
+.players-body .player-item .player-actions button:hover,.matches-body .match-item .match-actions button:hover {
+    background: #efe9e9;
+}
+.players-body .player-item .player-actions button.ban-button {
+    color: #dd293f;
+}
+.matches-body .match-item .match-actions button.set-time {
+    color: #3d9baa;
+}
+.matches-body .match-item .match-actions button.set-result {
+    color: #3daa4f;
+}
+.matches-body .match-item .match-actions button.disabled {
+    color: #848d96 !important;
+    pointer-events: none;
+}
+.players .section-header .add-participant {
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+    color: #3daa4f;
+    cursor: pointer;
+}
+.players .section-header .add-participant i {
+    padding-right: 5px;
+    transition: 0.2s ease all;
+}
+.players .section-header .add-participant:hover i{
+    padding-right: 8px;
+}
+#add-participant .box-div__steps .first-step {
+    align-items: center;
+    justify-content: space-between;
+    flex-direction:column;
+    gap: 20px;
+}
+#add-participant .box-div__steps .first-step button {
+    width: 70%;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 20px 10px;
+    transition: 0.2s ease;
+}
+#add-participant .box-div__steps .first-step button span {
+    padding: 0 3px;
+    transition: 0.2s ease;
+}
+#add-participant .box-div__steps .first-step button:hover span {
+    padding: 0;
+}
+#add-participant .box-div__steps .first-step button.registered {
+    background: #3daa4f;
+    color: #fff;
+}
+#add-participant .box-div__steps .first-step button.registered:hover {
+    background: #dcdcdc;
+    color: #3daa4f;
+}
+#add-participant .box-div__steps .first-step button.unregistered {
+    background: #3d9baa;
+    color: #fff;
+}
+#add-participant .box-div__steps .first-step button.unregistered:hover {
+    background: #dcdcdc;
+    color: #3d9baa;
+}
+#add-participant .box-div__steps .step {
+    display: none;
+}
+#add-participant .box-div__steps .step.active {
+    display: flex;
+}
+#add-participant input.user_ids {
+    direction: ltr;
+}
+#add-participant .box-div__steps .step button.return {
+    font-size: 14px;
+    font-weight: 600;
+    color: #848e98;
+    opacity: 0.8;
+    background: transparent;
+    display: flex;
+    align-items: center;
+    transition: 0.2s ease all;
+}
+#add-participant .box-div__steps .step button.return i {
+    color: #3d9baa;
+    font-size: 10px;
+    margin-left: 3px;
+    transition: 0.2s ease all;
+}
+#add-participant .box-div__steps .step button.return:hover {
+    opacity: 1;
+}
+#add-participant .box-div__steps .step button.return:hover i {
+    margin-left: 5px;
+}
+.tournament-settings .edit-form {
+    border: 1px solid #e3e9ed;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #545b62;
+    font-weight: 700 !important;
+}
+.tournament-settings .edit-form .form-header {
+    width: 100%;
+    font-size: 17px;
+    color: #959ea6;
+    padding: 5px 0;
+    margin-bottom: 5px;
+}
+.tournament-settings .edit-form .form-body form {
+    display: flex;
+    flex-direction: column;
+}
+.tournament-settings .edit-form .form-body .fields label {
+    display: flex;
+    flex-direction: column;
+    row-gap: 10px;
+    margin-bottom: 15px;
+}
+.tournament-settings .edit-form .form-body .fields input[type=text] {
+    border: 1px solid #e3e9ed;
+    color: #959ea6;
+    font-size: 15px;
+    padding: 13px 19px 12px;
+    background-color: #fff;
+    border-radius: 7px;
+}
+.tournament-settings .edit-form .form-body .fields div.tox {
+    border-radius: 7px;
+}
+.tournament-settings .edit-form .form-body .tournament-checkboxes .custom-checkbox {
+    margin:10px 0;
+}
+.tournament-settings .edit-form .form-body .tournament-checkboxes .is_presence label,.tournament-settings .edit-form .form-body .tournament-checkboxes .chances label {
+    max-width: 320px;
+    width: 100%;
+}
+.tournament-checkboxes .is_presence {
+    gap: 20px;
+}
+.tournament-settings .edit-form .form-body .selectize-input{
+    box-shadow: none;
+    border: 1px solid #e3e9ed;
+    background-color: #ffffff;
+    border-radius: 7px;
+    padding: 13px 19px 12px;
+    margin-top: 18px;
+}
+.tournament-settings .edit-form .form-body .buttons {
+    margin:5px 0;
+    display: flex;
+    column-gap:15px;
+}
+.tournament-settings .edit-form .form-body .buttons button {
+    color: #2d2d2d;
+    font-size: 16px;
+    font-weight: 700;
+    border-radius: 7px;
+    padding: 19px 30px 18px;
+    background: #eee;
+}
+.tournament-settings .edit-form .form-body .buttons button.success {
+    color: #fff;
+    background-color: #3eb151;
+}
+.tournament-settings .edit-form .form-body .buttons button.error {
+    color: #fff;
+    background-color: #961323;
+}
+.tournament-settings .edit-form .form-body .buttons button.info {
+    color: #fff;
+    background-color: #3d9baa;
+}
+.tournament-settings .edit-form .form-body #dropzone {
+    border:none;
+}
+.custom-checkbox:hover label a {
+    transition: 0.2s ease all;
+}
+.custom-checkbox:hover label a {
+    color: #dd293f;
+}
+.tournament-settings .edit-form .form-body .buttons button:disabled,.tournament-settings .edit-form .form-body .buttons input:disabled,.tournament-settings .edit-form .form-body .buttons select:disabled {
+    opacity: 0.8;
+}
+input#invite_input {
+    direction: ltr;
+}
+.invite-container {
+    width: 100%;
+}
+.invite-container ul.invite-list {
+    margin-top: 10px;
+    display: flex;
+    max-height: 200px;
+    overflow-y: scroll;
+    justify-content: space-between;
+    row-gap: 5px;
+    flex-direction: column;
+}
+.invite-container ul.invite-list li {
+    display: flex;
+    column-gap: 13px;
+    align-items: center;
+    justify-content: space-around;
+    font-weight: 500;
+    cursor: pointer;
+    padding:5px 10px;
+    margin: 0 5px;
+    border-radius: 5px;
+    background: #fff;
+    transition: all 0.2s ease;
+}
+.invite-container ul.invite-list li:hover {
+    background: #f5f5f5;
+}
+.invite-container ul.invite-list li .avatar {
+    width: 45px;
+}
+.invite-container ul.invite-list li .info {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    column-gap: 5px;
+    max-width: 150px;
+}
+.invite-container ul.invite-list li .info .name,.invite-container ul.invite-list li .info .username {
+    width: 50%;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.invite-container ul.invite-list li .info .username {
+    direction: ltr;
+    text-align: left;
+}
+.invite-container ul.invite-list li b {
+    font-weight: 600;
+}
+.invite-container ul.invite-list li .avatar img {
+    border-radius: 50%;
+}
+.invite-actions {
+    margin-top:10px;
+}
+.invite-actions p {
+    color: #4d535b;
+    font-weight:600;
+}
+.invite-actions button {
+    padding: 7px 15px;
+    border-radius: 3px;
+    font-weight: 500;
+    color: #fff;
+    font-size: 14px;
+    margin-left: 5px;
+    transition: 0.2s ease all;
+}
+.invite-actions button.accept-button:hover {
+    color:#3daa4f;
+    background: #ededed;
+}
+.invite-actions button.accept-button {
+    background: #3daa4f;
+}
+.invite-actions button.deny-button:hover {
+    color:#dd293f;
+    background: #ededed;
+}
+.invite-actions button.deny-button {
+    background: #dd293f;
+}
+.dropzone .dz-preview {
+    z-index:1 !important;
+    border-radius: 10px;
+}
+.dropzone .dz-preview.asThumbnail {
+    box-shadow: 0 0 10px -4px #3DAA4F !important;
+    -webkit-box-shadow: 0 0 10px -4px #3DAA4F !important;
+}
+.dropzone .dz-preview.asBanner {
+    box-shadow: 0 0 10px -4px #dd293f;
+    -webkit-box-shadow: 0 0 10px -4px #dd293f;
+}
+.dz-preview[data-type=png],.dz-preview[data-type=png] *,
+.dz-preview[data-type=jpg],.dz-preview[data-type=jpg] *,
+.dz-preview[data-type=jpeg],.dz-preview[data-type=jpeg] * {
+    cursor: pointer !important;
+}
+.admin-action .icon-star-fill {
+    color: #dd293f;
+    font-size:12px;
+    margin-left: 3px;
+}
+/* popup's */
+.overlay {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    z-index: 5;
+}
+.popup {
+    border-radius: 5px;
+    width: 100%;
+    height: 100%;
+    transition: all 1s ease;
+    position: absolute;
+    max-height: 100vh;
+    overflow-y: auto;
+}
+#set-result .set-score {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 0 auto;
+}
+#set-result .set-score input[type=number] {
+    text-align: center;
+}
+#set-result .set-score span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+#set-result .set-score span a {
+    font-size:13px;
+    max-width: 100px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #545b62;
+    margin-right: 3px;
+}
+#set-result .set-score span a:before {
+    content: '«';
+    color:#545b62;
+}
+#set-result .set-score span a:after {
+    content: '»';
+    color:#545b62;
+}
+#set-result .choose-winner {
+    cursor: pointer;
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+    padding: 5px 0;
+}
+#set-result .choose-winner input {
+    display: none !important;
+}
+#set-result .choose-winner label {
+    background: rgba(0,0,0,.06);
+    transition: 0.2s ease all;
+    color: #545b62;
+    text-align: center;
+    padding: 10px 3px;
+    margin: 0;
+    border-radius: 6px;
+    user-select: none;
+    box-shadow: 0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px 0 rgba(0,0,0,.06);
+}
+#set-result .choose-winner label:hover {
+    box-shadow: 0 2px 10px 0 rgba(0,0,0,.1),0 1px 2px 0 rgba(0,0,0,.06);
+}
+#set-result .choose-winner input:checked + label {
+    background: #fff;
+}
+#set-result .choose-winner input#host:checked + label {
+    color: #3daa4f;
+}
+#set-result .choose-winner input#tie:checked + label {
+    color: #3d9baa;
+}
+#set-result .choose-winner input#guest:checked + label {
+    color: #3daa4f;
+}
+#set-result .checkbox.ended {
+    color: #dd293f;
+}
+/* customize persian date picker */
+.datepicker-plot-area {
+    font:13px yekanbakh !important;
+    border-radius: 10px !important;
+    box-shadow:0 0 5px rgba(0,0,0,0.2) !important;
+}
+.datepicker-plot-area .datepicker-day-view .table-days {
+    font-weight: 300 !important;
+}
+.datepicker-plot-area .datepicker-time-view input {
+    font-weight: 500 !important;
+}
+.datepicker-plot-area .datepicker-time-view {
+    float: unset !important;
+    display: flex !important;
+    justify-content: center !important;
+}
+.datepicker-plot-area-inline-view .datepicker-time-view {
+    flex-direction: row-reverse !important;
+}
+.datepicker-navigator {
+    direction: ltr !important;
+}
+.second-divider {
+    display: none !important;
+}
+
+/* Request Loader Screen */
+.request-loader {
+    display: none;
+    z-index: 99;
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.6);
+    width: 100%;
+    height: 100%;
+}
+.request-loader .loader-screen {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.request-loader .loader-animation {
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+/* End of Request Loader Screen */

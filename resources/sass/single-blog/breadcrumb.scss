@@ -1,0 +1,48 @@
+.breadcrumb {
+	display: flex;
+	align-items: center;
+	margin-bottom: 32px;
+
+	i {
+		font-size: 15px;
+		color: #c5ced8;
+		margin-left: 19px;
+	}
+
+	ul {
+		display: flex;
+		align-items: center;
+
+		li {
+			margin-left: 25px;
+
+			a {
+				color: #919ba4;
+				font-size: 13px;
+				font-weight: 700;
+				font-style: normal;
+				letter-spacing: normal;
+				position: relative;
+
+				&:after {
+					content: "\e931";
+					font-family: icomoon;
+					position: absolute;
+					font-size: 7px;
+					color: #c5ced8;
+					left: -18px;
+					bottom: 4px;
+
+				}
+			}
+		}
+	}
+
+	&__last {
+		color: #afbac6;
+		font-size: 13px;
+		font-weight: 700;
+	}
+
+
+}

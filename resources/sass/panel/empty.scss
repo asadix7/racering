@@ -1,0 +1,30 @@
+ .empty-body{
+   &__header{
+     display: flex;
+     justify-content: flex-start;
+     align-items: center;
+     border-bottom: 1px solid #e9ecee;
+     &-text{
+       color: #959ea6;
+       font-size: 17px;
+       font-weight: 700;
+       margin-bottom: 35px;
+     }
+   }
+   &__main{
+     display: flex;
+     justify-content: center;align-items: center;flex-direction: column;
+     padding: 168px 300px;
+     &-icon{
+       font-size: 120px;
+       color: #e6e9ed;
+     //  todo: change icon bordered
+     }
+     &-text{
+       color: #bcc5ce;
+       font-size: 21px;
+       font-weight: 500;
+       margin-top: 44px;
+     }
+   }
+ }

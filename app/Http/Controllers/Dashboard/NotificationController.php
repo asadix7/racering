@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Http\Controllers\Controller;
+use App\Models\Competition\Competition;
+use App\Models\Invite;
+use App\Notifications\InvitedNotifications;
+use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+
+class NotificationController extends Controller
+{
+    public const PER_PAGE = 5;
+
+    //Get Authenticated User
+    private $user;
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware(function ($request, $next) {
+            $this->user = Auth::user();
+            return $next($request);
+        });
+    }
+
+    // Just Show a View
+    public function myNotifications()
+    {
+
+        return view('frontend.dashboard.notifications', [
+            'user' => $this->user,
+            'notificationsTypes' => array_keys(config('app.dashboard.notificationName')),
+        ]);
+    }
+    public function ajaxNotifications(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'page'   => ['nullable', 'integer', 'min:1'],
+            'status' => ['nullable', 'integer', 'in:0,1,2'], //its a Filter => 0 is Unread,1 is Read,2 is All
+            's'      => ['nullable', 'string'],
+            'notificationType'      => ['nullable', 'integer'],
+        ]);
+        $result = [];
+        if ($validator->fails()) {
+            $result['ok']  = false;
+            $result['msg'] = $validator->messages()->first(); // Show First Error
+        } else {
+            $result['currentPage'] = $page = $request->has('page') ? (int)$request->get('page') : 1;
+            $result['perPage']     = self::PER_PAGE;
+            $skip                  = ($page * self::PER_PAGE) - self::PER_PAGE;
+            $status                = $request->has('status') ? (int)$request->get('status') : 2;
+
+
+
+            $notifications = $this->user->morphMany(DatabaseNotification::class, 'notifiable')
+                ->orderByRaw('created_at DESC') //Must Sort Notification's Unread First
+                ->whereIn('type', config('app.dashboard.notificationTypes'));
+
+
+            $notificationType = $request->get('notificationType',-1);
+
+
+            //Search
+            if ($request->has('s')) {
+                $search = $request->get('s');
+                $notifications->where(function ($query) use ($search) {
+                    $query->where('type', 'LIKE', "%$search%")
+                        ->orWhere("data->title","LIKE","%$search%")
+                        ->orWhere('data->text', 'LIKE', "%$search%")
+                        ->orWhere('data->type', 'LIKE', "%$search%");
+                });
+            }
+            if ($notificationType>= 0) {
+                $allNotificationCats= array_keys(config('app.dashboard.notificationName'));
+
+                $getTypesOfCat = $allNotificationCats[$notificationType];
+                $getTypesName = config('app.dashboard.notificationName')[$getTypesOfCat];
+
+                $notifications->where(function ($query) use ($getTypesName) {
+                    $query->whereIn('type',$getTypesName);
+                });
+            }
+
+            //Status ID
+            if ($status == 0) {
+                // Notifications unread
+                $notifications->whereNull('read_at');
+            } elseif ($status == 1) {
+                // Notifications read
+                $notifications->whereNotNull('read_at');
+            }
+
+
+
+
+            $result['countAll']      = $notifications->count();
+            $result['notifications'] = $notifications->skip($skip)
+                ->take(self::PER_PAGE)->get()->map(function ($notification) {
+                $v    = verta($notification->created_at);
+                $data = [
+                    'id'           => $notification->id,
+                    'data'         => @$notification->data,
+                    'type'         => $notification->type,
+                    'markedAsRead' => !is_null($notification->read_at),
+                    'createdAt'    => [
+                        'date' => $v->format('Y.n.j'),
+                        'time' => $v->format('H:i'),
+                    ],
+                ];
+
+                //Append Status For Invite Requests
+                if ($notification->type == InvitedNotifications::class) {
+                    $invite = Invite::find(@$notification->data['invite_id']);
+                    if (!is_null($invite)) {
+                        $data['status'] = [
+                            'code' => $invite->status,
+                            'text' => $invite->status(),
+                        ];
+                    }
+                }
+                return $data;
+            });
+        }
+        return $result;
+    }
+    public function markAsRead(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id' => ['required', 'string'],
+        ]);
+        $result = [];
+        if ($validator->fails()) {
+            $result['ok']  = false;
+            $result['msg'] = $validator->messages()->first(); // Show First Error
+        } else {
+            $notification = $this->user->notifications()->firstWhere(['id' => $request->get('id')]);
+            if (is_null($notification)) {
+                $result['ok']  = false;
+                $result['msg'] = 'اعلان مورد نظر یافت نشد';
+            } else {
+                $notification->markAsRead();
+                $result['ok'] = true;
+            }
+        }
+        return $result;
+    }
+
+    // Accept Or Deny Invite Request
+    public function inviteResponse(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id'      => ['required', 'string'],
+            'confirm' => ['required', 'boolean'],
+        ]);
+        $result = [];
+        if ($validator->fails()) {
+            $result['ok']  = false;
+            $result['msg'] = $validator->messages()->first(); // Show First Error
+        } else {
+            $invite = $this->user->invites()->find($request->get('id'));
+            if (is_null($invite)) {
+                $result['ok']  = false;
+                $result['msg'] = 'دعوتنامه ای یافت نشد';
+            } else {
+                if ($invite->status === 1) {
+                    if ((bool) $request->get('confirm')) {
+                        /** @var Competition $competition */
+                        $competition = $invite->competition()->first();
+                        if (!is_null($competition)) {
+                            $competition->participateAction($this->user);
+                            $invite->status = 3;
+                            $invite->save();
+                            $result['ok']     = true;
+                            $result['msg']    = 'دعوتنامه تایید شد';
+                            $result['status'] = $invite->status();
+                        } else {
+                            $result['ok']  = false;
+                            $result['msg'] = 'مسابقه ای یافت نشد';
+                        }
+                    } else {
+                        $invite->status = 2;
+                        $invite->save();
+                        $result['ok']     = true;
+                        $result['msg']    = 'دعوتنامه رد شد';
+                        $result['status'] = $invite->status();
+                    }
+                } else {
+                    $result['ok']  = false;
+                    $result['msg'] = 'دعوتنامه منقضی شده است';
+                }
+            }
+        }
+        return $result;
+    }
+
+    //
+    public function readAll(Request $request)
+    {
+        $this->user->unreadNotifications->markAsRead();
+        return redirect()->route('dashboard.notifications');
+    }
+}

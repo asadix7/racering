@@ -1,0 +1,31 @@
+.panel-main{
+	display: flex;
+	justify-content: flex-start;
+	align-items: flex-start;
+	background: #f9fafb;
+	padding: 38px 0;
+	.panel-body{
+		flex-grow: 1;
+		margin-right: 30px;
+		overflow: hidden;
+		position: relative;
+	}
+}
+
+@import "right-sidebar";
+@import "edit-tournament";
+@import "dashboard";
+@import "create-match";
+@import "history-game";
+@import "matches";
+@import "awards";
+@import "favorite-matches";
+@import "message";
+@import "account-setting";
+@import "pro";
+@import "financial-records";
+@import "wallet";
+@import "empty";
+@import "tickets";
+@import "reply-ticket";
+@import "new-ticket";

@@ -1,0 +1,209 @@
+@inject('requestData', 'Illuminate\Http\Request')
+@extends('frontend.dashboard.layouts.master')
+@section('title','لیست تورنومنت ها')
+@section('content')
+    <style>
+        .tab-title__item{
+            margin-left: 29px;
+        }
+        .tab-title .active{
+            border-bottom: 2px solid #dd293f;
+            color: #dd293f;
+        }
+        .message-body__header{
+            font-size: 14px;
+            font-weight: 700;
+            margin-left: 29px;
+            padding-bottom: 32px;
+            transition: all .3s ease-in;
+            color: #959ea6;
+            font-weight: 700;
+        }
+        .cansel_route{
+            background-color: #e52d2d;
+            border-radius: 7px;
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 18px 28px 16px;
+
+        }
+
+    </style>
+                <div class="history-game-body">
+
+                    <div class="message-body__header">
+                        <div class="message-body__header-title">
+                            لیست تورنومنت ها
+                        </div>
+                        <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
+                            <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
+                                <div class="tab-title__item {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
+                                    <a href="{{route('dashboard.competitions.plays', ['status' => 0])}}">همه </a>
+                                </div>
+                                @foreach(config('app.competitionStatuses') as $type)
+                                    @if($type['status_id'] <6 )
+                                        <div class="tab-title__item {{ $requestData->get('status')==$type['status_id']  ?  "active" : "" }}  "  >
+                                            <a href="{{route('dashboard.competitions.plays', ['status' => $type['status_id']])}}">{{@$type['name']}} </a>
+                                        </div>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </div>
+
+
+                        <div class="message-body__header-search">
+                            <form action="">
+                                <label>
+                                    <input class="message-search__input" value="<?php echo e($requestData->get('s') ?? ""); ?>" name="s" type="search" placeholder="جستجو">
+                                </label>
+                                <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                            </form>
+                        </div>
+
+                    </div>
+
+
+
+                    <div class="history-game-body__table"></div>
+                    <div class="history-game-body__pagination"></div>
+                </div>
+@endsection
+@section('script')
+    <script>
+        let playsData = {'page': 1}
+        $(document).ready(function(){
+            const urlParams = new URLSearchParams(window.location.search);
+            if(urlParams.has('s')){
+                playsData.s = urlParams.get('s');
+                $('input#search-tickets').val(urlParams.get('s'));
+            }
+            ajaxPlays();
+
+
+            $(document).on('click','.cansel_route',function(e){
+                e.preventDefault();
+                let link = $(this).attr("href");
+
+
+                let cancellationRole ="اگر تورنومنت شروع شده باشه همه مسابقات رو مبازه ۳- ۰  بازنده خواهید شد و هزینه ثبت نام برگشت داده نمیشود " +
+                    "در صورتی که 48 ساعت قبل از شروع مسابقه درخواست انصراف بدهید هزینه ثبت نام برگشت داده میشود ";
+
+
+                Swal.fire({
+                    icon: 'info',
+                    title: 'آیا از انصراف بازی مطمئن هستید ، در صورت انصراف هزینه ورودی  ؟',
+                    text: cancellationRole,
+                    showCancelButton: true,
+                    confirmButtonText: `تایید`,
+                    cancelButtonText: `لغو`,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.location.href = link;
+
+                    }
+                });
+
+
+
+
+
+            });
+
+
+
+        });
+
+
+
+
+
+        $(document).on('click','.history-game-body__pagination li[data-page]',function(){
+            //Paginate Play History
+            $('.history-game-body').addClass('loading');
+            playsData.page = $(this).data('page');
+            ajaxPlays();
+        });
+
+
+        function ajaxPlays(){
+            playsData.status = {{$requestData->get('status') ?? 0 }} ;
+            playsData.s ="{{$requestData->get('s') ?? 0 }} " ;
+
+            ajaxLoadingTab(`.history-game-body__table`);
+            $.ajax({
+                url: `{{route('dashboard.competitions.plays.ajax')}}`,
+                type: "GET",
+                data: playsData,
+                success: function (response){
+                    let html = '';
+                    if (response.competitions.length > 0){
+                        html += `<ul class="history-game-body__table-list">
+                                    <li class="history-game-body__table-item">
+                                        <h5 class="history-game__item-head-name-match">نام مسابقه</h5>
+                                        <h5 class="history-game__item-head-name-game">بازی</h5>
+                                        <h5 class="history-game__item-head-type-game">نوع بازی</h5>
+                                        <h5 class="history-game__item-head-publisher">گردآورنده</h5>
+                                        <h5 class="history-game__item-head-date">تاریخ</h5>
+                                        <h5 class="history-game__item-head-status">وضعیت </h5>
+                                        <h5 class="history-game__item-head-rate">رتبه من</h5>
+                                        <h5 class="history-game__item-head-status">عملیات</h5>
+                                    </li>`;
+                        let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
+                        response.competitions.forEach(function(competition){
+                            let can_cansel = '';
+                            if(competition.game.cansel_route)
+                             can_cansel =` <a class="cansel_route" href="${competition.game.cansel_route}">انصراف</a>`;
+
+                            html += `<li class="history-game-body__table-item">
+                                        <div class="history-game-body__table-main">
+                                            <div class="table-item__top">
+                                                <div class="table-item__top-name-match">
+                                                ${competition.status.status_id === 3?`<div class="table-item__top-active-match"><div class="table-item__top-active-match-layer1"><span></span></div></div>`:``}
+                                                <h4><a href="${competition.url}">${competition.title}</a></h4></div>
+                                                <h4 class="table-item__top-name-game"><a href="${competition.game.url}">${competition.game.name}</a></h4>
+                                                <h4 class="table-item__top-type-game">${competition.type}</h4>
+                                                <h4 class="table-item__top-publisher"><a href="${competition.creator.url}">${competition.creator.displayName}</a></h4>
+                                                <h4 class="table-item__top-date">${competition.createdAt}</h4>
+                                                <h4 class="table-item__top-status green">${competition.status.name}</h4>
+                                                <div class="table-item__top-rate">
+                                                    <span class="table-item__top-rate-number">${competition.game.placement}</span>
+                                                    <span class="table-item__top-rate-icon icon-chart"></span>
+                                                </div>
+                                                <div class="table-item__top-rate ">
+                                                    ${can_cansel}
+                                                </div>
+
+                                            </div>
+                                            <div class="table-item__bottom">`;
+                            if(competition.notification){
+                                html += `<div class="table-item__message">
+                                            <span class="table-item__message-icon icon-message21"></span>
+                                            <div class="table-item__message-message">
+                                                <span>${competition.notification.text}</span>
+                                            </div>
+                                        </div>
+                                        <div class="table-item__date"><span>${competition.notification.time}</span></div>`;
+                            }
+                            html += `</div>
+                                    </div>
+                                    </li>`;
+                            rowCounter++;
+                        });
+                        html += `</ul>`;
+                        generatePagination('.history-game-body__pagination',response.currentPage,response.perPage,response.countAll);
+                        $(`.history-game-body__table`).html(html);
+                    }else {
+                        $(`.history-game-body__table`).html($('.empty-container').html());
+                        $(`.history-game-body__pagination`).html('');
+                    }
+                    $('.history-game-body').removeClass('loading');
+                },
+                error: function (xhr){
+                    showError(xhr.status);
+                    $('.history-game-body').removeClass('loading');
+                }
+            });
+        }
+    </script>
+@endsection

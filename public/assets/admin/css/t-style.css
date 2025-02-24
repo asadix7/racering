@@ -1,0 +1,91 @@
+.t-notification {
+    border: 1px solid #cccccc;
+    border-radius: 10px;
+    min-height: 120px;
+    padding-bottom: 12px;
+}
+
+.t-notification-title span:first-child {
+    color: #dd293f;
+    font-weight: bold;
+}
+
+.t-notification-title span:nth-child(2) {
+    color: rgba(0, 0, 0, 0.5);
+    position: relative;
+    top: -2px;
+    color: white;
+    font-size: 9px;
+}
+
+.t-notification-infos {
+    margin-left: 20px;
+}
+
+.t-notification-infos span:last-child {
+    margin-left: 5px;
+}
+
+@media (max-width: 767.98px) {
+    .t-notification-infos span:first-child {
+        position: absolute;
+        right: 17px;
+    }
+
+    .t-notification-infos span:nth-child(2) {
+        position: absolute;
+        left: 128px;
+    }
+
+    .t-notification-infos span:last-child {
+        position: absolute;
+        left: 7px;
+    }
+}
+
+@media (max-width: 425px) {
+
+    .t-notification-infos span:nth-child(2) {
+        position: absolute;
+        left: 72px;
+    }
+
+    .t-notification-infos span:first-child {
+        position: absolute;
+        left: 84px;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .t-notification-inner-body {
+        margin-top: 46px;
+    }
+}
+
+
+@media (max-width: 320px) {
+
+    .t-notification-inner-body h5 {
+        font-size: 13px;
+        top: 35px !important;
+    }
+
+    .t-notification-infos span:first-child {
+        position: absolute;
+        left: 83px;
+    }
+
+    .t-notification-infos span:nth-child(2) {
+        position: absolute;
+        left: 75px;
+    }
+}
+
+.red {
+    color: #dd293f;
+}
+
+.read {
+    opacity: 0.6;
+}

@@ -1,0 +1,662 @@
+<?php
+
+namespace App\Http\Controllers\Frontend;
+
+use App\Events\PostUserTaged;
+use App\Events\User\UserTweetTaged;
+use App\Http\Controllers\Controller;
+use App\Models\Medal;
+use App\Models\Tweet;
+use App\Models\User;
+use App\Notifications\NewTweetProfile;
+use App\Notifications\NewTweetProfileFlowers;
+use App\Notifications\TweetReply;
+use App\Rules\CleanHtml;
+use App\Rules\Filtering;
+use App\Services\UserReport\DTO\UserReportDTO;
+use App\Services\UserReport\Exceptions\InvalidReportStatusException;
+use App\Services\UserReport\Interfaces\UserReportCommandInterface;
+use Exception;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Validator;
+
+class ProfileController extends Controller
+{
+    use \App\Traits\CleanHtml;
+
+    /**
+     * @var false
+     */
+    private $action_for_wall;
+
+    protected UserReportCommandInterface $userReportCommandService;
+    public function __construct(UserReportCommandInterface $userReportCommandService )
+    {
+        $this->userReportCommandService = $userReportCommandService;
+
+    }
+
+    public const TWEET_PER_PAGE = 4;
+    public const FILE_TERMS     = [
+        'audio' => [
+            'mimes' => ['mp3', 'wav', 'ogg'],
+            'max'   => 10240,
+        ],
+        'video' => [
+            'mimes' => ['mp4', 'mkv', 'mov'],
+            'max'   => 10240,
+        ],
+        'photo' => [
+            'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+            'max'   => 2048,
+        ],
+    ];
+
+    public function index($username, Request $request)
+    {
+        $user = User::where('username', $username)
+                ->first();
+
+        $profileGames = [];
+        if($user){
+            $profileGames = $user->profileGames()
+                ->with('console')
+                ->get();
+        }
+
+
+
+        if ($this->isInactive($request, $user)) {
+            return redirect('/')->with('error', 'حساب کاربری این کاربر غیرفعال است.');
+        }
+        if ($this->youAreBlock($request, $user)) {
+            return back();
+        }
+
+        $medals = $user->join('participants', function ($join) {
+            $join->on('users.id', '=', 'participants.participant_id')
+                ->where('participants.participant_type', '=', 'User');
+        })->join('medals', function ($join) {
+            $join->on('medals.participant_id', '=', 'participants.id')
+                ->where('medals.type', '=', 'winner');
+        })->where("users.id", $user->id);
+
+
+
+        return view(
+            'frontend.profile',
+            [
+                'user'          => $user,
+                'wall_owner'    => $user,
+                'profileGames'    => $profileGames,
+                'isPrivate'     => $this->checkAccountIsPrivate($user),
+                'socials'       => $user->socials()->take(4),
+                'numberOfWins'  => $medals->count(),
+                'winningMedals' => Medal::whereIn('id', $medals->take(4)->get('medals.id')->pluck('id'))->with('participant.participant')->get(),
+                'tweets'        => $this->getTweetsHandler($request, $user),
+                'fileTerms'     => $this->getFilesConfig(),
+            ]
+        );
+    }
+
+    public function actionHandler($username, Request $request)
+    {
+        $user = $this->getUser(['username' => $username]);
+        if (auth()->user() && $request->user()->iAmInHisBlockList($user->id)) {
+            return [
+                'ok'  => false,
+                'msg' => 'شما توسط این فرد بلاک شده اید',
+            ];
+        }
+        if (!is_phone_active()) {
+            return [
+                'ok'  => false,
+                'msg' => 'کاربرانی که در سایت موبایلشان تایید نشده امکان فعالیت در این بخش را ندارند',
+            ];
+        }
+
+
+        $validator = Validator::make($request->all(), [
+            'action' => ['required', 'string', 'in:tweets,new-tweet,delete-tweet,upload-tweet-media,upload-banner,upload-avatar,accept-tweet,add-report'],
+            'page'   => ['nullable', 'integer'],
+
+        ]);
+        if ($validator->fails()) {
+            return [
+                'ok'  => false,
+                'msg' => $validator->errors()->first(),
+            ];
+        } else {
+            $action                = $request->get('action');
+            $this->action_for_wall = false;
+
+            switch ($action) {
+                case "tweets":
+                    $this->action_for_wall = true;
+                    return $this->getTweetsHandler($request, $user);
+                    break;
+                case "new-tweet":
+                    $this->action_for_wall = true;
+                    return $this->tweetHandler($request, $user);
+                    break;
+                case "accept-tweet":
+                    $this->action_for_wall = true;
+                    return $this->accept_tweet($request, $user);
+                    break;
+                case "delete-tweet":
+                    $this->action_for_wall = true;
+                    return $this->deleteTweetHandler($request, $user);
+                    break;
+                case "upload-tweet-media":
+                    $this->action_for_wall = true;
+
+                    return $this->uploadTweetMediaHandler($request, $user);
+                    break;
+                case "upload-banner":
+                    $this->action_for_wall = true;
+
+                    return $this->uploadBanner($request, $user);
+                    break;
+                case "upload-avatar":
+                    $this->action_for_wall = true;
+                    return $this->uploadAvatar($request, $user);
+                    break;
+                case "add-report":
+                    $this->action_for_wall = false;
+
+                    return $this->addReport($request, $user);
+                    break;
+
+                default:
+                    return [
+                        'ok'  => false,
+                        'msg' => 'اکشن مورد نظر یافت نشد',
+                    ];
+            }
+        }
+    }
+
+    private function getUser($whereQuery)
+    {
+        $user = User::firstWhere($whereQuery);
+        if (is_null($user)) {
+            abort(404);
+        }
+        return $user;
+    }
+
+    private function uploadAvatar($request, $user)
+    {
+        if (!auth()->check()) {
+            return [
+                'ok'  => false,
+                'msg' => 'ابتدا وارد حساب کاربری خود شوید',
+            ];
+        }
+        $validator = Validator::make($request->all(), [
+            'avatar' => ['required', 'file', 'mimes:png,jpeg,jpg', 'max:5120'],
+        ]);
+        $results = [];
+        if ($validator->fails()) {
+            $results['ok']  = false;
+            $results['msg'] = $validator->errors()->first();
+        } else {
+            $media       = uploadMedia($request->file('avatar'), 'users');
+            $meta        = auth()->user()->meta()->firstOrNew(['key' => 'avatar']);
+            $meta->value = $media->id;
+            $meta->save();
+            $results['ok']              = true;
+            $results['action_for_wall'] = $this->action_for_wall;
+            $results['msg']             = 'تصویر آواتار با موفقیت آپدیت شد';
+            $results['url']             = $media->url('small');
+        }
+        return $results;
+    }
+
+    private function uploadBanner($request, $user)
+    {
+        if (!auth()->check()) {
+            return [
+                'ok'  => false,
+                'msg' => 'ابتدا وارد حساب کاربری خود شوید',
+            ];
+        }
+        $validator = Validator::make($request->all(), [
+            'banner' => ['required', 'file', 'mimes:png,jpeg,jpg', 'max:5120'],
+        ]);
+        $results = [];
+        if ($validator->fails()) {
+            $results['ok']  = false;
+            $results['msg'] = $validator->errors()->first();
+        } else {
+            $media       = uploadMedia($request->file('banner'), 'users');
+            $meta        = auth()->user()->meta()->firstOrNew(['key' => 'banner']);
+            $meta->value = $media->id;
+            $meta->save();
+            $results['ok']  = true;
+            $results['msg'] = 'تصویر بنر با موفقیت آپدیت شد';
+            $results['url'] = $media->url('lg-banner');
+        }
+        return $results;
+    }
+
+    private function uploadTweetMediaHandler($request, $user)
+    {
+        if (!auth()->check()) {
+            return [
+                'ok'  => false,
+                'msg' => 'ابتدا وارد حساب کاربری خود شوید',
+            ];
+        }
+
+        $fileConfig = $this->getFilesConfig();
+
+        $request->validate([
+            'type'      => ['required', 'string', 'in:text,video,audio,photo'],
+            'audio'     => ['required_if:type,audio', 'file', 'mimes:' . implode(',', (array)$fileConfig['audio']['mimes']), 'max:' . (int)$fileConfig['audio']['max']],
+            'video'     => ['required_if:type,video', 'file', 'mimes:' . implode(',', (array)$fileConfig['video']['mimes']), 'max:' . (int)$fileConfig['video']['max']],
+            'photo'     => ['required_if:type,photo', 'file', 'mimes:' . implode(',', (array)$fileConfig['photo']['mimes']), 'max:' . (int)$fileConfig['photo']['max']],
+            'parent_id' => ['nullable', 'integer', 'exists:tweets,id'],
+        ]);
+
+        $media = uploadMedia($request->file($request->get('type')), 'tweets');
+        return [
+            'success'         => true,
+            'id'              => $media->id,
+            'action_for_wall' => $this->action_for_wall,
+
+            'url' => $media->url(),
+        ];
+    }
+
+    private function tweetHandler($request, $user)
+    {
+        try {
+            $this->validateAddTweet($request,$user);
+
+            $type    = $request->get('type');
+            $user_tags    = $request->get('user_tags');
+
+            $publish = $this->canBePublish($user);
+
+
+            $tweet = new Tweet([
+                'from_id' => auth()->id(),
+                'title'   => strip_tags($request->get('title')),
+                'type'    => $type,
+                'publish' => $publish,
+            ]);
+
+            $content['text'] = $request->get('text');
+            $content['userTags'] =$user_tags;
+
+
+
+
+            if($request->get('media_id')){
+                $media = $user->media()->firstWhere(['id' => $request->get('media_id')]);
+
+                if (is_null($media) || !in_array($media->type, self::FILE_TERMS[$request->get('type')]['mimes'])) {
+                    throw new Exception("فرمت فایل ارسالی مناسب نیست ");
+                }
+                $content[$request->get('type')] = $media->id ;
+            }
+
+            $tweet->content  = $content;
+
+
+
+            DB::beginTransaction();
+            try {
+                if ($request->get('parent_id')) {
+                    $parentTweet = $user->tweets()->firstWhere(['id' => $request->get('parent_id')]);
+                    if (!is_null($parentTweet) /*&& is_null($parentTweet->parent_id)*/) {
+                        $tweet->parent_id = $request->get('parent_id');
+                        if ($parentTweet->from_id != $tweet->from_id) {
+                            $parentTweet->user->notify(new TweetReply($tweet, $parentTweet, $user));
+                        }
+                    }
+                }
+                if (is_null($tweet->parent_id) && $tweet->from_id != $user->id) {
+                    $user->notify(new NewTweetProfile($tweet, auth()->user(), $user));
+                }
+
+                $this->send_notif_for_all_followers($tweet, $user);
+
+                $user->tweets()->save($tweet);
+
+
+
+
+                DB::commit();
+
+                $results['ok']              = true;
+                $results['cmid']              = $tweet->id;
+                $results['action_for_wall'] = $this->action_for_wall;
+                $results['msg']             = 'پست با موفقیت ثبت شد';
+
+            }
+            catch (Exception $e) {
+                DB::rollBack();
+                $results['ok'] = false;
+                $results['msg'] = 'خطا در ذخیره‌سازی توییت: ' . $e->getMessage(); // More descriptive error
+            }
+
+        }
+        catch (Exception $e){
+            $results['ok']  = false;
+            $results['msg'] = $e->getMessage();
+        }
+
+        return  $results ;
+
+
+    }
+
+    private function deleteTweetHandler($request, $user)
+    {
+        if (!auth()->check()) {
+            return [
+                'ok'  => false,
+                'msg' => 'ابتدا وارد حساب کاربری خود شوید',
+            ];
+        }
+        $validator = Validator::make($request->all(), [
+            'id' => ['required', 'integer', 'exists:tweets,id'],
+        ]);
+        $results = [];
+        if ($validator->fails()) {
+            $results['ok']  = false;
+            $results['msg'] = $validator->errors()->first();
+        } else {
+            $tweet = $user->tweets()->firstWhere(['id' => $request->get('id')]);
+            if (is_null($tweet)) {
+                $results['ok']  = false;
+                $results['msg'] = 'پست مورد نظر یافت نشد';
+            } else {
+                if ($tweet->canDelete()) {
+                    $tweet->delete();
+                    $results['ok']              = true;
+                    $results['action_for_wall'] = $this->action_for_wall;
+                    $results['msg']             = 'پست مورد نظر با موفقیت حذف شد';
+                } else {
+                    $results['ok']  = false;
+                    $results['msg'] = 'شما دسترسی حذف این پست را ندارید';
+                }
+            }
+        }
+        return $results;
+    }
+
+    private function getTweetsHandler($request, $user)
+    {
+        $page          = $request->filled('page') ? (int)$request->get('page') : 1;
+        $attachedCommentId = (int) $request->get("did") ?? 0;
+
+        $perPage       = self::TWEET_PER_PAGE;
+        $skip          = $page * $perPage - $perPage;
+        $myBlockedUser = [];
+        if (auth()->check()) {
+            $myBlockedUser = $request->user()->getAllMyBlockLists()->pluck('blocked_id');
+        }
+        $publish_type = 1;
+        if (Auth::id() == $user->id) {
+            $publish_type = 0;
+        }
+
+        $presentable = $user->tweets()
+            ->where(function ($query) use ($publish_type) {
+                if ($publish_type) {
+                    $query->where(['publish' => '1'])->latest();
+                }
+            })
+            ->whereNull('parent_id')
+            ->whereNotIn('from_id', $myBlockedUser);
+
+        if ($publish_type == 0) {
+            $presentable->orderBy('publish', 'ASC') // توییت‌های منتشر نشده به ترتیب صعودی
+            ->orderBy('created_at', 'DESC'); // توییت‌های منتشر شده به ترتیب زمان ایجاد نزولی
+        }
+
+        $countAll = $presentable->count();
+
+        // کامنت مشخص شده را جداگانه پیدا می‌کنیم
+        $highlightedPresentable = null;
+        if ($attachedCommentId) {
+            $highlightedPresentable = $user->tweets()
+/*                ->where('publish', '1')*/
+                ->where('id', $attachedCommentId) ->first();
+
+
+            if ($highlightedPresentable) {
+                $presentable->where('id',"!=" ,$attachedCommentId);
+                $countAll--;
+            }
+        }
+
+        $presentable->skip($skip)->take($perPage)->with('user');
+        $presentableItems = $presentable->get()->map(function ($tweet) {
+            /** @var Tweet $tweet */
+            return  $tweet->data();
+
+        })
+            ->reject(function ($item) {
+            return is_null($item);
+        })->values();
+
+        // اضافه کردن کامنت مشخص شده به اول لیست فقط برای صفحه اول
+        if ($page == 1 && $highlightedPresentable) {
+            $results['data'][] = $highlightedPresentable->data();
+        }
+        $items = array_merge($results['data'] ?? [], $presentableItems->toArray());
+
+
+
+        return [
+            'ok'           => true,
+            'page'         => $page,
+            'hasMore'      => (bool)($countAll > ($page * $perPage)),
+            'renderedData' => $items
+        ];
+    }
+
+    private function isInactive(Request $request, $user)
+    {
+
+        return  is_null($user) ||  $user->inactive;
+    }
+    private function youAreBlock(Request $request, $user)
+    {
+        if (!auth()->check()) {
+            return false;
+        }
+        return $request->user()->iAmInHisBlockList($user->id);
+    }
+
+    private function checkAccountIsPrivate(User $user)
+    {
+        if (!isLogin()) {
+            return  true;
+        }
+        $currentUser = Auth::id();
+
+        if ($currentUser === $user->id) {
+            return  false;
+        }
+
+
+
+        //private wall
+        if ($user->profile_visibility == User::PRIVATE_PROFILE && !$user->isFollower($currentUser)) {
+            return  true;
+            // return redirect()->route('login')
+            //     ->with(['error'=>"پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید وارد شده باشید "]);
+        }
+        return false;
+    }
+
+    private function accept_tweet(Request $request, $user)
+    {
+        if (!auth()->check()) {
+            return [
+                'ok'  => false,
+                'msg' => 'ابتدا وارد حساب کاربری خود شوید',
+            ];
+        }
+        $validator = Validator::make($request->all(), [
+            'id' => ['required', 'integer', 'exists:tweets,id'],
+        ]);
+        $results = [];
+        if ($validator->fails()) {
+            $results['ok']  = false;
+            $results['msg'] = $validator->errors()->first();
+        } else {
+            $tweet = $user->tweets()->firstWhere(['id' => $request->get('id')]);
+            if (is_null($tweet)) {
+                $results['ok']  = false;
+                $results['msg'] = 'پست مورد نظر یافت نشد';
+            } else {
+                if (Auth::id() != $user->id) {
+                    $results['ok']  = false;
+                    $results['msg'] = 'شما دسترسی تایید این پست را ندارید';
+                } else {
+                    $tweet->publish = 1;
+                    $tweet->save();
+                    $results['ok']              = true;
+                    $results['action_for_wall'] = $this->action_for_wall;
+                    $results['msg']             = 'پست مورد نظر با موفقیت تایید شد';
+                }
+            }
+        }
+        return $results;
+    }
+
+    private function send_notif_for_all_followers($tweet, $user)
+    {
+        //Followers
+        $liked = Auth::user()->likes()
+            ->where(['action' => 'follow', 'likeable_type' => "User"])
+            ->latest()->get();
+
+        foreach ($liked as $Followers) {
+            $userProfile = User::find($Followers->user_id);
+
+            $userProfile->notify(new NewTweetProfileFlowers($tweet, $user, $userProfile));
+        }
+    }
+
+    private function validateAddTweet($request, $user)
+    {
+        if (!auth()->check()) {
+            throw new Exception('ابتدا وارد حساب کاربری خود شوید');
+        }
+
+
+
+        $validator = Validator::make($request->all(), [
+            'title'     => ['nullable', 'string', 'max:255', new Filtering(), new CleanHTML()],
+            'type'      => ['required', 'string', 'in:text,video,audio,photo'],
+            'text'      => ['nullable', 'string', 'max:10240', new Filtering(), new CleanHTML()],
+            'media_id'  => ['nullable', 'string', 'max:255'],
+            'parent_id' => ['nullable', 'string', 'exists:tweets,id'],
+            'user_tags' => ['nullable','array'],
+            'user_tags.*' => 'exists:users,username'
+
+        ]);
+        $validator->sometimes('title', 'required_without:text', function ($input) {
+            return empty($input->content);
+        });
+        $validator->sometimes('text', 'required_without:title', function ($input) {
+            return empty($input->title);
+        });
+        if ($validator->fails()) {
+            throw new Exception($validator->errors()->first());
+        }
+
+
+    }
+
+    private function canBePublish($user)
+    {
+        $publish = 0;
+        if (Auth::id() == $user->id) {
+            $publish = 1;
+        }
+        return $publish ;
+
+    }
+
+    private function getFilesConfig()
+    {
+        /** @var User $currentUserObject */
+        $currentUserObject = auth()->user() ;
+
+        if($currentUserObject and $currentUserObject->isVIP()){
+         return [
+             'audio' => [
+             'mimes' => ['mp3', 'wav', 'ogg'],
+             'max'   => 20240,
+                  ],
+             'video' => [
+                 'mimes' => ['mp4', 'mkv', 'mov'],
+                 'max'   => 20240,
+             ],
+             'photo' => [
+                 'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+                 'max'   => 4048,
+             ],
+             ];
+        }
+       return self::FILE_TERMS;
+
+
+    }
+
+    private function addReport(Request $request, $user)
+    {
+
+        try {
+            $data = new UserReportDTO(
+                (int)$user->id,
+                $request->input('reportText'),
+                (int) Auth::id()
+            );
+
+            $this->userReportCommandService->createReport($data);
+
+            if (!$this->userReportCommandService->createReport($data)) {
+                $results['ok'] = false;
+                $results['msg'] = 'خطا در ثبت ' ;
+              //  return response()->json(['error' => 'Failed to create report.'], 400);
+            }
+
+            $results['ok'] = true;
+            $results['msg']     = ' با موفقیت ثبت شد';
+
+        }
+        catch (InvalidReportStatusException $e) {
+            Log::warning('Invalid report status: ' . $e->getMessage());
+            $results['ok'] = false;
+            $results['msg'] = 'خطا در ذخیره‌سازی : ' . $e->getMessage();
+
+        }
+        catch (QueryException $e) {
+            Log::critical('Database query error: ' . $e->getMessage());
+            $results['ok'] = false;
+            $results['msg'] = 'خطا در ذخیره‌سازی : ' . $e->getMessage();
+        }
+        catch (Exception $e) {
+            Log::error('Unexpected error: ' . $e->getMessage());
+            $results['ok'] = false;
+            $results['msg'] = 'خطا در ذخیره‌سازی : ' . $e->getMessage(); // More descriptive error
+            //
+        }
+        return $results;
+
+
+    }
+}

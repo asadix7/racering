@@ -1,0 +1,134 @@
+.faq-list {
+	background-color: #f9fafb;
+}
+
+.faq-list-left{
+	margin-bottom: 33px;
+	&__show-items{
+		box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
+		background-color: #ffffff;
+		padding: 30px 38px;
+		border-radius: 16px;
+		display: flex;
+		justify-content: space-between;
+		margin-top: 29px;
+		a{
+			color: #dd293f;
+			font-size: 16px;
+			font-weight: 700;
+			position: relative;
+			padding-right: 31px;
+
+			&:before{
+				content: "\e992";
+				position: absolute;
+				top: 0;
+				right: 0;
+				font-family: "icomoon";
+				font-size: 15px;
+			}
+		}
+		&:hover{
+   a{
+				&:before{
+					animation-name: show-items;
+					animation-duration: 2s;
+					animation-iteration-count: infinite;
+				}
+			}
+		}
+		div{
+			span{
+				font-weight: 700;
+				&:first-child {
+					color: #626b75;
+					font-size: 16px;
+				}
+
+				&:last-child {
+					color: #7c858e;
+					font-size: 13px;
+					margin-right: 11px;
+				}
+			}
+
+		}
+
+	}
+
+}
+
+.faq-list-left-items {
+	box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
+	background-color: #ffffff;
+	border-radius: 16px;
+	padding: 38px 38px 35px;
+	margin-bottom: 8px;
+
+	h2 {
+		color: #3c4349;
+		font-size: 22px;
+		font-weight: 700;
+		margin-bottom: 18px;
+		transition: 0.3s;
+	}
+
+	div {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		p {
+			color: #7f8e9d;
+			font-size: 14px;
+			font-weight: 700;
+			overflow: hidden;
+			display: -webkit-box;
+			-webkit-line-clamp: 1;
+			-webkit-box-orient: vertical;
+			flex-basis: 84%;
+		}
+
+		a{
+			font-size: 15px;
+			font-weight: 700;
+			transition: 0.3s;
+		}
+	}
+
+	&__dif {
+		color: #9aa3ac !important;
+	}
+
+	&__ok{
+		color: #dd293f !important;
+
+	}
+
+	&:hover{
+		h2 {
+			color: #dd293f ;
+		}
+		div{
+			a{
+				 color: #878686;
+			}
+		}
+	}
+
+  &--m{
+			margin-bottom: 22px;
+		}
+}
+
+.faq-list-chek {
+	background-color: #f9fafb !important;
+	border: 1px solid #e2e7ec !important;
+}
+
+@keyframes show-items {
+	0%     {transform: rotate(0deg)}
+	100%  {transform: rotate(-360deg)}
+
+
+}

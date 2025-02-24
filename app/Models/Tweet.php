@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Competition\Competition;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Tweet extends Model
+{
+    use HasFactory;
+    protected $table    = 'tweets';
+    public $timestamps  = true;
+    protected $fillable = [
+        'id',
+        'from_id',
+        'to_id',
+        'reply_id',
+        'type',
+        'title',
+        'content',
+        'publish',
+        'created_at',
+        'updated_at',
+        'parent_id',
+    ];
+    protected $casts = [
+        'content' => 'array',
+    ];
+
+    public function media()
+    {
+        return Media::firstWhere(['id' => @$this->content[$this->type]]);
+    }
+    public function competition()
+    {
+        return Competition::firstWhere(['id' => @$this->content['competition_id']]);
+    }
+    public function time()
+    {
+        return verta($this->created_at);
+    }
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'from_id');
+    }
+    public function to_user()
+    {
+        return $this->belongsTo(User::class, 'to_id');
+    }
+    public function canDelete()
+    {
+        return in_array(auth()->id(), [$this->from_id, $this->to_id]) || isAdmin();
+    }
+    public function likes()
+    {
+        return $this->morphMany(Like::class, 'likeable');
+    }
+
+    public function data($loadReplies = true, $repliesPerPage = 5)
+    {
+        $repliesData = [];
+
+        // اگر نیاز به بارگذاری پاسخ‌ها باشد
+        if ($loadReplies) {
+            $repliesData =   $this->getReplies($repliesPerPage);
+        }
+
+        return [
+            'type'            => $this->type,
+            'tweetID'            => $this->id,
+            'action_for_wall' => $this->action_for_wall,
+            'html'            => $this->render(),
+            'replies'         => $repliesData, // پاسخ‌ها
+            'hasMoreReplies'  => $this->replies()->count() > 0,
+        ];
+    }
+
+    public function render()
+    {
+        $data = [
+            'tweet'      => $this,
+            "wall_owner" => $this->to_id,
+            'user'       => $this->user()->first(),
+            'time'       => $this->time(),
+        ];
+
+        switch ($this->type) {
+            case "text":
+                return view('frontend.layouts.tweets.text', $data)->render();
+                break;
+            case "audio":
+                return view('frontend.layouts.tweets.audio', $data)->render();
+                break;
+            case "video":
+                return view('frontend.layouts.tweets.video', $data)->render();
+                break;
+            case "photo":
+                return view('frontend.layouts.tweets.photo', $data)->render();
+                break;
+            case "competition":
+                $competition = $this->competition();
+                if (is_null($competition)) {
+                    return null;
+                }
+                $data['competition'] = $competition;
+
+                return view('frontend.layouts.tweets.competition', $data)->render();
+                break;
+            default:
+                return null;
+        }
+    }
+
+    public function replies()
+    {
+        return $this->hasMany(Tweet::class, 'parent_id')->withCount(['likes' => function ($q) {
+            $q->where(['action' => 'like']);
+        }])->orderByDesc('likes_count');
+    }
+
+
+    public function parent()
+    {
+        return $this->belongsTo(Tweet::class, 'parent_id');
+    }
+
+    public function getReplies($repliesPerPage = 30)
+    {
+        $replies = $this->replies()
+            ->skip(0)
+            ->take($repliesPerPage)
+            ->get();
+
+        $repliesData = $replies->map(function ($reply) {
+            return $reply->data();
+        })->toArray();
+
+        return $repliesData;
+    }
+
+
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        // تعریف رویداد 'deleting' برای مدل Tweet
+        static::deleting(function ($tweet) {
+            // ایجاد یک رکورد در جدول Activity برای ذخیره اطلاعات مربوط به حذف توییتر
+            Activity::create([
+                'user_id'  => auth()->id(),
+                'activity' => $tweet->tojson(),
+                'section'  => 'tweets',
+            ]);
+        });
+    }
+
+    public function getTotalRepliesCount()
+    {
+        // تعداد پاسخ‌های توییت اصلی
+        $repliesCount = $this->replies()->count();
+
+        // تعداد پاسخ‌های توییت اصلی و پاسخ‌های ارتباطی آن
+        $totalRepliesCount = $repliesCount;
+
+        // افزودن تعداد پاسخ‌های هر مرحله به تعداد کل پاسخ‌ها
+        foreach ($this->replies as $reply) {
+            $replyRepliesCount = $reply->replies()->count();
+            $totalRepliesCount += $replyRepliesCount;
+        }
+
+        return $totalRepliesCount;
+    }
+}

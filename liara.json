@@ -1,0 +1,21 @@
+{
+  "platform": "laravel",
+  "app": "new-atorit",
+  "build": {
+    "location": "germany"
+  },
+  "laravel": {
+    "phpVersion": "8.1",
+    "buildAssets": true
+  },
+  "disks": [
+    {
+      "name": "storage",
+      "mountTo": "storage"
+    },
+    {
+      "name": "bootstrap",
+      "mountTo": "bootstrap"
+    }
+  ]
+}

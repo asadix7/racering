@@ -1,0 +1,269 @@
+<?php
+
+namespace App\Http\Requests;
+
+use App\Competition\CompetitionStrategyFactory;
+use App\Competition\Traits\CancellationAssets;
+use App\Competition\Traits\SiteOptions;
+use App\Http\Controllers\Dashboard\CompetitionController;
+use App\Models\Competition\Competition;
+use App\Models\User;
+use App\Rules\HTMLContent;
+use App\Rules\MaxTotalAwards;
+use App\Rules\TimeStamps\AfterNow;
+use App\Services\CompetitionService;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
+
+
+class StoreCompetitionRequest extends FormRequest
+{
+
+    use SiteOptions;
+    use CancellationAssets;
+
+    public function __construct(
+        protected CompetitionService $competitionService
+    ) {
+        parent::__construct();
+    }
+
+    public static function COMPETITION_DEFAULT_RULES()
+    {
+        return [
+            'title'           => ['required', 'string', 'max:255'],
+            'rules'           => ['nullable', 'string', new HTMLContent(), 'max:10240'],
+            'description'     => ['required', 'string', new HTMLContent(), 'max:10240'],
+            'longitude'       => ['nullable', 'required_if:is_presence,1', 'numeric', 'between:-180,180'],
+            'address'         => ['nullable', 'required_if:is_presence,1', 'string', 'max:255'],
+            'province'        => ['nullable', 'required_if:is_presence,1', 'integer', 'exists:provinces,id'],
+            'city'            => ['nullable', 'required_if:is_presence,1', 'integer', 'exists:cities,id'],
+            'latitude'        => ['nullable', 'required_if:is_presence,1', 'numeric', 'between:-90,90'],
+            'retryChances'    => ['nullable', 'array', 'max:' . CompetitionController::MAX_RETRIES],
+            'retryChances.*'  => ['nullable', 'integer', 'min:' . CompetitionController::MIN_RETRY_PRICE, 'max:' . CompetitionController::MAX_RETRY_PRICE],
+            'hasRetryChances' => ['nullable', 'boolean'],
+            'platforms'       => ['nullable', 'array'],
+            'platforms.*'     => ['integer', 'exists:consoles,id'],
+            'is_private'      => ['nullable', 'boolean'],
+            'is_presence'     => ['nullable', 'boolean'],
+        ];
+    }
+
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    protected function prepareForValidation()
+    {
+        $slug = $this->get('slug');
+        $this->merge(['status' => 1]);
+        $this->setPublishStatusInRequest();
+        $this->generateSlug($slug);
+        $this->calcGroupCapacity();
+        $this->addViPRulesTORequest();
+    }
+    private function addViPRulesTORequest()
+    {
+        $AvailableTypes = array_column($this->competitionService->getAvailableTypes(), "id");
+        $this->merge(['availableTypes' => $AvailableTypes]);
+
+        // دریافت حداکثر ظرفیت از CompetitionService
+        $maxCapacity = $this->competitionService->getMaxCapacity($this->get('game_type'));
+        $this->merge(['max_capacity' => $maxCapacity]);
+
+        $maxEntryPrice = $this->competitionService->getMaxEntryPrice();
+        $this->merge(['maxEntryPrice' => $maxEntryPrice]);
+
+        $maxTotalAwards = $this->competitionService->getMaxTotalAwards();
+        $this->merge(['maxTotalAwards' => $maxTotalAwards]);
+
+        $allowSentSMSToParticipants = $this->competitionService->getAllowSentSMSToParticipants();
+
+        if (!$allowSentSMSToParticipants) {
+            $this->offsetUnset('want_send_sms');
+        }
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    public function rules()
+    {
+        $maxCapacity    = $this->get('max_capacity', CompetitionController::MAX_CAPACITY);
+        $maxTotalAwards = $this->get('maxTotalAwards', CompetitionController::MAX_NUMBERS_OF_AWARDS);
+        $maxEntryPrice  = $this->get('maxEntryPrice', CompetitionController::MAX_ENTRY_PRICE);
+
+        $availableTypes = implode(',', $this->get('availableTypes', ['1'])); // پیش‌فرض به لیست مورد نظر
+
+
+
+
+        $rules = [
+            'game_type' => ['required', 'integer', 'in:' . $availableTypes], //
+            'capacity'  => ['required', 'integer', 'min:2', 'max:' . $maxCapacity],
+            'awards'    => ['nullable', 'array', 'max:' . CompetitionController::MAX_NUMBERS_OF_AWARDS,
+                new MaxTotalAwards($maxTotalAwards)],
+
+            'entry_price' => ['nullable', 'integer', 'min:0', 'max:' . $maxEntryPrice],
+
+
+
+            'awards.*'          => ['nullable', 'integer', 'min:1000'],
+            'slug'              => ['required', 'string', 'max:255', 'unique:competitions,slug'],
+            'Acceptrules'       => ['required', 'string', 'accepted'],
+            'game_id'           => ['required', 'integer', 'exists:games,id'],
+            'want_send_sms'     => ['nullable', 'boolean'],
+            'have_restrictions' => ['nullable'],
+            'gender'            => ['nullable'],
+            'publish'           => ['nullable'],
+            'draft'             => ['nullable'],
+            'status'            => ['nullable', 'integer'],
+            'restric_province'  => ['nullable', 'integer'],
+            'restric_city'      => ['nullable', 'integer'],
+            'min_age'           => ['nullable', 'integer'],
+            'max_age'           => ['nullable', 'integer'],
+            'ranking_from'      => ['nullable', 'integer'],
+            'ranking_to'        => ['nullable', 'integer'],
+            'start_at'          => ['required', 'integer', new AfterNow()],
+        ];
+
+
+        if ($this->input('game_type') > CompetitionStrategyFactory::ELIMINATION_TYPE_NUMBER) {
+            $rules["goal_difference"]   = ['required', 'integer'];
+            $rules["face_to_face_game"] = ['required', 'integer'];
+        }
+
+        if ($this->input('game_type') == CompetitionStrategyFactory::GROUP_TYPE_NUMBER) {
+
+            $rules["count_of_each_group_members"] = ['required', 'integer', 'min:2', 'max:' . $maxCapacity];
+            $rules["count_of_each_group_goNext"]  = ['required', 'integer', 'min:1', 'max:' . $maxCapacity];
+            $rules["count_of_group"]              = ['required', 'integer', 'min:1', 'max:' . $maxCapacity];
+        }
+
+        $defaultRules = self::COMPETITION_DEFAULT_RULES();
+
+        return  array_merge($defaultRules, $rules);
+    }
+
+    public function attributes()
+    {
+        return [
+            'Acceptrules' => 'قوانین را مطالعه کردم و میپذیرم',
+            'start_at'      => 'زمان شروع مسابقه ',
+            'want_send_sms' => 'مایل به ارسال پیامک ',
+            'count_of_each_group_members' => 'تعداد شرکت کننده هرگروه',
+        ];
+    }
+
+    private function calcGroupCapacity(): void
+    {
+        if ($this->get('game_type') == CompetitionStrategyFactory::GROUP_TYPE_NUMBER) {
+            $capacity = $this->get('count_of_group') * $this->get('count_of_each_group_members');
+            $this->merge(['capacity' => $capacity]);
+        }
+    }
+
+    private function generateSlug(?string $slug): void
+    {
+        if (empty($slug)) {
+            // اگر slug خالی است، یک slug جدید بر اساس آخرین ID مسابقه تولید کنید
+            $lastId = Competition::orderBy('id', 'desc')->first()->id ?? 0;
+            $slug   = "AT" . ($lastId + 1);
+            $this->merge(['slug' => $slug]);
+        }
+    }
+
+    private function setPublishStatusInRequest()
+    {
+        if (!$this->get('publish')) {
+            $this->merge(['status' => CompetitionController::DRAFT_COMPETITION_STATUS]);
+        }
+
+        if ($this->get('draft') ?? false) {
+            $draft_id          = (int) $this->get('draft');
+            $draft_competition = Competition::find($draft_id);
+            if ($draft_competition) {
+                $draft_competition->slug = time();
+                $draft_competition->save();
+            }
+        }
+    }
+
+
+    public function withValidator(Validator $validator)
+    {
+        $validator->after(function ($validator) {
+
+
+            $user = auth()->user(); // کاربر جاری
+
+            $awards = collect($this->input('awards', [])); // جوایز مسابقه
+            $totalAwards = $awards->sum();
+
+            $capacity = (int) $this->input('capacity', 0);
+            $entryPrice = (int) $this->input('entry_price', 0);
+
+
+            $SiteCommissionForCreateCompetition = $this->getSiteCommissionForCreateCompetition($capacity);
+
+
+            $cancellationPrice = $this->getCancellationPrice($capacity, $entryPrice);
+
+
+            $balanceMustHave = $totalAwards + $SiteCommissionForCreateCompetition + $cancellationPrice ;
+
+            // بررسی موجودی برای هزینه‌های مختلف
+            $this->validateBalanceWalletForCreateCompetition($user, $balanceMustHave, $validator);
+
+        });
+    }
+    private function validateBalanceWalletForCreateCompetition(User $user, $balanceMustHave, $validator)
+    {
+        if ($this->input('publish') && $user->wallet < $balanceMustHave) {
+            $validator->errors()->add('wallet', 'موجودی شما برای پوشش هزینه های ایجاد مسابقه کافی نیست.');
+        }
+    }
+
+    private function validateCancellationBalance(User $user, $cancellationPrice, $validator)
+    {
+        if ($this->input('publish') && $user->wallet < $cancellationPrice) {
+            $validator->errors()->add('wallet', 'موجودی شما برای پوشش هزینه کنسلی کافی نیست.');
+        }
+    }
+
+    private function validateAwards(User $user, $awards, $totalAwards, $capacity, $validator)
+    {
+        if ($awards->count() > $capacity) {
+            $validator->errors()->add('awards', 'تعداد جوایز بیشتر از ظرفیت مسابقه است.');
+        }
+
+        if ($user->wallet < $totalAwards) {
+            $validator->errors()->add('wallet', 'موجودی شما کمتر از مبلغ جوایز است.');
+        }
+    }
+
+    private function getSiteCommissionForCreateCompetition(int $capacity)
+    {
+          $SiteCommission =  $this->competitionService->getSiteCommissionForCreateCompetition();
+         return $this->calcSiteCommission($capacity, $SiteCommission);
+    }
+
+    private function getCancellationPrice(int $capacity, float $entryPrice)
+    {
+        if($entryPrice > 0){
+            $cancellationSiteCommission =  $this->getCancellationSiteCommission();
+            return $this->calcCancellationFee($capacity, $entryPrice, $cancellationSiteCommission);
+        }
+        return  0 ;
+    }
+
+
+}

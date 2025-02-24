@@ -1,0 +1,163 @@
+:root {
+ --primary: #dd293f;
+ --white: #ffffff;
+ --index-title: #737a83;
+ --index-content: #838d98;
+}
+
+body {
+ background-repeat: no-repeat;
+ background-position: top center;
+ background-color: #fff;
+ font-size: 13px;
+ font-family: yekanbakh;
+ direction: rtl;
+ text-align: right;
+ font-weight: 400;
+ overflow-x: hidden;
+ counter-reset: section;
+}
+
+.wrapper {
+ width: 100%;
+ overflow-x: hidden;
+}
+
+.bg-index-1 {
+ position: absolute;
+ right: -310px;
+ top: -110px;
+ filter: grayscale(100%);
+ pointer-events: none;
+}
+
+.bg-index-2 {
+ position: absolute;
+ left: -150px;
+ top: 82px;
+ filter: grayscale(100%);
+ pointer-events: none;
+}
+
+.bg-index-3 {
+ position: absolute;
+ top: -260px;
+ right: -220px;
+ filter: grayscale(100%);
+ pointer-events: none;
+}
+
+.bg-index-4{
+ position: absolute;
+ right: -130px;
+ top: 20px;
+ filter: grayscale(100%);
+ pointer-events: none;
+}
+
+::selection {
+ background: #dd293f;
+ color: #fff;
+}
+
+.container {
+ &--1500 {
+  @media screen and (min-width: 1500px) {
+   max-width: 1500px;
+  }
+ }
+}
+
+.gray-body {
+ background-color: #f9fafb;
+}
+
+.p32 {
+ margin-right: -16px;
+ margin-left: -16px;
+
+ > [class*=col-] {
+  padding-left: 16px;
+  padding-right: 16px;
+ }
+}
+
+.p30 {
+ margin-right: -15px;
+ margin-left: -15px;
+
+ > [class*=col-] {
+  padding-left: 15px;
+  padding-right: 15px;
+ }
+}
+
+.p36 {
+ margin-right: -18px;
+ margin-left: -18px;
+
+ > [class*=col-] {
+  padding-left: 18px;
+  padding-right: 18px;
+ }
+}
+
+.p40 {
+ margin-right: -20px;
+ margin-left: -20px;
+
+ > [class*=col-] {
+  padding-left: 20px;
+  padding-right: 20px;
+ }
+}
+
+.p44 {
+ margin-right: -22px;
+ margin-left: -22px;
+
+ > [class*=col-] {
+  padding-left: 22px;
+  padding-right: 22px;
+ }
+}
+
+.p90 {
+ margin-right: -45px;
+ margin-left: -45px;
+
+ > [class*=col-] {
+  padding-left: 45px;
+  padding-right: 45px;
+ }
+}
+
+.p28 {
+ margin-right: -14px;
+ margin-left: -14px;
+
+ > [class*=col-] {
+  padding-left: 14px;
+  padding-right: 14px;
+ }
+}
+
+.p24 {
+ margin-right: -12px;
+ margin-left: -12px;
+
+ > [class*=col-] {
+  padding-left: 12px;
+  padding-right: 12px;
+ }
+}
+
+.mapp-container .mapp-anchor:has(> a.mapp-logo){
+ left:20px !important;
+ bottom:0 !important;
+ transform: none !important;
+ -webkit-transform: none !important;
+ a.mapp-logo {
+  width: 100px !important;
+ }
+}

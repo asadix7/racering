@@ -1,0 +1,252 @@
+<?php
+
+namespace App\Competition\Commands\Frontend;
+
+use App\Competition\Commands\Traits\CompetitionMatchesTrait;
+use App\Competition\Interfaces\Command;
+use App\Enums\UserRestrictionType;
+use App\Http\Controllers\api\WalletController;
+use App\Models\Competition\Competition;
+use App\Models\Order;
+use App\Models\User;
+use App\Rules\CheckBanUser;
+use App\Rules\Restrictions;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+
+class BuyTicketCommand implements Command
+{
+    use CompetitionMatchesTrait;
+
+    public const LOG_PER_PAGE = 15;
+
+    protected ?User $user;
+    protected $request;
+    private $selectedTime;
+
+    /**
+     * @param  Request  $request
+     * @param  Competition $competition
+     * @return array
+     */
+
+    public function __construct(Request $request)
+    {
+        $this->request = $request;
+    }
+
+    public function execute($competition)
+    {
+        $this->user = Auth::user();
+
+        $this->intiValidator($competition);
+
+        /** @var WalletController $payment */
+        $payment = app()->make(WalletController::class);
+
+        // pass request to api/WalletController::pay() method for Gateway
+
+
+        return $payment->pay($this->request);
+    }
+
+    private function intiValidator($competition)
+    {
+
+        $current_user = $this->user;
+
+        $fullBlockRestrictions = $current_user->userRestrictions->where("restriction_type", UserRestrictionType::COMPETITION_BLOCK->value)->isNotEmpty();
+        if ($fullBlockRestrictions) {
+            throw new Exception("حساب این شما  برای شرکت در مسابقات مسدود شده است ، لطفا با پشتیبانی در تماس باشید .");
+
+        }
+
+        if (!$this->check_have_account($competition, $current_user)) {
+            throw new Exception("شما برای این بازی در پروفایل خود اکانتی  تعریف نکردید");
+        }
+
+
+        //add competition info to request
+        $this->request->merge([
+            'orderable_type' => $competition->getMorphClass(),
+            'orderable_id'   => $competition->id,
+            'restriction'    => $current_user,
+            'checkUserBan'   => $current_user,
+        ]);
+        //setup rules
+        $rules = [
+            'retries'      => ['nullable', 'integer'],
+            'checkUserBan' => [new CheckBanUser($competition)],
+        ];
+
+
+
+        //check restrictions for register to competition
+        $rules = $this->check_restrictions($competition, $rules);
+
+        // add amount and data fields to request & rules
+        $rules = $this->checkRetries($competition, $current_user, $rules);
+
+        //validate data
+        $validator = Validator::make($this->request->all(), $rules);
+
+
+        if ($validator->fails()) {
+            throw new Exception($validator->errors()->first());
+        }
+    }
+
+    // set rules for limitation age -rate
+    private function check_restrictions($competition, $rules)
+    {
+        if ($competition->restrictions()->exists()) {
+            // یک رکورد موجود است
+            // در اینجا می‌توانید با استفاده از $restriction، رکورد موجود را دستکاری کنید
+            return $rules['restriction'] = [new Restrictions($competition)];
+        }
+        // هیچ رکوردی موجود نیست
+        return $rules;
+    }
+    // check_have_account
+    private function check_have_account(Competition $competition, $current_user)
+    {
+       if($competition->isOnline()){
+           return  true;
+       }
+       $competition_consoles = $competition->consoles()->get()->pluck("id");
+
+        /** @var User $current_user */
+        if ($current_user->profileGames->whereIn('console_id', $competition_consoles)->count() <= 0) {
+            return false;
+        }
+        return true;
+    }
+
+
+    private function checkRetries(Competition $competition, $current_user, $rules)
+    {
+        $countOfTicketsOrdered =$competition->participants()
+            ->where("participant_type","user")
+            ->where("participant_id",$current_user->id )
+            ->count();
+
+
+        // دریافت شانس‌ها و حداکثر تعداد مجاز
+        $chances = $competition->retryChances();
+        $chancesPrice = $chances ? json_decode($chances->value, true) : [];
+        $chanceKeysBase = array_keys($chancesPrice);
+        $chanceKeys = array_map(fn($key) => $key + 1, $chanceKeysBase); // ایندکس از 1 شروع می‌شود
+        $maxChances = $chances ? max($chanceKeys) : 1;
+        $haveManyExtraTicketBuy = $countOfTicketsOrdered > 0 ? ($countOfTicketsOrdered - 1) : 0;
+
+        if (empty($chances) && $countOfTicketsOrdered > 0) {
+            throw new \Exception('شما قبلا ثبت‌نام کرده‌اید.');
+        }
+
+        if ($this->WantExtraTicket()) {
+            if (empty($chances)) {
+                throw new \Exception('برای این مسابقه سهمیه اضافه تعریف نشده است .');
+            }
+
+            $requested_retries = (int) $this->request->get('retries');
+
+
+            if ( ($countOfTicketsOrdered + $requested_retries  ) > $maxChances) {
+                throw new \Exception(
+                    sprintf(
+                        'شما فقط می‌توانید %d بار دیگر در این مسابقه ثبت‌نام کنید.',
+                        ( ($maxChances +1 )  - ($countOfTicketsOrdered ))
+                    )
+                );
+            }
+
+
+            // محاسبه قیمت برای تعداد شانس‌ها
+            $remaining_chances = array_slice($chanceKeys, $haveManyExtraTicketBuy);
+            $selected_index = $requested_retries - 1;
+            $priceForNextExtraTicket  = $chancesPrice[$haveManyExtraTicketBuy] ?? 0 ;
+
+            if (!isset($remaining_chances[$selected_index])) {
+                throw new \Exception('سهم  مجدد انتخاب  ‌شده معتبر نیست.');
+            }
+
+
+
+            $price = $competition->price(['retries' => $selected_index]);
+
+            $this->request->merge([
+                'retries' => $this->request->get('retries'),
+                'data'   => ['retries' => $this->request->get('retries')],
+                'amount' => $price,
+            ]);
+
+            $rules['retries'][] = 'in:' . implode(',', $chanceKeys);
+
+
+        }
+        else {
+            if($countOfTicketsOrdered > 0){
+
+                $priceForNextExtraTicket  = $chancesPrice[$haveManyExtraTicketBuy] ?? 0 ;
+                if (empty($priceForNextExtraTicket))
+                {
+                    throw new \Exception('سهمیه مجدد برا شما به پایان رسیده ');
+                }
+                $this->request->merge([
+                    'amount' =>$priceForNextExtraTicket,
+                ]);
+            }
+            else{
+                // اگر شانس در درخواست وجود ندارد، قیمت پیش‌فرض را تنظیم کنید
+                $this->request->merge([
+                    'amount' => $competition->price(),
+                ]);
+            }
+        }
+
+        return $rules;
+    }
+
+
+
+    private function checkRetriesOld(Competition $competition, $current_user, $rules)
+    {
+
+
+        if ($this->request->filled('retries')) {
+            $chances = $competition->retryChances();
+            if (!is_null($chances)) {
+                $selected_retries_index = (int) $this->request->get('retries') - 1;
+                $chanceKeys             = array_keys(json_decode($chances->value, true));
+                $chanceKeys             = array_map(function ($key) {
+                    return $key + 1;
+                }, $chanceKeys);
+                $this->request->merge([
+                    'retries' => $this->request->get('retries'),
+                ]);
+                $rules['retries'][] = 'in:' . implode(',', $chanceKeys);
+
+
+                $this->request->merge([
+                    'data'   => ['retries' => $this->request->get('retries')],
+                    'amount' => $competition->price(['retries' => $selected_retries_index]),
+                ]);
+            }
+        } else {
+            $this->request->merge([
+                'amount' => $competition->price(),
+            ]);
+        }
+
+
+
+        return $rules;
+    }
+
+    private function wantExtraTicket()
+    {
+        return $this->request->get('retries') > 0 ;
+    }
+}

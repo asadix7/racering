@@ -1,0 +1,133 @@
+
+.not-found-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	margin: 72px 0 30px;
+
+	span {
+		color: #9ea8b1;
+		font-size: 12px;
+		font-weight: 700;
+	}
+
+	&__mid {
+		display: block;
+		text-align: center;
+
+		span {
+			&:first-child {
+				color: #9ea8b1;
+				font-size: 14px;
+				font-weight: 700;
+				display: block;
+				margin-bottom: 10px;
+			}
+
+			&:last-child {
+				color: #9ea8b1;
+				font-size: 15px;
+				font-weight: 700;
+			}
+		}
+	}
+
+	a {
+		background-color: #dd293f;
+		color: #ffffff;
+		padding: 4px 7px 3px 36px;
+		font-size: 13px;
+		font-weight: 700;
+		border-radius: 17px 12px 12px 17px;
+		position: relative;
+
+		&:before {
+			content: "\ea32";
+			position: absolute;
+			font-family: icomoon;
+			top: 5px;
+			left: 9px;
+			font-weight: 500;
+		}
+	}
+}
+
+.not-found-footer {
+	display: flex;
+	justify-content: space-between;
+	margin-bottom: 73px;
+
+	&__right {
+		display: flex;
+		align-items: center;
+
+		img {
+			margin-left: 31px;
+		}
+
+		span {
+			display: block;
+			font-weight: 700;
+
+			&:first-child {
+				color: #7f8a96;
+				font-size: 12px;
+				margin-bottom: 7px;
+			}
+
+			&:last-child {
+				color: #545b62;
+				font-size: 14px;
+			}
+		}
+	}
+
+	&__left {
+		span {
+			display: block;
+			text-align: left;
+			color: #9ea8b1;
+			font-size: 12px;
+			font-weight: 700;
+			&:first-child{
+				position: relative;
+				padding-right: 23px;
+				&:before{
+				content: "\e90f";
+				position: absolute;
+				font-family: icomoon;
+				top: -3px ;
+				right: 0;
+				color: #dd293f;
+				font-size: 13px;
+			}
+			}
+		}
+	}
+}
+
+.not-found-main {
+	position: relative;
+	margin-bottom: 30px;
+	&__action{
+		position: absolute;
+		display: flex;
+		flex-direction: column;
+		top: 54%;
+		left: 37%;
+		div {
+			text-align: left;
+			margin-bottom: 36px;
+		}
+		a {
+			color: #dd293f !important;
+			font-size: 35px;
+			font-weight: 700;
+			word-spacing: 5px;
+		}
+	}
+
+	svg:first-child {
+		box-shadow: 0px 4px 15px 2px #dc5566;
+	}
+}

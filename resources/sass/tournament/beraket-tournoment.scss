@@ -1,0 +1,382 @@
+.brackets {
+    display: flex;
+    flex-direction: row;
+    margin-bottom: 102px;
+    //justify-content: space-between;
+
+    > div {
+        //width: 175px;
+        align-items: center;
+        margin-left: 89px;
+        flex-basis: 175px;
+        flex-grow: 0;
+        flex-shrink: 0;
+
+        > header {
+            text-align: center;
+            background-color: #f1f5f8;
+            color: #626e7b;
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: 5px;
+            padding: 9px 0;
+            margin-bottom: 21px;
+        }
+
+        > ul {
+            display: flex;
+            flex-direction: column;
+            //justify-content: space-around;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+
+            li:only-child > div:before {
+                display: none;
+            }
+        }
+
+        &:first-of-type {
+            .matchItem {
+                &:after {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    li:only-child > div:after {
+        display: none;
+    }
+}
+
+.matchItem {
+    height: 100%;
+    margin-bottom: 18px;
+    list-style: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    &:before {
+        content: attr(data-number);
+        position: absolute;
+        right: -30px;
+        top: 0;
+        width: 15px;
+        bottom: 0;
+        margin: auto;
+        height: 0;
+        line-height: 0;
+        display: block;
+        color: #a7b2be;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    &:after {
+        content: "";
+        position: absolute;
+        left: calc(100% + 36px);
+        top: 0;
+        bottom: 0;
+        margin: auto;
+        width: 21px;
+        height: 1px;
+        background-color: #e4eaf0;
+        display: block;
+    }
+
+    &:nth-child(2n - 1) > div::after {
+        content: "";
+        position: absolute;
+        display: block;
+        background-color: #e4eaf0;
+        width: 1px;
+        height: 100%;
+        bottom: -50%;
+        left: -32px;
+    }
+
+    &:nth-child(2n) > div::after {
+        content: "";
+        position: absolute;
+        display: block;
+        background-color: #e4eaf0;
+        width: 1px;
+        height: 100%;
+        left: -32px;
+        top: -50%;
+    }
+}
+
+.match {
+    list-style: none;
+    box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+    background-color: #ffffff;
+    border-radius: 7px;
+    width: 100%;
+    padding: 10px 10px 5px 18px;
+
+    &:before {
+        content: "";
+        position: absolute;
+        display: block;
+        background-color: #e4eaf0;
+        width: 21px;
+        height: 1px;
+        left: -32px;
+        top: 0;
+        bottom: 0;
+        margin: auto;
+    }
+
+    em {
+        position: relative;
+        color: #97a2ad;
+        font-size: 14px;
+        font-weight: 700;
+        margin-left: 20px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+
+        &:before {
+            content: "";
+            position: absolute;
+            bottom: 5px;
+            width: 1px;
+            left: -11px;
+            background-color: #eef1f4;
+            top: 2px;
+        }
+    }
+
+    &--chid-beraket {
+        border-radius: 7px 7px 0 7px;
+        padding: 6px 10px 5px 18px;
+        position: relative;
+
+        .is-online-beraket {
+            position: absolute;
+            align-items: baseline;
+
+            &:before {
+                position: absolute;
+                content: "\e95b";
+                font-family: "icomoon" !important;
+                bottom: -41px;
+                right: -11px;
+                font-size: 20px;
+                color: #fff;
+                text-shadow: 1px 3px 2px rgba(140, 160, 180, 0.33);
+            }
+
+            i {
+                position: absolute;
+                bottom: -28px;
+                font-size: 12px;
+                color: #3eb251;
+            }
+        }
+    }
+}
+
+.winner-brackt {
+    display: flex;
+    align-items: center;
+    position: relative;
+    color: #626e7b;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+
+    &:before {
+        content: "";
+        position: absolute;
+        left: -18px;
+        right: -10px;
+        top: 27px;
+        background-color: #eef1f4;
+        height: 2px;
+    }
+
+    &--the-final-winner {
+        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+        background-color: #ffc910;
+    }
+
+    .icon-eleman2 {
+        position: absolute;
+        left: -19px;
+        color: #ffc910;
+        font-size: 30px;
+        top: -5px;
+    }
+
+    &:last-of-type {
+        margin-bottom: initial;
+        margin-top: 14px;
+
+        &:before {
+            top: -10px;
+        }
+    }
+}
+
+.pic-abator-braket {
+    border-radius: 50px;
+    box-shadow: 0 0 8px 1px #e8e7e4;
+    margin-left: 12px;
+    width: 22px;
+}
+
+.pic-flag {
+    margin-left: 18px;
+}
+
+.loser-brackt {
+    display: flex;
+    position: relative;
+    color: #95a3b2;
+    font-size: 13px;
+    font-weight: 700;
+    align-items: center;
+
+    &--the-final-winner {
+        color: #252d37;
+        font-size: 15px;
+        align-items: baseline;
+
+        em {
+            color: #252d37;
+
+            &:before {
+                background-color: #e5b309;
+                bottom: 3px;
+                top: 1px;
+            }
+        }
+
+        .score {
+            color: #252d37;
+            font-size: 20px;
+        }
+    }
+}
+
+.score {
+    margin-right: auto;
+    color: #dd293f;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.ultimate {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.match-ultimate {
+    box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+    background-color: #ffc910;
+    margin-bottom: 9px;
+    padding: 4px 10px 3px 18px;
+}
+
+.alert-top-beraket {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e6ebf1;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    margin-top: 10px;
+    padding: 14px 21px 13px 18px;
+    border-radius: 7px;
+
+    span {
+        display: flex;
+        color: #86919d;
+        font-size: 13px;
+        font-weight: 700;
+
+        i {
+            color: #dd293f;
+            font-size: 17px;
+            margin-left: 23px;
+        }
+    }
+
+    .close-alert-beraket {
+        color: #b0b9c1;
+        font-size: 11px;
+        cursor: pointer;
+        padding: 5px;
+    }
+}
+
+.final {
+    .match {
+        background-color: transparent;
+        box-shadow: none;
+        padding: inherit;
+        position: relative;
+    }
+    .winner-brackt {
+        padding: 5px 10px 2px 18px;
+        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+        background-color: #ffc910;
+        border-radius: 7px;
+        color: #252d37;
+        font-size: 15px;
+        margin-bottom: 7px;
+        em {
+            color: #252d37;
+            &::before {
+                background-color: #e5b309;
+            }
+        }
+        &::before {
+            display: none;
+        }
+        .score {
+            color: #252d37;
+            font-size: 20px;
+        }
+    }
+    .loser-brackt {
+        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+        background-color: #ffffff;
+        border-radius: 7px;
+        padding: 8px 10px 5px 18px;
+        color: #95a3b2;
+    }
+}
+.playing {
+    .match {
+        position: relative;
+        border-radius: 7px 7px 0 7px;
+        .online-play {
+            position: absolute;
+            bottom: -19px;
+            right: -1px;
+            font-size: 20px;
+            color: #fff;
+            text-shadow: 1px 3px 2px rgba(140, 160, 180, 0.33);
+            &::after {
+                content: "\e910";
+                font-family: "icomoon" !important;
+                position: absolute;
+                left: 50%;
+                font-size: 11px;
+                text-shadow: none;
+                color: #3eb251;
+            }
+        }
+    }
+
+    .loser-brackt {
+        border-radius: 7px 7px 0 7px;
+    }
+}

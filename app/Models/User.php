@@ -1,0 +1,1101 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\FrozenAssetTypes;
+use App\Enums\UserTypes;
+use App\Models\Competition\Competition;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Morilog\Jalali\Jalalian;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable
+{
+    use HasFactory;
+    use Notifiable;
+    use SoftDeletes;
+    use HasRoles;
+
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array
+     */
+
+
+
+
+    public const ABOUT_EXCERPT_LENGTH = 150;
+    public const PRIVATE_PROFILE      = 1;
+    public const Base_Pass            = "atorit2021Sdfarshid";
+    public $timestamps                = true;
+    public $table                     = "users";
+    protected $fillable               = [
+        'id',
+        'phone',
+        'username',
+        'email',
+        'fname',
+        'lname',
+        'provider',
+        'country_id',
+        'province_id',
+        'city_id',
+        'type',
+        "displayName",
+        'socials',
+        'gender',
+        'joined_teams',
+        'birthday',
+        'status',
+        'password',
+        'wallet',
+        'last_seen',
+        'change_state',
+        'country',
+        'change_city',
+        'rank',
+        'created_at',
+        'updated_at',
+        'receive_sms',
+        'code_melli',
+        'profile_visibility',
+        'inactive',
+        'cart_number',
+        'phone_verified_at',
+        'email_verified_at',
+        'is_VIP',
+    ];
+    protected $hidden = [
+        'remember_token',
+    ];
+    protected $dates = ['deleted_at'];
+
+
+
+    protected $casts = [
+        'socials'           => 'array',
+        'email_verified_at' => 'timestamp',
+        'phone_verified_at' => 'timestamp',
+    ];
+
+    /**
+     * @throws \Exception
+     */
+
+
+    // Like Actions
+    public function socials($onlySocials = true, $onlyFilled = false)
+    {
+        $userSocials = collect($this->socials);
+        $options     = collect(json_decode(Options::firstWhere('key', 'socials')->value));
+        if ($onlySocials) {
+            $options = $options->filter(function ($option) {
+                return $option->type == 'social';
+            });
+        }
+        if ($onlyFilled) {
+            $filledItems = $userSocials->pluck('on')->toArray();
+            $options     = $options->filter(function ($option) use ($filledItems) {
+                return in_array($option->id, $filledItems);
+            });
+        }
+        return $options->map(function ($option) use ($userSocials) {
+            $data = [
+                'on'     => $option->id,
+                'name'   => $option->name,
+                'url'    => $option->url,
+                'icon'   => $option->icon,
+                'domain' => getDomain($option->url),
+            ];
+            $user = $userSocials->first(function ($social) use ($option) {
+                return $social['on'] == $option->id;
+            });
+            if (!is_null($user)) {
+                $data['username']   = $user['username'];
+                $data['profileUrl'] = $option->url . $user['username'];
+            }
+            return $data;
+        });
+    }
+
+    public function votePost($post, $value = 1)
+    {
+        $like = $post->likes()->firstWhere(['action' => 'vote', 'user_id' => $this->id]);
+        if (!is_null($like)) {
+            return ['ok' => false, 'msg' => 'شما قبلا نظر داده اید'];
+        } else {
+            $post->likes()->create(['action' => 'vote', 'user_id' => $this->id, 'value' => $value]); // Vote
+            return ['ok' => true, 'msg' => 'نظر شما ثبت شد'];
+        }
+    }
+
+    public function ratePost($post, $value = 5)
+    {
+        $like        = $post->likes()->firstOrNew(['action' => 'rate', 'user_id' => $this->id]);
+        $like->value = $value;
+        $like->save();
+        return ['ok' => true, 'msg' => 'امتیاز شما ثبت شد'];
+    }
+
+    public function savePost($post)
+    {
+        $save = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => 'save']);
+        if (!is_null($save)) {
+            $save->delete(); // Unlike
+            return ['ok' => true, 'status' => 'saved', 'msg' => 'از علاقه مندی ها حذف شد'];
+        } else {
+            $post->likes()->create(['action' => 'save', 'user_id' => $this->id]); // Save
+            return ['ok' => true, 'status' => 'unsaved', 'msg' => 'در علاقه مندی ها ذخیره شد'];
+        }
+    }
+
+    public function toggleLikePost($post)
+    {
+        //Opposite Action
+        $post->likes()->where(['user_id' => $this->id, 'action' => 'dislike'])->delete();
+
+        $like = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => 'like']);
+        if (!is_null($like)) {
+            $like->delete(); // Unlike
+            return ['ok' => true, 'status' => 'liked', 'count' => $post->likes()->where('action', 'like')->count(), 'msg' => 'لایک حذف شد'];
+        } else {
+            $post->likes()->create(['action' => 'like', 'user_id' => $this->id]); // Like
+            return ['ok' => true, 'status' => 'unliked', 'count' => $post->likes()->where('action', 'like')->count(), 'msg' => 'لایک شد'];
+        }
+    }
+
+    public function toggleDislikePost($post)
+    {
+        //Opposite Action
+        $post->likes()->where(['user_id' => $this->id, 'action' => 'like'])->delete();
+
+        $dislike = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => 'dislike']);
+        if (!is_null($dislike)) {
+            $dislike->delete(); // Unlike
+            return ['ok' => true, 'status' => 'disliked', 'count' => $post->likes()->where('action', 'dislike')->count(), 'msg' => 'دیسلایک حذف شد'];
+        } else {
+            $post->likes()->create(['action' => 'dislike', 'user_id' => $this->id]); // Dislike
+            return ['ok' => true, 'status' => 'undisliked', 'count' => $post->likes()->where('action', 'dislike')->count(), 'msg' => 'دیسلایک شد'];
+        }
+    }
+
+    public function toggleFollow($post)
+    {
+
+        $follow = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => 'follow']);
+        if (!is_null($follow)) {
+            $follow->delete(); // Unlike
+            return ['ok' => true, 'status' => 'unfollow', 'count' => $post->likes()->where('action', 'follow')->count(), 'msg' => 'از دنبال شده ها حذف شد'];
+        } else {
+            $post->likes()->create(['action' => 'follow', 'user_id' => $this->id]); // Like
+            return ['ok' => true, 'status' => 'followed', 'count' => $post->likes()->where('action', 'follow')->count(), 'msg' => 'به دنبال شده ها اضافه شد'];
+        }
+    }
+
+    public function unfollow($post)
+    {
+        $follow = $post->likes()->where('user_id', $this->id)->where(function ($query) {
+            $query->where('action', 'follow')->orWhere('action', 'save');
+        })->first();
+        if (!is_null($follow)) {
+            $follow->delete(); // Unlike
+            return ['ok' => true, 'msg' => 'از دنبال شده ها حذف شد'];
+        } else {
+            return ['ok' => false, 'msg' => 'توسط شما دنبال نشده است'];
+        }
+    }
+
+    public function unfollowAll($post_type)
+    {
+        if ($this->liked()->where('likeable_type', $post_type)->where(function ($query) {
+            $query->where('action', 'follow')->orWhere('action', 'save');
+        })->delete()) {
+            return ['ok' => true, 'msg' => 'همه دنبال شده ها حذف شد'];
+        } else {
+            return ['ok' => true, 'msg' => 'دنبال شده ها خالی است'];
+        }
+    }
+
+
+    public function UserRealName()
+    {
+        return  $this->fname . " " . $this->lname;
+    }
+
+
+    public function userAge(){
+        $user_age = 0;
+
+
+        if (!is_null($this->birthday)) {
+            $user_year  = explode("-", $this->birthday)[0] ?? 0;
+            $jalaliDate = Jalalian::now();
+            $jalaliYear = $jalaliDate->getYear();
+            if($this->id==96){
+               // dd($this->birthday, $jalaliYear);
+
+            }
+            $user_age   = $jalaliYear - $user_year;
+        }
+        return $user_age;
+
+    }
+
+
+    public function reportsSent(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reporter_id');
+    }
+
+    public function reportsReceived(): HasMany
+    {
+        return $this->hasMany(UserReport::class, 'reported_user_id');
+    }
+
+
+    //    public function notif()
+    //    { //Followers
+    //        return $this->morphMany(Noti::class, 'likeable');
+    //    }
+
+    public function likes()
+    { //Followers
+
+        return $this->morphMany(Like::class, 'likeable');
+    }
+
+    public function liked()
+    { //Followings
+        return $this->hasMany(Like::class, 'user_id', 'id');
+    }
+
+    public function countFollowers()
+    {
+        return $this->likes()
+            ->where('action', 'follow')
+            ->where('likeable_type', $this->getMorphClass())
+            ->count();
+    }
+
+    public function countFollowings()
+    {
+        return $this->liked()
+            ->where('action', 'follow')
+            ->where('likeable_type', $this->getMorphClass())
+            ->count();
+    }
+
+    public function awards()
+    {
+        return $this->meta()->where('key', 'Awarded')->with('match');
+    }
+
+    public function meta()
+    {
+        return $this->morphMany(Meta::class, 'metable');
+    }
+
+    public function resetToken()
+    {
+        return $this->hasMany(PasswordReset::class, 'user_id', 'id');
+    }
+
+    public function biography()
+    {
+        return !is_null($biography = $this->meta()->firstWhere(['key' => 'biography'])) ? $biography->value : null;
+    }
+
+    public function receiveSms()
+    {
+        $receiveSmsMeta = optional($this->meta()->where('key', 'receive_sms')->first());
+
+        return !is_null(($receiveSmsMeta->value));
+    }
+
+    public function emailChats()
+    {
+        return !is_null($this->meta()->firstWhere(['key' => 'email_chats']));
+    }
+
+    public function emailNotifications()
+    {
+        return !is_null($this->meta()->firstWhere(['key' => 'email_notifications']));
+    }
+
+    public function feedSubscription()
+    {
+        return !is_null($this->meta()->firstWhere(['key' => 'feed_subscription']));
+    }
+
+    public function is_online()
+    {
+        return Cache::has('user-is-online-' . $this->id);
+    }
+
+    public function country()
+    {
+        return $this->hasOne(Country::class, 'id', 'country_id');
+    }
+
+    public function province()
+    {
+        return $this->hasOne(Province::class, 'id', 'province_id');
+    }
+
+    public function lastSeen()
+    {
+        if (is_null($this->last_seen)) {
+            return 'خیلی وقت پیش';
+        } else {
+            return verta($this->last_seen)->formatDifference();
+        }
+    }
+
+    public function city()
+    {
+        return $this->hasOne(City::class, 'id', 'city_id');
+    }
+
+    public function orders()
+    {
+        return $this->hasMany(Order::class, 'user_id', 'id');
+    }
+
+    public function userRestrictions()
+    {
+        return $this->hasMany(userRestriction::class, 'user_id', 'id');
+    }
+
+    public function url()
+    {
+        return route('users.profile', $this->username);
+    }
+    public function wallUrl($queryString="")
+    {
+        return route('users.profile', $this->username . $queryString."#wall");
+    }
+
+    public function financials()
+    {
+        return $this->hasMany(Financial::class, 'user_id', 'id');
+    }
+    public function wallTransactions()
+    {
+        return $this->hasMany(WalletTransaction::class, 'user_id', 'id');
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class, 'user_id', 'id');
+    }
+
+    public function frozenAssets()
+    {
+        return $this->hasMany(FrozenAssets::class, 'user_id', 'id');
+    }
+
+    public function competitions()
+    {
+        return $this->hasMany(Competition::class, 'user_id', 'id');
+    }
+
+    public function getCompetitionAbletonHaveDiscount()
+    {
+        return $this->competitions()
+            ->isPublish()
+            ->isNotStart();
+    }
+
+
+    public function displayName($showVipIcon=false)
+    {
+        $displayName = !empty($this->displayName) ? $this->displayName : $this->username;
+        if($showVipIcon){
+            // اگر کاربر VIP باشد، آیکون VIP اضافه شود
+            $VipIcon = $this->isVIP() ? $this->getVIPIcon() : "";
+            // بازگرداندن HTML معتبر
+
+            return new HtmlString( $VipIcon  . " " . $displayName);
+        }
+        return  $displayName;
+
+    }
+
+    public function addProIcon()
+    {
+        return $this->isVIP() ? $this->getVIPIcon() : "";
+    }
+
+    public function displayNameWithlink()
+    {
+        $name = $this->displayName(false) ?? 'نام پیش‌فرض';
+
+         return "<a style='color: red' href=\"{$this->url()}\">{$name}</a>";
+
+    }
+
+
+
+    public function events()
+    {
+        return $this->hasMany(Event::class, 'user_id', 'id');
+    }
+
+    public function tickets()
+    {
+        return $this->hasMany(Ticket::class, 'user_id', 'id');
+    }
+
+    public function accessibleTickets()
+    {
+        return Ticket::where('user_id', '<>', '4453');
+    }
+
+    public function blueTick()
+    {
+        return $this->identified() || $this->isAdmin() || $this->meta()->where(['key' => 'blueTick'])->exists();
+    }
+
+    public function questions()
+    {
+        return $this->hasMany(FAQ::class, 'user_id', 'id');
+    }
+
+    public function media()
+    {
+        return $this->hasMany(Media::class, 'user_id', 'id');
+    }
+
+    public function tweets()
+    {
+        return $this->hasMany(Tweet::class, 'to_id', 'id');
+    }
+    public function tweeted()
+    {
+        return $this->hasMany(Tweet::class, 'from_id', 'id');
+    }
+
+    public function chats()
+    {
+        return $this->morphToMany(Chat::class, 'chatable');
+    }
+    public function chatReceived()
+    {
+        return $this->hasMany(Chat::class, 'receiver_id');
+    }
+
+    
+
+    public function participatedCompetitions()
+    {
+        return $this->morphToMany(Competition::class, 'participant')->distinct('competitions.id');
+    }
+
+    public function participatedCompetitionsPlacement()
+    {
+        return $this->morphToMany(Competition::class, 'participant')
+            ->distinct('competitions.id')
+            ->withPivot('placement');
+    }
+
+    public function participations()
+    {
+        return $this->morphMany(Participant::class, 'participant');
+    }
+
+    public function countParticipators()
+    {
+        return $this->competitions()->withCount('participants')->get()->pluck('participants_count')
+            ->reduce(function ($carry, $item) {
+            return $carry + $item;
+        }, 0);
+    }
+
+    public function invites()
+    {
+        return $this->morphMany(Invite::class, 'invited');
+    }
+
+    public function gameSkills($limit = 10)
+    {
+        $levels = json_decode(Options::firstWhere('key', 'levels')->value, true);
+        return $this->meta()
+            ->where('key', 'LIKE', 'Game_Rank_%')
+            ->where('value', '>=', @array_values($levels)[0])
+            ->orderBy('value', 'DESC')
+            ->take($limit)
+            ->get()
+            ->map(function ($rank) {
+                $game_id = (int)substr($rank->key, 10);
+                return Game::firstWhere(['id' => $game_id, 'publish' => '1']);
+            })
+            ->reject(function ($game) {
+                return is_null($game);
+            });
+    }
+
+    public function gameRanks()
+    {
+        return $this->meta()
+            ->where('key', 'LIKE', "Game_Rank_%")
+            ->whereNotNull('value')
+            ->orderBy('value', 'DESC')
+            ->get()
+            ->map(function ($rank) {
+                $game_id = substr($rank->key, 10);
+                $game    = Game::find($game_id);
+                if (is_null($game)) {
+                    return false;
+                }
+                return [
+                    'game_id'    => $game->id,
+                    'url'        => route('games.single', $game->slug),
+                    'rankAtGame' => $rank->value,
+                    'name'       => [
+                        'en' => $game->name,
+                        'fa' => $game->faName, // nullable
+                    ],
+                ];
+            });
+    }
+
+
+    public function setRankLogs($game_id, $scoreData)
+    {
+        $meta = $this->meta()->firstOrNew(['key' => "Log_Game_Rank_{$game_id}"]);
+
+        $value = $meta->value;
+
+
+        if (is_null($value)) {
+            $meta->value = json_encode([$scoreData]);
+        } else {
+            $OldData = json_decode($meta->value, true);
+            array_push($OldData, $scoreData);
+            $meta->value = json_encode($OldData);
+        }
+
+        $meta->save();
+    }
+
+
+    public function rankAction($game_id, $score, $reduce = false)
+    {
+        $meta  = $this->meta()->firstOrNew(['key' => "Game_Rank_{$game_id}"]);
+        $value = $meta->value;
+
+        if ($reduce) {
+            $meta->value = (int)$meta->value + $score;
+        } else {
+            $meta->value = (int)$score;
+        }
+        $meta->save();
+
+
+
+        //setTotalRank For User
+        $this->setTotalRank();
+
+    }
+
+    public function setTotalRank(){
+        $rank = $this->meta()
+            ->where('key', 'LIKE', 'Game_Rank_%')
+            ->whereNotNull('value')
+            ->sum('value');
+        $this->rank = (int)$rank;
+        $this->save();
+    }
+
+    public function placement()
+    {
+        return self::where('rank', '>=', $this->rank)->count();
+    }
+
+    public function avatar($type = 'small')
+    {
+        $avatar = $this->meta()->with('media')->latest()->firstWhere(['key' => 'avatar']);
+        if (is_null($avatar) || is_null($avatar->media)) {
+            $avatar = "https://www.gravatar.com/avatar/" . md5(strtolower(trim($this->email))) . "?d=mp";
+            $size   = config("app.media.users.cropSizes.{$type}");
+            if (!is_null($size)) {
+                $avatar .= "&s={$size['w']}";
+            }
+        } else {
+            $avatar = $avatar->media->url($type);
+        }
+        return $avatar;
+    }
+
+    public function banner()
+    {
+        $banner = $this->meta()->with('media')->latest()->firstWhere(['key' => 'banner']);
+        if (is_null($banner) || is_null($banner->media)) {
+            $banner = Media::firstWhere(['id' => 'default-users']);
+        } else {
+            $banner = $banner->media;
+        }
+        return $banner;
+    }
+    public function type()
+    {
+       $res = UserTypes::tryFrom(@$this->type);
+
+         return [
+             'id'   => $res?->value,
+             'name' => $res?->label(),
+         ];
+    }
+
+    public function status()
+    {
+        return $this->status;
+    }
+
+    public function hasVerifiedClub()
+    {
+        //TODO: check if user has verified club
+        return true;
+    }
+
+    // Identity & Bank Accounts User Functions
+    public function identity()
+    {
+        return $this->hasMany(Identity::class, 'user_id', 'id');
+    }
+    public function cards()
+    {
+        return $this->hasMany(Card::class, 'user_id', 'id');
+    }
+    public function identified()
+    {
+        return $this->meta()->where(['key' => 'identified', 'value' => '1'])->exists();
+    }
+    public function nationalCard()
+    {
+        return $this->identity()
+            ->where(['key' => 'nationalCard'])
+            ->orderByRaw('status = 1 DESC, created_at DESC')
+            ->first();
+    }
+
+    public function selfiePicture()
+    {
+        return $this->identity()
+            ->where(['key' => 'selfiePicture'])
+            ->orderByRaw('status = 1 DESC, created_at DESC')
+            ->first();
+    }
+
+    public function bankAccount()
+    {
+        return $this->cards()
+            ->orderByRaw('status = 1 DESC, created_at DESC')
+            ->first();
+    }
+
+    public function clubPicture()
+    {
+        return $this->identity()
+            ->where(['key' => 'clubPicture'])
+            ->orderByRaw('status = 1 DESC, created_at DESC')
+            ->first();
+    }
+
+    public function clubZipcode()
+    {
+        return $this->identity()
+            ->where(['key' => 'clubZipcode'])
+            ->orderByRaw('status = 1 DESC, created_at DESC')
+            ->first();
+    }
+
+    public function clubPermit()
+    {
+        return $this->identity()
+            ->where(['key' => 'clubPermit'])
+            ->orderByRaw('status = 1 DESC, created_at DESC')
+            ->first();
+    }
+
+    public function isAdmin()
+    {
+        return  in_array($this->type, UserTypes::adminCases() ) ;
+    }
+
+    public function participateAction($competition)
+    {
+        return $competition->participateAction($this);
+    }
+
+    public function username()
+    {
+        return "@{$this->username}";
+    }
+
+    public function chatUrl()
+    {
+        return route('chats', ['chat_id' => "User_" . $this->id]);
+    }
+
+    public function isOnYourBlockList($user_id)
+    {
+        return !!Block::where('blocker_id', $this->id)->where('blocked_id', $user_id)->first();
+    }
+
+    public function iAmInHisBlockList($user_id)
+    {
+        return !!Block::where('blocked_id', $this->id)->where('blocker_id', $user_id)->first();
+    }
+
+    public function getAllMyBlockLists()
+    {
+        return Block::where('blocker_id', $this->id)->get();
+    }
+
+    public function checkouts()
+    {
+        return $this->hasMany(Checkout::class);
+    }
+
+    public function hasUserActiveCheckout()
+    {
+        return !!FrozenAssets::where(['user_id' => $this->id, 'status' => 1, 'type' => 'as_wallet'])->first();
+    }
+
+
+
+    public function allow_change_user_name()
+    {
+        return Auth::user()->meta()->firstOrNew(['key' => 'AllowChangeUserName'])->value;
+    }
+
+
+    public function allow_change_pass()
+    {
+        return Auth::user()->meta()->firstOrNew(['key' => 'AllowChangePass'])->value;
+    }
+
+
+    public function register_by_otp()
+    {
+        return Auth::user()->meta()->firstOrNew(['key' => 'RegisterWithOTP'])->value;
+    }
+
+    public static function create_guest_user($user_phone)
+    {
+        $user = User::create([
+            'username'          => Str::lower(Str::random(10)),
+            'displayName'       => "کاربرمهمان",
+            'phone'             => $user_phone,
+            'country_id'        => 1,
+            'password'          => Hash::make(self::Base_Pass),
+            'phone_verified_at' => Carbon::now(),
+        ]);
+
+        // ایجاد metaهای مربوط به کاربر
+        $user->meta()->create(['key' => "AllowChangeUserName", 'value' => true]);
+        $user->meta()->create(['key' => "RegisterWithOTP", 'value' => true]);
+        $user->meta()->create(['key' => "AllowChangePass", 'value' => true]);
+
+        return $user;
+    }
+
+    //new
+    public function profileGames()
+    {
+        return $this->hasMany(UserProfileGame::class);
+    }
+
+    public function getPlayerProfileOfGames($gameID)
+    {
+
+        return  $this->profileGames()->whereIn('console_id' , $gameID)->first()->account_name ?? "تعریف نشده";
+    }
+
+    public function blockedUsers()
+    {
+        return $this->belongsToMany(User::class, 'blocks', 'blocker_id', 'blocked_id');
+    }
+
+
+    public function Activitylog()
+    {
+        return $this->hasMany(Activity::class, 'user_id', 'id');
+    }
+
+
+    public function User_change_data()
+    {
+        return $this->hasMany(User_logs::class, 'user_id', 'id');
+    }
+
+    public function MatchTimeConversations()
+    {
+        return $this->hasMany(MatchTimeConversation::class);
+    }
+
+    // تعریف ارتباط با جدول CompetitionBan
+    public function isBanForThisCompetition()
+    {
+        return $this->hasMany(CompetitionBan::class, 'user_id', 'id');
+    }
+
+    // تعریف ارتباط با جدول CompetitionBan
+    public function competitionCreatorBans()
+    {
+        return $this->hasMany(CompetitionBan::class, 'creator_id', 'id');
+    }
+
+
+    protected static function boot()
+    {
+        parent::boot();
+
+
+        static::updating(function ($user) {
+            $originalData = $user->getOriginal();
+            $newData      = $user->getAttributes();
+
+            $logData = [];
+
+            // بررسی وجود کلید displayName در آرایه originalData و newData
+            if (array_key_exists("displayName", $originalData) && array_key_exists("displayName", $newData) && $originalData["displayName"] != $newData["displayName"]) {
+                $logData[] = [
+                    'user_id'    => $user->id,
+                    'type'       => 0,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                    'data'       => 'نام نمایشی از ' . $originalData["displayName"] . ' به ' . $newData["displayName"] . ' تغییر پیدا کرد',
+                ];
+            }
+
+            $oldPhone = $originalData["phone"]  ?? "";
+            $newPhone = $originalData["phone"]  ?? "";
+
+            if ($oldPhone != $newPhone) {
+                $logData[] = [
+                    'user_id'    => $user->id,
+                    'type'       => 1,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                    'data'       => 'شماره تماس از ' . $originalData["phone"] . ' به ' . $newData["phone"] . ' تغییر پیدا کرد',
+                ];
+            }
+
+            if (!empty($logData)) {
+                User_logs::insert($logData);
+            }
+        });
+    }
+
+
+
+
+
+    public function isFollower(int $userId)
+    {
+        return $this->likes()
+            ->where('action', 'follow')
+            ->where('user_id', $userId)
+            ->where('likeable_type', $this->getMorphClass())
+            ->count() > 0;
+    }
+
+    public function checkVipDeathLineTime()
+    {
+        $value = $this->meta()->firstOrNew(['key' => 'isPro'])->value;
+
+
+        if(is_null($value)){
+            $this->is_VIP = 0 ;
+            $this->save();
+        }else{
+
+            $value = json_decode($value);
+            $expiredAt = Carbon::parse($value->expired_at);
+
+            if (Carbon::now()->greaterThan($expiredAt)) {
+                $this->is_VIP = 0 ;
+                $this->save();
+            } else {
+                //  $remainingMinutes = Carbon::now()->diffInMinutes($expiredAt);
+                $this->is_VIP = 1 ;
+                $this->save();
+            }
+        }
+
+    }
+
+
+    public function isVIP(): bool
+    {
+
+        if($this->isAdmin()){
+            return  true;
+        }
+
+        $this->checkVipDeathLineTime();
+        return  (bool)$this->is_VIP;
+    }
+
+    public function getVIPIcon()
+    {
+      return  '<i class="icon-pro" title="icon-pro"></i>';
+    }
+
+
+    public function complaints()
+    {
+        return $this->hasMany(Competition::class, 'user_id', 'id')
+            ->whereHas("complaints")->get();
+    }
+
+    public function getGiftWallet() : float
+    {
+        return  (float) $this->meta()->firstOrNew(['key' => 'giftWallet'])->value;
+    }
+    public function updateGiftWallet( $newBalance)
+    {
+        // به‌روزرسانی موجودی کیف پول هدیه
+        $meta = $this->meta()->firstOrNew(['key' => 'giftWallet']);
+        $meta->value = $newBalance;
+        $meta->save();
+    }
+
+
+    public function getUnreadNotifications(){
+        return $this->unreadNotifications()->whereIn('type',config('app.dashboard.notificationTypes'));
+
+    }
+
+
+    public function getMatchStats()
+    {
+        $participantUuids = $this->participations()->pluck('id');
+
+
+        $matches = $this->participations()
+            ->with('matches')
+            ->get()
+            ->pluck('matches')
+            ->flatten();
+
+
+        $totalMatches = $matches->count();
+
+        $wins = $matches->filter(function ($match) use ($participantUuids) {
+            // بررسی برد کاربر بر اساس UUID های مشارکت‌کننده
+            return $participantUuids->contains($match->winner);
+        })->count();
+
+        $losses = $matches->filter(function ($match) use ($participantUuids) {
+            // بررسی باخت کاربر: برنده نباید یکی از UUID های کاربر باشد و برنده باید وجود داشته باشد
+            return !$participantUuids->contains($match->winner) && $match->winner !== null;
+        })->count();
+
+
+
+        return [
+            'total_matches' => $totalMatches,
+            'wins' => $wins,
+            'losses' => $losses,
+        ];
+    }
+
+    public function getMatchStatsByGame( int $gameId)
+    {
+        // فقط UUID های Participant مربوط به بازی مشخص شده
+        $participantUuids = $this->participations()
+            ->whereHas('competition', function ($query) use ($gameId) {
+                $query->where('game_id', $gameId); // بررسی مستقیم فیلد game_id
+            })
+            ->pluck('id');
+
+
+
+        $matches = $this->participations()
+            ->with(['matches' => function ($query) use ($gameId) {
+                $query->whereHas('competition', function ($query) use ($gameId) {
+                    $query->where('game_id', $gameId); // بررسی مستقیم فیلد game_id
+                });
+            }])
+            ->get()
+            ->pluck('matches')
+            ->flatten();
+
+
+
+        $totalMatches = $matches->count();
+
+        // محاسبه بردها
+        $wins = $matches->filter(function ($match) use ($participantUuids) {
+            return $participantUuids->contains($match->winner);
+        })->count();
+
+        // محاسبه باخت‌ها
+        $losses = $matches->filter(function ($match) use ($participantUuids) {
+            return !$participantUuids->contains($match->winner) && $match->winner !== null;
+        })->count();
+
+        return [
+            'game_id' => $gameId,
+            'total_matches' => $totalMatches,
+            'wins' => $wins,
+            'losses' => $losses,
+        ];
+    }
+
+
+    public function fetchOldFreezePrizeForAwards(int $competitionID){
+
+        //Decrease and Freeze Prize Amount
+        $freezeAssetOlds = $this->frozenAssets()->firstWhere([
+            'type'           => FrozenAssetTypes::AS_AWARD,
+            'status'         => 1,
+            'competition_id' => $competitionID,
+        ]);
+
+        $oldFreezeAsset = 0 ;
+        if (!is_null($freezeAssetOlds)) {
+            $oldFreezeAsset = $freezeAssetOlds->amount;
+        }
+        return $oldFreezeAsset;
+
+    }
+
+    public function frozenAssetsForCancellation(int $competitionID){
+        return $this->frozenAssets()->firstWhere([
+            'type'           => FrozenAssetTypes::CANCELLATION_PRICE,
+            'status'         => 1,
+            'competition_id' => $competitionID,
+        ]);
+
+    }
+
+    public function fetchOldFrozenAssetsForCancellation(int $competitionID) :float
+    {
+        $oldFreezeAsset = $this->frozenAssetsForCancellation($competitionID);
+        $amount = 0 ;
+        if (!is_null($oldFreezeAsset)) {
+            $amount = (float)$oldFreezeAsset->amount;
+        }
+
+        return  $amount;
+
+    }
+
+
+}

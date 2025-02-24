@@ -1,0 +1,89 @@
+//general
+@import "../css/reset.css";
+@import "../css/font.css";
+@import "../css/custom.css";
+@import "general";
+
+//packages
+@import "../../node_modules/selectize/dist/css/selectize.css";
+@import "../../node_modules/sweetalert2/dist/sweetalert2.min.css";
+@import "../../node_modules/swiper/swiper";
+@import "../../node_modules/persian-datepicker/dist/css/persian-datepicker.min.css";
+@import "../../node_modules/nouislider/dist/nouislider.min.css";
+@import "../../node_modules/plyr/dist/plyr.css";
+@import "../../node_modules/aos/dist/aos.css";
+@import "../../node_modules/glightbox/dist/css/glightbox.min.css";
+@import "../../node_modules/dropzone/dist/dropzone.css";
+@import "../../node_modules/tippy.js/dist/tippy.css";
+@import "../../node_modules/minibarjs/dist/minibar.min.css";
+
+//index
+@import "index/content-index";
+@import "index/sponser";
+@import "index/tournaments-in-progress";
+
+//faq
+@import "faq/faq-list";
+@import "faq/faq";
+@import "faq/faq-creat";
+
+//Rankings
+@import "rankings";
+
+//about-us
+@import "about-us";
+//single-blog
+
+@import "single-blog/breadcrumb";
+@import "single-blog/single-blog";
+//socials
+
+@import "single-blog/socials";
+//blog
+//select
+@import "select";
+@import "blog";
+//post
+@import "single-blog/post";
+//comments
+@import "single-blog/comments";
+//baner
+@import "single-blog/baner";
+//tiny-post
+@import "tiny-post";
+//styls
+
+@import "header";
+@import "footer";
+
+//panel
+@import "panel/panel";
+
+//login
+@import "login/login";
+
+//404
+@import "404/404";
+
+//rules
+@import "rules/rules";
+
+//tournament
+@import "tournament/cat-tournament";
+@import "tournament/tournament";
+@import "tournament/popup-buy-tickets";
+@import "tournament/beraket-tournoment";
+
+//games
+@import "games";
+//profile
+@import "profile/profile";
+
+//contact us
+@import "contact-us";
+
+//responsive
+@import "responsive";
+
+//chats
+@import "chats";

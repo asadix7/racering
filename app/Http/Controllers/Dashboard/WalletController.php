@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Http\Controllers\Controller;
+use App\Models\Discount;
+use App\Models\Options;
+use App\Rules\ValidateAdminDiscounts;
+use App\Services\OTPService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Session;
+
+class WalletController extends Controller
+{
+    //Get Authenticated User
+    private $user;
+    public function __construct()
+    {
+        $this->middleware('auth');
+        $this->middleware(function ($request, $next) {
+            $this->user = Auth::user();
+            return $next($request);
+        });
+    }
+
+    // My Wallet
+    public function myWallet()
+    {
+        $cashBack = Options::firstWhere('key', 'cashBack')->value;
+
+        if(Session::has('off_code')){
+            $off_code = Session::get('off_code');
+        }
+
+        $sendGiftModalID = "exampleModal3";
+        $sendGiftModalRoute = route('dashboard.payments.checkAddGift');
+
+        if(Session::has(OTPService::OTP_TOKEN_SESSION_NAME)){
+            $OTP_SESSION = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
+            if($OTP_SESSION["create_for"] == OTPService::REQUEST_FOR_GIFT_WITHDRAW){
+                $requestGiftWithdrawSessionData = $OTP_SESSION;
+            }else
+            {
+                $withdrawRequestSessionData = $OTP_SESSION;
+            }
+            $sendGiftModalRoute = route('dashboard.payments.check.otp');
+
+        }
+
+
+        return view('frontend.dashboard.wallet', [
+            'user'     => $this->user,
+            'off_code'     => $off_code ?? [] ,
+            'amount'     =>  $off_code['amount'] ?? 0 ,
+            'shouldPay'     =>  $off_code['shouldPay'] ?? 0 ,
+            'requestGiftWithdrawSessionData'     => $requestGiftWithdrawSessionData ?? [] ,
+            'withdrawRequestSessionData'     => $withdrawRequestSessionData ?? [] ,
+            'sendGiftModalRoute'     => $sendGiftModalRoute ?? [] ,
+            'cashBack' => $cashBack > 0 ? $cashBack : false,
+        ]);
+    }
+
+    // Deposit Request
+    public function depositRequest(Request $request)
+    {
+        //doing ...
+    }
+
+    // check Off
+    public function checkoff(Request $request)
+    {
+
+        $amount = price_filter($request->get("amount",0));
+
+
+        $Discount = Discount::where('name', $request->get('name'))
+            ->where('start_at', '<=', date('Y-m-d'))
+            ->where('end_at', '>=', date('Y-m-d'))
+            ->first();
+
+        if (empty($Discount) || empty($amount)) {
+            $result['ok']  = false;
+            $result['msg'] = "کدتخفیف یافت نشد"; // نمایش پیام خطا
+            return $result;
+        }
+
+        $validator = Validator::make($request->all(), [
+            'name' => ['required', 'string'],
+        ]);
+
+        if ($validator->fails()) {
+            $result['ok']  = false;
+            $result['msg'] = $validator->messages()->first(); // نمایش اولین خطا
+            return $result;
+        }
+
+
+
+        $value = [
+            'start_at' => $Discount->start_at,
+            'end_at'   => $Discount->end_at,
+            'name'     => $Discount->name,
+            'id'       => $Discount->id,
+            'value'    => $Discount->value,
+            'amount'    => $amount,
+            'shouldPay'    => $amount - $Discount->value,
+        ];
+
+        Session::put('off_code', $value);
+
+        $result['ok']  = true;
+        $result['msg'] = "کدتخفیف اعمال شد";
+        return $result;
+    }
+
+
+
+    // Delete Off
+    public function destroy()
+    {
+        Session::remove('off_code');
+
+        return back()->with(['success' => 'کدتخفیف حذف شد']);
+    }
+}

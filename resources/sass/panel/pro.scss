@@ -1,0 +1,289 @@
+@keyframes translateY {
+  0%   {transform: translateY(0)}
+  50%  {transform: translateY(-10px)}
+  100% {transform: translateY(0)}
+}
+
+@keyframes translateX {
+  0%   {transform: translateX(0)}
+  50%  {transform: translateX(-10px)}
+  100% {transform: translateX(0)}
+}
+
+.pro-body {
+  &__header {
+    &-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+
+      .icon {
+        margin-left: 18px;
+      }
+
+      .title {
+        color: #959ea6;
+        font-size: 17px;
+        font-weight: 700;
+      }
+    }
+
+    &-left {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+
+      span {
+        color: #959ea6;
+        font-size: 17px;
+        font-weight: 700;
+
+        &.type {
+          display: inline-block;
+          color: #ffffff;
+          margin-right: 13px;
+          font-size: 14px;
+          font-weight: 700;
+          border-radius: 7px;
+          background-color: #3eb151;
+          padding: 3px 3px 2px;
+          line-height: 1;
+        }
+      }
+    }
+  }
+
+  &__main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+
+    &-right {
+      padding-left: 44px;
+
+      .plans {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .card-plan {
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          max-width: 234px;
+          max-height: 162px;
+          width: 100%;
+          height: 100%;
+          border: 1px solid #e3e9ed;
+          background-color: #ffffff;
+          border-radius: 7px;
+          padding: 41px 20px 12px;
+          transition: all .3s ease-in;
+
+          &.active, &:hover {
+            border: 1px solid #e3e9ed;
+            background-color: #dd293f;
+
+            .card-plan__title,
+            .card-plan__icon,
+            .card-plan__price,
+            .card-plan__unit {
+              color: #ffffff;
+            }
+          }
+
+          &__title {
+            flex-grow: 1;
+            color: #dd293f;
+            font-size: 37px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 20px;
+          }
+
+          div {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-grow: 1;
+            width: 100%;
+
+            & > .card-plan {
+              &__icon {
+                font-size: 11px;
+                color: #c0c9d3;
+              }
+
+              &__price {
+                color: #5f6975;
+                font-size: 21px;
+                font-weight: 700;
+                text-decoration: none;
+                text-align: left;
+                flex-grow: 1;
+              }
+
+              &__unit {
+                color: #8d9bab;
+                font-size: 12px;
+                font-weight: 700;
+                margin-right: 7px;
+              }
+            }
+          }
+        }
+      }
+
+      form {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        flex-grow: 1;
+        margin-top: 50px;
+
+        .input-gift {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-radius: 7px;
+          background-color: #f9fafb;
+          padding: 15px 20px 15px 23px;
+
+          input {
+            flex-grow: 1;
+            color: #798590;
+            font-size: 14px;
+            font-weight: 700;
+            background-color: rgba(0, 0, 0, 0);
+          }
+
+          span {
+            font-size: 17px;
+            color: #a5b3c2;
+          }
+        }
+
+        button {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          border-radius: 7px;
+          color: white;
+          background-color: #3eb151;
+          font-size: 18px;
+          font-weight: 700;
+          padding: 19px 0 16px;
+          margin-top: 24px;
+
+          &:hover{
+            span{
+              animation: translateX 1s infinite;
+            }
+          }
+
+          span {
+            font-size: 13px;
+            margin-right: 19px;
+          }
+        }
+
+        .rules-checkbox {
+          margin-top: 32px;
+
+          label {
+            color: #8896a3;
+            font-size: 14px;
+            font-weight: 700;
+
+            a {
+              color: #dd293f;
+            }
+          }
+
+        }
+      }
+    }
+
+    &-left {
+      .pro-desc {
+        margin-top: -16px;
+        p {
+          text-align: justify;
+          color: #798188;
+          font-size: 14px;
+          font-weight: 700;
+          line-height: 37px;
+        }
+
+      }
+      .pro-options{
+        &:hover{
+          ul>li{
+              &:nth-child(1){
+                  animation: translateY .3s;
+                  animation-delay: calc(1/3)+s;
+              }
+              &:nth-child(2){
+                  animation: translateY .3s;
+                  animation-delay: calc(2/3)+s;
+              }
+              &:nth-child(3){
+                  animation: translateY .3s;
+                  animation-delay: calc(3/3)+s;
+              }
+              &:nth-child(4){
+                  animation: translateY .3s;
+                  animation-delay: calc(4/3)+s;
+              }
+              &:nth-child(5){
+                  animation: translateY .3s;
+                  animation-delay: calc(5/3)+s;
+              }
+              &:nth-child(6){
+                  animation: translateY .3s;
+                  animation-delay: calc(6/3)+s;
+              }
+              &:nth-child(7){
+                  animation: translateY .3s;
+                  animation-delay: calc(7/3)+s;
+              }
+              &:nth-child(8){
+                  animation: translateY .3s;
+                  animation-delay: calc(8/3)+s;
+              }
+              &:nth-child(9){
+                  animation: translateY .3s;
+                  animation-delay: calc(9/3)+s;
+              }
+              &:nth-child(10){
+                  animation: translateY .3s;
+                  animation-delay: calc(10/3)+s;
+              }
+          }
+        }
+        margin-top: 36px;
+        display: flex;
+        flex-direction:column;
+        &__title{
+          display: block;
+          color: #3d4349;
+          font-size: 18px;
+          font-weight: 700;
+
+        }
+        ul>li{
+          margin: 20px 0;
+          .options-icon{
+            font-size: 10px;color: #3eb151;
+          }
+          .options-text{
+            color: #5b646e;
+            font-size: 14px;
+            font-weight: 700;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+.matches-body__table-item {
+  .matches__item-head {
+    &-name-match {
+      width: 31.7%;
+    }
+    
+    &-name-game {
+      width: 10.19%;
+    }
+    
+    &-type-game {
+      width: 9%;
+    }
+    
+    &-participant {
+      width: 11.6%;
+    }
+    
+    &-date {
+      width: 13.4%;
+    }
+    
+    &-status {
+      width: 9.14%;
+    }
+    
+    &-progress {
+      width: 10%;
+    }
+    
+    &-action {
+      text-align: left;
+      width: 6.2%;
+    }
+  }
+  .table-item__top{
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    color: #545b62;
+    padding:32px 0 ;
+
+    &-name-match {
+      width: 31.7%;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  
+    &-name-game {
+      width: 10.19%;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  
+    &-type-game {
+      width: 9%;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  
+    &-participant {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      width: 11.6%;
+      .participant{
+        
+        &__capacity,&__all{
+          color: #545b62;
+          font-size: 18px;
+          font-weight: 700;
+        }
+        &__separator{
+          color: #a3b1bf;
+          font-size: 12px;
+          font-weight: 700;
+          margin: 0 7px;
+        }
+      }
+    }
+  
+    &-date {
+      width: 13.4%;
+      color: #545b62;
+      font-size: 15px;
+      font-weight: 700;
+    }
+  
+    &-status {
+      width: 9.14%;
+      
+      color: #949da6;
+      font-size: 15px;
+      font-weight: 700;
+      
+      &.green{
+        color: #279439;
+      }
+    }
+  
+    &-progress {
+      width: 10%;
+      .progress__container{
+        border-radius: 7px;
+        width: 80%;
+        height: 9px;
+        background-color: #e7ebf0;
+        &-value{
+          width: 40%;
+          height: 9px;
+          border-radius: 7px;
+          background-color: #3eb151;
+        }
+      }
+    }
+  
+    &-action {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      width: 6.2%;
+      a{
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        flex-grow: 1;
+      }
+      &-text{
+        color: #7d8893;
+        font-size: 12px;
+        font-weight: 700;
+        margin-left: 8px;
+      }
+      &-icon{
+        font-size: 16px;
+        color: #979fa8;
+      }
+    }
+  }
+}

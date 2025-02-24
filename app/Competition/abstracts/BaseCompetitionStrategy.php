@@ -1,0 +1,221 @@
+<?php
+
+namespace App\Competition\abstracts;
+
+use App\Competition\CompetitionDependencies;
+use App\Competition\Interfaces\CompetitionStrategy;
+use App\Competition\Traits\CancellationAssets;
+use App\Competition\Traits\CompetitionDependencyGetters;
+use App\Competition\Traits\CompetitionRequestCollection;
+use App\Competition\Traits\CompetitionStore;
+use App\Competition\Traits\CompetitionUpdate;
+use App\Models\Competition\Competition;
+use App\Models\User;
+use App\Models\WalletTransaction;
+use Exception;
+use Illuminate\Database\Eloquent\Collection;
+
+abstract class BaseCompetitionStrategy implements CompetitionStrategy
+{
+    // Traits that include common methods for competition processing.
+    use CompetitionStore;
+    use CompetitionUpdate;
+    use CompetitionDependencyGetters;
+    use CompetitionRequestCollection;
+    use CancellationAssets;
+
+    protected Competition  $createdCompetition;
+    private array $data;
+
+    protected CompetitionDependencies $dependencies;
+
+
+    public function __construct(CompetitionDependencies $dependencies)
+    {
+        $this->dependencies = $dependencies;
+    }
+
+
+    public function getDependencies(): CompetitionDependencies
+    {
+        return $this->dependencies;
+    }
+
+    public function getCreateCompetition()
+    {
+        return $this->createdCompetition;
+    }
+    public function setCreateCompetition(Competition $competition)
+    {
+        $this->createdCompetition = $competition;
+    }
+    private function createCompetition(array $data, User $user): Competition
+    {
+        $competitionCollect = $this->generateCompetitionCollection($data, $user);
+
+        if (!$competition = $user->competitions()->create($competitionCollect->toArray())) {
+            throw new Exception('مشکلی در ایجاد مسابقه رخ داد');
+        }
+
+        $this->setCreateCompetition($competition);
+
+        return $competition;
+    }
+
+    protected function setAdditionalData($user)
+    {
+        $this->handleRules();
+        $this->handleRestrictions();
+        $this->handleRetryChances();
+
+
+
+        if ($this->createdCompetition->isDraft()) {
+            $this->handleDraftCompetition($user);
+        }
+        else {
+            $this->handlePublishedCompetition($user);
+        }
+
+    }
+    protected function handleDraftCompetition($user)
+    {
+        $this->addAwardsToCompetition($this->createdCompetition, $this->fetchAwardsFromRequest($this->data));
+    }
+
+    protected function handlePublishedCompetition($user)
+    {
+        $creator = $this->createdCompetition->creator();
+
+
+        $this->handleAwards($creator);
+        $this->handleFreezePriceCancellation($creator);
+        $this->handleLocation();
+    }
+
+
+
+    private function handleRules()
+    {
+        if (isset($this->data['rules'])) {
+            $this->addRulesTextToCompetition($this->createdCompetition, $this->data);
+        }
+    }
+    private function handleAwards(User $creator): void
+    {
+        if ($this->createdCompetition->canChangeAwards()) {
+            $this->addAwardsToCompetition($this->createdCompetition, $this->fetchAwardsFromRequest($this->data));
+            $this->DecreaseAndFreezePrize($this->createdCompetition, $this->data, $creator);
+        }
+    }
+    private function handleFreezePriceCancellation($creator)
+    {
+        $this->decreaseAndFreezePriceForCancellation(
+            $this->createdCompetition,$creator,$this->getCancellationSiteCommission());
+    }
+    private function handleRestrictions()
+    {
+        $this->addRestrictionsToCompetition($this->createdCompetition, $this->data);
+    }
+    private function handleRetryChances()
+    {
+        $this->addRetryChancesToCompetition($this->createdCompetition, $this->data);
+    }
+    private function handleLocation()
+    {
+        $this->addLocationToCompetition($this->createdCompetition, $this->data);
+    }
+
+    private function handleSiteCommission()
+    {
+        if (!$this->createdCompetition->isDraft()) {
+            $this->siteCommissionProcess($this->createdCompetition);
+        }
+    }
+
+
+    public function storeProcess(array $data, User $user)
+    {
+        
+
+        $this->data = $data;
+
+        $competition = $this->createCompetition($data, $user);
+
+
+        //Base actions
+        $this->setAdditionalData($user);
+
+
+        $this->addPlatformsToCompetition($this->createdCompetition, $this->data);
+
+        $this->handleSiteCommission();
+
+        //Strategy actions
+        $this->postStoreActions($competition, $data, $user);
+
+
+    }
+    public function updateProcess(Competition $competition, array $data, User $user)
+    {
+        $this->data = $data;
+
+        $competitionCollect = $this->generateCompetitionCollection($data, $user);
+
+        if (!$competition->canChangeAwards()) {
+            $competitionCollect->forget("prizes");
+        }
+        $competitionCollect->forget("slug");
+        $competitionCollect->forget("country_id");
+        $competitionCollect->forget("is_team");
+
+
+        if (isAdmin()) {
+            if ($data['slug'] ?? '') {
+                $competitionCollect['slug'] = $data['slug'];
+            }
+        }
+
+
+        if (!$competition->update($competitionCollect->toArray())) {
+            throw new Exception('مشکلی در بروزرسانی مسابقه رخ داد');
+        }
+
+        $this->setCreateCompetition($competition);
+
+
+
+        //Base actions
+        $this->setAdditionalData($user);
+
+        $this->handleSiteCommission();
+
+
+        //Strategy actions
+        $this->postUpdateActions($competition, $data, $user);
+
+    }
+
+    private function generateCompetitionCollection(array $data, User $user)
+    {
+        $retryChances = $this->fetchRetryChancesRequest($data);
+        return $this->generateStoreCompetitionCollection($data, $user, $retryChances);
+
+    }
+
+
+
+    public function renderBaseRankingTabView(Competition $competition, Collection $matches, $params = []){
+
+        $participants = $competition->participants()->orderBy('placement', 'ASC')->get();
+
+        // Returning the HTML content for the elimination matches view.
+        return   view('frontend.layouts.Competition.EliminationInfo.RankingTab', [
+            'competition'  => $competition,
+            'participants' => $participants,
+        ])->render();
+    }
+
+
+
+}

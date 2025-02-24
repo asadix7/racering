@@ -1,0 +1,159 @@
+//socials
+.socials {
+  display: flex;
+
+  ul {
+    display: flex;
+
+    li {
+      margin-left: 7px;
+
+      a {
+        transition: 0.6s;
+        display: flex;
+        align-items: center;
+        flex-direction: row-reverse;
+
+        i {
+          margin-left: 22px;
+          font-size: 19px;
+          color: #8996a4;
+          transition: 0.6s;
+        }
+
+        span {
+          width: 0;
+          display: inline-flex;
+          flex-direction: row-reverse;
+          overflow: hidden;
+          transition: 0.6s;
+          color: #dd293f;
+          font-size: 13px;
+          font-weight: 700;
+          margin-bottom: 0;
+          align-items: center;
+
+          i {
+            font-size: 11px !important;
+            color: #dd293f !important;
+            margin-left: 9px !important;
+          }
+
+        }
+
+        &.active {
+          span {
+            width: 64px;
+            text-align: right;
+            opacity: 1;
+            margin-left: 17px;
+          }
+
+          i {
+            opacity: 1;
+            color: #dd293f;
+          }
+        }
+
+
+      }
+
+      &:last-of-type {
+        margin-left: 0;
+
+        a {
+          i {
+            margin-left: 0;
+          }
+        }
+      }
+
+    }
+  }
+
+  &--share {
+    display: none;
+    align-items: center;
+    background-color: #ffffff;
+    margin-right: 13px;
+    position: absolute;
+    bottom: -39px;
+    left: 0;
+
+    .close {
+      font-size: 10px !important;
+      color: #beb2af !important;
+      cursor: pointer;
+      margin-right: 34px;
+    }
+
+    ul {
+      margin-bottom: 0;
+      margin-left: -11px;
+      display: flex;
+      justify-content: space-between;
+      flex: 1 0 auto;
+
+      li {
+        display: inline-block;
+        position: relative;
+        z-index: 2;
+        margin-left: 20px !important;
+
+        &:last-of-type {
+          margin-left: 0;
+        }
+
+        a {
+          transition: 0.6s;
+          display: flex;
+          align-items: center;
+          flex-direction: row-reverse;
+
+          i {
+            margin-left: 0;
+            font-size: 19px !important;
+            color: #beb2af;
+            transition: 0.6s;
+            margin-right: 1px !important;
+
+          }
+
+          span {
+            width: 0;
+            display: inline-flex;
+            flex-direction: row-reverse;
+            overflow: hidden;
+            transition: 0.6s;
+            color: rgba(104, 89, 86, .9);
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 0;
+
+          }
+
+          &.active {
+            span {
+              width: 50px;
+              text-align: right;
+              opacity: 1;
+              margin-left: 7px;
+            }
+
+            i {
+              opacity: 1;
+              color: #685956;
+            }
+          }
+
+
+        }
+
+
+      }
+    }
+
+  }
+}
+
+//end-socials

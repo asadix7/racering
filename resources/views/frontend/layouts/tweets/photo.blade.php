@@ -1,0 +1,72 @@
+@php
+    /** @var \App\Models\Tweet $tweet  */
+
+
+        $className = is_null($tweet->parent_id) ? "isParent" : "" ;
+        $parentID = is_null($tweet->parent_id) ? $tweet->id : $tweet->parent_id ;
+@endphp
+
+<div
+
+        data-displayName="{{$user->displayName()}}"
+        data-type="{{$tweet->type}}"
+        data-id="{{$tweet->id}}"
+        data-cmid="{{$tweet->id}}"
+        id="tweets{{$tweet->id}}"
+
+        class="profile__twits {{$className}}">
+
+
+
+
+    @include('frontend.layouts.tweets.ShowDetails.senderInfo')
+
+
+
+    <div class="profile__twits-content">
+        <div class="profile__twits-title">
+
+            @include('frontend.layouts.tweets.PublishTweet')
+
+            <span><a href="{{$user->url()}}">{!! $user->blueTick()?'<i class="icon-blue-tick"></i>':'' !!}{{$user->displayName()}}</a> نوشته</span>
+            <em>{{$tweet->title}}</em>
+
+            <div class="content">
+                {!! @$tweet->content['text'] !!}
+
+                @include('frontend.layouts.tweets.ShowDetails.showUserTags')
+
+            </div>
+
+        </div>
+        @if(!is_null($media = $tweet->media()))
+            <div class="profile__photo-single">
+                <img src="{{$media->url()}}" alt="{{$media->name}}">
+            </div>
+        @endif
+
+        <div class="comments__footer">
+            <div class="comments__like toggleLikeEvent {{has_like($tweet,'active','like')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+                <i class="icon-like"></i>
+                <span>می پسندم</span>
+                <em class="counter">{{$tweet->likes()->where(['action' => 'like'])->count()}}</em>
+            </div>
+            <div class="comments__like toggleDislikeEvent {{has_like($tweet,'active','dislike')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+                <i class="icon-dislike"></i>
+                <span>نمیپسندم</span>
+                <em class="counter">{{$tweet->likes()->where(['action' => 'dislike'])->count()}}</em>
+            </div>
+            @if($tweet->canDelete())
+                <div class="comments__like" onclick="actions(this)" data-action="delete-tweet" data-id="{{$tweet->id}}">
+                    <i class="icon-remove-circle"></i>
+                    <span>حذف</span>
+                </div>
+            @endif
+
+        </div>
+
+
+
+
+    </div>
+</div>

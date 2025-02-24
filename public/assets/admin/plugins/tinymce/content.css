@@ -1,0 +1,10 @@
+@font-face {
+    font-family: iransans;
+    src: url('../../fonts/IRANSansWeb(FaNum).ttf');
+}
+body {
+	font-family: iransans;
+}
+.tox-tinymce {
+	font-family: iransans;
+}

@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Competition\Competition;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Game extends Model
+{
+    use HasFactory;
+    protected $table            = 'games';
+    public const EXCERPT_LENGTH = 150;
+    public $timestamps          = true;
+    protected $fillable         = [
+        'id',
+        'name',
+        'faName',
+        'publish',
+        'slug',
+        'excerpt',
+        'content',
+        'gamePictures',
+        'rankingData',
+        'user_id',
+        'created_at',
+        'updated_at',
+    ];
+    protected $casts = [
+        'gamePictures' => 'array',
+        'rankingData'  => 'array',
+    ];
+    public function visits()
+    {
+        return visits($this);
+    }
+    public function url()
+    {
+        return route('games.single', $this->slug);
+    }
+    public function excerpt()
+    {
+        return (is_null($this->excerpt) ? \Illuminate\Support\Str::limit(strip_tags($this->content), self::EXCERPT_LENGTH) : $this->excerpt);
+    }
+    public function consoles()
+    {
+        return $this->morphToMany(Console::class, 'consolable');
+    }
+    public function name($type = 'fa')
+    {
+        if ($type == 'fa') {
+            return $this->faName ?: $this->name;
+        } else {
+            return $this->name ?: $this->faName;
+        }
+    }
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable');
+    }
+    public function tags()
+    {
+        return $this->morphToMany(Tag::class, 'taggable');
+    }
+    public function competitions()
+    {
+        return $this->hasMany(Competition::class);
+    }
+    public function players()
+    {
+        return User::whereHas('meta', function ($query) {
+            $query->where(["key" => "Game_Rank_{$this->id}", ['value', '>', '0']]);
+        })->withCount(['meta as rank' => function ($query) {
+            $query->select('value')->where('key', "Game_Rank_{$this->id}");
+        }])->orderByDesc('rank');
+    }
+    public function events()
+    {
+        return $this->hasMany(Event::class);
+    }
+    public function relatedPosts()
+    {
+        return $this->morphToMany(BlogPost::class, 'blog_postable');
+    }
+    public function meta()
+    {
+        return $this->morphMany(Meta::class, 'metable');
+    }
+    public function rules()
+    {
+        $rules = $this->meta()->firstWhere(['key' => 'defaultRules']);
+        return is_null($rules) ? null : $rules->value;
+    }
+    //new
+    public function users()
+    {
+        return $this->hasMany(UserProfileGame::class);
+    }
+
+    public function htmlTag($size = null)
+    {
+        $imageUrl =  getImage($this->gamePictures,0,$size);
+        return '<img alt="' . $this->excerpt . '" src="' . $imageUrl . '">';
+    }
+
+
+}

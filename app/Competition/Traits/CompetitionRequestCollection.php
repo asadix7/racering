@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Competition\Traits;
+
+use App\Models\User;
+use Carbon\Carbon;
+
+trait CompetitionRequestCollection
+{
+
+    public function generateStoreCompetitionCollection(array $data, User $user, $retryChances)
+    {
+        $is_online     = ($data['is_presence'] ?? 0) ? 0 : 1;
+        $want_send_sms = ($data['want_send_sms'] ?? 0) ? 1 : 0;
+        $is_public     = ($data['is_private'] ?? 0) ? 0 : 1;
+
+        $slug        = $data['slug']        ?? "";
+        $entry_price        = $data['entry_price']        ?? "";
+
+
+        $competition_data = [
+            'slug'          => slugify($slug) ?: "",
+            'title'         => $data['title'],
+            'content'       => $data['description'],
+            'capacity'      => (int) $data['capacity'],
+            'is_public'     => $is_public,
+            'want_send_sms' => (int) $want_send_sms,
+            'is_online'     => $is_online,
+            'country_id'    => $user->country_id,
+            'is_team'       => 0,
+            'publish'       => $data['publish'] ?? 1,
+        ];
+
+
+
+
+        if ($entry_price) {
+            $competition_data['entry_price'] =(int) $entry_price;
+        }
+
+
+
+        if ($data['start_at'] ?? 0) {
+            $competition_data['start_at'] = Carbon::createFromTimestamp($data['start_at'])->toDateTimeString();
+        }
+
+        if ($data['game_id'] ?? 0) {
+            $competition_data['game_id'] = (int) $data['game_id'];
+        }
+        if ($data['game_type'] ?? 0) {
+            $competition_data['type'] = (int) $data['game_type'];
+        }
+        if ($data['status'] ?? 0) {
+            $competition_data['status'] = $data['status'] ?? 1;
+        }
+
+        if (!empty($retryChances)) {
+            $competition_data['chances'] = $retryChances->toArray();
+        }
+
+        //Make Competition
+        return collect($competition_data);
+    }
+}

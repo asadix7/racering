@@ -1,0 +1,33 @@
+.sponser-main{
+	overflow: hidden;
+}
+.titr-index-sec{
+	position: relative;
+	display: flex;
+	justify-content: center;
+	margin-bottom: 29px;
+	span{
+		color: #a0a9b4;
+		font-size: 15px;
+		font-weight: 700;
+		z-index: 9;
+		background: #fff;
+		text-align: center;
+		padding: 0 17px;
+	}
+	a{
+		&:before{
+			content: "";
+			position: absolute;
+			left: 0;
+			right: 1px;
+			top: 10px;
+			height: 1px;
+			background: linear-gradient(90deg, rgb(249, 249, 255) 0%, rgb(234, 238, 240) 50%, rgb(255, 255, 255) 100%);
+			width: 100%;
+			display: block;
+			z-index: -1;
+		}
+	}
+
+}

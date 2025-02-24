@@ -1,0 +1,53 @@
+{
+    "private": true,
+    "license": "MIT",
+    "scripts": {
+        "dev": "npm run development",
+        "development": "mix",
+        "watch": "mix watch",
+        "watch-poll": "mix watch -- --watch-options-poll=1000",
+        "hot": "mix watch --hot",
+        "prod": "npm run production",
+        "production": "mix --production"
+    },
+    "devDependencies": {
+        "@babel/preset-react": "^7.13.13",
+        "aos": "^2.3.4",
+        "axios": "^1.7.7",
+        "bootstrap": "^5.3.3",
+        "fine-uploader": "^5.16.2",
+        "glightbox": "^3.1.0",
+        "jquery": "^3.6.0",
+        "laravel-echo": "^1.11.2",
+        "laravel-mix": "^6.0.31",
+        "lodash": "^4.17.19",
+        "nouislider": "^15.5.0",
+        "persian-date": "^1.1.0",
+        "persian-datepicker": "^1.2.0",
+        "plyr": "^3.6.9",
+        "popper.js": "^1.16.1",
+        "pusher-js": "^7.0.3",
+        "react": "^17.0.2",
+        "react-dom": "^17.0.2",
+        "react-jsx": "^1.0.0",
+        "react-router-dom": "^5.3.0",
+        "resolve-url-loader": "^5.0.0",
+        "sass": "^1.41.1",
+        "sass-loader": "^11.0.1",
+        "selectize": "^0.12.6",
+        "sweetalert2": "^10.16.9",
+        "swiper": "^6.4.1",
+        "tilt.js": "^1.2.1"
+    },
+    "dependencies": {
+        "@popperjs/core": "^2.11.5",
+        "dropzone": "^6.0.0-beta.2",
+        "emoji-picker-element": "^1.11.1",
+        "jquery.nicescroll": "^3.7.6",
+        "jscrollpane": "^2.2.3-rc.2",
+        "minibarjs": "^0.5.1",
+        "qrcode": "^1.5.0",
+        "react-bootstrap": "^1.6.3",
+        "tippy.js": "^6.3.7"
+    }
+}

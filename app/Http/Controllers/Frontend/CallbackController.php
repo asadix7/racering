@@ -1,0 +1,464 @@
+<?php
+
+namespace App\Http\Controllers\Frontend;
+
+use App\Enums\PaymentStatuses;
+use App\Http\Controllers\api\WalletController;
+use App\Http\Controllers\Controller;
+use App\Models\Competition\Competition;
+use App\Models\Options;
+use App\Models\Order;
+use App\Models\Plan;
+use App\Models\User;
+use App\Models\WalletTransaction;
+use App\Services\DiscountService;
+use App\Services\IncomeService;
+use App\Services\Order\OrderService;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Shetabit\Multipay\Exceptions\InvalidPaymentException;
+use Shetabit\Payment\Facade\Payment;
+
+class CallbackController extends Controller
+{
+
+    public function __construct(
+        protected DiscountService $discountService,
+        protected OrderService $orderService,
+        protected IncomeService $incomeService
+    )
+    {
+
+    }
+
+    public $target_order;
+
+
+    public function index($payment_id, Request $request)
+    {
+
+        $order  = Order::firstWhere(['payment_id' => $payment_id]);
+
+        $result =  $this->isValidOrder($order);
+        if( isset($result["ok"]) and $result["ok"]==false){
+            return view('frontend.dashboard.callback', [
+                'user'   => Auth::user(),
+                'result' => $result,
+            ]);
+        }
+
+        $this->target_order = $order;
+        $user = $order->user();
+
+        try {
+
+            $receipt                = $this->check_Payment($order);
+            $result                 = $this->Do_action_after_payed($order, $receipt, $request);
+            $result['reference_id'] = $receipt->getReferenceId();
+            $result['order'] = $order;
+
+        } catch (InvalidPaymentException $e) {
+            $result = $this->handel_catch_error($e);
+        }
+
+        return view('frontend.dashboard.callback', [
+            'user'   => $user,
+            'result' => $result,
+        ]);
+    }
+
+    private function check_Payment($order)
+    {
+        // بررسی صحت پرداخت
+        return Payment::via($order->driver)
+             ->amount(priceCurrencyCorrection($order->payed, $order->driver))
+             ->transactionId($order->transaction_id)
+             ->verify();
+    }
+
+    public function Do_action_after_payed($order, $receipt, $request)
+    {
+        $user = $order->user();
+
+        try {
+
+            $payed_for = $this->orderService->handePayFor($order->payed_for);
+
+            $actionResult =  $this->dispatcherMethod($payed_for,$order);
+
+            $this->orderService->changeOrderStatusToConfirm($order, $receipt, $request);
+
+            $site_earn_from_transaction = $this->orderService->get_site_earn_from_transaction($order->payed);
+
+            $this->incomeService->setIncomeFromTransaction($order, $site_earn_from_transaction);
+
+
+            $this->orderService->handelOrderWithDiscount($order);
+
+
+
+
+            $result['payedForMessage'] =$actionResult["details"] ?? "" ;
+            $result['ok']       = true;
+            $result['msg'] = "پرداخت با موفقیت انجام شد";
+
+            return $result;
+
+
+        } catch (\Exception $e) {
+
+            throw  $e;
+
+        }
+
+    }
+
+    private function dispatcherMethod(int $payFor,$order)
+    {
+        $user = $order->user();
+
+        switch ($payFor) {
+           case OrderService::INCREASE_WALLET:
+                 return  $this->increaseWallet($order, $user);
+            case  OrderService::ACTIVE_PRO_ACCOUNT:
+                return  $this->doProAction($order,$user);
+             case OrderService::BUY_COMPETITION_TICKET:
+                 return  $this->completeCompetitionBuyTicket($order, $user);
+        }
+
+    }
+
+
+
+
+
+
+    private function doProAction($order, User $user)
+    {
+        $userProType = Plan::where('amount', $order->real_amount)->first();
+
+        $expired_at  = Carbon::now()->addDays($userProType->days);
+
+        $user->is_VIP = 1 ;
+        $user->save();
+
+
+        $this->incomeService->setIncomeFromVIPPromotion($order,$order->real_amount);
+
+
+
+        $user->meta()->create([
+            'metable_type' => 'User',
+            'metable_id'   => $user->id,
+            'key'          => 'isPro',
+            'value'        => json_encode(['isPro' => true, 'expired_at' => $expired_at]),
+        ]);
+
+        $PersianExpired_at = Pdate($expired_at);
+
+
+        $result['details'] = "حساب شما تا تاریخ $PersianExpired_at  پرو شد ";
+        return $result;
+
+    }
+
+
+
+    private function increaseWallet($order,$user)
+    {
+
+        $payed = $order->payed;
+        $real_amount = $order->real_amount;
+
+        if ($real_amount <= 0) {
+            return false;
+        }
+
+        $CashBack =  $this->addCashBack($payed);
+        $priceMustAdd =$real_amount + $CashBack ;
+        $user->wallet += $priceMustAdd;
+        $user->save();
+
+
+        WalletTransaction::create([
+            'data' => json_encode(["walletBalance"=>$user->wallet]),
+            'user_id' => $user->id,
+            'amount' => $priceMustAdd,
+            'description' => '  افزایش کیف پول ',
+            'type' => WalletTransaction::CREDIT, // افزودن به کیف پول
+            'transactionable_id' => $order->id,
+            'transactionable_type' => morphName($order),
+
+        ]);
+
+
+        $result['details'] = 'مبلغ ' . number_format($real_amount + $CashBack) . ' تومان به کیف پول شما اضافه شد';
+        return $result;
+    }
+
+    private function addCashBack(int $payed)
+    {
+        if ($payed <= 0) {
+            return 0;
+        }
+        // محاسبه Cashback
+        $cashBack = Options::firstWhere('key', 'cashBack')->value;
+        return   ($payed * $cashBack / 100);
+
+    }
+
+
+
+    public function completeCompetitionBuyTicket($order, $user)
+    {
+        $payed = $order->payed;
+        $real_amount = $order->real_amount;
+
+        try {
+            $orderable = $this->findOrderable($order);
+
+            if (!$orderable) {
+                return $this->handleOrderableNotFound($payed, $user , $order);
+            }
+           // $this->isCorrectAmountPaid($orderable, $order, $user);
+
+            $res =  $this->runProcessPurchase($orderable, $order, $user, $real_amount);
+
+            return  $res;
+
+        } catch (\Exception $e) {
+
+            Log::channel('debug')->error('Error: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+
+            throw $e;
+
+            // مدیریت خطاهای جدی
+            // $this->handleCriticalError($e);
+        }
+
+    }
+    /**
+     * پردازش عملیات خرید محصول
+     */
+    private function runProcessPurchase($orderable,Order $order, $user, $mustPayed)
+    {
+
+        /** @var Competition $orderable */
+
+
+        $real_amount = $order->real_amount;
+
+
+        if ($orderable->purchaseAction($user, $order->invoice_details)) {
+
+            $this->attachOrder($orderable, $order);
+
+            $isMoreThanPricePayed = $real_amount - $mustPayed;
+
+            $this->handleMoreThanPayed($isMoreThanPricePayed,$user);
+
+            return ['details' => [$orderable->title . ' با موفقیت خریداری شد']];
+        }
+
+        return ['details' => ['مشکلی در خرید ' . $orderable->title . ' بوجود آمد']];
+    }
+    /**
+     * پیدا کردن محصول موردنظر
+     */
+    private function findOrderable($order)
+    {
+        if (empty($order->payed_for) || empty($order->payed_for_id)) {
+            return null;
+        }
+
+        $morphMap = Relation::getMorphedModel($order->payed_for);
+        if (!$morphMap) {
+            return null;
+        }
+
+        $model = new $morphMap();
+        return $model->find($order->payed_for_id);
+    }
+
+
+    /*
+     * محاسبه مبلغ نهایی مورد نیاز
+     */
+    private function calculateTotalPrice($orderable, $order)
+    {
+        $mustPayed = (int) $orderable->price($order->invoice_details);
+
+        if (!is_null($order->discount)) {
+            /** @var WalletController $payment */
+            $payment = app()->make(WalletController::class);
+            $payFor =  $this->handePayFor($request->get('orderable_type'));
+
+            $mustPayed -= $order->discount;
+        }
+
+        return $mustPayed;
+    }
+
+    /**
+     * مدیریت محصولی که پیدا نشد
+     */
+    private function handleOrderableNotFound($payed, $user ,$order)
+    {
+        $this->increaseWallet($payed, $user);
+
+        if(!empty($order->payed_for_id)){
+            return ['details' => ['محصول مورد نظر وجود نداشت (موجودی به کیف پول اضافه شد)']];
+        }
+        return ['details' => ['مبلغ به کیف پول اضافه شد']];
+    }
+    /**
+     * مدیریت واریز کمتر از مبلغ محصول
+     */
+    private function handleInsufficientFunds($payed, $user)
+    {
+        $this->increaseWallet($payed, $user);
+        return ['details' => ['مبلغ واریز شده کمتر از قیمت محصول است (مبلغ به کیف پول افزوده شد)']];
+    }
+    private function handleMoreThanPayed($isMoreThanPricePayed, $user)
+    {
+        if($isMoreThanPricePayed<=0){
+            return  false;
+        }
+
+        $this->increaseWallet($isMoreThanPricePayed, $user);
+
+        return ['details' => ['مبلغ واریز شده بیشتر  از قیمت محصول است (مبلغ اضافی به کیف پول افزوده شد)']];
+    }
+
+    /**
+     * اتصال سفارش به محصول
+     */
+    private function attachOrder($orderable, $order)
+    {
+        $orderable->orders()->attach(['order_id' => $order->id]);
+    }
+
+
+
+
+    private function handel_catch_error(InvalidPaymentException $e)
+    {
+        $order        = $this->target_order;
+        $result['ok'] = false;
+        if ($e->getCode() == 0) {
+            //دریافت خطا در بررسی
+            $order->status             = 0;
+            $order->transaction_result = [
+                'msg'  => $e->getMessage(),
+                'code' => $e->getCode(),
+            ];
+            $order->save();
+            $result['msg'] = 'پرداخت ناموفق';
+        } else {
+            $result['msg'] = 'مشکلی در پرداخت پیش آمد';
+        }
+        return $result;
+    }
+
+
+
+    private function completeProductOrderOLD($order,$user)
+    {
+        // افزودن محصول برای کاربر
+        $payed = $order->payed;
+
+        try {
+
+            if (!empty($order->payed_for) && !empty($order->payed_for_id)) {
+                $morphMap  = Relation::getMorphedModel($order->payed_for);
+                $model     = new $morphMap();
+                $orderable = $model->find($order->payed_for_id);
+                if (is_null($orderable)) {
+                    $result['details'][] = 'محصول مورد نظر وجود نداشت (موجودی به کیف پول اضافه شد)';
+                }
+                else {
+                    //احتساب مجدد مبلغ نیاز به پرداخت
+                    $mustPayed = (int)$orderable->price($order->invoice_details);
+                    if (!is_null($order->discount)) {
+                        $mustPayed -= $order->discount;
+                    }
+                    if ($payed < $mustPayed) {
+                        $result['details'][] = 'مبلغ واریز شده کمتر از قیمت محصول موردنظر است (مبلغ به کیف پول افزوده شد)';
+                    }
+                    else {
+                        if ($orderable->purchaseAction($user, $order->invoice_details)) {
+                            $payed -= $mustPayed;
+                            $orderable->orders()->attach(['order_id' => $order->id]);
+                            $result['details'][] = $orderable->title . ' با موفقیت خریداری شد';
+                        }
+                        else {
+                            $result['details'][] = $orderable->title . 'مشکلی در خرید محصول بوجود آمد';
+                        }
+                    }
+                }
+            }
+        }
+        catch (\Exception $e) {
+            //important err
+        }
+
+        // افزودن باقیمانده به کیف پول
+        $this->increaseWallet($payed,$user);
+
+
+
+    }
+
+    private function isValidOrder($order)
+    {
+        $result = [];
+        // بررسی کد تراکنش
+        if (is_null($order)) {
+            $result['ok']  = false;
+            $result['msg'] = 'کد تراکنش اشتباه است';
+            return $result ;
+        }
+
+
+
+        // بررسی وضعیت پرداخت
+        if ($order->status != PaymentStatuses::PENDING->value) {
+            $result['ok'] = false;
+            if ($order->status == PaymentStatuses::FAILED->value) {
+                $result['msg'] = 'سفارش شما لغو شده است';
+            }
+            elseif ($order->status == PaymentStatuses::CONFIRMED->value) {
+                $result['msg'] = 'سفارش شما قبلا پرداخت شده است';
+            }
+            else {
+                $result['msg'] = 'مشکلی در وضعیت سفارش شما رخ داده است';
+            }
+        }
+
+        return  $result;
+    }
+
+
+
+    private function isCorrectAmountPaid($orderable, $order , $user)
+    {
+        $payed = $order->payed;
+        $real_amount = $order->real_amount;
+
+        $mustPayed = $this->calculateTotalPrice($orderable, $order);
+        if ($real_amount < $mustPayed) {
+            return $this->handleInsufficientFunds($payed, $user);
+        }
+
+    }
+
+
+}

@@ -1,0 +1,172 @@
+.message-body {
+  .message-body__header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+    border-bottom: 1px solid #e9ecee;
+
+    &-title {
+      color: #959ea6;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    &-tabs {
+      flex-grow: 1;
+      margin-right: 49px;
+
+      .tab-title {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        cursor: pointer;
+
+        &__item {
+          color: #959ea6;
+          font-size: 14px;
+          font-weight: 700;
+          padding-bottom: 32px;
+          margin-left: 29px;
+          border-bottom: 2px solid rgba(0, 0, 0, 0);
+          transition: all .3s ease-in;
+
+          &:hover, &.active {
+            color: #dd293f;
+            border-bottom: 2px solid #dd293f;
+          }
+        }
+      }
+    }
+
+    &-search {
+
+      form {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .message-search__input {
+          color: #abb2ba;
+          font-size: 14px;
+          font-weight: 700;
+          width: 40px;
+          transition: all .3s ease-in;
+
+          &:focus {
+            width: 200px;
+          }
+        }
+
+        .message-search__button {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          font-size: 15px;
+          color: #c0c8d1;
+          background-color: white;
+          margin-right: 16px;
+        }
+      }
+    }
+  }
+
+  .tab-content {
+    .content-list {
+        &__item {
+          border-radius: 10px;
+          border: 1px solid #e6ecf2;
+          padding: 28px;
+          margin-bottom: 23px;
+          transition: all .3s ease-in;
+          &:last-child{
+            margin-bottom: 0;
+          }
+          &.active{
+            .content-list__item-title-text{
+              color: #dd293f;
+            }
+            .content-list__item-text{
+              display: block;
+                em {
+                    margin:0 2px;
+                    color: #3e444b;
+                }
+                a {
+                    color: #dd293f;
+                    transition: 0.2s ease all;
+                    &:hover {
+                        color: #545b62;
+                    }
+                }
+            }
+              .invite-actions {
+                  display: block;
+              }
+          }
+          &-title{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            &-text{
+              flex-grow: 1;
+              color: #545b62;
+              font-size: 16px;
+              font-weight: 700;
+                cursor:pointer;
+            }
+            span{
+              color: #8e949b;
+              font-size: 13px;
+              font-weight: 700;
+            }
+            &-type{
+              margin-left: 18px;
+            }
+            &-date{
+              margin-left: 7px;
+            }
+          }
+
+          &-text{
+            display: none;
+            color: #8a949f;
+            font-size: 13px;
+            font-weight: 700;
+            text-align: justify;
+            margin-top: 16px;
+          }
+            .invite-actions {
+                display: none;
+                margin-top:10px;
+                p {
+                    color: #4d535b;
+                    font-weight:600;
+                }
+                button {
+                    padding: 7px 15px;
+                    border-radius: 3px;
+                    font-weight: 500;
+                    color: #fff;
+                    font-size: 14px;
+                    margin-left: 5px;
+                    transition: 0.2s ease all;
+                    &.accept-button {
+                        background: #3daa4f;
+                        &:hover {
+                            color:#3daa4f;
+                            background: #ededed;
+                        }
+                    }
+                    &.deny-button {
+                        background: #dd293f;
+                        &:hover {
+                            color:#dd293f;
+                            background: #ededed;
+                        }
+                    }
+                }
+            }
+        }
+    }
+  }
+}
