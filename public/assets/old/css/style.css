@@ -12965,7 +12965,7 @@ body {
   font-size: 10px;
   color: #959faa;
   top: 9%;
-  left: 30px;
+  left: 20px;
 }
 .select .selectize-dropdown {
   position: absolute;
@@ -20639,7 +20639,7 @@ input#invite_input {
 .new-ticket-body__main .new-form form .top-form label .selectize-input::after {
   content: "\e96e";
   border-style: none;
-  left: 30px;
+  left: 20px;
 }
 .new-ticket-body__main .new-form form h4 {
   color: #545b62;

@@ -888,24 +888,33 @@
 			left: 55%;
 			width: 40px;
 			height: 40px;
-			background-color: #ffba00;
-			-webkit-box-shadow: 0 3px 10px 2px #FFBA00;
-			box-shadow: 0 3px 10px 2px #FFBA00;
+			background-color: #cd1c32;
+			-webkit-box-shadow: 0 3px 10px 2px #cd1c32;
+			box-shadow: 0 3px 10px 2px #cd1c32;
 			border-radius: 50%;
 			z-index: 3;
 
 			&:before {
-				color: #ffba00;
 				position: absolute;
 				font-size: 40px;
 				left: -4px;
 			}
 
 			.rate__icon {
+				color: grey;
 				position: relative;
 				font-size: 30px;
-				color: #ffcd46;
 
+				&.rate-1{
+					color: #ffba00;
+				}
+				&.rate-2{
+					color: silver;
+				}
+
+				&.rate-3{
+					color: #DAAA5E;
+				}
 				.rate__number {
 					position: absolute;
 					text-shadow: 0 1px 3px rgba(4, 4, 4, 0.9);

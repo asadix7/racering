@@ -66,8 +66,8 @@
                                 <div class="results_beraket__buttom-left">
                                     <ins>{{$medal->participant->getUserAchievementScore()}}  </ins>
                                     <div class="results_beraket__buttom-first-one">
-                                        <span>به عنوان <em>نفر {{$medal->participant->placement()}}</em></span>
-                                        <span>امتیاز برنده شـده است</span>
+                                        <span>به رتبه <em>نفر {{$medal->participant->placement()}}</em></span>
+                                        <span>دست یافت</span>
                                     </div>
                                 </div>
                             </div>
@@ -180,8 +180,8 @@
                                             <img src="" >
                                         </figure>
                                         <span class="profile__img-rate icon-rank-back2">
-                                            <span class="rate__icon icon-rank-front">
-                                                <span class="rate__number rate__number--one"><em>نفر {{ number2string($key+1) }}</em></span>
+                                            <span class="rate__icon rate-{{$key+1}} icon-rank-front">
+                                                <span class="rate__number rate__number--one "><em>نفر {{ number2string($key+1) }}</em></span>
                                             </span>
                                         </span>
                                     </div>

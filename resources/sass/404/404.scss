@@ -110,11 +110,12 @@
 	position: relative;
 	margin-bottom: 30px;
 	&__action{
-		position: absolute;
+		text-align: center;
+		//position: absolute;
 		display: flex;
 		flex-direction: column;
-		top: 54%;
-		left: 37%;
+		//top: 54%;
+		//left: 37%;
 		div {
 			text-align: left;
 			margin-bottom: 36px;

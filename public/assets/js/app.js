@@ -3598,10 +3598,10 @@ module.exports = {
 /******/ ]);
 });
 /*
-** persian-datepicker - v0.6.0
+** persian-datepicker - v1.2.0
 ** Reza Babakhani <babakhani.reza@gmail.com>
 ** http://babakhani.github.io/PersianWebToolkit/docs/datepicker
-** Under WTFPL license 
+** Under MIT license 
 */ 
 
 (function webpackUniversalModuleDefinition(root, factory) {
@@ -3679,7 +3679,7 @@ return /******/ (function(modules) { // webpackBootstrap
 /******/ 	__webpack_require__.p = "";
 /******/
 /******/ 	// Load entry module and return exports
-/******/ 	return __webpack_require__(__webpack_require__.s = 7);
+/******/ 	return __webpack_require__(__webpack_require__.s = 5);
 /******/ })
 /************************************************************************/
 /******/ ([
@@ -3690,16 +3690,38 @@ return /******/ (function(modules) { // webpackBootstrap
 
 
 var Helper = {
+
+    // leading edge, instead of the trailing.
+    debounce: function debounce(func, wait, immediate) {
+        var timeout;
+        return function () {
+            var context = this,
+                args = arguments;
+            var later = function later() {
+                timeout = null;
+                if (!immediate) func.apply(context, args);
+            };
+            var callNow = immediate && !timeout;
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+            if (callNow) func.apply(context, args);
+        };
+    },
+
+
     /**
      * @desc normal log
      * @param input
      * @example log('whoooooha')
      */
     log: function log(input) {
+        /*eslint-disable no-console */
         console.log(input);
+        /*eslint-enable no-console */
     },
 
 
+    /* eslint-disable no-useless-escape */
     isMobile: function () {
         var check = false;
         (function (a) {
@@ -3707,6 +3729,7 @@ var Helper = {
         })(navigator.userAgent || navigator.vendor || window.opera);
         return check;
     }(),
+    /* eslint-enable no-useless-escape */
 
     /**
      * @desc show debug messages if window.persianDatepickerDebug set as true
@@ -3716,6 +3739,7 @@ var Helper = {
      * debug('element','message');
      */
     debug: function debug(elem, input) {
+        /*eslint-disable no-console */
         if (window.persianDatepickerDebug) {
             if (elem.constructor.name) {
                 console.log('Debug: ' + elem.constructor.name + ' : ' + input);
@@ -3723,6 +3747,7 @@ var Helper = {
                 console.log('Debug: ' + input);
             }
         }
+        /*eslint-enable no-console */
     },
     delay: function delay(callback, ms) {
         clearTimeout(window.datepickerTimer);
@@ -3739,85 +3764,12 @@ module.exports = Helper;
 "use strict";
 
 
-var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
-
-function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
-
-var Config = __webpack_require__(5);
-var Template = __webpack_require__(2);
 /**
- * Extend default config from user interred and do compatibility works
- * @public
+ * @type {string}
  */
+var Template = "\n<div id=\"plotId\" class=\"datepicker-plot-area {{cssClass}}\">\n    {{#navigator.enabled}}\n        <div data-navigator class=\"datepicker-navigator\">\n            <div class=\"pwt-btn pwt-btn-next\">{{navigator.text.btnNextText}}</div>\n            <div class=\"pwt-btn pwt-btn-switch\">{{navigator.switch.text}}</div>\n            <div class=\"pwt-btn pwt-btn-prev\">{{navigator.text.btnPrevText}}</div>\n        </div>\n    {{/navigator.enabled}}\n    <div class=\"datepicker-grid-view\" >\n    {{#days.enabled}}\n        {{#days.viewMode}}\n        <div class=\"datepicker-day-view\" >    \n            <div class=\"month-grid-box\">\n                <div class=\"header\">\n                    <div class=\"title\"></div>\n                    <div class=\"header-row\">\n                        {{#weekdays.list}}\n                            <div class=\"header-row-cell\">{{.}}</div>\n                        {{/weekdays.list}}\n                    </div>\n                </div>    \n                <table cellspacing=\"0\" class=\"table-days\">\n                    <tbody>\n                        {{#days.list}}\n                           \n                            <tr>\n                                {{#.}}\n                                    {{#enabled}}\n                                        <td data-date=\"{{dataDate}}\" data-unix=\"{{dataUnix}}\" >\n                                            <span  class=\"{{#otherMonth}}other-month{{/otherMonth}}\">{{title}}</span>\n                                            {{#altCalendarShowHint}}\n                                            <i  class=\"alter-calendar-day\">{{alterCalTitle}}</i>\n                                            {{/altCalendarShowHint}}\n                                        </td>\n                                    {{/enabled}}\n                                    {{^enabled}}\n                                        <td data-date=\"{{dataDate}}\" data-unix=\"{{dataUnix}}\" class=\"disabled\">\n                                            <span class=\"{{#otherMonth}}other-month{{/otherMonth}}\">{{title}}</span>\n                                            {{#altCalendarShowHint}}\n                                            <i  class=\"alter-calendar-day\">{{alterCalTitle}}</i>\n                                            {{/altCalendarShowHint}}\n                                        </td>\n                                    {{/enabled}}\n                                    \n                                {{/.}}\n                            </tr>\n                        {{/days.list}}\n                    </tbody>\n                </table>\n            </div>\n        </div>\n        {{/days.viewMode}}\n    {{/days.enabled}}\n    \n    {{#month.enabled}}\n        {{#month.viewMode}}\n            <div class=\"datepicker-month-view\">\n                {{#month.list}}\n                    {{#enabled}}               \n                        <div data-year=\"{{year}}\" data-month=\"{{dataMonth}}\" class=\"month-item {{#selected}}selected{{/selected}}\">{{title}}</small></div>\n                    {{/enabled}}\n                    {{^enabled}}               \n                        <div data-year=\"{{year}}\"data-month=\"{{dataMonth}}\" class=\"month-item month-item-disable {{#selected}}selected{{/selected}}\">{{title}}</small></div>\n                    {{/enabled}}\n                {{/month.list}}\n            </div>\n        {{/month.viewMode}}\n    {{/month.enabled}}\n    \n    {{#year.enabled }}\n        {{#year.viewMode }}\n            <div class=\"datepicker-year-view\" >\n                {{#year.list}}\n                    {{#enabled}}\n                        <div data-year=\"{{dataYear}}\" class=\"year-item {{#selected}}selected{{/selected}}\">{{title}}</div>\n                    {{/enabled}}\n                    {{^enabled}}\n                        <div data-year=\"{{dataYear}}\" class=\"year-item year-item-disable {{#selected}}selected{{/selected}}\">{{title}}</div>\n                    {{/enabled}}                    \n                {{/year.list}}\n            </div>\n        {{/year.viewMode }}\n    {{/year.enabled }}\n    \n    </div>\n    {{#time}}\n    {{#enabled}}\n    <div class=\"datepicker-time-view\">\n        {{#hour.enabled}}\n            <div class=\"hour time-segment\" data-time-key=\"hour\">\n                <div class=\"up-btn\" data-time-key=\"hour\">\u25B2</div>\n                <input disabled value=\"{{hour.title}}\" type=\"text\" placeholder=\"hour\" class=\"hour-input\">\n                <div class=\"down-btn\" data-time-key=\"hour\">\u25BC</div>                    \n            </div>       \n            <div class=\"divider\">\n                <span>:</span>\n            </div>\n        {{/hour.enabled}}\n        {{#minute.enabled}}\n            <div class=\"minute time-segment\" data-time-key=\"minute\" >\n                <div class=\"up-btn\" data-time-key=\"minute\">\u25B2</div>\n                <input disabled value=\"{{minute.title}}\" type=\"text\" placeholder=\"minute\" class=\"minute-input\">\n                <div class=\"down-btn\" data-time-key=\"minute\">\u25BC</div>\n            </div>        \n            <div class=\"divider second-divider\">\n                <span>:</span>\n            </div>\n        {{/minute.enabled}}\n        {{#second.enabled}}\n            <div class=\"second time-segment\" data-time-key=\"second\"  >\n                <div class=\"up-btn\" data-time-key=\"second\" >\u25B2</div>\n                <input disabled value=\"{{second.title}}\"  type=\"text\" placeholder=\"second\" class=\"second-input\">\n                <div class=\"down-btn\" data-time-key=\"second\" >\u25BC</div>\n            </div>\n            <div class=\"divider meridian-divider\"></div>\n            <div class=\"divider meridian-divider\"></div>\n        {{/second.enabled}}\n        {{#meridian.enabled}}\n            <div class=\"meridian time-segment\" data-time-key=\"meridian\" >\n                <div class=\"up-btn\" data-time-key=\"meridian\">\u25B2</div>\n                <input disabled value=\"{{meridian.title}}\" type=\"text\" class=\"meridian-input\">\n                <div class=\"down-btn\" data-time-key=\"meridian\">\u25BC</div>\n            </div>\n        {{/meridian.enabled}}\n    </div>\n    {{/enabled}}\n    {{/time}}\n    \n    {{#toolbox}}\n    {{#enabled}}\n    <div class=\"toolbox\">\n        {{#toolbox.submitButton.enabled}}\n            <div class=\"pwt-btn-submit\">{{submitButtonText}}</div>\n        {{/toolbox.submitButton.enabled}}        \n        {{#toolbox.todayButton.enabled}}\n            <div class=\"pwt-btn-today\">{{todayButtonText}}</div>\n        {{/toolbox.todayButton.enabled}}        \n        {{#toolbox.calendarSwitch.enabled}}\n            <div class=\"pwt-btn-calendar\">{{calendarSwitchText}}</div>\n        {{/toolbox.calendarSwitch.enabled}}\n    </div>\n    {{/enabled}}\n    {{^enabled}}\n        {{#onlyTimePicker}}\n        <div class=\"toolbox\">\n            <div class=\"pwt-btn-submit\">{{submitButtonText}}</div>\n        </div>\n        {{/onlyTimePicker}}\n    {{/enabled}}\n    {{/toolbox}}\n</div>\n";
 
-var Options = function () {
-
-    /**
-     * @param {object} options config passed when initialize
-     * @return {object}
-     * @todo remove jquery
-     */
-    function Options(options, model) {
-        _classCallCheck(this, Options);
-
-        this.model = model;
-        return this._compatibility($.extend(true, this, Config, options));
-    }
-
-    /**
-     * @private
-     * @param options
-     */
-
-
-    _createClass(Options, [{
-        key: '_compatibility',
-        value: function _compatibility(options) {
-            if (!options.template) {
-                options.template = Template;
-            }
-            persianDate.toCalendar(options.initialCalendar);
-            persianDate.toLocale(options.calendar[options.initialCalendar].locale);
-            if (options.onlyTimePicker) {
-                options.dayPicker.enabled = false;
-                options.monthPicker.enabled = false;
-                options.yearPicker.enabled = false;
-                options.navigator.enabled = false;
-                options.toolbox.enabled = false;
-                options.timePicker.enabled = true;
-            }
-
-            if (options.timePicker.hour.step === null) {
-                options.timePicker.hour.step = options.timePicker.step;
-            }
-            if (options.timePicker.minute.step === null) {
-                options.timePicker.minute.step = options.timePicker.step;
-            }
-            if (options.timePicker.second.step === null) {
-                options.timePicker.second.step = options.timePicker.step;
-            }
-
-            if (options.dayPicker.enabled === false) {
-                options.onlySelectOnDate = false;
-            }
-
-            options._viewModeList = [];
-            if (options.dayPicker.enabled) {
-                options._viewModeList.push('day');
-            }
-            if (options.monthPicker.enabled) {
-                options._viewModeList.push('month');
-            }
-            if (options.yearPicker.enabled) {
-                options._viewModeList.push('year');
-            }
-        }
-    }]);
-
-    return Options;
-}();
-
-module.exports = Options;
+module.exports = Template;
 
 /***/ }),
 /* 2 */
@@ -3826,118 +3778,118 @@ module.exports = Options;
 "use strict";
 
 
-/**
- * @type {string}
- */
-var Template = "\n<div id=\"plotId\" class=\"datepicker-plot-area {{cssClass}}\">\n    {{#navigator.enabled}}\n        <div data-navigator class=\"datepicker-navigator\">\n            <div class=\"pwt-btn pwt-btn-next\">{{navigator.text.btnNextText}}</div>\n            <div class=\"pwt-btn pwt-btn-switch\">{{navigator.switch.text}}</div>\n            <div class=\"pwt-btn pwt-btn-prev\">{{navigator.text.btnPrevText}}</div>\n        </div>\n    {{/navigator.enabled}}\n    <div class=\"datepicker-grid-view\" >\n    {{#days.enabled}}\n        {{#days.viewMode}}\n        <div class=\"datepicker-day-view\" >    \n            <div class=\"month-grid-box\">\n                <div class=\"header\">\n                    <div class=\"title\"></div>\n                    <div class=\"header-row\">\n                        {{#weekdays.list}}\n                            <div class=\"header-row-cell\">{{.}}</div>\n                        {{/weekdays.list}}\n                    </div>\n                </div>    \n                <table cellspacing=\"0\" class=\"table-days\">\n                    <tbody>\n                        {{#days.list}}\n                           \n                            <tr>\n                                {{#.}}\n                                    {{#enabled}}\n                                        <td data-date=\"{{dataDate}}\" data-unix=\"{{dataUnix}}\" >\n                                            <span  class=\"{{#otherMonth}}other-month{{/otherMonth}}\">{{title}}</span>\n                                            {{#altCalendarShowHint}}\n                                            <i  class=\"alter-calendar-day\">{{alterCalTitle}}</i>\n                                            {{/altCalendarShowHint}}\n                                        </td>\n                                    {{/enabled}}\n                                    {{^enabled}}\n                                        <td data-date=\"{{dataDate}}\" data-unix=\"{{dataUnix}}\" class=\"disabled\">\n                                            <span class=\"{{#otherMonth}}other-month{{/otherMonth}}\">{{title}}</span>\n                                            {{#altCalendarShowHint}}\n                                            <i  class=\"alter-calendar-day\">{{alterCalTitle}}</i>\n                                            {{/altCalendarShowHint}}\n                                        </td>\n                                    {{/enabled}}\n                                    \n                                {{/.}}\n                            </tr>\n                        {{/days.list}}\n                    </tbody>\n                </table>\n            </div>\n        </div>\n        {{/days.viewMode}}\n    {{/days.enabled}}\n    \n    {{#month.enabled}}\n        {{#month.viewMode}}\n            <div class=\"datepicker-month-view\">\n                {{#month.list}}\n                    {{#enabled}}               \n                        <div data-month=\"{{dataMonth}}\" class=\"month-item {{#selected}}selected{{/selected}}\">{{title}}</small></div>\n                    {{/enabled}}\n                    {{^enabled}}               \n                        <div data-month=\"{{dataMonth}}\" class=\"month-item month-item-disable {{#selected}}selected{{/selected}}\">{{title}}</small></div>\n                    {{/enabled}}\n                {{/month.list}}\n            </div>\n        {{/month.viewMode}}\n    {{/month.enabled}}\n    \n    {{#year.enabled }}\n        {{#year.viewMode }}\n            <div class=\"datepicker-year-view\" >\n                {{#year.list}}\n                    {{#enabled}}\n                        <div data-year=\"{{dataYear}}\" class=\"year-item {{#selected}}selected{{/selected}}\">{{title}}</div>\n                    {{/enabled}}\n                    {{^enabled}}\n                        <div data-year=\"{{dataYear}}\" class=\"year-item year-item-disable {{#selected}}selected{{/selected}}\">{{title}}</div>\n                    {{/enabled}}                    \n                {{/year.list}}\n            </div>\n        {{/year.viewMode }}\n    {{/year.enabled }}\n    \n    </div>\n    {{#time}}\n    {{#enabled}}\n    <div class=\"datepicker-time-view\">\n        {{#hour.enabled}}\n            <div class=\"hour time-segment\" data-time-key=\"hour\">\n                <div class=\"up-btn\" data-time-key=\"hour\">\u25B2</div>\n                <input value=\"{{hour.title}}\" type=\"text\" placeholder=\"hour\" class=\"hour-input\">\n                <div class=\"down-btn\" data-time-key=\"hour\">\u25BC</div>                    \n            </div>       \n            <div class=\"divider\">\n                <span>:</span>\n            </div>\n        {{/hour.enabled}}\n        {{#minute.enabled}}\n            <div class=\"minute time-segment\" data-time-key=\"minute\" >\n                <div class=\"up-btn\" data-time-key=\"minute\">\u25B2</div>\n                <input disabled value=\"{{minute.title}}\" type=\"text\" placeholder=\"minute\" class=\"minute-input\">\n                <div class=\"down-btn\" data-time-key=\"minute\">\u25BC</div>\n            </div>        \n            <div class=\"divider second-divider\">\n                <span>:</span>\n            </div>\n        {{/minute.enabled}}\n        {{#second.enabled}}\n            <div class=\"second time-segment\" data-time-key=\"second\"  >\n                <div class=\"up-btn\" data-time-key=\"second\" >\u25B2</div>\n                <input disabled value=\"{{second.title}}\"  type=\"text\" placeholder=\"second\" class=\"second-input\">\n                <div class=\"down-btn\" data-time-key=\"second\" >\u25BC</div>\n            </div>\n            <div class=\"divider meridian-divider\"></div>\n            <div class=\"divider meridian-divider\"></div>\n        {{/second.enabled}}\n        {{#meridiem.enabled}}\n            <div class=\"meridiem time-segment\" data-time-key=\"meridian\" >\n                <div class=\"up-btn\" data-time-key=\"meridiem\">\u25B2</div>\n                <input disabled value=\"{{meridiem.title}}\" type=\"text\" class=\"meridiem-input\">\n                <div class=\"down-btn\" data-time-key=\"meridiem\">\u25BC</div>\n            </div>\n        {{/meridiem.enabled}}\n    </div>\n    {{/enabled}}\n    {{/time}}\n    \n    {{#toolbox}}\n    {{#enabled}}\n    <div class=\"toolbox\">\n        <div class=\"pwt-btn-exit\">{{text.btnExit}}</div>\n        <div class=\"pwt-btn-today\">{{text.btnToday}}</div>\n        {{#toolbox.calendarSwitch.enabled}}\n            <div class=\"pwt-btn-calendar\">{{altCalendarTitle}}</div>\n        {{/toolbox.calendarSwitch.enabled}}\n    </div>\n    {{/enabled}}\n    {{^enabled}}\n        {{#onlyTimePicker}}\n        <div class=\"toolbox\">\n            <div class=\"pwt-btn-exit\">{{text.btnExit}}</div>\n        </div>\n        {{/onlyTimePicker}}\n    {{/enabled}}\n    {{/toolbox}}\n</div>\n";
-
-module.exports = Template;
-
-/***/ }),
-/* 3 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
+var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
-var State = __webpack_require__(12);
-var Toolbox = __webpack_require__(13);
-var View = __webpack_require__(14);
-var Input = __webpack_require__(8);
-var API = __webpack_require__(4);
-var Navigator = __webpack_require__(9);
-var Options = __webpack_require__(1);
-var PersianDateWrapper = __webpack_require__(11);
+var State = __webpack_require__(11);
+var Toolbox = __webpack_require__(12);
+var View = __webpack_require__(13);
+var Input = __webpack_require__(6);
+var API = __webpack_require__(3);
+var Navigator = __webpack_require__(7);
+var Options = __webpack_require__(8);
+var PersianDateWrapper = __webpack_require__(10);
 
 /**
  * Main datepicker object, manage every things
  */
 
-var Model =
-
-/**
- * @param inputElement
- * @param options
- * @private
- */
-function Model(inputElement, options) {
-  _classCallCheck(this, Model);
+var Model = function () {
 
   /**
-   * @desc [initialUnix=null]
-   * @type {unix}
+   * @param inputElement
+   * @param options
+   * @private
    */
-  this.initialUnix = null;
+  function Model(inputElement, options) {
+    _classCallCheck(this, Model);
 
-  /**
-   * @desc inputElement=inputElement
-   * @type {Object}
-   */
-  this.inputElement = inputElement;
+    return this.components(inputElement, options);
+  }
 
-  /**
-   * @desc handle works about config
-   * @type {Options}
-   */
-  this.options = new Options(options, this);
+  _createClass(Model, [{
+    key: 'components',
+    value: function components(inputElement, options) {
+      /**
+       * @desc [initialUnix=null]
+       * @type {unix}
+       */
+      this.initialUnix = null;
 
-  /**
-   *
-   * @type {PersianDateWrapper}
-   */
-  this.PersianDate = new PersianDateWrapper(this);
+      /**
+       * @desc inputElement=inputElement
+       * @type {Object}
+       */
+      this.inputElement = inputElement;
 
-  /**
-   * @desc set and get selected and view and other state
-   * @type {State}
-   */
-  this.state = new State(this);
+      /**
+       * @desc handle works about config
+       * @type {Options}
+       */
+      this.options = new Options(options, this);
 
-  /**
-   * @desc handle works about input and alt field input element
-   * @type {Input}
-   */
-  this.input = new Input(this, inputElement);
+      /**
+       *
+       * @type {PersianDateWrapper}
+       */
+      this.PersianDate = new PersianDateWrapper(this);
 
-  /**
-   * @desc render datepicker view base on State
-   * @type {View}
-   */
-  this.view = new View(this);
+      /**
+       * @desc set and get selected and view and other state
+       * @type {State}
+       */
+      this.state = new State(this);
 
-  /**
-   * @desc handle works about toolbox
-   * @type {Toolbox}
-   */
-  this.toolbox = new Toolbox(this);
+      this.api = new API(this);
 
-  /**
-   *
-   * @param unix
-   */
-  this.updateInput = function (unix) {
-    this.input.update(unix);
-  };
+      /**
+       * @desc handle works about input and alt field input element
+       * @type {Input}
+       */
+      this.input = new Input(this, inputElement);
 
-  this.state.setViewDateTime('unix', this.input.getOnInitState());
-  this.state.setSelectedDateTime('unix', this.input.getOnInitState());
-  this.view.render();
+      /**
+       * @desc render datepicker view base on State
+       * @type {View}
+       */
+      this.view = new View(this);
 
-  /**
-   * @desc handle navigation and dateoicker element events
-   * @type {Navigator}
-   */
-  this.navigator = new Navigator(this);
+      /**
+       * @desc handle works about toolbox
+       * @type {Toolbox}
+       */
+      this.toolbox = new Toolbox(this);
 
-  return new API(this);
-};
+      /**
+       *
+       * @param unix
+       */
+      this.updateInput = function (unix) {
+        this.input.update(unix);
+      };
+
+      this.state.setViewDateTime('unix', this.input.getOnInitState());
+      this.state.setSelectedDateTime('unix', this.input.getOnInitState());
+      this.view.render();
+
+      /**
+       * @desc handle navigation and dateoicker element events
+       * @type {Navigator}
+       */
+      this.navigator = new Navigator(this);
+
+      return this.api;
+    }
+  }]);
+
+  return Model;
+}();
 
 module.exports = Model;
 
 /***/ }),
-/* 4 */
+/* 3 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -3947,18 +3899,22 @@ var _createClass = function () { function defineProperties(target, props) { for 
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
-var Options = __webpack_require__(1);
-
 /**
- * This is default API class
+ * This is the API documentation for persian-datepicker
  */
-
 var API = function () {
     function API(model) {
         _classCallCheck(this, API);
 
         this.model = model;
     }
+
+    /**
+     * @description get current option object
+     * @example var pd = $('.selector').persianDatepicker();
+     * console.log(pd.options);
+     */
+
 
     _createClass(API, [{
         key: 'show',
@@ -3971,8 +3927,24 @@ var API = function () {
          */
         value: function show() {
             this.model.view.show();
-            this.model.options.onShow(this);
+            this.model.options.onShow(this.model);
             return this.model;
+        }
+
+        /**
+         * @description return datepicker current state
+         * @since 1.0.0
+         * @example var pd = $('.selector').persianDatepicker();
+         * var state = pd.getState();
+         *
+         * console.log(state.selected);
+         * console.log(state.view);
+         * */
+
+    }, {
+        key: 'getState',
+        value: function getState() {
+            return this.model.state;
         }
 
         /**
@@ -3985,7 +3957,7 @@ var API = function () {
         key: 'hide',
         value: function hide() {
             this.model.view.hide();
-            this.model.options.onHide(this);
+            this.model.options.onHide(this.model);
             return this.model;
         }
 
@@ -4012,10 +3984,11 @@ var API = function () {
     }, {
         key: 'destroy',
         value: function destroy() {
-            // TODO: destroy every thing
-            this.model.view.destroy();
-            this.model.options.onDestroy(this.model);
-            return this.model;
+            if (this.model) {
+                this.model.view.destroy();
+                this.model.options.onDestroy(this.model);
+                delete this.model;
+            }
         }
 
         /**
@@ -4031,8 +4004,8 @@ var API = function () {
             this.model.state.setSelectedDateTime('unix', unix);
             this.model.state.setViewDateTime('unix', unix);
             this.model.state.setSelectedDateTime('unix', unix);
-            this.model.options.dayPicker.onSelect(unix);
             this.model.view.render(this.view);
+            this.model.options.onSet(unix);
             return this.model;
         }
     }, {
@@ -4051,8 +4024,9 @@ var API = function () {
          */
         ,
         set: function set(inputOptions) {
-            this.model.options = new Options(inputOptions);
-            this.model.view.reRender();
+            var opt = $.extend(true, this.model.options, inputOptions);
+            this.model.view.destroy();
+            this.model.components(this.model.inputElement, opt);
         }
     }]);
 
@@ -4062,7 +4036,7 @@ var API = function () {
 module.exports = API;
 
 /***/ }),
-/* 5 */
+/* 4 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -4071,37 +4045,106 @@ module.exports = API;
 var Helper = __webpack_require__(0);
 
 /**
- * This is default config class
+ * @description persian-datepicker configuration document
  */
 var Config = {
 
   /**
-   *
+   * @description set default calendar mode of datepicker, available options: 'persian', 'gregorian'
+   * @default 'persian'
+   * @type string
+   * @since 1.0.0
    */
-  inputCalendar: 'gregorian',
+  'calendarType': 'persian',
 
   /**
-   * responsive
-   */
-  responsive: false,
-
-  /**
+   * @description calendar type and localization configuration
+   * @type object
+   * @since 1.0.0
+   * @example
+   * {
+   *     'persian': {
+   *         'locale': 'fa',
+   *         'showHint': false,
+   *         'leapYearMode': 'algorithmic' // "astronomical"
+   *     },
+   *
+   *     'gregorian': {
+   *         'locale': 'en',
+   *         'showHint': false
+   *     }
+   * }
+   *
+   *
    *
    */
-  calendar: {
-    persian: {
-      locale: 'fa',
-      showHint: false,
-      leapYearMode: "algorithmic" // "astronomical"
+  'calendar': {
+
+    /**
+     * @description Persian calendar configuration
+     * @type object
+     * @since 1.0.0
+     */
+    'persian': {
+
+      /**
+       * @description set locale of Persian calendar available options: 'fa', 'en'
+       * @default 'fa'
+       * @type string
+       * @since 1.0.0
+       */
+      'locale': 'fa',
+
+      /**
+       * @description if set true, small date hint of this calendar will be shown on another calendar
+       * @type boolean
+       * @default false
+       * @since 1.0.0
+       */
+      'showHint': false,
+
+      /**
+       * @description Persian calendar leap year calculation mode, available options: 'algorithmic', 'astronomical'
+       * @type string
+       * @link http://babakhani.github.io/PersianWebToolkit/doc/persian-date/leapyear
+       * @default 'algorithmic'
+       * @since 1.0.0
+       */
+      'leapYearMode': 'algorithmic' // "astronomical"
     },
 
-    gregorian: {
-      locale: 'en',
-      showHint: false
+    /**
+     * @description Gregorian calendar configuration
+     * @type object
+     * @since 1.0.0
+     */
+    'gregorian': {
+
+      /**
+       * @description set locale of Gregorian calendar available options: 'fa', 'en'
+       * @default 'en'
+       * @type string
+       * @since 1.0.0
+       */
+      'locale': 'en',
+
+      /**
+       * @description if set true, small date hint of this calendar will be shown on another calendar
+       * @type boolean
+       * @default false
+       * @since 1.0.0
+       */
+      'showHint': false
     }
   },
 
-  initialCalendar: 'persian',
+  /**
+   * @description if set true make enable responsive view on mobile devices
+   * @type boolean
+   * @since 1.0.0
+   * @default true
+   */
+  'responsive': true,
 
   /**
    * @description if true datepicker render inline
@@ -4111,19 +4154,29 @@ var Config = {
   'inline': false,
 
   /**
+   * @description If set true datepicker init with input value date, use data-date property when you want set inline datepicker initial value
    * @type boolean
    * @default true
    */
   'initialValue': true,
 
   /**
+   * @description Initial value calendar type, accept: 'persian', 'gregorian'
+   * @type boolean
+   * @default true
+   */
+  'initialValueType': 'gregorian',
+
+  /**
+   * @description from v1.0.0 this options is deprecated, use calendar.persian.locale instead
+   * @deprecated
    * @type boolean
    * @default true
    */
   'persianDigit': true,
 
   /**
-   * @description Acceptable value : day,month,year
+   * @description default view mode, Acceptable value : day,month,year
    * @type {string}
    * @default 'day'
    */
@@ -4131,7 +4184,7 @@ var Config = {
 
   /**
    * @description the date format, combination of d, dd, m, mm, yy, yyy.
-   * {@link http://babakhani.github.io/PersianWebToolkit/doc/persiandate/0.1.8/#/displaying/format/}
+   * @link http://babakhani.github.io/PersianWebToolkit/doc/persian-date/#format
    * @type {boolean}
    * @default 'LLLL'
    */
@@ -4149,8 +4202,8 @@ var Config = {
    *  }
    */
   'formatter': function formatter(unixDate) {
-    var self = this;
-    var pdate = this.model.PersianDate.date(unixDate);
+    var self = this,
+        pdate = this.model.PersianDate.date(unixDate);
     return pdate.format(self.format);
   },
 
@@ -4158,12 +4211,16 @@ var Config = {
    * @description An input element that is to be updated with the selected date from the datepicker. Use the altFormat option to change the format of the date within this field. Leave as blank for no alternate field. acceptable value: : '#elementId','.element-class'
    * @type {boolean}
    * @default false
+   * @example
+   * altField: '#inputAltFirld'
+   *
+   * altField: '.input-alt-field'
    */
   'altField': false,
 
   /**
    * @description the date format, combination of d, dd, m, mm, yy, yyy.
-   * {@link http://babakhani.github.io/PersianWebToolkit/doc/persiandate/0.1.8/#/displaying/format/}
+   * @link http://babakhani.github.io/PersianWebToolkit/doc/persian-date/#format
    * @type {string}
    * @default 'unix'
    */
@@ -4190,21 +4247,22 @@ var Config = {
    *  }
    */
   'altFieldFormatter': function altFieldFormatter(unixDate) {
-    var self = this;
-    var thisAltFormat = self.altFormat.toLowerCase();
+    var self = this,
+        thisAltFormat = self.altFormat.toLowerCase(),
+        pd = void 0;
     if (thisAltFormat === 'gregorian' || thisAltFormat === 'g') {
       return new Date(unixDate);
     }
     if (thisAltFormat === 'unix' || thisAltFormat === 'u') {
       return unixDate;
     } else {
-      var pd = this.model.PersianDate.date(unixDate);
+      pd = this.model.PersianDate.date(unixDate);
       return pd.format(self.altFormat);
     }
   },
 
   /**
-   * @description set min date on datepicker
+   * @description Set min date on datepicker, prevent user select date before given unix time
    * @property minDate
    * @type Date
    * @default null
@@ -4212,7 +4270,7 @@ var Config = {
   'minDate': null,
 
   /**
-   * @description set max date on datepicker
+   * @description Set max date on datepicker, prevent user select date after given unix time
    * @property maxDate
    * @type Date
    * @default null
@@ -4226,20 +4284,21 @@ var Config = {
    */
   'navigator': {
     /**
-     * @description Enable or Disable dayPicker
+     * @description make navigator enable or disable
      * @type boolean
      * @default true
      */
     'enabled': true,
 
     /**
-     *
+     * @description navigate by scroll configuration
      * @type object
      * @description scroll navigation options
      */
     'scroll': {
 
       /**
+       * @description if you want make disable scroll navigation set this option false
        * @type boolean
        * @default true
        */
@@ -4251,52 +4310,49 @@ var Config = {
      */
     'text': {
       /**
-       * @description text of next btn
+       * @description text of next button
        * @default '<'
        */
       'btnNextText': '<',
 
       /**
-       * @description text of prev btn
+       * @description text of prev button
        * @default: '>'
        */
       'btnPrevText': '>'
     },
 
     /**
-     * @description Trigger When Next button clicked
+     * @description Called when navigator goes to next state
      * @event
-     * @param navigator
      * @example function (navigator) {
      *      //log('navigator next ');
      *  }
      */
-    'onNext': function onNext(navigator) {
-      //log('navigator next ');
+    'onNext': function onNext(datepickerObject) {
+      Helper.debug(datepickerObject, 'Event: onNext');
     },
 
     /**
-     * @description Trigger When Prev button clicked
+     * @description Called when navigator goes to previews state
      * @event
-     * @param navigator
      * @example function (navigator) {
      *      //log('navigator prev ');
      *  }
      */
-    'onPrev': function onPrev(navigator) {
-      //log('navigator prev ');
+    'onPrev': function onPrev(datepickerObject) {
+      Helper.debug(datepickerObject, 'Event: onPrev');
     },
 
     /**
-     * @description Trigger When Switch view button clicked
+     * @description Called when navigator switch
      * @event
-     * @param navigator
-     * @example function (state) {
+     * @example function (datepickerObject) {
             // console.log('navigator switch ');
      *  }
      */
-    'onSwitch': function onSwitch(state) {
-      // console.log('navigator switch ');
+    'onSwitch': function onSwitch(datepickerObject) {
+      Helper.debug(datepickerObject, 'dayPicker Event: onSwitch');
     }
   },
 
@@ -4308,31 +4364,159 @@ var Config = {
   'toolbox': {
 
     /**
+     * @description boolean option that make toolbar enable or disable
      * @type boolean
      * @default true
      */
     'enabled': true,
 
     /**
+     * @description toolbox button text configuration
      * @type object
+     * @deprecated from 1.0.0
      */
     'text': {
 
       /**
+       * @description text of today button, deprecated from 1.0.0
        * @type string
        * @default 'امروز'
+       * @deprecated from 1.0.0
        */
-      btnToday: 'امروز',
+      btnToday: 'امروز'
 
-      /**
-       * @type string
-       * @default 'تایید'
-       */
-      btnExit: 'تایید'
     },
 
+    /**
+     * @description submit button configuration (only shown on mobile)
+     * @since 1.0.0
+     */
+    submitButton: {
+
+      /**
+       * @description make submit button enable or disable
+       * @type boolean
+       * @default false
+       * @since 1.0.0
+       */
+      enabled: Helper.isMobile,
+
+      /**
+       * @description submit button text
+       * @since 1.0.0
+       * @type object
+       */
+      text: {
+
+        /**
+         * @description show when current calendar is Persian
+         * @since 1.0.0
+         * @type object
+         * @default تایید
+         */
+        fa: 'تایید',
+
+        /**
+         * @description show when current calendar is Gregorian
+         * @since 1.0.0
+         * @type object
+         * @default submit
+         */
+        en: 'submit'
+      },
+
+      /**
+       * @description Called when submit button clicked
+       * @since 1.0.0
+       * @type function
+       * @event
+       */
+      onSubmit: function onSubmit(datepickerObject) {
+        Helper.debug(datepickerObject, 'dayPicker Event: onSubmit');
+      }
+    },
+
+    /**
+     * @description toolbox today button configuration
+     * @since 1.0.0
+     */
+    todayButton: {
+
+      /**
+       * @description make toolbox today button enable or disable
+       * @type boolean
+       * @since 1.0.0
+       */
+      enabled: true,
+
+      /**
+       * @description today button text
+       * @since 1.0.0
+       * @type object
+       */
+      text: {
+
+        /**
+         * @description show when current calendar is Persian
+         * @since 1.0.0
+         * @type object
+         * @default امروز
+         */
+        fa: 'امروز',
+
+        /**
+         * @description show when current calendar is Gregorian
+         * @since 1.0.0
+         * @type object
+         * @default today
+         */
+        en: 'today'
+      },
+
+      /**
+       * @description Called when today button clicked
+       * @since 1.0.0
+       * @type function
+       * @event
+       */
+      onToday: function onToday(datepickerObject) {
+        Helper.debug(datepickerObject, 'dayPicker Event: onToday');
+      }
+    },
+
+    /**
+     * @description toolbox calendar switch configuration
+     * @type object
+     * @since 1.0.0
+     */
     calendarSwitch: {
-      enabled: false
+
+      /**
+       * @description make calendar switch enable or disable
+       * @type boolean
+       * @since 1.0.0
+       * @default true
+       */
+      enabled: true,
+
+      /**
+       * @description calendar switch text format string
+       * @link http://babakhani.github.io/PersianWebToolkit/doc/persian-date/#format
+       * @type string
+       * @since 1.0.0
+       * @default MMMM
+       */
+      format: 'MMMM',
+
+      /**
+       * @description Called when calendar switch clicked
+       * @since 1.0.0
+       * @type function
+       * @event
+       */
+      onSwitch: function onSwitch(datepickerObject) {
+        Helper.debug(datepickerObject, 'dayPicker Event: onSwitch');
+      }
     },
 
     /**
@@ -4341,9 +4525,10 @@ var Config = {
      * @example function (toolbox) {
      *      //log('toolbox today btn');
      *  }
+     *  @deprecated 1.0.0
      */
-    onToday: function onToday(toolbox) {
-      //log('toolbox today btn');
+    onToday: function onToday(datepickerObject) {
+      Helper.debug(datepickerObject, 'dayPicker Event: onToday');
     }
   },
 
@@ -4355,7 +4540,7 @@ var Config = {
   'onlyTimePicker': false,
 
   /**
-   * @description if true date select just by click on day in month grid
+   * @description  if true date select just by click on day in month grid, and when user select month or year selected date doesnt change
    * @property justSelectOnDate
    * @type boolean
    * @default: true
@@ -4363,73 +4548,80 @@ var Config = {
   'onlySelectOnDate': true,
 
   /**
-   * @description check date avalibility
+   * @description Validate date access before render
    * @type function
    */
-  'checkDate': function checkDate(unix) {
+  'checkDate': function checkDate() {
     return true;
   },
 
   /**
-   * @description check month avalibility
+   * @description Validate month access before render
    * @type {function}
    */
-  'checkMonth': function checkMonth(month) {
+  'checkMonth': function checkMonth() {
     return true;
   },
 
   /**
-   * @description check year avalibility
+   * @description Validate year access before render
    * @type {function}
    */
-  'checkYear': function checkYear(year) {
+  'checkYear': function checkYear() {
     return true;
   },
 
   /**
-   * @description timepicker config object
+   * @description timePicker configuration
    * @type {object}
    */
   'timePicker': {
 
     /**
+     * @description make timePicker enable or disable
      * @type boolean
      */
     'enabled': false,
 
     /**
+     * @description The amount that increases or decreases by pressing the button
      * @type number
      */
     'step': 1,
 
     /**
+     * @description hour selector configuration
      * @type object
      */
     'hour': {
 
       /**
+       * @description make hour selector enable or disable
        * @type boolean
        */
       'enabled': true,
 
       /**
-       * @description overwrite by parent step
+       * @description The amount that increases or decreases hour, by pressing the button. overwrite by timepicker.step
        * @type boolean
        */
       'step': null
     },
 
     /**
+     * @description minute selector configuration
      * @type object
      */
     'minute': {
 
       /**
+       * @description make minute selector enable or disable
        * @type boolean
        */
       'enabled': true,
 
       /**
+       * @description The amount that increases or decreases minute, by pressing the button. overwrite by timepicker.step
        * @description overwrite by parent step
        * @type boolean
        */
@@ -4437,54 +4629,61 @@ var Config = {
     },
 
     /**
+     * @description second selector configuration
      * @type object
      */
     'second': {
 
       /**
+       * @description make second selector enable or disable
        * @type boolean
        */
       'enabled': true,
 
       /**
-       * @description overwrite by parent step
+       * @description The amount that increases or decreases second, by pressing the button. overwrite by timepicker.step
        * @type boolean
        */
       'step': null
     },
 
     /**
+     * @description meridian selector configuration
      * @type object
      */
-    'meridiem': {
+    'meridian': {
 
       /**
+       * @description if you set this as false, datepicker timepicker system moved to 24-hour system
        * @type boolean
-       * @description if you set this as false, datepicker clock system moved to 24-hour system
        */
       'enabled': false
     }
   },
 
   /**
-   * @description dayPicker config object
+   * @description dayPicker configuration
    * @type {object}
    */
   'dayPicker': {
 
     /**
+     * @description make daypicker enable or disable
      * @type boolean
      * @default true
      */
     'enabled': true,
 
     /**
+     * @description daypicker title format string
      * @type string
      * @default 'YYYY MMMM'
+     * @link http://babakhani.github.io/PersianWebToolkit/doc/persian-date/#format
      */
     'titleFormat': 'YYYY MMMM',
 
     /**
+     * @description daypicker title formatter function
      * @param year
      * @param month
      * @return {*}
@@ -4495,34 +4694,38 @@ var Config = {
     },
 
     /**
+     * @description fired when user select date
      * @event
      * @param selectedDayUnix
      */
     'onSelect': function onSelect(selectedDayUnix) {
-      Helper.debug('dayPicker Event: onSelect : ' + selectedDayUnix);
+      Helper.debug(this, 'dayPicker Event: onSelect : ' + selectedDayUnix);
     }
 
   },
 
   /**
-   * @description monthPicker config object
+   * @description monthPicker configuration
    * @type {object}
    */
   'monthPicker': {
 
     /**
+     * @description make monthPicker enable or disable
      * @type boolean
      * @default true
      */
     'enabled': true,
 
     /**
+     * @description monthPicker title format string
      * @type string
      * @default 'YYYY'
      */
     'titleFormat': 'YYYY',
 
     /**
+     * @description monthPicker title formatter function
      * @param unix
      * @return {*}
      */
@@ -4532,34 +4735,37 @@ var Config = {
     },
 
     /**
+     * @description fired when user select month
      * @event
      * @param monthIndex
      */
     'onSelect': function onSelect(monthIndex) {
-      Helper.debug('monthPicker Event: onSelect : ' + monthIndex);
+      Helper.debug(this, 'monthPicker Event: onSelect : ' + monthIndex);
     }
   },
 
   /**
-   * @description yearPicker config object
+   * @description yearPicker configuration
    * @type {object}
    */
   'yearPicker': {
 
     /**
+     * @description make yearPicker enable or disable
      * @type boolean
      * @default true
      */
     'enabled': true,
 
     /**
+     * @description yearPicker title format string
      * @type string
      * @default 'YYYY'
      */
     'titleFormat': 'YYYY',
 
     /**
-     *
+     * @description yearPicker title formatter function
      * @param year
      * @return {string}
      */
@@ -4571,16 +4777,17 @@ var Config = {
     },
 
     /**
+     * @description fired when user select year
      * @event
      * @param year
      */
     'onSelect': function onSelect(year) {
-      Helper.debug('yearPicker Event: onSelect : ' + year);
+      Helper.debug(this, 'yearPicker Event: onSelect : ' + year);
     }
   },
 
   /**
-   * @description A function that takes current datepicker unixDate. It is called When Day Select.
+   * @description Called when date Select by user.
    * @event
    * @param unixDate
    */
@@ -4589,8 +4796,17 @@ var Config = {
   },
 
   /**
+   * @description Called when date Select by api.
+   * @event
+   * @param unixDate
+   */
+  'onSet': function onSet(unixDate) {
+    Helper.debug(this, 'datepicker Event: onSet : ' + unixDate);
+  },
+
+  /**
    * @description position of datepicker relative to input element
-   * @type mix
+   * @type string | array
    * @default 'auto'
    * @example
    *  'position': 'auto'
@@ -4602,35 +4818,36 @@ var Config = {
    * @description A function that takes current datepicker instance. It is called just before the datepicker is displayed.
    * @event
    */
-  'onShow': function onShow() {
-    Helper.debug(this, 'dayPicker Event: onShow ');
+  'onShow': function onShow(datepickerObject) {
+    Helper.debug(datepickerObject, 'Event: onShow ');
   },
 
   /**
    * @description A function that takes current datepicker instance. It is called just before the datepicker Hide.
    * @event
-   * @param self
    */
-  'onHide': function onHide() {
-    Helper.debug(this, 'dayPicker Event: onHide ');
+  'onHide': function onHide(datepickerObject) {
+    Helper.debug(datepickerObject, 'Event: onHide ');
   },
 
   /**
-   *
+   * @description on toggle datepicker event
+   * @event
    */
-  'onToggle': function onToggle() {
-    Helper.debug(this, 'dayPicker Event: onToggle ');
+  'onToggle': function onToggle(datepickerObject) {
+    Helper.debug(datepickerObject, 'Event: onToggle ');
   },
 
   /**
-   *
+   * @description on destroy datepicker event
+   * @event
    */
-  'onDestroy': function onDestroy() {
-    Helper.debug(this, 'dayPicker Event: onDestroy ');
+  'onDestroy': function onDestroy(datepickerObject) {
+    Helper.debug(datepickerObject, 'Event: onDestroy ');
   },
 
   /**
-   * @description If true picker close When Select day
+   * @description If true datepicker close When select a date
    * @type {boolean}
    * @default false
    */
@@ -4744,13 +4961,13 @@ var Config = {
    <div class="divider meridian-divider"></div>
    <div class="divider meridian-divider"></div>
    {{/second.enabled}}
-   {{#meridiem.enabled}}
-   <div class="meridiem time-segment" data-time-key="meridian" >
-   <div class="up-btn" data-time-key="meridiem">▲</div>
-   <input value="{{meridiem.title}}" type="text" class="meridiem-input">
-   <div class="down-btn" data-time-key="meridiem">▼</div>
+   {{#meridian.enabled}}
+   <div class="meridian time-segment" data-time-key="meridian" >
+   <div class="up-btn" data-time-key="meridian">▲</div>
+   <input value="{{meridian.title}}" type="text" class="meridian-input">
+   <div class="down-btn" data-time-key="meridian">▼</div>
    </div>
-   {{/meridiem.enabled}}
+   {{/meridian.enabled}}
    </div>
    {{/enabled}}
    {{/time}}
@@ -4770,10 +4987,10 @@ var Config = {
   ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
   /**
-   * @description observer
+   * @description if true datepicker update self by user inputted date string, accept 'yyyy/mm/dd'
+   * @example '1396/10/2', ''
    * @type {boolean}
    * @default false
-   * @deprecated
    */
   'observer': false,
 
@@ -4783,7 +5000,7 @@ var Config = {
 
 
   /**
-   * @description inputDelay
+   * @description waite time for last user key-down event, accept millisecond
    * @type {number}
    * @default 800
    */
@@ -4793,64 +5010,34 @@ var Config = {
 module.exports = Config;
 
 /***/ }),
-/* 6 */
+/* 5 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
 
 
-/**
- * Date helper, some useful date method stored here
- * @class
- */
-var DateUtil = {
-
-    /**
-     * @property convert24hTo12
-     * @param hour
-     */
-    convert24hTo12: function convert24hTo12(hour) {
-        var output = hour;
-        if (hour > 12) {
-            output = hour - 12;
-        }
-        if (hour === 0) {
-            output = 0;
-        }
-        return output;
-    }
-};
-
-module.exports = DateUtil;
-
-/***/ }),
-/* 7 */
-/***/ (function(module, exports, __webpack_require__) {
-
-"use strict";
-
-
-var Model = __webpack_require__(3);
+var Model = __webpack_require__(2);
 
 /**
  * @author babakhani.reza@gmail.com
  * @description jquery plugin initializer
  */
 (function ($) {
+    /*eslint-disable no-unused-vars */
     $.fn.persianDatepicker = $.fn.pDatepicker = function (options) {
         var args = Array.prototype.slice.call(arguments),
             output = null,
             self = this;
         if (!this) {
-            $.error("Invalid selector");
+            $.error('Invalid selector');
         }
         $(this).each(function () {
             // encapsulation Args
             var emptyArr = [],
                 tempArg = args.concat(emptyArr),
-                dp = $(this).data("datepicker"),
+                dp = $(this).data('datepicker'),
                 funcName = null;
-            if (dp && typeof tempArg[0] === "string") {
+            if (dp && typeof tempArg[0] === 'string') {
                 funcName = tempArg[0];
                 output = dp[funcName](tempArg[0]);
             } else {
@@ -4860,10 +5047,11 @@ var Model = __webpack_require__(3);
         $(this).data('datepicker', self.pDatePicker);
         return self.pDatePicker;
     };
+    /*eslint-enable no-unused-vars */
 })(jQuery);
 
 /***/ }),
-/* 8 */
+/* 6 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -4874,7 +5062,7 @@ var _createClass = function () { function defineProperties(target, props) { for 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
 var Helper = __webpack_require__(0);
-var PersianDateParser = __webpack_require__(10);
+var PersianDateParser = __webpack_require__(9);
 /**
  * Do every thing about input element like get default value, set new value, set alt field input and etc.
  */
@@ -4915,7 +5103,11 @@ var Input = function () {
          * @type {Number}
          */
         this.initialUnix = null;
-        this._attachInputElementEvents();
+
+        if (this.model.options.inline == false) {
+            this._attachInputElementEvents();
+        }
+
         return this;
     }
 
@@ -4933,6 +5125,7 @@ var Input = function () {
                 var pd = this.model.PersianDate.date(parse.parse(inputString)).valueOf();
                 that.model.state.setSelectedDateTime('unix', pd);
                 that.model.state.setViewDateTime('unix', pd);
+                that.model.view.render();
             }
         }
     }, {
@@ -4949,8 +5142,7 @@ var Input = function () {
                 doneTypingInterval = that.model.options.inputDelay,
                 ctrlDown = false,
                 ctrlKey = [17, 91],
-                vKey = 86,
-                cKey = 67;
+                vKey = 86;
 
             $(document).keydown(function (e) {
                 if ($.inArray(e.keyCode, ctrlKey) > 0) ctrlDown = true;
@@ -4958,7 +5150,7 @@ var Input = function () {
                 if ($.inArray(e.keyCode, ctrlKey) > 0) ctrlDown = false;
             });
 
-            $(that.elem).bind("keyup", function (e) {
+            $(that.elem).bind('keyup', function (e) {
                 var $self = $(this);
                 var trueKey = false;
                 if (e.keyCode === 8 || e.keyCode < 105 && e.keyCode > 96 || e.keyCode < 58 && e.keyCode > 47 || ctrlDown && (e.keyCode == vKey || $.inArray(e.keyCode, ctrlKey) > 0)) {
@@ -5003,21 +5195,29 @@ var Input = function () {
             var that = this;
             var closePickerHandler = function closePickerHandler(e) {
                 if (!$(e.target).is(that.elem) && !$(e.target).is(that.model.view.$container) && $(e.target).closest('#' + that.model.view.$container.attr('id')).length == 0 && !$(e.target).is($(that.elem).children())) {
-                    that.model.view.hide();
+                    that.model.api.hide();
                     $('body').unbind('click', closePickerHandler);
                 }
             };
 
-            $(this.elem).on('focus click', function () {
-                that.model.view.show();
+            $(this.elem).on('focus click', Helper.debounce(function (evt) {
+                that.model.api.show();
                 if (that.model.state.ui.isInline === false) {
-                    $('body').bind('click', closePickerHandler);
+                    $('body').unbind('click', closePickerHandler).bind('click', closePickerHandler);
                 }
-
                 if (Helper.isMobile) {
                     $(this).blur();
                 }
-            });
+                evt.stopPropagation();
+                return false;
+            }, 200));
+
+            $(this.elem).on('keydown', Helper.debounce(function (evt) {
+                if (evt.which === 9) {
+                    that.model.api.hide();
+                    return false;
+                }
+            }, 200));
         }
 
         /**
@@ -5106,6 +5306,7 @@ var Input = function () {
                 inputValue = void 0;
 
             // Define input value by check inline mode and input mode
+
             if ($inputElem[0].nodeName === 'INPUT') {
                 inputValue = $inputElem[0].getAttribute('value');
             } else {
@@ -5125,7 +5326,15 @@ var Input = function () {
                 }
                 this.initialUnix = tempDate.valueOf();
             } else {
-                garegurianDate = new Date(inputValue).valueOf();
+                if (this.model.options.initialValueType === 'persian' && inputValue) {
+                    var parse = new PersianDateParser();
+                    var pd = new persianDate(parse.parse(inputValue)).valueOf();
+                    garegurianDate = new Date(pd).valueOf();
+                } else if (this.model.options.initialValueType === 'unix' && inputValue) {
+                    garegurianDate = parseInt(inputValue);
+                } else if (inputValue) {
+                    garegurianDate = new Date(inputValue).valueOf();
+                }
                 if (garegurianDate && garegurianDate != 'undefined') {
                     this.initialUnix = garegurianDate;
                 } else {
@@ -5142,7 +5351,7 @@ var Input = function () {
 module.exports = Input;
 
 /***/ }),
-/* 9 */
+/* 7 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -5152,7 +5361,7 @@ var _createClass = function () { function defineProperties(target, props) { for 
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
-var Hamster = __webpack_require__(15);
+var Hamster = __webpack_require__(14);
 
 /**
  * This navigator class do every thing about navigate and select date
@@ -5191,7 +5400,7 @@ var Navigator = function () {
             if (this.model.options.navigator.scroll.enabled) {
                 var that = this;
                 var gridPlot = $('#' + that.model.view.id + ' .datepicker-grid-view')[0];
-                Hamster(gridPlot).wheel(function (event, delta, deltaX, deltaY) {
+                Hamster(gridPlot).wheel(function (event, delta) {
                     if (delta > 0) {
                         that.model.state.navigate('next');
                     } else {
@@ -5202,19 +5411,20 @@ var Navigator = function () {
                 });
 
                 if (this.model.options.timePicker.enabled) {
-                    var timePlot = $('#' + that.model.view.id + ' .datepicker-time-view')[0];
-                    Hamster(timePlot).wheel(function (event, delta, deltaX, deltaY) {
-                        var $target = $(event.target);
-                        var key = $target.data('time-key') ? $target.data('time-key') : $target.parents('[data-time-key]').data('time-key');
-                        if (key) {
-                            if (delta > 0) {
-                                that.timeUp(key);
-                            } else {
-                                that.timeDown(key);
+                    $('#' + that.model.view.id + ' .time-segment').each(function () {
+                        Hamster(this).wheel(function (event, delta) {
+                            var $target = $(event.target);
+                            var key = $target.data('time-key') ? $target.data('time-key') : $target.parents('[data-time-key]').data('time-key');
+                            if (key) {
+                                if (delta > 0) {
+                                    that.timeUp(key);
+                                } else {
+                                    that.timeDown(key);
+                                }
                             }
-                        }
-                        that.model.view.render();
-                        event.preventDefault();
+                            that.model.view.render();
+                            event.preventDefault();
+                        });
                     });
                 }
             }
@@ -5235,14 +5445,14 @@ var Navigator = function () {
             var step = void 0,
                 t = void 0,
                 that = this;
-            if (timekey == 'meridiem') {
+            if (timekey == 'meridian') {
                 step = 12;
-                if (this.model.state.view.meridiem == 'PM') {
+                if (this.model.state.view.meridian == 'PM') {
                     t = this.model.PersianDate.date(this.model.state.selected.unixDate).add('hour', step).valueOf();
                 } else {
                     t = this.model.PersianDate.date(this.model.state.selected.unixDate).subtract('hour', step).valueOf();
                 }
-                this.model.state.meridiemToggle();
+                this.model.state.meridianToggle();
             } else {
                 step = this.model.options.timePicker[timekey].step;
                 t = this.model.PersianDate.date(this.model.state.selected.unixDate).add(timekey, step).valueOf();
@@ -5271,14 +5481,14 @@ var Navigator = function () {
             var step = void 0,
                 t = void 0,
                 that = this;
-            if (timekey == 'meridiem') {
+            if (timekey == 'meridian') {
                 step = 12;
-                if (this.model.state.view.meridiem == 'AM') {
+                if (this.model.state.view.meridian == 'AM') {
                     t = this.model.PersianDate.date(this.model.state.selected.unixDate).add('hour', step).valueOf();
                 } else {
                     t = this.model.PersianDate.date(this.model.state.selected.unixDate).subtract('hour', step).valueOf();
                 }
-                this.model.state.meridiemToggle();
+                this.model.state.meridianToggle();
             } else {
                 step = this.model.options.timePicker[timekey].step;
                 t = this.model.PersianDate.date(this.model.state.selected.unixDate).subtract(timekey, step).valueOf();
@@ -5310,16 +5520,16 @@ var Navigator = function () {
                 $(document).on('click', '#' + that.model.view.id + ' .pwt-btn', function () {
                     if ($(this).is('.pwt-btn-next')) {
                         that.model.state.navigate('next');
-                        that.model.options.navigator.onNext(that);
                         that.model.view.render();
+                        that.model.options.navigator.onNext(that.model);
                     } else if ($(this).is('.pwt-btn-switch')) {
                         that.model.state.switchViewMode();
-                        that.model.options.navigator.onSwitch(that);
                         that.model.view.render();
+                        that.model.options.navigator.onSwitch(that.model);
                     } else if ($(this).is('.pwt-btn-prev')) {
                         that.model.state.navigate('prev');
-                        that.model.options.navigator.onPrev(that);
                         that.model.view.render();
+                        that.model.options.navigator.onPrev(that.model);
                     }
                 });
             }
@@ -5335,6 +5545,7 @@ var Navigator = function () {
                 $(document).on('click', '#' + that.model.view.id + ' .up-btn', function () {
                     var timekey = $(this).data('time-key');
                     that.timeUp(timekey);
+                    that.model.options.onSelect(that.model.state.selected.unixDate);
                 });
 
                 /**
@@ -5343,6 +5554,7 @@ var Navigator = function () {
                 $(document).on('click', '#' + that.model.view.id + ' .down-btn', function () {
                     var timekey = $(this).data('time-key');
                     that.timeDown(timekey);
+                    that.model.options.onSelect(that.model.state.selected.unixDate);
                 });
             }
 
@@ -5374,6 +5586,7 @@ var Navigator = function () {
                         that.model.view.markSelectedDay();
                     }
                     that.model.options.dayPicker.onSelect(thisUnix);
+                    that.model.options.onSelect(thisUnix);
                 });
             }
 
@@ -5387,8 +5600,10 @@ var Navigator = function () {
                  */
                 $(document).on('click', '#' + that.model.view.id + ' .datepicker-month-view .month-item:not(.month-item-disable)', function () {
                     var month = $(this).data('month');
+                    var year = $(this).data('year');
                     that.model.state.switchViewModeTo('day');
                     if (!that.model.options.onlySelectOnDate) {
+                        that.model.state.setSelectedDateTime('year', year);
                         that.model.state.setSelectedDateTime('month', month);
                         if (that.model.options.autoClose) {
                             that.model.view.hide();
@@ -5398,6 +5613,7 @@ var Navigator = function () {
                     that.model.state.setViewDateTime('month', month);
                     that.model.view.render();
                     that.model.options.monthPicker.onSelect(month);
+                    that.model.options.onSelect(that.model.state.selected.unixDate);
                 });
             }
 
@@ -5422,6 +5638,7 @@ var Navigator = function () {
                     that.model.state.setViewDateTime('year', year);
                     that.model.view.render();
                     that.model.options.yearPicker.onSelect(year);
+                    that.model.options.onSelect(that.model.state.selected.unixDate);
                 });
             }
         }
@@ -5433,7 +5650,99 @@ var Navigator = function () {
 module.exports = Navigator;
 
 /***/ }),
-/* 10 */
+/* 8 */
+/***/ (function(module, exports, __webpack_require__) {
+
+"use strict";
+
+
+var _createClass = function () { function defineProperties(target, props) { for (var i = 0; i < props.length; i++) { var descriptor = props[i]; descriptor.enumerable = descriptor.enumerable || false; descriptor.configurable = true; if ("value" in descriptor) descriptor.writable = true; Object.defineProperty(target, descriptor.key, descriptor); } } return function (Constructor, protoProps, staticProps) { if (protoProps) defineProperties(Constructor.prototype, protoProps); if (staticProps) defineProperties(Constructor, staticProps); return Constructor; }; }();
+
+function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
+
+var Config = __webpack_require__(4);
+var Template = __webpack_require__(1);
+/**
+ * Extend default config from user interred and do compatibility works
+ * @public
+ */
+
+var Options = function () {
+
+    /**
+     * @param {object} options config passed when initialize
+     * @return {object}
+     * @todo remove jquery
+     */
+    function Options(options, model) {
+        _classCallCheck(this, Options);
+
+        this.model = model;
+        return this._compatibility($.extend(true, this, Config, options));
+    }
+
+    /**
+     * @private
+     * @param options
+     */
+
+
+    _createClass(Options, [{
+        key: '_compatibility',
+        value: function _compatibility(options) {
+
+            if (options.inline) {
+                options.toolbox.submitButton.enabled = false;
+            }
+
+            if (!options.template) {
+                options.template = Template;
+            }
+            persianDate.toCalendar(options.calendarType);
+            persianDate.toLocale(options.calendar[options.calendarType].locale);
+            if (options.onlyTimePicker) {
+                options.dayPicker.enabled = false;
+                options.monthPicker.enabled = false;
+                options.yearPicker.enabled = false;
+                options.navigator.enabled = false;
+                options.toolbox.enabled = false;
+                options.timePicker.enabled = true;
+            }
+
+            if (options.timePicker.hour.step === null) {
+                options.timePicker.hour.step = options.timePicker.step;
+            }
+            if (options.timePicker.minute.step === null) {
+                options.timePicker.minute.step = options.timePicker.step;
+            }
+            if (options.timePicker.second.step === null) {
+                options.timePicker.second.step = options.timePicker.step;
+            }
+
+            if (options.dayPicker.enabled === false) {
+                options.onlySelectOnDate = false;
+            }
+
+            options._viewModeList = [];
+            if (options.dayPicker.enabled) {
+                options._viewModeList.push('day');
+            }
+            if (options.monthPicker.enabled) {
+                options._viewModeList.push('month');
+            }
+            if (options.yearPicker.enabled) {
+                options._viewModeList.push('year');
+            }
+        }
+    }]);
+
+    return Options;
+}();
+
+module.exports = Options;
+
+/***/ }),
+/* 9 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -5448,6 +5757,7 @@ var PersianDateParser = function () {
         _classCallCheck(this, PersianDateParser);
 
         this.pattern = {
+            iso: /^(-?(?:[1-9][0-9]*)?[0-9]{4})-(1[0-2]|0[1-9])-(3[01]|0[1-9]|[12][0-9])T(2[0-3]|[01][0-9]):([0-5][0-9]):([0-5][0-9])(\\.[0-9]+)?(Z)?$/g,
             jalali: /^[1-4]\d{3}(\/|-|\.)((0?[1-6](\/|-|\.)((3[0-1])|([1-2][0-9])|(0?[1-9])))|((1[0-2]|(0?[7-9]))(\/|-|\.)(30|([1-2][0-9])|(0?[1-9]))))$/g
         };
     }
@@ -5457,6 +5767,7 @@ var PersianDateParser = function () {
         value: function parse(inputString) {
             var that = this,
                 persianDateArray = void 0,
+                isoPat = new RegExp(that.pattern.iso),
                 jalaliPat = new RegExp(that.pattern.jalali);
 
             String.prototype.toEnglishDigits = function () {
@@ -5467,10 +5778,16 @@ var PersianDateParser = function () {
             };
 
             inputString = inputString.toEnglishDigits();
-
             if (jalaliPat.test(inputString)) {
+                /* eslint-disable no-useless-escape */
                 persianDateArray = inputString.split(/\/|-|\,|\./).map(Number);
+                /* eslint-enable no-useless-escape */
                 return persianDateArray;
+            } else if (isoPat.test(inputString)) {
+                /* eslint-disable no-useless-escape */
+                persianDateArray = inputString.split(/\/|-|\,|\:|\T|\Z/g).map(Number);
+                return persianDateArray;
+                /* eslint-enable no-useless-escape */
             } else {
                 return undefined;
             }
@@ -5483,7 +5800,7 @@ var PersianDateParser = function () {
 module.exports = PersianDateParser;
 
 /***/ }),
-/* 11 */
+/* 10 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -5498,8 +5815,8 @@ var PersianDateWrapper = function () {
         _classCallCheck(this, PersianDateWrapper);
 
         this.model = model;
-        this.model.options.calendar_ = this.model.options.initialCalendar;
-        this.model.options.locale_ = this.model.options.calendar[this.model.options.initialCalendar].locale;
+        this.model.options.calendar_ = this.model.options.calendarType;
+        this.model.options.locale_ = this.model.options.calendar[this.model.options.calendarType].locale;
         return this;
     }
 
@@ -5515,8 +5832,8 @@ var PersianDateWrapper = function () {
             var output = void 0,
                 cp = void 0;
             cp = persianDate.toCalendar(that.model.options.calendar_);
-            if (this.model.options.calendar[this.model.options.initialCalendar].leapYearMode) {
-                cp.toLeapYearMode(this.model.options.calendar[this.model.options.initialCalendar].leapYearMode);
+            if (this.model.options.calendar[this.model.options.calendarType].leapYearMode) {
+                cp.toLeapYearMode(this.model.options.calendar[this.model.options.calendarType].leapYearMode);
             }
             output = new cp(input);
             return output.toLocale(that.model.options.locale_);
@@ -5529,7 +5846,7 @@ var PersianDateWrapper = function () {
 module.exports = PersianDateWrapper;
 
 /***/ }),
-/* 12 */
+/* 11 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -5539,13 +5856,10 @@ var _createClass = function () { function defineProperties(target, props) { for 
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
-var DateUtil = __webpack_require__(6);
-
 /**
  * All state set in his object and get from this
  * also this object notify other object to update self or update view or etc.
  */
-
 var State = function () {
 
     /**
@@ -5624,7 +5938,7 @@ var State = function () {
             second: 0,
             unixDate: 0,
             dateObject: null,
-            meridiem: 'AM'
+            meridian: 'AM'
         };
 
         /**
@@ -5664,10 +5978,10 @@ var State = function () {
         value: function _setFilterDate(minDate, maxDate) {
             var self = this;
             if (!minDate) {
-                minDate = -999999999999999999;
+                minDate = -2000000000000000;
             }
             if (!maxDate) {
-                maxDate = 999999999999999999;
+                maxDate = 2000000000000000;
             }
             var pd = self.model.PersianDate.date(minDate);
             self.filterDate.start.unixDate = minDate;
@@ -5701,11 +6015,19 @@ var State = function () {
                     this.setViewDateTime('year', this.view.year + 12);
                 }
                 if (this.viewMode == 'month') {
-                    this.setViewDateTime('year', this.view.year + 1);
+                    var newYear = this.view.year + 1;
+                    if (newYear === 0) {
+                        newYear = 1;
+                    }
+                    this.setViewDateTime('year', newYear);
                 }
                 if (this.viewMode == 'day') {
+                    var _newYear = this.view.year + 1;
+                    if (_newYear === 0) {
+                        _newYear = 1;
+                    }
                     if (this.view.month + 1 == 13) {
-                        this.setViewDateTime('year', this.view.year + 1);
+                        this.setViewDateTime('year', _newYear);
                         this.setViewDateTime('month', 1);
                     } else {
                         this.setViewDateTime('month', this.view.month + 1);
@@ -5716,11 +6038,19 @@ var State = function () {
                     this.setViewDateTime('year', this.view.year - 12);
                 }
                 if (this.viewMode == 'month') {
-                    this.setViewDateTime('year', this.view.year - 1);
+                    var _newYear2 = this.view.year - 1;
+                    if (_newYear2 === 0) {
+                        _newYear2 = -1;
+                    }
+                    this.setViewDateTime('year', _newYear2);
                 }
                 if (this.viewMode == 'day') {
                     if (this.view.month - 1 <= 0) {
-                        this.setViewDateTime('year', this.view.year - 1);
+                        var _newYear3 = this.view.year - 1;
+                        if (_newYear3 === 0) {
+                            _newYear3 = -1;
+                        }
+                        this.setViewDateTime('year', _newYear3);
                         this.setViewDateTime('month', 12);
                     } else {
                         this.setViewDateTime('month', this.view.month - 1);
@@ -5816,7 +6146,6 @@ var State = function () {
             this.selected.dateObject = this.model.PersianDate.date([this.selected.year, this.selected.month, this.selected.date, this.view.hour, this.view.minute, this.view.second]);
             this.selected.unixDate = this.selected.dateObject.valueOf();
             this.model.updateInput(this.selected.unixDate);
-            this.model.options.onSelect(this.selected.unixDate);
             return this;
         }
 
@@ -5829,6 +6158,10 @@ var State = function () {
     }, {
         key: '_setViewDateTimeUnix',
         value: function _setViewDateTimeUnix() {
+            var daysInMonth = new persianDate().daysInMonth(this.view.year, this.view.month);
+            if (this.view.date > daysInMonth) {
+                this.view.date = daysInMonth;
+            }
             this.view.dateObject = this.model.PersianDate.date([this.view.year, this.view.month, this.view.date, this.view.hour, this.view.minute, this.view.second]);
             this.view.year = this.view.dateObject.year();
             this.view.month = this.view.dateObject.month();
@@ -5886,17 +6219,17 @@ var State = function () {
         }
 
         /**
-         * desc change meridiem state
+         * desc change meridian state
          */
 
     }, {
-        key: 'meridiemToggle',
-        value: function meridiemToggle() {
+        key: 'meridianToggle',
+        value: function meridianToggle() {
             var self = this;
-            if (self.view.meridiem === 'AM') {
-                self.view.meridiem = 'PM';
-            } else if (self.view.meridiem === 'PM') {
-                self.view.meridiem = 'AM';
+            if (self.view.meridian === 'AM') {
+                self.view.meridian = 'PM';
+            } else if (self.view.meridian === 'PM') {
+                self.view.meridian = 'AM';
             }
         }
     }]);
@@ -5907,7 +6240,7 @@ var State = function () {
 module.exports = State;
 
 /***/ }),
-/* 13 */
+/* 12 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -5961,21 +6294,26 @@ var Toolbox = function () {
             $(document).on('click', '#' + that.model.view.id + ' .pwt-btn-today', function () {
                 that.model.state.setSelectedDateTime('unix', new Date().valueOf());
                 that.model.state.setViewDateTime('unix', new Date().valueOf());
-                that.model.options.toolbox.onToday();
                 that.model.view.reRender();
+                /**
+                 * @deprecated
+                 * @todo remove this
+                 */
+                that.model.options.toolbox.onToday(that.model);
+                that.model.options.toolbox.todayButton.onToday(that.model);
             });
 
             $(document).on('click', '#' + that.model.view.id + ' .pwt-btn-calendar', function () {
                 that._toggleCalendartype();
-                var unix = that.model.state.view.unixDate;
                 that.model.state.setSelectedDateTime('unix', that.model.state.selected.unixDate);
                 that.model.state.setViewDateTime('unix', that.model.state.view.unixDate);
                 that.model.view.render();
-                return that.model;
+                that.model.options.toolbox.calendarSwitch.onSwitch(that.model);
             });
 
-            $(document).on('click', '#' + that.model.view.id + ' .pwt-btn-exit', function () {
+            $(document).on('click', '#' + that.model.view.id + ' .pwt-btn-submit', function () {
                 that.model.view.hide();
+                that.model.options.toolbox.submitButton.onSubmit(that.model);
                 that.model.options.onHide(this);
             });
         }
@@ -5987,7 +6325,7 @@ var Toolbox = function () {
 module.exports = Toolbox;
 
 /***/ }),
-/* 14 */
+/* 13 */
 /***/ (function(module, exports, __webpack_require__) {
 
 "use strict";
@@ -6001,9 +6339,9 @@ function _toConsumableArray(arr) { if (Array.isArray(arr)) { for (var i = 0, arr
 
 function _classCallCheck(instance, Constructor) { if (!(instance instanceof Constructor)) { throw new TypeError("Cannot call a class as a function"); } }
 
-var Template = __webpack_require__(2);
+var Template = __webpack_require__(1);
 var Helper = __webpack_require__(0);
-var Mustache = __webpack_require__(16);
+var Mustache = __webpack_require__(15);
 
 /**
  * As its name suggests, all rendering works do in this object
@@ -6060,6 +6398,11 @@ var View = function () {
         return this;
     }
 
+    /**
+     * @desc add css class to handle compatibility ui things
+     */
+
+
     _createClass(View, [{
         key: 'addCompatibilityClass',
         value: function addCompatibilityClass() {
@@ -6085,9 +6428,14 @@ var View = function () {
     }, {
         key: 'setPickerBoxPosition',
         value: function setPickerBoxPosition() {
-            var inputPosition = this.model.input.getInputPosition();
-            var inputSize = this.model.input.getInputSize();
-            if (this.model.options.position === "auto") {
+            var inputPosition = this.model.input.getInputPosition(),
+                inputSize = this.model.input.getInputSize();
+
+            if (Helper.isMobile && this.model.options.responsive) {
+                return false;
+            }
+
+            if (this.model.options.position === 'auto') {
                 this.$container.css({
                     left: inputPosition.left + 'px',
                     top: inputSize.height + inputPosition.top + 'px'
@@ -6128,7 +6476,7 @@ var View = function () {
     }, {
         key: 'toggle',
         value: function toggle() {
-            this.$container.toggle();
+            this.$container.toggleClass('pwt-hide');
         }
 
         /**
@@ -6163,8 +6511,8 @@ var View = function () {
         value: function checkYearAccess(year) {
             var output = true;
             if (this.model.state.filetredDate) {
-                var startYear = this.model.state.filterDate.start.year;
-                var endYear = this.model.state.filterDate.end.year;
+                var startYear = this.model.state.filterDate.start.year,
+                    endYear = this.model.state.filterDate.end.year;
                 if (startYear && year < startYear) {
                     return false;
                 } else if (endYear && year > endYear) {
@@ -6253,6 +6601,7 @@ var View = function () {
     }, {
         key: 'checkMonthAccess',
         value: function checkMonthAccess(month) {
+            month = month + 1;
             var output = true,
                 y = this.model.state.view.year;
             if (this.model.state.filetredDate) {
@@ -6290,8 +6639,7 @@ var View = function () {
             }
 
             var monthModel = [],
-                that = this,
-                comparisonMonth = this.model.PersianDate.date();
+                that = this;
             var _iteratorNormalCompletion2 = true;
             var _didIteratorError2 = false;
             var _iteratorError2 = undefined;
@@ -6393,16 +6741,15 @@ var View = function () {
             //log('if you see this many time your code has performance issue');
             var viewMonth = this.model.state.view.month,
                 viewYear = this.model.state.view.year;
-            var pdateInstance = this.model.PersianDate.date();
-            var daysCount = pdateInstance.daysInMonth(viewYear, viewMonth);
-            var firstWeekDayOfMonth = pdateInstance.getFirstWeekDayOfMonth(viewYear, viewMonth) - 1;
-            var outputList = [];
-            var daysListindex = 0;
-            var nextMonthListIndex = 0;
-            var daysMatrix = [['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null']];
+            var pdateInstance = this.model.PersianDate.date(),
+                daysCount = pdateInstance.daysInMonth(viewYear, viewMonth),
+                firstWeekDayOfMonth = pdateInstance.getFirstWeekDayOfMonth(viewYear, viewMonth) - 1,
+                outputList = [],
+                daysListindex = 0,
+                nextMonthListIndex = 0,
+                daysMatrix = [['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null'], ['null', 'null', 'null', 'null', 'null', 'null', 'null']];
 
             var anotherCalendar = this._getAnotherCalendar();
-            var pdate = this.model.PersianDate.date();
             var _iteratorNormalCompletion3 = true;
             var _didIteratorError3 = false;
             var _iteratorError3 = undefined;
@@ -6420,29 +6767,29 @@ var View = function () {
 
                     try {
                         for (var _iterator4 = daysRow.entries()[Symbol.iterator](), _step4; !(_iteratorNormalCompletion4 = (_step4 = _iterator4.next()).done); _iteratorNormalCompletion4 = true) {
-                            var _step4$value = _slicedToArray(_step4.value, 2),
-                                dayIndex = _step4$value[0],
-                                day = _step4$value[1];
+                            var _step4$value = _slicedToArray(_step4.value, 1),
+                                dayIndex = _step4$value[0];
 
                             var calcedDate = void 0,
                                 otherMonth = void 0;
+                            // Set hour 12 prevent issues with DST times
                             if (rowIndex === 0 && dayIndex < firstWeekDayOfMonth) {
-                                calcedDate = pdate.unix(this.model.state.view.dateObject.startOf('month').valueOf() / 1000).subtract('days', firstWeekDayOfMonth - dayIndex);
+                                calcedDate = this.model.state.view.dateObject.startOf('month').hour(12).subtract('days', firstWeekDayOfMonth - dayIndex);
                                 otherMonth = true;
                             } else if (rowIndex === 0 && dayIndex >= firstWeekDayOfMonth || rowIndex <= 5 && daysListindex < daysCount) {
                                 daysListindex += 1;
-                                calcedDate = pdate.year(this.model.state.view.year).month(this.model.state.view.month).date(daysListindex);
+                                calcedDate = new persianDate([this.model.state.view.year, this.model.state.view.month, daysListindex]);
                                 otherMonth = false;
                             } else {
                                 nextMonthListIndex += 1;
-                                calcedDate = pdate.unix(this.model.state.view.dateObject.endOf('month').valueOf() / 1000).add('days', nextMonthListIndex);
+                                calcedDate = this.model.state.view.dateObject.endOf('month').hour(12).add('days', nextMonthListIndex);
                                 otherMonth = true;
                             }
                             outputList[rowIndex].push({
                                 title: calcedDate.format('D'),
                                 alterCalTitle: new persianDate(calcedDate.valueOf()).toCalendar(anotherCalendar[0]).toLocale(anotherCalendar[1]).format('D'),
                                 dataDate: [calcedDate.year(), calcedDate.month(), calcedDate.date()].join(','),
-                                dataUnix: calcedDate.valueOf(),
+                                dataUnix: calcedDate.hour(12).valueOf(),
                                 otherMonth: otherMonth,
                                 // TODO: make configurable
                                 enabled: this.checkDayAccess(calcedDate.valueOf())
@@ -6511,7 +6858,7 @@ var View = function () {
 
         /**
          * @private
-         * @return {{enabled: boolean, hour: {title, enabled: boolean}, minute: {title, enabled: boolean}, second: {title, enabled: boolean}, meridiem: {title: (meridiem|{title, enabled}|ClassDatepicker.ClassConfig.timePicker.meridiem|{enabled}|string|string), enabled: boolean}}}
+         * @return {{enabled: boolean, hour: {title, enabled: boolean}, minute: {title, enabled: boolean}, second: {title, enabled: boolean}, meridian: {title: (meridian|{title, enabled}|ClassDatepicker.ClassConfig.timePicker.meridian|{enabled}|string|string), enabled: boolean}}}
          */
 
     }, {
@@ -6527,7 +6874,7 @@ var View = function () {
             }
 
             var hourTitle = void 0;
-            if (this.model.options.timePicker.meridiem.enabled) {
+            if (this.model.options.timePicker.meridian.enabled) {
                 hourTitle = this.model.state.view.dateObject.format('hh');
             } else {
                 hourTitle = this.model.state.view.dateObject.format('HH');
@@ -6547,9 +6894,9 @@ var View = function () {
                     title: this.model.state.view.dateObject.format('ss'),
                     enabled: this.model.options.timePicker.second.enabled
                 },
-                meridiem: {
+                meridian: {
                     title: this.model.state.view.dateObject.format('a'),
-                    enabled: this.model.options.timePicker.meridiem.enabled
+                    enabled: this.model.options.timePicker.meridian.enabled
                 }
             };
         }
@@ -6577,7 +6924,7 @@ var View = function () {
     }, {
         key: 'getCssClass',
         value: function getCssClass() {
-            return [this.model.state.ui.isInline ? 'datepicker-plot-area-inline-view' : '', !this.model.options.timePicker.meridiem.enabled ? 'datepicker-state-no-meridiem' : '', this.model.options.onlyTimePicker ? 'datepicker-state-only-time' : '', !this.model.options.timePicker.second.enabled ? 'datepicker-state-no-meridiem' : ''].join(' ');
+            return [this.model.state.ui.isInline ? 'datepicker-plot-area-inline-view' : '', !this.model.options.timePicker.meridian.enabled ? 'datepicker-state-no-meridian' : '', this.model.options.onlyTimePicker ? 'datepicker-state-only-time' : '', !this.model.options.timePicker.second.enabled ? 'datepicker-state-no-second' : '', this.model.options.calendar_ == 'gregorian' ? 'datepicker-gregorian' : 'datepicker-persian'].join(' ');
         }
 
         /**
@@ -6608,9 +6955,24 @@ var View = function () {
                 toolbox: this.model.options.toolbox,
                 cssClass: this.getCssClass(),
                 onlyTimePicker: this.model.options.onlyTimePicker,
-                altCalendarTitle: this.model.state.view.dateObject.toCalendar(anotherCalendar[0]).toLocale(anotherCalendar[1]).format('MMMM'),
-                altCalendarShowHint: this.model.options.calendar[anotherCalendar[0]].showHint
+                altCalendarShowHint: this.model.options.calendar[anotherCalendar[0]].showHint,
+                calendarSwitchText: this.model.state.view.dateObject.toCalendar(anotherCalendar[0]).toLocale(anotherCalendar[1]).format(this.model.options.toolbox.calendarSwitch.format),
+                todayButtonText: this._getButtonText().todayButtontext,
+                submitButtonText: this._getButtonText().submitButtonText
             };
+        }
+    }, {
+        key: '_getButtonText',
+        value: function _getButtonText() {
+            var output = {};
+            if (this.model.options.locale_ == 'fa') {
+                output.todayButtontext = this.model.options.toolbox.todayButton.text.fa;
+                output.submitButtonText = this.model.options.toolbox.submitButton.text.fa;
+            } else if (this.model.options.locale_ == 'en') {
+                output.todayButtontext = this.model.options.toolbox.todayButton.text.en;
+                output.submitButtonText = this.model.options.toolbox.submitButton.text.en;
+            }
+            return output;
         }
     }, {
         key: '_getAnotherCalendar',
@@ -6620,12 +6982,9 @@ var View = function () {
                 loc = void 0;
             if (that.model.options.calendar_ == 'persian') {
                 cal = 'gregorian';
-            } else {
-                cal = 'persian';
-            }
-            if (that.model.options.locale_ == 'fa') {
                 loc = that.model.options.calendar.gregorian.locale;
             } else {
+                cal = 'persian';
                 loc = that.model.options.calendar.persian.locale;
             }
             return [cal, loc];
@@ -6642,7 +7001,7 @@ var View = function () {
             this.$container.find('[data-time-key="hour"] input').val(timeViewModel.hour.title);
             this.$container.find('[data-time-key="minute"] input').val(timeViewModel.minute.title);
             this.$container.find('[data-time-key="second"] input').val(timeViewModel.second.title);
-            this.$container.find('[data-time-key="meridian"] input').val(timeViewModel.meridiem.title);
+            this.$container.find('[data-time-key="meridian"] input').val(timeViewModel.meridian.title);
         }
 
         /**
@@ -6690,7 +7049,7 @@ var View = function () {
 module.exports = View;
 
 /***/ }),
-/* 15 */
+/* 14 */
 /***/ (function(module, exports, __webpack_require__) {
 
 /*
@@ -6903,7 +7262,7 @@ Hamster.normalise = {
           type: 'wheel',
           deltaMode: originalEvent.type === 'MozMousePixelScroll' ? 0 : 1,
           deltaX: 0,
-          delatZ: 0,
+          deltaZ: 0,
           preventDefault: function(){
             if (originalEvent.preventDefault) {
               originalEvent.preventDefault();
@@ -7023,7 +7382,7 @@ if (typeof window.define === 'function' && window.define.amd) {
 
 
 /***/ }),
-/* 16 */
+/* 15 */
 /***/ (function(module, exports, __webpack_require__) {
 
 var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_DEFINE_RESULT__;/*!
@@ -7074,6 +7433,19 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
    */
   function hasProperty (obj, propName) {
     return obj != null && typeof obj === 'object' && (propName in obj);
+  }
+
+  /**
+   * Safe way of detecting whether or not the given thing is a primitive and
+   * whether it has the given property
+   */
+  function primitiveHasOwnProperty (primitive, propName) {  
+    return (
+      primitive != null
+      && typeof primitive !== 'object'
+      && primitive.hasOwnProperty
+      && primitive.hasOwnProperty(propName)
+    );
   }
 
   // Workaround for https://issues.apache.org/jira/browse/COUCHDB-577
@@ -7408,11 +7780,11 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
     if (cache.hasOwnProperty(name)) {
       value = cache[name];
     } else {
-      var context = this, names, index, lookupHit = false;
+      var context = this, intermediateValue, names, index, lookupHit = false;
 
       while (context) {
         if (name.indexOf('.') > 0) {
-          value = context.view;
+          intermediateValue = context.view;
           names = name.split('.');
           index = 0;
 
@@ -7426,20 +7798,51 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
            *
            * This is specially necessary for when the value has been set to
            * `undefined` and we want to avoid looking up parent contexts.
+           *
+           * In the case where dot notation is used, we consider the lookup
+           * to be successful even if the last "object" in the path is
+           * not actually an object but a primitive (e.g., a string, or an
+           * integer), because it is sometimes useful to access a property
+           * of an autoboxed primitive, such as the length of a string.
            **/
-          while (value != null && index < names.length) {
+          while (intermediateValue != null && index < names.length) {
             if (index === names.length - 1)
-              lookupHit = hasProperty(value, names[index]);
+              lookupHit = (
+                hasProperty(intermediateValue, names[index]) 
+                || primitiveHasOwnProperty(intermediateValue, names[index])
+              );
 
-            value = value[names[index++]];
+            intermediateValue = intermediateValue[names[index++]];
           }
         } else {
-          value = context.view[name];
+          intermediateValue = context.view[name];
+
+          /**
+           * Only checking against `hasProperty`, which always returns `false` if
+           * `context.view` is not an object. Deliberately omitting the check
+           * against `primitiveHasOwnProperty` if dot notation is not used.
+           *
+           * Consider this example:
+           * ```
+           * Mustache.render("The length of a football field is {{#length}}{{length}}{{/length}}.", {length: "100 yards"})
+           * ```
+           *
+           * If we were to check also against `primitiveHasOwnProperty`, as we do
+           * in the dot notation case, then render call would return:
+           *
+           * "The length of a football field is 9."
+           *
+           * rather than the expected:
+           *
+           * "The length of a football field is 100 yards."
+           **/
           lookupHit = hasProperty(context.view, name);
         }
 
-        if (lookupHit)
+        if (lookupHit) {
+          value = intermediateValue;
           break;
+        }
 
         context = context.parent;
       }
@@ -7470,15 +7873,17 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
   };
 
   /**
-   * Parses and caches the given `template` and returns the array of tokens
+   * Parses and caches the given `template` according to the given `tags` or
+   * `mustache.tags` if `tags` is omitted,  and returns the array of tokens
    * that is generated from the parse.
    */
   Writer.prototype.parse = function parse (template, tags) {
     var cache = this.cache;
-    var tokens = cache[template];
+    var cacheKey = template + ':' + (tags || mustache.tags).join(':');
+    var tokens = cache[cacheKey];
 
     if (tokens == null)
-      tokens = cache[template] = parseTemplate(template, tags);
+      tokens = cache[cacheKey] = parseTemplate(template, tags);
 
     return tokens;
   };
@@ -7491,11 +7896,15 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
    * names and templates of partials that are used in the template. It may
    * also be a function that is used to load partial templates on the fly
    * that takes a single argument: the name of the partial.
+   *
+   * If the optional `tags` argument is given here it must be an array with two
+   * string values: the opening and closing tags used in the template (e.g.
+   * [ "<%", "%>" ]). The default is to mustache.tags.
    */
-  Writer.prototype.render = function render (template, view, partials) {
-    var tokens = this.parse(template);
+  Writer.prototype.render = function render (template, view, partials, tags) {
+    var tokens = this.parse(template, tags);
     var context = (view instanceof Context) ? view : new Context(view);
-    return this.renderTokens(tokens, context, partials, template);
+    return this.renderTokens(tokens, context, partials, template, tags);
   };
 
   /**
@@ -7507,7 +7916,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
    * If the template doesn't use higher-order sections, this argument may
    * be omitted.
    */
-  Writer.prototype.renderTokens = function renderTokens (tokens, context, partials, originalTemplate) {
+  Writer.prototype.renderTokens = function renderTokens (tokens, context, partials, originalTemplate, tags) {
     var buffer = '';
 
     var token, symbol, value;
@@ -7518,7 +7927,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
       if (symbol === '#') value = this.renderSection(token, context, partials, originalTemplate);
       else if (symbol === '^') value = this.renderInverted(token, context, partials, originalTemplate);
-      else if (symbol === '>') value = this.renderPartial(token, context, partials, originalTemplate);
+      else if (symbol === '>') value = this.renderPartial(token, context, partials, tags);
       else if (symbol === '&') value = this.unescapedValue(token, context);
       else if (symbol === 'name') value = this.escapedValue(token, context);
       else if (symbol === 'text') value = this.rawValue(token);
@@ -7573,12 +7982,12 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
       return this.renderTokens(token[4], context, partials, originalTemplate);
   };
 
-  Writer.prototype.renderPartial = function renderPartial (token, context, partials) {
+  Writer.prototype.renderPartial = function renderPartial (token, context, partials, tags) {
     if (!partials) return;
 
     var value = isFunction(partials) ? partials(token[1]) : partials[token[1]];
     if (value != null)
-      return this.renderTokens(this.parse(value), context, partials, value);
+      return this.renderTokens(this.parse(value, tags), context, partials, value);
   };
 
   Writer.prototype.unescapedValue = function unescapedValue (token, context) {
@@ -7598,7 +8007,7 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
   };
 
   mustache.name = 'mustache.js';
-  mustache.version = '2.3.0';
+  mustache.version = '3.0.1';
   mustache.tags = [ '{{', '}}' ];
 
   // All high-level mustache.* functions use this writer.
@@ -7622,16 +8031,18 @@ var __WEBPACK_AMD_DEFINE_FACTORY__, __WEBPACK_AMD_DEFINE_ARRAY__, __WEBPACK_AMD_
 
   /**
    * Renders the `template` with the given `view` and `partials` using the
-   * default writer.
+   * default writer. If the optional `tags` argument is given here it must be an
+   * array with two string values: the opening and closing tags used in the
+   * template (e.g. [ "<%", "%>" ]). The default is to mustache.tags.
    */
-  mustache.render = function render (template, view, partials) {
+  mustache.render = function render (template, view, partials, tags) {
     if (typeof template !== 'string') {
       throw new TypeError('Invalid template! Template should be a "string" ' +
                           'but "' + typeStr(template) + '" was given as the first ' +
                           'argument for mustache#render(template, view, partials)');
     }
 
-    return defaultWriter.render(template, view, partials);
+    return defaultWriter.render(template, view, partials, tags);
   };
 
   // This is here for backwards compatibility with 0.4.x.,
@@ -33466,59 +33877,61 @@ $(function () {
 	});
 
 //input sahm popup tournament
-    $(".select-chance .btn-input").on("click", function () {
-        $(this).addClass("scale");
-        setTimeout(() => {
-            $(this).removeClass("scale");
-        }, 200);
 
-        const input = $(".select-chance input");
-        const price = parseInt($(input).data("price"));
-        let currentValue = parseInt(input.val()) || 0;
-        const chances = $(input).data("chances");
-        const retries = Object.keys(chances).map(chance => parseInt(chance) + 1);
+	$(".select-chance .btn-input").on("click", function () {
+		$(this).addClass("scale");
+		setTimeout(() => {
+			$(this).removeClass("scale");
+		}, 200);
 
-        currentValue++;
-        if (retries.includes(currentValue)) {
-            input.val(currentValue);
-            const currentPrice = (price + parseInt(chances[currentValue - 1]))
-                .toFixed(0)
-                .replace(/\d(?=(\d{3})$)/g, "$&,");
-            $(".final-amountnumber ins").text(currentPrice);
-            $(".select-chance .btn-input-non").prop("disabled", false);
-        } else {
-            $(this).prop("disabled", true);
-        }
-    });
+		const input = $(".select-chance input");
+		const price = parseInt($(input).data("price"));
+		let currentValue = parseInt(input.val()) || 0;
+		const chances = $(input).data("chances");
+		const retries = Object.keys(chances).map(chance => parseInt(chance) + 1);
 
-    $(".select-chance .btn-input-non").on("click", function () {
-        $(this).addClass("scale");
-        setTimeout(() => {
-            $(this).removeClass("scale");
-        }, 200);
+		currentValue++;
+		if (retries.includes(currentValue)) {
+			input.val(currentValue);
+			const currentPrice = (price + parseInt(chances[currentValue - 1]))
+				.toFixed(0)
+				.replace(/\d(?=(\d{3})$)/g, "$&,");
+			$(".final-amountnumber ins").text(currentPrice);
+			$(".select-chance .btn-input-non").prop("disabled", false);
+		} else {
+			$(this).prop("disabled", true);
+		}
+	});
 
-        const input = $(".select-chance input");
-        const price = parseInt($(input).data("price"));
-        let currentValue = parseInt(input.val()) || 0;
-        const chances = $(input).data("chances");
-        const retries = Object.keys(chances).map(chance => parseInt(chance) + 1);
+	$(".select-chance .btn-input-non").on("click", function () {
+		$(this).addClass("scale");
+		setTimeout(() => {
+			$(this).removeClass("scale");
+		}, 200);
 
-        if (currentValue > 1) {
-            currentValue--;
-            input.val(currentValue);
-            const currentPrice = (price + parseInt(chances[currentValue - 1]))
-                .toFixed(0)
-                .replace(/\d(?=(\d{3})$)/g, "$&,");
-            $(".final-amountnumber ins").text(currentPrice);
-            $(".select-chance .btn-input").prop("disabled", false);
-        } else {
-            input.val(0);
-            $(".final-amountnumber ins").text(
-                price.toFixed(0).replace(/\d(?=(\d{3})$)/g, "$&,")
-            );
-            $(this).prop("disabled", true);
-        }
-    });
+		const input = $(".select-chance input");
+		const price = parseInt($(input).data("price"));
+		let currentValue = parseInt(input.val()) || 0;
+		const chances = $(input).data("chances");
+		const retries = Object.keys(chances).map(chance => parseInt(chance) + 1);
+
+		if (currentValue > 1) {
+			currentValue--;
+			input.val(currentValue);
+			const currentPrice = (price + parseInt(chances[currentValue - 1]))
+				.toFixed(0)
+				.replace(/\d(?=(\d{3})$)/g, "$&,");
+			$(".final-amountnumber ins").text(currentPrice);
+			$(".select-chance .btn-input").prop("disabled", false);
+		} else {
+			input.val(0);
+			$(".final-amountnumber ins").text(
+				price.toFixed(0).replace(/\d(?=(\d{3})$)/g, "$&,")
+			);
+			$(this).prop("disabled", true);
+		}
+	});
+
 
 	// end input sahm popup tournament
 	$(".close-alert-beraket").on('click', function () {

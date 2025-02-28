@@ -54,7 +54,7 @@
                             </div>
                             <div class="select select--select-cat-tournament">
                                 <select name="category_id">
-                                    <option  disabled selected hidden value="">ژانر</option>
+                                    <option  selected value="">ژانر</option>
                                     @foreach($categories as $category)
                                     <option value="{{$category->id}}">{{$category->name}}</option>
                                     @endforeach
@@ -67,7 +67,7 @@
                             </span>
                                 <div class="renge-title">
                                     <em>هزینه بازی</em>
-                                    <div class="max_range"><ins></ins></div>
+                                    <div class="max_range"><ins style="padding-left: 5px"></ins></div>
                                     <div id="range_slider" data-min="{{$priceRange->get('min')}}" data-max="{{$priceRange->get('max')}}"></div>
                                     <div class="min_range"><ins></ins><b>تومان</b></div>
                                 </div>

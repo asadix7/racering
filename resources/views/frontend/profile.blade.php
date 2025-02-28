@@ -111,7 +111,7 @@
                     <div class="profile__profile-info-right-t">
                         <i class="icon-message2"></i>
                         <span>استاتوس </span>
-                        <em>{{limit_text($user->status(), 90)}}</em>
+                        <em>{{limit_text($user->status(), 255)}}</em>
                     </div>
                     <div class="profile__profile-info-right-b">
                         <div class="profile__profile-users-count">
@@ -291,9 +291,9 @@
                                                         <div class="profile__rank-right">
                                                             <span>{{$medal->participant->score()}}</span>
                                                             <em>
-                                                                به عنوان
-                                                                <b>نفر {{$medal->participant->placement()}}</b>
-                                                                برنده شده است
+                                                                به رتبه
+                                                                <b> {{$medal->participant->placement()}}</b>
+                                                                دست یافت
                                                             </em>
                                                         </div>
                                                         <a href="{{$medal->competition->url()}}"

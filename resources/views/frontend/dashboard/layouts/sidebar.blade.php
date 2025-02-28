@@ -32,7 +32,7 @@
         <div class="profile-bottom">
             <div class="profile-bottom__status"><span class="profile-bottom__status-icon icon-message2"></span><span
                     class="profile-bottom__status-text">استاتوس من</span></div>
-            <div class="profile-bottom__bio"><p>{{$user->status()}}</p></div>
+            <div class="profile-bottom__bio"><p style="overflow: auto"> {{$user->status()}}</p></div>
             <div class="profile-bottom__edit">
                 <a><span class="icon-pen-border-square"></span><em>ویرایش</em></a>
                 <hr>

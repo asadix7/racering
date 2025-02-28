@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="fa" id="top" dir="rtl">
 @include('frontend.layouts.helmet')
+<head>
+    <style>
+        canvas{
+            display: block;
+            margin: 0 auto;
+        }
+    </style>
+</head>
 <body>
 <div class="wrapper">
     <div class="not-found-con">
@@ -20,39 +28,17 @@
             <div class="row">
                 <div class="col-24 width-main-snake">
                     <div class="not-found-main">
-                        <div class="not-found-main__action">
-                            <div>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
-                                    <g>
-                                        <g>
-                                            <path fill="#dd293f" d="M0 0h24v24H0z"/>
-                                        </g>
-                                    </g>
-                                </svg>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="124" height="24" viewBox="0 0 124 24">
-                                    <g>
-                                        <g>
-                                            <path fill="#c5cfda" d="M0 0h24v24H0z"/>
-                                        </g>
-                                        <g>
-                                            <path fill="#c5cfda" d="M25 0h24v24H25z"/>
-                                        </g>
-                                        <g>
-                                            <path fill="#c5cfda" d="M50 0h24v24H50z"/>
-                                        </g>
-                                        <g>
-                                            <path fill="#c5cfda" d="M75 0h24v24H75z"/>
-                                        </g>
-                                        <g>
-                                            <path fill="#c5cfda" d="M100 0h24v24h-24z"/>
-                                        </g>
-                                    </g>
-                                </svg>
-                            </div>
-                            <a onclick="init()">Press Any Key To Start</a>
+
+                        <div>
+                            <canvas style="max-width: 100%" id="snake" width="608" height="608"></canvas>
+
                         </div>
-                        <canvas id="myCanvas">
-                        </canvas>
+                            <div class="not-found-main__action">
+                                <a>Press Any Key To Start</a>
+
+
+                        </div>
+
                     </div>
                 </div>
             </div>
@@ -76,7 +62,7 @@
         </div>
     </div>
 
-    <script src="{{asset('assets/js/footer-bundle.js')}}"></script>
+    <script src="{{asset('assets/snake/snake.js')}}"></script>
 </div>
 </body>
 </html>
