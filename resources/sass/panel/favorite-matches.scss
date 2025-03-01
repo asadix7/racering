@@ -80,6 +80,11 @@
           .publisher__match-name {
             color: #545b62;
             font-size: 17px;
+            height: 25.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            width: 225px;
           }
           
           .publisher__match-id {

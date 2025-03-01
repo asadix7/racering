@@ -4769,7 +4769,7 @@ a.text-dark:hover, a.text-dark:focus {
 }
 @media (min-width: 1200px) {
   .container {
-    max-width: 1500px;
+    max-width: 1160px;
   }
 }
 
@@ -9317,7 +9317,7 @@ body {
   color: #fff;
 }
 
-@media screen and (min-width: 1500px) {
+@media screen and (min-width: 1550px) {
   .container--1500 {
     max-width: 1500px;
   }
@@ -18455,6 +18455,11 @@ input#invite_input {
 .favorite-matches-body__main .favorite-matches__item-publisher .publisher__match-info .publisher__match-name {
   color: #545b62;
   font-size: 17px;
+  height: 25.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 225px;
 }
 .favorite-matches-body__main .favorite-matches__item-publisher .publisher__match-info .publisher__match-id {
   color: #88919a;
@@ -24600,7 +24605,6 @@ input[type=radio]:not(.switch):after {
   transition: 0.3s;
 }
 .competitions-item__notify a:first-child:before {
-  content: "\e90f";
   position: absolute;
   font-family: icomoon;
   right: 0;
@@ -24608,6 +24612,12 @@ input[type=radio]:not(.switch):after {
   color: #dd293f;
   font-size: 15px;
   font-weight: 500;
+}
+.competitions-item__notify a:first-child.heart-active:before {
+  content: "\e90f";
+}
+.competitions-item__notify a:first-child.heart:before {
+  content: "\e99b";
 }
 .competitions-item__notify a:first-child:hover {
   color: #4b4d4f;
@@ -29870,4 +29880,15 @@ input[type=radio] + label {
 
 .tippy-content {
   font-weight: 700 !important;
+}
+
+.off-coupon {
+  border-radius: 10px;
+  border: 1px solid #e6ebf1;
+  outline: none;
+  padding: 14px 21px;
+  color: #86919d;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 10px 0;
 }

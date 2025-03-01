@@ -165,10 +165,10 @@
                 @else
                     <div class="tournoment-image-and-video">
                         <div class="tournoment-image-and-video__headr">
-                            <span>چندسانه ایی</span>
+                            <span>چندرسانه‌ای</span>
                             <em>{{$competition->title}}</em>
                         </div>
-                        <div class="tournoment-image-and-video__gallery">
+                        <div class="tournoment-image-and-video__gallery" style="overflow: hidden">
                             @foreach((array)@$gallery['data'] as $media)
                                 <div class="tournoment-image-and-video__inner-gallery">
                                     <a href="{{@$media['original']}}" class="glightbox">
@@ -311,7 +311,7 @@
 
                                 </label>
                             @endif
-                            <input class="off-coupon" style="height: 40px; border: 1px solid;"
+                            <input class="off-coupon" style="border: 1px solid;"
                                    name="coupon" placeholder="کد تخفیف ">
 
                             <button type="submit">پرداخت<i class="icon-arr-left-bold"></i></button>
@@ -342,7 +342,7 @@
                                 </label>
                             @endif
 
-                            <input class="off-coupon" style="height: 40px; border: 1px solid;"
+                            <input class="off-coupon" style="border: 1px solid;"
                                    name="coupon" placeholder="کد تخفیف ">
 
                             <button type="submit">پرداخت<i class="icon-arr-left-bold"></i></button>

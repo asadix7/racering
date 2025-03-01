@@ -45,7 +45,7 @@
                             <label>
                                 <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                             </label>
-                            <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                            <button class="message-search__button bg-transparent"  type="submit"><span class="icon-search"></span></button>
                         </form>
                     </div>
 

@@ -29,7 +29,7 @@
                                 @foreach($homeSlider as $slide)
                                     <div class="swiper-slide">
                                     <div class="slider-index__slide-main">
-                                        <figure class="slider-index__slide-img">
+                                        <figure class="slider-index__slide-img" style="margin:0 20px">
                                             <img src="{{@$slide['picture']}}" alt="{{@$slide['title']}}">
                                         </figure>
                                         <div class="slider-index__slide-content">

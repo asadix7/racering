@@ -8,6 +8,11 @@
             margin: 0 auto;
         }
     </style>
+    <script defer src="https://pro.fontawesome.com/releases/v5.10.0/js/all.js"
+            integrity="sha384-G/ZR3ntz68JZrH4pfPJyRbjW+c0+ojii5f+GYiYwldYU69A+Ejat6yIfLSxljXxD"
+            crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="{{asset('assets/snake/style.css')}}">
 </head>
 <body>
 <div class="wrapper">
@@ -29,10 +34,20 @@
                 <div class="col-24 width-main-snake">
                     <div class="not-found-main">
 
-                        <div>
-                            <canvas style="max-width: 100%" id="snake" width="608" height="608"></canvas>
+                            <div class="game-wrapper">
+                                <button id="replay">
+                                    <i class="fas fa-play"></i>
+                                    RESTART
+                                </button>
+                                <div id="canvas">
 
-                        </div>
+                                </div>
+                                <div id="ui">
+                                    <h2>SCORE
+                                    </h2>
+                                    <span id="score">00</span>
+                                </div>
+                            </div>
                             <div class="not-found-main__action">
                                 <a>Press Any Key To Start</a>
 
@@ -62,7 +77,7 @@
         </div>
     </div>
 
-    <script src="{{asset('assets/snake/snake.js')}}"></script>
+    <script src="{{asset('assets/snake/script.js')}}"></script>
 </div>
 </body>
 </html>

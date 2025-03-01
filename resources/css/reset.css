@@ -4767,7 +4767,7 @@ a.text-dark:hover, a.text-dark:focus {
 }
 @media (min-width: 1200px) {
   .container {
-    max-width: 1500px;
+    max-width: 1160px;
   }
 }
 

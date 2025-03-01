@@ -436,7 +436,6 @@
 				transition: 0.3s;
 
 				&:before{
-					content: "\e90f";
 					position: absolute;
 					font-family: icomoon;
 					right: 0;
@@ -444,6 +443,13 @@
 					color: #dd293f;
 					font-size: 15px;
 					font-weight: 500;
+				}
+				&.heart-active:before{
+					content: "\e90f";
+
+				}
+				&.heart:before{
+					content: "\e99b";
 				}
 
 				&:hover {

@@ -209,7 +209,12 @@
                                         </div>
                                     </div>
                                     <div class="competitions-item__notify">
-                                        <a class="heart toggleFollowEvent {{has_like($competition,'active')}}" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">به من اطلاع بده</a>
+                                        @if(has_like($competition,'active'))
+                                        <a class="heart-active toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال شده</a>
+                                       @else
+                                            <a class="heart toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال کردن</a>
+
+                                        @endif
                                         <a href="{{$competition->url()}}">{{$competition->status()['name']}}</a>
                                     </div>
                                 </div>
