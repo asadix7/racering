@@ -1,19 +1,6 @@
 <!DOCTYPE html>
 <html lang="fa" id="top" dir="rtl">
 @include('frontend.layouts.helmet')
-<head>
-    <style>
-        canvas{
-            display: block;
-            margin: 0 auto;
-        }
-    </style>
-    <script defer src="https://pro.fontawesome.com/releases/v5.10.0/js/all.js"
-            integrity="sha384-G/ZR3ntz68JZrH4pfPJyRbjW+c0+ojii5f+GYiYwldYU69A+Ejat6yIfLSxljXxD"
-            crossorigin="anonymous"></script>
-
-    <link rel="stylesheet" href="{{asset('assets/snake/style.css')}}">
-</head>
 <body>
 <div class="wrapper">
     <div class="not-found-con">
@@ -33,27 +20,39 @@
             <div class="row">
                 <div class="col-24 width-main-snake">
                     <div class="not-found-main">
-
-                            <div class="game-wrapper">
-                                <button id="replay">
-                                    <i class="fas fa-play"></i>
-                                    RESTART
-                                </button>
-                                <div id="canvas">
-
-                                </div>
-                                <div id="ui">
-                                    <h2>SCORE
-                                    </h2>
-                                    <span id="score">00</span>
-                                </div>
+                        <div class="not-found-main__action">
+                            <div>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                                    <g>
+                                        <g>
+                                            <path fill="#dd293f" d="M0 0h24v24H0z"/>
+                                        </g>
+                                    </g>
+                                </svg>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="124" height="24" viewBox="0 0 124 24">
+                                    <g>
+                                        <g>
+                                            <path fill="#c5cfda" d="M0 0h24v24H0z"/>
+                                        </g>
+                                        <g>
+                                            <path fill="#c5cfda" d="M25 0h24v24H25z"/>
+                                        </g>
+                                        <g>
+                                            <path fill="#c5cfda" d="M50 0h24v24H50z"/>
+                                        </g>
+                                        <g>
+                                            <path fill="#c5cfda" d="M75 0h24v24H75z"/>
+                                        </g>
+                                        <g>
+                                            <path fill="#c5cfda" d="M100 0h24v24h-24z"/>
+                                        </g>
+                                    </g>
+                                </svg>
                             </div>
-                            <div class="not-found-main__action">
-                                <a>Press Any Key To Start</a>
-
-
+                            <a onclick="init()">Press Any Key To Start</a>
                         </div>
-
+                        <canvas id="myCanvas">
+                        </canvas>
                     </div>
                 </div>
             </div>
@@ -69,7 +68,7 @@
                         </div>
                         <div class="not-found-footer__left">
                             <span>Design with creativity and </span>
-                            <span><a href="https://atorit.com">atorit</a> , enjoy the difference</span>
+                            <span><a href="https://deeara.ir">Atorit</a></span>
                         </div>
                     </div>
                 </div>
@@ -77,7 +76,7 @@
         </div>
     </div>
 
-    <script src="{{asset('assets/snake/script.js')}}"></script>
+    <script src="{{asset('assets/js/script-404.js')}}"></script>
 </div>
 </body>
 </html>

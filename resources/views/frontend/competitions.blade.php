@@ -220,6 +220,7 @@
                                 </div>
                             </div>
                         </div>
+                       <div class="divider"></div>
                         @endforeach
                     </div>
                 </div>

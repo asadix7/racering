@@ -40,7 +40,7 @@
       width: 7.61% !important;
     }
     .item__title{
-      width: 40% !important;
+      width: 20% !important;
     }
     .item__update-date{
       width: 12.8% !important;
@@ -61,6 +61,7 @@
   .content-list{
     .content-item{
       padding: 26px 0 !important;
+      padding-left: 10px !important;
     }
     .item__row{
       display: flex;
@@ -78,7 +79,7 @@
       display: flex;
       justify-content: flex-start;
       align-items: center;
-      width: 40% !important;
+      width: 20% !important;
     }
     .item__update-date{
       display: flex;

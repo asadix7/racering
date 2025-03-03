@@ -19,6 +19,15 @@
             font-size: 30px;
         }
 
+        .flex{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 32px;
+            flex-direction: row;
+        }
+
     </style>
 
     <div class="account-setting-body">
@@ -574,8 +583,8 @@
                            href="#" >افزودن جدید </a>
                     </div>
 
-                    <div class="row">
-                        <div id="add_game_ids" class="flex-container-game" style="">
+                    <div class="w-100">
+                        <div id="add_game_ids" class="flex">
 
                         </div>
                     </div>

@@ -48,7 +48,7 @@
                     @foreach(config('app.competitionTypesSlug') as $type)
 
                     @if($type['type_id']  )
-                            <div class="tab-title__item {{ $requestData->get('type')   == $type['type_id']  ?  "active" : "" }}  "  >
+                            <div class="tab-title__item font-weight-bold {{ $requestData->get('type')   == $type['type_id']  ?  "active" : "" }}  "  >
                                 <a href="{{route('dashboard.matches', ['type' => $type['type_id']])}}">{{@$type['name']}} </a>
                             </div>
                         @endif
@@ -60,9 +60,9 @@
             <form action="">
                 <input type="hidden" value="{{$requestData->get('type') ?? "" }}" name="type">
                 <label>
-                    <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
+                    <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                 </label>
-                <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
             </form>
 
         </div>
@@ -144,23 +144,23 @@
                             html += `<li class="matches-body__table-item">
                                         <div class="table-item__top match-item">
                                             <a data-value="نام مسابقه" href="${item.url}" class="table-item__top-name-match">${item.title}</a>
-                                            <h4 data-value="جایزه" class="table-item__top-date">${item.game.name}</h4>
-                                            <h4 data-value="جایزه" class="table-item__top-date">
+                                            <h4 data-value="جایزه" class="table-item__top-date table-item__top-name-game">${item.game.name}</h4>
+                                            <h4 data-value="جایزه" class="table-item__top-date table-item__top-type-game">
                                                    ${item.matchInfo.host.displayName}<br>
                                                   (${item.matchInfo.host.PlayerGameID})
                                             </h4>
-                                            <h4 data-value="میهمان" class="table-item__top-date">
+                                            <h4 data-value="میهمان" class="table-item__top-date table-item__top-participant">
                                                     `+showUserData(item)+`
                                             </h4>
                                             <h4 data-value="ددلاین"   class="table-item__top-date">${item.endTime}</h4>
-                                            <h4 data-value="وضیعیت" class="table-item__top-date">${item.statusText}</h4>
+                                            <h4 data-value="وضیعیت" class="table-item__top-date table-item__top-status">${item.statusText}</h4>
 
 
                                             <h4 data-value="زمان بازی" class="table-item__top-date">
                                                  ${item.setMatchTimeConversationBtn}
                                             </h4>
 
-                                             <div data-value="ثبت نتیجه"  class="table-item__top-rate ">
+                                             <div data-value="ثبت نتیجه"  class="table-item__top-rate mx-auto" style="width: 6.2%">
                                                  ${item.setMatchResultBtn}
                                             </div>
 

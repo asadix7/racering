@@ -834,3 +834,6 @@ input.input-text {
     overflow: scroll !important;
 
 }
+.game-ids div:nth-of-type(odd){background-color:rgba(0,0,0,.05)}
+.game-ids div:nth-of-type(even){background-color:#faebd7b8}
+.divider{display:none}

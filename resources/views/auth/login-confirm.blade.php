@@ -25,7 +25,7 @@
             @if(request()->get('confirmWith') == 'password')
                 <span>
                     <input name="password" type="password" placeholder="پسورد" class="pass-user">
-                    <i class="icon-eye-off show-pass"></i>
+                    <i style="padding-right: 15px" class="icon-eye-off show-pass"></i>
                 </span>
             @else
                 <div class="number-login-code">

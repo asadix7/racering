@@ -43,9 +43,9 @@
                 <form action="">
                     <input type="hidden" value="{{ $requestData->get('type') ?? 0 }}" name="type">
                     <label>
-                        <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
+                        <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                     </label>
-                    <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                    <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
                 </form>
 
             </div>
@@ -102,7 +102,7 @@
                                             <a href="${user.url}">${user.username}@</a>
                                         </div>
                                         <div class="rankings-game-item__more">
-                                            <label> تورنومنت  : ${user.competition}<p>
+                                            <label style="color: #545b62;" class="font-weight-bold"> تورنومنت  : ${user.competition}<p>
                                             <label>   زمان : ${user.date}<p>
                                         </div>
                                         <p> دلیل  : ${user.reason}<p>

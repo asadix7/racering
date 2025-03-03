@@ -129,7 +129,7 @@
                             <span>قوانین بازی</span>
                             <em>{{$competition->title}}</em>
                         </div>
-                        <div class="tournoment-rules-game__text">{!! $rules !!}</div>
+                        <div class="tournoment-rules-game__text col-24">{!! $rules !!}</div>
                     </div>
                 @else
                     <div class="alert-top-beraket">

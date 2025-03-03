@@ -4769,7 +4769,7 @@ a.text-dark:hover, a.text-dark:focus {
 }
 @media (min-width: 1200px) {
   .container {
-    max-width: 1160px;
+    max-width: 95%;
   }
 }
 
@@ -8915,7 +8915,9 @@ input.input-text {
     overflow: scroll !important;
 
 }
-
+.game-ids div:nth-of-type(odd){background-color:rgba(0,0,0,.05)}
+.game-ids div:nth-of-type(even){background-color:#faebd7b8}
+.divider{display:none}
 /**
  * selectize.css (v0.12.6)
  * Copyright (c) 2013–2015 Brian Reavis & contributors
@@ -12549,7 +12551,7 @@ body {
   border-radius: 10px;
 }
 .single-blog__side {
-  padding-right: 34px;
+  padding: 0 34px;
   position: relative;
 }
 .single-blog__side:before {
@@ -17977,7 +17979,7 @@ input#invite_input {
 }
 
 .matches-body__table-item .matches__item-head-name-match {
-  width: 31.7%;
+  width: 20%;
 }
 .matches-body__table-item .matches__item-head-name-game {
   width: 10.19%;
@@ -18009,17 +18011,17 @@ input#invite_input {
   padding: 32px 0;
 }
 .matches-body__table-item .table-item__top-name-match {
-  width: 31.7%;
+  width: 20% !important;
   font-size: 15px;
   font-weight: 700;
 }
 .matches-body__table-item .table-item__top-name-game {
-  width: 10.19%;
+  width: 10.19% !important;
   font-size: 15px;
   font-weight: 700;
 }
 .matches-body__table-item .table-item__top-type-game {
-  width: 9%;
+  width: 9% !important;
   font-size: 15px;
   font-weight: 700;
 }
@@ -18027,7 +18029,7 @@ input#invite_input {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  width: 11.6%;
+  width: 11.6% !important;
 }
 .matches-body__table-item .table-item__top-participant .participant__capacity, .matches-body__table-item .table-item__top-participant .participant__all {
   color: #545b62;
@@ -18047,7 +18049,7 @@ input#invite_input {
   font-weight: 700;
 }
 .matches-body__table-item .table-item__top-status {
-  width: 9.14%;
+  width: 9.14% !important;
   color: #949da6;
   font-size: 15px;
   font-weight: 700;
@@ -18430,6 +18432,8 @@ input#invite_input {
   border-radius: 10px;
   max-width: 287px;
   max-height: 110px;
+  font-weight: bold;
+  font-size: 15px;
   width: 100%;
   height: 100%;
 }
@@ -20027,7 +20031,7 @@ input#invite_input {
   width: 7.61% !important;
 }
 .tickets-body__title .item__title, .tickets-body .content-list .item__title {
-  width: 40% !important;
+  width: 20% !important;
 }
 .tickets-body__title .item__update-date, .tickets-body .content-list .item__update-date {
   width: 12.8% !important;
@@ -20045,6 +20049,7 @@ input#invite_input {
 }
 .tickets-body .content-list .content-item {
   padding: 26px 0 !important;
+  padding-left: 10px !important;
 }
 .tickets-body .content-list .item__row {
   display: flex;
@@ -20062,7 +20067,7 @@ input#invite_input {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  width: 40% !important;
+  width: 20% !important;
 }
 .tickets-body .content-list .item__update-date {
   display: flex;
@@ -20741,6 +20746,7 @@ input#invite_input {
   position: absolute;
   top: -133px;
   right: -98px;
+  z-index: -1;
 }
 .login .bg-login img {
   filter: grayscale(90%);
@@ -21292,8 +21298,11 @@ input[type=radio]:not(.switch):after {
 }
 .not-found-main__action {
   text-align: center;
+  position: absolute;
   display: flex;
   flex-direction: column;
+  top: 54%;
+  left: 37%;
 }
 .not-found-main__action div {
   text-align: left;
@@ -21818,7 +21827,7 @@ input[type=radio]:not(.switch):after {
 }
 .tournament .baner-header-tournament__blur {
   width: 100%;
-  z-index: 1;
+  z-index: -1;
   position: absolute;
   bottom: 0;
   filter: blur(8px);
@@ -23038,6 +23047,9 @@ input[type=radio]:not(.switch):after {
   text-align: justify;
   line-height: 36px;
   margin-bottom: 24px;
+}
+.tournoment-rules-game__text * {
+  max-width: 100%;
 }
 .tournoment-rules-game__content-game li {
   color: #545b62;
@@ -24335,7 +24347,7 @@ input[type=radio]:not(.switch):after {
   color: #848d96;
   font-size: 13px;
   font-weight: 700;
-  margin-bottom: 31px;
+  margin-bottom: 10px;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -27791,6 +27803,14 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 768px) {
+  .divider {
+    width: 100%;
+    height: 4px;
+    background: #dd293f;
+    margin: 20px 0;
+    display: block;
+    border-radius: 36px;
+  }
   .cat-tournament__header-left a {
     margin-right: 20px;
   }

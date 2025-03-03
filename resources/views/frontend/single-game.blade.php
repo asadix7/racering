@@ -167,7 +167,7 @@
                         <a href="{{$player->url()}}">{{$player->displayName(true)}}</a>
                         <a href="{{$player->url()}}">{{$player->username}}@</a>
                     </div>
-                    <p>{{$player->status()}}<p>
+                    <p style="overflow: hidden;text-overflow: ellipsis;height: 40px">{{$player->status()}}<p>
                         @if(count($skills = $player->gameSkills(6)))
                             <div class="rankings-game-item__professional">
                                 <span>حرفه ایی در </span>

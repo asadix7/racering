@@ -1630,6 +1630,14 @@
 }
 
 @media (max-width: 768px) {
+    .divider {
+        width: 100%;
+        height: 4px;
+        background: #dd293f;
+        margin: 20px 0;
+        display: block;
+        border-radius: 36px;
+    }
     .cat-tournament__header-left a {
         margin-right: 20px;
     }

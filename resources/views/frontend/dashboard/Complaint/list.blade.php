@@ -95,8 +95,8 @@
                                     <li class="item__title item">مسابقه</li>
                                     <li class="item__title item">نتیجه بازی </li>
                                     <li class="item__update-date item">آخرین بروزرسانی</li>
-                                    <li class="item__status item">وضعیت</li>
-                                    <li class="item__action item">عملیات</li>
+                                    <li class="item__status item text-center">وضعیت</li>
+                                    <li class="item__action item justify-content-center">عملیات</li>
                                 </ul>`;
                         response.rows.forEach(function(row){
 
@@ -118,7 +118,7 @@
                                         </li>
                                         <li class="item__update-date content-item">${row.lastUpdate}</li>
 
-                                        <li class="item__status content-item">${row.complaintStatus}</li>
+                                        <li class="item__status content-item text-center justify-content-start">${row.complaintStatus}</li>
                                         <li class="item__action content-item">
                                             <a href="${row.url}"><span>مشاهده</span>
                                             </a>

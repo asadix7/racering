@@ -1,7 +1,7 @@
 .matches-body__table-item {
   .matches__item-head {
     &-name-match {
-      width: 31.7%;
+      width: 20%;
     }
     
     &-name-game {
@@ -41,19 +41,19 @@
     padding:32px 0 ;
 
     &-name-match {
-      width: 31.7%;
+      width: 20% !important;
       font-size: 15px;
       font-weight: 700;
     }
   
     &-name-game {
-      width: 10.19%;
+      width: 10.19% !important;
       font-size: 15px;
       font-weight: 700;
     }
   
     &-type-game {
-      width: 9%;
+      width: 9% !important;
       font-size: 15px;
       font-weight: 700;
     }
@@ -62,7 +62,7 @@
       display: flex;
       justify-content: flex-start;
       align-items: center;
-      width: 11.6%;
+      width: 11.6% !important;
       .participant{
         
         &__capacity,&__all{
@@ -87,7 +87,7 @@
     }
   
     &-status {
-      width: 9.14%;
+      width: 9.14% !important;
       
       color: #949da6;
       font-size: 15px;

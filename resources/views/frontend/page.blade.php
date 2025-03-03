@@ -15,7 +15,7 @@
                             @endforeach
                         </div>
                     </div>
-                    <div class="about-us__title-left">
+                    <div class="about-us__title-left d-none d-md-flex">
                         @if($importantPages->count() > 0)
                             <h2>دیگر صفحات مهم</h2>
                             <ul>

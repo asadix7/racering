@@ -25,7 +25,7 @@
             color: #fff;
             font-size: 13px;
             font-weight: bold;
-            padding: 18px 28px 16px;
+            padding: 12px 20px 12px;
 
         }
 
@@ -55,9 +55,9 @@
                         <div class="message-body__header-search">
                             <form action="">
                                 <label>
-                                    <input class="message-search__input" value="<?php echo e($requestData->get('s') ?? ""); ?>" name="s" type="search" placeholder="جستجو">
+                                    <input class="message-search__input font-weight-bold" value="<?php echo e($requestData->get('s') ?? ""); ?>" name="s" type="search" placeholder="جستجو">
                                 </label>
-                                <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                                <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
                             </form>
                         </div>
 
@@ -140,14 +140,14 @@
                     if (response.competitions.length > 0){
                         html += `<ul class="history-game-body__table-list">
                                     <li class="history-game-body__table-item">
-                                        <h5 class="history-game__item-head-name-match">نام مسابقه</h5>
-                                        <h5 class="history-game__item-head-name-game">بازی</h5>
-                                        <h5 class="history-game__item-head-type-game">نوع بازی</h5>
-                                        <h5 class="history-game__item-head-publisher">گردآورنده</h5>
-                                        <h5 class="history-game__item-head-date">تاریخ</h5>
-                                        <h5 class="history-game__item-head-status">وضعیت </h5>
-                                        <h5 class="history-game__item-head-rate">رتبه من</h5>
-                                        <h5 class="history-game__item-head-status">عملیات</h5>
+                                        <h5 class="history-game__item-head-name-match col-lg-5">نام مسابقه</h5>
+                                        <h5 class="history-game__item-head-name-game col-lg">بازی</h5>
+                                        <h5 class="history-game__item-head-type-game col-lg">نوع بازی</h5>
+                                        <h5 class="history-game__item-head-publisher col-lg">گردآورنده</h5>
+                                        <h5 class="history-game__item-head-date col-lg">تاریخ</h5>
+                                        <h5 class="history-game__item-head-status col-lg">وضعیت </h5>
+                                        <h5 class="history-game__item-head-rate col-lg">رتبه من</h5>
+                                        <h5 class="history-game__item-head-status col-lg">عملیات</h5>
                                     </li>`;
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
                         response.competitions.forEach(function(competition){
@@ -158,19 +158,19 @@
                             html += `<li class="history-game-body__table-item">
                                         <div class="history-game-body__table-main">
                                             <div class="table-item__top">
-                                                <div class="table-item__top-name-match">
+                                                <div class="table-item__top-name-match col-lg-5">
                                                 ${competition.status.status_id === 3?`<div class="table-item__top-active-match"><div class="table-item__top-active-match-layer1"><span></span></div></div>`:``}
                                                 <h4><a href="${competition.url}">${competition.title}</a></h4></div>
-                                                <h4 class="table-item__top-name-game"><a href="${competition.game.url}">${competition.game.name}</a></h4>
-                                                <h4 class="table-item__top-type-game">${competition.type}</h4>
-                                                <h4 class="table-item__top-publisher"><a href="${competition.creator.url}">${competition.creator.displayName}</a></h4>
-                                                <h4 class="table-item__top-date">${competition.createdAt}</h4>
-                                                <h4 class="table-item__top-status green">${competition.status.name}</h4>
-                                                <div class="table-item__top-rate">
+                                                <h4 class="table-item__top-name-game col-lg"><a href="${competition.game.url}">${competition.game.name}</a></h4>
+                                                <h4 class="table-item__top-type-game col-lg">${competition.type}</h4>
+                                                <h4 class="table-item__top-publisher col-lg"><a href="${competition.creator.url}">${competition.creator.displayName}</a></h4>
+                                                <h4 class="table-item__top-date col-lg">${competition.createdAt}</h4>
+                                                <h4 class="table-item__top-status green col-lg">${competition.status.name}</h4>
+                                                <div class="table-item__top-rate col-lg justify-content-start">
                                                     <span class="table-item__top-rate-number">${competition.game.placement}</span>
                                                     <span class="table-item__top-rate-icon icon-chart"></span>
                                                 </div>
-                                                <div class="table-item__top-rate ">
+                                                <div class="table-item__top-rate col-lg justify-content-start">
                                                     ${can_cansel}
                                                 </div>
 

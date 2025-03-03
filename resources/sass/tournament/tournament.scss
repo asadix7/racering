@@ -71,7 +71,7 @@
 
 		&__blur {
             width: 100%;
-			z-index: 1;
+			z-index: -1;
 			position: absolute;
 			bottom: 0;
 			filter: blur(8px);
@@ -1537,6 +1537,9 @@
 		text-align: justify;
 		line-height: 36px;
 		margin-bottom: 24px;
+		* {
+			max-width: 100%;
+		}
 	}
 
 	&__content-game {

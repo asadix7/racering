@@ -1,5 +1,4 @@
 @extends('auth.layouts.master')
-@include('frontend.layouts.header')
 
 @section('title','ثبت نام')
 @section('content')

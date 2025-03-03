@@ -413,7 +413,12 @@
 
                                                         </div>
                                                         <div class="competitions-item__notify">
-                                                            <a class="heart-active" href="">به من اطلاع بده</a>
+                                                            @if(has_like($competition,'active'))
+                                                                <a class="heart-active toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال شده</a>
+                                                            @else
+                                                                <a class="heart toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال کردن</a>
+
+                                                            @endif
                                                             <a href={{$competition->url()}}>{{$competition->status()['name']}}</a>
                                                         </div>
                                                     </div>
@@ -522,7 +527,12 @@
                                                             </div>
                                                         </div>
                                                         <div class="competitions-item__notify">
-                                                            <a class="heart-active" href="">به من اطلاع بده</a>
+                                                            @if(has_like($competition,'active'))
+                                                                <a class="heart-active" href="">دنبال شده</a>
+                                                            @else
+                                                                <a class="heart" href="">دنبال کردن</a>
+
+                                                            @endif
                                                             <a href="">{{$competition->status()['name']}}</a>
                                                         </div>
                                                     </div>
@@ -695,8 +705,13 @@
 
 
                         <div data-tabc="biography" data-parent="game-infos">
-                            <div class="row p28" style="font-weight: bold;padding: 0 23px">
-                                <section class="best-game">
+                            <div class="row p28 justify-content-center" style="font-weight: bold;padding: 0 23px">
+                                <section class="col-lg-24 text-center mb-5">
+                                    <p>
+                                        {{ $user->biography() }}
+                                    </p>
+                                </section>
+                                <section class="best-game col-lg-24">
                                     <div class="best-game__header">
                                         <span>
                                             <i class="icon-ball"></i>
@@ -704,19 +719,21 @@
                                         </span>
                                     </div>
                                     <div class="swiper best-game-swiper swiper-container-initialized  swiper-container-pointer-events swiper-container-rtl">
-                                        <div class="swiper-wrapper " id="swiper-wrapper-cc4ea3230715f277" aria-live="polite">
+                                        <div class="swiper-wrapper game-ids " id="swiper-wrapper-cc4ea3230715f277" aria-live="polite">
                                             @foreach(( $profileGames ?? []) as $profileGame)
-                                                <div class=" best-game-slide-item swiper-slide-active"
+                                                <div class="p-3 best-game-slide-item swiper-slide-active"
                                                      style="height: 33.6px; margin-bottom: 11px;" role="group" aria-label="1 / 9">
-                                                    <em> {{$profileGame->console->name}}</em>
                                                     <span>{{$profileGame->account_name}}</span>
+
+                                                    <em> {{$profileGame->console->name}}</em>
+
+
                                                 </div>
                                             @endforeach
                                         </div>
                                     </div>
                                 </section>
 
-                                {{ $user->biography() }}
                             </div>
                         </div>
 
