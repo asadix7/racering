@@ -122,12 +122,33 @@
               left: 55%;
               width: 40px;
               height: 40px;
-              background-color: #ffba00;
-              -webkit-box-shadow: 0 3px 10px 2px #FFBA00;
-              box-shadow: 0 3px 10px 2px #FFBA00;
+              color: gray;
+              background-color: gray;
+              -webkit-box-shadow: 0 3px 10px 2px gray;
+              box-shadow: 0 3px 10px 2px gray;
               border-radius: 50%;
               z-index: 3;
-              
+
+              &.rate-1{
+                &:before{
+                  color: #ffba00 !important;
+                }
+                color: #ffba00 !important;
+                background-color: #ffba00;
+                -webkit-box-shadow: 0 3px 10px 2px #ffba00;
+                box-shadow: 0 3px 10px 2px #ffba00;
+              }
+              &.rate-2{
+                &:before{
+                  color: #B3C0CE !important;
+                }
+                color: #B3C0CE !important;
+                background-color: #B3C0CE;
+                -webkit-box-shadow: 0 3px 10px 2px #B3C0CE;
+                box-shadow: 0 3px 10px 2px #B3C0CE;
+              }
+
+
               &:before {
                 color: #ffba00;
                 position: absolute;
@@ -138,7 +159,7 @@
               .rate__icon {
                 position: relative;
                 font-size: 30px;
-                color: #ffcd46;
+                color: rgba(255,255,255,0.3);
                 
                 .rate__number {
                   position: absolute;

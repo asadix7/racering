@@ -54,13 +54,19 @@ function copyToClipboard(element) {
 
 // single-blog__suggest-swiper
 new Swiper('.single-blog__suggest-posts .swiper-container', {
-    slidesPerView: 3,
+    slidesPerView: 1,
     spaceBetween: 30,
     pagination: {
         el: '.single-blog__suggest-pagination .swiper-pagination',
         type: 'bullets',
         clickable: true,
     },
+    breakpoints: {
+        992: {
+            slidesPerView: 3,
+        }
+
+    }
 
 });
 // share-single-blog

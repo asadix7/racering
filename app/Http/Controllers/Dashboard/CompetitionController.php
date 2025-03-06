@@ -300,7 +300,7 @@ class CompetitionController extends Controller
                 'id'          => $item->media->id,
                 'name'        => $item->media->name,
                 'description' => $item->media->description,
-                'size'        => $item->media->size(config('app.media.competitions.disk')),
+//                'size'        => $item->media->size(config('app.media.competitions.disk')),
                 'type'        => $item->media->type,
                 'url'         => $item->media->pathAsUrl(),
                 'asThumbnail' => ($thumbnail == $item->media->id),

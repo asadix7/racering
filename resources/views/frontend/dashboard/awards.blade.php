@@ -47,9 +47,9 @@
             <div class="message-body__header-search">
                 <form action="">
                     <label>
-                        <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
+                        <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                     </label>
-                    <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                    <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
                 </form>
             </div>
         </div>
@@ -121,7 +121,7 @@
                                                 <div class="awards-item__main-profile">
                                                     <a href="${award.guest.url}" class="profile__img">
                                                         <img src="${award.guest.avatar}" alt="${award.guest.displayName}">
-                                                        <span class="profile__img-rate rate-left icon-rank-back">
+                                                        <span class="profile__img-rate rate-left icon-rank-back rate-${award.guest.placement}">
                                                            <span class="rate__icon icon-rank-front">
                                                                <span class="rate__number">${award.guest.placement}</span>
                                                            </span>

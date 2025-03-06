@@ -15,7 +15,7 @@
                         </div>
                         <div class="faq-list-menu__left">
                             <div>
-                                <span>پرسش دارید که پاسخ ندادیم  ،</span>
+                                <span style="font-size:15px">آیا پرسشی دارید که به آن پاسخ نداده‌ایم؟</span>
                                 <a href="{{route('faq.create')}}">ارسال پرسش</a>
                             </div>
                         </div>

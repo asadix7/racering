@@ -54,9 +54,18 @@
                                     <i class="icon-share"></i>
                                 </li>
                                 <li class="toggleFollowEvent {{has_like($competition,'active')}}" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">
-                                    دنبال می کنم
-                                    ({{$likes}})
-                                    <i class="icon-heart1"></i>
+
+
+                                    @if(has_like($competition,'active'))
+                                        دنبال شده
+                                        ({{$likes}})
+                                        <i class="icon-heart"></i>
+                                    @else
+                                        دنبال کردن
+                                        ({{$likes}})
+                                        <i class="icon-heart1"></i>
+
+                                    @endif
                                 </li>
                                 <li>
                                     <a href="{{route('dashboard.tickets.create',['type'=>'report','competition_id'=>"AT{$competition->id}"])}}">

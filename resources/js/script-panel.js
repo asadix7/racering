@@ -1,4 +1,16 @@
 $(document).ready(() => {
+    console.log('test2')
+    $(document).on('click', function (e) {
+
+        if ($('.header-panel__menu-login-panel').hasClass("open") == true) {
+            console.log('test')
+            // Check if the click is outside both the menu and the trigger button
+            if (!$(e.target).closest('.header-panel__menu-login-panel').length &&
+                !$(e.target).closest('.header-panel__name-login-panel').length) {
+                $('.header-panel__menu-login-panel').removeClass("open").slideUp();
+            }
+        }
+    });
     $("div.right-sidebar__nav-list-item-link-unread>span").each(function () {
         if (!$(this).html()) {
             $(this).hide()

@@ -316,7 +316,16 @@
                 <div data-tabc="gallery" data-parent="edit">
                     <div class="edit-form">
                         <div class="form-header">
-                            <span class="form-title">گالری رسانه ها</span>
+                            <span class="form-title">
+                                گالری رسانه ها
+                                <div>
+                            <small class="font-weight-bold">
+                                (
+                                فرمت های مجاز:
+                                jpg, webp, jpeg, png, mp4, avi, mkv, jpg, mov)
+                            </small>
+                                </div>
+                            </span>
                         </div>
                         <div class="form-body">
                             <input type="hidden" id="gallery-data" value="{{json_encode($gallery)}}">

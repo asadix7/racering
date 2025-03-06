@@ -21,7 +21,7 @@
                     <div class="faq-list-right">
                         <div class="faq-list-right__content">
                             <form method="GET" action="{{route('rules')}}">
-                                <input name="s" type="search" maxlength="255" placeholder="جستجو از بین پرسش ها">
+                                <input name="s" type="search" maxlength="255" placeholder="جستجو در قوانین">
                                 <button><i class="icon-search"></i></button>
                             </form>
                             <ul>

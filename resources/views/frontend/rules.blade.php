@@ -21,7 +21,7 @@
                     <div class="faq-list-right">
                         <div class="faq-list-right__content">
                             <form onsubmit="searchRule(this)">
-                                <input name="query" type="search" maxlength="255" placeholder="جستجو مطلب خاصی ...">
+                                <input name="query" type="search" maxlength="255" placeholder="جستجو در قوانین">
                                 <button><i class="icon-search"></i></button>
                             </form>
                             <ul>

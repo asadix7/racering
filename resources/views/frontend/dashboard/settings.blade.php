@@ -578,9 +578,11 @@
 
 
 
-                    <div class="col-lg-2">
-                        <a  id="cloneButton" data-last="3" class="btn__submit" style="background-color: #ffff;border: 1px solid;color: #3eb151; padding: 5px; margin-top: 25px; "
-                           href="#" >افزودن جدید </a>
+                    <div class="col-xl-4">
+                        <a  id="cloneButton" data-last="3" class="btn__submit font-weight-bold" style="background-color: #ffff;border: 1px solid;color: #3eb151; padding: 5px; margin-top: 25px; "
+                           href="#" >افزودن جدید
+                            <i class="icon-plus"></i>
+                        </a>
                     </div>
 
                     <div class="w-100">

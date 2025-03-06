@@ -6,17 +6,17 @@
                         <div class="new-ticket-body__header-title">ایجاد تیکت جدید</div>
                     </div>
                     <div class="new-ticket-body__main">
-                        <div class="new-form col-24">
+                        <div class="new-form col-24 m-0">
                             <form method="POST" action="{{route('dashboard.tickets.store')}}" enctype="multipart/form-data">
                                 @CSRF
 
                                 <input type="hidden" name="mid" value="{{ request("mid") ?? 0  }}">
                                 <input type="hidden" name="mty" value="{{ request("mty") ?? 0  }}">
-                                <div class="top-form">
-                                    <label><span class="top-form__title">موضوع</span>
+                                <div class="top-form row">
+                                    <label class="col-24 mt-4"><span class="top-form__title">موضوع</span>
                                         <input type="text" name="subject" value="{{old('subject')}}" placeholder="موضوع مورد نظرتان را وارد نمایید">
                                     </label>
-                                    <label>
+                                    <label class="col-24 mt-4">
                                         <span class="top-form__title">دپارتمان</span>
                                         <select name="department_id" id="department">
                                             <option value="" disabled selected>دپارتمان مورد نظرتان را وارد نمایید</option>
@@ -32,7 +32,7 @@
                                         </select>
                                     </label>
 
-                                    <label><span class="top-form__title">مسابقه</span>
+                                    <label class="col-24 mt-4"><span class="top-form__title">مسابقه</span>
                                         <select name="competition_id" id="search-game">
                                             <option value="" disabled selected>در صورت نیاز کد مسابقه را وارد نمایید</option>
                                             @foreach($competitions as $competition_id)
@@ -52,8 +52,8 @@
                                         <span class="attach-container__header-desc">اگر فایل خاصی دارید جهت راهنمایی بیشتر ضمیمه
                         کنید</span>
                                     </div>
-                                    <div class="attach-container__main col-24">
-                                        <div class="attach-container__main-right col-10">
+                                    <div class="attach-container__main col-24 row">
+                                        <div class="attach-container__main-right col-24 col-xl-10">
                                             <div class="attach-card">
                                                 <button type="button" class="attach-card__btn"><span class="icon-folder"></span> انتخاب
                                                     فایل
@@ -66,7 +66,7 @@
                                                 <span>png . jpg . pdf . doc . docx . zip . rar . 7z . mp3</span>
                                             </div>
                                         </div>
-                                        <div class="attach-container__main-left">
+                                        <div class="attach-container__main-left col-24 col-xl-14">
                                             <button type="button" class="attach-plus-btn"><span class="icon-plus"></span></button>
                                             <button type="submit">ایجاد تیکت</button>
                                         </div>

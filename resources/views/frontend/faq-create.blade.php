@@ -65,9 +65,9 @@
                                     @CSRF
                                     <h1>ایجاد پرسش جدید</h1>
                                     <p>پیش از ایجاد اطمینان داشته باشید پرسش شما وجود نداشته باشد ،  به همین منظور از جستجو کناری استفاده نمایید</p>
-                                        <textarea class="form-control question-box"  name="question" autocomplete="off" placeholder="پرسش خود را وارد نمایید و بر روی ثبت کلیک نمایید"></textarea>
+                                        <textarea rows="5" class="form-control question-box"  name="question" autocomplete="off" placeholder="پرسش خود را وارد نمایید و بر روی ثبت کلیک نمایید"></textarea>
                                         <div class="faq-creat-left__result"></div>
-                                    <button>
+                                    <button class="bg-success">
                                         <span>ثبت پرسش</span>
                                     </button>
                                 </form>

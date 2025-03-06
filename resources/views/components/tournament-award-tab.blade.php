@@ -31,7 +31,7 @@
                                         <figure>
                                             <img src="{{$medal->participant->participant->avatar()}}" {{$medal->participant->displayName()}}>
                                         </figure>
-                                        <span class="profile__img-rate icon-rank-back2">
+                                        <span class="profile__img-rate icon-rank-back2 rate-{{$medal->participant->placement}}">
                                             <span class="rate__icon icon-rank-front">
                                                 <span class="rate__number rate__number--one"><em>{{$medal->participant->placement}}</em></span>
                                             </span>
@@ -66,7 +66,7 @@
                                 <div class="results_beraket__buttom-left">
                                     <ins>{{$medal->participant->getUserAchievementScore()}}  </ins>
                                     <div class="results_beraket__buttom-first-one">
-                                        <span>به رتبه <em>نفر {{$medal->participant->placement()}}</em></span>
+                                        <span>به رتبه <em>{{$medal->participant->placement()}}</em></span>
                                         <span>دست یافت</span>
                                     </div>
                                 </div>
@@ -179,8 +179,8 @@
                                         <figure>
                                             <img src="" >
                                         </figure>
-                                        <span class="profile__img-rate icon-rank-back2">
-                                            <span class="rate__icon rate-{{$key+1}} icon-rank-front">
+                                        <span class="profile__img-rate icon-rank-back2 rate-{{$key+1}} ">
+                                            <span class="rate__icon icon-rank-front">
                                                 <span class="rate__number rate__number--one "><em>نفر {{ number2string($key+1) }}</em></span>
                                             </span>
                                         </span>

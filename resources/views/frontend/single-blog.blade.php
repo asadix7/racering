@@ -137,6 +137,156 @@
 
                         </div>
                         <!--end-rate-->
+                        <!--single-blog-side-->
+                        <div class="d-block d-xl-none">
+                            <div class="single-blog__side">
+                                <div class="single-blog__side-title">
+                                    <div class="single-blog__side-fav saveEvent {{isset($saved)?'active':''}}" data-type="{{$post->getMorphClass()}}" data-id="{{$post->id}}">
+                                        <i class="icon-heart1"></i>
+                                        <span>ذخیره در علاقه مندی ها</span>
+                                    </div>
+                                    <div class="single-blog__side-share">
+                                        <i class="icon-share"></i>
+                                        <span>اشتراک با دیگران</span>
+                                    </div>
+
+                                    <div class="socials socials--share">
+                                        <i class="icon-close close"></i>
+                                        <ul>
+                                            <li>
+                                                <a href="https://t.me/share/url?url={{$post->url()}}" title="تلگرام" target="_blank" rel="nofollow">
+                                                    <i class="icon-telegram"></i>
+                                                    <span>Telegram</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="https://wa.me/?text={{$post->url()}}" title="واتس اپ" target="_blank"
+                                                   rel="nofollow">
+                                                    <i class="icon-whatsapp"></i>
+                                                    <span>Whatsapp</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
+                                                            class="icon-twitter"></i>
+                                                    <span>Twitter</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="https://www.linkedin.com/shareArticle?mini=true&url={{$post->url()}}" title="لینکدین"
+                                                   target="_blank" rel="nofollow">
+                                                    <i class="icon-linkedin"></i>
+                                                    <span>Linkedin</span>
+                                                </a>
+                                            </li>
+                                            <li>
+                                                <a href="https://www.facebook.com/sharer/sharer.php?u={{$post->url()}}" title="فیسبوک"
+                                                   class="active" target="_blank" rel="nofollow">
+                                                    <i class="icon-facebook"></i>
+                                                    <span>Facebook</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="single-blog__side-infos">
+                                    <ul>
+                                        <li>
+                                            <span>زمان لازم مطالعه</span>
+                                            <span>
+                                    <b>{{$post->readingTime()}}</b>
+                                    دقیقه
+                                </span>
+
+                                        </li>
+                                        <li>
+                                            <span>تاریخ آپدیت</span>
+                                            <span>{{$post->lastUpdate()}}</span>
+                                        </li>
+                                        <li>
+                                            <span> دسته بندی</span>
+                                            <span>
+                                        @if($post->categories()->count() > 0)
+                                                    @foreach($post->categories()->get() as $category)
+                                                        <a title="{{$category->name}}" href="{{route('blog.category',$category->slug)}}">{{$category->name}}</a>
+                                                        @if(!$loop->last)
+                                                            ،
+                                                        @endif
+                                                    @endforeach
+                                                @else
+                                                    بدون دسته بندی
+                                                @endif
+                                    </span>
+                                        </li>
+                                        <li>
+                                            <span>نویسنده</span>
+                                            @php($author = $post->creator())
+                                            <span><a href="{{route('users.profile',$author->username)}}">{{$author->displayName(true)}}</a></span>
+                                        </li>
+                                        <li>
+                                            <span> تعداد بازدید </span>
+                                            <span>{{visits($post)->count()}} بازدید</span>
+                                        </li>
+                                        <li>
+                                            <span> تعداد دیدگاه ها </span>
+                                            <span>{{$post->comments()->where('publish','1')->count()?:'بدون دیدگاه'}}</span>
+                                        </li>
+                                    </ul>
+                                    <div class="single-blog__side-rate">
+                                        <span>رضایت مطالعه</span>
+                                        <div class="single-blog__side-rate-left">
+                                            <em>{{$post->rateCount()}}</em>
+                                            <b>رای</b>
+                                            <div class="single-blog__side-stars">
+                                                @for($i = 1;$i<= 5;$i++)
+                                                    <i class="icon-star-fill {{$i <= round($post->rateAverage())?'active':''}}"></i>
+                                                @endfor
+                                            </div>
+                                            <div class="single-blog__side-sum-rate">{{$post->rateAverage()}}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="baner">
+                                    {!! getBanner('blog.single-first') !!}
+                                </div>
+                                <div class="single-blog__review">
+                                    {{-- Anchors With JS --}}
+                                </div>
+                                <div class="single-blog__side-users">
+                                    <div class="single-blog__side-item-title"><h3>کاربرانی که در این مقاله اسم برده شدند</h3></div>
+                                    <ul id="listUserTags">
+                                        @foreach($post->getUserTagsData() as $userTagData)
+                                            <li style="margin-right: 20px">
+                                                <a href="{{$userTagData["url"]}}" title="{{$userTagData["displayName"]}}">
+                                                    <img src="{{$userTagData["avatar"]}}" alt="{{$userTagData["username"]}}"
+                                                         title="{{$userTagData["username"]}}">{{$userTagData["username"]}}
+                                                </a>
+                                            </li>
+                                        @endforeach
+
+
+                                    </ul>
+                                    {{-- User Mentions With JS --}}
+                                </div>
+
+
+                                @if(count($tags) > 0)
+                                    <div class="single-blog__side-hashtags">
+                                        <div class="single-blog__side-item-title">
+                                            <h3>هشتگ ها</h3>
+                                        </div>
+                                        <ul>
+                                            @foreach($tags as $tag)
+                                                <li>
+                                                    <a href="{{$tag->url()}}" title="{{$tag->name}}">{{\Illuminate\Support\Str::limit($tag->name,30)}}</a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                        <!--end-single-blog-side-->
                         <div class="single-blog__baners">
                             <div class="row p44">
                                 <div class="col-xl-12">
@@ -303,12 +453,18 @@
 
                 </div>
                 <!--single-blog-side-->
-                <div class="col-xl-6">
+                <div class="col-xl-6 d-none d-xl-block">
                     <div class="single-blog__side">
                         <div class="single-blog__side-title">
                             <div class="single-blog__side-fav saveEvent {{isset($saved)?'active':''}}" data-type="{{$post->getMorphClass()}}" data-id="{{$post->id}}">
-                                <i class="icon-heart1"></i>
-                                <span>ذخیره در علاقه مندی ها</span>
+                                @isset($saved)
+                                    <i class="icon-heart"></i>
+                                    <span>ذخیره شده</span>
+                                @else
+                                    <i class="icon-heart1"></i>
+                                    <span>ذخیره در علاقه مندی ها</span>
+                                @endif
+                                {{--<i class="icon-heart1"></i>--}}
                             </div>
                             <div class="single-blog__side-share">
                                 <i class="icon-share"></i>
@@ -333,7 +489,7 @@
                                     </li>
                                     <li>
                                         <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
-                                                class="icon-twitter"></i>
+                                                    class="icon-twitter"></i>
                                             <span>Twitter</span>
                                         </a>
                                     </li>
@@ -373,10 +529,10 @@
                                     <span>
                                         @if($post->categories()->count() > 0)
                                             @foreach($post->categories()->get() as $category)
-                                                    <a title="{{$category->name}}" href="{{route('blog.category',$category->slug)}}">{{$category->name}}</a>
-                                                    @if(!$loop->last)
-                                                        ،
-                                                    @endif
+                                                <a title="{{$category->name}}" href="{{route('blog.category',$category->slug)}}">{{$category->name}}</a>
+                                                @if(!$loop->last)
+                                                    ،
+                                                @endif
                                             @endforeach
                                         @else
                                             بدون دسته بندی
@@ -404,16 +560,16 @@
                                     <b>رای</b>
                                     <div class="single-blog__side-stars">
                                         @for($i = 1;$i<= 5;$i++)
-                                        <i class="icon-star-fill {{$i <= round($post->rateAverage())?'active':''}}"></i>
+                                            <i class="icon-star-fill {{$i <= round($post->rateAverage())?'active':''}}"></i>
                                         @endfor
                                     </div>
                                     <div class="single-blog__side-sum-rate">{{$post->rateAverage()}}</div>
                                 </div>
                             </div>
                         </div>
-                            <div class="baner">
-                                {!! getBanner('blog.single-first') !!}
-                            </div>
+                        <div class="baner">
+                            {!! getBanner('blog.single-first') !!}
+                        </div>
                         <div class="single-blog__review">
                             {{-- Anchors With JS --}}
                         </div>
@@ -436,18 +592,18 @@
 
 
                         @if(count($tags) > 0)
-                        <div class="single-blog__side-hashtags">
-                            <div class="single-blog__side-item-title">
-                                <h3>هشتگ ها</h3>
+                            <div class="single-blog__side-hashtags">
+                                <div class="single-blog__side-item-title">
+                                    <h3>هشتگ ها</h3>
+                                </div>
+                                <ul>
+                                    @foreach($tags as $tag)
+                                        <li>
+                                            <a href="{{$tag->url()}}" title="{{$tag->name}}">{{\Illuminate\Support\Str::limit($tag->name,30)}}</a>
+                                        </li>
+                                    @endforeach
+                                </ul>
                             </div>
-                            <ul>
-                                @foreach($tags as $tag)
-                                <li>
-                                    <a href="{{$tag->url()}}" title="{{$tag->name}}">{{\Illuminate\Support\Str::limit($tag->name,30)}}</a>
-                                </li>
-                                @endforeach
-                            </ul>
-                        </div>
                         @endif
                     </div>
                 </div>

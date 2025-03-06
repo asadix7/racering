@@ -107,28 +107,28 @@
     <div class="mega-menu-site-responsive__body" id="res-menu-body">
         <ul>
             <li>
-                <a href="" title="">
+                <a href="/faq" title="">
                     راهنمای کاربران
 
                 </a>
             </li>
             <li>
-                <a href="" title="">
+                <a href="/pricing" title="">
                     تعرفه ها
                 </a>
             </li>
             <li>
-                <a href="" title="">
+                <a href="/documentation" title="">
                     مستندات
                 </a>
             </li>
             <li>
-                <a href="" title="">
+                <a href="/about-us" title="">
                     درباره ما
                 </a>
             </li>
             <li>
-                <a href="" title="">
+                <a href="/sponsors" title="">
                     اسپانسر ها
                 </a>
             </li>

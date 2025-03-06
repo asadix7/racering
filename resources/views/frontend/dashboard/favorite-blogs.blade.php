@@ -27,9 +27,9 @@
 
     <div class="favorite-matches-body">
 
-                <div class="message-body__header">
-                    <div class="message-body__header-title">پست های ذخیره شده</div>
-                    <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
+                <div class="message-body__header row">
+                    <div class="d-none d-sm-block message-body__header-title">پست های ذخیره شده</div>
+                    <div class="message-body__header-tabs col-lg-6" style=" flex-grow: 1;  margin-right: 49px;">
                         <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
                             <div class="tab-title__item {{ $requestData->get('type')==0  ?  "active" : "" }}  "  >
                                 <a href="{{route('dashboard.blogs.followings', ['type' => 0])}}">پست های خودم  </a>
@@ -39,7 +39,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="message-body__header-search">
+                    <div class="message-body__header-search col-24 col-lg-6">
                         <form action="">
                             <input type="hidden" value="{{ $requestData->get('type') ?? 0 }}" name="type">
                             <label>

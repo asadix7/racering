@@ -32590,6 +32590,18 @@ var swiper1 = new Swiper(".sec-nemad-slider", {
   });
 
 $(document).ready(() => {
+    console.log('test2')
+    $(document).on('click', function (e) {
+
+        if ($('.header-panel__menu-login-panel').hasClass("open") == true) {
+            console.log('test')
+            // Check if the click is outside both the menu and the trigger button
+            if (!$(e.target).closest('.header-panel__menu-login-panel').length &&
+                !$(e.target).closest('.header-panel__name-login-panel').length) {
+                $('.header-panel__menu-login-panel').removeClass("open").slideUp();
+            }
+        }
+    });
     $("div.right-sidebar__nav-list-item-link-unread>span").each(function () {
         if (!$(this).html()) {
             $(this).hide()
@@ -33074,13 +33086,19 @@ function copyToClipboard(element) {
 
 // single-blog__suggest-swiper
 new Swiper('.single-blog__suggest-posts .swiper-container', {
-    slidesPerView: 3,
+    slidesPerView: 1,
     spaceBetween: 30,
     pagination: {
         el: '.single-blog__suggest-pagination .swiper-pagination',
         type: 'bullets',
         clickable: true,
     },
+    breakpoints: {
+        992: {
+            slidesPerView: 3,
+        }
+
+    }
 
 });
 // share-single-blog
