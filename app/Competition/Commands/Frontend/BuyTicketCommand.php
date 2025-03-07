@@ -63,7 +63,7 @@ class BuyTicketCommand implements Command
 
         }
 
-        if (!$this->check_have_account($competition, $current_user)) {
+        if ($this->dontHaveGameAccount($competition, $current_user)) {
             throw new Exception("شما برای این بازی در پروفایل خود اکانتی  تعریف نکردید");
         }
 
@@ -109,12 +109,15 @@ class BuyTicketCommand implements Command
         // هیچ رکوردی موجود نیست
         return $rules;
     }
-    // check_have_account
-    private function check_have_account(Competition $competition, $current_user)
+    // dontHaveGameAccount
+    private function dontHaveGameAccount(Competition $competition, $current_user)
     {
+
+
        if($competition->isOnline()){
-           return  true;
+           return false;
        }
+
        $competition_consoles = $competition->consoles()->get()->pluck("id");
 
         /** @var User $current_user */
