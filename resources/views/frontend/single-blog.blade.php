@@ -315,12 +315,14 @@
                             <div class="single-blog__suggest-posts">
                                 <div class="swiper-container">
                                     <div class="swiper-wrapper">
+
                                         @foreach($suggestions as $suggest)
+                                                <?php /* @var App\Models\BlogPost  $suggest */  ?>
                                         <div class="swiper-slide">
                                             <article class="post post--blog">
                                                 <figure>
                                                     <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
-                                                        <img src="{{$suggest->thumbnail()->url('sm-thumb')}}" alt="{{$suggest->title}}" title="{{$suggest->title}}">
+                                                        <img src="{{  getImage($suggest->postPictures, 0, $type = 'sm-thumb')}}" alt="{{$suggest->title}}" title="{{$suggest->title}}">
                                                     </a>
                                                 </figure>
                                                 <h2>
