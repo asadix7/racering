@@ -57,6 +57,11 @@ class BuyTicketCommand implements Command
 
         $current_user = $this->user;
 
+        if(empty($current_user)){
+            throw new Exception("لطفا ابتدا لاگین کنید ");
+
+        }
+
         $fullBlockRestrictions = $current_user->userRestrictions->where("restriction_type", UserRestrictionType::COMPETITION_BLOCK->value)->isNotEmpty();
         if ($fullBlockRestrictions) {
             throw new Exception("حساب این شما  برای شرکت در مسابقات مسدود شده است ، لطفا با پشتیبانی در تماس باشید .");
