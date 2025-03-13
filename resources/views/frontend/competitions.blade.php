@@ -39,6 +39,7 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="game_id">
                                     <option disabled selected hidden value="">بازی</option>
+                                    <option value="0">همه </option>
                                     @foreach($games as $game)
                                         <option value="{{$game->id}}">{{$game->name()}}</option>
                                     @endforeach
@@ -47,7 +48,9 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="type">
                                     <option  disabled selected hidden value="">نوع بازی</option>
-                                    @foreach(config('app.competitionTypes') as $type)
+                                    <option value="0">همه </option>
+
+                                @foreach(config('app.competitionTypes') as $type)
                                         <option value="{{$type['type_id']}}">{{$type['name']}}</option>
                                     @endforeach
                                 </select>

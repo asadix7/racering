@@ -232,6 +232,19 @@ class OTPService
         return $this;
     }
 
+    public function getRemindTime()
+    {
+        $session_data = Session::get($this->sessionName);
+        if ($session_data) {
+            $session_time = $session_data['exp_time'];
+
+            $startDate = Carbon::now();
+            $endDate   = Carbon::parse($session_time);
+            return $startDate->diffInMinutes($endDate, false);
+
+        }
+    }
+
 
     /**
      * @return \Illuminate\Http\RedirectResponse
