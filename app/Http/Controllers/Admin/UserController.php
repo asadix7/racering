@@ -191,7 +191,7 @@ class UserController extends Controller
 
         //Validation
         $validations = [
-            'username'    => ['required', 'string', 'max:255', 'min:3', 'unique:users', new Username()],
+            'username'    => ['required', 'string', 'max:255',/* 'min:3' , */ 'unique:users', new Username()],
             'displayName' => ['required', 'string', 'max:255'],
             'fname'       => ['nullable', 'string', 'max:255', new NoNumbers()],
             'lname'       => ['nullable', 'string', 'max:255', new NoNumbers()],
@@ -270,6 +270,7 @@ class UserController extends Controller
 
 
 
+
         $userRestrictions = $user->userRestrictions()->select("restriction_type")->get()->pluck("restriction_type")->toArray();
 
 
@@ -327,7 +328,8 @@ class UserController extends Controller
                 $meta->delete();
             }
         }
-        
+
+
 
 
         if ($request->get('tab') == 'profileForm') {
@@ -335,13 +337,15 @@ class UserController extends Controller
 
             if ($user->username != $request->get('username')) {
                 $user->username          = $request->get('username');
-                $validations['username'] = ['required', 'string', 'max:64', 'min:3', 'unique:users', new Username()];
+                $validations['username'] = ['required', 'string',/* 'max:64', 'min:3',*/ 'unique:users', new Username()];
             }
 
 
             $gameUsername = $request->input('gameUsername');
             if ($gameUsername) {
+
                 $gameIds   = $request->input('gameid');
+
 
 
                 if ($gameIds) {
@@ -351,7 +355,7 @@ class UserController extends Controller
 
                 foreach ($gameIds as $key => $consoleID) {
                     $account_name = $gameUsername[$key];
-                    if ($this->isGameIDDuplicate($account_name, $consoleID)) {
+                    if ($this->isGameIDDuplicate($account_name, (int)$consoleID)) {
                         $errorAccount[] = "آی دی  $account_name   قبلا ثبت شده";
 
                     } else {
@@ -365,9 +369,6 @@ class UserController extends Controller
                         return back()->with('status', ['returnTo' => 'editProfile', 'class' => 'alert-warning', 'type' => 'warning', 'message' => 'مشکلی در اطلاعات پروفایل وجود دارد'])->withErrors($errorAccount);
 
                     }
-
-
-
                 }
 
             }
@@ -389,7 +390,10 @@ class UserController extends Controller
             ]);
 
             $validations['birthday'] = ['required', 'string', 'date'];
+
+           // $user->birthday          = Gdate(explode("/",$request->get('birthday')));
             $user->birthday          = $request->get('birthday');
+
 
             $user->displayName          = $request->get('displayName');
             $validations['displayName'] = ['required', 'string', 'max:255'];

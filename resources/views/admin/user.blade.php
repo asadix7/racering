@@ -201,7 +201,8 @@
                             <label class="form-label">نام کاربری</label>
                         </div>
                         <div class="col-md-9">
-                            <input type="text" name="username" class="form-control ltr" placeholder="نام کاربری" value="{{empty(old('username'))?$user->username:old('username')}}" required>
+                            <input type="text" name="username" class="form-control ltr" placeholder="نام کاربری"
+                                   value="{{empty(old('username'))?$user->username:old('username')}}" required>
                         </div>
                     </div>
                 </div>
@@ -300,7 +301,8 @@
                                     <i class="fe fe-calendar lh--9 op-6"></i>
                                 </div>
                             </div>
-                            <input name="birthday" class="form-control ltr hasDatepicker" placeholder="روز / ماه / سال" type="text" value="{{verta($user->birthday)->format('Y/n/j')}}">
+                            <input name="birthday" class="form-control ltr hasDatepicker"
+                                   placeholder="روز / ماه / سال" type="text" value="{!!  changeToDatePickerFormat($user->birthday) !!}">
                         </div>
                     </div>
                 </div>
@@ -1095,7 +1097,7 @@
         let province_id = document.profileForm.province_id.value;
         let city_id = document.profileForm.city_id.value;
         let illegalChars = /\W/;
-        if((username.length < 5) || (username.length > 64)){
+        if((username.length < 3) || (username.length > 64)){
             showErrMessage('نام کاربری باید بین 3 - 64 کاراکتر باشد');
             document.profileForm.username.focus();
             return false;
