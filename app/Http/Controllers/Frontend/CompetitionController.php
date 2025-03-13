@@ -85,12 +85,12 @@ class CompetitionController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'page'         => ['nullable', 'integer', 'min:1'],
-            'game_id'      => ['nullable', 'integer', 'exists:games,id'],
+            'game_id'      => ['nullable', 'integer'],
             'type'         => ['nullable', 'integer'],
-            'category_id'  => ['nullable', 'integer', new CategoryValidation(morphName(Game::class))],
+            'category_id'  => ['nullable', 'integer'],
             'priceRange'   => ['nullable', 'array', 'size:2'],
             'priceRange.*' => ['nullable', 'integer'],
-            'console_id'   => ['nullable', 'integer', 'exists:consoles,id'],
+            'console_id'   => ['nullable', 'integer'],
             'status'       => ['nullable', 'integer'],
             's'            => ['nullable', 'string'],
         ]);
@@ -105,24 +105,24 @@ class CompetitionController extends Controller
             $showedItems = $page * $this->postPerPage;
 
             //Console ID
-            if ($request->filled('console_id')) {
+            if ($request->get('console_id', 0 ) > 0 ) {
                 $presentable = Console::find($request->get('console_id'))->competitions();
             } else {
                 $presentable = Competition::where(['publish' => '1', 'is_public' => '1'])->orderBy('created_at', 'DESC');
             }
 
             //Game ID
-            if ($request->filled('game_id')) {
+            if ($request->get('game_id', 0 ) > 0 ) {
                 $presentable->where(['game_id' => $request->get('game_id')]);
             }
 
             //Competitions Type
-            if ($request->filled('type')) {
+            if ($request->get('type', 0 ) > 0 ) {
                 $presentable->where(['type' => $request->get('type')]);
             }
 
             //Category ID
-            if ($request->filled('category_id')) {
+            if ($request->get('category_id', 0 ) > 0 ) {
                 $games       = Category::find($request->get('category_id'))->games()->get()->pluck('id');
                 $presentable = $presentable->whereIn('game_id', $games);
             }

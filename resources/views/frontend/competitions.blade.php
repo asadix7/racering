@@ -58,7 +58,9 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="category_id">
                                     <option  selected value="">ژانر</option>
-                                    @foreach($categories as $category)
+                                    <option value="0">همه </option>
+
+                                @foreach($categories as $category)
                                     <option value="{{$category->id}}">{{$category->name}}</option>
                                     @endforeach
                                 </select>
@@ -78,7 +80,8 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="console_id">
                                     <option  disabled selected hidden value="">پلتفرم</option>
-                                    @foreach($consoles as $console)
+                                    <option value="0">همه </option>
+                                @foreach($consoles as $console)
                                         <option value="{{$console->id}}">{{$console->name()}}</option>
                                     @endforeach
                                 </select>
