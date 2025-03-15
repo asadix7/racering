@@ -65,7 +65,6 @@ class SettingController extends Controller
 
 
 
-
         return view('frontend.dashboard.settings', [
             'user'          => $this->user,
             'provinces'     => $provinces,

@@ -69,11 +69,12 @@
                     <input id="input-name" name="displayName" type="text" placeholder="نام نمایشی خود را وارد نمایید" value="{{$user->displayName(false)}}">
                 </label>
                 <label for="input-province">استان
+
                     <select id="input-province"
 
-                                onchange="getCities()"
+                            onchange="getCities()"
                             name="province"
-
+                            placeholder="{{$user?->province?->name}}"
                             @if($user->change_state)
                                 disabled
                                  readonly
@@ -82,12 +83,16 @@
                            >
                         <option value="">انتخاب کنید</option>
                         @foreach($provinces as $province)
-                            <option value="{{$province->id}}" {{$user->province_id === $province->id ?'selected':''}}>{{$province->name}}</option>
+                            <option value="{{$province->id}}"
+                                    {{ $user->province_id === $province->id ?'selected':''}}
+                            >{{$province->name}}</option>
                         @endforeach
                     </select>
                 </label>
                 <label for="input-city">شهر
                     <select id="input-city"
+                            placeholder="{{$user?->city?->name}}"
+
                             @if($user->change_city)
                                   disabled
                             @endif
