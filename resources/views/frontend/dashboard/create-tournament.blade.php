@@ -260,7 +260,6 @@
             return strings[num];
         }
 
-
         $(document).ready(function () {
             //datepicker for create match
             $(".form-game__time #form-game__time-input").pDatepicker({
@@ -272,10 +271,10 @@
                     pdate.formatPersian = this.persianDigit;
                     return pdate.format(self.format);
                 },
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: true
+                        enabled: false
                     }
                 },
                 navigator: {

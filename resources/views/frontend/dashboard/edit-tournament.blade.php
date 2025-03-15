@@ -781,10 +781,10 @@
                     return pdate.format(self.format);
                 },
                 initialValue: false,
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: true
+                        enabled: false
                     }
                 },
                 navigator: {
