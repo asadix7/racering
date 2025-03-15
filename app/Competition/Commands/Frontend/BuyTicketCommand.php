@@ -73,6 +73,7 @@ class BuyTicketCommand implements Command
         }
 
 
+
         //add competition info to request
         $this->request->merge([
             'orderable_type' => $competition->getMorphClass(),
@@ -80,44 +81,47 @@ class BuyTicketCommand implements Command
             'restriction'    => $current_user,
             'checkUserBan'   => $current_user,
         ]);
+
+
+
+
+
         //setup rules
         $rules = [
             'retries'      => ['nullable', 'integer'],
             'checkUserBan' => [new CheckBanUser($competition)],
         ];
-
+        // add amount and data fields to request & rules
+        $rules = $this->checkRetries($competition, $current_user, $rules);
 
 
         //check restrictions for register to competition
-        $rules = $this->check_restrictions($competition, $rules);
+        $rules = $this->addCompetitionRestrictionsRules($competition, $rules);
 
-        // add amount and data fields to request & rules
-        $rules = $this->checkRetries($competition, $current_user, $rules);
+
 
         //validate data
         $validator = Validator::make($this->request->all(), $rules);
 
-
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());
         }
+
+
+
     }
 
     // set rules for limitation age -rate
-    private function check_restrictions($competition, $rules)
+    private function addCompetitionRestrictionsRules($competition, $rules)
     {
         if ($competition->restrictions()->exists()) {
-            // یک رکورد موجود است
-            // در اینجا می‌توانید با استفاده از $restriction، رکورد موجود را دستکاری کنید
-            return $rules['restriction'] = [new Restrictions($competition)];
+            $rules['restriction'] = [new Restrictions($competition)];
         }
-        // هیچ رکوردی موجود نیست
         return $rules;
     }
     // dontHaveGameAccount
     private function dontHaveGameAccount(Competition $competition, $current_user)
     {
-
 
        if($competition->isOnline()){
            return false;
@@ -152,6 +156,7 @@ class BuyTicketCommand implements Command
         if (empty($chances) && $countOfTicketsOrdered > 0) {
             throw new \Exception('شما قبلا ثبت‌نام کرده‌اید.');
         }
+
 
         if ($this->WantExtraTicket()) {
             if (empty($chances)) {
@@ -191,6 +196,7 @@ class BuyTicketCommand implements Command
             ]);
 
             $rules['retries'][] = 'in:' . implode(',', $chanceKeys);
+
 
 
         }
