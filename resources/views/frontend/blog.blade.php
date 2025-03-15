@@ -3,13 +3,13 @@
 @section('content')
 <section class="blog">
     <div class="container">
+        <h1 class="heading">
+            <i class="icon-alighn-right"></i>
+            رسانه خبری
+        </h1>
         <div class="blog__head-out">
             <div class="blog__head-right">
                 <div class="blog__head-right-t">
-                    <h1>
-                        <i class="icon-alighn-right"></i>
-                        رسانه خبری
-                    </h1>
                     <nav>
                         <ul>
                             <li>
@@ -44,7 +44,7 @@
                                 </select>
                             </div>
                             <div class="select">
-                                <input id="BtnSearch" type="text" name="s" placeholder="جستجو کنید ..." value="{{request()->s}}"
+                                <input class="font-weight-bold" id="BtnSearch" type="text" name="s" placeholder="جستجو کنید ..." value="{{request()->s}}"
                                        autocomplete="off" style="
                                          margin-left: 5px; border: 0; font-family: inherit;
                                         font-size: inherit;

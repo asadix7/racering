@@ -34,7 +34,7 @@
                 </div>
                 <div class="col-xl-18 col-lg-17 col-md-16 col-24">
                     <div class="faq-left">
-                        <div class="faq-left__main  faq-left__main--rulse">
+                        <div id="rules" class="faq-left__main  faq-left__main--rulse">
                             <div class="faq-left__main__title-rulse">
                                 <span>قوانین</span>
                                 <h1>{{$rulePost->title}}</h1>
@@ -49,3 +49,17 @@
         </div>
     </div>
 @endsection
+
+@section('script')
+    <script>
+        window.onload = function() {
+            // Check if the viewport width is less than or equal to 768px (mobile threshold)
+            if (window.innerWidth <= 768) {
+                const rulesSection = document.getElementById('rules');
+                if (rulesSection) {
+                    rulesSection.scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+        };
+    </script>
+    @endsection

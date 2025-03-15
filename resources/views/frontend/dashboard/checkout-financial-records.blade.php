@@ -34,17 +34,17 @@
 
             <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
                 <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 0])}}">همه </a>
                     </div>
 
-                    <div class="tab-title__item {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 2])}}">تایید شده </a>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('status')==3  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==3  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 3])}}">رد شده  </a>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 1])}}">درحال بررسی </a>
                     </div>
 

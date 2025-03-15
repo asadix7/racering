@@ -45,10 +45,10 @@ class Privileges
                 return $next($request);
             }
 
-
-            if (!$user->hasPermissionTo($currentRouteName)) {
-                return redirect()->route('admin.home')->withErrors(['error' => 'شما دسترسی لازم را ندارید.']);
-            }
+//
+//            if (!$user->hasPermissionTo($currentRouteName)) {
+//                return redirect()->route('admin.home')->withErrors(['error' => 'شما دسترسی لازم را ندارید.']);
+//            }
 
 
 

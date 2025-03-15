@@ -694,7 +694,7 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
-		padding: 0 282px;
+		//padding: 0 282px;
 		margin-bottom: 30px;
 
 		span {
@@ -717,6 +717,8 @@
 		background-color: #ffffff;
 		border-radius: 10px;
 		cursor: pointer;
+		margin-left: auto;
+		margin-right: auto;
 
 		i {
 			font-size: 45px;

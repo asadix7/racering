@@ -43,8 +43,14 @@
                                 @if($medal->participant->participant->getMorphClass() == 'User')
                                     <div class="results_beraket__buttom-right">
                                         <button class="i-follow toggleFollowEvent {{has_like($medal->participant->participant,'active')}}" data-type="{{$medal->participant->participant->getMorphClass()}}" data-id="{{$medal->participant->participant->id}}" type="button">
-                                            <i class="icon-heart1"></i>
-                                            دنبال میکنم
+                                            @if(has_like($medal->participant->participant,'active'))
+                                                <i class="icon-heart"></i>
+                                                دنبال شده
+                                            @else
+                                                <i class="icon-heart1"></i>
+                                                دنبال میکنم
+                                            @endif
+
                                         </button>
                                         <a class="send-mass" href="{{$medal->participant->participant->chatUrl()}}" title="{{$medal->participant->displayName()}}">
                                             <i class="icon-message2"></i>
@@ -54,8 +60,14 @@
                                 @else
                                     <div class="results_beraket__buttom-right hidden">
                                         <button class="i-follow" type="button" disabled>
-                                            <i class="icon-heart1"></i>
-                                            دنبال میکنم
+                                            @if(has_like($medal->participant->participant,'active'))
+                                                <i class="icon-heart"></i>
+                                                دنبال شده
+                                            @else
+                                                <i class="icon-heart1"></i>
+                                                دنبال میکنم
+                                            @endif
+
                                         </button>
                                         <button class="send-mass" type="button" disabled>
                                             <i class="icon-message2"></i>
@@ -107,8 +119,14 @@
                             @if($medal->participant->participant->getMorphClass() == 'User')
                                 <div class="results_beraket__buttom-right">
                                     <button class="i-follow toggleFollowEvent {{has_like($medal->participant->participant,'active')}}" data-type="{{$medal->participant->participant->getMorphClass()}}" data-id="{{$medal->participant->participant->id}}" type="button">
-                                        <i class="icon-heart1"></i>
-                                        دنبال میکنم
+                                        @if(has_like($medal->participant->participant,'active'))
+                                            <i class="icon-heart"></i>
+                                            دنبال شده
+                                        @else
+                                            <i class="icon-heart1"></i>
+                                            دنبال میکنم
+                                        @endif
+
                                     </button>
                                     <a class="send-mass" href="{{$medal->participant->participant->chatUrl()}}" title="{{$medal->participant->displayName()}}">
                                         <i class="icon-message2"></i>
@@ -118,8 +136,14 @@
                             @else
                                 <div class="results_beraket__buttom-right hidden">
                                     <button class="i-follow" type="button" disabled>
-                                        <i class="icon-heart1"></i>
-                                        دنبال میکنم
+                                        @if(has_like($medal->participant->participant,'active'))
+                                            <i class="icon-heart"></i>
+                                            دنبال شده
+                                        @else
+                                            <i class="icon-heart1"></i>
+                                            دنبال میکنم
+                                        @endif
+
                                     </button>
                                     <button class="send-mass" type="button" disabled>
                                         <i class="icon-message2"></i>
@@ -190,8 +214,8 @@
                             <div class="results_beraket__buttom">
                                 <div class="results_beraket__buttom-right hidden">
                                     <button class="i-follow" type="button" disabled>
-                                        <i class="icon-heart1"></i>
-                                        دنبال میکنم
+                                            <i class="icon-heart1"></i>
+                                            دنبال میکنم
                                     </button>
                                     <button class="send-mass" type="button" disabled>
                                         <i class="icon-message2"></i>

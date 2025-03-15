@@ -183,9 +183,9 @@
                                             <a href="{{$user->url()}}"
                                                class="last-match__publisher">{{$user->displayName()}}</a>
                                             <div class="last-match__rate">
+                                                <span class="last-match__rate-me">رتبه من</span>
                                                 <span class="last-match__rate-value">{{$participation->placement}}</span>
                                                 <span class="last-match__rate-icon icon-chart"></span>
-                                                <span class="last-match__rate-me">رتبه من</span>
                                             </div>
                                         </div>
                                     </div>

@@ -33393,12 +33393,23 @@ $(function () {
 
     //blog- slider
     var thumb = new Swiper('.blog__thumb-slider .swiper-container', {
-        slidesPerView: 4,
+        slidesPerView: 1,
         centeredSlides: true,
         spaceBetween: 30,
         loop: true,
         speed:3000,
-        autoplay:true
+        autoplay:true,
+        breakpoints: {
+            786: {
+                slidesPerView: 2,
+            },
+            992: {
+                slidesPerView: 3,
+            },
+            1200: {
+                slidesPerView: 4,
+            },
+        }
     });
 
     var main = new Swiper('.blog__main-slider .swiper-container', {

@@ -34,14 +34,14 @@
 
             <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
                 <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.WalletTransactions', ['status' => 0])}}">همه </a>
                     </div>
 
-                    <div class="tab-title__item {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.WalletTransactions', ['status' => 1])}}">واریز </a>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.WalletTransactions', ['status' => 2])}}">برداشت </a>
                     </div>
 
@@ -51,9 +51,9 @@
 
             <form action="">
                 <label>
-                    <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
+                    <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                 </label>
-                <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
             </form>
 
         </div>

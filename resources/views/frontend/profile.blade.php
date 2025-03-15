@@ -196,8 +196,13 @@
                     @if(auth()->user()->id ?? 0  != ($user->id))
                         <div class="profile__profile-fav toggleFollowEvent {{has_like($user,'active')}}"
                              data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
-                            <i class="icon-heart1"></i>
-                            <span id="follow_text" > دنبال کن</span>
+                            @if(has_like($user,'active'))
+                                <i class="icon-heart"></i>
+                                <span id="follow_text" > دنبال شده</span>
+                                @else
+                                <i class="icon-heart1"></i>
+                                <span id="follow_text" > دنبال کن</span>
+                            @endif
                         </div>
                         <a href="{{$user->chatUrl()}}" class="profile__profile-info-msg">
                             <i class="icon-message2"></i>
@@ -577,28 +582,28 @@
                                             <b class="tweet-details"></b>
                                         </div>
                                         <div class="profile__post-types-content">
-                                            <span>نوع پست مورد نظرتان را انتخاب کنید</span>
+                                            <span class="mx-auto">نوع پست مورد نظرتان را انتخاب کنید</span>
                                             <div class="profile__post-types">
                                                 <div class="row p28">
-                                                    <div class="col-xl-6 col-lg-6 col-md-12 col-24">
+                                                    <div class="col-xl-6 col-lg-6 col-12">
                                                         <span data-tab="text" class="profile__post-types-item">
                                                             <i class="icon-text"></i>
                                                             <em>پست متنی</em>
                                                         </span>
                                                     </div>
-                                                    <div class="col-xl-6 col-lg-6  col-md-12 col-24">
+                                                    <div class="col-xl-6 col-lg-6 col-12">
                                                         <span data-tab="photo" class="profile__post-types-item">
                                                             <i class="icon-camera"></i>
                                                             <em>پست عکس</em>
                                                         </span>
                                                     </div>
-                                                    <div class="col-xl-6 col-lg-6  col-md-12 col-24">
+                                                    <div class="col-xl-6 col-lg-6 col-12">
                                                         <span data-tab="video" class="profile__post-types-item">
                                                             <i class="icon-video-pl"></i>
                                                             <em>پست ویدیویی</em>
                                                         </span>
                                                     </div>
-                                                    <div class="col-xl-6 col-lg-6  col-md-12 col-24">
+                                                    <div class="col-xl-6 col-lg-6 col-12">
                                                         <span data-tab="audio" class="profile__post-types-item">
                                                             <i class="icon-music"></i>
                                                             <em>پست صوتی</em>

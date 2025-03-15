@@ -457,7 +457,9 @@
             max-height: 268px;
         }
     }
-
+    [class^="table-item__top-"] {
+        margin-bottom: 10px;
+    }
     .tournoment-image-and-video__gallery {
         flex-wrap: wrap;
         justify-content: center;
@@ -1264,6 +1266,27 @@
     .financial-records-body {
         padding-bottom: 0;
     }
+        .blog__head-out {
+            flex-direction: column !important;
+            padding: 10px !important;
+        }
+
+        .blog__head-right,
+        .blog__head-left {
+            margin-bottom: 15px !important;
+        }
+
+        .blog__head-right-t nav {
+            flex-wrap: wrap !important;
+        }
+
+
+        .blog__head-select {
+            flex-wrap: wrap;
+            gap: 10px !important;
+        }
+
+
 }
 
 @media (max-width: 1000px) {
@@ -1276,6 +1299,13 @@
 }
 
 @media (max-width: 992px) {
+    .ranking-tables th {
+        font-size: 13px;
+    }
+    .ranking-tables td{
+        font-size: 14px;
+
+    }
     .header-bottom__left-account {
         justify-content: end;
         align-items: baseline;
@@ -1630,6 +1660,36 @@
 }
 
 @media (max-width: 768px) {
+    .financial-records-body__header-title{
+        width: 100% !important;
+    }
+    .financial-records-body__header-tabs{
+        width: 100%;
+    }
+    .financial-records-body__header-left {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .separator {
+        display: none !important; /* Hide separators on small screens */
+    }
+
+    .financial-records-body__header-left a {
+        flex: 1 1 45%; /* Two items per row */
+        text-align: center;
+        margin: 5px 0;
+        border-radius: 5px;
+        padding: 5px;
+        color: white;
+        background-color: #28a745 !important;
+        &:hover, &:focus {
+            background-color: #1e7e34 !important;
+        }
+    }
+
     .bg-index-1 {
         right:0;
     }
@@ -1950,12 +2010,13 @@
 
     .tournament__sponser-content ul {
         flex-wrap: wrap;
-        justify-content: center;
+        //justify-content: center;
     }
     .tournament__sponser-content ul li {
         flex: 0 25%;
         margin-bottom: 10px;
-        align-items: center;
+        //align-items: center;
+        //margin-right: 2rem;
         margin-left: initial;
     }
     .fourth-results-onwards__winner-info {
@@ -2150,6 +2211,106 @@
         max-width: inherit;
         min-width: 265px;
     }
+    .match-item {
+        grid-template-columns: 1fr !important;
+        padding: 15px !important;
+        border-bottom: 2px solid #e9ecef !important;
+    }
+    .step-title + .match-item {
+        display: none !important;
+    }
+    .match-order, .match-host, .match-guest, .match-time, .match-status, .match-actions {
+        display: flex  !important;
+        justify-content: space-between  !important;
+        align-items: center !important;
+        /*! text-align: left !important; */
+        padding: 8px 0 !important;
+    }
+
+    /* Align ::before labels to the right */
+    .match-order::before,
+    .match-host::before,
+    .match-guest::before,
+    .match-time::before,
+    .match-status::before,
+    .match-actions::before {
+        content: "" ;
+        font-weight: bold ;
+        //flex: 0 0 40% ; /* Fixed width for labels */
+        text-align: right ;
+    }
+    /* Add labels for each field on small screens */
+    .match-order::before { content: "ترتیب: ";}
+    .match-host::before { content: "میزبان: " ;}
+    .match-guest::before { content: "میهمان: " ;}
+    .match-time::before { content: "زمان برگزاری: " ; }
+    .match-status::before { content: "وضعیت: " ; flex: 0 0 55%;}
+    .match-actions::before { content: "عملیات ها: " ; flex: 0 0 50%;}
+
+.match-actions {
+    display: flex !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+}
+.matches-body__header{
+    width: 90%;
+    margin: auto;
+    .message-search__input{
+        margin-bottom: 10px;
+    }
+}
+    .tab-title {
+        flex-wrap: wrap !important;
+        margin: 10px 0;
+    }
+
+    .tab-title__item {
+        padding: 8px 15px !important;
+        font-size: 14px !important;
+        margin: unset !important;
+    }
+    .message-body__header-tabs{
+        margin-right: 0 !important;
+    }
+
+    .single-blog__rate-counts-top{
+        top:-5px
+    }
+    .single-blog__rate-right{
+        flex-wrap: wrap;
+    }
+    .single-blog__rate-counts-bottom{
+        margin-bottom: 10px
+    }
+    .single-blog__rate {
+        flex-direction: column !important;
+        gap: 15px !important;
+    }
+
+    .single-blog__rate-part-item {
+        gap: 5px !important;
+    }
+    .single-blog__rate-copy-texts{
+        align-items: start;
+
+    }
+    .socials ul li a {
+        width: 100% !important;
+    }
+
+    #rules {
+        padding: 15px !important;
+    }
+    .tournament__top-header-left ul {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        .popup-button{
+            padding-top: 3px;
+        }
+    }
+    .tournament__top-header-left{
+        width: 100%
+    }
 }
 
 @media (max-width: 576px) {
@@ -2294,9 +2455,14 @@
         flex-wrap: wrap;
         justify-content: center;
 
+        .matches-body__bottom-left-list-item{
+            .item-icon{
+                justify-content: normal;
+            }
+        }
         li {
             flex: 0 1 50%;
-            text-align: center;
+            //text-align: center;
             margin-bottom: 10px;
         }
     }
@@ -2647,7 +2813,7 @@
     }
     .tournament__tab-slide .tab-title {
         position: relative;
-        overflow: hidden;
+        overflow: auto;
 
         &:before {
             content: "";
@@ -2898,13 +3064,9 @@
         padding: 63px 10px 56px;
     }
 
-    .tournament__top-header-left ul {
-        flex-wrap: wrap;
-        justify-content: center;
-    }
-    .tournament__top-header-left ul li {
-        flex: 0 30%;
-    }
+    //.tournament__top-header-left ul li {
+    //    flex: 0 30%;
+    //}
 }
 
 @media (max-width: 414px) {

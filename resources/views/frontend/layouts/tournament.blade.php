@@ -5,6 +5,29 @@
 </style>
 <div class="tournament__tab-slide">
     <div data-tabindex="popular">
+        <div class="tab-title-left" style="justify-content: start;">
+            @if($edit_route)
+
+                <a href="{{$edit_route}}"  target="_blank">
+                    <strong>
+                        ویرایش و مدیریت تورنومنت
+                    </strong>
+
+                    <i class="icon-pen "></i>
+                </a>
+
+            @endif
+            <i class="icon-andis popup-button" data-show="#embed"></i>
+            {!! $matches->count() > 0?'<i class="icon-chap" onclick="printBracket()"></i>':'' !!}
+            <i class="icon-screen-shot" onclick="openFullscreen()"></i>
+            @if(in_array($competition->status,[3]))
+                <div class="tab-title-live-report">
+                    <span>گزارش زنده</span>
+                    <em></em>
+                </div>
+            @endif
+        </div>
+
         <div class="tab-title">
             <div class="tab-title-right">
 
@@ -28,28 +51,6 @@
                 <div data-tab="apps-b6" data-parent="popular" class="tab-title-berakrt">گالری تصاویر و فیلم</div>
             </div>
 
-            <div class="tab-title-left">
-                @if($edit_route)
-
-                    <a href="{{$edit_route}}"  target="_blank">
-                        <strong>
-                            ویرایش و مدیریت تورنومنت
-                        </strong>
-
-                        <i class="icon-pen "></i>
-                    </a>
-
-                @endif
-                <i class="icon-andis popup-button" data-show="#embed"></i>
-                {!! $matches->count() > 0?'<i class="icon-chap" onclick="printBracket()"></i>':'' !!}
-                <i class="icon-screen-shot" onclick="openFullscreen()"></i>
-                @if(in_array($competition->status,[3]))
-                    <div class="tab-title-live-report">
-                        <span>گزارش زنده</span>
-                        <em></em>
-                    </div>
-                @endif
-            </div>
         </div>
         <div class="tab-content">
 
@@ -168,11 +169,11 @@
                             <span>چندرسانه‌ای</span>
                             <em>{{$competition->title}}</em>
                         </div>
-                        <div class="tournoment-image-and-video__gallery" style="overflow: hidden">
+                        <div class="tournoment-image-and-video__gallery row" style="overflow: hidden">
                             @foreach((array)@$gallery['data'] as $media)
-                                <div class="tournoment-image-and-video__inner-gallery">
+                                <div class="tournoment-image-and-video__inner-gallery col-8 ml-2">
                                     <a href="{{@$media['original']}}" class="glightbox">
-                                        <figure>
+                                        <figure class="p-1">
                                             {!! @$media['htmlTag'] !!}
                                         </figure>
                                         {!! @$media['typeIcon'] !!}
@@ -494,7 +495,7 @@
                                         <div class="reports-tournoment__content-section-right">
                                             <em>${log.title}</em>
                                                 <div class="reports-tournoment__content-section-right-bottom">
-                                                    ${log.content}
+                                                    <span>${log.content}</span>
                                                 </div>
                                             </div>
                                         <div class="reports-tournoment__content-section-left">

@@ -51,7 +51,7 @@
                     </div>
                 </div>
             </div>
-            <div class="header-bottom__left">
+            <div class="header-bottom__left text-left">
                 <nav class="header-bottom__left-menu">
                     <ul>
                         <li><a href="{{ route('moderators') }}" >

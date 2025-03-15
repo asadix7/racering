@@ -124,7 +124,7 @@
                                         <li data-value="کد رهگیری" class="item__type content-item overflow-auto">${payment.payment_id ?? payment.competition_id}</li>
 
                                         <li data-value="تاریخ ایجاد" class="item__create-date  ${colorClass}  content-item overflow-auto">${payment.createdAt}</li>
-                                        <li data-value="تاریخ پرداخت" class="item__create-date content-item overflow-auto  mr-3">${payment.payedAt?payment.payedAt:'پرداخت نشده'}</li>
+                                        <li data-value="تاریخ پرداخت" class="item__create-date content-item overflow-auto  mr-xl-3">${payment.payedAt?payment.payedAt:'پرداخت نشده'}</li>
                                         <li data-value="مبلغ" class="item__price content-item ${colorClass} overflow-auto">${payment.amount}</li>
                                         <li data-value="کد تخفیف" class="item__price content-item overflow-auto">${DiscountData}</li>
 

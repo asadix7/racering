@@ -32,9 +32,25 @@
 .blog {
   $self: &;
 
+  h1.heading {
+    font-size: 23px;
+    color: #dd293f;
+    font-weight: 700;
+    margin-left: 37px;
+    margin-bottom: 1rem;
+
+    i {
+      font-size: 20px;
+      color: #dd293f;
+      margin-left: 17px;
+      position: relative;
+      bottom: -7px;
+    }
+  }
+
   &__head-out {
     display: flex;
-    align-items: center;
+    //align-items: center;
     justify-content: space-between;
     position: relative;
     margin-bottom: 64px;
@@ -55,21 +71,7 @@
     display: flex;
     align-items: baseline;
     margin-bottom: 12px;
-
-    h1 {
-      font-size: 23px;
-      color: #dd293f;
-      font-weight: 700;
-      margin-left: 37px;
-
-      i {
-        font-size: 20px;
-        color: #dd293f;
-        margin-left: 17px;
-        position: relative;
-        bottom: -7px;
-      }
-    }
+  }
 
     nav {
       ul {
@@ -96,7 +98,6 @@
         }
       }
     }
-  }
 
   &__head-select {
     display: flex;
@@ -810,7 +811,6 @@
       }
     }
   }
-
 }
 
 

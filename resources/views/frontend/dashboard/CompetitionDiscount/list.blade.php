@@ -103,7 +103,7 @@
                             html += `<ul class="content-list">
                                         <li class="item__code content-item">${row.id}</li>
                                         <li class="item__title content-item"><a href="${row.competition}">${row.competition}</a></li>
-                                        <li class="item__title content-item">${row.code}</li>
+                                        <li class="item__title content-item" style="word-break: break-all;">${row.code}</li>
                                         <li class="item__title content-item">${row.amount}</li>
 
 
