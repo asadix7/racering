@@ -302,7 +302,7 @@
                                 </div>
                             </div>
                             <input name="birthday" class="form-control ltr hasDatepicker"
-                                   placeholder="روز / ماه / سال" type="text" value="{!!  changeToDatePickerFormat($user->birthday) !!}">
+                                   placeholder="روز / ماه / سال" type="text" value="{!!  (JustPDate($user->birthday)) !!}">
                         </div>
                     </div>
                 </div>
@@ -362,7 +362,6 @@
                 </div>
                     @endforeach
                 @endisset
-
                 @if(count($profileGames = $user->profileGames) > 0)
                     <div class="mb-4 main-content-label">اکانت های من در بازی ها</div>
                     <div class="">
@@ -374,7 +373,7 @@
                                     <select name="gameid[]" class="form-control">
                                         <option value="">انتخاب کنید</option>
                                         @foreach($consoles as $game)
-                                            <option value="{{$game->id}}" {{$profileGame->console_id === $game->id?'selected':''}}>{{$game->name}}</option>
+                                            <option value="{{$game->id}}" {{$profileGame->console_id == $game->id?'selected':''}}>{{$game->name}}</option>
                                         @endforeach
                                     </select>
                                 </div>

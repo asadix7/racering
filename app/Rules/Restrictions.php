@@ -5,13 +5,14 @@
 namespace App\Rules;
 
 use App\Models\Meta;
+use App\Models\User;
 use Illuminate\Contracts\Validation\Rule;
 use Morilog\Jalali\Jalalian;
 
 class Restrictions implements Rule
 {
     protected $restrictions;
-    protected $current_user;
+    protected User $current_user;
     private $message;
     private $competition;
 
@@ -20,15 +21,20 @@ class Restrictions implements Rule
 
     public function __construct($competition)
     {
+
         $this->restrictions = $competition->restrictions()->first();
         $this->competition  = $competition;
     }
 
     public function passes($attribute, $value)
     {
+
+
         $this->current_user = $value;
 
-        if (!$this->current_user) {
+
+
+        if (!$this->current_user->userAge()) {
             // اگر محدودیتی یافت نشد، می‌توانید آن را به عنوان معتبر در نظر بگیرید یا خطای مناسبی برگردانید.
             return false;
         }
@@ -44,7 +50,9 @@ class Restrictions implements Rule
         $this->checkProvince();
         $this->checkCity();
         $this->checkGender();
+
         $user_age = $this->FetchCurrentUserAge();
+
         $this->checkMinAge($user_age);
         $this->checkMaxAge($user_age);
         $Game_Rank = $this->FetchCurrentUserGameRank();
@@ -79,15 +87,7 @@ class Restrictions implements Rule
 
     private function FetchCurrentUserAge()
     {
-        $user_age = 0;
-        if (!is_null($this->current_user->birthday)) {
-            $user_year  = explode("-", $this->current_user->birthday)[0] ?? 0;
-            $jalaliDate = Jalalian::now();
-            $jalaliYear = $jalaliDate->getYear();
-            $user_age   = $jalaliYear - $user_year;
-        }
-
-        return $user_age;
+       return $this->current_user->userAge();
     }
 
     private function checkProvince()

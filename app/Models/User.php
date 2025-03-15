@@ -238,16 +238,11 @@ class User extends Authenticatable
     public function userAge(){
         $user_age = 0;
 
-
         if (!is_null($this->birthday)) {
-            $user_year  = explode("-", $this->birthday)[0] ?? 0;
-            $jalaliDate = Jalalian::now();
-            $jalaliYear = $jalaliDate->getYear();
-            if($this->id==96){
-               // dd($this->birthday, $jalaliYear);
-
-            }
-            $user_age   = $jalaliYear - $user_year;
+            $jalaliDate = Jalalian::fromDateTime($this->birthday);
+            $user_year = $jalaliDate->getYear();
+            $currentYearShamsi = Jalalian::now()->getYear();
+            $user_age = $currentYearShamsi - $user_year;
         }
         return $user_age;
 

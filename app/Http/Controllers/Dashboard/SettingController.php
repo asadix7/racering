@@ -665,12 +665,23 @@ class SettingController extends Controller
     {
         if ($request->has('birthday')) {
             if (!$this->user->change_age) {
-                if ($this->user->birthday != Carbon::createFromTimestamp($request->get('birthday'))->toDateTimeString()) {
-                    $this->user->birthday   = Carbon::createFromTimestamp($request->get('birthday'))->toDateTimeString();
+                $today = Carbon::today();
+                $selectedDate = Carbon::createFromTimestamp($request->get('birthday'))->startOfDay();
+
+
+
+                if (
+                    $this->user->birthday != $selectedDate->toDateTimeString()
+                    && !$selectedDate->equalTo($today)
+                ) {
+                    $this->user->birthday   = $selectedDate->toDateTimeString();
                     $this->user->change_age = true;
                 }
             }
         }
+
+
+
     }
 
     private function check_allow_change_city(Request $request)

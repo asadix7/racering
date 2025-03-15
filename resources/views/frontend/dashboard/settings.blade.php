@@ -123,7 +123,7 @@
                                 @if($user->change_age)
                                     disabled
                                 @endif
-                                id="form-game__time-input" value="{{$birthdate ?? ''}}"
+                                id="form-game__time-input" value="{{ $birthdate ?? ''}}"
                                 type="text" placeholder="یک زمان  انتخاب کنید.">
                         <input
                                 @if($user->change_age)
@@ -547,7 +547,7 @@
                                 <select name="gameid[]">
                                     <option value="">انتخاب کنید</option>
                                     @foreach($consoles as $game)
-                                        <option value="{{$game->id}}" {{$profileGame->console_id === $game->id?'selected':''}}>{{$game->name}}</option>
+                                        <option value="{{$game->id}}" {{$profileGame->console_id == $game->id ? 'selected':''}}>{{$game->name}}</option>
                                     @endforeach
                                 </select>
                             </label>
@@ -557,7 +557,6 @@
                                        type="text" placeholder="نام کاربری" value="{{$profileGame->account_name}}">
                             </label>
                         @endforeach
-
                     @else
                         <label class="game-id">پلتفرم
                             <select name="gameid[]">
@@ -653,10 +652,10 @@
                     pdate.formatPersian = this.persianDigit;
                     return pdate.format(self.format);
                 },
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: true
+                        enabled: false
                     }
                 },
                 navigator:{

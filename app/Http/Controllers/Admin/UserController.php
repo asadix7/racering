@@ -20,6 +20,7 @@ use App\Rules\PhoneNumber;
 use App\Rules\Username;
 use Carbon\Carbon;
 use Exception;
+use Hekmatinasser\Verta\Facades\Verta;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -105,13 +106,12 @@ class UserController extends Controller
         }
         if ($age > 0) {
             $users->where(function ($q) use ($age) {
-                // دریافت سال جلالی جاری
-                $jalaliDate  = Jalalian::now();
-                $currentYear = $jalaliDate->getYear();
-                // محاسبه سال تولد که مطابق با سن خواسته شده باشد
-                $targetYear = $currentYear - $age;
-                // فیلتر کردن کاربران بر اساس سن
-                $q->whereYear('birthday', '=', $targetYear); // به عنوان مثال، فیلتر کسانی که سنشان >= سن مشخص شده است
+
+                $currentYearShamsi = Verta::now()->year; // سال جاری شمسی
+                $targetYearShamsi = $currentYearShamsi - $age; // سال شمسی متولدین این سن
+                $targetYearMiladi = Verta::createJalali($targetYearShamsi, 1, 1)->datetime()->format("Y");
+                $q->whereYear('birthday', '=', $targetYearMiladi);
+
             });
         }
         if (!empty($createFrom)) {
@@ -275,7 +275,6 @@ class UserController extends Controller
 
 
 
-
         return view('admin.user', [
             'user'             => $user,
             'tweets'           => $tweets,
@@ -359,11 +358,15 @@ class UserController extends Controller
                         $errorAccount[] = "آی دی  $account_name   قبلا ثبت شده";
 
                     } else {
-                        UserProfileGame::create([
-                            'user_id'      => $id,
-                            'console_id'   => (int)$consoleID,
-                            'account_name' => $account_name,
-                        ]);
+                        if(!empty($account_name)){
+
+                            UserProfileGame::create([
+                                'user_id'      => $id,
+                                'console_id'   => (int)$consoleID,
+                                'account_name' => $account_name,
+                            ]);
+                        }
+
                     }
                     if($errorAccount){
                         return back()->with('status', ['returnTo' => 'editProfile', 'class' => 'alert-warning', 'type' => 'warning', 'message' => 'مشکلی در اطلاعات پروفایل وجود دارد'])->withErrors($errorAccount);
@@ -372,7 +375,6 @@ class UserController extends Controller
                 }
 
             }
-
 
 
 
@@ -385,14 +387,17 @@ class UserController extends Controller
                 $validations['phone'] = ['required', 'string', 'max:16', 'min:11', new PhoneNumber(), 'unique:users'];
             }
 
+
+
+            
             $request->merge([
                 'birthday' => convert2english($request->get('birthday')),
             ]);
 
             $validations['birthday'] = ['required', 'string', 'date'];
 
-           // $user->birthday          = Gdate(explode("/",$request->get('birthday')));
-            $user->birthday          = $request->get('birthday');
+           $user->birthday          = Gdate(explode("/",$request->get('birthday')));
+           // $user->birthday          = $request->get('birthday');
 
 
             $user->displayName          = $request->get('displayName');
