@@ -99,7 +99,7 @@
                                                     </div>
                                                     <a href="${award.host.url}" class="profile__img">
                                                         <img src="${award.host.avatar}" alt="${award.host.displayName}">
-                                                        <span class="profile__img-rate icon-rank-back2">
+                                                        <span class="profile__img-rate icon-rank-back2 rate-${award.host.placement}">
                                                                 <span class="rate__icon icon-rank-front">
                                                                     <span class="rate__number">${award.host.placement}</span>
                                                            </span>

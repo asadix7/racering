@@ -81,8 +81,8 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="cat-tournament__header-bottom-left">
-                            <ul>
+                        <div class="cat-tournament__header-bottom-left" style="flex-wrap: wrap">
+                            <ul class="align-items-center">
                                 <li>
                                     <input name="status" value="-1" type="radio" checked id="status-all">
                                     <label class="ssss" for="status-all">همه</label>

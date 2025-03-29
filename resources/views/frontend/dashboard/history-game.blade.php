@@ -25,14 +25,14 @@
             color: #fff;
             font-size: 13px;
             font-weight: bold;
-            padding: 12px 20px 12px;
+            padding: 12px 15px 12px;
 
         }
 
     </style>
                 <div class="history-game-body">
 
-                    <div class="message-body__header">
+                    <div class="message-body__header flex-wrap">
                         <div class="message-body__header-title">
                             لیست تورنومنت ها
                         </div>

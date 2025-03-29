@@ -8918,7 +8918,24 @@ input.input-text {
 .game-ids div:nth-child(odd){background-color:rgba(0,0,0,.05)}
 .game-ids div:nth-child(even){background-color:white}
 
+.btn-success{color:#fff;background-color:#28a745;border-color:#28a745}.btn-success:hover{color:#fff;background-color:#218838;border-color:#1e7e34}.btn-success.focus,.btn-success:focus{color:#fff;background-color:#218838;border-color:#1e7e34;box-shadow:0 0 0 .2rem rgba(72,180,97,.5)}.btn-success.disabled,.btn-success:disabled{color:#fff;background-color:#28a745;border-color:#28a745}.btn-success:not(:disabled):not(.disabled).active,.btn-success:not(:disabled):not(.disabled):active,.show>.btn-success.dropdown-toggle{color:#fff;background-color:#1e7e34;border-color:#1c7430}.btn-success:not(:disabled):not(.disabled).active:focus,.btn-success:not(:disabled):not(.disabled):active:focus,.show>.btn-success.dropdown-toggle:focus{box-shadow:0 0 0 .2rem rgba(72,180,97,.5)}
 
+.glightbox-clean .gprev, .glightbox-clean .gnext{
+    top: 50% !important;
+}
+.matches-body__table-item h5{
+    text-align: center;
+}
+.matches-body__table-item .matches__item-head-action{
+    text-align: center !important;
+}
+
+.matches-body .step-title{
+    justify-content: center !important;
+}
+.table-item__top-rate .showBTN{
+    padding: 5px 5px;
+}
 /**
  * selectize.css (v0.12.6)
  * Copyright (c) 2013–2015 Brian Reavis & contributors
@@ -15778,7 +15795,8 @@ body {
   font-size: 14px;
   color: #545b62;
   flex-grow: 1;
-  padding: 20px 10px 0;
+  padding: 10px 10px;
+  border-radius: 5px;
 }
 
 .matches-body .step-title {
@@ -17962,6 +17980,10 @@ input#invite_input {
   color: #dd293f;
 }
 
+.history-game-body {
+  flex-wrap: wrap;
+}
+
 .matches-body__table-item .matches__item-head-name-match {
   width: 20%;
 }
@@ -17996,8 +18018,9 @@ input#invite_input {
 }
 .matches-body__table-item .table-item__top-name-match {
   width: 20% !important;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
+  text-align: center;
 }
 .matches-body__table-item .table-item__top-name-game {
   width: 10.19% !important;
@@ -18011,7 +18034,7 @@ input#invite_input {
 }
 .matches-body__table-item .table-item__top-participant {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
   width: 11.6% !important;
 }
@@ -18029,13 +18052,14 @@ input#invite_input {
 .matches-body__table-item .table-item__top-date {
   width: 13.4%;
   color: #545b62;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
+  text-align: center;
 }
 .matches-body__table-item .table-item__top-status {
   width: 9.14% !important;
   color: #949da6;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
 }
 .matches-body__table-item .table-item__top-status.green {
@@ -18214,6 +18238,14 @@ input#invite_input {
 .awards-body__main-item .awards-item__main-profile .profile__img-rate.rate-2:before {
   color: #B3C0CE !important;
 }
+.awards-body__main-item .awards-item__main-profile .profile__img-rate.rate-3 {
+  color: #F19D55;
+  background-color: #F19D55;
+  box-shadow: 0 3px 10px 2px #F19D55;
+}
+.awards-body__main-item .awards-item__main-profile .profile__img-rate.rate-3:before {
+  color: #F19D55 !important;
+}
 .awards-body__main-item .awards-item__main-profile .profile__img-rate:before {
   color: #ffba00;
   position: absolute;
@@ -18298,7 +18330,7 @@ input#invite_input {
   color: #e8a255;
 }
 .awards-body__main-item .awards-item__main-rival .profile__img-rate.rate-left .rate__icon {
-  color: #fab366;
+  color: rgba(255, 255, 255, 0.3);
 }
 .awards-body__main-item .awards-item__main-rival .profile__img-rate.rate-left .rate__icon .rate__number {
   position: absolute;
@@ -18574,9 +18606,13 @@ input#invite_input {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  background: #F9FAFB;
+  padding: 5px;
+  border-radius: 10px;
 }
 .message-body .message-body__header-search form .message-search__input {
-  color: #abb2ba;
+  color: #333333;
+  background: transparent;
   font-size: 14px;
   font-weight: 700;
   width: 40px;
@@ -18590,8 +18626,8 @@ input#invite_input {
   justify-content: center;
   align-items: center;
   font-size: 15px;
-  color: #c0c8d1;
-  background-color: white;
+  color: #333333;
+  background: transparent;
   margin-right: 16px;
 }
 .message-body .tab-content .content-list__item {
@@ -18932,8 +18968,7 @@ input#invite_input {
 }
 .account-setting-body__form .user-authentication__form label, .account-setting-body__form .reset-password__form label {
   position: relative;
-  max-width: 334px;
-  width: 100%;
+  width: calc(50% - 10px);
   display: flex;
   flex-direction: column;
   color: #545b62;
@@ -19368,28 +19403,28 @@ input#invite_input {
   font-weight: 700;
 }
 .financial-records-body li.item__row, .tickets-body li.item__row {
-  width: 5.52%;
+  width: 5%;
 }
 .financial-records-body li.item__code, .tickets-body li.item__code {
-  width: 9.52%;
+  width: 5%;
 }
 .financial-records-body li.item__title, .tickets-body li.item__title {
-  width: 20.86%;
+  width: 20%;
 }
 .financial-records-body li.item__type, .tickets-body li.item__type {
-  width: 10.95%;
+  width: 10%;
 }
 .financial-records-body li.item__create-date, .tickets-body li.item__create-date {
-  width: 10.95%;
+  width: 15%;
 }
 .financial-records-body li.item__pay-date, .tickets-body li.item__pay-date {
-  width: 11.6%;
+  width: 15%;
 }
 .financial-records-body li.item__status, .tickets-body li.item__status {
   width: 13%;
 }
 .financial-records-body li.item__price, .tickets-body li.item__price {
-  width: 7%;
+  width: 10%;
   text-align: left;
 }
 .financial-records-body li.item__price span, .tickets-body li.item__price span {
@@ -19429,7 +19464,7 @@ input#invite_input {
   color: #959ea6;
   font-size: 14px;
   font-weight: 700;
-  margin-left: 29px;
+  margin-left: 15px;
   border-bottom: 2px solid white;
   padding-bottom: 33px;
   transition: all 0.3s ease-in;
@@ -19460,7 +19495,7 @@ input#invite_input {
   width: 1px;
   height: 18px;
   background-color: #e9ecee;
-  margin: 0 30px;
+  margin: 0 15px;
 }
 .financial-records-body__header-left span.icon-plus, .tickets-body__header-left span.icon-plus {
   display: flex;
@@ -19535,9 +19570,13 @@ input#invite_input {
   font-weight: 700;
   padding-bottom: 36px;
   border-bottom: 1px solid #e9ecee;
+  text-align: center !important;
 }
 .financial-records-body .tab-content ul.content-list, .tickets-body .tab-content ul.content-list {
   display: flex;
+}
+.financial-records-body .tab-content ul.content-list li, .tickets-body .tab-content ul.content-list li {
+  text-align: center !important;
 }
 .financial-records-body .tab-content ul.content-list li.content-item, .tickets-body .tab-content ul.content-list li.content-item {
   color: #545b62;
@@ -20060,13 +20099,13 @@ input#invite_input {
 }
 .tickets-body .content-list .item__code {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
   width: 7.61% !important;
 }
 .tickets-body .content-list .item__title {
   display: flex;
-  justify-content: flex-start;
+  justify-content: center;
   align-items: center;
   width: 20% !important;
 }
@@ -22094,7 +22133,7 @@ input[type=radio]:not(.switch):after {
 }
 .tournament__map {
   width: 100%;
-  height: 240px;
+  height: 360px;
   border-radius: 10px;
   z-index: 1;
 }
@@ -22651,7 +22690,7 @@ input[type=radio]:not(.switch):after {
   color: #808a94;
   font-size: 14px;
   font-weight: 700;
-  padding: 33px 10px 31px;
+  padding: 33px 0 31px;
 }
 .ranking-tables tr {
   position: relative;
@@ -23116,6 +23155,7 @@ input[type=radio]:not(.switch):after {
   width: 100%;
   -o-object-fit: contain;
      object-fit: contain;
+  border-radius: 15px;
 }
 .tournoment-image-and-video__inner-gallery .icon-gallery {
   position: absolute;
@@ -26327,10 +26367,10 @@ input[type=radio]:not(.switch):after {
 }
 
 .mega-menu-site-responsive {
+  display: none;
   position: fixed;
   transition: 0.5s ease-in-out;
   right: -100% !important;
-  display: flex;
   flex-direction: column;
   top: 0;
   z-index: 10000000000000002000;
@@ -26495,6 +26535,7 @@ input[type=radio]:not(.switch):after {
 }
 .mega-menu-site-responsive.active {
   right: 0 !important;
+  display: flex;
 }
 .mega-menu-site-responsive .logo-response {
   display: flex;
@@ -26746,9 +26787,6 @@ input[type=radio]:not(.switch):after {
   .matches-body__table-item .matches__item-head-date {
     width: 12.4%;
   }
-  .matches-body__table-item .table-item__top-date {
-    width: 15.4%;
-  }
   .matches-body__table-item .table-item__top-status.green {
     width: 11.4%;
   }
@@ -26787,6 +26825,10 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 1450px) {
+  .message-body__header-tabs {
+    width: 100%;
+    margin: 20px 0 !important;
+  }
   .wallet-body__footer {
     flex-direction: column;
   }
@@ -26819,7 +26861,10 @@ input[type=radio]:not(.switch):after {
     margin-left: 15px;
   }
   .financial-records-body__header-tabs {
-    margin-right: 25px;
+    margin-right: 15px;
+  }
+  .financial-records-body__header-left span.separator {
+    margin: 0 10px;
   }
   .tickets-body {
     padding-left: 12px;
@@ -26829,7 +26874,7 @@ input[type=radio]:not(.switch):after {
     flex-wrap: wrap;
   }
   .statistics-tournaments-item {
-    flex: 0 20%;
+    flex: 0 100%;
   }
   .footer-two__sec-one {
     margin-left: 35px;
@@ -26840,9 +26885,6 @@ input[type=radio]:not(.switch):after {
   .footer-two__sec-enemad__two {
     max-width: 150px;
     padding: 30px 20px;
-  }
-  .account-setting-body__form form.basic-information-form label {
-    max-width: 300px;
   }
   .account-setting-body__form form.basic-information-form .input-social {
     max-width: 295px;
@@ -26863,15 +26905,30 @@ input[type=radio]:not(.switch):after {
     width: 230px;
   }
 }
-@media (max-width: 1390px) {
+@media (max-width: 1650px) {
   .select--select-cat-tournament .selectize-control {
     width: 140px;
   }
+}
+@media (max-width: 1390px) {
   .price-range-tournament span {
     min-width: 140px;
   }
   .tournament__infor-right ul li {
     margin-left: 15px;
+  }
+  .cat-tournament__header-bottom {
+    flex-direction: column;
+  }
+  .cat-tournament__header-bottom-right {
+    justify-content: center;
+    margin-bottom: 25px;
+  }
+  .cat-tournament__header-bottom-left {
+    justify-content: center;
+  }
+  .cat-tournament__header-bottom-left ul li label {
+    padding: 9px 11px 9px 11px;
   }
 }
 @media (max-width: 1320px) {
@@ -26903,9 +26960,6 @@ input[type=radio]:not(.switch):after {
   .account-setting-body__form .user-authentication__form label {
     max-width: 260px;
   }
-  .account-setting-body__form .reset-password__form label {
-    max-width: 260px;
-  }
   .pro-body {
     padding-left: 15px;
     padding-right: 15px;
@@ -26930,19 +26984,6 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 1280px) {
-  .cat-tournament__header-bottom {
-    flex-direction: column;
-  }
-  .cat-tournament__header-bottom-right {
-    justify-content: center;
-    margin-bottom: 25px;
-  }
-  .cat-tournament__header-bottom-left {
-    justify-content: center;
-  }
-  .cat-tournament__header-bottom-left ul li label {
-    padding: 9px 11px 9px 11px;
-  }
   .dashboard-body {
     padding-left: 20px;
     padding-right: 20px;
@@ -26953,6 +26994,36 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 1200px) {
+  .financial-records-body__header-title {
+    width: 100%;
+  }
+  .financial-records-body__header-left {
+    width: 100%;
+  }
+  .financial-records-body__header-left a {
+    flex: 1 1 45%; /* Two items per row */
+    text-align: center;
+    margin: 5px 0;
+    border-radius: 5px;
+    padding: 5px;
+    color: white;
+    background-color: #28a745 !important;
+  }
+  .financial-records-body__header-left a:hover, .financial-records-body__header-left a:focus {
+    background-color: #1e7e34 !important;
+  }
+  .financial-records-body__header {
+    flex-wrap: wrap;
+  }
+  .tab-title {
+    flex-wrap: wrap !important;
+    margin: 10px 0;
+  }
+  .tab-title__item {
+    padding: 8px 15px !important;
+    font-size: 14px !important;
+    margin: unset !important;
+  }
   .header-bottom__left-menu ul li {
     padding-left: 15px;
     margin-left: 15px;
@@ -27484,6 +27555,14 @@ input[type=radio]:not(.switch):after {
     gap: 10px !important;
   }
 }
+@media (max-width: 1400px) {
+  .history-game-body__table-item .history-game-body__table-main .table-item__top h4 {
+    font-size: 13px;
+  }
+  .tickets-body .tab-content ul.content-list li.content-item {
+    font-size: 12px;
+  }
+}
 @media (max-width: 1000px) {
   .cat-tournament__header-bottom-right {
     flex-direction: row-reverse;
@@ -27820,6 +27899,9 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 768px) {
+  .favorite-matches-body__main .favorite-matches__item {
+    max-width: unset;
+  }
   .financial-records-body__header-title {
     width: 100% !important;
   }
@@ -27834,18 +27916,6 @@ input[type=radio]:not(.switch):after {
   }
   .separator {
     display: none !important; /* Hide separators on small screens */
-  }
-  .financial-records-body__header-left a {
-    flex: 1 1 45%; /* Two items per row */
-    text-align: center;
-    margin: 5px 0;
-    border-radius: 5px;
-    padding: 5px;
-    color: white;
-    background-color: #28a745 !important;
-  }
-  .financial-records-body__header-left a:hover, .financial-records-body__header-left a:focus {
-    background-color: #1e7e34 !important;
   }
   .bg-index-1 {
     right: 0;
@@ -27988,9 +28058,6 @@ input[type=radio]:not(.switch):after {
   }
   .awards-notice .icon-alert-circle {
     margin: initial;
-  }
-  .financial-records-body__header {
-    flex-wrap: wrap;
   }
   .financial-records-body__header-title {
     width: 29%;
@@ -28317,7 +28384,6 @@ input[type=radio]:not(.switch):after {
     display: none;
   }
   .header-panel__number-pic-login {
-    bottom: 27px;
     left: 20px;
   }
   .header-panel .header-bottom__left {
@@ -28328,10 +28394,13 @@ input[type=radio]:not(.switch):after {
     max-width: inherit;
     min-width: 265px;
   }
-  .match-item {
+  .match-item:not(.set-result) {
     grid-template-columns: 1fr !important;
     padding: 15px !important;
     border-bottom: 2px solid #e9ecef !important;
+  }
+  .match-item.set-result {
+    margin-right: auto;
   }
   .step-title + .match-item {
     display: none !important;
@@ -28387,15 +28456,6 @@ input[type=radio]:not(.switch):after {
   .matches-body__header .message-search__input {
     margin-bottom: 10px;
   }
-  .tab-title {
-    flex-wrap: wrap !important;
-    margin: 10px 0;
-  }
-  .tab-title__item {
-    padding: 8px 15px !important;
-    font-size: 14px !important;
-    margin: unset !important;
-  }
   .message-body__header-tabs {
     margin-right: 0 !important;
   }
@@ -28426,10 +28486,42 @@ input[type=radio]:not(.switch):after {
   }
   .tournament__top-header-left ul {
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: space-between;
+  }
+  .tournament__top-header-left ul .popup-button {
+    padding-top: 3px;
+  }
+  .tournament__top-header-left {
+    width: 100%;
+  }
+  .profile__tab-ttl {
+    padding: 8px 10px;
+  }
+  .overlay .content {
+    position: relative;
+  }
+  .profile__tab-title {
+    white-space: nowrap;
+    justify-content: flex-start;
+  }
+  .profile__tab-ttl::after {
+    bottom: -6px;
+  }
+  .profile__tab-ttl::before {
+    bottom: -7px;
+  }
+  .account-setting-body__form .reset-password__form label {
+    width: 100%;
+    max-width: unset;
   }
 }
 @media (max-width: 576px) {
+  .results_beraket__buttom-left {
+    flex-direction: column;
+  }
+  .results_beraket__buttom-left ins {
+    font-size: 30px;
+  }
   .question-box {
     width: 80%;
   }
@@ -29095,8 +29187,30 @@ input[type=radio]:not(.switch):after {
   .content-item {
     width: 100% !important;
   }
+  .profile__profile-info-left {
+    border-right: 2px solid rgba(166, 164, 164, 0.35);
+  }
+}
+@media (max-width: 488px) {
+  .cat-tournament__header-bottom-left ul {
+    filter: initial !important;
+    transform: initial !important;
+    margin-bottom: 15px;
+  }
+  .cat-tournament__header-bottom-search input {
+    position: unset;
+    visibility: visible !important;
+    opacity: 1 !important;
+    padding: 10px 21px;
+    min-width: initial;
+    max-width: 260px;
+  }
 }
 @media (max-width: 460px) {
+  .tip__slider-content-info li:nth-of-type(4), .tip__slider-content-info li:last-of-type {
+    margin-right: unset;
+    margin-left: unset;
+  }
   .renge-title {
     right: 0;
     left: 0;
@@ -29139,19 +29253,6 @@ input[type=radio]:not(.switch):after {
   }
   .cat-tournament__header-bottom-left {
     flex-direction: column;
-  }
-  .cat-tournament__header-bottom-left ul {
-    filter: initial !important;
-    transform: initial !important;
-    margin-bottom: 15px;
-  }
-  .cat-tournament__header-bottom-search input {
-    position: unset;
-    visibility: visible !important;
-    opacity: 1 !important;
-    padding: 10px 21px;
-    min-width: initial;
-    max-width: 260px;
   }
   .faq-creat-left__main input {
     max-width: 300px;
@@ -30049,4 +30150,21 @@ input[type=radio] + label {
   font-size: 15px;
   font-weight: 700;
   margin: 10px 0;
+}
+
+.message-body__header form,
+.matches-body__header form,
+.message-body__header-search form {
+  background: #F9FAFB;
+  padding: 5px;
+  border-radius: 10px;
+}
+.message-body__header form .message-search__input,
+.message-body__header form .message-search__button,
+.matches-body__header form .message-search__input,
+.matches-body__header form .message-search__button,
+.message-body__header-search form .message-search__input,
+.message-body__header-search form .message-search__button {
+  color: #333333;
+  background: transparent;
 }

@@ -283,8 +283,8 @@
 
         label {
           position: relative;
-          max-width: 334px;
-          width: 100%;
+          //max-width: 334px;
+          width: calc(50% - 10px);
           display: flex;
           flex-direction: column;
           color: #545b62;

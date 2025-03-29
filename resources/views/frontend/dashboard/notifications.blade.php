@@ -23,6 +23,7 @@
                             <div class="message-body__header-search">
 
                                 <form action="" id="FitlerForm">
+                                    <input type="hidden" id="notificationType" name="notificationType" value="-1">
                                     <label>
                                         <input class="message-search__input" name="s" type="search" placeholder="جستجو">
                                     </label>
@@ -68,15 +69,9 @@
 
             $(document).on('change','#filterNotifications',function(){
                 const form = document.getElementById('FitlerForm');
+                const input = document.getElementById('notificationType');
 
-                const additionalInputValue = $(this).val();
-
-
-                const hiddenInput = document.createElement('input');
-                hiddenInput.type = 'hidden';
-                hiddenInput.name = 'notificationType';
-                hiddenInput.value = additionalInputValue;
-                form.appendChild(hiddenInput);
+                input.value = $(this).val();
                 form.submit();
             });
 

@@ -838,3 +838,20 @@ input.input-text {
 .game-ids div:nth-child(even){background-color:white}
 
 .btn-success{color:#fff;background-color:#28a745;border-color:#28a745}.btn-success:hover{color:#fff;background-color:#218838;border-color:#1e7e34}.btn-success.focus,.btn-success:focus{color:#fff;background-color:#218838;border-color:#1e7e34;box-shadow:0 0 0 .2rem rgba(72,180,97,.5)}.btn-success.disabled,.btn-success:disabled{color:#fff;background-color:#28a745;border-color:#28a745}.btn-success:not(:disabled):not(.disabled).active,.btn-success:not(:disabled):not(.disabled):active,.show>.btn-success.dropdown-toggle{color:#fff;background-color:#1e7e34;border-color:#1c7430}.btn-success:not(:disabled):not(.disabled).active:focus,.btn-success:not(:disabled):not(.disabled):active:focus,.show>.btn-success.dropdown-toggle:focus{box-shadow:0 0 0 .2rem rgba(72,180,97,.5)}
+
+.glightbox-clean .gprev, .glightbox-clean .gnext{
+    top: 50% !important;
+}
+.matches-body__table-item h5{
+    text-align: center;
+}
+.matches-body__table-item .matches__item-head-action{
+    text-align: center !important;
+}
+
+.matches-body .step-title{
+    justify-content: center !important;
+}
+.table-item__top-rate .showBTN{
+    padding: 5px 5px;
+}

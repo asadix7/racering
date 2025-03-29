@@ -98,3 +98,19 @@
   font-weight: 700;
   margin: 10px 0;
 }
+
+.message-body__header,
+.matches-body__header,
+.message-body__header-search {
+  form {
+    background: #F9FAFB;
+    padding: 5px;
+    border-radius: 10px;
+
+    .message-search__input,
+    .message-search__button {
+      color: #333333;
+      background: transparent;
+    }
+  }
+}

@@ -282,7 +282,7 @@
                                                                                 src="{{$medal->participant->participant->avatar('xs')}}"
                                                                                 alt="{{$medal->participant->displayName(false)}}">
                                                                     </figure>
-                                                                    <span class="profile__img-rate icon-rank-back2">
+                                                                    <span class="profile__img-rate icon-rank-back2 rate-{{$medal->participant->placement}}">
 														        <span class="rate__icon icon-rank-front">
                                                                    <span
                                                                            class="rate__number"><em>{{$medal->participant->placement}}</em></span>

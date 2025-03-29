@@ -749,32 +749,29 @@
             }
 
             html += `<div class="comments__footer row">
-                        <div class="comments__like col-12 ml-0 col-lg-5 mb-3  toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                        <div title="میپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-like"></i>
-                            <span>می پسندم</span>
                             <em class="counter">${comment.likes}</em>
                         </div>
-                        <div class="comments__like col-12 ml-0 col-lg-5 mb-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                        <div title="نمیپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-dislike"></i>
-                            <span>نمیپسندم</span>
+
                             <em class="counter">${comment.dislikes}</em>
                         </div>`;
 
             if(comment.report <=0){
                 html += `
-                        <div class="comments__like col-12 ml-0 col-lg-5 mb-3  report_comment"
+                        <div title="گزارش خطا" class="comments__like col-6 ml-0 col-lg-2 mb-3  report_comment"
                               data-type="Comment" data-id="${comment.id}">
                             <i class="icon-alert"></i>
-                            <span>گزارش خطا</span>
                         </div>`;
             }
 
             if(comment.canDelete){
                 html += `
-                        <div class="comments__like col-12 ml-0 col-lg-5 mb-3 " onclick="actions(this)"
+                        <div title="حذف" class="comments__like col-6 ml-0 col-lg-2 mb-3 " onclick="actions(this)"
                              data-action="delete-tweet" data-id="${comment.id}">
                             <i class="icon-remove-circle"></i>
-                            <span>حذف</span>
                             </div>`;
 
             }
@@ -782,14 +779,13 @@
 
 
             html += `
-                    <div onclick="replyComment(this)" class="comments__reply  col-12 ml-0 col-lg-5 mb-3">
+                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply  col-6 ml-0 col-lg-2 mb-3">
                         <i class="icon-arr-up-right"></i>
-                        پاسخ دهید
+
                     </div>
-                    <div class="comments__like  col-12 ml-0 col-lg-5 mb-3 "
+                    <div title="پیوند ثابت" class="comments__like  col-6 ml-0 col-lg-2 mb-3 "
                           onclick="attachedComment(this)" data-id="${comment.id}">
                         <i class="icon-alert"></i>
-                        <span>پیوند ثابت</span>
                     </div>`;
 
             html += `</div>`;

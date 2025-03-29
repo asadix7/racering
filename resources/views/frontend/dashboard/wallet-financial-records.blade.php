@@ -98,14 +98,14 @@
                     if (response.payments.length > 0){
 
                         html += `<ul class="matches-body__table-list">
-                                    <li class="matches-body__table-item">
-                                        <h5 class="matches__item-head-type-game"> ردیف</h5>
-                                        <h5 class="matches__item-head-name-match">بابت</h5>
-                                        <h5 class="matches__item-head-name-match">مبلغ  <span>تومان</span> </h5>
-                                        <h5 class="matches__item-head-date"> موجودی کیف پول</h5>
-                                        <h5 class="matches__item-head-type-game"> نوع</h5>
+                                    <li class="matches-body__table-item" style="justify-content: unset !important;">
+                                        <h5 class="matches__item-head-type-game text-center"> ردیف</h5>
+                                        <h5 class="matches__item-head-name-match text-center">بابت</h5>
+                                        <h5 class="matches__item-head-name-match text-center">مبلغ  <span>تومان</span> </h5>
+                                        <h5 class="matches__item-head-date text-center"> موجودی کیف پول</h5>
+                                        <h5 class="matches__item-head-type-game text-center"> نوع</h5>
 
-                                        <h5 class="matches__item-head-date">تاریخ</h5>
+                                        <h5 class="matches__item-head-date mx-auto text-center">تاریخ</h5>
                                     </li>`;
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
 
@@ -117,16 +117,16 @@
 
                             html += `<li class="matches-body__table-item">
                                         <div class="table-item__top">
-                                            <h4 data-value="ردیف " class="table-item__top-type-game">${rowCounter}</h4>
-                                            <h4 data-value="بابت" class="table-item__top-name-match">
+                                            <h4 data-value="ردیف " class="table-item__top-type-game text-center">${rowCounter}</h4>
+                                            <h4 data-value="بابت" class="table-item__top-name-match text-center">
                                                ${rowItem.title} - ${titleLink}
                                             </h4>
 
-                                            <h4 data-value="مبلغ" class="table-item__top-name-match ${colorClass}">${rowItem.amount}</h4>
-                                            <h4 data-value="مبلغ" class="table-item__top-date">${rowItem.walletBalance}</h4>
-                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green">${typeOfAction}</h4>
+                                            <h4 data-value="مبلغ" class="table-item__top-name-match ${colorClass} text-center">${rowItem.amount}</h4>
+                                            <h4 data-value="مبلغ" class="table-item__top-date text-center">${rowItem.walletBalance}</h4>
+                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green text-center">${typeOfAction}</h4>
 
-                                            <h4 data-value="تاریخ" class="table-item__top-date">${rowItem.createdAt}</h4>
+                                            <h4 data-value="تاریخ" class="table-item__top-date mx-auto">${rowItem.createdAt}</h4>
 
                                         </div>
                                     </li>`;

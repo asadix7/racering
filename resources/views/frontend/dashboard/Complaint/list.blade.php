@@ -88,15 +88,15 @@
                 success: function (response){
                     let html = '';
                     if (response.rows.length > 0){
-                        html += `<ul class="tickets-body__title">
-                                    <li class="item__code item">شماره</li>
-                                    <li class="item__title item">عنوان</li>
-                                    <li class="item__title item">کاربر درخواست دهنده </li>
-                                    <li class="item__title item">مسابقه</li>
-                                    <li class="item__title item">نتیجه بازی </li>
-                                    <li class="item__update-date item">آخرین بروزرسانی</li>
-                                    <li class="item__status item text-center">وضعیت</li>
-                                    <li class="item__action item justify-content-center">عملیات</li>
+                        html += `<ul class="tickets-body__title" style="align-items: center;border-bottom: 1px solid #e9ecee;">
+                                    <li class="item__code item border-0">شماره</li>
+                                    <li class="item__title item border-0">عنوان</li>
+                                    <li class="item__title item border-0">درخواست دهنده</li>
+                                    <li class="item__title item border-0">مسابقه</li>
+                                    <li class="item__title item border-0">نتیجه بازی</li>
+                                    <li class="item__update-date item border-0">بروزرسانی</li>
+                                    <li class="item__status item text-center border-0">وضعیت</li>
+                                    <li class="item__action item justify-content-center border-0">عملیات</li>
                                 </ul>`;
                         response.rows.forEach(function(row){
 
@@ -107,7 +107,7 @@
                                                 -
                                             <span>${row.matchResult.guest.displayNameLink} ( ${row.matchResult.guest.score}) <span>`;
                             }
-                            html += `<ul class="content-list">
+                            html += `<ul class="content-list" style="background: #fbfbfb;">
                                         <li class="item__code content-item">${row.complaintID}</li>
                                         <li class="item__title content-item"><a href="${row.url}">${row.subject}</a></li>
                                         <li class="item__title content-item">${row.nameWithLink}</li>
@@ -119,8 +119,8 @@
                                         <li class="item__update-date content-item">${row.lastUpdate}</li>
 
                                         <li class="item__status content-item text-center justify-content-start">${row.complaintStatus}</li>
-                                        <li class="item__action content-item">
-                                            <a href="${row.url}"><span>مشاهده</span>
+                                        <li class="item__action content-item justify-content-center">
+                                            <a href="${row.url}"><span class="icon icon-eye bg-success text-white p-2" style="border-radius:5px;"></span>
                                             </a>
                                         </li>
                                     </ul>`;

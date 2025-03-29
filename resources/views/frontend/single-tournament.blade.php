@@ -45,18 +45,7 @@
                         </div>
                         <div class="tournament__top-header-left">
                             <ul>
-                                <li class="popup-button" data-show="#embed">
-                                    <span class="d-none d-md-block">
-                                    کد اشتراک
-                                    </span>
-                                    <i class="icon-andis"></i>
-                                </li>
-                                <li class="share-button" data-url="{{$competition->url()}}">
-                                    <span class="d-none d-md-block">
-                                    اشتراک گذاری
-                                    </span>
-                                    <i class="icon-share"></i>
-                                </li>
+
                                 <li class="toggleFollowEvent {{has_like($competition,'active')}}" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">
 
 
@@ -80,10 +69,22 @@
                                     </a>
                                 </li>
                                 <li class="at-code">
-                                    <span class="d-none d-md-block">
+                                    <span>
                                     AT{{$competition->id}}
                                     </span>
                                     <i class=" icon-3line"></i>
+                                </li>
+                                <li class="popup-button" data-show="#embed">
+                                    <span class="d-none d-md-block">
+                                    کد اشتراک
+                                    </span>
+                                    <i class="icon-andis"></i>
+                                </li>
+                                <li class="share-button" data-url="{{$competition->url()}}">
+                                    <span class="d-none d-md-block">
+                                    اشتراک گذاری
+                                    </span>
+                                    <i class="icon-share"></i>
                                 </li>
                             </ul>
                         </div>

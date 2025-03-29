@@ -1,9 +1,9 @@
 //menu-responsive
 .mega-menu-site-responsive {
+    display: none;
     position: fixed;
     transition: 0.5s ease-in-out;
     right: -100% !important;
-    display: flex;
     flex-direction: column;
     top: 0;
     z-index: 9999999999999999999;
@@ -186,6 +186,7 @@
 
     &.active {
         right: 0 !important;
+        display: flex;
     }
 
     .logo-response {
@@ -483,7 +484,7 @@
         width: 12.4%;
     }
     .matches-body__table-item .table-item__top-date {
-        width: 15.4%;
+        //width: 15.4%;
     }
     .matches-body__table-item .table-item__top-status.green {
         width: 11.4%;
@@ -524,6 +525,10 @@
 }
 
 @media (max-width: 1450px) {
+    .message-body__header-tabs{
+        width: 100%;
+        margin: 20px 0 !important;
+    }
     .wallet-body__footer {
         flex-direction: column;
     }
@@ -557,7 +562,10 @@
         margin-left: 15px;
     }
     .financial-records-body__header-tabs {
-        margin-right: 25px;
+        margin-right: 15px;
+    }
+    .financial-records-body__header-left span.separator{
+        margin: 0 10px;
     }
     .tickets-body {
         padding-left: 12px;
@@ -568,7 +576,7 @@
         flex-wrap: wrap;
     }
     .statistics-tournaments-item {
-        flex: 0 20%;
+        flex: 0 100%;
     }
 
     .footer-two__sec-one {
@@ -583,7 +591,7 @@
     }
 
     .account-setting-body__form form.basic-information-form label {
-        max-width: 300px;
+        //max-width: 300px;
     }
     .account-setting-body__form form.basic-information-form .input-social {
         max-width: 295px;
@@ -608,16 +616,31 @@
         width: 230px;
     }
 }
-
-@media (max-width: 1390px) {
+@media (max-width: 1650px) {
     .select--select-cat-tournament .selectize-control {
         width: 140px;
     }
+}
+@media (max-width: 1390px) {
+
     .price-range-tournament span {
         min-width: 140px;
     }
     .tournament__infor-right ul li {
         margin-left: 15px;
+    }
+    .cat-tournament__header-bottom {
+        flex-direction: column;
+    }
+    .cat-tournament__header-bottom-right {
+        justify-content: center;
+        margin-bottom: 25px;
+    }
+    .cat-tournament__header-bottom-left {
+        justify-content: center;
+    }
+    .cat-tournament__header-bottom-left ul li label {
+        padding: 9px 11px 9px 11px;
     }
 }
 @media (max-width: 1320px) {
@@ -654,7 +677,7 @@
         max-width: 260px;
     }
     .account-setting-body__form .reset-password__form label {
-        max-width: 260px;
+        //max-width: 260px;
     }
 
     .pro-body {
@@ -686,19 +709,7 @@
 }
 
 @media (max-width: 1280px) {
-    .cat-tournament__header-bottom {
-        flex-direction: column;
-    }
-    .cat-tournament__header-bottom-right {
-        justify-content: center;
-        margin-bottom: 25px;
-    }
-    .cat-tournament__header-bottom-left {
-        justify-content: center;
-    }
-    .cat-tournament__header-bottom-left ul li label {
-        padding: 9px 11px 9px 11px;
-    }
+
     .dashboard-body {
         padding-left: 20px;
         padding-right: 20px;
@@ -710,6 +721,37 @@
 }
 
 @media (max-width: 1200px) {
+    .financial-records-body__header-title{
+        width: 100%;
+    }
+    .financial-records-body__header-left{
+        width: 100%;
+    }
+    .financial-records-body__header-left a {
+        flex: 1 1 45%; /* Two items per row */
+        text-align: center;
+        margin: 5px 0;
+        border-radius: 5px;
+        padding: 5px;
+        color: white;
+        background-color: #28a745 !important;
+        &:hover, &:focus {
+            background-color: #1e7e34 !important;
+        }
+    }
+  .financial-records-body__header {
+    flex-wrap: wrap;
+  }
+    .tab-title {
+        flex-wrap: wrap !important;
+        margin: 10px 0;
+    }
+
+    .tab-title__item {
+        padding: 8px 15px !important;
+        font-size: 14px !important;
+        margin: unset !important;
+    }
     //header
     .header-bottom__left-menu ul li {
         padding-left: 15px;
@@ -1289,6 +1331,18 @@
 
 }
 
+@media (max-width: 1400px) {
+    .history-game-body__table-item .history-game-body__table-main .table-item__top h4{
+
+        font-size: 13px;
+    }
+.tickets-body{
+
+     .tab-content ul.content-list li.content-item{
+         font-size: 12px;
+     }
+ }
+}
 @media (max-width: 1000px) {
     .cat-tournament__header-bottom-right {
         flex-direction: row-reverse;
@@ -1660,6 +1714,9 @@
 }
 
 @media (max-width: 768px) {
+    .favorite-matches-body__main .favorite-matches__item{
+        max-width: unset;
+    }
     .financial-records-body__header-title{
         width: 100% !important;
     }
@@ -1677,18 +1734,6 @@
         display: none !important; /* Hide separators on small screens */
     }
 
-    .financial-records-body__header-left a {
-        flex: 1 1 45%; /* Two items per row */
-        text-align: center;
-        margin: 5px 0;
-        border-radius: 5px;
-        padding: 5px;
-        color: white;
-        background-color: #28a745 !important;
-        &:hover, &:focus {
-            background-color: #1e7e34 !important;
-        }
-    }
 
     .bg-index-1 {
         right:0;
@@ -1837,9 +1882,7 @@
     .awards-notice .icon-alert-circle {
         margin: initial;
     }
-    .financial-records-body__header {
-        flex-wrap: wrap;
-    }
+
     .financial-records-body__header-title {
         width: 29%;
         order: 0;
@@ -2200,7 +2243,7 @@
         display: none;
     }
     .header-panel__number-pic-login {
-        bottom: 27px;
+        //bottom: 27px;
         left: 20px;
     }
     .header-panel .header-bottom__left {
@@ -2211,10 +2254,13 @@
         max-width: inherit;
         min-width: 265px;
     }
-    .match-item {
+    .match-item:not(.set-result) {
         grid-template-columns: 1fr !important;
         padding: 15px !important;
         border-bottom: 2px solid #e9ecef !important;
+    }
+    .match-item.set-result {
+        margin-right: auto;
     }
     .step-title + .match-item {
         display: none !important;
@@ -2259,16 +2305,7 @@
         margin-bottom: 10px;
     }
 }
-    .tab-title {
-        flex-wrap: wrap !important;
-        margin: 10px 0;
-    }
 
-    .tab-title__item {
-        padding: 8px 15px !important;
-        font-size: 14px !important;
-        margin: unset !important;
-    }
     .message-body__header-tabs{
         margin-right: 0 !important;
     }
@@ -2311,9 +2348,42 @@
     .tournament__top-header-left{
         width: 100%
     }
+
+    .profile__tab-ttl {
+        padding: 8px 10px;
+    }
+
+
+
+    .overlay .content {
+        position: relative;
+    }
+
+
+    .profile__tab-title {
+        white-space: nowrap;
+        justify-content: flex-start;
+    }
+    .profile__tab-ttl::after{
+        bottom: -6px;
+    }
+    .profile__tab-ttl::before{
+        bottom: -7px;
+    }
+    .account-setting-body__form .reset-password__form label {
+        width: 100%;
+        max-width: unset;
+    }
+
 }
 
 @media (max-width: 576px) {
+    .results_beraket__buttom-left{
+        flex-direction: column;
+    }
+    .results_beraket__buttom-left ins {
+        font-size: 30px;
+    }
     .question-box{
         width: 80%;
     }
@@ -3023,9 +3093,32 @@
     .content-item {
         width: 100% !important;
     }
+    .profile__profile-info-left{
+        border-right: 2px solid rgba(166, 164, 164, 0.35);
+    }
 }
+@media (max-width: 488px) {
 
+    .cat-tournament__header-bottom-left ul {
+        filter: initial !important;
+        transform: initial !important;
+        margin-bottom: 15px;
+    }
+    .cat-tournament__header-bottom-search input {
+        position: unset;
+        visibility: visible !important;
+        opacity: 1 !important;
+        padding: 10px 21px;
+        min-width: initial;
+        max-width: 260px;
+    }
+}
 @media (max-width: 460px) {
+    .tip__slider-content-info li:nth-of-type(4), .tip__slider-content-info li:last-of-type{
+        margin-right: unset;
+        margin-left: unset;
+    }
+
     .renge-title {
         right: 0;
         left: 0;
@@ -3076,19 +3169,7 @@
     .cat-tournament__header-bottom-left {
         flex-direction: column;
     }
-    .cat-tournament__header-bottom-left ul {
-        filter: initial !important;
-        transform: initial !important;
-        margin-bottom: 15px;
-    }
-    .cat-tournament__header-bottom-search input {
-        position: unset;
-        visibility: visible !important;
-        opacity: 1 !important;
-        padding: 10px 21px;
-        min-width: initial;
-        max-width: 260px;
-    }
+
     .faq-creat-left__main input {
         max-width: 300px;
         font-size: 13px;

@@ -28,8 +28,8 @@
     <div class="favorite-matches-body">
 
                 <div class="message-body__header row">
-                    <div class="message-body__header-title mb-3 mb-lg-0">پست های ذخیره شده</div>
-                    <div class="message-body__header-tabs col-lg-6 mb-3 mb-lg-0 mr-0 mr-lg-4" style=" flex-grow: 1;  margin-right: 49px;">
+                    <div class="message-body__header-title">پست های ذخیره شده</div>
+                    <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
                         <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
                             <div class="tab-title__item {{ $requestData->get('type')==0  ?  "active" : "" }}  "  >
                                 <a href="{{route('dashboard.blogs.followings', ['type' => 0])}}">پست های خودم  </a>

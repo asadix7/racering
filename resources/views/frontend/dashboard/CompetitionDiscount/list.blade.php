@@ -101,17 +101,17 @@
                                 `<a href="${row.url}"><span>حذف</span>
                                             </a>` ;
                             html += `<ul class="content-list">
-                                        <li class="item__code content-item">${row.id}</li>
-                                        <li class="item__title content-item"><a href="${row.competition}">${row.competition}</a></li>
-                                        <li class="item__title content-item" style="word-break: break-all;">${row.code}</li>
-                                        <li class="item__title content-item">${row.amount}</li>
+                                        <li class="item__code content-item text-center justify-content-center">${row.id}</li>
+                                        <li class="item__title content-item text-center justify-content-center"><a href="${row.competition}">${row.competition}</a></li>
+                                        <li class="item__title content-item text-center justify-content-center" style="word-break: break-all;">${row.code}</li>
+                                        <li class="item__title content-item text-center justify-content-center">${row.amount}</li>
 
 
-                                        <li class="item__update-date content-item">${row.created_at}</li>
+                                        <li class="item__update-date content-item justify-content-center text-center">${row.created_at}</li>
 
-                                        <li class="item__status content-item">${row.status}</li>
+                                        <li class="item__status content-item justify-content-center text-center">${row.status}</li>
 
-                                        <li class="item__action content-item">
+                                        <li class="item__action content-item justify-content-center text-center">
                                            ${DeleteUlr}
                                         </li>
                                     </ul>`;

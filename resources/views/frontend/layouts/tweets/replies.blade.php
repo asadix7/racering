@@ -5,7 +5,7 @@
         {{-- بررسی وجود پاسخ‌های تو در تو --}}
         @if(isset($reply['replies']) && count($reply['replies']) > 0)
             <div class="nested-replies">
-                @include('frontend.layouts.tweets.replies', ['replies' => $reply['replies']])
+{{--                @include('frontend.layouts.tweets.replies', ['replies' => $reply['replies']])--}}
             </div>
         @endif
     </div>

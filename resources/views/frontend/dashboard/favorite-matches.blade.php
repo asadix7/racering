@@ -13,6 +13,7 @@
         }
 
         .message-body__header {
+            flex-wrap:wrap;
             font-size: 14px;
             font-weight: 700;
             margin-left: 29px;
