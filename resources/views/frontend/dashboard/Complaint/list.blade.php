@@ -107,19 +107,19 @@
                                                 -
                                             <span>${row.matchResult.guest.displayNameLink} ( ${row.matchResult.guest.score}) <span>`;
                             }
-                            html += `<ul class="content-list" style="background: #fbfbfb;">
-                                        <li class="item__code content-item">${row.complaintID}</li>
-                                        <li class="item__title content-item"><a href="${row.url}">${row.subject}</a></li>
-                                        <li class="item__title content-item">${row.nameWithLink}</li>
-                                        <li class="item__title content-item">${row.competitionManageUrl}</li>
+                            html += `<ul class="content-list">
+                                        <li  data-value="شماره" class="item__code content-item">${row.complaintID}</li>
+                                        <li  data-value="عنوان" class="item__title content-item"><a href="${row.url}">${row.subject}</a></li>
+                                        <li  data-value="درخواست دهنده" class="item__title content-item">${row.nameWithLink}</li>
+                                        <li  data-value="مسابقه" class="item__title content-item">${row.competitionManageUrl}</li>
 
-                                        <li class="item__title content-item">
+                                        <li class="item__title content-item"  data-value="نتیجه بازی">
                                             ${matchData}
                                         </li>
-                                        <li class="item__update-date content-item">${row.lastUpdate}</li>
+                                        <li class="item__update-date content-item"  data-value="بروزرسانی">${row.lastUpdate}</li>
 
-                                        <li class="item__status content-item text-center justify-content-start">${row.complaintStatus}</li>
-                                        <li class="item__action content-item justify-content-center">
+                                        <li  data-value="وضعیت" class="item__status content-item text-center justify-content-start">${row.complaintStatus}</li>
+                                        <li  data-value="عملیات"class="item__action content-item justify-content-center">
                                             <a href="${row.url}"><span class="icon icon-eye bg-success text-white p-2" style="border-radius:5px;"></span>
                                             </a>
                                         </li>

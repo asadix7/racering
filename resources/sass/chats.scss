@@ -132,6 +132,19 @@
                 }
 
                 .user-info {
+                    .btn-menu {
+                        border-radius: 12px;
+                        border: 1px solid rgb(230, 231, 239);
+                        padding: 15px;
+                        cursor: pointer;
+                        transition: all 0.2s ease-in-out;
+                        i {
+                            color: rgb(221, 41, 63);
+                        }
+                        &:hover {
+                            border-color: #dd293fff;
+                        }
+                    }
                     display: flex;
                     align-items: center;
                     justify-content: flex-end;
@@ -173,7 +186,7 @@
                 height: 437px;
                 padding: 31px 34px;
                 row-gap: 7px;
-                max-width: 1086px;
+                //max-width: 1086px;
                 .jspPane {
                     display: flex;
                     flex-direction: column-reverse;
@@ -184,6 +197,7 @@
 
             &__form {
                 margin-top: 21px;
+                margin-bottom: 21px;
 
                 form {
                     display: flex;
@@ -268,7 +282,7 @@
                     button {
                         border-radius: 12px;
                         background-color: rgb(62, 177, 81);
-                        padding: 15px 25px;
+                        padding: 10px 25px;
                         i {
                             color: white;
                             font-size: 23px;
@@ -312,20 +326,21 @@
                         color: rgb(175, 178, 198);
                     }
                 }
+                #chat-search-box{
 
-                .btn-menu {
-                    border-radius: 12px;
-                    border: 1px solid rgb(230, 231, 239);
-                    padding: 15px;
-                    cursor: pointer;
-                    transition: all 0.2s ease-in-out;
-                    i {
-                        color: rgb(221, 41, 63);
-                    }
-                    &:hover {
-                        border-color: #dd293fff;
-                    }
+                    width: calc(100% - 16px);
+                    display: none;
+                    height: 200px;
+                    position: absolute;
+                    background-color: white;
+                    border-radius: 10px;
+                    top: 50px;
+                    z-index: 200;
+                    box-shadow: rgba(196, 202, 220, 0.75) 0px 3px 0px;
+                    border: 1px solid rgb(206, 211, 228);
+                    overflow: auto;
                 }
+
             }
             .user-list {
                 width: 100%;
@@ -362,11 +377,11 @@
 
 .user-card {
     display: flex;
-    justify-content: space-between;
+    //justify-content: space-between;
     align-items: center;
     flex-direction: row-reverse;
     padding: 11px 16px;
-    border-radius: 12px;
+    border-radius: 5px;
     column-gap: 18px;
     cursor: pointer;
     transition: all 0.3s ease-in-out;
@@ -409,10 +424,10 @@
         flex-direction: column;
         align-items: flex-end;
         justify-content: center;
-        max-width: 151px;
+        //max-width: 151px;
         flex-grow: 1;
         .username {
-            max-width: 151px;
+            //max-width: 151px;
             color: rgb(39, 50, 61);
             font-size: 15px;
             font-weight: 700;
@@ -723,3 +738,37 @@
 .tippy-content {
     font-weight: 700 !important;
 }
+
+@media (max-width: 992px) {
+
+.chat-main__body {
+    position: relative;
+    overflow: hidden;
+}
+
+.sidebar {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    height: 100%;
+    width: 100% !important;
+    max-width: unset !important;
+    transition: right 0.3s ease-in-out, left 0.3s ease-in-out;
+    z-index: 10;
+    background-color: white;
+}
+
+.sidebar.active {
+    left: 0;
+}
+
+.chat-history {
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s ease-in-out;
+}
+    .chat-main__body .sidebar__top{
+        padding: 16px;
+    }
+}
+

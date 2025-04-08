@@ -35,7 +35,7 @@
                                         @if($match->has_host())
                                             <div class="{{ $match->winner === $match->host_id?'winner-brackt':'loser-brackt' }}">
                                                 <em>{{$match->host->score()}}</em>
-                                                <img src="{{$match->host->participant->avatar('xs')}}" alt="{{$match->host->displayName()}}" class="pic-abator-braket">
+                                                <img src="{{$match->host->participant->avatar('xs')}}"  class="pic-abator-braket">
                                                 {{$match->host->displayName()}}
                                                 <span class="score">{{$match->host_score}}</span>
                                                 {!! !$match->isFinal() && $match->winner === $match->host_id?'<i class="icon-eleman2"></i>':'' !!}
@@ -44,7 +44,7 @@
                                         @if($match->has_guest())
                                             <div class="{{ $match->winner === $match->guest_id?'winner-brackt':'loser-brackt' }}">
                                                 <em>{{$match->guest->score()}}</em>
-                                                <img src="{{$match->guest->participant->avatar('xs')}}" alt="{{$match->guest->displayName()}}" class="pic-abator-braket">
+                                                <img src="{{$match->guest->participant->avatar('xs')}}"  class="pic-abator-braket">
                                                 {{$match->guest->displayName()}}
                                                 <span class="score">{{$match->guest_score}}</span>
                                                 {!! !$match->isFinal() && $match->winner === $match->guest_id?'<i class="icon-eleman2"></i>':'' !!}
@@ -64,3 +64,22 @@
         </div>
     @endif
 </div>
+        <script>
+            document.querySelectorAll('.matchItem[data-number]').forEach(outerDiv => {
+            const num = parseInt(outerDiv.getAttribute('data-number'));
+            const mod = num % 6; // Position in the 6-item cycle
+            const innerDiv = outerDiv.querySelector('div'); // Target the inner div
+
+                // Add the appropriate class based on modulo
+                if (mod === 1 || mod === 2) {
+                    innerDiv.classList.add('blue');
+                    // outerDiv.classList.add('red');
+                } else if (mod === 3 || mod === 4) {
+                    innerDiv.classList.add('green');
+                    // outerDiv.classList.add('blue');
+                } else if (mod === 5 || mod === 0) {
+                    innerDiv.classList.add('red');
+                    // outerDiv.classList.add('green');
+                }
+        });
+</script>

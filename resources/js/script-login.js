@@ -2,12 +2,12 @@ $(function () {
 	/* show password */
 	$('.show-pass').on('click', function () {
 
-		if ($(this).siblings('input').attr('type') == 'password')
-			$('.pass-user').prop('type', 'text'),
-				$('.show-pass').addClass('ative-pass');
+		if ($(this).prev().attr('type') == 'password')
+			$(this).prev().prop('type', 'text'),
+				$(this).addClass('ative-pass');
 		else
-			$('.pass-user').prop('type', 'password'),
-				$('.show-pass').removeClass('ative-pass');
+			$(this).prev().prop('type', 'password'),
+				$(this).removeClass('ative-pass');
 
 		return false;
 	});

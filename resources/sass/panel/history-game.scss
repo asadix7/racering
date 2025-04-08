@@ -114,6 +114,7 @@
             color: #545b62;
             font-size: 15px;
             font-weight: 700;
+            padding-left: 10px;
           }
           .table-item__top{
             &-name-match{
@@ -202,6 +203,7 @@
                 font-size: 19px;
                 font-weight: 700;
                 margin-left: 2px;
+
               }
             }
           }
@@ -295,8 +297,4 @@
     }
     
   }
-}
-
-.history-game-body{
-  flex-wrap: wrap;
 }

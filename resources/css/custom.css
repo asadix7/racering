@@ -783,7 +783,7 @@ input.input-text {
 /* end of single tournament */
 .winner-name .icon-crown {
     color: #F8C52B;
-    font-size: 12px;
+    font-size: 10px;
 }
 .winners .winners-body .swiper {
     width: 100%;
@@ -831,7 +831,7 @@ input.input-text {
 .chat-main__body .sidebar .user-list ul {
     width: 100% !important;
     height: 500px;
-    overflow: scroll !important;
+    overflow: auto !important;
 
 }
 .game-ids div:nth-child(odd){background-color:rgba(0,0,0,.05)}
@@ -854,4 +854,17 @@ input.input-text {
 }
 .table-item__top-rate .showBTN{
     padding: 5px 5px;
+}
+
+.checkouts .matches-body__table-item .table-item__top-date.custom{
+    width: 15% !important;
+}
+
+.checkouts .matches-body__table-item .table-item__top-type-game.custom{
+    width: 15% !important;
+}
+.history-game-body__table-item .history-game-body__table-main .table-item__top .table-item__top-rate-number{
+    min-width: 10%;
+    text-align: center;
+    margin-left: 3px;
 }

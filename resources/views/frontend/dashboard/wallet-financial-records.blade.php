@@ -28,8 +28,8 @@
 
     </style>
 
-    <div class="matches-body">
-        <div class="matches-body__header">
+    <div class="checkouts matches-body">
+        <div class="matches-body__header flex-wrap">
             <h4 class="header__text">پرداخت ها</h4>
 
             <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
@@ -49,9 +49,9 @@
             </div>
 
 
-            <form action="">
+            <form class="mb-1" action="">
                 <label>
-                    <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
+                    <input class="message-search__input font-weight-bold m-0" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                 </label>
                 <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
             </form>

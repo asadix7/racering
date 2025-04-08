@@ -1,8 +1,8 @@
 <html lang="fa" id="top" dir="rtl">
 @include('frontend.layouts.helmet')
 <body>
-    <section class="chat-main">
-        <div class="container">
+    <section class="chat-main " style="align-items: unset">
+        <div class="container" style="margin-top: 4rem;">
             <div class="chat-main__header">
                 <div class="chat-main__header-right">
                     <i class="icon-message2 chat-icon"></i>
@@ -24,6 +24,8 @@
                             </ul>
                         </div>
                         <div class="user-info">
+                            <span class="btn-menu d-lg-none"><i class="icon-list"></i></span>
+
                             <img src="" alt="">
                             <div>
                                 <h2>لطفا یکی از کاربران را انتخاب کنید</h2>
@@ -40,10 +42,15 @@
                     <div class="chat-history__form">
                         <form autocomplete="off" action="" id="send-message-form" enctype="multipart/form-data">
                             @csrf
-                            <span class="emoji-panel"><i class="icon-remove-circle"></i></span>
+                            <button data-tippy-content="ارسال پیام" type="submit"><i class="icon-help-arr-t-r"></i></button>
+
+                            <span data-tippy-content="ارسال فایل ضمیمه" class="btn-attach"><i class="icon-attach"></i></span>
+
                             <div>
-                                <input autocomplete="off" id="input-message-text" class="input-message" type="text"
-                                    placeholder="پیام خود را بنویسید ...">
+
+                                <textarea style="background: #eeeeee87;border-radius: 5px;
+  padding: 10px;" autocomplete="off" id="input-message-text" class="input-message" type="text"
+                                    placeholder="پیام خود را بنویسید ..." rows="1" ></textarea>
                                 <div class="attach-container">
                                     <label for="file">
                                         <span class="choose-file" data-type="photo"
@@ -59,26 +66,16 @@
                                     <span id="file-name-selected">لطفا یک فایل انتخاب کنید...</span>
                                 </div>
                             </div>
-                            <span data-tippy-content="ارسال فایل ضمیمه" class="btn-attach"><i class="icon-attach"></i></span>
-                            <button data-tippy-content="ارسال پیام" type="submit"><i class="icon-help-arr-t-r"></i></button>
+                            <span class="emoji-panel" style="padding-top: 5px;">☺️</span>
+
                         </form>
                     </div>
                 </div>
-                <div class="sidebar">
-                    <div class="sidebar__top">
+                <div class="sidebar active">
+                    <div class="sidebar__top position-relative">
                         <input id="chat-search" type="search" placeholder="جستجو پیام و مخاطب ...">
-                        <span class="btn-menu"><i class="icon-list"></i></span>
                         <div id="chat-search-box" style="
-                          width: 250px;
-                            height: 200px;
-                            position: absolute;
-                            background-color: white;
-                            border-radius: 10px;
-                            top: 25%;
-                            z-index: 200;
-                            box-shadow: 0px 3px 0px rgba(196, 202, 220, 0.75);
-                            border: 1px solid #ced3e4;
-                            display: none;
+
 
                         "></div>
                     </div>

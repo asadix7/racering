@@ -9,7 +9,7 @@
 
         @endphp
 
-        <div class="competition-stages__participant">
+        <div class="competition-stages__participant px-2" style="flex-wrap: wrap; gap:10px;">
             @if($match->has_host())
                 <div class="competition-stages__participant-right">
                     <a href="{{$match->host->participant->url()}}" title="{{$match->host->displayName()}}" class="competition-stages__participant-name">

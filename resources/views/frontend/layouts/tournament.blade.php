@@ -18,7 +18,7 @@
               @if(!empty($resultTabView))
                    <div data-tab="apps-b2" data-parent="popular" class="tab-title-berakrt">نتایج</div>
                    <div data-tab="rankingTab" data-parent="popular" class="tab-title-berakrt"> جدول رده بندی و شرکت کنندگان </div>
-              @endif
+            @endif
 
                 <div data-tab="apps-b3" data-parent="popular" class="tab-title-berakrt">اطلاعیه ها</div>
                 <div data-tab="apps-b4" data-parent="popular" class="tab-title-berakrt">گزارشات</div>
@@ -139,6 +139,7 @@
                                     <span class="ellipsis">...</span>
                                 @elseif($page == $currentPage + $range + 1 && $currentPage + $range < $totalPages - 1)
                                     <span class="ellipsis">...</span>
+
                                 @endif
                             @endfor
                         </div>
@@ -532,12 +533,16 @@
                     // Update pagination
                     const perPage = response.perPage;
                     const countAll = response.countAll;
+                    console.log(countAll)
                     const totalPages = Math.ceil(countAll / perPage);
+                    console.log(totalPages)
                     const currentPage = parseInt(data.page) || 1; // Get current page from the clicked element
-                    const range = 1; // Same range as in Blade
+                    const range = 2; // Same range as in Blade
 
                     let paginationRender = '';
                     for (let page = 1; page <= totalPages; page++) {
+                        console.log(page)
+                        console.log(currentPage)
                         if (page === 1 || page === 2 || page === totalPages || (page >= currentPage - range && page <= currentPage + range)) {
                             paginationRender += `<span data-page="${page}" data-action="logs" onclick="actions(this)" ${page === currentPage ? 'class="active"' : ''}>${page}</span>`;
                         } else if (page === currentPage - range - 1 && currentPage - range > 2) {

@@ -28,8 +28,8 @@
 
     </style>
 
-    <div class="matches-body">
-        <div class="matches-body__header">
+    <div class="checkouts matches-body">
+        <div class="matches-body__header flex-wrap">
             <h4 class="header__text">پرداخت ها</h4>
 
             <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
@@ -105,10 +105,10 @@
                                         <h5 class="matches__item-head-type-game text-center"> ردیف</h5>
                                         <h5 class="matches__item-head-name-match text-center">بابت</h5>
                                         <h5 class="matches__item-head-date text-center">مبلغ  <span>تومان</span> </h5>
-                                        <h5 class="matches__item-head-date text-center" style="width:15% !important;">تاریخ</h5>
-                                        <h5 class="matches__item-head-type-game text-center" style="width:15% !important;"> وضعیت</h5>
+                                        <h5 class="matches__item-head-date text-center custom">تاریخ</h5>
+                                        <h5 class="matches__item-head-type-game text-center custom"> وضعیت</h5>
 
-                                        <h5 class="matches__item-head-type-game text-center" style="width:15% !important;"> توضیحات</h5>
+                                        <h5 class="matches__item-head-type-game text-center custom"> توضیحات</h5>
 
                                     </li>`;
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
@@ -138,10 +138,10 @@
 
                                             <h4 data-value="مبلغ" class="table-item__top-date ${colorClass} text-center">${rowItem.amount}</h4>
 
-                                            <h4 data-value="تاریخ" class="table-item__top-date text-center" style="width:15% !important;">${rowItem.createdAt}</h4>
-                                            <h4 data-value="وضعیت" class="table-item__top-type-game green text-center" style="width:15% !important;">${typeOfAction}</h4>
+                                            <h4 data-value="تاریخ" class="table-item__top-date text-center custom">${rowItem.createdAt}</h4>
+                                            <h4 data-value="وضعیت" class="table-item__top-type-game green text-center custom">${typeOfAction}</h4>
 
-                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green text-center" style="width:15% !important;">${details}</h4>
+                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green text-center custom">${details}</h4>
 
 
                                         </div>

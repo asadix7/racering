@@ -628,7 +628,7 @@ class User extends Authenticatable
     {
         $avatar = $this->meta()->with('media')->latest()->firstWhere(['key' => 'avatar']);
         if (is_null($avatar) || is_null($avatar->media)) {
-            $avatar = "https://www.gravatar.com/avatar/" . md5(strtolower(trim($this->email))) . "?d=mp";
+            $avatar = asset('/assets/img/default.jpg');
             $size   = config("app.media.users.cropSizes.{$type}");
             if (!is_null($size)) {
                 $avatar .= "&s={$size['w']}";

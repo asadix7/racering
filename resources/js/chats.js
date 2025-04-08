@@ -39,10 +39,6 @@ new EmojiPicker({
             selector: ".emoji-panel",
             insertInto: ".input-message",
         },
-        {
-            selector: ".emoji-panel .icon-remove-circle",
-            insertInto: ".input-message",
-        },
     ],
     closeButton: true,
     specialButtons: "#dd293fff",
@@ -162,11 +158,12 @@ function userChatListCardComponents(userData) {
 
     updateLastMessageSeenStatus(lastMessage)
 
+    const isActive = currentChatId && currentChatId == chat_id ? 'active' : '';
 
     let unreadCountValue = unreadCount
         ? `<span class="unread">${unreadCount}</span>`
         : false;
-    return `<li class="user-card" data-id="${chat_id}">
+    return `<li class="user-card ${isActive}" data-id="${chat_id}">
                 <div class="user-card__img ${isOnline ? "active-user" : ""}">
                     <img src="${avatar}" alt="">
                 </div>
@@ -221,8 +218,13 @@ function userListCount({ type, count }) {
 
 
 $(".chat-main").on("click", ".user-card", function () {
-    currentChatId = $(this).data("id");
-    selectChatDataFormChatlist(currentChatId)
+    let currentChatId = $(this).data("id");
+    $('.user-card').removeClass('active');
+    $(this).addClass("active");
+    const url = new URL(window.location.href);
+    url.searchParams.set('chat_id', currentChatId);
+    window.history.pushState({}, document.title, url);
+    selectChatDataFormChatlist(currentChatId);
 });
 
 function selectChatDataFormChatlist(currentChatId){
@@ -240,8 +242,8 @@ function changeUserTopData({ displayName, avatar, isOnline, lastSeen }) {
     let userInfo = $(".user-info");
     let profile = userInfo.find("img");
     let username = userInfo.find("h2");
-    let status = userInfo.find("span");
-
+    let status = $(userInfo.find("span")[1]);
+    console.log(status)
     profile.attr("src", avatar);
     username.text(displayName);
 

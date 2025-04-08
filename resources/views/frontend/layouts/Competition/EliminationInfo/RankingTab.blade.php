@@ -4,10 +4,10 @@
             <tr>
                 <th>رتبه</th>
                 <th><span>نام بازیکن</span></th>
-                <th>تعداد برد</th>
-                <th>تعداد باخت</th>
-                <th>تعداد تساوی</th>
-                <th>کسب امتیاز</th>
+                <th>برد</th>
+                <th>باخت</th>
+                <th>تساوی</th>
+                <th>امتیاز</th>
                 <th>جایزه</th>
             </tr>
             @foreach($participants as $participant)

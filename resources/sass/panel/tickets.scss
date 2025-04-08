@@ -59,6 +59,9 @@
   }
   
   .content-list{
+    &:nth-of-type(2n +1){
+      background: #fbfbfb;
+    }
     .content-item{
       padding: 26px 0 !important;
       padding-left: 10px !important;

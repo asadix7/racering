@@ -53,7 +53,7 @@ class LogsCommand implements Command
                     'time' => verta($item->created_at)->formatDifference(),
                 ];
             })->toArray();
-        $results = array_merge($results,[                'perPage' => $perPage,
+        $results = array_merge($results,['perPage' => $perPage,
             'countAll' => $countAll]);
         return $results;
     }

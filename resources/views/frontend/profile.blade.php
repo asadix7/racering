@@ -107,11 +107,11 @@
                 @endif
             </div>
             <div class="profile__profile-info">
-                <div class="profile__profile-info-right">
+                <div class="profile__profile-info-right" style="max-width: 70%">
                     <div class="profile__profile-info-right-t">
                         <i class="icon-message2"></i>
                         <span>استاتوس </span>
-                        <em>{{limit_text($user->status(), 255)}}</em>
+                        <em class="overflow-hidden pl-2 text-justify" title="{{$user->status()}}">{{Str::limit($user->status(), 255)}}</em>
                     </div>
                     <div class="profile__profile-info-right-b">
                         <div class="profile__profile-users-count">
@@ -122,11 +122,11 @@
                             <span>{{$user->countFollowings()}}</span>
                             <em>دنبال شونده</em>
                         </div>
-                        <div class="profile__profile-update">
+                        <div class="profile__profile-update d-none d-md-flex">
                             <span>آخرین آپدیت</span>
                             <em>{{$user->lastSeen()}}</em>
                         </div>
-                        <div class="profile__profile-update">
+                        <div class="profile__profile-update d-none d-md-flex">
                             <span> عضویت</span>
                             <em>{{verta($user->created_at)->format('l j %B Y')}} </em>
                         </div>
@@ -159,7 +159,7 @@
                 </div>
                 <div class="profile__profile-info-left">
                     @if($socials->count() > 0)
-                        <div class="profile__profile-info-social">
+                        <div class="profile__profile-info-social d-none d-md-flex">
                             <ul>
                                 @foreach($socials as $social)
                                     <li>
@@ -206,7 +206,7 @@
                         </div>
                         <a href="{{$user->chatUrl()}}" class="profile__profile-info-msg">
                             <i class="icon-message2"></i>
-                            ارسال پیام
+                            <span>ارسال پیام</span>
                         </a>
                    @endif
 
@@ -584,26 +584,26 @@
                                         <div class="profile__post-types-content">
                                             <span class="mx-auto">نوع پست مورد نظرتان را انتخاب کنید</span>
                                             <div class="profile__post-types">
-                                                <div class="row p28">
-                                                    <div class="col-xl-6 col-lg-6 col-12">
+                                                <div class="row p28 justify-content-center">
+                                                    <div class="col-6" style="max-width: 250px">
                                                         <span data-tab="text" class="profile__post-types-item">
                                                             <i class="icon-text"></i>
                                                             <em>پست متنی</em>
                                                         </span>
                                                     </div>
-                                                    <div class="col-xl-6 col-lg-6 col-12">
+                                                    <div class="col-6" style="max-width: 250px">
                                                         <span data-tab="photo" class="profile__post-types-item">
                                                             <i class="icon-camera"></i>
                                                             <em>پست عکس</em>
                                                         </span>
                                                     </div>
-                                                    <div class="col-xl-6 col-lg-6 col-12">
+                                                    <div class="col-6" style="max-width: 250px">
                                                         <span data-tab="video" class="profile__post-types-item">
                                                             <i class="icon-video-pl"></i>
                                                             <em>پست ویدیویی</em>
                                                         </span>
                                                     </div>
-                                                    <div class="col-xl-6 col-lg-6 col-12">
+                                                    <div class="col-6" style="max-width: 250px">
                                                         <span data-tab="audio" class="profile__post-types-item">
                                                             <i class="icon-music"></i>
                                                             <em>پست صوتی</em>
@@ -637,7 +637,7 @@
                                                     </div>
                                                     <div data-tab="photo" data-parent="media_types"
                                                          class="profile__types-tab-ttl">
-                                                        <i class="icon-camera" style="color: rgba(30, 35, 40, 0.9);"></i>
+                                                        <i class="icon-camera"></i>
                                                     </div>
                                                     <div data-tab="video" data-parent="media_types"
                                                          class="profile__types-tab-ttl">

@@ -8864,7 +8864,7 @@ input.input-text {
 /* end of single tournament */
 .winner-name .icon-crown {
     color: #F8C52B;
-    font-size: 12px;
+    font-size: 10px;
 }
 .winners .winners-body .swiper {
     width: 100%;
@@ -8912,7 +8912,7 @@ input.input-text {
 .chat-main__body .sidebar .user-list ul {
     width: 100% !important;
     height: 500px;
-    overflow: scroll !important;
+    overflow: auto !important;
 
 }
 .game-ids div:nth-child(odd){background-color:rgba(0,0,0,.05)}
@@ -8935,6 +8935,19 @@ input.input-text {
 }
 .table-item__top-rate .showBTN{
     padding: 5px 5px;
+}
+
+.checkouts .matches-body__table-item .table-item__top-date.custom{
+    width: 15% !important;
+}
+
+.checkouts .matches-body__table-item .table-item__top-type-game.custom{
+    width: 15% !important;
+}
+.history-game-body__table-item .history-game-body__table-main .table-item__top .table-item__top-rate-number{
+    min-width: 10%;
+    text-align: center;
+    margin-left: 3px;
 }
 /**
  * selectize.css (v0.12.6)
@@ -14281,16 +14294,6 @@ body {
   padding-top: 20px;
   margin-bottom: 36px;
 }
-.header-top:before {
-  content: "";
-  position: absolute;
-  bottom: -16px;
-  right: 0;
-  left: 0;
-  height: 1px;
-  background-color: #e8ecef;
-  background-image: linear-gradient(to right, #ffffff 0%, #e8ecef 50%, #ffffff 100%);
-}
 .header-top__right {
   display: flex;
   align-items: center;
@@ -17439,6 +17442,7 @@ input#invite_input {
   color: #545b62;
   font-size: 15px;
   font-weight: 700;
+  padding-left: 10px;
 }
 .history-game-body__table-item .history-game-body__table-main .table-item__top .table-item__top-name-match,
 .matches-body__table-item .history-game-body__table-main .table-item__top .table-item__top-name-match,
@@ -17978,10 +17982,6 @@ input#invite_input {
 .reply-ticket-body__pagination ul li.active,
 .new-ticket-body__pagination ul li.active {
   color: #dd293f;
-}
-
-.history-game-body {
-  flex-wrap: wrap;
 }
 
 .matches-body__table-item .matches__item-head-name-match {
@@ -18725,13 +18725,26 @@ input#invite_input {
 
 .account-setting-body__header {
   border-bottom: 1px solid #e9ecee;
+  flex-direction: column;
+  gap: 15px;
+  align-items: unset !important;
+}
+.account-setting-body__header .titles {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 .account-setting-body__header-title {
   flex-grow: 1;
   color: #959ea6;
-  font-size: 17px;
+  font-size: 14px;
   font-weight: 700;
   margin-bottom: 34px;
+  cursor: pointer;
+}
+.account-setting-body__header-title.active {
+  color: #dd293f;
 }
 .account-setting-body__form button.btn__submit {
   background-color: #3eb151;
@@ -20086,6 +20099,9 @@ input#invite_input {
 .tickets-body__title .item__action, .tickets-body .content-list .item__action {
   width: 10.14% !important;
   text-align: left;
+}
+.tickets-body .content-list:nth-of-type(2n +1) {
+  background: #fbfbfb;
 }
 .tickets-body .content-list .content-item {
   padding: 26px 0 !important;
@@ -21864,7 +21880,6 @@ input[type=radio]:not(.switch):after {
   z-index: 3;
   border-radius: 15px;
   max-height: 228px;
-  max-width: 1500px;
 }
 .tournament .baner-header-tournament__blur {
   width: 100%;
@@ -22869,31 +22884,29 @@ input[type=radio]:not(.switch):after {
 .competition-stages__participant-right {
   display: flex;
   align-items: center;
-  margin-left: 80px;
+}
+.competition-stages__participant-right .competition-stages__participant-score::after {
+  content: " -";
+  position: absolute;
 }
 .competition-stages__participant-left {
   display: flex;
   align-items: center;
   position: relative;
 }
-.competition-stages__participant-left:before {
-  content: "";
-  position: absolute;
-  width: 1px;
-  top: -3px;
-  bottom: -3px;
-  background-color: #eaedef;
-  right: -40px;
-}
 .competition-stages__participant-name {
   color: #545b62;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   margin-left: 13px;
+  max-width: 150px;
+  overflow-x: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .competition-stages__participant-name--name-two {
   margin-left: initial;
-  margin-right: 16px;
+  margin-right: 13px;
 }
 .competition-stages__participant-pic {
   width: 27px;
@@ -22905,7 +22918,7 @@ input[type=radio]:not(.switch):after {
 }
 .competition-stages__participant-score {
   color: #dd293f;
-  font-size: 21px;
+  font-size: 15px;
   font-weight: 700;
   margin-right: 46px;
   text-decoration: none;
@@ -24022,7 +24035,6 @@ input[type=radio]:not(.switch):after {
   content: "";
   position: absolute;
   display: block;
-  background-color: #e4eaf0;
   width: 1px;
   height: 100%;
   bottom: -50%;
@@ -24032,11 +24044,19 @@ input[type=radio]:not(.switch):after {
   content: "";
   position: absolute;
   display: block;
-  background-color: #e4eaf0;
   width: 1px;
   height: 100%;
   left: -32px;
   top: -50%;
+}
+.matchItem.blue::after, .matchItem div.blue::after, .matchItem div.blue::before {
+  background: #0000f9;
+}
+.matchItem.green::after, .matchItem div.green::after, .matchItem div.green:before {
+  background: rgb(62, 177, 81);
+}
+.matchItem.red::after, .matchItem div.red::after, .matchItem div.red:before {
+  background: #DD293F;
 }
 
 .match {
@@ -24051,7 +24071,6 @@ input[type=radio]:not(.switch):after {
   content: "";
   position: absolute;
   display: block;
-  background-color: #e4eaf0;
   width: 21px;
   height: 1px;
   left: -32px;
@@ -25012,6 +25031,7 @@ input[type=radio]:not(.switch):after {
   color: #848d96;
   font-size: 14px;
   font-weight: 700;
+  width: 50%;
 }
 .profile__profile-info-right-b {
   display: flex;
@@ -25432,7 +25452,7 @@ input[type=radio]:not(.switch):after {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 214px;
+  width: 100%;
   height: 215px;
   border: 1px solid #e3e9ed;
   background-color: #ffffff;
@@ -26826,7 +26846,6 @@ input[type=radio]:not(.switch):after {
 }
 @media (max-width: 1450px) {
   .message-body__header-tabs {
-    width: 100%;
     margin: 20px 0 !important;
   }
   .wallet-body__footer {
@@ -26994,6 +27013,30 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 1200px) {
+  .history-game-body__table-item .history-game-body__table-main .table-item__top h4 {
+    padding-left: 0;
+  }
+  .table-item__top-rate-number {
+    width: unset !important;
+  }
+  .tab-content profile__tab-content {
+    margin-top: 20px;
+  }
+  .tickets-body .tickets-body__title {
+    display: none;
+  }
+  .tickets-body .content-list {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    justify-content: space-between;
+    padding: 0px 5px;
+  }
+  .tickets-body .content-list .content-item {
+    width: 100% !important;
+    display: flex;
+    justify-content: end !important;
+    margin-top: 10px;
+  }
   .financial-records-body__header-title {
     width: 100%;
   }
@@ -27017,7 +27060,6 @@ input[type=radio]:not(.switch):after {
   }
   .tab-title {
     flex-wrap: wrap !important;
-    margin: 10px 0;
   }
   .tab-title__item {
     padding: 8px 15px !important;
@@ -27321,9 +27363,6 @@ input[type=radio]:not(.switch):after {
   .profile__profile-info-right-t {
     flex-wrap: wrap;
   }
-  .profile__profile-info-right-t em {
-    width: 100%;
-  }
   .profile__baner {
     margin-bottom: 15px;
   }
@@ -27554,6 +27593,75 @@ input[type=radio]:not(.switch):after {
     flex-wrap: wrap;
     gap: 10px !important;
   }
+  .checkouts .matches-body__table-item .table-item__top-name-match {
+    width: 100% !important;
+    display: flex;
+    justify-content: end;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-name-game {
+    width: 100% !important;
+    display: flex;
+    justify-content: end;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-type-game {
+    width: 100% !important;
+    display: flex;
+    justify-content: end;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-participant {
+    width: 100% !important;
+    display: flex;
+    justify-content: end;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-date {
+    width: 100% !important;
+    display: flex;
+    justify-content: end;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-status.green {
+    width: 100% !important;
+    display: flex;
+    justify-content: end;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-progress {
+    width: 100% !important;
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-action {
+    width: 100% !important;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-action a {
+    justify-content: end !important;
+    margin-top: 10px;
+  }
+  .checkouts .matches-body__table-item .table-item__top-date.custom {
+    width: 100% !important;
+  }
+  .checkouts .matches-body__table-item .table-item__top-type-game.custom {
+    width: 100% !important;
+  }
+  .history-game-body__table-item, .history-game-body__table-item .history-game-body__table-main .table-item__top {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    justify-content: space-between;
+    padding: 0px 5px;
+  }
+  .history-game-body__table-item .history-game-body__table-main .table-item__top .content-item {
+    width: 100% !important;
+    display: flex;
+    justify-content: end !important;
+    margin-top: 10px;
+  }
 }
 @media (max-width: 1400px) {
   .history-game-body__table-item .history-game-body__table-main .table-item__top h4 {
@@ -27572,6 +27680,26 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 992px) {
+  .chat-main__body .sidebar__top #chat-search-box {
+    width: calc(100% - 32px);
+    top: 66px;
+  }
+  .profile__profile-info-right-t em {
+    width: 100%;
+  }
+  .competition-stages__participant-name {
+    max-width: 85px;
+    font-size: 12px;
+  }
+  .competition-stages__participant-left .competition-stages__participant-score {
+    font-size: 13px;
+  }
+  .competition-stages__participant-pic--pic-two {
+    margin-right: 25px;
+  }
+  .competition-stages__participant-score {
+    margin-right: 25px;
+  }
   .ranking-tables th {
     font-size: 13px;
   }
@@ -27853,7 +27981,7 @@ input[type=radio]:not(.switch):after {
     right: 122px;
   }
   .profile__profile-info-right {
-    margin-top: 80px;
+    margin-top: 125px;
   }
   .profile__profile-info-left {
     margin-top: 80px;
@@ -27861,7 +27989,7 @@ input[type=radio]:not(.switch):after {
     justify-content: center;
   }
   .profile__profile-info-center {
-    bottom: 120px;
+    bottom: 135px;
   }
   .profile__profile-info-social::after {
     display: none;
@@ -27884,6 +28012,13 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 991px) {
+  .profile__post-types-item {
+    height: 153px;
+  }
+  .profile__post-types-item i {
+    font-size: 40px;
+    margin-bottom: 15px;
+  }
   .slider-index__slide-img {
     display: none;
   }
@@ -27899,6 +28034,31 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 768px) {
+  .profile__tab-title::after {
+    bottom: -8px;
+  }
+  .competition-stages__header span {
+    padding-right: 0;
+  }
+  .competition-stages__participant-left .competition-stages__participant-score {
+    margin-right: 0;
+  }
+  .profile__post-types-item {
+    height: 100px;
+  }
+  .profile__post-types-item i {
+    font-size: 30px;
+    margin-bottom: 13px;
+  }
+  .profile__post-types-item em {
+    font-size: 14px;
+  }
+  .ranking-tables .the-first-winners-tbl td {
+    font-size: 13px;
+  }
+  .ranking-tables th {
+    font-size: 12px;
+  }
   .favorite-matches-body__main .favorite-matches__item {
     max-width: unset;
   }
@@ -28189,18 +28349,6 @@ input[type=radio]:not(.switch):after {
   .pro-body__main-right .plans .card-plan {
     margin-left: 5px;
   }
-  .history-game-body__table-item .history-game__item-head-name-match {
-    width: 20%;
-  }
-  .history-game-body__table-item .history-game-body__table-main .table-item__top .table-item__top-name-match {
-    width: 20%;
-  }
-  .history-game-body__table-item .history-game__item-head-rate {
-    width: 7.6%;
-  }
-  .history-game-body__table-item .history-game-body__table-main .table-item__top .table-item__top-status {
-    width: 15.6%;
-  }
   .tournament__sponser-content ul {
     flex-wrap: wrap;
   }
@@ -28305,10 +28453,10 @@ input[type=radio]:not(.switch):after {
   .profile__content-items {
     padding-left: 20px;
     padding-right: 20px;
-    height: 600px;
   }
   .profile__content-items-foot {
     flex-wrap: wrap-reverse;
+    justify-content: center;
   }
   .profile__types-tab-title {
     align-items: center;
@@ -28516,6 +28664,25 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 576px) {
+  .wallet-body__main-right form .form-container .input-price {
+    margin-right: auto;
+  }
+  .financial-records-body .content-item:nth-child(2n) {
+    background: #eee;
+  }
+  .financial-records-body .tab-content ul.content-list {
+    border-bottom: 4px solid #DD293F !important;
+  }
+  .checkouts .matches-body__table-item .table-item__top-type-game {
+    font-size: 13px;
+  }
+  .profile__post-types-item i {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+  .profile__post-types-item em {
+    font-size: 11px;
+  }
   .results_beraket__buttom-left {
     flex-direction: column;
   }
@@ -28940,25 +29107,6 @@ input[type=radio]:not(.switch):after {
     margin-right: auto;
     margin-top: 10px;
   }
-  .history-game-body__table-list {
-    display: flex;
-  }
-  .history-game-body__table-item {
-    flex-direction: column;
-  }
-  .history-game-body__table-item .history-game-body__table-main .table-item__top {
-    flex-direction: column;
-  }
-  .history-game-body__table-item h5 {
-    margin: 20px 0 13px;
-    width: 100% !important;
-  }
-  .history-game-body__table-item .history-game-body__table-main .table-item__top h4 {
-    width: 100% !important;
-  }
-  .history-game-body__table-item .history-game-body__table-main .table-item__top .table-item__top-name-match {
-    width: 100%;
-  }
   .fourth-results-onwards__winner-info {
     flex-direction: column;
     padding: 15px 15px;
@@ -28994,8 +29142,6 @@ input[type=radio]:not(.switch):after {
     overflow: auto;
   }
   .tournament__tab-slide .tab-title:before {
-    content: "";
-    position: absolute;
     top: 70px;
     bottom: 0;
     left: 0;
@@ -29094,7 +29240,7 @@ input[type=radio]:not(.switch):after {
     margin-top: 20px;
   }
   .profile__profile-info-center {
-    bottom: 160px;
+    bottom: 235px;
     left: 50.7%;
   }
   .profile__profile-info-center-img label > img {
@@ -29106,7 +29252,13 @@ input[type=radio]:not(.switch):after {
     max-height: 70px;
   }
   .profile__profile-fav {
-    margin-left: 5px;
+    margin-left: 15px;
+  }
+  .profile__profile-fav span {
+    display: none;
+  }
+  .profile__profile-info-msg span {
+    display: none;
   }
   .profile__profile-fav::after {
     display: none;
@@ -29186,9 +29338,6 @@ input[type=radio]:not(.switch):after {
   }
   .content-item {
     width: 100% !important;
-  }
-  .profile__profile-info-left {
-    border-right: 2px solid rgba(166, 164, 164, 0.35);
   }
 }
 @media (max-width: 488px) {
@@ -29574,6 +29723,19 @@ input[type=radio] + label {
   -moz-column-gap: 21px;
        column-gap: 21px;
 }
+.chat-main__body .chat-history__header .user-info .btn-menu {
+  border-radius: 12px;
+  border: 1px solid rgb(230, 231, 239);
+  padding: 15px;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+.chat-main__body .chat-history__header .user-info .btn-menu i {
+  color: rgb(221, 41, 63);
+}
+.chat-main__body .chat-history__header .user-info .btn-menu:hover {
+  border-color: #dd293f;
+}
 .chat-main__body .chat-history__header .user-info img {
   max-width: 47px;
   max-height: 47px;
@@ -29606,7 +29768,6 @@ input[type=radio] + label {
   height: 437px;
   padding: 31px 34px;
   row-gap: 7px;
-  max-width: 1086px;
 }
 .chat-main__body .chat-history__body .jspPane {
   display: flex;
@@ -29616,6 +29777,7 @@ input[type=radio] + label {
 }
 .chat-main__body .chat-history__form {
   margin-top: 21px;
+  margin-bottom: 21px;
 }
 .chat-main__body .chat-history__form form {
   display: flex;
@@ -29695,7 +29857,7 @@ input[type=radio] + label {
 .chat-main__body .chat-history__form form button {
   border-radius: 12px;
   background-color: rgb(62, 177, 81);
-  padding: 15px 25px;
+  padding: 10px 25px;
 }
 .chat-main__body .chat-history__form form button i {
   color: white;
@@ -29741,18 +29903,18 @@ input[type=radio] + label {
 .chat-main__body .sidebar__top #chat-search::placeholder {
   color: rgb(175, 178, 198);
 }
-.chat-main__body .sidebar__top .btn-menu {
-  border-radius: 12px;
-  border: 1px solid rgb(230, 231, 239);
-  padding: 15px;
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-}
-.chat-main__body .sidebar__top .btn-menu i {
-  color: rgb(221, 41, 63);
-}
-.chat-main__body .sidebar__top .btn-menu:hover {
-  border-color: #dd293f;
+.chat-main__body .sidebar__top #chat-search-box {
+  width: calc(100% - 16px);
+  display: none;
+  height: 200px;
+  position: absolute;
+  background-color: white;
+  border-radius: 10px;
+  top: 50px;
+  z-index: 200;
+  box-shadow: rgba(196, 202, 220, 0.75) 0px 3px 0px;
+  border: 1px solid rgb(206, 211, 228);
+  overflow: auto;
 }
 .chat-main__body .sidebar .user-list {
   width: 100%;
@@ -29786,11 +29948,10 @@ input[type=radio] + label {
 
 .user-card {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-direction: row-reverse;
   padding: 11px 16px;
-  border-radius: 12px;
+  border-radius: 5px;
   -moz-column-gap: 18px;
        column-gap: 18px;
   cursor: pointer;
@@ -29830,11 +29991,9 @@ input[type=radio] + label {
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
-  max-width: 151px;
   flex-grow: 1;
 }
 .user-card__info .username {
-  max-width: 151px;
   color: rgb(39, 50, 61);
   font-size: 15px;
   font-weight: 700;
@@ -30141,6 +30300,34 @@ input[type=radio] + label {
   font-weight: 700 !important;
 }
 
+@media (max-width: 992px) {
+  .chat-main__body {
+    position: relative;
+    overflow: hidden;
+  }
+  .sidebar {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    height: 100%;
+    width: 100% !important;
+    max-width: unset !important;
+    transition: right 0.3s ease-in-out, left 0.3s ease-in-out;
+    z-index: 10;
+    background-color: white;
+  }
+  .sidebar.active {
+    left: 0;
+  }
+  .chat-history {
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s ease-in-out;
+  }
+  .chat-main__body .sidebar__top {
+    padding: 16px;
+  }
+}
 .off-coupon {
   border-radius: 10px;
   border: 1px solid #e6ebf1;

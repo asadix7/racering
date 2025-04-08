@@ -35,22 +35,22 @@
                 </div>
             </div>
         @endif
-        <div class="comments__footer">
-            <div class="comments__like toggleLikeEvent {{has_like($tweet,'active','like')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+        <div class="comments__footer row">
+            <div class="comments__like toggleLikeEvent col-6 ml-0 col-lg-2 mb-3 {{has_like($tweet,'active','like')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
                 <i class="icon-like"></i>
-                <span>می پسندم</span>
+                {{--<span>می پسندم</span>--}}
                 <em class="counter">{{$tweet->likes()->where(['action' => 'like'])->count()}}</em>
             </div>
-            <div class="comments__like toggleDislikeEvent {{has_like($tweet,'active','dislike')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+            <div class="comments__like toggleDislikeEvent col-6 ml-0 col-lg-2 mb-3 {{has_like($tweet,'active','dislike')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
                 <i class="icon-dislike"></i>
-                <span>نمیپسندم</span>
+                {{--<span>نمیپسندم</span>--}}
                 <em class="counter">{{$tweet->likes()->where(['action' => 'dislike'])->count()}}</em>
             </div>
 
             @if($tweet->canDelete())
-                <div class="comments__like" onclick="actions(this)" data-action="delete-tweet" data-id="{{$tweet->id}}">
+                <div class="comments__like col-6 ml-0 col-lg-2 mb-3" onclick="actions(this)" data-action="delete-tweet" data-id="{{$tweet->id}}">
                     <i class="icon-remove-circle"></i>
-                    <span>حذف</span>
+                    {{--<span>حذف</span>--}}
                 </div>
             @endif
 

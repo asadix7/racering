@@ -87,11 +87,11 @@
         display: block;
     }
 
+
     &:nth-child(2n - 1) > div::after {
         content: "";
         position: absolute;
         display: block;
-        background-color: #e4eaf0;
         width: 1px;
         height: 100%;
         bottom: -50%;
@@ -102,11 +102,34 @@
         content: "";
         position: absolute;
         display: block;
-        background-color: #e4eaf0;
         width: 1px;
         height: 100%;
         left: -32px;
         top: -50%;
+    }
+    //&:nth-child(6n+1) > div::after,
+    //&:nth-child(6n+2) > div::after {
+    //
+    //    background-color: purple;
+    //}
+    //&:nth-child(6n+3) > div::after,
+    //&:nth-child(6n+4) > div::after {
+    //    background-color: yellow;
+    //}
+    //&:nth-child(6n+5) > div::after,
+    //&:nth-child(6n+6) > div::after {
+    //    background-color: red !important;
+    //}
+    &.blue::after, div.blue::after, div.blue::before {
+        background: #0000f9;
+    }
+
+    &.green::after, div.green::after, div.green:before{
+        background: rgb(62, 177, 81);
+    }
+
+    &.red::after, div.red::after, div.red:before{
+        background: #DD293F;
     }
 }
 
@@ -122,7 +145,7 @@
         content: "";
         position: absolute;
         display: block;
-        background-color: #e4eaf0;
+        //background-color: purple;
         width: 21px;
         height: 1px;
         left: -32px;
