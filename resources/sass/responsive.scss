@@ -1453,6 +1453,29 @@
 }
 
 @media (max-width: 992px) {
+    .header-top__right-menus {
+        display: none;
+    }
+    .mega-menu-responsive {
+        display: flex;
+    }
+    .mega-menu-responsive i {
+        width: 58px;
+        height: 42px;
+        background-color: #dd293f;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+        border-radius: 5px;
+        margin-left: 11px;
+        font-size: 24px;
+    }
+
+    .header-bottom__left-menu ul {
+        display: none;
+    }
+
     .chat-main__body .sidebar__top #chat-search-box{
         width: calc(100% - 32px);
         top: 66px;
@@ -1845,6 +1868,13 @@
 }
 
 @media (max-width: 768px) {
+    .reply-ticket-body__main .reply-form form .attach-file-right{
+        order:2
+    }
+    .reply-ticket-body__main .reply-form form .attach-file-left{
+        order: 1;
+        padding-right:0;
+    }
     .profile__tab-title::after {
         bottom: -8px;
     }
@@ -3174,8 +3204,8 @@
         margin-top: 20px;
     }
     .profile__profile-info-center {
-        bottom: 235px;
-        left: 50.7%;
+        bottom: 135px;
+        left: 50%;
     }
     .profile__profile-info-center-img label > img {
         max-width: 70px;

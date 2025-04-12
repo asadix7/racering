@@ -61,8 +61,8 @@
                                 <span class="attach-container__header-desc">اگر فایل خاصی دارید جهت راهنمایی بیشتر ضمیمه
                         کنید</span>
                             </div>
-                            <div class="attach-container__main col-24">
-                                <div class="attach-container__main-right col-10">
+                            <div class="attach-container__main col-24 flex-wrap" style="row-gap: 20px;">
+                                <div class="attach-container__main-right attach-file-right">
                                     <div class="attach-card">
                                         <button type="button" class="attach-card__btn"><span class="icon-folder"></span>
                                             انتخاب
@@ -74,24 +74,24 @@
                                     </div>
                                     <div class="attach-desc">
                                         <span>حداکثر حجم فایل 10 مگابایت</span>
-                                        <span>png . jpg . pdf . doc . docx . zip . rar . 7z . mp3</span>
+                                        <span style="padding-right: 5px">  (png . jpg . pdf . doc . docx . zip . rar . 7z . mp3)</span>
                                     </div>
                                 </div>
-                                <div class="attach-container__main-left">
+                                <div class="attach-container__main-left attach-file-left">
                                     <button type="button" class="attach-plus-btn"><span class="icon-plus"></span>
                                     </button>
                                 </div>
                             </div>
                         </div>
                         <div class="attach-container">
-                            <div class="attach-container__main col-24">
+                            <div class="attach-container__main col-24 flex-wrap">
 
 
 
 
                                 @if($allowChangeStatus && $canOwnerChangeStatus)
 
-                                    <div class="attach-container__main-right col-10">
+                                    <div class="attach-container__main-right">
                                         <h4>  وضعیت اعتراض شاکی  :{!! $row->user->displayNameWithlink()  !!} </h4>
 
                                         <div class="select select--select-cat-tournament" style="with:100%">
@@ -129,7 +129,7 @@
                                 @endif
 
 
-                                <div class="attach-container__main-left">
+                                <div class="attach-container__main-left flex-grow-0">
                                     <button type="submit">ارسال پاسخ</button>
 
                                 </div>

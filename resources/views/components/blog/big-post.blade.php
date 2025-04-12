@@ -1,7 +1,7 @@
 <div class="col-xl-12">
     <div class="blog__big-post">
         <a href="{{ route('blog.single', $post->slug) }}" title="{{ $post->title }}">
-            <img src="{{ $post->getImage('sm-thumb') }}" alt="{{ $post->title }}" title="{{ $post->title }}">
+            <img style="width: 100%;max-height: 439px" src="{{ $post->getImage('sm-thumb') }}" alt="{{ $post->title }}" title="{{ $post->title }}">
         </a>
         <div class="blog__big-post-blur">
             <img src="{{ $post->getImage('sm-thumb') }}" alt="{{ $post->title }}" title="{{ $post->title }}">

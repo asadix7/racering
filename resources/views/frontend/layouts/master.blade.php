@@ -25,6 +25,18 @@
 
     <script src="{{asset('assets/js/app.js')}}"></script>
     @include('frontend.global-scripts')
+    <script>
+        $('input#search1').on('keyup', function(){
+            $('.loding-cat-tournament').css({'opacity':'1'});
+            clearTimeout(typingTimer);
+            typingTimer = setTimeout(function(){
+                filters['s'] = $('input#search').val();
+                doFilterAction();
+            }, doneTypingInterval);
+        }).on('keydown', function (){
+            clearTimeout(typingTimer);
+        });
+    </script>
     @yield('script','')
 </div>
 </body>

@@ -183,6 +183,7 @@ class CompetitionController extends Controller
                     'startAt'           => verta($item->start_at)->format('Y.n.j'),
                     'capacity'          => $item->capacity,
                     'remainingCapacity' => $item->remainingCapacity(),
+                    'status' => $item->status()['name'],
                     'prize'             => $item->allPrizes(),
                     'entry_price'       => (int)$item->entry_price,
                     'follow'            => (auth()->check() && !is_null($item->likes()->firstWhere(['user_id' => auth()->id(), 'action' => 'follow']))),

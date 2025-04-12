@@ -8949,6 +8949,11 @@ input.input-text {
     text-align: center;
     margin-left: 3px;
 }
+.form-game__platform-input .selectize-control.multi .selectize-input > div.active{
+    background: #dd293f;
+    color: white;
+    border: 0 solid #dd293f;
+}
 /**
  * selectize.css (v0.12.6)
  * Copyright (c) 2013–2015 Brian Reavis & contributors
@@ -14074,24 +14079,6 @@ body {
   position: relative;
   transition: 0.3s;
 }
-.comments__like em:before {
-  content: ")";
-  position: absolute;
-  color: #c7cfd7;
-  font-size: 16px;
-  font-weight: 400;
-  right: 19px;
-  transition: 0.3s;
-}
-.comments__like em:after {
-  content: "(";
-  position: absolute;
-  color: #c7cfd7;
-  font-size: 16px;
-  font-weight: 400;
-  left: 17px;
-  transition: 0.3s;
-}
 .comments__like:hover i {
   color: #3eb151;
 }
@@ -14122,24 +14109,6 @@ body {
   font-size: 14px;
   font-weight: 700;
   position: relative;
-  transition: 0.3s;
-}
-.comments__dislike em:before {
-  content: ")";
-  position: absolute;
-  color: #c7cfd7;
-  font-size: 16px;
-  font-weight: 400;
-  right: 19px;
-  transition: 0.3s;
-}
-.comments__dislike em:after {
-  content: "(";
-  position: absolute;
-  color: #c7cfd7;
-  font-size: 16px;
-  font-weight: 400;
-  left: 17px;
   transition: 0.3s;
 }
 .comments__dislike:hover i {
@@ -14655,11 +14624,13 @@ body {
 .header-panel__menu-login a {
   display: flex;
   align-items: center;
+  text-align: right;
+  padding-left: 10px;
 }
 .header-panel__menu-login i {
   font-size: 14px;
   color: #545b62;
-  margin-left: 15px;
+  margin-left: 10px;
   transition: 0.3s;
 }
 .header-panel__alert {
@@ -15228,7 +15199,7 @@ body {
   flex-grow: 1;
   font-size: 14px;
   font-weight: 700;
-  margin-right: 19px;
+  margin-right: 10px;
 }
 .right-sidebar__nav-list-item-link-unread {
   border-radius: 10px;
@@ -20173,6 +20144,8 @@ input#invite_input {
 .reply-ticket-body__header {
   border-bottom: 1px solid #e9ecee;
   padding-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 15px;
 }
 .reply-ticket-body__header-title {
   color: #959ea6;
@@ -20181,7 +20154,6 @@ input#invite_input {
 }
 .reply-ticket-body__header-main {
   flex-grow: 1;
-  padding: 0 21px;
 }
 .reply-ticket-body__header-main .ticket__code {
   color: #3c444c;
@@ -20198,6 +20170,10 @@ input#invite_input {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  -moz-column-gap: 40px;
+       column-gap: 40px;
+  row-gap: 15px;
 }
 .reply-ticket-body__header-left .ticket__date-title, .reply-ticket-body__header-left .ticket__status-title, .reply-ticket-body__header-left .ticket__user-title {
   color: #9399a0;
@@ -20208,9 +20184,6 @@ input#invite_input {
   color: #545b62;
   font-size: 15px;
   font-weight: 700;
-}
-.reply-ticket-body__header-left .ticket__status {
-  margin: 0 40px;
 }
 .reply-ticket-body__header-left .ticket__user-profile {
   max-width: 27px;
@@ -20347,6 +20320,7 @@ input#invite_input {
   font-size: 13px;
   font-weight: 700;
   margin-left: 20px;
+  padding-right: 5px;
 }
 .reply-ticket-body__main .reply-form form .attach-container__main-right .attach-card input[type=file] {
   visibility: hidden;
@@ -23717,7 +23691,7 @@ input[type=radio]:not(.switch):after {
   justify-content: space-between;
   align-items: center;
   position: relative;
-  margin-bottom: 61px;
+  margin-bottom: 30px;
 }
 .box-div__header h2 {
   color: #545b62;
@@ -27680,6 +27654,27 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 992px) {
+  .header-top__right-menus {
+    display: none;
+  }
+  .mega-menu-responsive {
+    display: flex;
+  }
+  .mega-menu-responsive i {
+    width: 58px;
+    height: 42px;
+    background-color: #dd293f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    border-radius: 5px;
+    margin-left: 11px;
+    font-size: 24px;
+  }
+  .header-bottom__left-menu ul {
+    display: none;
+  }
   .chat-main__body .sidebar__top #chat-search-box {
     width: calc(100% - 32px);
     top: 66px;
@@ -28034,6 +28029,13 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 768px) {
+  .reply-ticket-body__main .reply-form form .attach-file-right {
+    order: 2;
+  }
+  .reply-ticket-body__main .reply-form form .attach-file-left {
+    order: 1;
+    padding-right: 0;
+  }
   .profile__tab-title::after {
     bottom: -8px;
   }
@@ -29240,8 +29242,8 @@ input[type=radio]:not(.switch):after {
     margin-top: 20px;
   }
   .profile__profile-info-center {
-    bottom: 235px;
-    left: 50.7%;
+    bottom: 135px;
+    left: 50%;
   }
   .profile__profile-info-center-img label > img {
     max-width: 70px;

@@ -343,7 +343,7 @@
                             <button type="submit">پرداخت<i class="icon-arr-left-bold"></i></button>
                         </div>
                     </div>
-                @else
+                @elseN
                     <div class="box-div__alert-text">
                         <em>
                             <i class="icon-alert"></i>

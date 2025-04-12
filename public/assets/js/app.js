@@ -32999,11 +32999,21 @@ $(function () {
     });
     let swiperLastMatch = new Swiper(".swiper-last-match", {
         spaceBetween: 12,
-        slidesPerView: 4,
+        slidesPerView: 2,
         navigation: {
             nextEl: ".swiper-button-next",
             prevEl: ".swiper-button-prev",
         },
+        breakpoints:{
+            768:{
+                slidesPerView: 3,
+
+            },
+            1500:{
+                slidesPerView: 4,
+
+            }
+        }
     });
     let awardsSponsorSwiper = new Swiper(".awards-sponsor-swiper", {
         spaceBetween: 12,
@@ -33199,7 +33209,9 @@ function tabInit(tabIndex) {
 
 // end-tab-content
 // selectize
-$('select').selectize();
+$('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
+    }
+);
 // end-selectize
 
 // outside Element Click Handler
@@ -33377,7 +33389,24 @@ $(function () {
 	$('.tip__slider-footer-notif').on('click', function () {
 		$(this).toggleClass('active');
 	});
+    $('.header-search button').on('click', function (e) {
+        $(this).addClass('serach-cat-tournament');
+        $('.header-search input').css({"visibility": "visible", "opacity": "1"});
+        // $('.cat-tournament__header-bottom-left ul').css({"filter": "blur(4px)", "transform": "scale(.7)"});
+        // $('.cat-tournament__header-bottom-left ul li').css("pointer-events", "none");
+        e.stopPropagation();
+    });
+    $('.header-search input').on('click', function (e) {
+        e.stopPropagation();
+    });
+    $('body').on('click', function (e) {
+        $('.header-search input').css({"visibility": "hidden", "opacity": "0"});
+
+        $('.header-search button').removeClass('serach-cat-tournament');
+    });
 });
+
+
 
 $(function () {
     // search
@@ -33856,21 +33885,21 @@ $(function () {
 	/* .hover header */
 
 	/* input search  */
-	$('.cat-tournament__header-bottom-search button').on('click', function (e) {
+	$('.tournament-search button').on('click', function (e) {
 		$(this).addClass('serach-cat-tournament');
-		$('.cat-tournament__header-bottom-search input').css({"visibility": "visible", "opacity": "1"});
+		$('.tournament-search input').css({"visibility": "visible", "opacity": "1"});
 		$('.cat-tournament__header-bottom-left ul').css({"filter": "blur(4px)", "transform": "scale(.7)"});
 		$('.cat-tournament__header-bottom-left ul li').css("pointer-events", "none");
 		e.stopPropagation();
 	});
-	$('.cat-tournament__header-bottom-search input').on('click', function (e) {
+	$('.tournament-search input').on('click', function (e) {
 		e.stopPropagation();
 	});
 	$('body').on('click', function (e) {
-		$('.cat-tournament__header-bottom-search input').css({"visibility": "hidden", "opacity": "0"});
+		$('.tournament-search input').css({"visibility": "hidden", "opacity": "0"});
 		$('.cat-tournament__header-bottom-left ul').css({"filter": "blur(0)", "transform": "scale(1)"});
 		$('.cat-tournament__header-bottom-left ul li').css("pointer-events", "auto");
-		$('.cat-tournament__header-bottom-search button').removeClass('serach-cat-tournament');
+		$('.tournament-search button').removeClass('serach-cat-tournament');
 	});
 	/* .input search  */
 

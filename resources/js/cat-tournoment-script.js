@@ -11,21 +11,21 @@ $(function () {
 	/* .hover header */
 
 	/* input search  */
-	$('.cat-tournament__header-bottom-search button').on('click', function (e) {
+	$('.tournament-search button').on('click', function (e) {
 		$(this).addClass('serach-cat-tournament');
-		$('.cat-tournament__header-bottom-search input').css({"visibility": "visible", "opacity": "1"});
+		$('.tournament-search input').css({"visibility": "visible", "opacity": "1"});
 		$('.cat-tournament__header-bottom-left ul').css({"filter": "blur(4px)", "transform": "scale(.7)"});
 		$('.cat-tournament__header-bottom-left ul li').css("pointer-events", "none");
 		e.stopPropagation();
 	});
-	$('.cat-tournament__header-bottom-search input').on('click', function (e) {
+	$('.tournament-search input').on('click', function (e) {
 		e.stopPropagation();
 	});
 	$('body').on('click', function (e) {
-		$('.cat-tournament__header-bottom-search input').css({"visibility": "hidden", "opacity": "0"});
+		$('.tournament-search input').css({"visibility": "hidden", "opacity": "0"});
 		$('.cat-tournament__header-bottom-left ul').css({"filter": "blur(0)", "transform": "scale(1)"});
 		$('.cat-tournament__header-bottom-left ul li').css("pointer-events", "auto");
-		$('.cat-tournament__header-bottom-search button').removeClass('serach-cat-tournament');
+		$('.tournament-search button').removeClass('serach-cat-tournament');
 	});
 	/* .input search  */
 

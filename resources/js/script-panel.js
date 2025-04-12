@@ -408,11 +408,21 @@ $(function () {
     });
     let swiperLastMatch = new Swiper(".swiper-last-match", {
         spaceBetween: 12,
-        slidesPerView: 4,
+        slidesPerView: 2,
         navigation: {
             nextEl: ".swiper-button-next",
             prevEl: ".swiper-button-prev",
         },
+        breakpoints:{
+            768:{
+                slidesPerView: 3,
+
+            },
+            1500:{
+                slidesPerView: 4,
+
+            }
+        }
     });
     let awardsSponsorSwiper = new Swiper(".awards-sponsor-swiper", {
         spaceBetween: 12,

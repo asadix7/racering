@@ -868,3 +868,13 @@ input.input-text {
     text-align: center;
     margin-left: 3px;
 }
+.form-game__platform-input .selectize-control.multi .selectize-input > div.active{
+    background: #dd293f;
+    color: white;
+    border: 0 solid #dd293f;
+}
+
+#form-game__name-input .selectize-dropdown {
+    height: 130px;
+    overflow-y: auto;
+}

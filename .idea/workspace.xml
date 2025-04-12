@@ -3,49 +3,35 @@
   <component name="ChangeListManager">
     <list default="true" id="97330549-2b93-4121-8bd7-713dd2fb50d9" name="Default Changelist" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Competition/Commands/Frontend/LogsCommand.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Competition/Commands/Frontend/LogsCommand.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Models/Traits/MatchModelTrait.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Models/Traits/MatchModelTrait.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/Models/User.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Models/User.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/Http/Controllers/Frontend/CompetitionController.php" beforeDir="false" afterPath="$PROJECT_DIR$/app/Http/Controllers/Frontend/CompetitionController.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/public/assets/css/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/public/assets/css/style.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/public/assets/js/app.js" beforeDir="false" afterPath="$PROJECT_DIR$/public/assets/js/app.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/public/mix-manifest.json" beforeDir="false" afterPath="$PROJECT_DIR$/public/mix-manifest.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/css/custom.css" beforeDir="false" afterPath="$PROJECT_DIR$/resources/css/custom.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/js/chats.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/chats.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/js/responsive.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/responsive.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/js/script-login.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/script-login.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/js/vanillaEmojiPicker.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/vanillaEmojiPicker.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/sass/chats.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/chats.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/js/cat-tournoment-script.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/cat-tournoment-script.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/js/functions.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/functions.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/js/script-index.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/script-index.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/js/script-panel.js" beforeDir="false" afterPath="$PROJECT_DIR$/resources/js/script-panel.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/sass/header.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/header.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/sass/panel/account-setting.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/panel/account-setting.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/sass/panel/history-game.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/panel/history-game.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/sass/panel/tickets.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/panel/tickets.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/sass/profile/profile.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/profile/profile.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/sass/panel/reply-ticket.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/panel/reply-ticket.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/sass/panel/right-sidebar.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/panel/right-sidebar.scss" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/sass/responsive.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/responsive.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/sass/tournament/beraket-tournoment.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/tournament/beraket-tournoment.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/sass/tournament/tournament.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/tournament/tournament.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/components/tournament/resualt-tab/show-matches-of-season.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/components/tournament/resualt-tab/show-matches-of-season.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/chats.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/chats.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/CompetitionDiscount/list.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/CompetitionDiscount/list.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/list.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/list.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/checkout-financial-records.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/checkout-financial-records.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/history-game.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/history-game.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/settings.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/settings.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/wallet-financial-records.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/wallet-financial-records.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/wallet.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/wallet.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/EliminationInfo/BracketTab.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/EliminationInfo/BracketTab.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/EliminationInfo/RankingTab.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/EliminationInfo/RankingTab.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/GroupingInfo/BracketTab.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/GroupingInfo/BracketTab.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/LeagueInfo/BracketTab.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/LeagueInfo/BracketTab.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/sass/single-blog/comments.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/single-blog/comments.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/sass/tournament/popup-buy-tickets.scss" beforeDir="false" afterPath="$PROJECT_DIR$/resources/sass/tournament/popup-buy-tickets.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/components/blog/big-post.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/components/blog/big-post.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/components/profile/report-btn.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/components/profile/report-btn.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/frontend/competitions.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/competitions.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/show.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/show.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/create-tournament-new.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/create-tournament-new.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/edit-tournament.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/edit-tournament.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/frontend/dashboard/favorite-blogs.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/dashboard/favorite-blogs.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/header.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/header.blade.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/master.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/master.blade.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tournament.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tournament.blade.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/ShowDetails/actions.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/ShowDetails/actions.blade.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/audio.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/audio.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/competition.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/competition.blade.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/photo.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/photo.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/replies.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/replies.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/submitTypes/TweetTypes.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/submitTypes/TweetTypes.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/text.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/text.blade.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/video.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/video.blade.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/resources/views/frontend/profile.blade.php" beforeDir="false" afterPath="$PROJECT_DIR$/resources/views/frontend/profile.blade.php" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/storage/logs/laravel.log" beforeDir="false" afterPath="$PROJECT_DIR$/storage/logs/laravel.log" afterDir="false" />
     </list>
     <ignored path="public/assets/js.zip" />
@@ -59,14 +45,14 @@
     <pharConfigPath>$PROJECT_DIR$/composer.json</pharConfigPath>
   </component>
   <component name="FileEditorManager">
-    <splitter split-orientation="horizontal" split-proportion="0.45325205">
+    <splitter split-orientation="horizontal" split-proportion="0.4498645">
       <split-first>
         <leaf>
           <file pinned="false" current-in-tab="true">
-            <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/ShowDetails/actions.blade.php">
+            <entry file="file://$PROJECT_DIR$/resources/css/custom.css">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="543">
-                  <caret line="29" column="10" lean-forward="true" selection-start-line="29" selection-start-column="10" selection-end-line="29" selection-end-column="10" />
+                <state relative-caret-position="593">
+                  <caret line="879" column="1" selection-start-line="879" selection-start-column="1" selection-end-line="879" selection-end-column="1" />
                 </state>
               </provider>
             </entry>
@@ -76,14 +62,10 @@
       <split-second>
         <leaf>
           <file pinned="false" current-in-tab="true">
-            <entry file="file://$PROJECT_DIR$/resources/views/frontend/single-blog.blade.php">
+            <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/create-tournament.blade.php">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="203">
-                  <caret line="751" column="79" selection-start-line="751" selection-start-column="79" selection-end-line="751" selection-end-column="79" />
-                  <folding>
-                    <element signature="n#style#0;n#a#0;n#!!top" expanded="true" />
-                    <element signature="n#style#0;n#div#0;n#!!top" expanded="true" />
-                  </folding>
+                <state relative-caret-position="391">
+                  <caret line="107" column="94" selection-start-line="107" selection-start-column="94" selection-end-line="107" selection-end-column="94" />
                 </state>
               </provider>
             </entry>
@@ -94,36 +76,36 @@
   </component>
   <component name="FindInProjectRecents">
     <findStrings>
-      <find>status.html</find>
-      <find>padding: 15px 25px;</find>
-      <find>loade</find>
-      <find>رتبه من</find>
-      <find>console.log(&quot;te</find>
-      <find>&amp;-rate</find>
-      <find>item-head-name-match</find>
-      <find>history</find>
-      <find>unset</find>
-      <find>his</find>
-      <find>min-width: 576</find>
-      <find>576</find>
-      <find>flex-wrap: wrap;</find>
-      <find>h4</find>
-      <find>1200</find>
-      <find>brack</find>
-      <find>pic-abator</find>
-      <find>width: 10%</find>
-      <find>.profile__post-types-item em</find>
+      <find>remainingCapacity</find>
+      <find>tournam</find>
+      <find>'icon': response.ok</find>
+      <find>report</find>
+      <find>reportcomment(</find>
+      <find>profileco</find>
+      <find>reportComment</find>
+      <find>ساخت مسابقه تک</find>
+      <find>حذفی</find>
+      <find>توضیحات مسابقه</find>
+      <find>game__platform</find>
+      <find>.selectize-input</find>
+      <find>platforms</find>
+      <find>selectize-input</find>
+      <find>PC</find>
+      <find>XBOX</find>
+      <find>#cacaca</find>
+      <find>c</find>
+      <find>form-game__platform-input</find>
       <find>click</find>
-      <find>pic-a</find>
-      <find>user-car</find>
-      <find>992</find>
-      <find>comme</find>
-      <find>comment</find>
-      <find>TweetTypes</find>
-      <find>wall</find>
-      <find>میپ</find>
-      <find>پاسخ</find>
-      <find>پیوند ثابت</find>
+      <find>multip</find>
+      <find>ذ</find>
+      <find>score</find>
+      <find>loser</find>
+      <find>game_id</find>
+      <find>form-game__name-input</find>
+      <find>selectedGames</find>
+      <find>selectize(</find>
+      <find>add_game_ids</find>
+      <find>selectize</find>
     </findStrings>
   </component>
   <component name="Git.Settings">
@@ -135,57 +117,57 @@
   <component name="IdeDocumentHistory">
     <option name="CHANGED_PATHS">
       <list>
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/favorite-matches.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/CompetitionsTypes/SetResultBTN.blade.php" />
-        <option value="$PROJECT_DIR$/resources/sass/panel/edit-tournament.scss" />
-        <option value="$PROJECT_DIR$/resources/views/components/match-time-conversation-b-t-n.blade.php" />
-        <option value="$PROJECT_DIR$/resources/sass/panel/financial-records.scss" />
-        <option value="$PROJECT_DIR$/resources/sass/panel/matches.scss" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/myMatches.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/LeagueInfo/RankingTab.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/GroupingInfo/RankingTab.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/EliminationInfo/RankingTab.blade.php" />
-        <option value="$PROJECT_DIR$/resources/sass/header.scss" />
-        <option value="$PROJECT_DIR$/resources/views/components/tournament/resualt-tab/show-matches-of-season.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/checkout-financial-records.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/wallet-financial-records.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/list.blade.php" />
-        <option value="$PROJECT_DIR$/resources/sass/panel/tickets.scss" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/submitTypes/TweetTypes.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/competition.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/replies.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/text.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/CompetitionDiscount/list.blade.php" />
-        <option value="$PROJECT_DIR$/app/Models/User.php" />
-        <option value="$PROJECT_DIR$/app/Models/Traits/MatchModelTrait.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/wallet.blade.php" />
         <option value="$PROJECT_DIR$/resources/sass/tournament/beraket-tournoment.scss" />
         <option value="$PROJECT_DIR$/app/Competition/Commands/Frontend/LogsCommand.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tournament.blade.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/layouts/master.blade.php" />
         <option value="$PROJECT_DIR$/resources/js/vanillaEmojiPicker.js" />
         <option value="$PROJECT_DIR$/resources/sass/panel/account-setting.scss" />
         <option value="$PROJECT_DIR$/resources/sass/tournament/tournament.scss" />
         <option value="$PROJECT_DIR$/resources/js/script-login.js" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/settings.blade.php" />
         <option value="$PROJECT_DIR$/resources/sass/profile/profile.scss" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/profile.blade.php" />
         <option value="$PROJECT_DIR$/resources/js/responsive.js" />
         <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/history-game.blade.php" />
-        <option value="$PROJECT_DIR$/resources/css/custom.css" />
         <option value="$PROJECT_DIR$/resources/sass/panel/history-game.scss" />
         <option value="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/EliminationInfo/BracketTab.blade.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/LeagueInfo/BracketTab.blade.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/layouts/Competition/GroupingInfo/BracketTab.blade.php" />
         <option value="$PROJECT_DIR$/resources/js/chats.js" />
         <option value="$PROJECT_DIR$/resources/sass/chats.scss" />
-        <option value="$PROJECT_DIR$/resources/sass/responsive.scss" />
         <option value="$PROJECT_DIR$/resources/views/frontend/chats.blade.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/single-blog.blade.php" />
+        <option value="$PROJECT_DIR$/resources/sass/header.scss" />
+        <option value="$PROJECT_DIR$/resources/sass/panel/right-sidebar.scss" />
+        <option value="$PROJECT_DIR$/resources/sass/single-blog/single-blog.scss" />
+        <option value="$PROJECT_DIR$/resources/sass/single-blog/comments.scss" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/create-tournament-new.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/ticket.blade.php" />
+        <option value="$PROJECT_DIR$/resources/sass/panel/reply-ticket.scss" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/show.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/edit-tournament.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/components/blog/big-post.blade.php" />
+        <option value="$PROJECT_DIR$/resources/js/script-panel.js" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tournament.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/master.blade.php" />
+        <option value="$PROJECT_DIR$/resources/js/cat-tournoment-script.js" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/header.blade.php" />
+        <option value="$PROJECT_DIR$/resources/sass/responsive.scss" />
+        <option value="$PROJECT_DIR$/resources/js/script-index.js" />
+        <option value="$PROJECT_DIR$/resources/sass/tournament/popup-buy-tickets.scss" />
+        <option value="$PROJECT_DIR$/resources/views/components/profile/report-btn.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/favorite-blogs.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/ShowDetails/actions.blade.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/audio.blade.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/video.blade.php" />
         <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/photo.blade.php" />
-        <option value="$PROJECT_DIR$/resources/views/frontend/layouts/tweets/ShowDetails/actions.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/profile.blade.php" />
+        <option value="$PROJECT_DIR$/routes/web.php" />
+        <option value="$PROJECT_DIR$/app/Http/Controllers/Frontend/CompetitionController.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/competitions.blade.php" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/settings.blade.php" />
+        <option value="$PROJECT_DIR$/resources/js/functions.js" />
+        <option value="$PROJECT_DIR$/resources/css/custom.css" />
+        <option value="$PROJECT_DIR$/resources/views/frontend/dashboard/create-tournament.blade.php" />
       </list>
     </option>
   </component>
@@ -347,11 +329,11 @@
       <path value="$PROJECT_DIR$/vendor/ezyang/htmlpurifier" />
     </include_path>
   </component>
-  <component name="ProjectFrameBounds" extendedState="6">
-    <option name="x" value="-8" />
-    <option name="y" value="-8" />
-    <option name="width" value="1936" />
-    <option name="height" value="1048" />
+  <component name="ProjectFrameBounds">
+    <option name="x" value="-2" />
+    <option name="y" value="69" />
+    <option name="width" value="1915" />
+    <option name="height" value="923" />
   </component>
   <component name="ProjectView">
     <navigator proportions="" version="1">
@@ -369,55 +351,19 @@
             <path>
               <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
               <item name="atorit" type="462c0819:PsiDirectoryNode" />
-              <item name="public" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
-              <item name="atorit" type="462c0819:PsiDirectoryNode" />
-              <item name="public" type="462c0819:PsiDirectoryNode" />
-              <item name="assets" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
-              <item name="atorit" type="462c0819:PsiDirectoryNode" />
-              <item name="public" type="462c0819:PsiDirectoryNode" />
-              <item name="assets" type="462c0819:PsiDirectoryNode" />
-              <item name="img" type="462c0819:PsiDirectoryNode" />
+              <item name="resources" type="462c0819:PsiDirectoryNode" />
             </path>
             <path>
               <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
               <item name="atorit" type="462c0819:PsiDirectoryNode" />
               <item name="resources" type="462c0819:PsiDirectoryNode" />
+              <item name="js" type="462c0819:PsiDirectoryNode" />
             </path>
             <path>
               <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
               <item name="atorit" type="462c0819:PsiDirectoryNode" />
               <item name="resources" type="462c0819:PsiDirectoryNode" />
               <item name="views" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
-              <item name="atorit" type="462c0819:PsiDirectoryNode" />
-              <item name="resources" type="462c0819:PsiDirectoryNode" />
-              <item name="views" type="462c0819:PsiDirectoryNode" />
-              <item name="frontend" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
-              <item name="atorit" type="462c0819:PsiDirectoryNode" />
-              <item name="resources" type="462c0819:PsiDirectoryNode" />
-              <item name="views" type="462c0819:PsiDirectoryNode" />
-              <item name="frontend" type="462c0819:PsiDirectoryNode" />
-              <item name="layouts" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
-              <item name="atorit" type="462c0819:PsiDirectoryNode" />
-              <item name="resources" type="462c0819:PsiDirectoryNode" />
-              <item name="views" type="462c0819:PsiDirectoryNode" />
-              <item name="frontend" type="462c0819:PsiDirectoryNode" />
-              <item name="layouts" type="462c0819:PsiDirectoryNode" />
-              <item name="tweets" type="462c0819:PsiDirectoryNode" />
             </path>
             <path>
               <item name="atorit" type="b2602c69:ProjectViewProjectNode" />
@@ -464,24 +410,23 @@
     </configuration>
   </component>
   <component name="ToolWindowManager">
-    <frame x="-8" y="-8" width="1936" height="1048" extended-state="6" />
-    <editor active="true" />
+    <frame x="-2" y="69" width="1915" height="923" extended-state="0" />
     <layout>
-      <window_info active="true" content_ui="combo" id="Project" order="0" visible="true" weight="0.23125" />
+      <window_info content_ui="combo" id="Project" order="0" visible="true" weight="0.23380727" />
       <window_info id="Structure" order="1" side_tool="true" weight="0.25" />
       <window_info id="npm" order="2" side_tool="true" />
       <window_info id="Favorites" order="3" side_tool="true" />
       <window_info anchor="bottom" id="Command Line Tools Console" weight="0.32941177" />
       <window_info anchor="bottom" id="Message" order="0" />
-      <window_info anchor="bottom" id="Find" order="1" />
+      <window_info anchor="bottom" id="Find" order="1" weight="0.32941177" />
       <window_info anchor="bottom" id="Run" order="2" />
       <window_info anchor="bottom" id="Debug" order="3" weight="0.4" />
       <window_info anchor="bottom" id="Cvs" order="4" weight="0.25" />
       <window_info anchor="bottom" id="Inspection" order="5" weight="0.4" />
       <window_info anchor="bottom" id="TODO" order="6" />
       <window_info anchor="bottom" id="Database Changes" order="7" />
-      <window_info anchor="bottom" id="Version Control" order="8" weight="0.42" />
-      <window_info anchor="bottom" id="Terminal" order="9" sideWeight="0.49947917" visible="true" weight="0.19179487" />
+      <window_info anchor="bottom" id="Version Control" order="8" weight="0.41948718" />
+      <window_info active="true" anchor="bottom" id="Terminal" order="9" sideWeight="0.49947917" visible="true" weight="0.22" />
       <window_info anchor="bottom" id="Event Log" order="10" sideWeight="0.5005208" side_tool="true" weight="0.25435898" />
       <window_info anchor="bottom" id="TypeScript" order="11" />
       <window_info anchor="right" id="Commander" internal_type="SLIDING" order="0" type="SLIDING" weight="0.4" />
@@ -542,275 +487,6 @@
     <option name="LOCAL_CHANGES_DETAILS_PREVIEW_SHOWN" value="true" />
   </component>
   <component name="editorHistoryManager">
-    <entry file="file://$PROJECT_DIR$/app/Http/Controllers/Frontend/ProfileController.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="431">
-          <caret line="26" column="21" lean-forward="true" selection-start-line="26" selection-start-column="21" selection-end-line="26" selection-end-column="21" />
-          <folding>
-            <element signature="e#49#78#0#PHP" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/photo.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="-318">
-          <caret line="37" lean-forward="true" selection-start-line="37" selection-end-line="37" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/alerts.blade.php">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/blog_pagination.blade.php">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/footer.blade.php">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/submitTypes/sameFiledInEachTweetType.blade.php">
-      <provider selected="true" editor-type-id="text-editor" />
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/sass/profile/profile.scss">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="339">
-          <caret line="704" column="9" lean-forward="true" selection-start-line="704" selection-start-column="9" selection-end-line="704" selection-end-column="9" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/home.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="161">
-          <caret line="7" column="32" selection-start-line="7" selection-start-column="32" selection-end-line="7" selection-end-column="32" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/header.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="92">
-          <caret line="4" column="24" selection-start-line="4" selection-start-column="24" selection-end-line="4" selection-end-column="44" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/CompetitionDiscount/list.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="109">
-          <caret line="91" column="43" selection-start-line="91" selection-start-column="43" selection-end-line="91" selection-end-column="43" />
-          <folding>
-            <element signature="n#style#0;n#a#0;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/myMatches.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="365">
-          <caret line="162" column="76" lean-forward="true" selection-start-line="162" selection-start-column="76" selection-end-line="162" selection-end-column="76" />
-          <folding>
-            <element signature="n#style#0;n#p#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#p#1;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#p#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#p#1;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/sass/tournament/beraket-tournoment.scss">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="542">
-          <caret line="137" column="36" selection-start-line="137" selection-start-column="36" selection-end-line="137" selection-end-column="36" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/Competition/EliminationInfo/BracketTab.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="464">
-          <caret line="83" column="11" lean-forward="true" selection-start-line="83" selection-start-column="11" selection-end-line="83" selection-end-column="11" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/Models/User.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="408">
-          <caret line="641" column="17" lean-forward="true" selection-start-line="641" selection-start-column="17" selection-end-line="641" selection-end-column="17" />
-          <folding>
-            <element signature="n#style#0;n#a#0;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/Models/Traits/MatchModelTrait.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="552">
-          <caret line="37" selection-start-line="37" selection-end-line="37" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/Http/Controllers/api/CompetitionController.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="402">
-          <caret line="146" column="34" selection-start-line="146" selection-start-column="34" selection-end-line="146" selection-end-column="34" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/routes/api.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="46">
-          <caret line="2" column="26" selection-start-line="2" selection-start-column="26" selection-end-line="2" selection-end-column="26" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/routes/web.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="218">
-          <caret line="193" column="40" lean-forward="true" selection-start-line="193" selection-start-column="40" selection-end-line="193" selection-end-column="40" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/Http/Controllers/Frontend/CompetitionController.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="218">
-          <caret line="344" column="40" selection-start-line="344" selection-start-column="26" selection-end-line="344" selection-end-column="40" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/Competition/Commands/Frontend/LogsCommand.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="483">
-          <caret line="57" column="19" selection-start-line="57" selection-start-column="19" selection-end-line="57" selection-end-column="19" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/global-scripts.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="322">
-          <caret line="14" column="11" lean-forward="true" selection-start-line="14" selection-start-column="11" selection-end-line="14" selection-end-column="11" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/master.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="275">
-          <caret line="18" lean-forward="true" selection-start-line="18" selection-end-line="18" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/js/functions.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="667">
-          <caret line="44" column="19" lean-forward="true" selection-start-line="44" selection-start-column="19" selection-end-line="44" selection-end-column="19" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/layouts/master.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="252">
-          <caret line="130" column="21" selection-start-line="130" selection-start-column="21" selection-end-line="130" selection-end-column="21" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/js/responsive.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="588">
-          <caret line="56" column="3" selection-start-line="56" selection-start-column="3" selection-end-line="56" selection-end-column="3" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/webpack.mix.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="242">
-          <caret line="61" column="44" selection-start-line="61" selection-start-column="26" selection-end-line="61" selection-end-column="44" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/js/vanillaEmojiPicker.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="23">
-          <caret line="45" column="24" selection-start-line="45" selection-start-column="24" selection-end-line="45" selection-end-column="24" />
-          <folding>
-            <element signature="n#style#0;n#svg#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#svg#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#svg#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#svg#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#svg#0;n#!!top" expanded="true" />
-            <element signature="n#style#1;n#svg#0;n#!!top" expanded="true" />
-            <element signature="n#style#0;n#svg#0;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/list.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="2">
-          <caret line="55" column="26" selection-start-line="55" selection-start-column="26" selection-end-line="55" selection-end-column="26" />
-          <folding>
-            <element signature="n#style#0;n#ul#0;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/sass/panel/account-setting.scss">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="347">
-          <caret line="30" column="22" lean-forward="true" selection-start-line="30" selection-start-column="22" selection-end-line="30" selection-end-column="22" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/js/profile.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="184">
-          <caret line="8" column="7" lean-forward="true" selection-start-line="8" selection-start-column="7" selection-end-line="8" selection-end-column="7" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/js/script-login.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="460">
-          <caret line="20" column="11" selection-start-line="20" selection-start-column="11" selection-end-line="20" selection-end-column="11" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/Helpers.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="179">
-          <caret line="175" column="9" selection-start-line="175" selection-start-column="9" selection-end-line="175" selection-end-column="9" />
-          <folding>
-            <element signature="n#style#0;n#pre#0;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/sass/tournament/tournament.scss">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="115">
-          <caret line="1324" column="28" lean-forward="true" selection-start-line="1324" selection-start-column="28" selection-end-line="1324" selection-end-column="28" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/history-game.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1215">
-          <caret line="146" column="29" selection-start-line="146" selection-start-column="29" selection-end-line="146" selection-end-column="29" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/settings.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="88">
-          <caret line="232" lean-forward="true" selection-start-line="232" selection-end-line="232" />
-          <folding>
-            <element signature="e#12312#12335#0#HTML" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/css/custom.css">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="593">
-          <caret line="868" column="21" selection-start-line="868" selection-start-column="21" selection-end-line="868" selection-end-column="21" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/resources/sass/panel/history-game.scss">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="379">
@@ -819,37 +495,6 @@
             <element signature="e#441#978#0" />
             <element signature="e#1370#1750#0" />
             <element signature="e#6663#7136#0" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tournament.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="111">
-          <caret line="95" column="44" lean-forward="true" selection-start-line="95" selection-start-column="44" selection-end-line="95" selection-end-column="44" />
-          <folding>
-            <element signature="n#style#0;n#a#0;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/js/chats.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="218">
-          <caret line="212" column="12" lean-forward="true" selection-start-line="212" selection-start-column="12" selection-end-line="212" selection-end-column="12" />
-          <folding>
-            <element signature="n#style#0;n#h6#0;n#!!top" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/sass/responsive.scss">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="502">
-          <caret line="1467" column="11" selection-start-line="1467" selection-start-column="11" selection-end-line="1467" selection-end-column="11" />
-          <folding>
-            <element signature="e#7350#10822#0" />
-            <element signature="e#10851#11283#0" />
           </folding>
         </state>
       </provider>
@@ -871,16 +516,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/profile.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="203">
-          <caret line="620" column="100" selection-start-line="620" selection-start-column="90" selection-end-line="620" selection-end-column="100" />
-          <folding>
-            <marker date="1743887152229" expanded="true" signature="44796:45811" ph="..." />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/submitTypes/TweetTypes.blade.php">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="203">
@@ -898,20 +533,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/competition.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="460">
-          <caret line="20" column="15" lean-forward="true" selection-start-line="20" selection-start-column="15" selection-end-line="20" selection-end-column="15" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/audio.blade.php">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="73">
-          <caret line="40" column="32" selection-start-line="40" selection-start-column="31" selection-end-line="40" selection-end-column="32" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/text.blade.php">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="368">
@@ -919,18 +540,260 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/public/assets/icomoon/style.css">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="120">
+          <caret line="738" column="1" lean-forward="true" selection-start-line="738" selection-start-column="1" selection-end-line="738" selection-end-column="1" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/sass/header.scss">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="428">
+          <caret line="445" column="35" lean-forward="true" selection-start-line="445" selection-start-column="35" selection-end-line="445" selection-end-column="35" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/sass/tournament/beraket-tournoment.scss">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="220">
+          <caret line="123" column="28" lean-forward="true" selection-start-line="123" selection-start-column="28" selection-end-line="123" selection-end-column="28" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/create-tournament-new.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="391">
+          <caret line="17" lean-forward="true" selection-start-line="17" selection-end-line="17" />
+          <folding>
+            <element signature="e#376#414#0#HTML" expanded="true" />
+            <element signature="e#492#519#0#HTML" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/sass/panel/reply-ticket.scss">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="244">
+          <caret line="147" column="14" selection-start-line="147" selection-start-column="9" selection-end-line="147" selection-end-column="14" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/Complaint/show.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="213">
+          <caret line="79" column="88" selection-start-line="79" selection-start-column="88" selection-end-line="79" selection-end-column="88" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/ticket.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="295">
+          <caret line="49" column="64" selection-start-line="49" selection-start-column="64" selection-end-line="49" selection-end-column="64" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/blog.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="203">
+          <caret line="201" column="52" selection-start-line="201" selection-start-column="52" selection-end-line="201" selection-end-column="52" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/dashboard.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="180">
+          <caret line="163" column="42" selection-start-line="163" selection-start-column="26" selection-end-line="163" selection-end-column="42" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/public/assets/admin/js/ecommerce-dashboard.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="460">
+          <caret line="1" column="1397" selection-start-line="1" selection-start-column="1397" selection-end-line="1" selection-end-column="1397" />
+          <folding>
+            <element signature="n#!!doc" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/edit-tournament.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="267">
+          <caret line="1787" column="25" lean-forward="true" selection-start-line="1787" selection-start-column="25" selection-end-line="1787" selection-end-column="25" />
+          <folding>
+            <element signature="n#style#0;n#p#0;n#!!top" expanded="true" />
+            <element signature="n#style#0;n#p#1;n#!!top" expanded="true" />
+            <element signature="n#style#0;n#p#0;n#!!top" expanded="true" />
+            <element signature="n#style#0;n#p#1;n#!!top" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/competition.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="430">
+          <caret line="20" column="15" selection-start-line="20" selection-start-column="15" selection-end-line="20" selection-end-column="15" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/master.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="451">
+          <caret line="36" column="38" lean-forward="true" selection-start-line="36" selection-start-column="38" selection-end-line="36" selection-end-column="38" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/home.blade.php">
+      <provider selected="true" editor-type-id="text-editor" />
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/js/chats.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="299">
+          <caret line="13" column="26" lean-forward="true" selection-start-line="13" selection-start-column="26" selection-end-line="13" selection-end-column="26" />
+          <folding>
+            <element signature="n#style#0;n#h6#0;n#!!top" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/header.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="391">
+          <caret line="101" column="37" selection-start-line="101" selection-start-column="12" selection-end-line="101" selection-end-column="37" />
+          <folding>
+            <element signature="e#1469#1489#0#HTML" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/sass/responsive.scss">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="230">
+          <caret line="10" column="21" selection-start-line="10" selection-start-column="21" selection-end-line="10" selection-end-column="21" />
+          <folding>
+            <element signature="e#7350#10822#0" />
+            <element signature="e#10851#11283#0" />
+            <element signature="e#34182#34212#0" />
+            <element signature="e#34239#34269#0" />
+            <element signature="e#34298#34572#0" />
+            <element signature="e#34607#34637#0" />
+            <element signature="e#44563#44593#0" />
+            <element signature="e#44620#44650#0" />
+            <element signature="e#44679#44953#0" />
+            <element signature="e#44988#45018#0" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/sass/tournament/popup-buy-tickets.scss">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="220">
+          <caret line="19" column="25" selection-start-line="19" selection-start-column="25" selection-end-line="19" selection-end-column="25" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/js/script-index.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="225">
+          <caret line="141" column="7" lean-forward="true" selection-start-line="141" selection-start-column="7" selection-end-line="141" selection-end-column="7" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/favorite-blogs.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="65">
+          <caret line="84" column="36" lean-forward="true" selection-start-line="84" selection-start-column="36" selection-end-line="84" selection-end-column="36" />
+          <folding>
+            <element signature="n#style#0;n#a#0;n#div#0;n#!!top" expanded="true" />
+            <element signature="n#style#0;n#a#0;n#div#0;n#!!top" expanded="true" />
+            <element signature="n#style#0;n#a#0;n#div#0;n#!!top" expanded="true" />
+            <element signature="n#style#0;n#a#0;n#div#0;n#!!top" expanded="true" />
+            <element signature="n#style#0;n#a#0;n#div#0;n#!!top" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/components/profile/report-btn.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="244">
+          <caret line="27" column="25" lean-forward="true" selection-start-line="27" selection-start-column="25" selection-end-line="27" selection-end-column="25" />
+          <folding>
+            <element signature="n#style#0;n#input#0;n#form#0;n#div#1;n#div#0;n#div#0;n#div#1;n#!!top" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/audio.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="431">
+          <caret line="21" column="38" lean-forward="true" selection-start-line="21" selection-start-column="38" selection-end-line="21" selection-end-column="38" />
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/video.blade.php">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="667">
-          <caret line="43" column="82" selection-start-line="43" selection-start-column="82" selection-end-line="43" selection-end-column="82" />
-          <caret line="50" column="67" selection-start-line="50" selection-start-column="67" selection-end-line="50" selection-end-column="67" />
+        <state relative-caret-position="500">
+          <caret line="71" column="18" selection-start-line="71" selection-start-column="18" selection-end-line="71" selection-end-column="18" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/photo.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="477">
+          <caret line="79" column="47" selection-start-line="79" selection-start-column="47" selection-end-line="79" selection-end-column="47" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/profile.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="265">
+          <caret line="620" column="100" selection-start-line="620" selection-start-column="100" selection-end-line="620" selection-end-column="100" />
+          <folding>
+            <marker date="1744302947489" expanded="true" signature="44796:45811" ph="..." />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/routes/api.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="391">
+          <caret line="17" column="11" lean-forward="true" selection-start-line="17" selection-start-column="11" selection-end-line="17" selection-end-column="12" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/Http/Controllers/api/CompetitionController.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="437">
+          <caret line="27" column="35" selection-start-line="27" selection-start-column="35" selection-end-line="27" selection-end-column="35" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/Http/Controllers/Frontend/CompetitionController.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="311">
+          <caret line="186" column="34" lean-forward="true" selection-start-line="186" selection-start-column="34" selection-end-line="186" selection-end-column="34" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/competitions.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="136">
+          <caret line="443" column="36" selection-start-line="443" selection-start-column="36" selection-end-line="443" selection-end-column="36" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/routes/web.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="353">
+          <caret line="162" column="89" selection-start-line="162" selection-start-column="89" selection-end-line="162" selection-end-column="89" />
         </state>
       </provider>
     </entry>
     <entry file="file://$PROJECT_DIR$/resources/views/frontend/single-blog.blade.php">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="203">
-          <caret line="751" column="79" selection-start-line="751" selection-start-column="79" selection-end-line="751" selection-end-column="79" />
+        <state relative-caret-position="265">
+          <caret line="763" column="101" selection-start-line="763" selection-start-column="95" selection-end-line="763" selection-end-column="101" />
           <folding>
             <element signature="n#style#0;n#a#0;n#!!top" expanded="true" />
             <element signature="n#style#0;n#div#0;n#!!top" expanded="true" />
@@ -940,8 +803,108 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tweets/ShowDetails/actions.blade.php">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="543">
-          <caret line="29" column="10" lean-forward="true" selection-start-line="29" selection-start-column="10" selection-end-line="29" selection-end-column="10" />
+        <state relative-caret-position="546">
+          <caret line="26" column="33" lean-forward="true" selection-start-line="26" selection-start-column="33" selection-end-line="26" selection-end-column="33" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/Http/Controllers/Frontend/BlogController.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="606">
+          <caret line="339" lean-forward="true" selection-start-line="339" selection-end-line="339" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/Http/Controllers/Frontend/ProfileController.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-613">
+          <caret line="426" column="49" lean-forward="true" selection-start-line="426" selection-start-column="49" selection-end-line="426" selection-end-column="49" />
+          <folding>
+            <element signature="e#49#78#0#PHP" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/global-scripts.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="444">
+          <caret line="130" column="28" selection-start-line="130" selection-start-column="28" selection-end-line="130" selection-end-column="28" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/public/assets/js/app.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="219">
+          <caret line="306" column="95" lean-forward="true" selection-start-line="306" selection-start-column="95" selection-end-line="306" selection-end-column="95" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/Models/Tweet.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="265">
+          <caret line="152" column="19" selection-start-line="152" selection-start-column="18" selection-end-line="152" selection-end-column="19" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/public/assets/admin/plugins/selectize/selectize.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="46">
+          <caret line="2" column="2892" selection-start-line="2" selection-start-column="2892" selection-end-line="2" selection-end-column="2892" />
+          <folding>
+            <element signature="n#!!doc" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/Competition/LeagueInfo/BracketTab.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="380">
+          <caret line="31" column="19" selection-start-line="31" selection-start-column="19" selection-end-line="31" selection-end-column="19" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/admin/themeOptions.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="490">
+          <caret line="1000" column="12" selection-start-line="1000" selection-start-column="12" selection-end-line="1000" selection-end-column="12" />
+          <folding>
+            <element signature="n#style#0;n#ul#0;n#!!top" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/layouts/tournament.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="196">
+          <caret line="274" column="10" lean-forward="true" selection-start-line="274" selection-start-column="10" selection-end-line="274" selection-end-column="10" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/settings.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="321">
+          <caret line="637" column="46" selection-start-line="637" selection-start-column="46" selection-end-line="637" selection-end-column="46" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/js/functions.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="283">
+          <caret line="75" column="41" selection-start-line="75" selection-start-column="41" selection-end-line="75" selection-end-column="41" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/css/custom.css">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="593">
+          <caret line="879" column="1" selection-start-line="879" selection-start-column="1" selection-end-line="879" selection-end-column="1" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/resources/views/frontend/dashboard/create-tournament.blade.php">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="391">
+          <caret line="107" column="94" selection-start-line="107" selection-start-column="94" selection-end-line="107" selection-end-column="94" />
         </state>
       </provider>
     </entry>

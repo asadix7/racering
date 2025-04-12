@@ -88,7 +88,7 @@
                     if (response.blogs.length > 0){
                         response.blogs.forEach(function(blog){
                             html += `<div class="favorite-matches__item">
-                                        <a href="${blog.url}"><img src="${blog.thumbnail}" alt="${blog.title}" class="favorite-matches__item-img"></a>
+                                        <a style="height:110px;display: block" href="${blog.url}"><img src="${blog.thumbnail}" alt="${blog.title}" class="favorite-matches__item-img"></a>
                                         <div class="favorite-matches__item-publisher">
                                             <a href="${blog.creator.url}">
                                                 <img src="${blog.creator.avatar}" alt="${blog.creator.displayName}" class="publisher__match-icon">
