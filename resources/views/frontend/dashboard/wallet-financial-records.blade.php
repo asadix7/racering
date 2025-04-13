@@ -28,20 +28,20 @@
 
     </style>
 
-    <div class="matches-body">
-        <div class="matches-body__header">
+    <div class="checkouts matches-body">
+        <div class="matches-body__header flex-wrap">
             <h4 class="header__text">پرداخت ها</h4>
 
             <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
                 <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.WalletTransactions', ['status' => 0])}}">همه </a>
                     </div>
 
-                    <div class="tab-title__item {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.WalletTransactions', ['status' => 1])}}">واریز </a>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.WalletTransactions', ['status' => 2])}}">برداشت </a>
                     </div>
 
@@ -49,11 +49,11 @@
             </div>
 
 
-            <form action="">
+            <form class="mb-1" action="">
                 <label>
-                    <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
+                    <input class="message-search__input font-weight-bold m-0" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                 </label>
-                <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
+                <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
             </form>
 
         </div>
@@ -98,14 +98,14 @@
                     if (response.payments.length > 0){
 
                         html += `<ul class="matches-body__table-list">
-                                    <li class="matches-body__table-item">
-                                        <h5 class="matches__item-head-type-game"> ردیف</h5>
-                                        <h5 class="matches__item-head-name-match">بابت</h5>
-                                        <h5 class="matches__item-head-name-match">مبلغ  <span>تومان</span> </h5>
-                                        <h5 class="matches__item-head-date"> موجودی کیف پول</h5>
-                                        <h5 class="matches__item-head-type-game"> نوع</h5>
+                                    <li class="matches-body__table-item" style="justify-content: unset !important;">
+                                        <h5 class="matches__item-head-type-game text-center"> ردیف</h5>
+                                        <h5 class="matches__item-head-name-match text-center">بابت</h5>
+                                        <h5 class="matches__item-head-name-match text-center">مبلغ  <span>تومان</span> </h5>
+                                        <h5 class="matches__item-head-date text-center"> موجودی کیف پول</h5>
+                                        <h5 class="matches__item-head-type-game text-center"> نوع</h5>
 
-                                        <h5 class="matches__item-head-date">تاریخ</h5>
+                                        <h5 class="matches__item-head-date mx-auto text-center">تاریخ</h5>
                                     </li>`;
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
 
@@ -117,16 +117,16 @@
 
                             html += `<li class="matches-body__table-item">
                                         <div class="table-item__top">
-                                            <h4 data-value="ردیف " class="table-item__top-type-game">${rowCounter}</h4>
-                                            <h4 data-value="بابت" class="table-item__top-name-match">
+                                            <h4 data-value="ردیف " class="table-item__top-type-game text-center">${rowCounter}</h4>
+                                            <h4 data-value="بابت" class="table-item__top-name-match text-center">
                                                ${rowItem.title} - ${titleLink}
                                             </h4>
 
-                                            <h4 data-value="مبلغ" class="table-item__top-name-match ${colorClass}">${rowItem.amount}</h4>
-                                            <h4 data-value="مبلغ" class="table-item__top-date">${rowItem.walletBalance}</h4>
-                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green">${typeOfAction}</h4>
+                                            <h4 data-value="مبلغ" class="table-item__top-name-match ${colorClass} text-center">${rowItem.amount}</h4>
+                                            <h4 data-value="مبلغ" class="table-item__top-date text-center">${rowItem.walletBalance}</h4>
+                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green text-center">${typeOfAction}</h4>
 
-                                            <h4 data-value="تاریخ" class="table-item__top-date">${rowItem.createdAt}</h4>
+                                            <h4 data-value="تاریخ" class="table-item__top-date mx-auto">${rowItem.createdAt}</h4>
 
                                         </div>
                                     </li>`;

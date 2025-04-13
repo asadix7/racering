@@ -25,7 +25,7 @@
 
         </div>
         <div class="profile__twits-text-ttl">
-            <div class="title">
+            <div class="title font-weight-bold" style="font-size: 20px">
                 {{$tweet->title}}
             </div>
             <div class="content">

@@ -23,17 +23,7 @@
                             <div class="message-body__header-search">
 
                                 <form action="" id="FitlerForm">
-                                    <div class="user-comments-tournoment__header-left">
-                                        <span>مرتبط با</span>
-                                        <div class="comments__select">
-                                            <select id="filterNotifications" name="notificationType">
-                                                <option value="-1" @if($requestData->get("notificationType", -1) == -1  ) selected @endif   >نمایش همه</option>
-                                                @foreach($notificationsTypes as $key => $notificationsType)
-                                                    <option @if($requestData->get("notificationType",-1) ==$key ) selected @endif    value="{{$key}}">{{$notificationsType}}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                    </div>
+                                    <input type="hidden" id="notificationType" name="notificationType" value="-1">
                                     <label>
                                         <input class="message-search__input" name="s" type="search" placeholder="جستجو">
                                     </label>
@@ -41,7 +31,17 @@
                                 </form>
                             </div>
                         </div>
-
+                        <div class="user-comments-tournoment__header-left justify-content-start mb-1">
+                            <span>مرتبط با</span>
+                            <div class="comments__select">
+                                <select id="filterNotifications" name="notificationType">
+                                    <option value="-1" @if($requestData->get("notificationType", -1) == -1  ) selected @endif   >نمایش همه</option>
+                                    @foreach($notificationsTypes as $key => $notificationsType)
+                                        <option @if($requestData->get("notificationType",-1) ==$key ) selected @endif    value="{{$key}}">{{$notificationsType}}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
                         <div class="tab-content">
                             <div data-tabc="all" data-parent="messages"></div>
                             <div data-tabc="read" data-parent="messages"></div>
@@ -68,7 +68,11 @@
             ajaxNotifications();
 
             $(document).on('change','#filterNotifications',function(){
-                $("#FitlerForm").submit();
+                const form = document.getElementById('FitlerForm');
+                const input = document.getElementById('notificationType');
+
+                input.value = $(this).val();
+                form.submit();
             });
 
 

@@ -28,14 +28,14 @@
     <div class="favorite-matches-body">
 
                 <div class="message-body__header row">
-                    <div class="d-none d-sm-block message-body__header-title">پست های ذخیره شده</div>
-                    <div class="message-body__header-tabs col-lg-6" style=" flex-grow: 1;  margin-right: 49px;">
+                    <div class="message-body__header-title">پست های ذخیره شده</div>
+                    <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
                         <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
                             <div class="tab-title__item {{ $requestData->get('type')==0  ?  "active" : "" }}  "  >
                                 <a href="{{route('dashboard.blogs.followings', ['type' => 0])}}">پست های خودم  </a>
                             </div>
                             <div class="tab-title__item {{ $requestData->get('type')==1  ?  "active" : "" }}"   >
-                                <a href="{{route('dashboard.blogs.followings', ['type' => 1])}}">پست های خودم  دنبال شوندگان </a>
+                                <a href="{{route('dashboard.blogs.followings', ['type' => 1])}}">پست های دنبال شوندگان </a>
                             </div>
                         </div>
                     </div>
@@ -43,7 +43,7 @@
                         <form action="">
                             <input type="hidden" value="{{ $requestData->get('type') ?? 0 }}" name="type">
                             <label>
-                                <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
+                                <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
                             </label>
                             <button class="message-search__button bg-transparent"  type="submit"><span class="icon-search"></span></button>
                         </form>
@@ -88,7 +88,7 @@
                     if (response.blogs.length > 0){
                         response.blogs.forEach(function(blog){
                             html += `<div class="favorite-matches__item">
-                                        <a href="${blog.url}"><img src="${blog.thumbnail}" alt="${blog.title}" class="favorite-matches__item-img"></a>
+                                        <a style="height:110px;display: block" href="${blog.url}"><img src="${blog.thumbnail}" alt="${blog.title}" class="favorite-matches__item-img"></a>
                                         <div class="favorite-matches__item-publisher">
                                             <a href="${blog.creator.url}">
                                                 <img src="${blog.creator.avatar}" alt="${blog.creator.displayName}" class="publisher__match-icon">

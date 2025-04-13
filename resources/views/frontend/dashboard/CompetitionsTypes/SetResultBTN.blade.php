@@ -7,7 +7,7 @@
 
     @if(!$match->isEnd() || $is_owner)
         <button
-                class="match-item set-result showBTN
+                class="match-item set-result bg-success text-white
                  {{$match->isEnd()?'ended':''}}
                 {{-- {{!$match->canSetResult()?'disabled':''}}--}}  "
                 data-id="{{$match->id}}"

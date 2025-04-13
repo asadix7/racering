@@ -5,6 +5,7 @@
 </style>
 <div class="tournament__tab-slide">
     <div data-tabindex="popular">
+
         <div class="tab-title">
             <div class="tab-title-right">
 
@@ -17,7 +18,7 @@
               @if(!empty($resultTabView))
                    <div data-tab="apps-b2" data-parent="popular" class="tab-title-berakrt">نتایج</div>
                    <div data-tab="rankingTab" data-parent="popular" class="tab-title-berakrt"> جدول رده بندی و شرکت کنندگان </div>
-              @endif
+            @endif
 
                 <div data-tab="apps-b3" data-parent="popular" class="tab-title-berakrt">اطلاعیه ها</div>
                 <div data-tab="apps-b4" data-parent="popular" class="tab-title-berakrt">گزارشات</div>
@@ -27,8 +28,7 @@
                      data-action="comments" onclick="actions(this)">نظرات</div>
                 <div data-tab="apps-b6" data-parent="popular" class="tab-title-berakrt">گالری تصاویر و فیلم</div>
             </div>
-
-            <div class="tab-title-left">
+            <div class="tab-title-left mt-4" style="justify-content: start;">
                 @if($edit_route)
 
                     <a href="{{$edit_route}}"  target="_blank">
@@ -50,6 +50,7 @@
                     </div>
                 @endif
             </div>
+
         </div>
         <div class="tab-content">
 
@@ -115,8 +116,31 @@
                             @endforeach
                         </div>
                         <div class="reports-tournoment__footer-number">
-                            @for($page = 1;$logs['pagination']['countAll'] > ($page * $logs['pagination']['perPage'] - $logs['pagination']['perPage']);$page++)
-                                <span data-page="{{$page}}" data-action="logs" onclick="actions(this)" {!! $page == 1?'class="active"':'' !!}>{{$page}}</span>
+                            @php
+                                $perPage = $logs['pagination']['perPage'];
+                                $countAll = $logs['pagination']['countAll'];
+                                $totalPages = ceil($countAll / $perPage);
+                                $currentPage = 1; // Default to 1; adjust if you can get this from request or logs
+                                $range = 2; // Show 2 pages before and after the current page
+                            @endphp
+
+                            @for($page = 1; $page <= $totalPages; $page++)
+
+                                @if($page == 1 || $page == 2 || $page == $totalPages || ($page >= $currentPage - $range && $page <= $currentPage + $range))
+                                    <span
+                                            data-page="{{$page}}"
+                                            data-action="logs"
+                                            onclick="actions(this)"
+                {!! $page == $currentPage ? 'class="active"' : '' !!}
+            >
+                {{$page}}
+            </span>
+                                @elseif($page == $currentPage - $range - 1 && $currentPage - $range > 2)
+                                    <span class="ellipsis">...</span>
+                                @elseif($page == $currentPage + $range + 1 && $currentPage + $range < $totalPages - 1)
+                                    <span class="ellipsis">...</span>
+
+                                @endif
                             @endfor
                         </div>
                     </div>
@@ -168,9 +192,9 @@
                             <span>چندرسانه‌ای</span>
                             <em>{{$competition->title}}</em>
                         </div>
-                        <div class="tournoment-image-and-video__gallery" style="overflow: hidden">
+                        <div class="tournoment-image-and-video__gallery row" style="overflow: hidden">
                             @foreach((array)@$gallery['data'] as $media)
-                                <div class="tournoment-image-and-video__inner-gallery">
+                                <div class="tournoment-image-and-video__inner-gallery col-7 ml-3" style="border-radius: 15px;">
                                     <a href="{{@$media['original']}}" class="glightbox">
                                         <figure>
                                             {!! @$media['htmlTag'] !!}
@@ -185,10 +209,12 @@
                             @endforeach
                         </div>
                         @if($gallery['pagination']['countAll'] > $gallery['pagination']['perPage'])
-                            <div class="tournoment-image-and-video__footer">
+                            <div class="tournoment-image-and-video__footer text-center">
+
                                 @for($page = 1;$gallery['pagination']['countAll'] > ($page * $gallery['pagination']['perPage'] - $gallery['pagination']['perPage']);$page++)
                                     <span data-page="{{$page}}" data-action="gallery" onclick="actions(this)" {!! $page == 1?'class="active"':'' !!}>{{$page}}</span>
                                 @endfor
+
                             </div>
                         @endif
                     </div>
@@ -317,7 +343,7 @@
                             <button type="submit">پرداخت<i class="icon-arr-left-bold"></i></button>
                         </div>
                     </div>
-                @else
+                @elseN
                     <div class="box-div__alert-text">
                         <em>
                             <i class="icon-alert"></i>
@@ -482,28 +508,50 @@
                     lightbox.reload();
                 }
             },
-            logs: (elem,data,response) => {
-                if (response.ok){
-                    $(`.reports-tournoment__footer-number span.active`).removeClass('active');
-                    $(elem).addClass('active');
-                    let htmlRender = ``;
-                    response.data.forEach(function(log){
+            logs: (elem, data, response) => {
+                if (response.ok) {
+                    // Update logs content
+                    let htmlRender = '';
+                    response.data.forEach(function(log) {
                         htmlRender += `<div class="reports-tournoment__player-report">
-                                    ${log.photo?`<figure class="reports-tournoment__player-report-pic"><img src="${log.photo}" alt="${log.title}"></figure>`:''}
-                                    <div class="reports-tournoment__content-section">
-                                        <div class="reports-tournoment__content-section-right">
-                                            <em>${log.title}</em>
-                                                <div class="reports-tournoment__content-section-right-bottom">
-                                                    ${log.content}
-                                                </div>
-                                            </div>
-                                        <div class="reports-tournoment__content-section-left">
-                                            <span>${log.time}</span>
-                                        </div>
-                                    </div>
-                                </div>`;
+                ${log.photo ? `<figure class="reports-tournoment__player-report-pic"><img src="${log.photo}" alt="${log.title}"></figure>` : ''}
+                <div class="reports-tournoment__content-section">
+                    <div class="reports-tournoment__content-section-right">
+                        <em>${log.title}</em>
+                        <div class="reports-tournoment__content-section-right-bottom">
+                            <span>${log.content}</span>
+                        </div>
+                    </div>
+                    <div class="reports-tournoment__content-section-left">
+                        <span>${log.time}</span>
+                    </div>
+                </div>
+            </div>`;
                     });
                     $(`.logs-container`).html(htmlRender);
+                    console.log(response)
+                    // Update pagination
+                    const perPage = response.perPage;
+                    const countAll = response.countAll;
+                    console.log(countAll)
+                    const totalPages = Math.ceil(countAll / perPage);
+                    console.log(totalPages)
+                    const currentPage = parseInt(data.page) || 1; // Get current page from the clicked element
+                    const range = 2; // Same range as in Blade
+
+                    let paginationRender = '';
+                    for (let page = 1; page <= totalPages; page++) {
+                        console.log(page)
+                        console.log(currentPage)
+                        if (page === 1 || page === 2 || page === totalPages || (page >= currentPage - range && page <= currentPage + range)) {
+                            paginationRender += `<span data-page="${page}" data-action="logs" onclick="actions(this)" ${page === currentPage ? 'class="active"' : ''}>${page}</span>`;
+                        } else if (page === currentPage - range - 1 && currentPage - range > 2) {
+                            paginationRender += `<span class="ellipsis">...</span>`;
+                        } else if (page === currentPage + range + 1 && currentPage + range < totalPages - 1) {
+                            paginationRender += `<span class="ellipsis">...</span>`;
+                        }
+                    }
+                    $(`.reports-tournoment__footer-number`).html(paginationRender);
                 }
             },
             announcements: (elem,data,response) => {
@@ -811,7 +859,10 @@
             sortComments();
             $('.tab-title-berakrt[data-tab=apps-b7]').click();
         });
-        function openFullscreen(){
+        function openFullscreen() {
+            if (document.fullscreenEnabled){
+                document.exitFullscreen();
+        }
             if (document.documentElement.requestFullscreen) {
                 document.documentElement.requestFullscreen();
             } else if (document.documentElement.webkitRequestFullscreen) { /* Safari */

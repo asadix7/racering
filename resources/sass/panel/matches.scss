@@ -42,8 +42,9 @@
 
     &-name-match {
       width: 20% !important;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
+      text-align: center;
     }
   
     &-name-game {
@@ -60,7 +61,7 @@
   
     &-participant {
       display: flex;
-      justify-content: flex-start;
+      justify-content: center;
       align-items: center;
       width: 11.6% !important;
       .participant{
@@ -82,15 +83,16 @@
     &-date {
       width: 13.4%;
       color: #545b62;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
+      text-align: center;
     }
   
     &-status {
       width: 9.14% !important;
       
       color: #949da6;
-      font-size: 15px;
+      font-size: 13px;
       font-weight: 700;
       
       &.green{

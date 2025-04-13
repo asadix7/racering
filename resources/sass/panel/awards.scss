@@ -147,6 +147,15 @@
                 -webkit-box-shadow: 0 3px 10px 2px #B3C0CE;
                 box-shadow: 0 3px 10px 2px #B3C0CE;
               }
+              &.rate-3{
+                &:before{
+                  color: #F19D55 !important;
+                }
+                color: #F19D55;
+                background-color: #F19D55;
+                -webkit-box-shadow: 0 3px 10px 2px #F19D55;
+                box-shadow: 0 3px 10px 2px #F19D55;
+              }
 
 
               &:before {
@@ -250,7 +259,7 @@
               }
               
               .rate__icon {
-                color: #fab366;
+                color: rgba(255,255,255,0.3);
                 
                 .rate__number {
                   position: absolute;

@@ -2,6 +2,8 @@
   &__header {
     border-bottom: 1px solid #e9ecee;
     padding-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 15px;
     
     &-title {
       color: #959ea6;
@@ -11,7 +13,7 @@
     
     &-main {
       flex-grow: 1;
-      padding: 0 21px;
+      //padding: 0 21px;
       
       .ticket__code {
         color: #3c444c;
@@ -31,7 +33,11 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      
+      flex-wrap: wrap;
+      column-gap: 40px;
+      row-gap: 15px;
+
+
       .ticket {
         &__date, &__status, &__user {
           &-title {
@@ -48,7 +54,7 @@
         }
         
         &__status {
-          margin: 0 40px;
+          //margin: 0 40px;
         }
         
         &__user {
@@ -207,6 +213,7 @@
                   font-size: 13px;
                   font-weight: 700;
                   margin-left: 20px;
+                  padding-right: 5px;
                 }
                 
                 input[type=file] {

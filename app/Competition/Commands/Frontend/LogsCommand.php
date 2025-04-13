@@ -37,7 +37,7 @@ class LogsCommand implements Command
 
         $this->intiValidator();
         $perPage = self::LOG_PER_PAGE;
-
+        $countAll = $competition->logs()->count();
         $page = !is_null($this->request) && $this->request->filled('page') ? (int)$this->request->get('page') : 1;
 
         $skip    = $page * $perPage - $perPage;
@@ -53,6 +53,8 @@ class LogsCommand implements Command
                     'time' => verta($item->created_at)->formatDifference(),
                 ];
             })->toArray();
+        $results = array_merge($results,['perPage' => $perPage,
+            'countAll' => $countAll]);
         return $results;
     }
 

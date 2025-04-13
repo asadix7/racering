@@ -1,13 +1,26 @@
 .account-setting-body {
   &__header {
     border-bottom: 1px solid #e9ecee;
-
+    flex-direction: column;
+    gap: 15px;
+    align-items: unset !important;
+    .titles{
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
     &-title {
       flex-grow: 1;
       color: #959ea6;
-      font-size: 17px;
+      font-size: 14px;
       font-weight: 700;
       margin-bottom: 34px;
+      cursor: pointer;
+      &.active{
+      color: #dd293f;
+    }
+
     }
   }
 
@@ -283,8 +296,8 @@
 
         label {
           position: relative;
-          max-width: 334px;
-          width: 100%;
+          //max-width: 334px;
+          width: calc(50% - 10px);
           display: flex;
           flex-direction: column;
           color: #545b62;

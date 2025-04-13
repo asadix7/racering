@@ -64,7 +64,7 @@
 				z-index: 3;
 				border-radius: 15px;
                 max-height:228px;
-                max-width: 1500px;
+                //max-width: 1500px;
 			}
 		}
 
@@ -395,7 +395,7 @@
 	}
 	&__map {
 		width: 100%;
-		height:240px;
+		height:360px;
 		border-radius: 10px;
 		z-index: 1;
 	}
@@ -1290,7 +1290,12 @@
 	&__participant-right {
 		display: flex;
 		align-items: center;
-		margin-left: 80px;
+		//margin-left: 80px;
+
+		.competition-stages__participant-score::after {
+			content: " -";
+			position: absolute;
+		}
 	}
 
 	&__participant-left {
@@ -1299,26 +1304,29 @@
 		position: relative;
 
 		&:before {
-			content: "";
-			position: absolute;
-			width: 1px;
-			top: -3px;
-			bottom: -3px;
-			background-color: #eaedef;
-			right: -40px;
+			//content: "";
+			//position: absolute;
+			//width: 1px;
+			//top: -3px;
+			//bottom: -3px;
+			//background-color: #eaedef;
+			//right: -40px;
 		}
 	}
 
 	&__participant-name {
 		color: #545b62;
-		font-size: 16px;
+		font-size: 15px;
 		font-weight: 700;
 		margin-left: 13px;
+		max-width: 150px;
+		overflow-x: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 
 		&--name-two {
 			margin-left: initial;
-			margin-right: 16px;
-		}
+			margin-right: 13px;		}
 	}
 
 	&__participant-pic {
@@ -1333,7 +1341,7 @@
 
 	&__participant-score {
 		color: #dd293f;
-		font-size: 21px;
+		font-size: 15px;
 		font-weight: 700;
 		margin-right: 46px;
 		text-decoration: none;
@@ -1620,22 +1628,23 @@
 		display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        row-gap: 7px;
+        //justify-content: space-between;
+        row-gap: 10px;
 	}
 
 
 	&__inner-gallery {
-		position: relative;
-		width: 470px;
-		height: 268px;
+		//position: relative;
+		//width: 470px;
+		//height: 268px;
 		transition: .3s;
-
+		border: 1px solid #eaedef;
 		figure {
-			max-height: 268px;
+			//max-height: 268px;
             img {
                 width:100%;
                 object-fit:contain;
+				border-radius: 15px;
             }
 		}
 

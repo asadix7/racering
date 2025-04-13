@@ -19,7 +19,7 @@
                 </button>
                 <hr>
             </div>
-            <div class="match-item ">
+            <div class="match-item">
                 <div class="match-order">ترتیب</div>
                 <div class="match-host">میزبان</div>
                 <div class="match-guest">میهمان</div>

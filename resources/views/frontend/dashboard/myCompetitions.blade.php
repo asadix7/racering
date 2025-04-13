@@ -3,6 +3,7 @@
 @section('title','مسابقات ایجاد شده')
 @section('content')
     <style>
+
         .tab-title__item{
             margin-left: 29px;
         }
@@ -19,20 +20,35 @@
             color: #959ea6;
             font-weight: 700;
         }
+        @media (max-width: 768px) {
+            .tab-title__item{
+                margin-left: 29px;
+                background: #ebeef1;
+                border-radius: 10px;
+            }
+            .tab-title .active{
+                background: #dd293f;
+                color: white;
+            }
+            .matches-body__header form{
+                margin-top: 1rem;
+            }
+
+        }
     </style>
 
     <div class="matches-body">
-        <div class="matches-body__header">
+        <div class="matches-body__header d-block d-md-flex">
             <h4 class="header__text">مسابقات ایجاد شده</h4>
 
             <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
-                <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
+                <div class="tab-title" style=" gap: 10px;align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.competitions', ['status' => 0])}}">همه </a>
                     </div>
                     @foreach(config('app.competitionStatuses') as $type)
                         @if($type['status_id']  )
-                            <div class="tab-title__item {{ $requestData->get('status')==$type['status_id']  ?  "active" : "" }}  "  >
+                            <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==$type['status_id']  ?  "active" : "" }}  "  >
                                 <a href="{{route('dashboard.competitions', ['status' => $type['status_id']])}}">{{@$type['name']}} </a>
                             </div>
                         @endif
@@ -117,9 +133,11 @@
                                                 <div class="progress__container"><div style="width: ${processBarValue}" class="progress__container-value"></div></div>
                                             </div>
                                             <div data-value="عملیات" class="table-item__top-action">
-                                                <a href="${competition.editUrl}">
-                                                    <span class="table-item__top-action-text">مدیریت</span>
-                                                    <span class="table-item__top-action-icon icon-pen-border-square"></span>
+                                                <a href="${competition.editUrl}" >
+                                                    <span class="table-item__top-action-text ml-0 bg-success" style="padding: 5px;border-radius: 5px;padding: ;color: white;">مدیریت
+                                                    <span class="table-item__top-action-icon icon-pen-border-square" style="color:white"></span>
+
+</span>
                                                 </a>
                                             </div>
                                         </div>

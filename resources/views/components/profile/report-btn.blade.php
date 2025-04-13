@@ -1,7 +1,7 @@
 
 <div class="profile__profile-fav"
      data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
-    <i class="icon-remove-circle popup-button" data-show="#exampleModal3"></i>
+    <i class="icon-paper popup-button" data-show="#exampleModal3"></i>
     <a href="#" class="popup-button" id="withdrawGift" data-show="#exampleModal3">
         <span>ریپورت</span>
     </a>
@@ -13,7 +13,7 @@
         <div class="content box-div">
             <div class="box-div__header">
                 <h2> ریپورت </h2>
-                <i class="icon-close"></i>
+                <i class="icon-close text-dark"></i>
             </div>
             <div class="modal-body">
                 <form onsubmit="ajaxForm(this)" data-action="add-report"
@@ -24,14 +24,18 @@
                     <div class="row">
                         <div class="col-md-24">
                             <div class="form-group">
-                                <textarea style="width: 100%;" name="reportText" id="bio-textarea" rows="4"
+                                <textarea style="width: 100%;
+  border: 1px solid #eee;
+  padding: 10px;
+  font-size: 15px;
+  font-weight: bold;" name="reportText" id="bio-textarea" rows="4"
                                           placeholder="متن خود را وارد نمایید ..."></textarea>
                             </div>
                         </div>
                     </div>
 
-                    <input type="submit" class="btn btn-success float-left font-weight-bold"
-                           value="ارسال " style="color:white; background: #3daa4f; font-size: 14px">
+                    <input type="submit" class="p-2 mt-2btn btn-success float-left font-weight-bold"
+                           value="ارسال " style="border-radius: 5px;color:white; background: #3daa4f; font-size: 14px">
                 </form>
             </div>
         </div>

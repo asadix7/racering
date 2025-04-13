@@ -254,7 +254,7 @@
 
 			span,a {
 				&:first-child {
-					color: #9aa3ad;
+					color: #828a93;
 					font-size: 13px;
 					font-weight: 700;
 					margin-bottom: 6px;
@@ -279,7 +279,7 @@
 		div {
 			span {
 				&:first-child {
-					color: #9aa3ad;
+					color: #828a93;
 					font-size: 14px;
 					font-weight: 700;
 					padding-left: 5px;
@@ -560,6 +560,7 @@
 
 	&__left {
 		color: #dd293f !important;
+		text-align: center;
 		font-size: 15px;
 		font-weight: 700;
 		display: flex;

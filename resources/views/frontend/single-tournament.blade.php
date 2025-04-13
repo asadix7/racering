@@ -12,10 +12,10 @@
                 flex: 0 50%;
 
             }
-            .tournament__top-header-left ul li {
-                flex: 0.5 10%;
+            /*.tournament__top-header-left ul li {*/
+                /*flex: 0.5 10%;*/
 
-            }
+            /*}*/
         }
     </style>
 @endsection
@@ -45,20 +45,15 @@
                         </div>
                         <div class="tournament__top-header-left">
                             <ul>
-                                <li class="popup-button" data-show="#embed">
-                                    کد اشتراک
-                                    <i class="icon-andis"></i>
-                                </li>
-                                <li class="share-button" data-url="{{$competition->url()}}">
-                                    اشتراک گذاری
-                                    <i class="icon-share"></i>
-                                </li>
+
                                 <li class="toggleFollowEvent {{has_like($competition,'active')}}" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">
 
 
                                     @if(has_like($competition,'active'))
+
                                         دنبال شده
-                                        ({{$likes}})
+
+                                    ({{$likes}})
                                         <i class="icon-heart"></i>
                                     @else
                                         دنبال کردن
@@ -74,8 +69,22 @@
                                     </a>
                                 </li>
                                 <li class="at-code">
+                                    <span>
                                     AT{{$competition->id}}
+                                    </span>
                                     <i class=" icon-3line"></i>
+                                </li>
+                                <li class="popup-button" data-show="#embed">
+                                    <span class="d-none d-md-block">
+                                    کد اشتراک
+                                    </span>
+                                    <i class="icon-andis"></i>
+                                </li>
+                                <li class="share-button" data-url="{{$competition->url()}}">
+                                    <span class="d-none d-md-block">
+                                    اشتراک گذاری
+                                    </span>
+                                    <i class="icon-share"></i>
                                 </li>
                             </ul>
                         </div>

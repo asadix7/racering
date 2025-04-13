@@ -783,7 +783,7 @@ input.input-text {
 /* end of single tournament */
 .winner-name .icon-crown {
     color: #F8C52B;
-    font-size: 12px;
+    font-size: 10px;
 }
 .winners .winners-body .swiper {
     width: 100%;
@@ -831,9 +831,50 @@ input.input-text {
 .chat-main__body .sidebar .user-list ul {
     width: 100% !important;
     height: 500px;
-    overflow: scroll !important;
+    overflow: auto !important;
 
 }
 .game-ids div:nth-child(odd){background-color:rgba(0,0,0,.05)}
 .game-ids div:nth-child(even){background-color:white}
 
+.btn-success{color:#fff;background-color:#28a745;border-color:#28a745}.btn-success:hover{color:#fff;background-color:#218838;border-color:#1e7e34}.btn-success.focus,.btn-success:focus{color:#fff;background-color:#218838;border-color:#1e7e34;box-shadow:0 0 0 .2rem rgba(72,180,97,.5)}.btn-success.disabled,.btn-success:disabled{color:#fff;background-color:#28a745;border-color:#28a745}.btn-success:not(:disabled):not(.disabled).active,.btn-success:not(:disabled):not(.disabled):active,.show>.btn-success.dropdown-toggle{color:#fff;background-color:#1e7e34;border-color:#1c7430}.btn-success:not(:disabled):not(.disabled).active:focus,.btn-success:not(:disabled):not(.disabled):active:focus,.show>.btn-success.dropdown-toggle:focus{box-shadow:0 0 0 .2rem rgba(72,180,97,.5)}
+
+.glightbox-clean .gprev, .glightbox-clean .gnext{
+    top: 50% !important;
+}
+.matches-body__table-item h5{
+    text-align: center;
+}
+.matches-body__table-item .matches__item-head-action{
+    text-align: center !important;
+}
+
+.matches-body .step-title{
+    justify-content: center !important;
+}
+.table-item__top-rate .showBTN{
+    padding: 5px 5px;
+}
+
+.checkouts .matches-body__table-item .table-item__top-date.custom{
+    width: 15% !important;
+}
+
+.checkouts .matches-body__table-item .table-item__top-type-game.custom{
+    width: 15% !important;
+}
+.history-game-body__table-item .history-game-body__table-main .table-item__top .table-item__top-rate-number{
+    min-width: 10%;
+    text-align: center;
+    margin-left: 3px;
+}
+.form-game__platform-input .selectize-control.multi .selectize-input > div.active{
+    background: #dd293f;
+    color: white;
+    border: 0 solid #dd293f;
+}
+
+#form-game__name-input .selectize-dropdown {
+    height: 130px;
+    overflow-y: auto;
+}

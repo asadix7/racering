@@ -30,12 +30,25 @@
 
     </style>
 
-    <div class="account-setting-body">
-        <div class="account-setting-body__header"><span class="account-setting-body__header-title">تنظیمات حساب
-    کاربری</span>
+    <div class="account-setting-body" data-tabindex="settings">
+        <div class="account-setting-body__header tab-title">
+            <div class="tickets-body__header-title">تنظیمات حساب
+                کاربری</div>
+
+            <div class="titles">
+                <div active data-tab="user" data-parent="settings" class="account-setting-body__header-title active"> حساب کاربری</div>
+                <div data-tab="password" data-parent="settings" class="account-setting-body__header-title">پسورد</div>
+                <div data-tab="authentication" data-parent="settings" class="account-setting-body__header-title">احراز هویت کاربران</div>
+                <div data-tab="deactivate" data-parent="settings" class="account-setting-body__header-title">غیرفعال یا حذف اکانت</div>
+                <div data-tab="phone-verify" data-parent="settings" class="account-setting-body__header-title">تایید شماره همراه و ایمیل</div>
+                <div data-tab="games-id" data-parent="settings" class="account-setting-body__header-title">اکانت های من در بازی ها</div>
+
+            </div>
+
         </div>
-        <div class="account-setting-body__form">
-            <form method="POST" action="{{route('dashboard.settings.account.update')}}" class="basic-information-form" enctype="multipart/form-data">
+        <div class="account-setting-body__form tab-content">
+
+            <form data-tabc="user" data-parent="settings" method="POST" action="{{route('dashboard.settings.account.update')}}" class="basic-information-form" enctype="multipart/form-data">
                 @CSRF
 
                 <label for="input-username">نام کاربری
@@ -215,28 +228,29 @@
 
 
             <!-- reset-password-form -->
-            <div class="reset-password">
-                <div class="reset-password__header"><span>پسورد</span>
-                    <hr>
-                </div>
-                <form method="POST" action="{{route('dashboard.settings.password.update')}}" class="reset-password__form">
+            <div class="reset-password mt-0" data-tabc="password" data-parent="settings">
+                <form method="POST" action="{{route('dashboard.settings.password.update')}}" class="reset-password__form mt-0">
                     @CSRF
 
                     @if(!$user->allow_change_pass())
                         <label for="input-curent-pass">پسورد فعلی
-                            <input id="input-curent-pass" name="currentPassword" type="password" placeholder="پسورد فعلی را وارد نمائید">
+                            <div class="input-parent">
+
+                            <input id="input-curent-pass" name="currentPassword" type="password" placeholder="پسورد فعلی را وارد نمائید" class="pass-user">
+                            <span class="icon-eye-off show-pass" style="cursor: pointer"></span>
+                            </div>
                         </label>
                     @endif
                     <label for="new-pass">پسورد جدید
                         <div class="input-parent">
                             <input id="new-pass" type="password" name="password" placeholder="پسورد جدید را وارد نمائید" minlength="8" class="pass-user">
-                            <span class="icon-eye-off show-pass"></span>
+                            <span class="icon-eye-off show-pass" style="cursor: pointer"></span>
                         </div>
                     </label>
                     <label for="renew-pass">تکرار پسورد جدید
                         <div class="input-parent">
                             <input id="renew-pass" type="password" name="password_confirmation" placeholder="تکرار پسورد جدید را وارد نمائید" minlength="8" class="pass-user">
-                            <span class="icon-eye-off show-pass"></span>
+                            <span class="icon-eye-off show-pass" style="cursor: pointer"></span>
                         </div>
                     </label>
                     <button class="btn__submit" type="submit">ذخیره تغییرات</button>
@@ -246,11 +260,8 @@
 
 
             <!-- user-authentication-form -->
-            <div class="user-authentication">
-                <div class="user-authentication__header"><span>احرازهویت کاربران</span>
-                    <hr>
-                </div>
-                <form method="POST" action="{{route('dashboard.settings.identify')}}" class="user-authentication__form"  enctype="multipart/form-data">
+            <div data-tabc="authentication" data-parent="settings" class="user-authentication mt-0">
+                <form method="POST" action="{{route('dashboard.settings.identify')}}" class="user-authentication__form mt-0"  enctype="multipart/form-data">
                     @CSRF
                     <label for="input-name">نام
                         <input id="input-name" {{$user->identified()?'disabled':''}} name="first_name" type="text" placeholder="نام را وارد نمایید" value="{{$user->fname}}">
@@ -446,13 +457,10 @@
             </div>
             <!-- Deactive Account  -->
 
-            <div class="reset-password">
-                <div class="reset-password__header"><span>غیرفعال یا حذف اکانت </span>
-                    <hr>
-                </div>
+            <div class="reset-password mt-0" data-tabc="deactivate" data-parent="settings">
 
                 <form method="POST" action="{{route('dashboard.settings.deactivateAccount')}}"
-                      class="reset-password__form" id="">
+                      class="reset-password__form mt-0" id="">
                     @CSRF
 
                     <label for="input-deactivateAccount">غیرفعال یا حذف اکانت
@@ -476,13 +484,10 @@
 
 
             <!-- ACTIVE PHONE NUMBER -->
+<div data-tabc="phone-verify" data-parent="settings" >
+            <div class="reset-password mt-0">
 
-            <div class="reset-password">
-                <div class="reset-password__header"><span>تاییدشماره همراه</span>
-                    <hr>
-                </div>
-
-                <form method="POST" action="{{route('dashboard.settings.verify.data')}}" class="reset-password__form">
+                <form method="POST" action="{{route('dashboard.settings.verify.data')}}" class="reset-password__form mt-0">
                     @CSRF
                     @if(is_phone_active())
                         <div class="blue-tick-verify">
@@ -507,10 +512,7 @@
 
 
 
-            <div class="reset-password">
-                <div class="reset-password__header"><span>تاییدآدرس ایمیل</span>
-                    <hr>
-                </div>
+            <div class="reset-password mt-0">
 
                 <form method="POST" action="{{route('dashboard.settings.verify.data')}}" class="reset-password__form">
                     @CSRF
@@ -531,15 +533,13 @@
                     @endif
                 </form>
             </div>
-
+</div>
 
             <!--  GAmes ID -->
 
-            <div class="flex-container-game mt-4">
-                <div class="reset-password__header"><span>اکانت های من در بازی ها</span>
-                    <hr>
-                </div>
-                <form method="POST" action="{{route('dashboard.settings.account.updateUsernameGames')}}" class="reset-password__form">
+            <div class="flex-container-game mt-0" data-tabc="games-id" data-parent="settings" >
+
+                <form method="POST" action="{{route('dashboard.settings.account.updateUsernameGames')}}" class="reset-password__form mt-0">
                     @CSRF
 
 

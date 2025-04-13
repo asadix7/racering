@@ -94,24 +94,24 @@
                                     <li class="item__title item">مبلغ</li>
                                     <li class="item__update-date item">آخرین بروزرسانی</li>
                                     <li class="item__status item">وضعیت</li>
-                                    <li class="item__action item">عملیات</li>
+                                    <li class="item__action item justify-content-center">عملیات</li>
                                 </ul>`;
                         response.rows.forEach(function(row){
                             let DeleteUlr = row.url == "-" ? "-" :
-                                `<a href="${row.url}"><span>حذف</span>
+                                `<a style="border-radius: 5px;" class="bg-danger text-white py-1 px-2" href="${row.url}"><span>حذف</span>
                                             </a>` ;
                             html += `<ul class="content-list">
-                                        <li class="item__code content-item">${row.id}</li>
-                                        <li class="item__title content-item"><a href="${row.competition}">${row.competition}</a></li>
-                                        <li class="item__title content-item">${row.code}</li>
-                                        <li class="item__title content-item">${row.amount}</li>
+                                        <li data-value="شماره" class="item__code content-item text-center justify-content-center">${row.id}</li>
+                                        <li data-value="نام مسابقه" class="item__title content-item text-center justify-content-center"><a href="${row.competition}">${row.competition}</a></li>
+                                        <li data-value="کد تخفیف" class="item__title content-item text-center justify-content-center" style="word-break: break-all;">${row.code}</li>
+                                        <li data-value="مبلغ" class="item__title content-item text-center justify-content-center">${row.amount}</li>
 
 
-                                        <li class="item__update-date content-item">${row.created_at}</li>
+                                        <li data-value="آخرین بروزرسانی" class="item__update-date content-item justify-content-center text-center">${row.created_at}</li>
 
-                                        <li class="item__status content-item">${row.status}</li>
+                                        <li data-value="وضعیت" class="item__status content-item justify-content-center text-center">${row.status}</li>
 
-                                        <li class="item__action content-item">
+                                        <li data-value="عملیات" class="item__action content-item justify-content-center text-center">
                                            ${DeleteUlr}
                                         </li>
                                     </ul>`;

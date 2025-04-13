@@ -32,7 +32,7 @@
                                         @if($match->has_host())
                                             <div class="{{ $match->winner === $match->host_id?'winner-brackt':'loser-brackt' }}">
                                                 <em>{{$match->host->score()}}</em>
-                                                <img src="{{$match->host->participant->avatar('xs')}}" alt="{{$match->host->displayName()}}" class="pic-abator-braket">
+                                                <img src="{{$match->host->participant->avatar('xs')}}"  class="pic-abator-braket">
                                                 {{$match->host->displayName()}}
                                                 <span class="score">{{$match->host_score}}</span>
                                                 {!! !$match->isFinal() && $match->winner === $match->host_id?'<i class="icon-eleman2"></i>':'' !!}
@@ -41,7 +41,7 @@
                                         @if($match->has_guest())
                                             <div class="{{ $match->winner === $match->guest_id?'winner-brackt':'loser-brackt' }}">
                                                 <em>{{$match->guest->score()}}</em>
-                                                <img src="{{$match->guest->participant->avatar('xs')}}" alt="{{$match->guest->displayName()}}" class="pic-abator-braket">
+                                                <img src="{{$match->guest->participant->avatar('xs')}}"  class="pic-abator-braket">
                                                 {{$match->guest->displayName()}}
                                                 <span class="score">{{$match->guest_score}}</span>
                                                 {!! !$match->isFinal() && $match->winner === $match->guest_id?'<i class="icon-eleman2"></i>':'' !!}

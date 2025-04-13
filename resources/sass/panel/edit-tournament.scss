@@ -174,59 +174,69 @@
     //Match list
     .matches .matches-body {
         .match-item {
-            display: flex;
+            display: grid ;
+            grid-template-columns: 1fr 2fr 2fr 2fr 2fr 2fr;
             align-items: center;
+            padding: 10px 15px ;
+            border-bottom: 1px solid #e9ecef ;
             font-weight: 600;
             font-size: 14px;
             color: #545b62;
+            width: unset !important;
             flex-grow:1;
-            padding: 20px 10px 0;
             &:nth-child(1) {
                 color: #98a2ac;
             }
-            .match-order {
-                width: 7%;
-            }
-            .match-host,.match-guest {
-                width: 13%;
-                text-overflow: ellipsis;
-                text-align: center;
-            }
-            .match-status,.match-time {
-                width: 21%;
-                text-align: center;
-                text-overflow: ellipsis;
-            }
-            .match-time {
-                direction: ltr;
-            }
-            .match-actions {
-                width: 25%;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                button {
-                    background: #fff7f7;
-                    color: #545b62;
-                    font-weight: 700;
-                    padding: 5px 10px;
-                    border-radius: 5px;
-                    transition: 0.2s ease all;
-                    &:hover {
-                        background: #efe9e9;
-                    }
-                    &.ban-button {
-                        color: #dd293f;
-                    }
-                    &.set-time {
-                        color: #3d9baa;
-                    }
-                    &.set-result {
-                        color: #3daa4f;
-                    }
-                }
-            }
+
+            //.match-actions {
+            //    width: 25%;
+            //    display: flex;
+            //    align-items: center;
+            //    justify-content: space-between;
+            //    button {
+            //        background: #fff7f7;
+            //        color: #545b62;
+            //        font-weight: 700;
+            //        padding: 5px 10px;
+            //        border-radius: 5px;
+            //        transition: 0.2s ease all;
+            //        &:hover {
+            //            background: #efe9e9;
+            //        }
+            //        &.ban-button {
+            //            color: #dd293f;
+            //        }
+            //        &.set-time {
+            //            color: #3d9baa;
+            //        }
+            //        &.set-result {
+            //            color: #3daa4f;
+            //        }
+            //    }
+            //}
         }
+        .match-order, .match-host, .match-guest, .match-time, .match-status, .match-actions {
+            padding: 8px ;
+            text-align: center ;
+            width: unset ;
+        }
+        /* Links in host and guest columns */
+        .match-host a, .match-guest a {
+            color: #dc3545 ;
+            text-decoration: none ;
+            font-weight: 500 ;
+        }
+
+
+        /* Action buttons */
+        .match-actions button {
+            padding: 6px 12px ;
+            margin: 0 5px ;
+            border-radius: 5px ;
+
+            cursor: pointer ;
+        }
+
     }
     //Forms
     .edit-form {
@@ -580,7 +590,8 @@
     font-size: 14px;
     color: #545b62;
     flex-grow:1;
-    padding: 20px 10px 0;
+    padding: 10px 10px;
+    border-radius: 5px;
 }
 .matches-body .step-title {
     display:flex;

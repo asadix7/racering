@@ -28,23 +28,23 @@
 
     </style>
 
-    <div class="matches-body">
-        <div class="matches-body__header">
+    <div class="checkouts matches-body">
+        <div class="matches-body__header flex-wrap">
             <h4 class="header__text">پرداخت ها</h4>
 
             <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
                 <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 0])}}">همه </a>
                     </div>
 
-                    <div class="tab-title__item {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==2  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 2])}}">تایید شده </a>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('status')==3  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==3  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 3])}}">رد شده  </a>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
+                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==1  ?  "active" : "" }}  "  >
                         <a href="{{route('dashboard.checkouts', ['status' => 1])}}">درحال بررسی </a>
                     </div>
 
@@ -101,14 +101,14 @@
                     if (response.payments.length > 0){
 
                         html += `<ul class="matches-body__table-list">
-                                    <li class="matches-body__table-item">
-                                        <h5 class="matches__item-head-type-game"> ردیف</h5>
-                                        <h5 class="matches__item-head-name-match">بابت</h5>
-                                        <h5 class="matches__item-head-date">مبلغ  <span>تومان</span> </h5>
-                                        <h5 class="matches__item-head-date">تاریخ</h5>
-                                        <h5 class="matches__item-head-type-game"> وضیعیت</h5>
+                                    <li class="matches-body__table-item" style="justify-content: unset;">
+                                        <h5 class="matches__item-head-type-game text-center"> ردیف</h5>
+                                        <h5 class="matches__item-head-name-match text-center">بابت</h5>
+                                        <h5 class="matches__item-head-date text-center">مبلغ  <span>تومان</span> </h5>
+                                        <h5 class="matches__item-head-date text-center custom">تاریخ</h5>
+                                        <h5 class="matches__item-head-type-game text-center custom"> وضعیت</h5>
 
-                                        <h5 class="matches__item-head-type-game"> توضیحات</h5>
+                                        <h5 class="matches__item-head-type-game text-center custom"> توضیحات</h5>
 
                                     </li>`;
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
@@ -132,16 +132,16 @@
                             let details = rowItem.discount.hasOwnProperty("details") ?rowItem.discount.details : "-" ;
                             html += `<li class="matches-body__table-item">
                                         <div class="table-item__top">
-                                            <h4 data-value="ردیف " class="table-item__top-type-game">${rowCounter}</h4>
-                                            <a data-value="بابت" class="table-item__top-name-match">
+                                            <h4 data-value="ردیف " class="table-item__top-type-game text-center">${rowCounter}</h4>
+                                            <a data-value="بابت" class="table-item__top-name-match text-center">
                                                ${rowItem.title} - ${titleLink}</a>
 
-                                            <h4 data-value="مبلغ" class="table-item__top-date ${colorClass}">${rowItem.amount}</h4>
+                                            <h4 data-value="مبلغ" class="table-item__top-date ${colorClass} text-center">${rowItem.amount}</h4>
 
-                                            <h4 data-value="تاریخ" class="table-item__top-date">${rowItem.createdAt}</h4>
-                                            <h4 data-value="وضیعیت" class="table-item__top-type-game green">${typeOfAction}</h4>
+                                            <h4 data-value="تاریخ" class="table-item__top-date text-center custom">${rowItem.createdAt}</h4>
+                                            <h4 data-value="وضعیت" class="table-item__top-type-game green text-center custom">${typeOfAction}</h4>
 
-                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green">${details}</h4>
+                                            <h4 data-value="کد پیگیری" class="table-item__top-type-game green text-center custom">${details}</h4>
 
 
                                         </div>

@@ -42,7 +42,7 @@
 
 
     <div class="wallet-body">
-        <div class="wallet-body__header">
+        <div class="wallet-body__header" style="flex-wrap: wrap;gap: 10px;">
             <div class="wallet-body__header-right">
                 <span class="title">کیف پول من</span>
                 {{--                            @if($user->wallet > 0)--}}
@@ -54,7 +54,7 @@
 
 
 
-            <div class="wallet-body__header-left">
+            <div class="wallet-body__header-left" style="gap: 10px;">
                 <a href="#" class="popup-button" id="withdrawWallet" data-show="#{{$withdraw_modal}}">
                     درخواست تسویه جدید
                 </a>
@@ -202,11 +202,12 @@
 
                 <span class="separator"></span>
                 {{--                            </div>--}}
-
+                <div class="d-flex">
                 <span class="title">موجودی</span>
                 <div class="inventory">
                     <span class="inventory__price">{{number_format($user->wallet)}}</span>
                     <span class="inventory__unit">تومان</span>
+                </div>
                 </div>
             </div>
 
@@ -247,7 +248,7 @@
 
                             <span class="input-price__after">تومان</span>
                         </div>
-                        <span class="decrement icon-minus"></span>
+                        <span class="decrement icon-minus " style="margin-left: 5px;"></span>
                     </div>
 
                     <div class="form-container">

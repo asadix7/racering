@@ -96,7 +96,7 @@
                                                                 <div class="results_beraket__top-left">
                                                                     <div class="profile__img">
                                                                         <figure><img src="{{$medal->participant->participant->avatar('xs')}}" alt="{{$medal->participant->displayName(false)}}"></figure>
-                                                                        <span class="profile__img-rate icon-rank-back2">
+                                                                        <span class="profile__img-rate icon-rank-back2 rate-{{$medal->participant->placement}}">
                                                                             <span class="rate__icon icon-rank-front">
                                                                                 <span class="rate__number"><em>{{$medal->participant->placement}}</em></span>
                                                                             </span>
@@ -1785,10 +1785,18 @@
         }
 
         let winnerSlider = new Swiper('.winners-body .swiper',{
-            slidesPerView: 3,
+            slidesPerView: 1,
             pagination: {
                 el: ".swiper-pagination",
                 clickable: true,
+            },
+            breakpoints: {
+                992:{
+                    slidesPerView: 2,
+                },
+                1500:{
+                    slidesPerView: 3,
+                }
             },
         });
 

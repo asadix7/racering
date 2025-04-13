@@ -87,8 +87,8 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="cat-tournament__header-bottom-left">
-                            <ul>
+                        <div class="cat-tournament__header-bottom-left" style="flex-wrap: wrap">
+                            <ul class="align-items-center">
                                 <li>
                                     <input name="status" value="-1" type="radio" checked id="status-all">
                                     <label class="ssss" for="status-all">همه</label>
@@ -110,7 +110,7 @@
                                     <label for="status-finished">تمام شده</label>
                                 </li>
                             </ul>
-                            <div class="cat-tournament__header-bottom-search">
+                            <div class="cat-tournament__header-bottom-search tournament-search">
                                 <input id="search" name="s" type="text" value="{{ $requestData->get("s","")}}" placeholder="جستجو">
                                 <button type="button"><i class="icon-search"></i></button>
                             </div>
@@ -469,7 +469,9 @@
                     }
                     html += `</div></div><div class="competitions-item__notify">
                         <a class="heart toggleFollowEvent ${item.follow?'active':''}" data-type="${response.type}" data-id="${item.id}">به من اطلاع بده</a>
-                                        <a href="${item.url}">شرکت در مسابقه<a/>
+                                        // <a href="${item.url}">شرکت در مسابقه<a/>
+                        <a href="${item.url}">${item.status}</a>
+
                                     </div>
                                 </div>
                             </div>

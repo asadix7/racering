@@ -100,7 +100,7 @@ trait MatchModelTrait
             $winner = $this->winner();
             if (!is_null($winner)) {
                 $winnerText = $this->formatWinnerText($winner);
-                return "{$statusLabel} ({$winnerText})";
+                return "{$statusLabel} {$winnerText}";
             }
         }
 
@@ -115,7 +115,7 @@ trait MatchModelTrait
         }
         $url = optional($this->participant)?->url() ?? '#';
         $displayName = Str::limit($winner->displayName(false), 20);
-        return "<a class=\"winner-name\" href=\"{$url}\"> <i class=\"icon-crown\"></i> {$displayName} </a>";
+        return "<span class='d-block'>(<a class=\"winner-name\" href=\"{$url}\"> <i class=\"icon-crown\"></i> {$displayName} </a>)</span>";
     }
 
     public function getStatusAttribute(): int
@@ -692,9 +692,9 @@ trait MatchModelTrait
                 } else {
                     $url         = optional($this->participant)->url() ?? '#';
                     $displayName = Str::limit($winner->displayName(false), 20);
-                    $winnerText  = "<a class=\"winner-name\" href=\"{$url}\"> <i class=\"icon-crown\"></i> {$displayName} </a>";
+                    $winnerText  = "<span class='d-block'>(<a class=\"winner-name\" href=\"{$url}\"> <i class=\"icon-crown\"></i> {$displayName} </a>)</span>";
                 }
-                return "{$statuses[$this->status]} ({$winnerText})";
+                return "{$statuses[$this->status]} {$winnerText}";
             }
         }
         return @$statuses[$this->status];

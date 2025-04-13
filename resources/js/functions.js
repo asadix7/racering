@@ -73,7 +73,9 @@ function tabInit(tabIndex) {
 
 // end-tab-content
 // selectize
-$('select').selectize();
+$('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
+    }
+);
 // end-selectize
 
 // outside Element Click Handler

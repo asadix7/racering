@@ -11,7 +11,9 @@
     </a>
     <div class="header-panel__menu-login-panel">
         <div class="header-panel__menu-login-panel-header">
-            <span>{{$user->displayName(true)}}</span>
+            <span><span>{{ explode(' ', $user->displayName(true))[0] }}</span>
+
+</span>
             <a href="{{route('dashboard.logout')}}"><i class="icon-logout"></i></a>
         </div>
         <ul class="header-panel__menu-login-panel-infor">

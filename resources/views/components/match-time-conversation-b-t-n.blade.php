@@ -27,7 +27,10 @@
 
 <div class="step-title mb-3">
     <button data-id="set-time-MatchTimeConversation"
-            class="set-time-MatchTimeConversation showBTN info"
+            style="                padding: 10px 10px;
+                border-radius: 5px;
+font-weight: 600"
+            class="set-time-MatchTimeConversation bg-info text-white info "
             data-cpid="{{$competition->id}}"
             data-mid="{{$match->id}}"
             data-end="{{$endTime ?? ""}}"

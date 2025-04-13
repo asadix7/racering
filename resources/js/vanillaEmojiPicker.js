@@ -7716,7 +7716,7 @@ const EmojiPicker = function(options) {
             emojiList = undefined;
 
             const index = this.options.trigger.findIndex(item => item.selector === attr);
-            this.insertInto = this.options.trigger[index].insertInto;
+            this.insertInto = this.options.trigger[0].insertInto;
 
             const position = functions.position();
 

@@ -44,9 +44,13 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-
+        background: #F9FAFB;
+        padding: 5px;
+        border-radius: 10px;
         .message-search__input {
-          color: #abb2ba;
+
+          color: #333333;
+          background: transparent;
           font-size: 14px;
           font-weight: 700;
           width: 40px;
@@ -62,8 +66,8 @@
           justify-content: center;
           align-items: center;
           font-size: 15px;
-          color: #c0c8d1;
-          background-color: white;
+          color: #333333;
+          background: transparent;
           margin-right: 16px;
         }
       }

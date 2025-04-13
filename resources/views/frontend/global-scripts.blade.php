@@ -278,7 +278,7 @@
                 complete: function (){
                     closeLoader();
                     if(data.type =="User"){
-                        $("#follow_text").text("دنبال میکنم");
+                        $("#follow_text").text("دنبال شده");
                     }else{
                         location.reload();
 

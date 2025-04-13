@@ -25,14 +25,14 @@
             color: #fff;
             font-size: 13px;
             font-weight: bold;
-            padding: 12px 20px 12px;
+            padding: 12px 15px 12px;
 
         }
 
     </style>
                 <div class="history-game-body">
 
-                    <div class="message-body__header">
+                    <div class="message-body__header flex-wrap">
                         <div class="message-body__header-title">
                             لیست تورنومنت ها
                         </div>
@@ -139,8 +139,8 @@
                     let html = '';
                     if (response.competitions.length > 0){
                         html += `<ul class="history-game-body__table-list">
-                                    <li class="history-game-body__table-item">
-                                        <h5 class="history-game__item-head-name-match col-lg-5">نام مسابقه</h5>
+                                    <li class="history-game-body__table-item d-none d-xl-flex">
+                                        <h5 class="history-game__item-head-name-match col-lg-5" style="padding-left: 10px">نام مسابقه</h5>
                                         <h5 class="history-game__item-head-name-game col-lg">بازی</h5>
                                         <h5 class="history-game__item-head-type-game col-lg">نوع بازی</h5>
                                         <h5 class="history-game__item-head-publisher col-lg">گردآورنده</h5>
@@ -158,19 +158,19 @@
                             html += `<li class="history-game-body__table-item">
                                         <div class="history-game-body__table-main">
                                             <div class="table-item__top">
-                                                <div class="table-item__top-name-match col-lg-5">
+                                                <div data-value="نام مسابقه" class="table-item__top-name-match content-item col-xl-5">
                                                 ${competition.status.status_id === 3?`<div class="table-item__top-active-match"><div class="table-item__top-active-match-layer1"><span></span></div></div>`:``}
                                                 <h4><a href="${competition.url}">${competition.title}</a></h4></div>
-                                                <h4 class="table-item__top-name-game col-lg"><a href="${competition.game.url}">${competition.game.name}</a></h4>
-                                                <h4 class="table-item__top-type-game col-lg">${competition.type}</h4>
-                                                <h4 class="table-item__top-publisher col-lg"><a href="${competition.creator.url}">${competition.creator.displayName}</a></h4>
-                                                <h4 class="table-item__top-date col-lg">${competition.createdAt}</h4>
-                                                <h4 class="table-item__top-status green col-lg">${competition.status.name}</h4>
-                                                <div class="table-item__top-rate col-lg justify-content-start">
+                                                <h4 data-value="بازی" class="table-item__top-name-game content-item col-xl"><a href="${competition.game.url}">${competition.game.name}</a></h4>
+                                                <h4 data-value="نوع بازی" class="table-item__top-type-game content-item col-xl">${competition.type}</h4>
+                                                <h4 data-value="گردآورنده" class="table-item__top-publisher content-item col-xl"><a href="${competition.creator.url}">${competition.creator.displayName}</a></h4>
+                                                <h4 data-value="تاریخ" class="table-item__top-date content-item col-xl">${competition.createdAt}</h4>
+                                                <h4 data-value="وضعیت" class="table-item__top-status content-item green col-xl">${competition.status.name}</h4>
+                                                <div data-value="رتبه من" class="table-item__top-rate content-item col-xl justify-content-start">
                                                     <span class="table-item__top-rate-number">${competition.game.placement}</span>
                                                     <span class="table-item__top-rate-icon icon-chart"></span>
                                                 </div>
-                                                <div class="table-item__top-rate col-lg justify-content-start">
+                                                <div data-value="عملیات" class="table-item__top-rate col-xl content-item justify-content-start">
                                                     ${can_cansel}
                                                 </div>
 

@@ -43,3 +43,14 @@ $('.mega-menu-site-responsive__body .has-children').on('click', function (e) {
 });
 
 //end-menu-responsive
+
+
+//chat
+
+$('.btn-menu').on('click', function (e) {
+    e.stopPropagation();
+    $('.sidebar').addClass('active');
+});
+$(document).on('click', '.user-all li, .user-archive li', function() {
+    $('.sidebar').removeClass('active');
+});

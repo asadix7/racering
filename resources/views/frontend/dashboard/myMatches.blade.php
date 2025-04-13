@@ -127,7 +127,7 @@
                     let html = '';
                     if (response.items.length > 0){
                         html += `<ul class="matches-body__table-list">
-                                    <li class="matches-body__table-item">
+                                    <li class="matches-body__table-item align-items-start">
                                         <h5 class="matches__item-head-name-match">نام مسابقه</h5>
                                         <h5 class="matches__item-head-name-game">بازی</h5>
                                         <h5 class="matches__item-head-type-game">میزبان</h5>
@@ -135,7 +135,7 @@
                                         <h5 class="matches__item-head-date">آخرین زمان اعلام نتیجه</h5>
                                         <h5 class="matches__item-head-status">وضعیت</h5>
                                         <h5 class="matches__item-head-date"> زمان بازی </h5>
-                                        <h5 class="matches__item-head-action">ثبت نتیجه</h5>
+                                        <h5 class="matches__item-head-action text-center">ثبت نتیجه</h5>
                                         <h5 class="matches__item-head-action">اعتراض</h5>
                                     </li>`;
 
@@ -156,15 +156,15 @@
                                             <h4 data-value="وضیعیت" class="table-item__top-date table-item__top-status">${item.statusText}</h4>
 
 
-                                            <h4 data-value="زمان بازی" class="table-item__top-date">
+                                            <h4 data-value="زمان بازی" class="table-item__top-date align-items-center">
                                                  ${item.setMatchTimeConversationBtn}
                                             </h4>
 
-                                             <div data-value="ثبت نتیجه"  class="table-item__top-rate mx-auto" style="width: 6.2%">
+                                             <div data-value="ثبت نتیجه"  class="table-item__top-rate" style="width: 6.2%;">
                                                  ${item.setMatchResultBtn}
                                             </div>
 
-                                            <div data-value="ثبت اعتراض"  class="table-item__top-rate ">
+                                            <div data-value="ثبت اعتراض"  class="table-item__top-rate mr-auto" style="font-size:13px">
                                                  ${item.setComplaintBtn}
                                             </div>
 

@@ -14,27 +14,27 @@
     }
 
     &.item__row {
-      width: 5.52%;
+      width: 5%;
     }
 
     &.item__code {
-      width: 9.52%;
+      width: 5%;
     }
 
     &.item__title {
-      width: 20.86%;
+      width: 20%;
     }
 
     &.item__type {
-      width: 10.95%;
+      width: 10%;
     }
 
     &.item__create-date {
-      width: 10.95%;
+      width: 15%;
     }
 
     &.item__pay-date {
-      width: 11.6%;
+      width: 15%;
     }
 
     &.item__status {
@@ -42,7 +42,7 @@
     }
 
     &.item__price {
-      width: 7%;
+      width: 10%;
       text-align: left;
 
       span {
@@ -86,7 +86,7 @@
           color: #959ea6;
           font-size: 14px;
           font-weight: 700;
-          margin-left: 29px;
+          margin-left: 15px;
           border-bottom: 2px solid white;
           padding-bottom: 33px;
           transition: all .3s ease-in;
@@ -125,7 +125,7 @@
           width: 1px;
           height: 18px;
           background-color: #e9ecee;
-          margin: 0 30px;
+          margin: 0 15px;
         }
 
         &.icon-plus {
@@ -211,6 +211,7 @@
       font-weight: 700;
       padding-bottom: 36px;
       border-bottom: 1px solid #e9ecee;
+      text-align: center !important;
     }
   }
 
@@ -218,12 +219,15 @@
     ul.content-list {
       display: flex;
       li {
+        text-align: center !important;
+
         &.content-item {
           color: #545b62;
           font-size: 15px;
           font-weight: 700;
           padding: 36px 0;
           border-bottom: 1px solid #e9ecee;
+
         }
         &.item__price{
           color: #279439;
