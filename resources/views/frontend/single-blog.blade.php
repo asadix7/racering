@@ -102,10 +102,10 @@
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
+                                            <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="پستر" target="_blank" rel="nofollow"><i
                                                     class="icon-twitter"></i>
                                                 <span>
-					توییتر
+					پستر
 						<i class="icon-arr-r-no-r"></i>
 				</span>
                                             </a>
@@ -167,7 +167,7 @@
                                                 </a>
                                             </li>
                                             <li>
-                                                <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
+                                                <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="پستر" target="_blank" rel="nofollow"><i
                                                             class="icon-twitter"></i>
                                                     <span>Twitter</span>
                                                 </a>
@@ -493,7 +493,7 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
+                                        <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="پستر" target="_blank" rel="nofollow"><i
                                                     class="icon-twitter"></i>
                                             <span>Twitter</span>
                                         </a>

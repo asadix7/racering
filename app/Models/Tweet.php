@@ -147,7 +147,7 @@ class Tweet extends Model
 
         // تعریف رویداد 'deleting' برای مدل Tweet
         static::deleting(function ($tweet) {
-            // ایجاد یک رکورد در جدول Activity برای ذخیره اطلاعات مربوط به حذف توییتر
+            // ایجاد یک رکورد در جدول Activity برای ذخیره اطلاعات مربوط به حذف پستر
             Activity::create([
                 'user_id'  => auth()->id(),
                 'activity' => $tweet->tojson(),
@@ -158,10 +158,10 @@ class Tweet extends Model
 
     public function getTotalRepliesCount()
     {
-        // تعداد پاسخ‌های توییت اصلی
+        // تعداد پاسخ‌های پست اصلی
         $repliesCount = $this->replies()->count();
 
-        // تعداد پاسخ‌های توییت اصلی و پاسخ‌های ارتباطی آن
+        // تعداد پاسخ‌های پست اصلی و پاسخ‌های ارتباطی آن
         $totalRepliesCount = $repliesCount;
 
         // افزودن تعداد پاسخ‌های هر مرحله به تعداد کل پاسخ‌ها

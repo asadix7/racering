@@ -44,8 +44,8 @@ class TweetTagedSendNotif
         $customQueryString = "?did=".$tweet->id;
 
         //  $title = $username . ' شما را در پست تگ کرده.';
-        $title =  "شما در توییت {$tweet->title} تگ شدید";
-        $text  = 'در توییت ' . '<a href="' . $toUser->wallUrl($customQueryString) . '">' . $tweet->title . '</a>';
+        $title =  "شما در پست {$tweet->title} تگ شدید";
+        $text  = 'در پست ' . '<a href="' . $toUser->wallUrl($customQueryString) . '">' . $tweet->title . '</a>';
         $type  = 'تگ شدید';
 
         foreach ($user_tags as $username) {

@@ -870,7 +870,7 @@
                         // شروع ایجاد ساختار
                         let parentHtml = `<div class="isParent" data-cmid="${tweetData.tweetID}">`;
 
-                        // اضافه کردن HTML توییت اصلی
+                        // اضافه کردن HTML پست اصلی
                         parentHtml += tweetData.html;
 
                         // ایجاد و اضافه کردن HTML پاسخ‌ها

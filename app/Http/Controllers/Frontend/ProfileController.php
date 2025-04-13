@@ -344,7 +344,7 @@ class ProfileController extends Controller
             catch (Exception $e) {
                 DB::rollBack();
                 $results['ok'] = false;
-                $results['msg'] = 'خطا در ذخیره‌سازی توییت: ' . $e->getMessage(); // More descriptive error
+                $results['msg'] = 'خطا در ذخیره‌سازی پست: ' . $e->getMessage(); // More descriptive error
             }
 
         }
@@ -419,7 +419,7 @@ class ProfileController extends Controller
             ->whereNotIn('from_id', $myBlockedUser);
 
         if ($publish_type == 0) {
-            $presentable->orderBy('publish', 'ASC'); // توییت‌های منتشر نشده به ترتیب صعودی
+            $presentable->orderBy('publish', 'ASC'); // پست‌های منتشر نشده به ترتیب صعودی
         }
 
         $countAll = $presentable->orderBy('created_at', 'DESC')->count();
