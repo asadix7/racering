@@ -201,8 +201,7 @@
                             <label class="form-label">نام کاربری</label>
                         </div>
                         <div class="col-md-9">
-                            <input type="text" name="username" class="form-control ltr" placeholder="نام کاربری"
-                                   value="{{empty(old('username'))?$user->username:old('username')}}" required>
+                            <input type="text" name="username" class="form-control ltr" placeholder="نام کاربری" value="{{empty(old('username'))?$user->username:old('username')}}" required>
                         </div>
                     </div>
                 </div>
@@ -362,6 +361,7 @@
                 </div>
                     @endforeach
                 @endisset
+
                 @if(count($profileGames = $user->profileGames) > 0)
                     <div class="mb-4 main-content-label">اکانت های من در بازی ها</div>
                     <div class="">

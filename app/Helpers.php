@@ -453,7 +453,6 @@ function isAdmin()
 {
     return auth()->check() && auth()->user()->isAdmin();
 }
-
 function getAdminUsers()
 {
     $adminType = \App\Enums\UserTypes::adminCases();

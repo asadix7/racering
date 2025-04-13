@@ -237,7 +237,6 @@
     <script>
 
 
-
         function addChance() {
             const maxChances = $("input[name=hasRetryChances]").data('max');
 
@@ -259,6 +258,7 @@
             const strings = ['صفرم', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم', 'شانزدهم', 'هفدهم', 'هجدهم', 'نوزدهم', 'بیستم'];
             return strings[num];
         }
+
 
         $(document).ready(function () {
             //datepicker for create match

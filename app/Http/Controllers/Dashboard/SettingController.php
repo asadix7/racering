@@ -56,12 +56,9 @@ class SettingController extends Controller
 
 
 
-
-
         $socials = $this->user->socials();
 
         $profileGames = $this->user->profileGames;
-
 
 
 
@@ -71,6 +68,7 @@ class SettingController extends Controller
             'games'         => $games,
             'consoles'      => $consoles,
             'profileGames'  => $profileGames,
+            'activeProfileGames'  => $profileGames?->pluck("console_id")->toArray(),
             'socials'       => $socials,
             'nationalCard'  => $this->user->nationalCard(),
             'selfiePicture' => $this->user->selfiePicture(),
@@ -266,10 +264,8 @@ class SettingController extends Controller
     // Update Settings
     public function updateUsernameGames(Request $request)
     {
-        $gameIds   = $request->input('gameid');
+        $gameIds   = array_unique($request->input('gameid'));
         $gameUsername = $request->input('gameUsername');
-
-
 
         $validations = [
             'gameid.*'   => 'required',
@@ -302,7 +298,7 @@ class SettingController extends Controller
 
 
         return redirect()->route('dashboard.settings')
-            ->with('message', 'توجه داشته باشید ID های تکراری ثبت نمیگردن ')
+            ->with('message', 'توجه داشته باشید ID ها و پلتفرم های  تکراری ثبت نمیگردن ')
             ->withErrors($errorAccount)
         ;
     }
@@ -635,11 +631,17 @@ class SettingController extends Controller
     public function games()
     {
         $consoles = Console::all();
+
+        $profileGames = $this->user->profileGames;
+
+
+
         $data     = view(
             'frontend.dashboard.usergames',
             [
                 'games' => $consoles,
                 'user'  => $this->user,
+                'activeProfileGames'  => $profileGames?->pluck("console_id")->toArray(),
 
             ]
         )->render();

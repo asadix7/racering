@@ -760,7 +760,6 @@
                 },
             });
         }
-
         function setUserContent(elem) {
             let data = JSON.parse(decodeURIComponent($(elem).data('value')));
             $(invite_input).val(data.username);

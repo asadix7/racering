@@ -543,8 +543,6 @@
                     @CSRF
 
 
-
-
                     @if($profileGames->count() >0)
 
                         @foreach($profileGames as $profileGame)
@@ -562,11 +560,13 @@
                                        type="text" placeholder="نام کاربری" value="{{$profileGame->account_name}}">
                             </label>
                         @endforeach
+
                     @else
                         <label class="game-id">پلتفرم
                             <select name="gameid[]">
                                 <option value="">انتخاب کنید</option>
                                 @foreach($consoles as $game)
+
                                     <option value="{{$game->id}}">{{$game->name}}</option>
                                 @endforeach
                             </select>

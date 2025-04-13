@@ -491,5 +491,6 @@
                 $('.cat-tournament__content .container .row').append(html);
             }
         }
+
     </script>
 @endsection
