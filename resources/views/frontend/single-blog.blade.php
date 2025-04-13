@@ -314,46 +314,49 @@
                             </div>
                             <div class="single-blog__suggest-posts">
                                 <div class="swiper-container">
+
+
                                     <div class="swiper-wrapper">
-
                                         @foreach($suggestions as $suggest)
-                                                <?php /* @var App\Models\BlogPost  $suggest */  ?>
-                                        <div class="swiper-slide">
-                                            <article class="post post--blog">
-                                                <figure>
-                                                    <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
-                                                        <img src="{{  getImage($suggest->postPictures, 0, $type = 'sm-thumb')}}" alt="{{$suggest->title}}" title="{{$suggest->title}}">
-                                                    </a>
-                                                </figure>
-                                                <h2>
-                                                    <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
-                                                        {{$suggest->title}}
-                                                    </a>
-                                                </h2>
-                                                <p>{{$suggest->excerpt()}}</p>
-                                                <div class="post__footer">
-                                                    <div class="post__footer-time">
-                                                        <span>{{$suggest->readingTime()}}</span>
-                                                        <em>دقیقه</em>
+                                                    <?php /* @var App\Models\BlogPost  $suggest */  ?>
+                                            <div class="swiper-slide">
+                                                <article class="post post--blog">
+                                                    <figure>
+                                                        <a href="{{ $suggest->url() }}" title="{{ $suggest->title }}">
+                                                            <img src="{{ $suggest->getImage() }}" alt="{{ $suggest->title }}" title="{{ $suggest->title }}">
+                                                        </a>
+                                                    </figure>
+                                                    <h2>
+                                                        <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
+                                                            {{$suggest->title}}
+                                                        </a>
+                                                    </h2>
+                                                    <p>{{$suggest->excerpt()}}</p>
+                                                    <div class="post__footer">
+                                                        <div class="post__footer-time">
+                                                            <span>{{$suggest->readingTime()}}</span>
+                                                            <em>دقیقه</em>
+                                                        </div>
+                                                        <div class="post__footer-date">
+                                                            {{verta($suggest->created_at)->format('j . n . Y')}}
+                                                        </div>
+                                                        @if(!is_null($category = $suggest->categories()->first()))
+                                                        <a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">
+                                                            {{$category->name}}
+                                                        </a>
+                                                        @else
+                                                            <span class="post-category">بدون دسته بندی</span>
+                                                        @endif
+
                                                     </div>
-                                                    <div class="post__footer-date">
-                                                        {{verta($suggest->created_at)->format('j . n . Y')}}
-                                                    </div>
-                                                    @if(!is_null($category = $suggest->categories()->first()))
-                                                    <a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">
-                                                        {{$category->name}}
-                                                    </a>
-                                                    @else
-                                                        <span class="post-category">بدون دسته بندی</span>
-                                                    @endif
 
-                                                </div>
+                                                </article>
 
-                                            </article>
-
+                                            </div>
+                                            @endforeach
                                         </div>
-                                        @endforeach
-                                    </div>
+
+
                                 </div>
                             </div>
                         </div>
