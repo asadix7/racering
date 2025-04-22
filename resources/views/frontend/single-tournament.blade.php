@@ -124,7 +124,7 @@
                         </em>
                     </div>--}}
                     <div class="tournament__sponser-content">
-                        <ul>
+                        <ul style="flex-wrap: wrap;row-gap: 25px;">
                             <li>
 					<span>
 						<i class="icon-user1"></i>

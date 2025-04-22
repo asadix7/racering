@@ -102,10 +102,10 @@
                                             </a>
                                         </li>
                                         <li>
-                                            <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
+                                            <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="پستر" target="_blank" rel="nofollow"><i
                                                     class="icon-twitter"></i>
                                                 <span>
-					توییتر
+					پستر
 						<i class="icon-arr-r-no-r"></i>
 				</span>
                                             </a>
@@ -167,7 +167,7 @@
                                                 </a>
                                             </li>
                                             <li>
-                                                <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
+                                                <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="پستر" target="_blank" rel="nofollow"><i
                                                             class="icon-twitter"></i>
                                                     <span>Twitter</span>
                                                 </a>
@@ -320,7 +320,7 @@
                                             <article class="post post--blog">
                                                 <figure>
                                                     <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
-                                                        <img src="{{$suggest->thumbnail()->url('sm-thumb')}}" alt="{{$suggest->title}}" title="{{$suggest->title}}">
+                                                        <img src="{{ $suggest->getImage() }}" alt="{{ $suggest->title }}" title="{{ $suggest->title }}">
                                                     </a>
                                                 </figure>
                                                 <h2>
@@ -488,7 +488,7 @@
                                         </a>
                                     </li>
                                     <li>
-                                        <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="توییتر" target="_blank" rel="nofollow"><i
+                                        <a href="https://twitter.com/intent/tweet?url={{$post->url()}}" title="پستر" target="_blank" rel="nofollow"><i
                                                     class="icon-twitter"></i>
                                             <span>Twitter</span>
                                         </a>
@@ -615,7 +615,9 @@
 @section('script')
     <script>
         $(document).ready(function (){
-
+            $(document).on('click','.comments__dropdown-toggle', function () {
+                $(this).next('.comments__dropdown-menu').toggleClass('active');
+            });
             var hasComment = urlParams.get('comment');
 
             if (hasComment) {
@@ -748,30 +750,38 @@
                          </form>`;
             }
 
-            html += `<div class="comments__footer row">
-                        <div title="میپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
+            html += `<div class="comments__footer row position-relative justify-content-end">
+                        <div title="میپسندم" class="comments__like ml-3 toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-like"></i>
                             <em class="counter">${comment.likes}</em>
                         </div>
-                        <div title="نمیپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                        <div title="نمیپسندم" class="comments__like ml-3 toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-dislike"></i>
 
                             <em class="counter">${comment.dislikes}</em>
-                        </div>`;
+                        </div>
+    <div class="comments__dropdown-toggle col-3">
+        <i class="icon-arr-l-no-d"></i>
+    </div>    <div class="comments__dropdown-menu">
+`;
 
             if(comment.report <=0){
                 html += `
-                        <div title="گزارش خطا" class="comments__like col-6 ml-0 col-lg-2 mb-3  report_comment"
+                        <div title="گزارش خطا" class="comments__dropdown-item comments__like  report_comment"
                               data-type="Comment" data-id="${comment.id}">
                             <i class="icon-alert"></i>
+            <span>گزارش خطا</span>
+
                         </div>`;
             }
 
             if(comment.canDelete){
                 html += `
-                        <div title="حذف" class="comments__like col-6 ml-0 col-lg-2 mb-3 " onclick="actions(this)"
+                        <div title="حذف" class="comments__dropdown-item comments__like " onclick="actions(this)"
                              data-action="delete-tweet" data-id="${comment.id}">
                             <i class="icon-remove-circle"></i>
+            <span>حذف</span>
+
                             </div>`;
 
             }
@@ -779,13 +789,17 @@
 
 
             html += `
-                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply  col-6 ml-0 col-lg-2 mb-3">
+                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__dropdown-item comments__reply">
                         <i class="icon-arr-up-right"></i>
+            <span>پاسخ دهید</span>
+
 
                     </div>
-                    <div title="پیوند ثابت" class="comments__like  col-6 ml-0 col-lg-2 mb-3 "
+                    <div title="پیوند ثابت" class="comments__dropdown-item comments__like "
                           onclick="attachedComment(this)" data-id="${comment.id}">
                         <i class="icon-alert"></i>
+            <span>پیوند ثابت</span>
+
                     </div>`;
 
             html += `</div>`;

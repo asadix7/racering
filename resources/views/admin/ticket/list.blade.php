@@ -39,7 +39,11 @@
                                                     <select name="category_id" style="width: 100%"  class="form-control">
                                                         <option {{ ($requestData->get('category_id') ?? 0) == 0 ? ' selected' : ''}} value="0">  همه</option>
                                                         @foreach($categories as $category)
-                                                            <option value="{{$category->id}}" {{$category->id == $requestData->get('type') ?' selected':''}}>{{$category->name}}</option>
+
+                                                            <option value="{{$category->id}}"
+
+
+                                                                    {{$category->id == $requestData->get('category_id') ?' selected':''}} >{{$category->name}}</option>
                                                         @endforeach
                                                     </select>
                                                 </div>
@@ -142,8 +146,8 @@
                                                     </td>
 
                                                     <td>
-                                                        {{ $row->categories->first()->name }}
-                                                    </td>
+
+                                                        {{ $row->categories->first()?->name }}                                                    </td>
                                                     <td >
                                                         {{ $row->getStatusName() }}
                                                     </td>

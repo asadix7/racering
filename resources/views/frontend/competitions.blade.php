@@ -463,7 +463,6 @@
                     }
                     html += `</div></div><div class="competitions-item__notify">
                         <a class="heart toggleFollowEvent ${item.follow?'active':''}" data-type="${response.type}" data-id="${item.id}">به من اطلاع بده</a>
-                                        // <a href="${item.url}">شرکت در مسابقه<a/>
                         <a href="${item.url}">${item.status}</a>
 
                                     </div>

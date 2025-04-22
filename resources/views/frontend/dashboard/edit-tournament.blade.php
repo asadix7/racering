@@ -453,11 +453,11 @@
                                     @endif
                                     <label>
                                         پلتفرم ها
-                                        <select name="platforms[]" multiple>
+                                        <select id="platforms" name="platforms[]" multiple>
                                             <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
                                             @foreach($competition->game()->consoles()->get() as $console)
                                                 <option value="{{$console->id}}"
-                                                        selected>{{$console->name('en')}}</option>
+                                                        >{{$console->name('en')}}</option>
                                             @endforeach
                                         </select>
                                     </label>

@@ -156,9 +156,10 @@
             </a>
         </div>
         <div class="row">
-            <div class="rankings-games">
+            <div class="rankings-games row p28">
                 @foreach($players as $player)
-                    <div class="rankings-game-item">
+                    <div class="col-xl-6 col-lg-8 col-md-12 col-24">
+                    <div style="width: unset;margin-bottom: 28px;box-shadow: 0 1px 5px 5px rgba(140, 160, 180, 0.23)" class="rankings-game-item ml-0 ">
                     <span class="rankings-game-item__like toggleFollowEvent {{auth()->check() && !is_null($player->likes()->firstWhere(['user_id' => auth()->id(),'action' => 'follow']))?'active':''}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"><i class="icon-heart1"></i></span>
                     <div class="rankings-game-item__pic">
                         <a href="{{$player->url()}}"><img src="{{$player->avatar('xs')}}" alt="{{$player->displayName(false)}}"></a>
@@ -190,6 +191,7 @@
                         <a href="{{$player->url()}}">مشاهده پروفایل</a>
                     </div>
                 </div>
+                    </div>
                 @endforeach
             </div>
         </div>

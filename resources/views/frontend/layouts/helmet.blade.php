@@ -52,5 +52,35 @@
 
         gtag('config', 'UA-229607839-1');
     </script>
+    <style>
+        .loader-circle::before {
+            content: "";
+
+            color: #fff;
+
+            height: 70px;
+
+            width: 70px;
+
+            background: #0000;
+
+            border-radius: 50%;
+
+            border: 10px solid #f00;
+
+            animation: loader-circle-57-spin 1s infinite;
+            display:block;
+        }
+        @keyframes loader-circle-57-spin {
+            50% {
+                transform: rotatez(180deg);
+                border-style: dashed;
+                border-color: red maroon indianred orangered;
+            }
+            100% {
+                transform: rotatez(360deg);
+            }
+        }
+    </style>
     @yield('head','')
 </head>

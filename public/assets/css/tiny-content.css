@@ -800,10 +800,11 @@ body {
 .icon-light:before {
     content: "\e9a5";
 }
-
 .icon-like:before {
     content: "\e9a6";
 }
+.icon-arrow-down:before {
+    content: "\e604"; }
 
 .icon-link:before {
     content: "\e9a7";

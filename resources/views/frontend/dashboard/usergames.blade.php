@@ -2,6 +2,20 @@
     <select name="gameid[]" class="form-control">
         <option value="">انتخاب کنید</option>
         @foreach($games as $game)
+
+            @php
+
+
+                if(!empty($activeProfileGames) && in_array($game->id, $activeProfileGames)){
+
+
+                    continue;
+
+
+                }
+
+
+            @endphp
             <option value="{{$game->id}}" {{$user->province_id === $game->id?'selected':''}}>{{$game->name}}</option>
         @endforeach
     </select>

@@ -878,3 +878,133 @@ input.input-text {
     height: 130px;
     overflow-y: auto;
 }
+
+/* Hamburger Icon */
+.hamburger-menu {
+    max-width: 335px;
+    width: 100%;
+}
+.hamburger-toggle {
+    display: none;
+    position: absolute;
+    top: 120px;
+    right: 32px;
+
+    z-index: 1000;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+}
+
+.hamburger-toggle span {
+    display: block;
+    width: 20px;
+    height: 3px;
+    background: white;
+    margin: 5px 0;
+    transition: all 0.3s ease;
+}
+.hamburger-toggle{
+    background: #dd293f;
+    border-radius: 5px;
+
+}
+.hamburger-toggle.is-active{
+    top: 10px;
+    right: 10px;
+}
+.hamburger-toggle.is-active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger-toggle.is-active span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger-toggle.is-active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -7px);
+}
+
+
+/* Mobile: Sidebar hidden off-screen */
+@media (max-width: 992px) {
+    .right-sidebar__profile .profile-top{
+        margin-top: 45px !important;
+    }
+    .hamburger-toggle {
+        display: block;
+    }
+
+    .panel-main .panel-body{
+        margin-top: 40px !important;
+    }
+    .right-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        transform: translateX(100%); /* Hidden to the right */
+        width: 80%;
+        /*max-width: 300px;*/
+        z-index: 999;
+        box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+        border-radius: 0 !important;
+
+    }
+    .right-sidebar.is-open {
+        transform: translateX(0); /* Slide in */
+    }
+    /* Optional: Dim background when menu is open */
+    .hamburger-menu::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease;
+        z-index: 998;
+    }
+    .hamburger-menu.is-open::after {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.ranking-tables tr {
+    border-bottom: 1px solid #eaedef;
+}
+
+/* Remove the pseudo-element */
+.ranking-tables tr::before {
+    content: none !important;
+}
+
+/* Optional: Remove border from the last row to avoid extra line at the bottom */
+.ranking-tables tr:last-child {
+    border-bottom: none;
+}
+.selectize-dropdown-content {
+    max-height: 145px;
+
+}
+
+.create-match-body ::selection {
+    background:
+            #dd293f;
+    color: #fff;
+}
+::selection {
+    background:
+            #dd293f;
+    color: #fff;
+}
+element {
+}
+.selectize-control.multi .selectize-input > div{
+    background: #dd293f !important;
+    color: white !important;
+}

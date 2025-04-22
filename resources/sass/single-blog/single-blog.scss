@@ -933,6 +933,67 @@
       }
     }
   }
+  /* Styling for the dropdown toggle (arrow) */
+  .comments__dropdown-toggle {
+    padding: 5px;
+    cursor: pointer;
+  }
 
+  /* Dropdown menu (hidden by default) */
+  .comments__dropdown-menu {
+    display: none; /* Hidden by default */
+    background-color: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    width: 150px;
+    z-index: 10;
+    position: absolute;
+    top: 100%;
+    left: 0;
+  }
 
+  /* Show dropdown when toggled (requires JavaScript to toggle this class) */
+  .comments__dropdown-menu.active {
+    display: block;
+  }
+
+  /* Styling for each dropdown item */
+  .comments__dropdown-item {
+
+    display: flex;
+    align-items: center;
+    padding: 10px 15px !important;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    margin-left: 0 !important;
+  }
+
+  /* Hover effect for dropdown items */
+  .comments__dropdown-item:hover {
+    background-color: #f5f5f5;
+  }
+
+  /* Separator between dropdown items */
+  .comments__dropdown-item:not(:last-child) {
+    border-bottom: 1px solid #e0e0e0;
+  }
+
+  /* Icon spacing in dropdown */
+  .comments__dropdown-item i {
+    margin-left: 10px;
+  }
+
+  /* Text styling in dropdown */
+  .comments__dropdown-item span {
+    flex-grow: 1;
+  }
+
+  /* Remove default margins for col classes */
+  [class*="col-"] {
+    margin: 0;
+    padding: 0;
+  }
 }

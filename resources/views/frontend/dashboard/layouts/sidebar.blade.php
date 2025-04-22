@@ -1,3 +1,9 @@
+<div class="hamburger-menu">
+    <button class="hamburger-toggle" aria-label="Toggle Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
 <div class="right-sidebar tab-title">
     <div class="right-sidebar__profile">
         <div class="profile-top">
@@ -238,3 +244,34 @@
             <span class="right-sidebar__pro-icon icon-pro"></span>
         </a>
 </div>
+</div>
+<script>
+    $(document).ready(function() {
+        var $toggleButton = $('.hamburger-toggle');
+        var $sidebar = $('.right-sidebar');
+        var $menuWrapper = $('.hamburger-menu');
+
+        if (!$toggleButton.length || !$sidebar.length || !$menuWrapper.length) {
+            console.error('Hamburger menu elements not found');
+            return;
+        }
+
+        $toggleButton.on('click', function() {
+            console.log('Hamburger clicked'); // Debug for Opera
+            $sidebar.toggleClass('is-open');
+            $toggleButton.toggleClass('is-active');
+            $menuWrapper.toggleClass('is-open');
+            $('body').css('overflow', $sidebar.hasClass('is-open') ? 'hidden' : '');
+        });
+
+        $menuWrapper.on('click', function(event) {
+            if ($(event.target).is($menuWrapper)) {
+                console.log('Overlay clicked'); // Debug for Opera
+                $sidebar.removeClass('is-open');
+                $toggleButton.removeClass('is-active');
+                $menuWrapper.removeClass('is-open');
+                $('body').css('overflow', '');
+            }
+        });
+    });
+</script>

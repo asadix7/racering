@@ -1,8 +1,9 @@
 
 <div class="profile__profile-fav"
      data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
-    <i class="icon-paper popup-button" data-show="#exampleModal3"></i>
     <a href="#" class="popup-button" id="withdrawGift" data-show="#exampleModal3">
+        <i class="icon-paper popup-button d-block" data-show="#exampleModal3"></i>
+
         <span>ریپورت</span>
     </a>
 </div>
@@ -34,7 +35,7 @@
                         </div>
                     </div>
 
-                    <input type="submit" class="p-2 mt-2btn btn-success float-left font-weight-bold"
+                    <input type="submit" class="p-2 px-3 mt-2 btn btn-success float-left font-weight-bold"
                            value="ارسال " style="border-radius: 5px;color:white; background: #3daa4f; font-size: 14px">
                 </form>
             </div>

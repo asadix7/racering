@@ -336,7 +336,7 @@
     position: relative;
     border-radius: 10px;
 
-    a {
+    div {
       color: #9fadbb;
       font-size: 16px;
       font-weight: 700;
@@ -349,6 +349,7 @@
       width: 100%;
       text-align: center;
       position: relative;
+      cursor: pointer;
 
       span {
         position: relative;

@@ -12,7 +12,7 @@
         </div>
     </div>
     <div class="profile__twits-content profile__twits-content--text">
-        @include('frontend.layouts.tweets.PublishTweet')
+{{--        @include('frontend.layouts.tweets.PublishTweet')--}}
 
 
         <div class="profile__twits-text-ttl">{{$tweet->title}}</div>

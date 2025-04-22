@@ -12,7 +12,7 @@
                    placeholder="عنوان خود را اینجا وارد نمایید ..."
                    class="profile__input-text">
 
-             @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")
+{{--             @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")--}}
 
 
         </form>
@@ -28,7 +28,7 @@
                    placeholder="عنوان خود را اینجا وارد نمایید ..."
                    class="profile__input-text">
             <input type="hidden" id="audio-media_id" name="media_id">
-            @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")
+{{--            @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")--}}
 
         </form>
         <div class="profile__content-uploader">
@@ -128,7 +128,7 @@
                    class="profile__input-text">
             <input type="hidden"  id="video-media_id"  name="media_id">
 
-            @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")
+{{--            @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")--}}
 
         </form>
         <div class="profile__content-uploader">
@@ -224,7 +224,7 @@
                        placeholder="عنوان خود را اینجا وارد نمایید ..."
                        class="profile__input-text">
                 <input type="hidden" id="photo-media_id" name="media_id">
-               @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")
+{{--               @include("frontend.layouts.tweets.submitTypes.samFiledInEachTweetType")--}}
 
 
         </form>

@@ -109,9 +109,12 @@
                         @foreach(config('app.theme.sliders.blog') as $slide)
                         <div class="swiper-slide">
                             <div class="blog__thumb-slider-item">
-                                <a href="{{$slide['url']}}" title="{{$slide['title']}}">
+                                {{--<a href="#" title="{{$slide['title']}}">--}}
+                                <div>
+
                                     <span>{{$slide['title']}}</span>
-                                </a>
+                                </div>
+                                {{--</a>--}}
                             </div>
                         </div>
                         @endforeach

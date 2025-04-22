@@ -1,4 +1,19 @@
 $(document).ready(() => {
+    $('.header-search button').on('click', function (e) {
+        $(this).addClass('serach-cat-tournament');
+        $('.header-search input').css({"visibility": "visible", "opacity": "1"});
+        // $('.cat-tournament__header-bottom-left ul').css({"filter": "blur(4px)", "transform": "scale(.7)"});
+        // $('.cat-tournament__header-bottom-left ul li').css("pointer-events", "none");
+        e.stopPropagation();
+    });
+    $('.header-search input').on('click', function (e) {
+        e.stopPropagation();
+    });
+    $('body').on('click', function (e) {
+        $('.header-search input').css({"visibility": "hidden", "opacity": "0"});
+
+        $('.header-search button').removeClass('serach-cat-tournament');
+    });
     console.log('test2')
     $(document).on('click', function (e) {
 

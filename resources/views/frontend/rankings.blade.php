@@ -149,13 +149,13 @@
                         <th><span>نام بازیکن</span></th>
                         @if($selectedGameData)
                             <th> امتیاز بازی {{ $selectedGameData->name }}</th>
-                            <th> تعداد برد {{ $selectedGameData->name }}</th>
+                            <th> برد {{ $selectedGameData->name }}</th>
                         @endif
-                        <th>تعدادکل بازی</th>
-                        <th>تعدادکل برد</th>
-                        <th>تعدادکل باخت</th>
-                        <th>کل  امتیاز</th>
-                        <th> رتبه کلی </th>
+                        <th>بازی</th>
+                        <th>برد</th>
+                        <th>باخت</th>
+                        <th>امتیاز</th>
+                        <th>رتبه</th>
 
                     </tr>
                     @foreach($players  as $player)
