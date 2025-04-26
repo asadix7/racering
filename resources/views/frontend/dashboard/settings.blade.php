@@ -124,7 +124,7 @@
                             name="gender"
                         >
                         @foreach (config('app.genders') as $gender_id => $gender)
-                            <option value="{{$gender_id}}" {{$user->gender === $gender_id?'selected':''}}>{{@$gender['name']}}</option>
+                            <option value="{{$gender_id}}" {{ (int) $user->gender === $gender_id ?'selected':''}}>{{@$gender['name']}}</option>
                         @endforeach
                     </select>
                 </label>
