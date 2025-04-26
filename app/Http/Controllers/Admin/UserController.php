@@ -197,7 +197,7 @@ class UserController extends Controller
             'lname'       => ['nullable', 'string', 'max:255', new NoNumbers()],
             'email'       => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'phone'       => ['required', 'string', 'max:16', 'min:11', new PhoneNumber(), 'unique:users'],
-            'birthday'    => ['required', 'string', 'date'],
+            'birthday'    => ['required', 'string'],
             'gender'      => ['required', 'integer', 'min:0', 'max:9'],
             'password'    => ['required', 'min:6', 'max:128'],
         ];
@@ -394,7 +394,7 @@ class UserController extends Controller
                 'birthday' => convert2english($request->get('birthday')),
             ]);
 
-            $validations['birthday'] = ['required', 'string', 'date'];
+            $validations['birthday'] = ['required', 'string'];
 
            $user->birthday          = Gdate(explode("/",$request->get('birthday')));
            // $user->birthday          = $request->get('birthday');
