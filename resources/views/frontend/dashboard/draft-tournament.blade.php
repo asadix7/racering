@@ -258,7 +258,7 @@
                 calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: true
+                        enabled: false
                     }
                 },
                 navigator:{
