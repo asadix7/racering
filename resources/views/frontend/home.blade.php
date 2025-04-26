@@ -122,7 +122,7 @@
         </div>
     </section>
 
-    @if (!$agent->isMobile())
+    {{--@if (!$agent->isMobile())--}}
 
 
         @if(!is_null($popularGames = config('app.theme.home.popularGames')) && count($popularGames) > 0)
@@ -132,7 +132,10 @@
                         <span class="index-steps__title"> محبوب ترین بازی ها<em class="index-steps__title--item"> {{config('app.name')}}</em></span>
                     </div>
                     <div class="popular-games__main">
-                        @foreach($popularGames as $game)
+                        <div class="swiper-container popular-games__slider">
+                            <div class="swiper-wrapper">
+                                @foreach($popularGames as $game)
+                                    <div class="swiper-slide">
                             <a href="{{@$game['url']}}" class="popular-games__item js-tilt" data-tilt>
                                 <img class="popular-games__character" src="{{@$game['picture']}}" alt="{{@$game['title']}}">
                                 <img class="popular-games__logo" src="{{@$game['icon']}}" alt="{{@$game['title']}}">
@@ -141,13 +144,16 @@
                     <span class="popular-games__see-game">مشاهده مسابقه <i class="icon-arr-l-no-l"></i></span>
                 </span>
                             </a>
+                                    </div>
                         @endforeach
+                    </div>
+                </div>
                     </div>
                 </div>
             </section>
         @endif
 
-    @endif
+    {{--@endif--}}
 
 
     <section class="creat-brackets">
@@ -821,6 +827,25 @@
             placement: "top",
             arrow: true,
             animation: "fade",
+        });
+        var swiper = new Swiper('.popular-games__slider', {
+            slidesPerView: 1,
+            centeredSlides: true,
+            spaceBetween: 30,
+            loop: true,
+            speed:3000,
+            autoplay:true,
+            breakpoints: {
+                786: {
+                    slidesPerView: 2,
+                },
+                992: {
+                    slidesPerView: 3,
+                },
+                1200: {
+                    slidesPerView: 4,
+                },
+            }
         });
     </script>
 @endsection

@@ -28,14 +28,24 @@
         <div class="container container--1500">
             <div class="row p30">
 
-                <div class="col-xl-6 col-lg-7 col-md-8 col-24">
+                <div class="col-xl-6 col-lg-7 col-24">
                     <div class="faq-list-right">
+                        <div class="faq-hamburger-menu">
 
 								<span class="faq-list-right__title">
 									دسترسی سریع و دسته بندی ها
 								</span>
-
+                            <button class="faq-hamburger-toggle" aria-label="Toggle FAQ Menu">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </button>
                         <div class="faq-list-right__content">
+                            <button class="d-block d-lg-none mt-3 faq-hamburger-toggle is-active position-relative bg-transparent" aria-label="Toggle FAQ Menu">
+                                <span></span>
+                                <span></span>
+                                <span></span>
+                            </button>
                             <form {{isset($category)?"data-category={$category->id}":""}} onsubmit="searchFAQ(this)">
                                 <input name="query" type="search" maxlength="255" placeholder="جستجو از بین پرسش ها">
                                 <button><i class="icon-search"></i></button>
@@ -47,10 +57,10 @@
                                 @endforeach
                             </ul>
                         </div>
-
+                        </div>
                     </div>
                 </div>
-                <div class="col-xl-18 col-lg-17 col-md-16 col-24">
+                <div class="col-xl-18 col-lg-17  col-24">
                     <!--		breadcrumb-->
                     <div class="breadcrumb @@breadcrumb_modifier">
                         <i class="icon-home2"></i>
@@ -111,6 +121,28 @@
 @endsection
 @section('script')
     <script>
+        $(document).ready(function() {
+            var $faqToggle = $('.faq-hamburger-toggle');
+            var $faqContent = $('.faq-list-right__content');
+            var $faqWrapper = $('.faq-hamburger-menu');
+
+
+            $faqToggle.on('click.faq', function() {
+                $faqContent.toggleClass('is-open');
+                // $faqToggle.toggleClass('is-active');
+                $faqWrapper.toggleClass('is-open');
+                $('body').css('overflow', $faqContent.hasClass('is-open') ? 'hidden' : '');
+            });
+
+            $faqWrapper.on('click.faq', function(event) {
+                if ($(event.target).is($faqWrapper)) {
+                    $faqContent.removeClass('is-open');
+                    $faqToggle.removeClass('is-active');
+                    $faqWrapper.removeClass('is-open');
+                    $('body').css('overflow', '');
+                }
+            });
+        });
         let page = {{$page+1}};
         let limit = {{$limit}};
         function showMore(element){

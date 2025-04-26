@@ -16,8 +16,7 @@ $(function () {
         centeredSlides: true,
         spaceBetween: 30,
         loop: true,
-        speed:3000,
-        autoplay:true,
+
         breakpoints: {
             786: {
                 slidesPerView: 2,
@@ -35,6 +34,9 @@ $(function () {
         slidesPerView: 1.0001,
         centeredSlides: true,
         spaceBetween: 30,
+        autoplay:true,
+
+        speed:3000,
         loop: true,
         thumbs: {
             swiper: thumb,

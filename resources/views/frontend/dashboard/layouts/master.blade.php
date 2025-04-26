@@ -24,7 +24,8 @@
                 <div class="request-loader">
                     <div class="loader-screen">
                         <div class="loader-animation">
-                            <img src="{{asset('assets/img/loader.gif')}}" alt="لطفا منتظر بمانید ...">
+{{--                            <img src="{{asset('assets/img/loader.gif')}}" alt="لطفا منتظر بمانید ...">--}}
+                            <div class="loader-circle"></div>
                         </div>
                     </div>
                 </div>

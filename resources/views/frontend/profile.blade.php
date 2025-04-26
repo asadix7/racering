@@ -174,14 +174,17 @@
                         <div class="profile__profile-fav  "
                              data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
 
-                            <i class="icon-remove-circle"></i>
                             @if(auth()->user()->isOnYourBlockList($user->id))
 
                                 <a href="{{ route('unblock.user',$user->id) }}">
+                                    <i class="icon-remove-circle d-block"></i>
+
                                     <span>آنبلاک</span>
                                 </a>
                             @else
                                 <a href="{{ route('block.user',$user->id) }}">
+                                    <i class="icon-remove-circle d-block"></i>
+
                                     <span>بلاک</span>
                                 </a>
 
@@ -752,6 +755,11 @@
 @section('script')
 
     <script>
+        $(document).ready(function () {
+            $(document).on('click', '.comments__dropdown-toggle', function () {
+                $(this).next('.comments__dropdown-menu').toggleClass('active');
+            });
+        });
         const token = $('meta[name=csrf-token]').attr('content');
 
         if (window.location.hash === "#wall" ||  urlParams.get('did')) {

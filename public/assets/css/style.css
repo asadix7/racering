@@ -7727,10 +7727,11 @@ body {
 .icon-light:before {
     content: "\e9a5";
 }
-
 .icon-like:before {
     content: "\e9a6";
 }
+.icon-arrow-down:before {
+    content: "\e604"; }
 
 .icon-link:before {
     content: "\e9a7";
@@ -8953,6 +8954,152 @@ input.input-text {
     background: #dd293f;
     color: white;
     border: 0 solid #dd293f;
+}
+
+#form-game__name-input .selectize-dropdown {
+    height: 130px;
+    overflow-y: auto;
+}
+
+/* Hamburger Icon */
+.hamburger-menu {
+    max-width: 335px;
+    width: 100%;
+}
+.hamburger-toggle {
+    display: none;
+    position: absolute;
+    top: 120px;
+    right: 32px;
+
+    z-index: 1000;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 10px;
+}
+
+.hamburger-toggle span {
+    display: block;
+    width: 20px;
+    height: 3px;
+    background: white;
+    margin: 5px 0;
+    transition: all 0.3s ease;
+}
+.hamburger-toggle{
+    background: #dd293f;
+    border-radius: 5px;
+
+}
+.hamburger-toggle.is-active{
+    top: 10px;
+    right: 10px;
+}
+.hamburger-toggle.is-active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 5px);
+}
+
+.hamburger-toggle.is-active span:nth-child(2) {
+    opacity: 0;
+}
+
+.hamburger-toggle.is-active span:nth-child(3) {
+    transform: rotate(-45deg) translate(7px, -7px);
+}
+
+
+/* Mobile: Sidebar hidden off-screen */
+@media (max-width: 992px) {
+    .right-sidebar__profile .profile-top{
+        margin-top: 45px !important;
+    }
+    .hamburger-toggle {
+        display: block;
+    }
+
+    .panel-main .panel-body{
+        margin-top: 40px !important;
+    }
+    .right-sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        transform: translateX(100%); /* Hidden to the right */
+        width: 80%;
+        /*max-width: 300px;*/
+        z-index: 999;
+        box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+        border-radius: 0 !important;
+
+    }
+    .right-sidebar.is-open {
+        transform: translateX(0); /* Slide in */
+    }
+    /* Optional: Dim background when menu is open */
+    .hamburger-menu::after {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s ease;
+        z-index: 998;
+    }
+    .hamburger-menu.is-open::after {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+.ranking-tables tr {
+    border-bottom: 1px solid #eaedef;
+}
+
+/* Remove the pseudo-element */
+.ranking-tables tr::before {
+    content: none !important;
+}
+
+/* Optional: Remove border from the last row to avoid extra line at the bottom */
+.ranking-tables tr:last-child {
+    border-bottom: none;
+}
+.selectize-dropdown-content {
+    max-height: 145px;
+
+}
+
+.create-match-body ::-moz-selection {
+    background:
+            #dd293f;
+    color: #fff;
+}
+
+.create-match-body ::selection {
+    background:
+            #dd293f;
+    color: #fff;
+}
+::-moz-selection {
+    background:
+            #dd293f;
+    color: #fff;
+}
+::selection {
+    background:
+            #dd293f;
+    color: #fff;
+}
+element {
+}
+.selectize-control.multi .selectize-input > div{
+    background: #dd293f !important;
+    color: white !important;
 }
 /**
  * selectize.css (v0.12.6)
@@ -10873,6 +11020,9 @@ body {
   color: #dd293f;
 }
 .best-players__content {
+  overflow: hidden;
+  word-break: break-word;
+  text-overflow: ellipsis;
   max-width: 194px;
   position: relative;
   color: #848d96;
@@ -11153,6 +11303,142 @@ body {
     transform: rotate(-360deg);
   }
 }
+/* FAQ Hamburger Icon (matches sidebar) */
+.faq-hamburger-toggle {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0; /* Offset to avoid sidebar toggle */
+  z-index: 1000; /* Same as sidebar toggle */
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+}
+
+.faq-hamburger-toggle span {
+  display: block;
+  width: 25px;
+  height: 3px;
+  background: #333;
+  margin: 5px 0;
+  transition: all 0.3s ease;
+}
+
+.faq-hamburger-toggle.is-active span:nth-child(1) {
+  transform: rotate(45deg) translate(5px, 5px);
+}
+
+.faq-hamburger-toggle.is-active span:nth-child(2) {
+  opacity: 0;
+}
+
+.faq-hamburger-toggle.is-active span:nth-child(3) {
+  transform: rotate(-45deg) translate(7px, -7px);
+}
+
+/* FAQ Content (matches sidebar slide) */
+.faq-list-right__content {
+  background: #fff;
+  height: 100%;
+  position: relative;
+  transition: transform 0.3s ease;
+  overflow-y: auto;
+  padding: 15px;
+  box-sizing: border-box;
+}
+
+/* Desktop: Visible */
+@media (min-width: 993px) {
+  .faq-list-right__content {
+    transform: translateX(0);
+  }
+}
+/* Mobile: Slide from right */
+@media (max-width: 992px) {
+  .faq-hamburger-toggle {
+    display: block;
+  }
+  .faq-list-right__content {
+    position: fixed;
+    top: 0;
+    right: 0;
+    transform: translateX(100%); /* Same as sidebar */
+    width: 80%;
+    max-width: 300px;
+    z-index: 999; /* Same as sidebar */
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); /* Same as sidebar */
+    height: 100%;
+  }
+  .faq-list-right__content.is-open {
+    transform: translateX(0);
+    border-radius: 0;
+  }
+  .faq-hamburger-menu::after {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5); /* Same as sidebar */
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease;
+    z-index: 998; /* Same as sidebar */
+  }
+  .faq-hamburger-menu.is-open::after {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+/* FAQ Form and List */
+.faq-list-right__content form {
+  display: flex;
+  margin-bottom: 15px;
+}
+
+.faq-list-right__content input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px 0 0 4px;
+}
+
+.faq-list-right__content button {
+  background: #333;
+  color: #fff;
+  border: none;
+  border-radius: 0 4px 4px 0;
+  cursor: pointer;
+}
+
+.faq-list-right__content button i {
+  font-size: 17px;
+  margin-right: 10px;
+}
+
+.faq-list-right__content ul {
+  list-style: none;
+  padding: 0;
+}
+
+.faq-list-right__content li {
+  margin: 5px 0;
+}
+
+.faq-list-right__content a {
+  display: block;
+  padding: 10px;
+  text-decoration: none;
+  color: #333;
+}
+
+.faq-list-right__content a.active,
+.faq-list-right__content a:hover {
+  background: #f0f0f0;
+}
+
 .faq-list-menu-container {
   box-shadow: 0 1px 3px rgba(140, 160, 180, 0.15);
   border-bottom: 1px solid rgba(140, 160, 180, 0.15);
@@ -12070,6 +12356,15 @@ body {
 
 .single-blog {
   margin-bottom: 52px;
+  /* Styling for the dropdown toggle (arrow) */
+  /* Dropdown menu (hidden by default) */
+  /* Show dropdown when toggled (requires JavaScript to toggle this class) */
+  /* Styling for each dropdown item */
+  /* Hover effect for dropdown items */
+  /* Separator between dropdown items */
+  /* Icon spacing in dropdown */
+  /* Text styling in dropdown */
+  /* Remove default margins for col classes */
 }
 .single-blog__thumbnail {
   margin-bottom: 78px;
@@ -12821,6 +13116,51 @@ body {
   right: 0;
   bottom: -1px;
 }
+.single-blog .comments__dropdown-toggle {
+  padding: 5px;
+  cursor: pointer;
+}
+.single-blog .comments__dropdown-menu {
+  display: none; /* Hidden by default */
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  width: 150px;
+  z-index: 10;
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+.single-blog .comments__dropdown-menu.active {
+  display: block;
+}
+.single-blog .comments__dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 15px !important;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-left: 0 !important;
+}
+.single-blog .comments__dropdown-item:hover {
+  background-color: #f5f5f5;
+}
+.single-blog .comments__dropdown-item:not(:last-child) {
+  border-bottom: 1px solid #e0e0e0;
+}
+.single-blog .comments__dropdown-item i {
+  margin-left: 10px;
+}
+.single-blog .comments__dropdown-item span {
+  flex-grow: 1;
+}
+.single-blog [class*=col-] {
+  margin: 0;
+  padding: 0;
+}
 
 .socials {
   display: flex;
@@ -13280,7 +13620,7 @@ body {
   position: relative;
   border-radius: 10px;
 }
-.blog__thumb-slider-item a {
+.blog__thumb-slider-item div {
   color: #9fadbb;
   font-size: 16px;
   font-weight: 700;
@@ -13293,8 +13633,9 @@ body {
   width: 100%;
   text-align: center;
   position: relative;
+  cursor: pointer;
 }
-.blog__thumb-slider-item a span {
+.blog__thumb-slider-item div span {
   position: relative;
   z-index: 999;
 }
@@ -14050,7 +14391,7 @@ body {
 }
 .comments__footer {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   margin-bottom: 35px;
 }
 .comments__like {
@@ -16377,13 +16718,6 @@ input#invite_input {
   justify-content: center;
 }
 
-.request-loader .loader-animation {
-  background: #fff;
-  padding: 30px;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
 /* End of Request Loader Screen */
 @keyframes fade {
   0% {
@@ -17989,7 +18323,7 @@ input#invite_input {
 }
 .matches-body__table-item .table-item__top-name-match {
   width: 20% !important;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
@@ -18023,15 +18357,16 @@ input#invite_input {
 .matches-body__table-item .table-item__top-date {
   width: 13.4%;
   color: #545b62;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
 .matches-body__table-item .table-item__top-status {
   width: 9.14% !important;
   color: #949da6;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  margin-left: 10px;
 }
 .matches-body__table-item .table-item__top-status.green {
   color: #279439;
@@ -24836,6 +25171,15 @@ input[type=radio]:not(.switch):after {
 }
 .profile {
   margin-bottom: 21px;
+  /* Styling for the dropdown toggle (arrow) */
+  /* Dropdown menu (hidden by default) */
+  /* Show dropdown when toggled (requires JavaScript to toggle this class) */
+  /* Styling for each dropdown item */
+  /* Hover effect for dropdown items */
+  /* Separator between dropdown items */
+  /* Icon spacing in dropdown */
+  /* Text styling in dropdown */
+  /* Remove default margins for col classes */
 }
 .profile .media-type form {
   width: 100%;
@@ -24957,7 +25301,7 @@ input[type=radio]:not(.switch):after {
   position: absolute;
   left: 50%;
   transform: translate(-50%, 0);
-  bottom: -1px;
+  bottom: 56px;
 }
 .profile__profile-info-center span {
   color: #8d949a;
@@ -26102,6 +26446,51 @@ input[type=radio]:not(.switch):after {
 .profile .tweet-details em {
   color: #dc2d43;
   padding: 0 5px;
+}
+.profile .comments__dropdown-toggle {
+  padding: 5px;
+  cursor: pointer;
+}
+.profile .comments__dropdown-menu {
+  display: none; /* Hidden by default */
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  width: 150px;
+  z-index: 10;
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+.profile .comments__dropdown-menu.active {
+  display: block;
+}
+.profile .comments__dropdown-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 15px !important;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  margin-left: 0 !important;
+}
+.profile .comments__dropdown-item:hover {
+  background-color: #f5f5f5;
+}
+.profile .comments__dropdown-item:not(:last-child) {
+  border-bottom: 1px solid #e0e0e0;
+}
+.profile .comments__dropdown-item i {
+  margin-left: 10px;
+}
+.profile .comments__dropdown-item span {
+  flex-grow: 1;
+}
+.profile [class*=col-] {
+  margin: 0;
+  padding: 0;
 }
 
 .contact-us__header-top {
@@ -27341,7 +27730,7 @@ input[type=radio]:not(.switch):after {
     margin-bottom: 15px;
   }
   .profile__profile-info-center {
-    bottom: 25px;
+    bottom: 94px;
   }
   .profile__profile-info-center-img label {
     margin-bottom: 10px;
@@ -28983,6 +29372,7 @@ input[type=radio]:not(.switch):after {
   }
   .best-players__item {
     box-shadow: 0 0 15px -2px rgba(0, 0, 0, 0.07);
+    flex: 0 100%;
   }
   .best-players__item:hover {
     top: initial;
@@ -29242,7 +29632,7 @@ input[type=radio]:not(.switch):after {
     margin-top: 20px;
   }
   .profile__profile-info-center {
-    bottom: 135px;
+    bottom: 215px;
     left: 50%;
   }
   .profile__profile-info-center-img label > img {
@@ -29420,7 +29810,7 @@ input[type=radio]:not(.switch):after {
     display: none;
   }
   .profile__profile-info-right {
-    margin-top: 153px;
+    margin-top: 67px;
   }
   .profile__profile-info-left {
     margin-top: 173px;

@@ -201,6 +201,7 @@
                             <label class="form-label">نام کاربری</label>
                         </div>
                         <div class="col-md-9">
+
                             <input type="text" name="username" class="form-control ltr" placeholder="نام کاربری" value="{{empty(old('username'))?$user->username:old('username')}}" required>
                         </div>
                     </div>

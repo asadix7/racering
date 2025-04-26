@@ -76,6 +76,9 @@ function tabInit(tabIndex) {
 $('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
     }
 );
+
+$('#platforms').selectize({                maxItems: null, // Allow multiple selections
+});
 // end-selectize
 
 // outside Element Click Handler

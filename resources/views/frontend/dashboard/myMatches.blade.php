@@ -20,7 +20,7 @@
             font-weight: 700;
         }
         .showBTN{
-            background: #fff7f7;
+            /*background: #fff7f7;*/
             font-weight: 700;
             padding: 5px 10px;
             border-radius: 5px;
@@ -164,7 +164,7 @@
                                                  ${item.setMatchResultBtn}
                                             </div>
 
-                                            <div data-value="ثبت اعتراض"  class="table-item__top-rate mr-auto" style="font-size:13px">
+                                            <div data-value="ثبت اعتراض"  class="table-item__top-rate mr-auto text-center" style="font-size:13px;background: #fff7f7;">
                                                  ${item.setComplaintBtn}
                                             </div>
 

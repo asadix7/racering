@@ -1,37 +1,42 @@
 
-<div class="comments__footer row">
-    <div class="comments__like toggleLikeEvent col-6 ml-0 col-lg-2 mb-3 {{has_like($tweet,'active','like')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+<div class="comments__footer position-relative justify-content-end">
+    <div class="comments__like toggleLikeEvent ml-3 {{has_like($tweet,'active','like')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
         <i class="icon-like"></i>
         {{--<span>می پسندم</span>--}}
         <em class="counter">{{$tweet->likes()->where(['action' => 'like'])->count()}}</em>
     </div>
-    <div class="comments__like toggleDislikeEvent col-6 ml-0 col-lg-2 mb-3 {{has_like($tweet,'active','dislike')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+    <div class="comments__like toggleDislikeEvent ml-3 {{has_like($tweet,'active','dislike')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
         <i class="icon-dislike"></i>
         {{--<span>نمیپسندم</span>--}}
         <em class="counter">{{$tweet->likes()->where(['action' => 'dislike'])->count()}}</em>
     </div>
+    <div class="comments__dropdown-toggle">
+        <i class="icon-arr-l-no-d"></i>
+    </div>    <div class="comments__dropdown-menu">
     @if($tweet->canDelete())
-        <div class="comments__like col-6 ml-0 col-lg-2 mb-3" onclick="actions(this)" data-action="delete-tweet" data-id="{{$tweet->id}}">
+        <div class="comments__like comments__dropdown-item" onclick="actions(this)" data-action="delete-tweet" data-id="{{$tweet->id}}">
             <i class="icon-remove-circle"></i>
-            {{--<span>حذف</span>--}}
+            <span>حذف</span>
         </div>
     @endif
-    @if($tweet->report <= 0){
-    <div title="گزارش خطا" class="comments__like col-6 ml-0 col-lg-2 mb-3  report_comment"
+    @if($tweet->report <= 0)
+    <div title="گزارش خطا" class="comments__like comments__dropdown-item report_comment"
          data-type="Comment" data-id="{{$tweet->id}}">
         <i class="icon-alert"></i>
-    </div>`;
+        <span>گزارش خطا</span>
+    </div>
 @endif
-    <div class="comments__like reply-to-tweet col-6 ml-0 col-lg-2 mb-3">
+    <div class="comments__like reply-to-tweet comments__dropdown-item">
         <i class="icon-arr-left-down-curve"></i>
-        {{--<span>پاسخ</span>--}}
+        <span>پاسخ</span>
         <em class="counter">{{$replies_count = $tweet->replies()->count()}}</em>
     </div>
 
-    <div class="comments__like attachedComment col-6 ml-0 col-lg-2 mb-3"
+    <div class="comments__like attachedComment comments__dropdown-item"
          data-id="{{ $parentID ?? 0}}">
         <i class="icon-alert"></i>
-        {{--<span>پیوند ثابت</span>--}}
+        <span>پیوند ثابت</span>
     </div>
 
+</div>
 </div>

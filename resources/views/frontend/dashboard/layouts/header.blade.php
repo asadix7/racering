@@ -21,6 +21,18 @@
                             <div class="swiper-pagination"></div>
                         </div>
                     </div>
+                    <div class="d-none d-lg-block">
+
+
+                        <form action="/search/" onsubmit="event.preventDefault(); window.location.href = '/search/' + this.querySelector('input[name=search]').value;">
+
+                            <div class="cat-tournament__header-bottom-search header-search">
+
+                                <input id="search1" name="search" type="text" placeholder="جستجو" style="right: 80px;">
+                                <button type="button"><i class="icon-search"></i></button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
                 <div class="header-bottom__left">
                     <nav class="header-bottom__left-menu">
