@@ -39,10 +39,7 @@
                                                     <select name="category_id" style="width: 100%"  class="form-control">
                                                         <option {{ ($requestData->get('category_id') ?? 0) == 0 ? ' selected' : ''}} value="0">  همه</option>
                                                         @foreach($categories as $category)
-
                                                             <option value="{{$category->id}}"
-
-
                                                                     {{$category->id == $requestData->get('category_id') ?' selected':''}} >{{$category->name}}</option>
                                                         @endforeach
                                                     </select>
@@ -135,7 +132,7 @@
                                                 <tr>
                                                     <td>
                                                         <a href="{{route('users.profile',$user['username'])}}">
-                                                            <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$user->avatar()}}"    onerror="this.src='assets/img/default.jpg'">
+                                                            <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$user->avatar()}}">
                                                         </a>
                                                         <a class="mr-2" href="{{route('admin.users.edit',$user['id'])}}">
                                                             {{$user->displayName(true)}}
@@ -146,8 +143,8 @@
                                                     </td>
 
                                                     <td>
-
-                                                        {{ $row->categories->first()?->name }}                                                    </td>
+                                                        {{ $row->categories->first()?->name }}
+                                                    </td>
                                                     <td >
                                                         {{ $row->getStatusName() }}
                                                     </td>

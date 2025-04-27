@@ -314,44 +314,49 @@
                             </div>
                             <div class="single-blog__suggest-posts">
                                 <div class="swiper-container">
+
+
                                     <div class="swiper-wrapper">
                                         @foreach($suggestions as $suggest)
-                                        <div class="swiper-slide">
-                                            <article class="post post--blog">
-                                                <figure>
-                                                    <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
-                                                        <img src="{{ $suggest->getImage() }}" alt="{{ $suggest->title }}" title="{{ $suggest->title }}">
-                                                    </a>
-                                                </figure>
-                                                <h2>
-                                                    <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
-                                                        {{$suggest->title}}
-                                                    </a>
-                                                </h2>
-                                                <p>{{$suggest->excerpt()}}</p>
-                                                <div class="post__footer">
-                                                    <div class="post__footer-time">
-                                                        <span>{{$suggest->readingTime()}}</span>
-                                                        <em>دقیقه</em>
+                                                    <?php /* @var App\Models\BlogPost  $suggest */  ?>
+                                            <div class="swiper-slide">
+                                                <article class="post post--blog">
+                                                    <figure>
+                                                        <a href="{{ $suggest->url() }}" title="{{ $suggest->title }}">
+                                                            <img src="{{ $suggest->getImage() }}" alt="{{ $suggest->title }}" title="{{ $suggest->title }}">
+                                                        </a>
+                                                    </figure>
+                                                    <h2>
+                                                        <a href="{{$suggest->url()}}" title="{{$suggest->title}}">
+                                                            {{$suggest->title}}
+                                                        </a>
+                                                    </h2>
+                                                    <p>{{$suggest->excerpt()}}</p>
+                                                    <div class="post__footer">
+                                                        <div class="post__footer-time">
+                                                            <span>{{$suggest->readingTime()}}</span>
+                                                            <em>دقیقه</em>
+                                                        </div>
+                                                        <div class="post__footer-date">
+                                                            {{verta($suggest->created_at)->format('j . n . Y')}}
+                                                        </div>
+                                                        @if(!is_null($category = $suggest->categories()->first()))
+                                                        <a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">
+                                                            {{$category->name}}
+                                                        </a>
+                                                        @else
+                                                            <span class="post-category">بدون دسته بندی</span>
+                                                        @endif
+
                                                     </div>
-                                                    <div class="post__footer-date">
-                                                        {{verta($suggest->created_at)->format('j . n . Y')}}
-                                                    </div>
-                                                    @if(!is_null($category = $suggest->categories()->first()))
-                                                    <a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">
-                                                        {{$category->name}}
-                                                    </a>
-                                                    @else
-                                                        <span class="post-category">بدون دسته بندی</span>
-                                                    @endif
 
-                                                </div>
+                                                </article>
 
-                                            </article>
-
+                                            </div>
+                                            @endforeach
                                         </div>
-                                        @endforeach
-                                    </div>
+
+
                                 </div>
                             </div>
                         </div>
@@ -408,7 +413,7 @@
                                                     <div class="comments__form-title">
                                                         <div class="comments__form-title-right">
                                                             <figure>
-                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}" onerror="this.src='/assets/img/default.jpg'"></a>
+                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}"></a>
                                                             </figure>
                                                             <div class="comments__form-title-info">
                                                                 <span>{{auth()->user()->displayName(true)}} بنویس</span>
@@ -615,9 +620,7 @@
 @section('script')
     <script>
         $(document).ready(function (){
-            $(document).on('click','.comments__dropdown-toggle', function () {
-                $(this).next('.comments__dropdown-menu').toggleClass('active');
-            });
+
             var hasComment = urlParams.get('comment');
 
             if (hasComment) {
@@ -750,38 +753,30 @@
                          </form>`;
             }
 
-            html += `<div class="comments__footer row position-relative justify-content-end">
-                        <div title="میپسندم" class="comments__like ml-3 toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
+            html += `<div class="comments__footer row">
+                        <div title="میپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-like"></i>
                             <em class="counter">${comment.likes}</em>
                         </div>
-                        <div title="نمیپسندم" class="comments__like ml-3 toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                        <div title="نمیپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-dislike"></i>
 
                             <em class="counter">${comment.dislikes}</em>
-                        </div>
-    <div class="comments__dropdown-toggle col-3">
-        <i class="icon-arr-l-no-d"></i>
-    </div>    <div class="comments__dropdown-menu">
-`;
+                        </div>`;
 
             if(comment.report <=0){
                 html += `
-                        <div title="گزارش خطا" class="comments__dropdown-item comments__like  report_comment"
+                        <div title="گزارش خطا" class="comments__like col-6 ml-0 col-lg-2 mb-3  report_comment"
                               data-type="Comment" data-id="${comment.id}">
                             <i class="icon-alert"></i>
-            <span>گزارش خطا</span>
-
                         </div>`;
             }
 
             if(comment.canDelete){
                 html += `
-                        <div title="حذف" class="comments__dropdown-item comments__like " onclick="actions(this)"
+                        <div title="حذف" class="comments__like col-6 ml-0 col-lg-2 mb-3 " onclick="actions(this)"
                              data-action="delete-tweet" data-id="${comment.id}">
                             <i class="icon-remove-circle"></i>
-            <span>حذف</span>
-
                             </div>`;
 
             }
@@ -789,17 +784,13 @@
 
 
             html += `
-                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__dropdown-item comments__reply">
+                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply  col-6 ml-0 col-lg-2 mb-3">
                         <i class="icon-arr-up-right"></i>
-            <span>پاسخ دهید</span>
-
 
                     </div>
-                    <div title="پیوند ثابت" class="comments__dropdown-item comments__like "
+                    <div title="پیوند ثابت" class="comments__like  col-6 ml-0 col-lg-2 mb-3 "
                           onclick="attachedComment(this)" data-id="${comment.id}">
                         <i class="icon-alert"></i>
-            <span>پیوند ثابت</span>
-
                     </div>`;
 
             html += `</div>`;

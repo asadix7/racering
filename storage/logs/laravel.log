@@ -21794,6 +21794,7 @@ Did you mean one of these?
 #68 G:\\Hosein\\Desktop\\atorit\\server.php(21): require_once('...')
 #69 {main}
 "} 
+<<<<<<< HEAD
 [2025-04-13 21:54:26] local.ERROR: Maximum execution time of 30 seconds exceeded {"userId":48,"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:429)
 [stacktrace]
 #0 {main}
@@ -22592,3 +22593,5 @@ Did you mean one of these?
 [stacktrace]
 #0 {main}
 "} 
+=======
+>>>>>>> 00f61c09704532ce15bdf1be866a04ada9060a42
