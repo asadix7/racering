@@ -437,6 +437,10 @@ function PdateFormat($date, $format = "Y/n/j - H:i ")
 {
     return  verta($date)->format($format);
 }
+function changeToDatePickerFormat($date)
+{
+    return  str_replace("-","/",$date);
+}
 function JustPDate($date)
 {
     return  verta($date)->format('Y/n/j');
@@ -449,7 +453,6 @@ function isAdmin()
 {
     return auth()->check() && auth()->user()->isAdmin();
 }
-
 function getAdminUsers()
 {
     $adminType = \App\Enums\UserTypes::adminCases();

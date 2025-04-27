@@ -21,13 +21,13 @@ class NewTweetProfile extends Notification
      */
     public function __construct($tweet, User $from, User $userProfile)
     {
-        $this->title = "توییت جدید";
-        $this->text  = "<a href='{$from->wallUrl()}'>{$from->displayName()}</a> توییت جدیدی ";
+        $this->title = "پست جدید";
+        $this->text  = "<a href='{$from->wallUrl()}'>{$from->displayName()}</a> پست جدیدی ";
         if (!is_null($tweet->title)) {
             $this->text .= "با عنوان <em>\"{$tweet->title}\"</em> ";
         }
         $this->text .= "بر روی <a href='{$userProfile->wallUrl()}'>پروفایل شما</a> قرار داد";
-        $this->type = "توییت جدید";
+        $this->type = "پست جدید";
     }
 
     /**

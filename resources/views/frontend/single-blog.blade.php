@@ -408,7 +408,7 @@
                                                     <div class="comments__form-title">
                                                         <div class="comments__form-title-right">
                                                             <figure>
-                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}"></a>
+                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}" onerror="this.src='/assets/img/default.jpg'"></a>
                                                             </figure>
                                                             <div class="comments__form-title-info">
                                                                 <span>{{auth()->user()->displayName(true)}} بنویس</span>

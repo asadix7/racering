@@ -106,7 +106,7 @@
                                         <a href="{{$competition->creator()->url()}}"><img
                                                     class="suggestion-game-info_icon"
                                                     src="{{$competition->creator()->avatar()}}"
-                                                    alt="{{$competition->creator()->displayName()}}"></a>
+                                                    alt="{{$competition->creator()->displayName()}}" onerror="this.src='/assets/img/default.jpg'"></a>
                                         <div>
                                             <a href="{{$competition->url()}}"
                                                class="suggestion-game-title">{{$competition->title}}</a>
@@ -178,7 +178,7 @@
                                     <div>
                                         <a href="{{$user->url()}}"><img class="last-match__img"
                                                                         src="{{$user->avatar()}}"
-                                                                        alt="{{$user->displayName()}}"></a>
+                                                                        alt="{{$user->displayName()}}" onerror="this.src='/assets/img/default.jpg'"></a>
                                         <div>
                                             <a href="{{$user->url()}}"
                                                class="last-match__publisher">{{$user->displayName()}}</a>

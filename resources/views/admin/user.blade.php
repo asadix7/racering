@@ -32,7 +32,7 @@
 <div class="c-card-body card-body">
     <div class="panel profile-cover">
         <div class="c-profile-cover__img profile-cover__img">
-            <img src="{{$user->avatar()}}" alt="{{$user->displayName(false)}}">
+            <img src="{{$user->avatar()}}" alt="{{$user->displayName(false)}}"  onerror="this.src='assets/img/default.jpg'">
             <h3 class="h3">{{$user->displayName()}}</h3>
         </div>
         <div class="btn-profile">

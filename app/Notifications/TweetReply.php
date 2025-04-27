@@ -20,7 +20,7 @@ class TweetReply extends Notification
      */
     public function __construct($tweet, $parentTweet, $userProfile)
     {
-        $this->title = "{$tweet->user->displayName()} به توییت شما پاسخ داد";
+        $this->title = "{$tweet->user->displayName()} به پست شما پاسخ داد";
         if (!is_null($tweet->title)) {
             $this->text .= "<em>\"{$tweet->title}\"</em> ";
         }
@@ -32,7 +32,7 @@ class TweetReply extends Notification
         } else {
             $this->text .= " | قابل مشاهده در پروفایل <a href=\"{$userProfile->url()}\">{$userProfile->displayName()}</a>";
         }
-        $this->type = "توییت جدید";
+        $this->type = "پست جدید";
     }
 
     /**

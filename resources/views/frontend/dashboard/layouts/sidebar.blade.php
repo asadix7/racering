@@ -9,7 +9,7 @@
         <div class="profile-top">
             <div class="profile-top__img">
                 <div class="profile-top__img-container">
-                    <img src="{{$user->avatar('xs')}}" alt="{{$user->displayName(false)}}">
+                    <img src="{{$user->avatar('xs')}}"    onerror="this.src='/assets/img/default.jpg'" alt="{{$user->displayName(false)}}">
                 </div>
                 <div class="profile-top__img-wave"><span class="icon-wave3"></span></div>
             </div>

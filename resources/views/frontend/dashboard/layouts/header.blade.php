@@ -59,9 +59,10 @@
                            {{$user->displayName(true)}}
                            <i class="icon-arr-l-no-d1"></i>
                     </span>
-                    <a href="{{$user->url()}}" class="header-panel__pic-login-panel">
-                        <img src="{{$user->avatar()}}">
-                        @if(($count = $user->unreadNotifications()->whereIn('type',config('app.dashboard.notificationTypes'))->count()) > 0)
+                    <a href="{{$user->url()}}" class="header-panel__pic-login-panel" >
+                        <img src="{{$user->avatar()}}" onerror="this.src='/assets/img/default.jpg'">
+
+                    @if(($count = $user->unreadNotifications()->whereIn('type',config('app.dashboard.notificationTypes'))->count()) > 0)
                             <a href="{{route('dashboard.notifications')}}" class="header-panel__number-pic-login">{{$count}}</a>
                         @endif
                     </a>

@@ -16,7 +16,7 @@
                         {{$match->host->displayName()}}
                     </a>
                     <a href="{{$match->host->participant->url()}}" title="{{$match->host->displayName()}}">
-                        <img src="{{$match->host->participant->avatar()}}" alt="{{$match->host->displayName()}}" class="competition-stages__participant-pic">
+                        <img src="{{$match->host->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->host->displayName()}}" class="competition-stages__participant-pic">
                     </a>
                     <ins class="competition-stages__participant-score">{{$match->host_score}}</ins>
                 </div>
@@ -25,7 +25,7 @@
                 <div class="competition-stages__participant-left">
                     <ins class="competition-stages__participant-score competition-stages__participant-score--two">{{$match->guest_score}}</ins>
                     <a href="{{$match->guest->participant->url()}}" title="{{$match->guest->displayName()}}">
-                        <img src="{{$match->guest->participant->avatar()}}" alt="{{$match->guest->displayName()}}" class="competition-stages__participant-pic competition-stages__participant-pic--pic-two">
+                        <img src="{{$match->guest->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->guest->displayName()}}" class="competition-stages__participant-pic competition-stages__participant-pic--pic-two">
                     </a>
                     <a href="{{$match->guest->participant->url()}}" title="{{$match->guest->displayName()}}" class="competition-stages__participant-name competition-stages__participant-name--name-two">
                         {{$match->guest->displayName()}}

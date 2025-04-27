@@ -304,7 +304,7 @@
                                         <div class="tip__slider-header-main">
                                             @if(!is_null($creator = $competition->creator()))
                                                 <a class="tip__slider-header-author-img" href="{{$creator->url()}}">
-                                                    <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}">
+                                                    <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                                 </a>
                                             @endif
                                             <div class="tip__slider-header">
@@ -428,7 +428,7 @@
                                             <div class="tip__slider-header-main">
                                                 @if(!is_null($creator = $competition->creator()))
                                                     <a class="tip__slider-header-author-img" href="{{$creator->url()}}">
-                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}">
+                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                                     </a>
                                                 @endif
                                                 <div class="tip__slider-header">
@@ -552,7 +552,7 @@
                                             <div class="tip__slider-header-main">
                                                 @if(!is_null($creator = $competition->creator()))
                                                     <a class="tip__slider-header-author-img" href="{{$creator->url()}}">
-                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}">
+                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                                     </a>
                                                 @endif
                                                 <div class="tip__slider-header">
@@ -737,7 +737,7 @@
                                     <div class="best-players__item">
                                         <div class="best-players__pic {{$player->is_online()?'best-players__online':''}}">
                                             <i class="icon-heart1 best-players__like toggleFollowEvent {{has_like($player,'active')}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"></i>
-                                            <img src="{{$player->avatar()}}" alt="{{$player->displayName()}}">
+                                            <img src="{{$player->avatar()}}" alt="{{$player->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                         </div>
                                         <div class="best-players__content-main">
                                             <div class="best-players__title">

@@ -20,15 +20,15 @@ class NewTweetProfileFlowers extends Notification
      */
     public function __construct($tweet, $from, $userProfile)
     {
-        $this->title = "توییت جدید";
-        $this->text  = "<a href='{$from->url()}'>{$from->displayName()}</a> توییت جدیدی ";
+        $this->title = "پست جدید";
+        $this->text  = "<a href='{$from->url()}'>{$from->displayName()}</a> پست جدیدی ";
         if (!is_null($tweet->title)) {
             $this->text .= "با عنوان <em>\"{$tweet->title}\"</em> ";
         }
         $link = $from->url() . "#wall";
 
         $this->text .= "بر روی <a href='{$link}'>پروفایل خود</a> قرار داد";
-        $this->type = "توییت جدید";
+        $this->type = "پست جدید";
     }
 
     /**

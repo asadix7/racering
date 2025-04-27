@@ -32,7 +32,7 @@
                     <span class="ticket__user-name">{{$lastUser->displayName()}}</span>
                     <img class="ticket__user-profile"
                          src="{{$lastUser->avatar()}}"
-                         alt="{{$lastUser->displayName(false)}}">
+                         alt="{{$lastUser->displayName(false)}}"  onerror="this.src='/assets/img/default.jpg'">
                 </div>
             </div>
         </div>
@@ -152,7 +152,8 @@
                             <div class="ticket-card__header">
                                 <img class="profile"
                                      src="{{$message->user()->avatar()}}"
-                                     alt="{{$message->user()->displayName(false)}}">
+                                     alt="{{$message->user()->displayName(false)}}"
+                                     onerror="this.src='/assets/img/default.jpg'">
                                 <span class="username">خودم</span>
                                 <span class="date">{{verta($message->created_at)->format('Y . n . j')}}</span>
                             </div>
@@ -178,7 +179,8 @@
                             <div class="ticket-card__header">
                                 <img class="profile"
                                      src="{{$message->user()->avatar()}}"
-                                     alt="{{$message->user()->displayName(false)}}">
+                                     alt="{{$message->user()->displayName(false)}}"
+                                     onerror="this.src='/assets/img/default.jpg'">
                                 <span class="username">{{$message->user()->displayName()}}</span>
                                 @if($message->user_id == $row->competition->user_id)
                                     <span class="username">برگزار کننده </span>

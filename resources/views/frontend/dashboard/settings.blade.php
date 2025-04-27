@@ -174,7 +174,7 @@
 
 
                 <div class="image-profile-section">
-                    <div class="image-profile-section__right"><img id="prev-img" src="{{$user->avatar('xs')}}" alt="{{$user->displayName(false)}}"></div>
+                    <div class="image-profile-section__right"><img id="prev-img" src="{{$user->avatar('xs')}}" alt="{{$user->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'"></div>
                     <div class="image-profile-section__center">
                         <div class="image-profile-section__center-title"><span>تصویر پروفایل</span></div>
                         <div class="image-profile-section__center-desc">

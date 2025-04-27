@@ -183,11 +183,11 @@
                             <td class="rank-number-tbl">{{ $rowCounter }}</td>
                             <td class="player-name-tbl">
                                     <span>
-                                        @if($player->blueTick())
-                                            <i class="icon-blue-tick"></i>
-                                        @endif
+{{--                                        @if($player->blueTick())--}}
+                                            <i class="icon-blue-tick visibl {{$player->blueTick() ? 'visible' : 'invisible'}}"></i>
+                                        {{--@endif--}}
                                         <a href="{{$player->url()}}" title="{{$player->displayName()}}">
-                                            <img src="{{$player->avatar()}}" alt="{{$player->displayName()}}" class="pic-player-tbl">
+                                            <img src="{{$player->avatar()}}" alt="{{$player->displayName()}}" class="pic-player-tbl" onerror="this.src='/assets/img/default.jpg'">
                                         </a>
                                           <a href="{{$player->url()}}" title="{{$player->displayName()}}">
                                             {{$player->displayName()}}
@@ -226,7 +226,7 @@
                             <div class="rankings-game-item">
                                 <span class="rankings-game-item__like toggleFollowEvent {{has_like($player,'active')}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"><i class="icon-heart1"></i></span>
                                 <div class="rankings-game-item__pic">
-                                    <a href="{{$player->url()}}"><img src="{{$player->avatar('xs')}}" alt="{{$player->displayName(false)}}"></a>
+                                    <a href="{{$player->url()}}"><img src="{{$player->avatar('xs')}}" alt="{{$player->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'"></a>
                                 </div>
                                 <div class="rankings-game-item__title">
                                     <a href="{{$player->url()}}">{{$player->displayName(true)}}</a>

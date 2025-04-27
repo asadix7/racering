@@ -12,7 +12,7 @@
                         <span class="rankings-game-item__like toggleFollowEvent active" data-type="User" data-id="16"><i class="icon-heart1"></i></span>
                         <div class="rankings-game-item__pic">
                             <a href="{{ route('users.profile',$blockUser->username) }}">
-                                <img src="{{ $blockUser->avatar('xs')}}" alt="{{ $blockUser->displayName }}">
+                                <img src="{{ $blockUser->avatar('xs')}}" alt="{{ $blockUser->displayName }}" onerror="this.src='/assets/img/default.jpg'">
                             </a>
                         </div>
                         <div class="rankings-game-item__title">

@@ -16,7 +16,8 @@ use App\Events\UserTaged;
 
 class BlogController extends Controller
 {
-    private const COMMENTS_MAX_DEPTH = 50;
+    const COMMENTS_MAX_DEPTH = 50;
+
     public function index(Request $request)
     {
 
@@ -107,7 +108,6 @@ class BlogController extends Controller
         }
 
 
-
         visits($post)->seconds(60)->increment();
 
         $data['post'] = $post;
@@ -141,6 +141,7 @@ class BlogController extends Controller
         $data['thumbnail']       = !empty($thumbnail) ? url($thumbnail) : null;
         $commentsActivate        = (bool)optional(Options::firstWhere('key', 'commentsActivate'))->value;
         $data['commentActivate'] = $commentsActivate;
+
 
         return view('frontend.single-blog', $data);
     }

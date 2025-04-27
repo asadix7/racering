@@ -111,7 +111,7 @@
                                                                 @if(!is_null($creator = $rule->creator()))
                                                                     <div class="col-12 d-flex pb-3">
                                                                         <a class="user-avatar d-flex align-items-center" href="{{$creator->url()}}">
-                                                                            <img class="main-img-user avatar-xs" src="{{$creator->avatar()}}">
+                                                                            <img class="main-img-user avatar-xs" src="{{$creator->avatar()}}"  onerror="this.src='assets/img/default.jpg'">
                                                                             <span class="tx-12 text-dark mx-2">ایجاد شده توسط کاربر <b>{{$creator->displayName()}}</b></span>
                                                                         </a>
                                                                     </div>

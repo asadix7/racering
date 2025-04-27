@@ -29,7 +29,7 @@
                                 <div class="results_beraket__top-left">
                                     <div class="profile__img">
                                         <figure>
-                                            <img src="{{$medal->participant->participant->avatar()}}" {{$medal->participant->displayName()}}>
+                                            <img src="{{$medal->participant->participant->avatar()}}" alt="{{$medal->participant->displayName()}}"  onerror="this.src='/assets/img/default.jpg'">
                                         </figure>
                                         <span class="profile__img-rate icon-rank-back2 rate-{{$medal->participant->placement}}">
                                             <span class="rate__icon icon-rank-front">
@@ -96,7 +96,7 @@
                                         </span>
                     <div class="fourth-results-onwards__winner-info">
                         <div class="fourth-results-onwards__winner-info-right">
-                            <img src="{{$medal->participant->participant->avatar()}}">
+                            <img src="{{$medal->participant->participant->avatar()}}"  onerror="this.src='/assets/img/default.jpg'">
                             <div class="results_beraket__top-right results_beraket__top-right--winner-name">
                                 <h2>{{$medal->participant->displayName()}}
                                     <em>{{$medal->participant->participant->username()}}</em>

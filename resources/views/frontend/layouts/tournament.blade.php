@@ -245,7 +245,7 @@
                         <div id="comment-form-container" class="user-comments-tournoment__submit">
                             <div class="user-comments-tournoment__submit-top">
                                 <figure>
-                                    <img src="{{auth()->user()->avatar()}}" alt="{{auth()->user()->displayName(false)}}">
+                                    <img src="{{auth()->user()->avatar()}}" alt="{{auth()->user()->displayName(false)}}"  onerror="this.src='/assets/img/default.jpg'">
                                 </figure>
                                 <em>{{auth()->user()->displayName()}} بنویس
                                     <span>بر روی مسابقه {{$competition->title}} <span></span></span>

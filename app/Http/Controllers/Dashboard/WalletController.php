@@ -16,13 +16,16 @@ class WalletController extends Controller
 {
     //Get Authenticated User
     private $user;
-    public function __construct()
+    private OTPService $OTPService;
+
+    public function __construct(OTPService $OTPService)
     {
         $this->middleware('auth');
         $this->middleware(function ($request, $next) {
             $this->user = Auth::user();
             return $next($request);
         });
+        $this->OTPService = $OTPService;
     }
 
     // My Wallet
@@ -30,9 +33,15 @@ class WalletController extends Controller
     {
         $cashBack = Options::firstWhere('key', 'cashBack')->value;
 
+
+        $this->OTPService->check_session();
+
+
+
         if(Session::has('off_code')){
             $off_code = Session::get('off_code');
         }
+
 
         $sendGiftModalID = "exampleModal3";
         $sendGiftModalRoute = route('dashboard.payments.checkAddGift');
@@ -45,6 +54,7 @@ class WalletController extends Controller
             {
                 $withdrawRequestSessionData = $OTP_SESSION;
             }
+            $minutesLeft =    $this->OTPService->getRemindTime();
             $sendGiftModalRoute = route('dashboard.payments.check.otp');
 
         }
@@ -58,6 +68,7 @@ class WalletController extends Controller
             'requestGiftWithdrawSessionData'     => $requestGiftWithdrawSessionData ?? [] ,
             'withdrawRequestSessionData'     => $withdrawRequestSessionData ?? [] ,
             'sendGiftModalRoute'     => $sendGiftModalRoute ?? [] ,
+            'minutesLeft'     => $minutesLeft ?? 0 ,
             'cashBack' => $cashBack > 0 ? $cashBack : false,
         ]);
     }

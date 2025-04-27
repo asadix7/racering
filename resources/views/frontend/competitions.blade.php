@@ -135,7 +135,8 @@
                                         <div class="competitions-item__title">
                                             <a href="{{$competition->creator()->url()}}">
                                                 <img src="{{$competition->creator()->avatar()}}"
-                                                     alt="{{$competition->creator()->displayName(false)}}">
+                                                     alt="{{$competition->creator()->displayName(false)}}"
+                                                     onerror="this.src='/assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="{{$competition->url()}}">{{$competition->title}}</a></h3>
@@ -399,7 +400,7 @@
                                     <div class="competitions-item__shadow">
                                         <div class="competitions-item__title">
                                             <a href="${item.creator.url}">
-                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}">
+                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}"  onerror="this.src='assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="${item.url}">${item.title}</a></h3>

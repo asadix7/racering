@@ -77,8 +77,7 @@ $('select').selectize(    {searchField: ['text'],        sortField: { field: 'te
     }
 );
 
-$('#platforms').selectize({                maxItems: null, // Allow multiple selections
-});
+$('#platforms').selectize({maxItems: null});
 // end-selectize
 
 // outside Element Click Handler

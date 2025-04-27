@@ -67,7 +67,7 @@
                     </div>
 
                     <div class="form-section-two__body">
-                        <label for="form-game__name-input">بازی مورد نظر
+                        <label for="form-game__name-input" class="form-game__name-input">بازی مورد نظر
                             <select name="game_id" id="form-game__name-input">
                                 <option value="" disabled selected>بازی را انتخاب کنید</option>
                                 @foreach($games as $game)
@@ -106,7 +106,7 @@
                         </label>
                         <label for="form-game__platform-input">پلتفرم ها
                             <select name="platforms[]" id="form-game__platform-input" multiple>
-                                <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
+                                <option value="" disabled>پلتفرم را انتخاب کنید</option>
                             </select>
                         </label>
                     </div>
@@ -395,7 +395,7 @@
                     if (response.ok) {
                         response.consoles.forEach(function (console) {
                             consolesElem[0].selectize.addOption({value: console.id, text: console.name});
-                            consolesElem[0].selectize.addItem(console.id);
+                            // consolesElem[0].selectize.addItem(console.id);
                         });
                     }
                 },

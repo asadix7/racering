@@ -142,7 +142,7 @@
                         @endif
                         <label for="avatarchooser" id="avat-img">
                             <img class="{{auth()->check() && auth()->id() == $user->id?'uploadable':''}}"
-                                 src="{{$user->avatar('small')}}" alt="{{$user->displayName(false)}}">
+                                 src="{{$user->avatar('small')}}" alt="{{$user->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'">
                             <div class="profile__profile-info-center-blur">
                                 <img src="{{$user->avatar('small')}}" alt="{{$user->displayName(false)}}">
                             </div>
@@ -283,7 +283,7 @@
                                                                 <div class="profile__img">
                                                                     <figure><img
                                                                                 src="{{$medal->participant->participant->avatar('xs')}}"
-                                                                                alt="{{$medal->participant->displayName(false)}}">
+                                                                                alt="{{$medal->participant->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'">
                                                                     </figure>
                                                                     <span class="profile__img-rate icon-rank-back2 rate-{{$medal->participant->placement}}">
 														        <span class="rate__icon icon-rank-front">
@@ -575,7 +575,7 @@
                                                 <figure>
                                                     <img src="{{auth()->user()->avatar()}}"
                                                          alt="{{auth()->user()->displayName(false)}}"
-                                                         title="{{auth()->user()->displayName(false)}}">
+                                                         title="{{auth()->user()->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'">
                                                 </figure>
                                                 <div class="profile__post-type-title-txt">
                                                     <span>{{auth()->user()->displayName(true)}} بنویس</span>

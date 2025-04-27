@@ -64,7 +64,7 @@
                                             <i class="icon-blue-tick"></i>
                                         @endif
                                         <a href="{{$participant->participant->url()}}" title="{{$participant->displayName()}}">
-                                            <img src="{{$participant->participant->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl">
+                                            <img src="{{$participant->participant->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl"  onerror="this.src='/assets/img/default.jpg'">
                                         </a>
                                           <a href="{{$participant->participant->url()}}" title="{{$participant->displayName()}}">
                                             {{$participant->displayName()}}
@@ -106,7 +106,7 @@
                                                         <i class="icon-blue-tick"></i>
                                                     @endif
                                                     <a href="{{$participant->participant->url()}}" title="{{$participant->displayName()}}">
-                                                        <img src="{{$participant->participant->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl">
+                                                        <img src="{{$participant->participant->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl"  onerror="this.src='/assets/img/default.jpg'">
                                                     </a>
                                                       <a href="{{$participant->participant->url()}}" title="{{$participant->displayName()}}">
                                                         {{$participant->displayName()}}

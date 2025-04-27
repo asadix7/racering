@@ -1432,7 +1432,8 @@
  }
 
  &__item {
-  max-width: 285px;
+  height: 300px;
+  width: 285px;
   position: relative;
   top: 0;
   display: flex;
@@ -1541,7 +1542,7 @@
   overflow: hidden;
   word-break: break-word;
   text-overflow: ellipsis;
-  max-width: 194px;
+  width: 245px;
   position: relative;
   color: #848d96;
   font-size: 13px;

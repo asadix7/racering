@@ -159,7 +159,8 @@ Route::prefix('/rules')->group(function () {
 
 // Tournaments
 Route::prefix('/tournaments')->group(function () {
-    Route::get('/', ['as' => 'competitions', 'uses' => 'App\Http\Controllers\Frontend\CompetitionController@index']); // Tournament List
+  //  Route::get('/', ['as' => 'competitions', 'uses' => 'App\Http\Controllers\Frontend\CompetitionController@index']); // Tournament List
+    Route::get('/', [CompetitionController::class, 'index'])->name('competitions');
     Route::post('/', [CompetitionController::class, 'ajaxSearch'])->name('competitions.ajax');
 
 });

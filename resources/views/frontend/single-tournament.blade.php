@@ -228,7 +228,7 @@
                                     <a class="displayName" href="{{$creator->url()}}" title="{{$creator->displayName()}}">{!! $creator->blueTick()?'<i class="icon-blue-tick"></i>':'' !!}{{$creator->displayName(true)}}</a>
 					            </span>
                             </div>
-                            <a href="{{$creator->url()}}"><img src="{{$creator->avatar()}}"></a>
+                            <a href="{{$creator->url()}}"><img src="{{$creator->avatar()}}" onerror="this.src='/assets/img/default.jpg'"></a>
                         </div>
                     </div>
                 </div>
@@ -306,7 +306,7 @@
                                     <div class="competitions-item__shadow">
                                         <div class="competitions-item__title">
                                             <a href="{{$suggested->creator()->url()}}">
-                                                <img src="{{$suggested->creator()->avatar()}}" alt="{{$suggested->creator()->displayName()}}">
+                                                <img src="{{$suggested->creator()->avatar()}}" alt="{{$suggested->creator()->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="{{$suggested->url()}}">{{$suggested->title}}</a></h3>

@@ -887,14 +887,14 @@ input.input-text {
 .hamburger-toggle {
     display: none;
     position: absolute;
-    top: 120px;
-    right: 32px;
+    top: 135px;
+    left: 75px;
 
     z-index: 1000;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 10px;
+    padding: 5px 10px;
 }
 
 .hamburger-toggle span {
@@ -944,6 +944,7 @@ input.input-text {
         top: 0;
         right: 0;
         transform: translateX(100%); /* Hidden to the right */
+        transition: transform 0.3s ease;
         width: 80%;
         /*max-width: 300px;*/
         z-index: 999;
@@ -1002,9 +1003,39 @@ input.input-text {
             #dd293f;
     color: #fff;
 }
-element {
-}
 .selectize-control.multi .selectize-input > div{
     background: #dd293f !important;
     color: white !important;
+}
+.form-game__name-input .selectize-dropdown {
+    max-height: 115px !important;
+    overflow: auto;
+}
+.loader-circle::before {
+    content: "";
+
+    color: #fff;
+
+    height: 70px;
+
+    width: 70px;
+
+    background: #0000;
+
+    border-radius: 50%;
+
+    border: 10px solid #f00;
+
+    animation: loader-circle-57-spin 1s infinite;
+    display:block;
+}
+@keyframes loader-circle-57-spin {
+    50% {
+        transform: rotatez(180deg);
+        border-style: dashed;
+        border-color: red maroon indianred orangered;
+    }
+    100% {
+        transform: rotatez(360deg);
+    }
 }
