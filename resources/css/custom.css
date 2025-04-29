@@ -1071,7 +1071,7 @@ input.input-text {
 .pop__slider .swiper-slide {
     filter: blur(10px);
     opacity: 0.6;
-    height:500px;
+    height:400px;
 }
 
 .pop__slider .swiper-slide-active {
@@ -1089,4 +1089,11 @@ input.input-text {
 .pop__slider .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide{
     filter: blur(0);
     opacity: 1;
+}
+.swiper-slide{
+    z-index:1;
+}
+
+.swiper-slide:hover{
+    z-index:10;
 }

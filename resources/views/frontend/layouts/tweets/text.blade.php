@@ -19,7 +19,7 @@
     <div class="profile__twits-content profile__twits-content--text">
         <div class="profile__twits-title">
 
-{{--            @include('frontend.layouts.tweets.ShowDetails.PublishTweet')--}}
+            @include('frontend.layouts.tweets.ShowDetails.PublishTweet')
 
             <span><a href="{{$user->url()}}">{!! $user->blueTick()?'<i class="icon-blue-tick"></i>':'' !!} {{$user->displayName()}}</a> نوشته</span>
 

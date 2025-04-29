@@ -9183,6 +9183,13 @@ input.input-text {
     filter: blur(0);
     opacity: 1;
 }
+.swiper-slide{
+    z-index:1;
+}
+
+.swiper-slide:hover{
+    z-index:10;
+}
 /**
  * selectize.css (v0.12.6)
  * Copyright (c) 2013–2015 Brian Reavis & contributors
@@ -10281,7 +10288,7 @@ body {
   align-items: center;
   justify-content: center;
   min-width: 265px;
-  min-height: 400px;
+  min-height: 350px;
   background-color: #ffffff;
   border-radius: 20px;
   box-shadow: -65px 64px 25px -78px rgba(0, 0, 0, 0.6);
