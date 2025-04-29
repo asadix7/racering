@@ -201,7 +201,7 @@
 	&__sponser-content {
 		display: flex;
 		justify-content: space-between;
-		align-items: center;
+		align-items: baseline;
 		padding-top: 24px;
 		margin-bottom: 39px;
 
@@ -211,20 +211,20 @@
 			li {
 				display: flex;
 				flex-direction: column;
-				margin-left: 65px;
+				margin-left: 45px;
 
 				span {
 					display: flex;
 					align-items: flex-start;
 					color: #8a939e;
-					font-size: 13px;
+					font-size: 12px;
 					font-weight: 700;
 					margin-bottom: 9px;
 				}
 
 				em {
 					color: #545b62;
-					font-size: 15px;
+					font-size: 13px;
 					font-weight: 700;
 				}
 

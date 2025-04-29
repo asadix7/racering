@@ -33224,11 +33224,14 @@ function tabInit(tabIndex) {
 
 // end-tab-content
 // selectize
+$('#form-game__platform-input').selectize({
+    maxItems: null, plugins: ["remove_button"]
+});
+
 $('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
     }
 );
 
-$('#platforms').selectize({maxItems: null});
 // end-selectize
 
 // outside Element Click Handler

@@ -187,7 +187,7 @@
                             <li>
 							<span>
 						<i class="icon-clock"></i>
-					 هزینه شرکت
+					 ورودی
 					</span>
                                 <em>
                                     <ins>
@@ -224,7 +224,7 @@
                             <div class="tournament__sponser-content-left-text">
                                 <h5>گردآورنده</h5>
                                 <span>
-                                    <em>{{@$creator->type()['name']}}</em>
+{{--                                    <em>{{@$creator->type()['name']}}</em>--}}
                                     <a class="displayName" href="{{$creator->url()}}" title="{{$creator->displayName()}}">{!! $creator->blueTick()?'<i class="icon-blue-tick"></i>':'' !!}{{$creator->displayName(true)}}</a>
 					            </span>
                             </div>

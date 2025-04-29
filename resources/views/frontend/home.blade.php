@@ -132,7 +132,7 @@
                         <span class="index-steps__title"> محبوب ترین بازی ها<em class="index-steps__title--item"> {{config('app.name')}}</em></span>
                     </div>
                     <div class="popular-games__main">
-                        <div class="swiper-container popular-games__slider">
+                        <div style="overflow: visible;" class="swiper-container w-100 popular-games__slider pop__slider position-relative">
                             <div class="swiper-wrapper">
                                 @foreach($popularGames as $game)
                                     <div class="swiper-slide">
@@ -147,6 +147,8 @@
                                     </div>
                         @endforeach
                     </div>
+                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                 </div>
                     </div>
                 </div>
@@ -830,20 +832,65 @@
         });
         var swiper = new Swiper('.popular-games__slider', {
             slidesPerView: 1,
-            centeredSlides: true,
+            // centeredSlides: true,
             spaceBetween: 30,
-            loop: true,
-            speed:3000,
-            autoplay:true,
+            // loop: true,
+            // speed:3000,
+            // autoplay:true,
+            navigation: {
+                nextEl: ".pop__slider .swiper-button-next",
+                prevEl: ".pop__slider .swiper-button-prev",
+            },
             breakpoints: {
-                786: {
-                    slidesPerView: 2,
-                },
-                992: {
-                    slidesPerView: 3,
-                },
-                1200: {
+                1700: {
                     slidesPerView: 4,
+                    spaceBetween: 8,
+                },
+                1600: {
+                    slidesPerView: 3.2,
+                    spaceBetween: 30,
+                },
+
+                1500: {
+                    slidesPerView: 3.3,
+                    spaceBetween: 30,
+                },
+                1400: {
+                    slidesPerView: 3.3,
+                    spaceBetween: 20,
+                },
+                1300: {
+                    slidesPerView: 3.3,
+                    spaceBetween: 20,
+                },
+                1210: {
+                    slidesPerView: 3,
+                    spaceBetween: 20,
+                },
+
+                992: {
+                    slidesPerView: 2.5,
+                    spaceBetween: 10,
+                },
+                768: {
+                    slidesPerView: 2,
+                    spaceBetween: 5,
+                },
+                576: {
+                    slidesPerView: 1.5,
+                    spaceBetween: 5,
+                },
+                400: {
+                    slidesPerView: 1.2,
+                    spaceBetween: 5,
+                },
+                300: {
+                    slidesPerView: 1.2,
+                    spaceBetween: 5,
+                },
+                300: {
+                    slidesPerView: 1.1,
+                    spaceBetween: 5,
                 },
             }
         });

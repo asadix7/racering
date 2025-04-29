@@ -620,7 +620,9 @@
 @section('script')
     <script>
         $(document).ready(function (){
-
+                $(document).on('click', '.comments__dropdown-toggle', function () {
+                    $(this).next('.comments__dropdown-menu').toggleClass('active');
+                });
             var hasComment = urlParams.get('comment');
 
             if (hasComment) {
@@ -753,47 +755,95 @@
                          </form>`;
             }
 
-            html += `<div class="comments__footer row">
-                        <div title="میپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
+            html += `<div class="comments__footer row position-relative justify-content-end justify-content-lg-start">
+                        <div title="میپسندم" class="comments__like ml-3  toggleLikeEvent ${comment.liked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-like"></i>
                             <em class="counter">${comment.likes}</em>
                         </div>
-                        <div title="نمیپسندم" class="comments__like col-6 ml-0 col-lg-2 mb-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                        <div title="نمیپسندم" class="comments__like ml-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-dislike"></i>
 
                             <em class="counter">${comment.dislikes}</em>
-                        </div>`;
-
+                        </div>
+            <div class="d-none d-lg-flex">`;
             if(comment.report <=0){
                 html += `
-                        <div title="گزارش خطا" class="comments__like col-6 ml-0 col-lg-2 mb-3  report_comment"
+                        <div title="گزارش خطا" class="comments__like ml-0 ml-lg-2  report_comment"
                               data-type="Comment" data-id="${comment.id}">
                             <i class="icon-alert"></i>
+                <span>گزارش خطا</span>
+
                         </div>`;
             }
 
             if(comment.canDelete){
                 html += `
-                        <div title="حذف" class="comments__like col-6 ml-0 col-lg-2 mb-3 " onclick="actions(this)"
+                        <div title="حذف" class="comments__like ml-0 ml-lg-2 " onclick="actions(this)"
                              data-action="delete-tweet" data-id="${comment.id}">
                             <i class="icon-remove-circle"></i>
+                <span>حذف</span>
+
                             </div>`;
 
             }
 
 
 
+
             html += `
-                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply  col-6 ml-0 col-lg-2 mb-3">
+                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply  ml-0 ml-lg-2">
                         <i class="icon-arr-up-right"></i>
+                <span>پاسخ</span>
+
 
                     </div>
-                    <div title="پیوند ثابت" class="comments__like  col-6 ml-0 col-lg-2 mb-3 "
+                    <div title="پیوند ثابت" class="comments__like  ml-0 ml-lg-2 "
                           onclick="attachedComment(this)" data-id="${comment.id}">
                         <i class="icon-alert"></i>
+                <span>پیوند ثابت</span>
+
                     </div>`;
 
-            html += `</div>`;
+            html += `</div>
+    <div class="comments__dropdown-toggle d-block d-lg-none">
+        <i class="icon-arr-l-no-d"></i>
+    </div>
+    <div class="comments__dropdown-menu d-none">`;
+            if(comment.canDelete){
+                html += `
+                        <div title="حذف" class="comments__like comments__dropdown-item" onclick="actions(this)"
+                             data-action="delete-tweet" data-id="${comment.id}">
+                            <i class="icon-remove-circle"></i>
+                <span>حذف</span>
+
+                            </div>`;
+
+            }
+            if(comment.report <=0){
+                html += `
+                        <div title="گزارش خطا" class="comments__like comments__dropdown-item report_comment"
+                              data-type="Comment" data-id="${comment.id}">
+                            <i class="icon-alert"></i>
+                <span>گزارش خطا</span>
+
+                        </div>`;
+            }
+
+            html += `
+                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply   comments__dropdown-item">
+                        <i class="icon-arr-up-right"></i>
+                <span>پاسخ دهید</span>
+
+
+                    </div>
+                    <div title="پیوند ثابت" class="comments__like  comments__dropdown-item"
+                          onclick="attachedComment(this)" data-id="${comment.id}">
+                        <i class="icon-alert"></i>
+                <span>پیوند ثابت</span>
+
+                    </div>`;
+
+            html += `</div> `;
 
 
 

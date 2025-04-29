@@ -913,6 +913,7 @@ input.input-text {
 .hamburger-toggle.is-active{
     top: 10px;
     right: 10px;
+    left: unset;
 }
 .hamburger-toggle.is-active span:nth-child(1) {
     transform: rotate(45deg) translate(5px, 5px);
@@ -1038,4 +1039,54 @@ input.input-text {
     100% {
         transform: rotatez(360deg);
     }
+}
+.pop__slider .swiper-button-next {
+     position: absolute;
+     top: 50%;
+     right: -70px;
+     transform: translate(0, -50%);
+     padding: 55px 21px;
+     background-color: rgba(131, 141, 152, .1);
+     color: #dd293f;
+     border-radius: 60px;
+     cursor: pointer;
+     transition: .3s;
+     z-index: 15;
+ }
+.pop__slider .swiper-button-prev {
+    position: absolute;
+    top: 50%;
+    left: -70px;
+    transform: translate(0, -50%);
+    padding: 55px 21px;
+    background-color: rgba(131, 141, 152, .1);
+    color: #dd293f;
+    border-radius: 60px;
+    cursor: pointer;
+    transition: .3s;
+    z-index: 15;
+}
+
+
+.pop__slider .swiper-slide {
+    filter: blur(10px);
+    opacity: 0.6;
+    height:500px;
+}
+
+.pop__slider .swiper-slide-active {
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
 }

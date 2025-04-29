@@ -1,8 +1,11 @@
 //menu-responsive
 .mega-menu-site-responsive {
-    display: none;
+    //display: none;
     position: fixed;
-    transition: 0.5s ease-in-out;
+    transform: translateX(100%);
+    transition:
+            transform 0.3s ease;
+    //transition: 0.5s ease-in-out;
     right: -100% !important;
     flex-direction: column;
     top: 0;
@@ -186,7 +189,9 @@
 
     &.active {
         right: 0 !important;
+        transform: translateX(0);
         display: flex;
+
     }
 
     .logo-response {

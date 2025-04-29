@@ -8995,6 +8995,7 @@ input.input-text {
 .hamburger-toggle.is-active{
     top: 10px;
     right: 10px;
+    left: unset;
 }
 .hamburger-toggle.is-active span:nth-child(1) {
     transform: rotate(45deg) translate(5px, 5px);
@@ -9132,7 +9133,56 @@ input.input-text {
         transform: rotatez(360deg);
     }
 }
+.pop__slider .swiper-button-next {
+     position: absolute;
+     top: 50%;
+     right: -70px;
+     transform: translate(0, -50%);
+     padding: 55px 21px;
+     background-color: rgba(131, 141, 152, .1);
+     color: #dd293f;
+     border-radius: 60px;
+     cursor: pointer;
+     transition: .3s;
+     z-index: 15;
+ }
+.pop__slider .swiper-button-prev {
+    position: absolute;
+    top: 50%;
+    left: -70px;
+    transform: translate(0, -50%);
+    padding: 55px 21px;
+    background-color: rgba(131, 141, 152, .1);
+    color: #dd293f;
+    border-radius: 60px;
+    cursor: pointer;
+    transition: .3s;
+    z-index: 15;
+}
 
+
+.pop__slider .swiper-slide {
+    filter: blur(10px);
+    opacity: 0.6;
+    height:500px;
+}
+
+.pop__slider .swiper-slide-active {
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
 /**
  * selectize.css (v0.12.6)
  * Copyright (c) 2013–2015 Brian Reavis & contributors
@@ -10231,7 +10281,7 @@ body {
   align-items: center;
   justify-content: center;
   min-width: 265px;
-  min-height: 278px;
+  min-height: 400px;
   background-color: #ffffff;
   border-radius: 20px;
   box-shadow: -65px 64px 25px -78px rgba(0, 0, 0, 0.6);
@@ -13166,7 +13216,7 @@ body {
   left: 0;
 }
 .single-blog .comments__dropdown-menu.active {
-  display: block;
+  display: block !important;
 }
 .single-blog .comments__dropdown-item {
   display: flex;
@@ -15354,7 +15404,6 @@ body {
 
 .right-sidebar {
   max-width: 335px;
-  width: 75%;
   padding: 29px 24px 1px;
   box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
   background: white;
@@ -22331,7 +22380,7 @@ input[type=radio]:not(.switch):after {
 .tournament__sponser-content {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: baseline;
   padding-top: 24px;
   margin-bottom: 39px;
 }
@@ -22341,19 +22390,19 @@ input[type=radio]:not(.switch):after {
 .tournament__sponser-content ul li {
   display: flex;
   flex-direction: column;
-  margin-left: 65px;
+  margin-left: 45px;
 }
 .tournament__sponser-content ul li span {
   display: flex;
   align-items: flex-start;
   color: #8a939e;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   margin-bottom: 9px;
 }
 .tournament__sponser-content ul li em {
   color: #545b62;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
 }
 .tournament__sponser-content ul li i {
@@ -26497,7 +26546,7 @@ input[type=radio]:not(.switch):after {
   left: 0;
 }
 .profile .comments__dropdown-menu.active {
-  display: block;
+  display: block !important;
 }
 .profile .comments__dropdown-item {
   display: flex;
@@ -26783,9 +26832,9 @@ input[type=radio]:not(.switch):after {
 }
 
 .mega-menu-site-responsive {
-  display: none;
   position: fixed;
-  transition: 0.5s ease-in-out;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
   right: -100% !important;
   flex-direction: column;
   top: 0;
@@ -26951,6 +27000,7 @@ input[type=radio]:not(.switch):after {
 }
 .mega-menu-site-responsive.active {
   right: 0 !important;
+  transform: translateX(0);
   display: flex;
 }
 .mega-menu-site-responsive .logo-response {
