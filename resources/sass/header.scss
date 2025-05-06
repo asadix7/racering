@@ -414,15 +414,15 @@
             cursor: pointer;
             transition: .3s;
 
-            &:before {
-                content: "\e931";
-                font-family: 'icomoon' !important;
-                font-size: 9px;
-                color: #a6b1bc;
-                position: absolute;
-                left: 0;
-                transition: .3s;
-            }
+            //&:before {
+            //    content: "\e931";
+            //    font-family: 'icomoon' !important;
+            //    font-size: 9px;
+            //    color: #a6b1bc;
+            //    position: absolute;
+            //    left: 0;
+            //    transition: .3s;
+            //}
 
             &:after {
                 content: "";
@@ -454,6 +454,15 @@
             align-items: center;
             text-align: right;
             padding-left: 10px;
+            &:before {
+                content: "\e931";
+                font-family: 'icomoon' !important;
+                font-size: 9px;
+                color: #a6b1bc;
+                position: absolute;
+                left: 0;
+                transition: .3s;
+            }
         }
 
         i {

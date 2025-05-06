@@ -40,8 +40,13 @@
                                                 <span class="score">{{$match->host_score}}</span>
                                                 {!! !$match->isFinal() && $match->winner === $match->host_id?'<i class="icon-eleman2"></i>':'' !!}
                                             </div>
+                                        @else
+                                                <div class="font-weight-bold text-center" style="color: rgb(98, 110, 123)">
+                                                    استراحت
+                                                </div>
                                         @endif
-                                        @if($match->has_guest())
+
+                                    @if($match->has_guest())
                                             <div class="{{ $match->winner === $match->guest_id?'winner-brackt':'loser-brackt' }}">
                                                 <em>{{$match->guest->score()}}</em>
                                                 <img src="{{$match->guest->participant->avatar('xs')}}"  class="pic-abator-braket"  onerror="this.src='/assets/img/default.jpg'">
@@ -49,6 +54,10 @@
                                                 <span class="score">{{$match->guest_score}}</span>
                                                 {!! !$match->isFinal() && $match->winner === $match->guest_id?'<i class="icon-eleman2"></i>':'' !!}
                                             </div>
+                                            @else
+                                                <div class="font-weight-bold text-center" style="color: rgb(98, 110, 123)">
+                                                    استراحت
+                                                </div>
                                         @endif
                                         @if($match->isRunning())
                                             <i class="icon-eleman1 online-play"></i>

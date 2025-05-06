@@ -18,12 +18,28 @@
                     <a href="{{$match->host->participant->url()}}" title="{{$match->host->displayName()}}">
                         <img src="{{$match->host->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->host->displayName()}}" class="competition-stages__participant-pic">
                     </a>
-                    <ins class="competition-stages__participant-score">{{$match->host_score}}</ins>
+                    <ins class="competition-stages__participant-score">
+                        @if($match->has_guest()){{$match->host_score}}@endif
+                    </ins>
                 </div>
+            @else
+                    <div class="competition-stages__participant-right">
+                        <a href="#" class="competition-stages__participant-name">
+                            استراحت
+                        </a>
+                        <a href="#">
+                            <img src="/assets/img/bye.jpeg" class="competition-stages__participant-pic">
+                        </a>
+                        <ins class="competition-stages__participant-score"></ins>
+
+                    </div>
             @endif
-            @if($match->has_guest())
+
+        @if($match->has_guest())
                 <div class="competition-stages__participant-left">
-                    <ins class="competition-stages__participant-score competition-stages__participant-score--two">{{$match->guest_score}}</ins>
+                    <ins class="competition-stages__participant-score competition-stages__participant-score--two">
+                        @if($match->has_host()){{$match->guest_score}}@endif
+                    </ins>
                     <a href="{{$match->guest->participant->url()}}" title="{{$match->guest->displayName()}}">
                         <img src="{{$match->guest->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->guest->displayName()}}" class="competition-stages__participant-pic competition-stages__participant-pic--pic-two">
                     </a>
@@ -31,9 +47,19 @@
                         {{$match->guest->displayName()}}
                     </a>
                 </div>
-            @endif
-            <div class="competition-stages__participant-left">
-                <ins class="competition-stages__participant-score ">{{$DeadLineDate}}</ins>
+                @else
+                    <div class="competition-stages__participant-left">
+                        <ins class="competition-stages__participant-score competition-stages__participant-score--two"></ins>
+                        <a href="#" >
+                            <img src="/assets/img/bye.jpeg"  class="competition-stages__participant-pic competition-stages__participant-pic--pic-two">
+                        </a>
+                        <a href="#" class="competition-stages__participant-name competition-stages__participant-name--name-two">
+                            استراحت
+                        </a>
+                    </div>
+                @endif
+                <div class="competition-stages__participant-left">
+                <ins class="competition-stages__participant-score mr-0 ">{{$DeadLineDate}}</ins>
             </div>
 
         </div>

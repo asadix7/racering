@@ -33224,11 +33224,14 @@ function tabInit(tabIndex) {
 
 // end-tab-content
 // selectize
+$('#form-game__platform-input').selectize({
+    maxItems: null, plugins: ["remove_button"]
+});
+
 $('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
     }
 );
 
-$('#platforms').selectize({maxItems: null});
 // end-selectize
 
 // outside Element Click Handler
@@ -33268,6 +33271,10 @@ $(function () {
 	AOS.init();
 
 	var index_slider = new Swiper(".index-main-slider", {
+        autoplay: {
+            delay: 2500,
+            disableOnInteraction: false
+        },
 		slidesPerView: 1,
 	});
 	index_slider.allowTouchMove = false;
@@ -33442,7 +33449,8 @@ $(function () {
         slidesPerView: 1,
         centeredSlides: true,
         spaceBetween: 30,
-        loop: true,
+        autoplay:true,
+        speed:3000,
 
         breakpoints: {
             786: {
@@ -33461,10 +33469,12 @@ $(function () {
         slidesPerView: 1.0001,
         centeredSlides: true,
         spaceBetween: 30,
-        autoplay:true,
+        speed:1000,
+        autoplay: {
+            delay: 2500,
+            disableOnInteraction: false
+        },
 
-        speed:3000,
-        loop: true,
         thumbs: {
             swiper: thumb,
         },
@@ -34249,7 +34259,7 @@ function userChatListCardComponents(userData) {
         : false;
     return `<li class="user-card ${isActive}" data-id="${chat_id}">
                 <div class="user-card__img ${isOnline ? "active-user" : ""}">
-                    <img src="${avatar}" alt="">
+                    <img src="${avatar}" alt="" onerror="this.src='/assets/img/default.jpg'">
                 </div>
                 <div class="user-card__info">
                     <h2 class="username">${displayName}</h2>
@@ -34302,7 +34312,7 @@ function userListCount({ type, count }) {
 
 
 $(".chat-main").on("click", ".user-card", function () {
-    let currentChatId = $(this).data("id");
+    currentChatId = $(this).data("id");
     $('.user-card').removeClass('active');
     $(this).addClass("active");
     const url = new URL(window.location.href);

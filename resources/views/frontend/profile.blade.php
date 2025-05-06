@@ -237,7 +237,7 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">ورود به حساب کاربری
+                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -326,7 +326,7 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">ورود به حساب کاربری
+                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -446,7 +446,7 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">ورود به حساب کاربری
+                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -562,7 +562,7 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">ورود به حساب کاربری
+                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -727,7 +727,7 @@
                                         </span>
                                     </div>
                                     <div class="swiper best-game-swiper swiper-container-initialized  swiper-container-pointer-events swiper-container-rtl">
-                                        <div class="swiper-wrapper game-ids " id="swiper-wrapper-cc4ea3230715f277" aria-live="polite">
+                                        <div class="swiper-wrapper game-ids " style="overflow: auto" id="swiper-wrapper-cc4ea3230715f277" aria-live="polite">
                                             @foreach(( $profileGames ?? []) as $profileGame)
                                                 <div class="p-3 best-game-slide-item swiper-slide-active"
                                                      style="height: 33.6px; margin-bottom: 11px;" role="group" aria-label="1 / 9">
@@ -927,7 +927,7 @@
 
             replies.forEach(function (reply) {
                 // HTML برای پاسخ فعلی
-                html += `<div class="reply isReply">${reply.html}`;
+                html += `<div class="reply isReply show">${reply.html}`;
 
                 // بررسی وجود پاسخ‌های تو در تو
                 if (reply.replies && reply.replies.length > 0) {

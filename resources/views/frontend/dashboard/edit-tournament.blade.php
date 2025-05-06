@@ -453,7 +453,7 @@
                                     @endif
                                     <label>
                                         پلتفرم ها
-                                        <select id="platforms" name="platforms[]" multiple>
+                                        <select id="form-game__platform-input" name="platforms[]" multiple>
                                             <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
                                             @foreach($competition->game()->consoles()->get() as $console)
                                                 <option value="{{$console->id}}"

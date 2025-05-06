@@ -242,6 +242,7 @@
       position: relative;
 
       img {
+        width: 100%;
         border-radius: 10px;
         position: relative;
         z-index: 2;
@@ -362,7 +363,7 @@
     .swiper-container {
       .swiper-slide {
 
-        &.swiper-slide-active {
+        &.swiper-slide-thumb-active {
 
           #{$self}__thumb-slider-item {
             &:after {

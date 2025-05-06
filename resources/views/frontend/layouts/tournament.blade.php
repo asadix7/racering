@@ -383,6 +383,25 @@
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.env.js"></script>
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.min.js"></script>
     <script>
+        $(document).on('click', '.comments__dropdown-toggle', function () {
+            $(this).next('.comments__dropdown-menu').toggleClass('active');
+        });
+        $(document).ready(function () {
+            // Handle click event for Show Replies button
+            $(document).on('click', '.comments__show-replies', function () {
+
+                var $parent = $(this).closest('.parent');
+                var $replies = $parent.nextUntil('.parent', '.isReply'); // Select all .isReply until next .parent
+
+                // Toggle visibility of replies
+                $replies.toggleClass('show');
+
+                // Update button text and icon based on state
+                var isVisible = $replies.hasClass('show');
+                $(this).find('span').text(isVisible ? 'مخفی کردن پاسخ‌ها' : 'نمایش پاسخ‌ها');
+                $(this).find('i').toggleClass('icon-eye icon-eye-off');
+            });
+        });
         const token = $('meta[name=csrf-token]').attr('content');
 
         $(document).ready(function(){
@@ -653,44 +672,73 @@
                 });
             }
 
-            commentReplyHtml = ` <div onclick="replyComment(this)" class="comments__reply ml-3">
-                                            <i class="icon-arr-up-right"></i>
-                                            پاسخ دهید
-                                   </div>
+            commentReplyHtml = ` <div class="d-none d-lg-flex">
 
-                                    <div class="comments__like "
+                                    <div class="comments__like ml-3 "
                                           onclick="attachedComment(this)" data-id="${comment.id}">
-                                        <i class="icon-alert"></i>
+                                        <i class="icon-link"></i>
                                         <span>پیوند ثابت</span>
                                     </div>`;
 
                 if(comment.canDelete){
                     commentReplyHtml += `
-                            <div class="comments__like" onclick="actions(this)"
+                        <div title="حذف" class="comments__like ml-0 ml-lg-2 " onclick="actions(this)"
                                  data-action="delete-comment" data-id="${comment.id}">
-                                <i class="icon-remove-circle"></i>
+                                <i class="icon-close-circle-border"></i>
                                 <span>حذف</span>
                                 </div>`;
 
+
                 }
+                    commentReplyHtml += `</div>
+    <div class="comments__dropdown-toggle d-block d-lg-none">
+        <i class="icon-arr-l-no-d"></i>
+    </div>    <div class="comments__dropdown-menu d-none">`;
+                    if(comment.canDelete) {
+                        commentReplyHtml += `
+                        <div title="حذف" class="comments__like comments__dropdown-item ml-0 ml-lg-2 " onclick="actions(this)"
+                                 data-action="delete-comment" data-id="${comment.id}">
+                                <i class="icon-close-circle-border"></i>
+                                <span>حذف</span>
+                                </div>`;
+                    }
+            commentReplyHtml += `
+
+
+            <div class="comments__like comments__dropdown-item ml-3 "
+            onclick="attachedComment(this)" data-id="${comment.id}">
+                <i class="icon-link"></i>
+            <span>پیوند ثابت</span>
+            </div></div>`;
 
 
 
 
-            htmlRender += `<div class="comments__footer">
-                                            <div class="comments__like toggleLikeEvent${comment.liked?' active':''}" data-type="Comment" data-id="${comment.id}">
+
+            htmlRender += `<div class="comments__footer row position-relative justify-content-end justify-content-lg-start">
+                                            <div class="comments__like ml-3 toggleLikeEvent${comment.liked?' active':''}" data-type="Comment" data-id="${comment.id}">
                                                 <i class="icon-like"></i>
-                                                <span>می پسندم</span>
+                                                <!--<span style="margin-left: 10px;">می پسندم</span>-->
                                                 <em class="counter">${comment.likes}</em>
                                             </div>
-                                            <div class="comments__like toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                                            <div  class="comments__like mr-2  ml-3 toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
                                                 <i class="icon-dislike"></i>
-                                                <span>نمیپسندم</span>
+                                                <!--<span style="margin-left: 10px;">نمیپسندم</span>-->
                                                 <em class="counter">${comment.dislikes}</em>
-                                            </div>
-                                            ${commentReplyHtml}
+                                            </div>`;
+            if(comment.replies.length>0 && ParentClass === 'parent'){
+                htmlRender += `<div class="comments__show-replies comments__like ml-0 ml-lg-2">
+                    <i class="icon-eye"></i>
+                    <span style="align-self: center">نمایش پاسخ‌ها</span>
+                </div>`;
+            }
+            htmlRender += ` <div onclick="replyComment(this)" style="margin-left: auto;" class="comments__reply comments__like ml-0 ml-lg-2">
+                <i class="icon-arr-right-down-curve" style="margin-left: 7px;"></i>
+                <span>
+پاسخ
+</span>
 
-                                        </div>`;
+            </div>${commentReplyHtml}</div>`;
 
 
 

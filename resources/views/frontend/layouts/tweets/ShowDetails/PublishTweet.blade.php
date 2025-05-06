@@ -1,6 +1,6 @@
-{{--@if($tweet->publish==0 && isLogin())--}}
+@if($tweet->publish==0 && isLogin())
 
-    {{--<span style="color: red">این نوشته منتظر تایید برای انتشار است   </span>--}}
+    <span style="color: red">این نوشته منتظر تایید برای انتشار است   </span>
 
     {{--@if($tweet->to_id==auth()->user()->id)--}}
         {{--<div class="comments__like" onclick="actions(this)" data-action="accept-tweet"--}}
@@ -18,4 +18,4 @@
             {{--<span>حذف</span>--}}
         {{--</div>--}}
     {{--@endif--}}
-{{--@endif--}}
+@endif

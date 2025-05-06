@@ -52,6 +52,56 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
 
     <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        /* Request Loader Screen */
+        .request-loader {
+            display: none;
+            z-index: 99;
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            width: 100%;
+            height: 100%;
+        }
+        .request-loader .loader-screen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .loader-circle::before {
+            content: "";
 
+            color: #fff;
+
+            height: 70px;
+
+            width: 70px;
+
+            background: #0000;
+
+            border-radius: 50%;
+
+            border: 10px solid #f00;
+
+            animation: loader-circle-57-spin 1s infinite;
+            display:block;
+        }
+        @keyframes loader-circle-57-spin {
+            50% {
+                transform: rotatez(180deg);
+                border-style: dashed;
+                border-color: red maroon indianred orangered;
+            }
+            100% {
+                transform: rotatez(360deg);
+            }
+        }
+
+    </style>
     @yield('head','')
 </head>

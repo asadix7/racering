@@ -403,11 +403,12 @@
 		align-items: center;
 		margin-left: 66px;
 		cursor: pointer;
+		align-self: center;
 
 		i {
 			font-size: 17px;
 			color: #676f78;
-			margin-left: 16px;
+			margin-left: 7px;
 			transition: .3s;
 		}
 
@@ -595,4 +596,50 @@
 			}
 		}
 	}
+}
+/* Style for the Show Replies button */
+.comments__show-replies {
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	color: #007bff;
+	font-size: 14px;
+	transition: color 0.3s ease;
+}
+
+.comments__show-replies:hover {
+	color: #0056b3;
+}
+
+.comments__show-replies i {
+	margin-left: 5px;
+	font-size: 16px;
+}
+
+/* Initially hide replies */
+.isReply {
+	//display: none !important;
+	max-height: 0; /* Start with 0 height */
+	transition: padding 0.5s ease, max-height 0.5s ease; /* Animate properties */
+	overflow: hidden;
+	padding:0 !important;
+	border-radius: 10px;
+
+}
+
+/* Class to show replies when toggled */
+.isReply.show {
+	margin-bottom: 33px !important;
+	max-height: 600px; /* Large enough to fit content (adjust as needed) */
+	display: flex !important;
+	opacity: 1;
+
+	padding: 31px 37px 36px 39px !important;
+
+}
+
+/* Optional: Style for parent comments */
+.parent {
+	position: relative;
+	margin-bottom: 15px;
 }

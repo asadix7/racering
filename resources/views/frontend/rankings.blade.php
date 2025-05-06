@@ -184,7 +184,7 @@
                             <td class="player-name-tbl">
                                     <span>
 {{--                                        @if($player->blueTick())--}}
-                                            <i class="icon-blue-tick visibl {{$player->blueTick() ? 'visible' : 'invisible'}}"></i>
+                                            <i class="icon-blue-tick {{$player->blueTick() ? 'visible' : 'invisible'}}"></i>
                                         {{--@endif--}}
                                         <a href="{{$player->url()}}" title="{{$player->displayName()}}">
                                             <img src="{{$player->avatar()}}" alt="{{$player->displayName()}}" class="pic-player-tbl" onerror="this.src='/assets/img/default.jpg'">
