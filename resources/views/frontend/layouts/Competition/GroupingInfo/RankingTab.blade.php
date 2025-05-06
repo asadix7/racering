@@ -40,10 +40,10 @@
                         <tr>
                             <th>رتبه</th>
                             <th><span>نام بازیکن</span></th>
-                            <th>تعداد بازی</th>
-                            <th>تعداد برد</th>
-                            <th>تعداد باخت</th>
-                            <th>تعداد تساوی</th>
+                            <th>بازی</th>
+                            <th>برد</th>
+                            <th>باخت</th>
+                            <th>تساوی</th>
                             <th> امتیاز</th>
                             <th> تفاضل</th>
                         </tr>
@@ -60,9 +60,9 @@
                                 <td class="rank-number-tbl">{{$loop->iteration}}</td>
                                 <td class="player-name-tbl">
                                     <span>
-                                        @if($participant->participant->blueTick())
-                                            <i class="icon-blue-tick"></i>
-                                        @endif
+{{--                                        @if($participant->participant->blueTick())--}}
+                                            <i class="icon-blue-tick {{$participant->participant->blueTick() ? 'visible' : 'invisible'}}"></i>
+                                        {{--@endif--}}
                                         <a href="{{$participant->participant->url()}}" title="{{$participant->displayName()}}">
                                             <img src="{{$participant->participant->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl"  onerror="this.src='/assets/img/default.jpg'">
                                         </a>

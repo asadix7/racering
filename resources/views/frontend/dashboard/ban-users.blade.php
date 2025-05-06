@@ -95,7 +95,7 @@
                             html += `<div class="rankings-game-item">
                                         <span class="rankings-game-item__like toggleFollowEvent active" data-type="${response.type}" data-id="${user.id}"><i class="icon-heart1"></i></span>
                                         <div class="rankings-game-item__pic">
-                                            <a href="${user.url}"><img src="${user.avatar}" alt="${user.displayName}"></a>
+                                            <a href="${user.url}"><img src="${user.avatar}" alt="${user.displayName}" onerror="this.src='/assets/img/default.jpg'"></a>
                                         </div>
                                         <div class="rankings-game-item__title">
                                             <a href="${user.url}">${user.displayName}</a>

@@ -34,7 +34,7 @@
             <!-- end-single-thumbnail-->
             <div class="row p32">
                 <div class="col-xl-18">
-                    <div class="single-blog__right">
+                    <div class="single-blog__right" style="width: 95%">
                         <!-- single-blog-title-->
                         <h1>{{$post->title}}</h1>
                         <!--end-single-blog-title-->
@@ -413,7 +413,7 @@
                                                     <div class="comments__form-title">
                                                         <div class="comments__form-title-right">
                                                             <figure>
-                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}"></a>
+                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}" onerror="this.src='assets/img/default.jpg'"></a>
                                                             </figure>
                                                             <div class="comments__form-title-info">
                                                                 <span>{{auth()->user()->displayName(true)}} بنویس</span>
@@ -620,6 +620,20 @@
 @section('script')
     <script>
         $(document).ready(function (){
+            // Handle click event for Show Replies button
+                $(document).on('click', '.comments__show-replies', function () {
+
+                    var $parent = $(this).closest('.parent');
+                var $replies = $parent.nextUntil('.parent', '.isReply'); // Select all .isReply until next .parent
+
+                // Toggle visibility of replies
+                $replies.toggleClass('show');
+
+                // Update button text and icon based on state
+                var isVisible = $replies.hasClass('show');
+                $(this).find('span').text(isVisible ? 'مخفی کردن پاسخ‌ها' : 'نمایش پاسخ‌ها');
+                $(this).find('i').toggleClass('icon-eye icon-eye-off');
+            });
                 $(document).on('click', '.comments__dropdown-toggle', function () {
                     $(this).next('.comments__dropdown-menu').toggleClass('active');
                 });
@@ -723,10 +737,10 @@
 
             let html = `<li  class="${ParentClass}" data-cmid="${comment.id}" data-id="${comment.id}">
             <div class="comments__date-avatar">
-                <figure>
+                <figure ${ParentClass==="isReply" ? 'style="background:#f4f4f4"':''}>
                     <a href="${comment.user.url}"><img src="${comment.user.avatar}"></a>
                 </figure>
-                <div class="comments__date">
+                <div class="comments__date" ${ParentClass==="isReply" ? 'style="background:#f4f4f4"':''} >
                     <em>${comment.date.day}</em>
                     <span>${comment.date.month}</span>
                     <span>${comment.date.year}</span>
@@ -760,13 +774,24 @@
                             <i class="icon-like"></i>
                             <em class="counter">${comment.likes}</em>
                         </div>
-                        <div title="نمیپسندم" class="comments__like ml-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                        <div title="نمیپسندم"  class="comments__like mr-2 ml-3  toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
                             <i class="icon-dislike"></i>
 
                             <em class="counter">${comment.dislikes}</em>
-                        </div>
-            <div class="d-none d-lg-flex">`;
-            if(comment.report <=0){
+                        </div>`;
+                            if(comment.replies.length>0 && ParentClass === 'parent')
+            {
+                html += `<div class="comments__show-replies comments__like ml-0 ml-lg-2">
+                    <i class="icon-eye"></i>
+                    <span style="align-self: center">نمایش پاسخ‌ها</span>
+                </div>`;
+            }
+            html +=`                    <div style="margin-left: auto;"title="پاسخ دهید" onclick="replyComment(this)" style="margin-left: 7px;" class="comments__reply  comments__like ">
+<i class="icon-arr-right-down-curve"></i>
+                <span>پاسخ </span>
+</div>
+<div class="d-none d-lg-flex">`;
+            // if(comment.report <=0){
                 html += `
                         <div title="گزارش خطا" class="comments__like ml-0 ml-lg-2  report_comment"
                               data-type="Comment" data-id="${comment.id}">
@@ -774,13 +799,13 @@
                 <span>گزارش خطا</span>
 
                         </div>`;
-            }
+            // }
 
             if(comment.canDelete){
                 html += `
                         <div title="حذف" class="comments__like ml-0 ml-lg-2 " onclick="actions(this)"
                              data-action="delete-tweet" data-id="${comment.id}">
-                            <i class="icon-remove-circle"></i>
+                            <i class="icon-close-circle-border"></i>
                 <span>حذف</span>
 
                             </div>`;
@@ -791,15 +816,12 @@
 
 
             html += `
-                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply  ml-0 ml-lg-2">
-                        <i class="icon-arr-up-right"></i>
-                <span>پاسخ</span>
 
 
                     </div>
                     <div title="پیوند ثابت" class="comments__like  ml-0 ml-lg-2 "
                           onclick="attachedComment(this)" data-id="${comment.id}">
-                        <i class="icon-alert"></i>
+                        <i class="icon-link2"></i>
                 <span>پیوند ثابت</span>
 
                     </div>`;
@@ -813,7 +835,7 @@
                 html += `
                         <div title="حذف" class="comments__like comments__dropdown-item" onclick="actions(this)"
                              data-action="delete-tweet" data-id="${comment.id}">
-                            <i class="icon-remove-circle"></i>
+                            <i class="icon-close-circle-border"></i>
                 <span>حذف</span>
 
                             </div>`;
@@ -830,15 +852,10 @@
             }
 
             html += `
-                    <div title="پاسخ دهید" onclick="replyComment(this)" class="comments__reply   comments__dropdown-item">
-                        <i class="icon-arr-up-right"></i>
-                <span>پاسخ دهید</span>
 
-
-                    </div>
                     <div title="پیوند ثابت" class="comments__like  comments__dropdown-item"
                           onclick="attachedComment(this)" data-id="${comment.id}">
-                        <i class="icon-alert"></i>
+                        <i class="icon-link2"></i>
                 <span>پیوند ثابت</span>
 
                     </div>`;

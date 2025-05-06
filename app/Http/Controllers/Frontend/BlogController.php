@@ -176,7 +176,10 @@ class BlogController extends Controller
             $highlightedComment = $post->comments()->where('publish', 1)->where('id', $attachedCommentId)->first();
             if ($highlightedComment) {
                 $comments->where('id', '!=', $attachedCommentId);
-                $countAll--; // از شمارش کل یک مقدار کم می‌کنیم چون این کامنت جدا نمایش داده خواهد شد
+                if($countAll>1)
+                {
+                    $countAll--; // از شمارش کل یک مقدار کم می‌کنیم چون این کامنت جدا نمایش داده خواهد شد
+                }
             }
         }
 

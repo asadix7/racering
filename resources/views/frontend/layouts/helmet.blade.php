@@ -12,6 +12,8 @@
     <link rel="apple-touch-icon-precomposed" href="{{asset('assets/img/icon-192.png')}}" />
     <link rel="icon" sizes="192x192" href="{{asset('assets/img/icon-192.png')}}" />
     <meta property="og:site_name" content="{{config('app.name')}}" />
+    <link href="{{asset('assets/admin/plugins/web-fonts/icons.css')}}" rel="stylesheet"/>
+
     <meta property="og:title" content="{{config('app.name')}}" />
     <meta property="og:image" content="{{config('app.logo')}}" />
     <meta property="og:url" content="{{config('app.url')}}" />

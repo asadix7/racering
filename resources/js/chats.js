@@ -165,7 +165,7 @@ function userChatListCardComponents(userData) {
         : false;
     return `<li class="user-card ${isActive}" data-id="${chat_id}">
                 <div class="user-card__img ${isOnline ? "active-user" : ""}">
-                    <img src="${avatar}" alt="">
+                    <img src="${avatar}" alt="" onerror="this.src='/assets/img/default.jpg'">
                 </div>
                 <div class="user-card__info">
                     <h2 class="username">${displayName}</h2>
@@ -218,7 +218,7 @@ function userListCount({ type, count }) {
 
 
 $(".chat-main").on("click", ".user-card", function () {
-    let currentChatId = $(this).data("id");
+    currentChatId = $(this).data("id");
     $('.user-card').removeClass('active');
     $(this).addClass("active");
     const url = new URL(window.location.href);

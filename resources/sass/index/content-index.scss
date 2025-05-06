@@ -617,7 +617,9 @@
 .creat-brackets {
  $self: &;
  position: relative;
- margin-bottom: 166px;
+ //margin-bottom: 166px;
+ margin-bottom: 20rem;
+ margin-top: 20rem;
 
  &__main {
   max-width: 747px;
@@ -770,6 +772,8 @@
 
   img {
    margin-right: 14px;
+   width: 40px;
+   height: 40px;
   }
  }
 

@@ -2,6 +2,10 @@ $(function () {
 	AOS.init();
 
 	var index_slider = new Swiper(".index-main-slider", {
+        autoplay: {
+            delay: 2500,
+            disableOnInteraction: false
+        },
 		slidesPerView: 1,
 	});
 	index_slider.allowTouchMove = false;

@@ -75,6 +75,11 @@
                                 @endforeach
                             </select>
                         </label>
+                        <label for="form-game__platform-input" class="platforms1">پلتفرم ها
+                            <select name="platforms[]" id="form-game__platform-input" multiple>
+                                <option value="" disabled>پلتفرم را انتخاب کنید</option>
+                            </select>
+                        </label>
 
 
                         <label for="form-game__entry-input">هزینه شرکت در مسابقه (بر حسب تومان)
@@ -104,7 +109,7 @@
                                 <span id="form-game__time-icon" class="icon-calendar"></span>
                             </div>
                         </label>
-                        <label for="form-game__platform-input">پلتفرم ها
+                        <label for="form-game__platform-input" class="platforms2">پلتفرم ها
                             <select name="platforms[]" id="form-game__platform-input" multiple>
                                 <option value="" disabled>پلتفرم را انتخاب کنید</option>
                             </select>

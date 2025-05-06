@@ -186,7 +186,7 @@
                             </li>
                             <li>
 							<span>
-						<i class="icon-clock"></i>
+						<i class="fa fa-credit-card"></i>
 					 ورودی
 					</span>
                                 <em>

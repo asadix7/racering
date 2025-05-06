@@ -192,60 +192,77 @@
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">7</span> کیان<img src="../../assets/img/avatars/avatar_nerd_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">4</span> آرش<img src="../../assets/img/avatars/avatar_singer_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="2">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">8</span> سینا<img src="../../assets/img/avatars/avatar_latin_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">2</span> نیما<img src="../../assets/img/avatars/avatar_hipster_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="3">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">9</span> آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">5</span> پارسا<img src="../../assets/img/avatars/avatar_bussiness_man.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="4">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span> رایان<img src="../../assets/img/avatars/avatar_afro_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> مازیار<img src="../../assets/img/avatars/avatar_handsome_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="5">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"><span class="score">4</span> رامتین<img src="../../assets/img/avatars/avatar_hoody_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">10</span> نازنین<img src="../../assets/img/avatars/avatar_ginger_girl.png"></div>
                         </div>
                     </li>
-                </ul>
-            </div>
+                    <li class="creat-brackets__matchItem" data-number="6">
+                        <div class="creat-brackets__match">
+                            <div class="creat-brackets__loser-brackt"><span class="score">1</span> فرهاد<img src="../../assets/img/avatars/avatar_mexican_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">7</span> سارا<img src="../../assets/img/avatars/avatar_beanie_girl.png"></div>
+                        </div>
+                    </li>
+                    <li class="creat-brackets__matchItem" data-number="7">
+                        <div class="creat-brackets__match">
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">8</span> نوید<img src="../../assets/img/avatars/avatar_basketball_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">5</span> مهراد<img src="../../assets/img/avatars/avatar_nice_guy.png"></div>
+                        </div>
+                    </li>
+                    <li class="creat-brackets__matchItem" data-number="8">
+                        <div class="creat-brackets__match">
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">9</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> سروش<img src="../../assets/img/avatars/avatar_old_wise_man.png"></div>
+                        </div>
+                    </li>
+                </ul>            </div>
             <div>
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">7</span> کیان<img src="../../assets/img/avatars/avatar_nerd_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> سینا<img src="../../assets/img/avatars/avatar_latin_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="2">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt "><span class="score">3</span>  آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">2</span> رایان<img src="../../assets/img/avatars/avatar_afro_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="3">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">5</span>  نازنین<img src="../../assets/img/avatars/avatar_ginger_girl.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">1</span> سارا<img src="../../assets/img/avatars/avatar_beanie_girl.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="4">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"><span class="score">4</span>  نوید<img src="../../assets/img/avatars/avatar_basketball_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">7</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
                         </div>
                     </li>
                 </ul>
@@ -254,14 +271,15 @@
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">0</span> کیان<img src="../../assets/img/avatars/avatar_nerd_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">5</span>  آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="2">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"><span class="score">1</span>  نازنین<img src="../../assets/img/avatars/avatar_ginger_girl.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">2</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
                         </div>
                     </li>
                 </ul>
@@ -270,8 +288,8 @@
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">3</span>  آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">1</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
                         </div>
                     </li>
                 </ul>
@@ -726,7 +744,8 @@
                 <span class="index-steps__title">بازیکنان برتر<em class="index-steps__title--item"> {{config('app.name')}}</em></span>
             </div>
             <div data-tabindex="best-players" class="tip__tab-main">
-                <div class="tab-title tip__tab-title-main tip__tab-title-main--best-players">
+                <div class="tab-title tip__tab-title-main tip__tab-title-main--best-players" style="  overflow-x: auto;
+  white-space: nowrap;">
                     @foreach($playersFrom as $game)
                         <div class="tip__tab-title {{$loop->first?'active':''}}" data-tab="{{$game->slug}}" data-parent="best-players">{{$game->name('en')}}</div>
                     @endforeach
