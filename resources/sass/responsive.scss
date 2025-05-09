@@ -330,10 +330,10 @@
         max-width: initial;
         max-height: 180px;
     }
-    .tip__slider .swiper-button-prev {
+    .main-swiper-button {
         display: none;
     }
-    .tip__slider .swiper-button-next {
+    .main-swiper-button {
         display: none;
     }
 }
@@ -1459,6 +1459,12 @@
 }
 
 @media (max-width: 992px) {
+    .comments__form form{
+        margin-right: 20px;
+    button{
+        width: 100%;
+    }
+    }
     .blog__main-slider-navigation .swiper-next {
         width: 50px;
         height: 50px;
@@ -2341,10 +2347,10 @@
     }
     .user-comments-tournoment__header {
         padding: 10px 20px 17px 20px;
-        flex-direction: column-reverse;
+        flex-direction: column;
     }
     .user-comments-tournoment__header-left {
-        justify-content: end;
+        //justify-content: end;
     }
 
     .news-tournoment__read li::before {

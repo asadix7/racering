@@ -24515,3 +24515,43 @@ Did you mean one of these?
 #70 G:\\Hosein\\Desktop\\atorit\\server.php(21): require_once('...')
 #71 {main}
 "} 
+[2025-05-07 19:43:43] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:429)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-07 19:44:29] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:429)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-08 00:22:03] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\laravel\\framework\\src\\Illuminate\\Broadcasting\\Broadcasters\\Broadcaster.php:18)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-08 00:46:53] local.ERROR: Out of memory (allocated 33554432 bytes) (tried to allocate 94208 bytes) {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Out of memory (allocated 33554432 bytes) (tried to allocate 94208 bytes) at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:576)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-08 01:02:41] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:429)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-08 13:22:15] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:429)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-08 13:23:51] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:429)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-08 13:25:53] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\vendor\\composer\\ClassLoader.php:429)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-09 13:49:57] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\AnnouncementsCommand.php:12)
+[stacktrace]
+#0 {main}
+"} 
+[2025-05-09 15:26:38] local.ERROR: Maximum execution time of 30 seconds exceeded {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Maximum execution time of 30 seconds exceeded at G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\AnnouncementsCommand.php:12)
+[stacktrace]
+#0 {main}
+"} 

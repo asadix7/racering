@@ -1,0 +1,2 @@
+[2025-05-09 19:13:05] local.ERROR: Error: Attempt to read property "userRestrictions" on null {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Observers\\CommentObserver.php","line":19} 
+[2025-05-09 19:13:14] local.ERROR: Error: Attempt to read property "userRestrictions" on null {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Observers\\CommentObserver.php","line":19} 
