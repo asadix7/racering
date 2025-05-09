@@ -385,22 +385,22 @@
                                             <div class="tab-title comments__tab-title">
                                                 @if($commentActivate == 1)
                                                 <div data-tab="comment-post" data-parent="comments" class=" comments__tab-ttl">
-                                                    ارسال دیدگاه
+                                                    ارسال نظر
                                                 </div>
                                                 @endif
                                                 <div data-tab="comment-view" data-parent="comments" class="active comments__tab-ttl">
-                                                    مشاهده دیدگاه ها
+                                                    مشاهده نظرات
                                                 </div>
                                             </div>
 
                                         </div>
                                         <div class="comments__title-left">
-                                            <span>مرتب سازی بر اساس </span>
+                                            <span>فیلتر</span>
                                             <div class="comments__select">
                                                 <select name="sortComments">
-                                                    <option value="latest">جدیدترین دیدگاه ها</option>
-                                                    <option value="popular" selected>محبوب ترین دیدگاه ها</option>
-                                                    <option value="oldest">قدیمی ترین دیدگاه ها</option>
+                                                    <option value="latest">جدید</option>
+                                                    <option value="popular" selected>محبوب</option>
+                                                    <option value="oldest">قدیمی</option>
                                                 </select>
                                             </div>
                                         </div>
@@ -413,7 +413,7 @@
                                                     <div class="comments__form-title">
                                                         <div class="comments__form-title-right">
                                                             <figure>
-                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}" onerror="this.src='assets/img/default.jpg'"></a>
+                                                                <a href="{{auth()->user()->url()}}"><img src="{{auth()->user()->avatar()}}" onerror="this.src='/assets/img/default.jpg'"></a>
                                                             </figure>
                                                             <div class="comments__form-title-info">
                                                                 <span>{{auth()->user()->displayName(true)}} بنویس</span>
@@ -585,7 +585,7 @@
                                     <li style="margin-right: 20px">
                                         <a href="{{$userTagData["url"]}}" title="{{$userTagData["displayName"]}}">
                                             <img src="{{$userTagData["avatar"]}}" alt="{{$userTagData["username"]}}"
-                                                 title="{{$userTagData["username"]}}">{{$userTagData["username"]}}
+                                                 title="{{$userTagData["username"]}}" onerror="this.src='/assets/img/default.jpg'">{{$userTagData["username"]}}
                                         </a>
                                     </li>
                                 @endforeach
@@ -669,7 +669,7 @@
                 let htmlRender = ``;
                 mentionElements.each(function(index,element){
                     htmlRender += `<li><a href="${$(element).attr('href')}" title="${$(element).attr('data-username')}">`+
-                    `<img src="${$(element).attr('data-avatar')}" alt="${$(element).text()}" title="${$(element).text()}">`+
+                    `<img src="${$(element).attr('data-avatar')}" onerror="this.src='/assets/img/default.jpg'" alt="${$(element).text()}" title="${$(element).text()}">`+
                     `</a></li>`;
                 });
                 $('#listUserTags').append(htmlRender);
@@ -738,7 +738,7 @@
             let html = `<li  class="${ParentClass}" data-cmid="${comment.id}" data-id="${comment.id}">
             <div class="comments__date-avatar">
                 <figure ${ParentClass==="isReply" ? 'style="background:#f4f4f4"':''}>
-                    <a href="${comment.user.url}"><img src="${comment.user.avatar}"></a>
+                    <a href="${comment.user.url}"><img src="${comment.user.avatar}" onerror="this.src='/assets/img/default.jpg'"></a>
                 </figure>
                 <div class="comments__date" ${ParentClass==="isReply" ? 'style="background:#f4f4f4"':''} >
                     <em>${comment.date.day}</em>
@@ -790,7 +790,7 @@
 <i class="icon-arr-right-down-curve"></i>
                 <span>پاسخ </span>
 </div>
-<div class="d-none d-lg-flex">`;
+<div class="d-none d-lg-flex align-self-center">`;
             // if(comment.report <=0){
                 html += `
                         <div title="گزارش خطا" class="comments__like ml-0 ml-lg-2  report_comment"
@@ -818,7 +818,7 @@
             html += `
 
 
-                    </div>
+
                     <div title="پیوند ثابت" class="comments__like  ml-0 ml-lg-2 "
                           onclick="attachedComment(this)" data-id="${comment.id}">
                         <i class="icon-link2"></i>
@@ -827,7 +827,7 @@
                     </div>`;
 
             html += `</div>
-    <div class="comments__dropdown-toggle d-block d-lg-none">
+    <div class="comments__dropdown-toggle d-block d-lg-none align-self-center">
         <i class="icon-arr-l-no-d"></i>
     </div>
     <div class="comments__dropdown-menu d-none">`;

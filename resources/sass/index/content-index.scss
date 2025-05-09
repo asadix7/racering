@@ -964,10 +964,11 @@
   }
  }
 
- &__slider {
+ &__slider-all {
   position: relative;
 
-  .swiper-button-next {
+      .main-swiper-button-next {
+
    position: absolute;
    top: 50%;
    right: -70px;
@@ -985,7 +986,8 @@
    }
   }
 
-  .swiper-button-prev {
+      .main-swiper-button-prev {
+
    position: absolute;
    top: 50%;
    left: -70px;

@@ -10663,10 +10663,10 @@ body {
   font-size: 5px;
   margin-right: 10px;
 }
-.tip__slider {
+.tip__slider-all {
   position: relative;
 }
-.tip__slider .swiper-button-next {
+.tip__slider-all .main-swiper-button-next {
   position: absolute;
   top: 50%;
   right: -70px;
@@ -10679,10 +10679,10 @@ body {
   transition: 0.3s;
   z-index: 15;
 }
-.tip__slider .swiper-button-next:hover {
+.tip__slider-all .main-swiper-button-next:hover {
   background-color: rgba(131, 141, 152, 0.5);
 }
-.tip__slider .swiper-button-prev {
+.tip__slider-all .main-swiper-button-prev {
   position: absolute;
   top: 50%;
   left: -70px;
@@ -10695,26 +10695,26 @@ body {
   transition: 0.3s;
   z-index: 15;
 }
-.tip__slider .swiper-button-prev:hover {
+.tip__slider-all .main-swiper-button-prev:hover {
   background-color: rgba(131, 141, 152, 0.5);
 }
-.tip__slider .swiper-slide {
+.tip__slider-all .swiper-slide {
   filter: blur(10px);
   opacity: 0.6;
 }
-.tip__slider .swiper-slide-active {
+.tip__slider-all .swiper-slide-active {
   filter: blur(0);
   opacity: 1;
 }
-.tip__slider .swiper-slide-active + .swiper-slide {
+.tip__slider-all .swiper-slide-active + .swiper-slide {
   filter: blur(0);
   opacity: 1;
 }
-.tip__slider .swiper-slide-active + .swiper-slide + .swiper-slide {
+.tip__slider-all .swiper-slide-active + .swiper-slide + .swiper-slide {
   filter: blur(0);
   opacity: 1;
 }
-.tip__slider .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide {
+.tip__slider-all .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide {
   filter: blur(0);
   opacity: 1;
 }
@@ -15456,6 +15456,11 @@ body {
   color: #dd293f !important;
 }
 .best-game .best-game-swiper {
+  max-height: 212px;
+  height: 100%;
+  overflow: auto;
+}
+.best-game .best-game-swiper-profile {
   max-height: 212px;
   height: 100%;
   overflow: auto;
@@ -24048,6 +24053,7 @@ input[type=radio]:not(.switch):after {
 .user-comments-tournoment__submit-content {
   display: flex;
   align-items: end;
+  flex-direction: column-reverse;
 }
 .user-comments-tournoment__submit-content input {
   width: 100%;
@@ -24086,11 +24092,14 @@ input[type=radio]:not(.switch):after {
 .user-comments-tournoment__submit-content-left {
   width: 100%;
 }
+.user-comments-tournoment__submit-content-right {
+  width: 100%;
+}
 .user-comments-tournoment__submit-content-right button {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 59px;
   height: 61px;
   border-radius: 5px;
   background-color: #3eb151;
@@ -27273,10 +27282,10 @@ input[type=radio]:not(.switch):after {
     max-width: initial;
     max-height: 180px;
   }
-  .tip__slider .swiper-button-prev {
+  .main-swiper-button {
     display: none;
   }
-  .tip__slider .swiper-button-next {
+  .main-swiper-button {
     display: none;
   }
 }
@@ -28282,6 +28291,12 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 992px) {
+  .comments__form form {
+    margin-right: 20px;
+  }
+  .comments__form form button {
+    width: 100%;
+  }
   .blog__main-slider-navigation .swiper-next {
     width: 50px;
     height: 50px;
@@ -29073,10 +29088,7 @@ input[type=radio]:not(.switch):after {
   }
   .user-comments-tournoment__header {
     padding: 10px 20px 17px 20px;
-    flex-direction: column-reverse;
-  }
-  .user-comments-tournoment__header-left {
-    justify-content: end;
+    flex-direction: column;
   }
   .news-tournoment__read li::before {
     left: -15px;

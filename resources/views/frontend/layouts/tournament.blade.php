@@ -229,12 +229,12 @@
                             <em>{{$competition->title}}</em>
                         </div>
                         <div class="user-comments-tournoment__header-left">
-                            <span>مرتب سازی بر اساس </span>
+                            <span>فیلتر </span>
                             <div class="comments__select">
                                 <select>
-                                    <option value="latest">جدیدترین دیدگاه ها</option>
-                                    <option value="popular" selected>محبوب ترین دیدگاه ها</option>
-                                    <option value="oldest">قدیمی ترین دیدگاه ها</option>
+                                    <option value="latest">جدید</option>
+                                    <option value="popular" selected>محبوب</option>
+                                    <option value="oldest">قدیمی</option>
                                 </select>
                             </div>
                         </div>
@@ -255,7 +255,13 @@
                             <form id="comment_form" class="user-comments-tournoment__submit-content" onsubmit="sendTournamentComment($(this).find('input[name=title]').val(),$(this).find('textarea[name=content]').val(),this)">
                                 @CSRF
                                 <div class="user-comments-tournoment__submit-content-right">
-                                    <button type="submit"><i class="icon-arr-up"></i></button>
+                                    <button type="submit"><i class="icon-arr-up"></i>
+                                        <span style="font-size: 15px;color: white;font-weight: bold;margin-right: 10px;">
+ارسال دیدگاه
+  </span>
+
+                                    </button>
+
                                 </div>
                                 <div class="user-comments-tournoment__submit-content-left">
                                     <input name="title" type="text" placeholder="عنوان خود را اینجا وارد نمایید  ..." value="{{old('title')}}">
@@ -650,7 +656,7 @@
             let ParentClass = currentDepth === 1 ? "parent" : "isReply" ;
 
             let title = comment.title==null ?  "" : comment.title  ;
-            htmlRender += `<div data-id="${comment.id}" data-name="${comment.user.name}" class="user-comments-tournoment__content ${ParentClass}">
+            htmlRender += `<div data-id="${comment.id}" data-name="${comment.user.name}" class="user-comments-tournoment__content ${ParentClass}" style="flex-wrap:wrap">
                                     <div class="user-comments-tournoment__date-avatar">
                                         <figure class="user-comments-tournoment__content-profil">
                                             <img src="${comment.user.avatar}" alt="${comment.user.name}">
@@ -659,7 +665,7 @@
                                         <span>${comment.date.month}</span>
                                         <span>${comment.date.year}</span>
                                     </div>
-                                    <div class="user-comments-tournoment__content-left">
+                                    <div class="user-comments-tournoment__content-left" style="width: unset">
                                         <div class="user-comments-tournoment__content-left-top">
                                             <em class="user-comments-tournoment__content-posted-by"><a href="${comment.user.url}" title="${comment.user.name}">${comment.user.blueTick} ${comment.user.name}</a> نوشته</em>
                                             <span class="user-comments-tournoment__content-title">${title}</span>
@@ -668,7 +674,7 @@
 
             if(comment.user_tags != null) {
                 comment.user_tags.forEach(function (item) {
-                    htmlRender += `<a href="/u/${item}" style="color:orangered"><b>@${item}</b></a><br>`;
+                    htmlRender += `<a href="/u/${item}" style="color:orangered"><b>@${item}</b></a><br></div>`;
                 });
             }
 
@@ -715,7 +721,7 @@
 
 
 
-            htmlRender += `<div class="comments__footer row position-relative justify-content-end justify-content-lg-start">
+            htmlRender += `</div><div style="flex: 0 100%;" class="comments__footer mt-5 row position-relative justify-content-lg-start">
                                             <div class="comments__like ml-3 toggleLikeEvent${comment.liked?' active':''}" data-type="Comment" data-id="${comment.id}">
                                                 <i class="icon-like"></i>
                                                 <!--<span style="margin-left: 10px;">می پسندم</span>-->
@@ -729,7 +735,7 @@
             if(comment.replies.length>0 && ParentClass === 'parent'){
                 htmlRender += `<div class="comments__show-replies comments__like ml-0 ml-lg-2">
                     <i class="icon-eye"></i>
-                    <span style="align-self: center">نمایش پاسخ‌ها</span>
+                    <span style="align-self: center;margin-left: 15px;">نمایش پاسخ‌ها</span>
                 </div>`;
             }
             htmlRender += ` <div onclick="replyComment(this)" style="margin-left: auto;" class="comments__reply comments__like ml-0 ml-lg-2">
@@ -745,7 +751,7 @@
 
             htmlRender += `</div>`;
 
-            htmlRender += `</div>`;
+            // htmlRender += `</div>`;
             if(comment.replies.length > 0){
                 //  htmlRender += `<ul style="margin-top:44px;margin-right:35px;">`;
                 comment.replies.forEach(function(reply){

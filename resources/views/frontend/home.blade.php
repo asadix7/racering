@@ -310,7 +310,7 @@
                 </div>
                 <div class="tab-content tip__tab-content-main">
                     <div data-tabc="all" data-parent="tip">
-                        <div class="swiper tip__slider">
+                        <div class="swiper tip__slider tip__slider-all">
                             <div class="swiper-wrapper">
                                 @foreach($competitions['all'] as $competition)
                                     <div class="swiper-slide">
@@ -429,12 +429,12 @@
                                 </div>
                                 @endforeach
                             </div>
-                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
-                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
+                            <div class="swiper-button-next main-swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev main-swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                         </div>
                     </div>
                     <div data-tabc="progress" data-parent="tip">
-                        <div class="swiper tip__slider">
+                        <div class="swiper tip__slider2 tip__slider-all">
                             <div class="swiper-wrapper">
                                 @foreach($competitions['in-progress'] as $competition)
                                     <div class="swiper-slide">
@@ -553,12 +553,12 @@
                                     </div>
                                 @endforeach
                             </div>
-                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
-                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
+                            <div class="swiper-button-next2 main-swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev2 main-swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                         </div>
                     </div>
                     <div data-tabc="soon" data-parent="tip">
-                        <div class="swiper tip__slider">
+                        <div class="swiper tip__slider3 tip__slider-all">
                             <div class="swiper-wrapper">
                                 @foreach($competitions['soon'] as $competition)
                                     <div class="swiper-slide">
@@ -677,8 +677,8 @@
                                     </div>
                                 @endforeach
                             </div>
-                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
-                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
+                            <div class="swiper-button-next3 main-swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev3 main-swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                         </div>
                     </div>
                 </div>
@@ -849,7 +849,7 @@
             arrow: true,
             animation: "fade",
         });
-        var swiper = new Swiper('.popular-games__slider', {
+        var swiper5 = new Swiper('.popular-games__slider', {
             slidesPerView: 1,
             // centeredSlides: true,
             spaceBetween: 30,

@@ -7,6 +7,14 @@ var swiperheader = new Swiper(".header-bottom__slider-feature-main", {
     },
 });
 
+var profileSwiper = new Swiper(".best-game-swiper-profile",{
+	direction: "vertical",
+	slidesPerView: 2,
+	height: 34,
+	spaceBetween: 11,
+
+});
+
 var swiperfooter = new Swiper(".best-game-swiper", {
 	direction: "vertical",
 	slidesPerView: 5,

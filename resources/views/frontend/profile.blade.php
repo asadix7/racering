@@ -202,7 +202,7 @@
                             @if(has_like($user,'active'))
                                 <i class="icon-heart"></i>
                                 <span id="follow_text" > دنبال شده</span>
-                                @else
+                            @else
                                 <i class="icon-heart1"></i>
                                 <span id="follow_text" > دنبال کن</span>
                             @endif
@@ -211,7 +211,7 @@
                             <i class="icon-message2"></i>
                             <span>ارسال پیام</span>
                         </a>
-                   @endif
+                    @endif
 
 
                 </div>
@@ -237,7 +237,8 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
+                                    <a class="toggleFollowEvent " href="#" data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
+                                        دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -326,7 +327,8 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
+                                    <a class="toggleFollowEvent " href="#" data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
+                                        دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -446,7 +448,8 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
+                                    <a class="toggleFollowEvent " href="#" data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
+                                        دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -562,7 +565,8 @@
                             @if( $isPrivate  )
                                 <div class="profile__login">
                                     <span>پروفایل این کاربر خصوصی است برای مشاهده پروفایل باید دنبال کننده این شخص باشید</span>
-                                    <a href="{{route('login')}}" title="ورود">دنبال کنید
+                                    <a class="toggleFollowEvent " href="#" data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
+                                        دنبال کنید
                                         <i class="icon-arr-left-border"></i>
                                     </a>
                                 </div>
@@ -660,50 +664,50 @@
                                     </div>
 
                                 @endif
-                                    @if(count((array)@$tweets['renderedData']) > 0)
+                                @if(count((array)@$tweets['renderedData']) > 0)
 
-                                        {{-- Print Rendered HTML Data --}}
-                                        @foreach($tweets['renderedData'] as $data)
+                                    {{-- Print Rendered HTML Data --}}
+                                    @foreach($tweets['renderedData'] as $data)
 
-                                            <div class="isParent" data-cmid="{{$data['tweetID']}}">
-                                                {!! $data['html'] !!}
+                                        <div class="isParent" data-cmid="{{$data['tweetID']}}">
+                                            {!! $data['html'] !!}
 
-                                                @if(isset($data['replies']) && count($data['replies']) > 0)
-                                                    <div class="replies-container">
-                                                        @include('frontend.layouts.tweets.replies', ['replies' => $data['replies']])
-                                                    </div>
-                                                @endif
-
-                                            </div>
-                                            {{-- نمایش Replies --}}
-
-
-
-
-                                        @endforeach
-
-
-
-                                        <div class="loding-cat-tournament">
-                                            <div class="circle circle-1"></div>
-                                            <div class="circle circle-2"></div>
-                                            <div class="circle circle-3"></div>
-                                        </div>
-                                        @if(@$tweets['hasMore'])
-                                            <span data-page="2" data-action="tweets" onclick="actions(this)"
-                                                  class="cat-tournament__content-see-more">مشاهده بیشتر</span>
-                                        @endif
-                                    @else
-                                    <!-- View post-->
-                                        <div class="profile__post no_post">
-                                            @if(auth()->check())
-                                                <a href="#tweet">
-                                                    ارسال پست <span>بر روی دیوار</span>
-                                                </a>
+                                            @if(isset($data['replies']) && count($data['replies']) > 0)
+                                                <div class="replies-container">
+                                                    @include('frontend.layouts.tweets.replies', ['replies' => $data['replies']])
+                                                </div>
                                             @endif
-                                            <em>هنوز پستی منتشر نشده است</em>
+
                                         </div>
+                                        {{-- نمایش Replies --}}
+
+
+
+
+                                    @endforeach
+
+
+
+                                    <div class="loding-cat-tournament">
+                                        <div class="circle circle-1"></div>
+                                        <div class="circle circle-2"></div>
+                                        <div class="circle circle-3"></div>
+                                    </div>
+                                    @if(@$tweets['hasMore'])
+                                        <span data-page="2" data-action="tweets" onclick="actions(this)"
+                                              class="cat-tournament__content-see-more">مشاهده بیشتر</span>
                                     @endif
+                                @else
+                                <!-- View post-->
+                                    <div class="profile__post no_post">
+                                        @if(auth()->check())
+                                            <a href="#tweet">
+                                                ارسال پست <span>بر روی دیوار</span>
+                                            </a>
+                                        @endif
+                                        <em>هنوز پستی منتشر نشده است</em>
+                                    </div>
+                                @endif
 
 
 
@@ -726,11 +730,11 @@
                                             آیدی  پلتفرم‌های گیمینگ من
                                         </span>
                                     </div>
-                                    <div class="swiper best-game-swiper swiper-container-initialized  swiper-container-pointer-events swiper-container-rtl">
-                                        <div class="swiper-wrapper game-ids " style="overflow: auto" id="swiper-wrapper-cc4ea3230715f277" aria-live="polite">
+                                    <div class="swiper best-game-swiper-profile">
+                                        <div class="swiper-wrapper game-ids ">
                                             @foreach(( $profileGames ?? []) as $profileGame)
-                                                <div class="p-3 best-game-slide-item swiper-slide-active"
-                                                     style="height: 33.6px; margin-bottom: 11px;" role="group" aria-label="1 / 9">
+                                                <div class="p-3 best-game-slide-item"
+                                                     style="height: 33.6px; margin-bottom: 11px;">
                                                     <span>{{$profileGame->account_name}}</span>
 
                                                     <em> {{$profileGame->console->name}}</em>
@@ -745,7 +749,7 @@
                             </div>
                         </div>
 
-                    <!--..tab 4 دیوار-->
+                        <!--..tab 4 دیوار-->
                     </div>
                 </div>
             </div>
@@ -767,21 +771,21 @@
         }
 
         @if($requestData->has('wall'))
-            setTimeout(function () { $('[data-tab="wall"]').trigger("click"); }, 500);
+        setTimeout(function () { $('[data-tab="wall"]').trigger("click"); }, 500);
 
-            @if($requestData->get('wall'))
-                 setTimeout(function () {
-                $('html, body').animate({
-                    scrollTop: $("#{{$requestData->get('wall')}}").offset().top
-                }, 2000);
+        @if($requestData->get('wall'))
+        setTimeout(function () {
+            $('html, body').animate({
+                scrollTop: $("#{{$requestData->get('wall')}}").offset().top
+            }, 2000);
 
-                }, 600);
-             @endif
+        }, 600);
+        @endif
         @endif
 
         @if($requestData->get('see'))
 
-       @endif
+        @endif
 
 
         $(document).on('click','.reply-to-tweet',function(){

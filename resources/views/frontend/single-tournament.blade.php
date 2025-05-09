@@ -271,15 +271,22 @@
                     <div class="tournament__map" id="map" data-latitude="{{@$location['latitude']}}" data-longitude="{{@$location['longitude']}}"></div>
                 @endif
 
-                @if($competition->status == 1)
                     <div class="tournament__register-race">
                         <div class="tournament__register-race-right">
+                            @if($competition->status == 1)
+
                             <img src="{{asset('assets/img/racing_hat_.png')}}">
                             <span>این مسابقه ثبت نام باز دارد !</span>
+                            @else
+                                <img style="filter: grayscale(85%)" src="{{asset('assets/img/racing_hat_.png')}}">
+                                <span>ظرفیت ثبت نام تکمیل شد !</span>
+                            @endif
+
                         </div>
+                        @if($competition->status == 1)
                         <em class="register-button popup-button" data-show="#register" >بریم برای ثبت نام<i class="icon-arr-left-bold"></i></em>
+                    @endif
                     </div>
-                @endif
 
             </div>
         </div>
