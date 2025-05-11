@@ -123,7 +123,7 @@ class BuyTicketCommand implements Command
     private function dontHaveGameAccount(Competition $competition, $current_user)
     {
 
-       if($competition->isOnline()){
+       if(!$competition->isOnline()){
            return false;
        }
 
