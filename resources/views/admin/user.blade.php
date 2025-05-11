@@ -365,15 +365,15 @@
                 @if(count($profileGames = $user->profileGames) > 0)
                     <div class="mb-4 main-content-label">اکانت های من در بازی ها</div>
                     <div class="">
-                    @foreach($profileGames as $profileGame)
 
+                    @foreach($profileGames as $profileGame)
                             <div class="d-md-flex mg-b-20">
                                 <div class="parsley-input" id="fnWrapper">
                                     <label>پلتفرم: <span class="tx-danger">*</span></label>
                                     <select name="gameid[]" class="form-control">
                                         <option value="">انتخاب کنید</option>
                                         @foreach($consoles as $game)
-                                            <option value="{{$game->id}}" {{$profileGame->console_id === $game->id?'selected':''}}>{{$game->name}}</option>
+                                            <option value="{{$game->id}}" {{ $profileGame->console_id == $game->id ? 'selected':''}}>{{$game->name}}</option>
                                         @endforeach
                                     </select>
                                 </div>
