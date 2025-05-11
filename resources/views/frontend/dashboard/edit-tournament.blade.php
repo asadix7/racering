@@ -95,7 +95,7 @@
                                                             <div class="results_beraket">
                                                                 <div class="results_beraket__top-left">
                                                                     <div class="profile__img">
-                                                                        <figure><img src="{{$medal->participant->participant->avatar('xs')}}" alt="{{$medal->participant->displayName(false)}}"></figure>
+                                                                        <figure><img src="{{$medal->participant->participant->avatar('xs')}}" alt="{{$medal->participant->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'"></figure>
                                                                         <span class="profile__img-rate icon-rank-back2 rate-{{$medal->participant->placement}}">
                                                                             <span class="rate__icon icon-rank-front">
                                                                                 <span class="rate__number"><em>{{$medal->participant->placement}}</em></span>
@@ -453,7 +453,7 @@
                                     @endif
                                     <label>
                                         پلتفرم ها
-                                        <select id="platforms" name="platforms[]" multiple>
+                                        <select id="form-game__platform-input" name="platforms[]" multiple>
                                             <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
                                             @foreach($competition->game()->consoles()->get() as $console)
                                                 <option value="{{$console->id}}"
@@ -760,6 +760,7 @@
                 },
             });
         }
+
         function setUserContent(elem) {
             let data = JSON.parse(decodeURIComponent($(elem).data('value')));
             $(invite_input).val(data.username);
@@ -780,10 +781,10 @@
                     return pdate.format(self.format);
                 },
                 initialValue: false,
-                calendarType: 'persian',
+                calendarType: 'gregorian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: false
+                        enabled: true
                     }
                 },
                 navigator: {

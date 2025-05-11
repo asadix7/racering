@@ -82,12 +82,11 @@
                     <input id="input-name" name="displayName" type="text" placeholder="نام نمایشی خود را وارد نمایید" value="{{$user->displayName(false)}}">
                 </label>
                 <label for="input-province">استان
-
                     <select id="input-province"
 
-                            onchange="getCities()"
+                                onchange="getCities()"
                             name="province"
-                            placeholder="{{$user?->province?->name}}"
+
                             @if($user->change_state)
                                 disabled
                                  readonly
@@ -96,16 +95,12 @@
                            >
                         <option value="">انتخاب کنید</option>
                         @foreach($provinces as $province)
-                            <option value="{{$province->id}}"
-                                    {{ $user->province_id === $province->id ?'selected':''}}
-                            >{{$province->name}}</option>
+                            <option value="{{$province->id}}" {{$user->province_id === $province->id ?'selected':''}}>{{$province->name}}</option>
                         @endforeach
                     </select>
                 </label>
                 <label for="input-city">شهر
                     <select id="input-city"
-                            placeholder="{{$user?->city?->name}}"
-
                             @if($user->change_city)
                                   disabled
                             @endif
@@ -141,7 +136,7 @@
                                 @if($user->change_age)
                                     disabled
                                 @endif
-                                id="form-game__time-input" value="{{ $birthdate ?? ''}}"
+                                id="form-game__time-input" value="{{$birthdate ?? ''}}"
                                 type="text" placeholder="یک زمان  انتخاب کنید.">
                         <input
                                 @if($user->change_age)
@@ -179,7 +174,7 @@
 
 
                 <div class="image-profile-section">
-                    <div class="image-profile-section__right"><img id="prev-img" src="{{$user->avatar('xs')}}" alt="{{$user->displayName(false)}}"></div>
+                    <div class="image-profile-section__right"><img id="prev-img" src="{{$user->avatar('xs')}}" alt="{{$user->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'"></div>
                     <div class="image-profile-section__center">
                         <div class="image-profile-section__center-title"><span>تصویر پروفایل</span></div>
                         <div class="image-profile-section__center-desc">
@@ -543,6 +538,8 @@
                     @CSRF
 
 
+
+
                     @if($profileGames->count() >0)
 
                         @foreach($profileGames as $profileGame)
@@ -550,7 +547,7 @@
                                 <select name="gameid[]">
                                     <option value="">انتخاب کنید</option>
                                     @foreach($consoles as $game)
-                                        <option value="{{$game->id}}" {{$profileGame->console_id == $game->id ? 'selected':''}}>{{$game->name}}</option>
+                                        <option value="{{$game->id}}" {{$profileGame->console_id === $game->id?'selected':''}}>{{$game->name}}</option>
                                     @endforeach
                                 </select>
                             </label>
@@ -566,7 +563,6 @@
                             <select name="gameid[]">
                                 <option value="">انتخاب کنید</option>
                                 @foreach($consoles as $game)
-
                                     <option value="{{$game->id}}">{{$game->name}}</option>
                                 @endforeach
                             </select>
@@ -657,10 +653,10 @@
                     pdate.formatPersian = this.persianDigit;
                     return pdate.format(self.format);
                 },
-                calendarType: 'persian',
+                calendarType: 'gregorian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: false
+                        enabled: true
                     }
                 },
                 navigator:{

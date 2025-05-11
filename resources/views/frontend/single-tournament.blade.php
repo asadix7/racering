@@ -186,8 +186,8 @@
                             </li>
                             <li>
 							<span>
-						<i class="icon-clock"></i>
-					 هزینه شرکت
+						<i class="fa fa-credit-card"></i>
+					 ورودی
 					</span>
                                 <em>
                                     <ins>
@@ -224,11 +224,11 @@
                             <div class="tournament__sponser-content-left-text">
                                 <h5>گردآورنده</h5>
                                 <span>
-                                    <em>{{@$creator->type()['name']}}</em>
+{{--                                    <em>{{@$creator->type()['name']}}</em>--}}
                                     <a class="displayName" href="{{$creator->url()}}" title="{{$creator->displayName()}}">{!! $creator->blueTick()?'<i class="icon-blue-tick"></i>':'' !!}{{$creator->displayName(true)}}</a>
 					            </span>
                             </div>
-                            <a href="{{$creator->url()}}"><img src="{{$creator->avatar()}}"></a>
+                            <a href="{{$creator->url()}}"><img src="{{$creator->avatar()}}" onerror="this.src='/assets/img/default.jpg'"></a>
                         </div>
                     </div>
                 </div>
@@ -271,15 +271,22 @@
                     <div class="tournament__map" id="map" data-latitude="{{@$location['latitude']}}" data-longitude="{{@$location['longitude']}}"></div>
                 @endif
 
-                @if($competition->status == 1)
                     <div class="tournament__register-race">
                         <div class="tournament__register-race-right">
+                            @if($competition->status == 1)
+
                             <img src="{{asset('assets/img/racing_hat_.png')}}">
                             <span>این مسابقه ثبت نام باز دارد !</span>
+                            @else
+                                <img style="filter: grayscale(85%)" src="{{asset('assets/img/racing_hat_.png')}}">
+                                <span>ظرفیت ثبت نام تکمیل شد !</span>
+                            @endif
+
                         </div>
+                        @if($competition->status == 1)
                         <em class="register-button popup-button" data-show="#register" >بریم برای ثبت نام<i class="icon-arr-left-bold"></i></em>
+                    @endif
                     </div>
-                @endif
 
             </div>
         </div>
@@ -306,7 +313,7 @@
                                     <div class="competitions-item__shadow">
                                         <div class="competitions-item__title">
                                             <a href="{{$suggested->creator()->url()}}">
-                                                <img src="{{$suggested->creator()->avatar()}}" alt="{{$suggested->creator()->displayName()}}">
+                                                <img src="{{$suggested->creator()->avatar()}}" alt="{{$suggested->creator()->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="{{$suggested->url()}}">{{$suggested->title}}</a></h3>

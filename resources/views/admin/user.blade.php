@@ -32,7 +32,7 @@
 <div class="c-card-body card-body">
     <div class="panel profile-cover">
         <div class="c-profile-cover__img profile-cover__img">
-            <img src="{{$user->avatar()}}" alt="{{$user->displayName(false)}}">
+            <img src="{{$user->avatar()}}" alt="{{$user->displayName(false)}}"  onerror="this.src='assets/img/default.jpg'">
             <h3 class="h3">{{$user->displayName()}}</h3>
         </div>
         <div class="btn-profile">
@@ -301,8 +301,7 @@
                                     <i class="fe fe-calendar lh--9 op-6"></i>
                                 </div>
                             </div>
-                            <input name="birthday" class="form-control ltr hasDatepicker"
-                                   placeholder="روز / ماه / سال" type="text" value="{!!  (JustPDate($user->birthday)) !!}">
+                            <input name="birthday" class="form-control ltr hasDatepicker" placeholder="روز / ماه / سال" type="text" value="{{verta($user->birthday)->format('Y/n/j')}}">
                         </div>
                     </div>
                 </div>
@@ -374,7 +373,7 @@
                                     <select name="gameid[]" class="form-control">
                                         <option value="">انتخاب کنید</option>
                                         @foreach($consoles as $game)
-                                            <option value="{{$game->id}}" {{$profileGame->console_id == $game->id?'selected':''}}>{{$game->name}}</option>
+                                            <option value="{{$game->id}}" {{$profileGame->console_id === $game->id?'selected':''}}>{{$game->name}}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -1097,7 +1096,7 @@
         let province_id = document.profileForm.province_id.value;
         let city_id = document.profileForm.city_id.value;
         let illegalChars = /\W/;
-        if((username.length < 3) || (username.length > 64)){
+        if((username.length < 5) || (username.length > 64)){
             showErrMessage('نام کاربری باید بین 3 - 64 کاراکتر باشد');
             document.profileForm.username.focus();
             return false;

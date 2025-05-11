@@ -258,7 +258,7 @@ class ThemeOptions extends Controller
         $brackets = [
             'description'    => @$request->home['brackets']['description'],
             'first-caption'  => @$request->home['brackets']['first-caption'],
-            'second-caption' => @$request->home['brackets']['first-caption'],
+            'second-caption' => @$request->home['brackets']['second-caption'],
             'showBracketOf'  => $competition_id,
             'lists'          => collect(@$request->home['brackets']['lists'])->map(function ($list) {
                 return [

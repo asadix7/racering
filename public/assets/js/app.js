@@ -32547,6 +32547,14 @@ var swiperheader = new Swiper(".header-bottom__slider-feature-main", {
     },
 });
 
+var profileSwiper = new Swiper(".best-game-swiper-profile",{
+	direction: "vertical",
+	slidesPerView: 2,
+	height: 34,
+	spaceBetween: 11,
+
+});
+
 var swiperfooter = new Swiper(".best-game-swiper", {
 	direction: "vertical",
 	slidesPerView: 5,
@@ -33224,12 +33232,14 @@ function tabInit(tabIndex) {
 
 // end-tab-content
 // selectize
+$('#form-game__platform-input').selectize({
+    maxItems: null, plugins: ["remove_button"]
+});
+
 $('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
     }
 );
 
-$('#platforms').selectize({                maxItems: null, // Allow multiple selections
-});
 // end-selectize
 
 // outside Element Click Handler
@@ -33265,8 +33275,180 @@ $(document)
 
 // end popup
 
+var swiper = new Swiper(".tip__slider", {
+    slidesPerView: 4,
+    spaceBetween: 8,
+    navigation: {
+        nextEl: ".tip__slider .swiper-button-next",
+        prevEl: ".tip__slider .swiper-button-prev",
+    },
+    breakpoints: {
+        1700: {
+            slidesPerView: 4,
+            spaceBetween: 8,
+        },
+        1600: {
+            slidesPerView: 3.2,
+            spaceBetween: 30,
+        },
+
+        1500: {
+            slidesPerView: 3.3,
+            spaceBetween: 30,
+        },
+        1400: {
+            slidesPerView: 3.3,
+            spaceBetween: 20,
+        },
+        1300: {
+            slidesPerView: 3.3,
+            spaceBetween: 20,
+        },
+        1210: {
+            slidesPerView: 3,
+            spaceBetween: 20,
+        },
+
+        992: {
+            slidesPerView: 2.5,
+            spaceBetween: 10,
+        },
+        768: {
+            slidesPerView: 2,
+            spaceBetween: 5,
+        },
+        576: {
+            slidesPerView: 1.5,
+            spaceBetween: 5,
+        },
+        400: {
+            slidesPerView: 1.2,
+            spaceBetween: 5,
+        },
+        300: {
+            slidesPerView: 1.2,
+            spaceBetween: 5,
+        },
+
+    }
+});
+var swiper2 = new Swiper(".tip__slider2", {
+    slidesPerView: 4,
+    spaceBetween: 8,
+    navigation: {
+        nextEl: ".tip__slider2 .swiper-button-next2",
+        prevEl: ".tip__slider2 .swiper-button-prev2",
+    },
+    breakpoints: {
+        1700: {
+            slidesPerView: 4,
+            spaceBetween: 8,
+        },
+        1600: {
+            slidesPerView: 3.2,
+            spaceBetween: 30,
+        },
+
+        1500: {
+            slidesPerView: 3.3,
+            spaceBetween: 30,
+        },
+        1400: {
+            slidesPerView: 3.3,
+            spaceBetween: 20,
+        },
+        1300: {
+            slidesPerView: 3.3,
+            spaceBetween: 20,
+        },
+        1210: {
+            slidesPerView: 3,
+            spaceBetween: 20,
+        },
+
+        992: {
+            slidesPerView: 2.5,
+            spaceBetween: 10,
+        },
+        768: {
+            slidesPerView: 2,
+            spaceBetween: 5,
+        },
+        576: {
+            slidesPerView: 1.5,
+            spaceBetween: 5,
+        },
+        400: {
+            slidesPerView: 1.2,
+            spaceBetween: 5,
+        },
+        300: {
+            slidesPerView: 1.2,
+            spaceBetween: 5,
+        },
+    }
+});
+
+var swiper3 = new Swiper(".tip__slider3", {
+    slidesPerView: 4,
+    spaceBetween: 8,
+    navigation: {
+        nextEl: ".tip__slider3 .swiper-button-next3",
+        prevEl: ".tip__slider3 .swiper-button-prev3",
+    },
+    breakpoints: {
+        1700: {
+            slidesPerView: 4,
+            spaceBetween: 8,
+        },
+        1600: {
+            slidesPerView: 3.2,
+            spaceBetween: 30,
+        },
+
+        1500: {
+            slidesPerView: 3.3,
+            spaceBetween: 30,
+        },
+        1400: {
+            slidesPerView: 3.3,
+            spaceBetween: 20,
+        },
+        1300: {
+            slidesPerView: 3.3,
+            spaceBetween: 20,
+        },
+        1210: {
+            slidesPerView: 3,
+            spaceBetween: 20,
+        },
+
+        992: {
+            slidesPerView: 2.5,
+            spaceBetween: 10,
+        },
+        768: {
+            slidesPerView: 2,
+            spaceBetween: 5,
+        },
+        576: {
+            slidesPerView: 1.5,
+            spaceBetween: 5,
+        },
+        400: {
+            slidesPerView: 1.2,
+            spaceBetween: 5,
+        },
+        300: {
+            slidesPerView: 1.2,
+            spaceBetween: 5,
+        },
+    }
+});
+
 $(function () {
-	AOS.init();
+
+    AOS.init();
 
 	var index_slider = new Swiper(".index-main-slider", {
 		slidesPerView: 1,
@@ -33274,68 +33456,7 @@ $(function () {
 	index_slider.allowTouchMove = false;
 
 
-	var swiper = new Swiper(".tip__slider", {
-		slidesPerView: 4,
-		spaceBetween: 8,
-		navigation: {
-			nextEl: ".tip__slider .swiper-button-next",
-			prevEl: ".tip__slider .swiper-button-prev",
-		},
-        breakpoints: {
-            1700: {
-                slidesPerView: 4,
-                spaceBetween: 8,
-            },
-            1600: {
-                slidesPerView: 3.2,
-                spaceBetween: 30,
-            },
-
-            1500: {
-                slidesPerView: 3.3,
-                spaceBetween: 30,
-            },
-            1400: {
-                slidesPerView: 3.3,
-                spaceBetween: 20,
-            },
-            1300: {
-                slidesPerView: 3.3,
-                spaceBetween: 20,
-            },
-            1210: {
-                slidesPerView: 3,
-                spaceBetween: 20,
-            },
-
-            992: {
-                slidesPerView: 2.5,
-                spaceBetween: 10,
-            },
-            768: {
-                slidesPerView: 2,
-                spaceBetween: 5,
-            },
-            576: {
-                slidesPerView: 1.5,
-                spaceBetween: 5,
-            },
-            400: {
-                slidesPerView: 1.2,
-                spaceBetween: 5,
-            },
-            300: {
-                slidesPerView: 1.2,
-                spaceBetween: 5,
-            },
-            300: {
-                slidesPerView: 1.1,
-                spaceBetween: 5,
-            },
-        }
-	});
-
-	var swiper = new Swiper(".platforms__platform-slider", {
+	var swiper4 = new Swiper(".platforms__platform-slider", {
 		slidesPerView: 9,
 		spaceBetween: 0,
 		centeredSlides: true,
@@ -33443,7 +33564,8 @@ $(function () {
         slidesPerView: 1,
         centeredSlides: true,
         spaceBetween: 30,
-        loop: true,
+        autoplay:true,
+        speed:3000,
 
         breakpoints: {
             786: {
@@ -33462,10 +33584,12 @@ $(function () {
         slidesPerView: 1.0001,
         centeredSlides: true,
         spaceBetween: 30,
-        autoplay:true,
+        speed:1000,
+        autoplay: {
+            delay: 2500,
+            disableOnInteraction: false
+        },
 
-        speed:3000,
-        loop: true,
         thumbs: {
             swiper: thumb,
         },
@@ -34018,7 +34142,7 @@ $(function () {
 })
 
 
-var swiper = new Swiper(".rankings-game-item-professional-cat", {
+var swiper7 = new Swiper(".rankings-game-item-professional-cat", {
 	slidesPerView: "auto" ,
 	spaceBetween: 10,
 	navigation: {
@@ -34250,7 +34374,7 @@ function userChatListCardComponents(userData) {
         : false;
     return `<li class="user-card ${isActive}" data-id="${chat_id}">
                 <div class="user-card__img ${isOnline ? "active-user" : ""}">
-                    <img src="${avatar}" alt="">
+                    <img src="${avatar}" alt="" onerror="this.src='/assets/img/default.jpg'">
                 </div>
                 <div class="user-card__info">
                     <h2 class="username">${displayName}</h2>
@@ -34303,7 +34427,7 @@ function userListCount({ type, count }) {
 
 
 $(".chat-main").on("click", ".user-card", function () {
-    let currentChatId = $(this).data("id");
+    currentChatId = $(this).data("id");
     $('.user-card').removeClass('active');
     $(this).addClass("active");
     const url = new URL(window.location.href);

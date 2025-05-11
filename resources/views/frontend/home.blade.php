@@ -132,7 +132,7 @@
                         <span class="index-steps__title"> محبوب ترین بازی ها<em class="index-steps__title--item"> {{config('app.name')}}</em></span>
                     </div>
                     <div class="popular-games__main">
-                        <div class="swiper-container popular-games__slider">
+                        <div style="overflow: visible;" class="swiper-container w-100 popular-games__slider pop__slider position-relative">
                             <div class="swiper-wrapper">
                                 @foreach($popularGames as $game)
                                     <div class="swiper-slide">
@@ -147,6 +147,8 @@
                                     </div>
                         @endforeach
                     </div>
+                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                 </div>
                     </div>
                 </div>
@@ -190,60 +192,77 @@
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">7</span> کیان<img src="../../assets/img/avatars/avatar_nerd_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">4</span> آرش<img src="../../assets/img/avatars/avatar_singer_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="2">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">8</span> سینا<img src="../../assets/img/avatars/avatar_latin_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">2</span> نیما<img src="../../assets/img/avatars/avatar_hipster_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="3">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">9</span> آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">5</span> پارسا<img src="../../assets/img/avatars/avatar_bussiness_man.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="4">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span> رایان<img src="../../assets/img/avatars/avatar_afro_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> مازیار<img src="../../assets/img/avatars/avatar_handsome_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="5">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"><span class="score">4</span> رامتین<img src="../../assets/img/avatars/avatar_hoody_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">10</span> نازنین<img src="../../assets/img/avatars/avatar_ginger_girl.png"></div>
                         </div>
                     </li>
-                </ul>
-            </div>
+                    <li class="creat-brackets__matchItem" data-number="6">
+                        <div class="creat-brackets__match">
+                            <div class="creat-brackets__loser-brackt"><span class="score">1</span> فرهاد<img src="../../assets/img/avatars/avatar_mexican_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">7</span> سارا<img src="../../assets/img/avatars/avatar_beanie_girl.png"></div>
+                        </div>
+                    </li>
+                    <li class="creat-brackets__matchItem" data-number="7">
+                        <div class="creat-brackets__match">
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">8</span> نوید<img src="../../assets/img/avatars/avatar_basketball_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">5</span> مهراد<img src="../../assets/img/avatars/avatar_nice_guy.png"></div>
+                        </div>
+                    </li>
+                    <li class="creat-brackets__matchItem" data-number="8">
+                        <div class="creat-brackets__match">
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">9</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> سروش<img src="../../assets/img/avatars/avatar_old_wise_man.png"></div>
+                        </div>
+                    </li>
+                </ul>            </div>
             <div>
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">7</span> کیان<img src="../../assets/img/avatars/avatar_nerd_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> سینا<img src="../../assets/img/avatars/avatar_latin_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="2">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt "><span class="score">3</span>  آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">2</span> رایان<img src="../../assets/img/avatars/avatar_afro_guy.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="3">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">5</span>  نازنین<img src="../../assets/img/avatars/avatar_ginger_girl.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">1</span> سارا<img src="../../assets/img/avatars/avatar_beanie_girl.png"></div>
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="4">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"><span class="score">4</span>  نوید<img src="../../assets/img/avatars/avatar_basketball_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">7</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
                         </div>
                     </li>
                 </ul>
@@ -252,14 +271,15 @@
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">0</span> کیان<img src="../../assets/img/avatars/avatar_nerd_guy.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">5</span>  آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+
                         </div>
                     </li>
                     <li class="creat-brackets__matchItem" data-number="2">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__loser-brackt"><span class="score">1</span>  نازنین<img src="../../assets/img/avatars/avatar_ginger_girl.png"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"> <span class="score">2</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
                         </div>
                     </li>
                 </ul>
@@ -268,8 +288,8 @@
                 <ul class="creat-brackets__matchItem-main">
                     <li class="creat-brackets__matchItem" data-number="1">
                         <div class="creat-brackets__match">
-                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">6</span>  Atorit<img src="../../assets/img/user-side5.png" alt="test"></div>
-                            <div class="creat-brackets__loser-brackt"> <span class="score">3</span> isogand<img src="../../assets/img/user-side5.png" alt="test"></div>
+                            <div class="creat-brackets__winner-brackt bracket-tilt"><span class="score">3</span>  آتوریت<img src="../../assets/img/avatars/avatar_smart_guy.png"></div>
+                            <div class="creat-brackets__loser-brackt"> <span class="score">1</span> مهسا<img src="../../assets/img/avatars/avatar_longhair_girl.png"></div>
                         </div>
                     </li>
                 </ul>
@@ -290,7 +310,7 @@
                 </div>
                 <div class="tab-content tip__tab-content-main">
                     <div data-tabc="all" data-parent="tip">
-                        <div class="swiper tip__slider">
+                        <div class="swiper tip__slider tip__slider-all">
                             <div class="swiper-wrapper">
                                 @foreach($competitions['all'] as $competition)
                                     <div class="swiper-slide">
@@ -304,7 +324,7 @@
                                         <div class="tip__slider-header-main">
                                             @if(!is_null($creator = $competition->creator()))
                                                 <a class="tip__slider-header-author-img" href="{{$creator->url()}}">
-                                                    <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}">
+                                                    <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                                 </a>
                                             @endif
                                             <div class="tip__slider-header">
@@ -409,12 +429,12 @@
                                 </div>
                                 @endforeach
                             </div>
-                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
-                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
+                            <div class="swiper-button-next main-swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev main-swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                         </div>
                     </div>
                     <div data-tabc="progress" data-parent="tip">
-                        <div class="swiper tip__slider">
+                        <div class="swiper tip__slider2 tip__slider-all">
                             <div class="swiper-wrapper">
                                 @foreach($competitions['in-progress'] as $competition)
                                     <div class="swiper-slide">
@@ -428,7 +448,7 @@
                                             <div class="tip__slider-header-main">
                                                 @if(!is_null($creator = $competition->creator()))
                                                     <a class="tip__slider-header-author-img" href="{{$creator->url()}}">
-                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}">
+                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                                     </a>
                                                 @endif
                                                 <div class="tip__slider-header">
@@ -533,12 +553,12 @@
                                     </div>
                                 @endforeach
                             </div>
-                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
-                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
+                            <div class="swiper-button-next2 main-swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev2 main-swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                         </div>
                     </div>
                     <div data-tabc="soon" data-parent="tip">
-                        <div class="swiper tip__slider">
+                        <div class="swiper tip__slider3 tip__slider-all">
                             <div class="swiper-wrapper">
                                 @foreach($competitions['soon'] as $competition)
                                     <div class="swiper-slide">
@@ -552,7 +572,7 @@
                                             <div class="tip__slider-header-main">
                                                 @if(!is_null($creator = $competition->creator()))
                                                     <a class="tip__slider-header-author-img" href="{{$creator->url()}}">
-                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}">
+                                                        <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                                     </a>
                                                 @endif
                                                 <div class="tip__slider-header">
@@ -657,8 +677,8 @@
                                     </div>
                                 @endforeach
                             </div>
-                            <div class="swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
-                            <div class="swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
+                            <div class="swiper-button-next3 main-swiper-button-next"><i class="icon-arr-r-no-r"></i></div>
+                            <div class="swiper-button-prev3 main-swiper-button-prev"><i class="icon-arr-l-no-l"></i></div>
                         </div>
                     </div>
                 </div>
@@ -724,7 +744,8 @@
                 <span class="index-steps__title">بازیکنان برتر<em class="index-steps__title--item"> {{config('app.name')}}</em></span>
             </div>
             <div data-tabindex="best-players" class="tip__tab-main">
-                <div class="tab-title tip__tab-title-main tip__tab-title-main--best-players">
+                <div class="tab-title tip__tab-title-main tip__tab-title-main--best-players" style="  overflow-x: auto;
+  white-space: nowrap;">
                     @foreach($playersFrom as $game)
                         <div class="tip__tab-title {{$loop->first?'active':''}}" data-tab="{{$game->slug}}" data-parent="best-players">{{$game->name('en')}}</div>
                     @endforeach
@@ -737,7 +758,7 @@
                                     <div class="best-players__item">
                                         <div class="best-players__pic {{$player->is_online()?'best-players__online':''}}">
                                             <i class="icon-heart1 best-players__like toggleFollowEvent {{has_like($player,'active')}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"></i>
-                                            <img src="{{$player->avatar()}}" alt="{{$player->displayName()}}">
+                                            <img src="{{$player->avatar()}}" alt="{{$player->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                         </div>
                                         <div class="best-players__content-main">
                                             <div class="best-players__title">
@@ -828,22 +849,67 @@
             arrow: true,
             animation: "fade",
         });
-        var swiper = new Swiper('.popular-games__slider', {
+        var swiper5 = new Swiper('.popular-games__slider', {
             slidesPerView: 1,
-            centeredSlides: true,
+            // centeredSlides: true,
             spaceBetween: 30,
-            loop: true,
-            speed:3000,
-            autoplay:true,
+            // loop: true,
+            // speed:3000,
+            // autoplay:true,
+            navigation: {
+                nextEl: ".pop__slider .swiper-button-next",
+                prevEl: ".pop__slider .swiper-button-prev",
+            },
             breakpoints: {
-                786: {
-                    slidesPerView: 2,
-                },
-                992: {
-                    slidesPerView: 3,
-                },
-                1200: {
+                1700: {
                     slidesPerView: 4,
+                    spaceBetween: 8,
+                },
+                1600: {
+                    slidesPerView: 3.2,
+                    spaceBetween: 30,
+                },
+
+                1500: {
+                    slidesPerView: 3.3,
+                    spaceBetween: 30,
+                },
+                1400: {
+                    slidesPerView: 3.3,
+                    spaceBetween: 20,
+                },
+                1300: {
+                    slidesPerView: 3.3,
+                    spaceBetween: 20,
+                },
+                1210: {
+                    slidesPerView: 3,
+                    spaceBetween: 20,
+                },
+
+                992: {
+                    slidesPerView: 2.5,
+                    spaceBetween: 10,
+                },
+                768: {
+                    slidesPerView: 2,
+                    spaceBetween: 5,
+                },
+                576: {
+                    slidesPerView: 1.5,
+                    spaceBetween: 5,
+                },
+                400: {
+                    slidesPerView: 1.2,
+                    spaceBetween: 5,
+                },
+                300: {
+                    slidesPerView: 1.2,
+                    spaceBetween: 5,
+                },
+                300: {
+                    slidesPerView: 1.1,
+                    spaceBetween: 5,
                 },
             }
         });

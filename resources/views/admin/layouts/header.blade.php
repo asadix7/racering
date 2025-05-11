@@ -73,7 +73,7 @@
 			<div class="dropdown main-profile-menu">
 				<a class="d-flex" href="#">
                     @php($user = auth()->user())
-					<span class="main-img-user"><img alt="آواتار" src="{{$user->avatar()}}"></span>
+					<span class="main-img-user"><img alt="آواتار" src="{{$user->avatar()}}" onerror="this.src='/assets/img/default.jpg'"></span>
 				</a>
 				<div class="dropdown-menu">
 					<div class="header-navheading">

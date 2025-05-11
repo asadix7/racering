@@ -1,4 +1,4 @@
-var swiper = new Swiper(".rankings-game-item-professional-cat", {
+var swiper7 = new Swiper(".rankings-game-item-professional-cat", {
 	slidesPerView: "auto" ,
 	spaceBetween: 10,
 	navigation: {

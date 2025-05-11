@@ -1,8 +1,11 @@
 //menu-responsive
 .mega-menu-site-responsive {
-    display: none;
+    //display: none;
     position: fixed;
-    transition: 0.5s ease-in-out;
+    transform: translateX(100%);
+    transition:
+            transform 0.3s ease;
+    //transition: 0.5s ease-in-out;
     right: -100% !important;
     flex-direction: column;
     top: 0;
@@ -186,7 +189,9 @@
 
     &.active {
         right: 0 !important;
+        transform: translateX(0);
         display: flex;
+
     }
 
     .logo-response {
@@ -325,10 +330,10 @@
         max-width: initial;
         max-height: 180px;
     }
-    .tip__slider .swiper-button-prev {
+    .main-swiper-button {
         display: none;
     }
-    .tip__slider .swiper-button-next {
+    .main-swiper-button {
         display: none;
     }
 }
@@ -521,6 +526,7 @@
     }
     .creat-brackets {
         margin-bottom: 30px;
+        margin-top: unset;
     }
 }
 
@@ -770,7 +776,7 @@
     flex-wrap: wrap;
   }
     .tab-title {
-        flex-wrap: wrap !important;
+        //flex-wrap: wrap !important;
         //margin: 10px 0;
     }
 
@@ -1453,6 +1459,25 @@
 }
 
 @media (max-width: 992px) {
+    .comments__form form{
+        margin-right: 20px;
+    button{
+        width: 100%;
+    }
+    }
+    .blog__main-slider-navigation .swiper-next {
+        width: 50px;
+        height: 50px;
+        align-self: center;
+    }
+    .blog__main-slider-navigation .swiper-prev{
+        width: 50px;
+        height: 50px;
+        align-self: center;
+    }
+    .tip__tab-title-main{
+        justify-content: unset !important;
+    }
     .header-top__right-menus {
         display: none;
     }
@@ -1482,6 +1507,12 @@
     }
     .profile__profile-info-right-t em {
         width: 100%;
+    }
+    .competition-stages__participant{
+        justify-content: center;
+    }
+    .competition-stages__participant-left .competition-stages__participant-score{
+        margin-right: 0;
     }
     .competition-stages__participant-name {
         max-width: 85px;
@@ -1868,6 +1899,9 @@
 }
 
 @media (max-width: 768px) {
+    .competition-stages__participant-right{
+        width: unset;
+    }
     .reply-ticket-body__main .reply-form form .attach-file-right{
         order:2
     }
@@ -2313,10 +2347,10 @@
     }
     .user-comments-tournoment__header {
         padding: 10px 20px 17px 20px;
-        flex-direction: column-reverse;
+        flex-direction: column;
     }
     .user-comments-tournoment__header-left {
-        justify-content: end;
+        //justify-content: end;
     }
 
     .news-tournoment__read li::before {
@@ -2550,6 +2584,7 @@
     .profile__tab-title {
         white-space: nowrap;
         justify-content: flex-start;
+        flex-wrap: wrap;
     }
     .profile__tab-ttl::after{
         bottom: -6px;

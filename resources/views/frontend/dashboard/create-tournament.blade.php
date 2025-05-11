@@ -67,12 +67,17 @@
                     </div>
 
                     <div class="form-section-two__body">
-                        <label for="form-game__name-input">بازی مورد نظر
+                        <label for="form-game__name-input" class="form-game__name-input">بازی مورد نظر
                             <select name="game_id" id="form-game__name-input">
                                 <option value="" disabled selected>بازی را انتخاب کنید</option>
                                 @foreach($games as $game)
                                     <option value="{{$game->id}}" {{old('game_id') == $game->id?'selected':''}}>{{$game->name('en')}}</option>
                                 @endforeach
+                            </select>
+                        </label>
+                        <label for="form-game__platform-input" class="platforms1">پلتفرم ها
+                            <select name="platforms[]" id="form-game__platform-input" multiple>
+                                <option value="" disabled>پلتفرم را انتخاب کنید</option>
                             </select>
                         </label>
 
@@ -104,9 +109,9 @@
                                 <span id="form-game__time-icon" class="icon-calendar"></span>
                             </div>
                         </label>
-                        <label for="form-game__platform-input">پلتفرم ها
+                        <label for="form-game__platform-input" class="platforms2">پلتفرم ها
                             <select name="platforms[]" id="form-game__platform-input" multiple>
-                                <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
+                                <option value="" disabled>پلتفرم را انتخاب کنید</option>
                             </select>
                         </label>
                     </div>
@@ -237,6 +242,7 @@
     <script>
 
 
+
         function addChance() {
             const maxChances = $("input[name=hasRetryChances]").data('max');
 
@@ -271,10 +277,10 @@
                     pdate.formatPersian = this.persianDigit;
                     return pdate.format(self.format);
                 },
-                calendarType: 'persian',
+                calendarType: 'gregorian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: false
+                        enabled: true
                     }
                 },
                 navigator: {
@@ -394,7 +400,7 @@
                     if (response.ok) {
                         response.consoles.forEach(function (console) {
                             consolesElem[0].selectize.addOption({value: console.id, text: console.name});
-                            consolesElem[0].selectize.addItem(console.id);
+                            // consolesElem[0].selectize.addItem(console.id);
                         });
                     }
                 },

@@ -754,6 +754,14 @@
                     </div>
                 </div>
             </div>
+            <div class="request-loader">
+                <div class="loader-screen">
+                    <div class="loader-animation">
+                        <div class="loader-circle"></div>
+
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
     <!-- End Main Content-->
@@ -769,6 +777,12 @@
 
     <!-- Custom Scripts-->
     <script>
+        function showLoader(){
+            $('.request-loader').fadeIn(300);
+        }
+        function closeLoader(){
+            $('.request-loader').fadeOut(300);
+        }
         $(".feePercent").ionRangeSlider({
             type: "single",
             min: 0,
@@ -853,6 +867,9 @@
                 data: formData,
                 contentType: false,
                 processData: false,
+                beforeSend: function () {
+                    showLoader();
+                },
                 success: function (response) {
                     if (response.ok) {
                         Toast.fire({
@@ -869,6 +886,9 @@
                             title: errorMessage,
                         });
                     }
+                },
+                complete: function () {
+                    closeLoader();
                 }
             });
         }

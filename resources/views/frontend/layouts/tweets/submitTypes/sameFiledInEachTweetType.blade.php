@@ -1,4 +1,4 @@
-<textarea name="text" class="mytextarea profile__content-upload-txt-area"></textarea>
+<textarea name="text" class="mytextarea profile__content-upload-txt-area" placeholder="توضیحات خود را اینجا وارد نمایید..."></textarea>
 
 
 <div class="hatshtag_section  tags  mt-3 ">

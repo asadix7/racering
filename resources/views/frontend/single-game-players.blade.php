@@ -51,7 +51,7 @@
                     <div class="rankings-game-item">
                         <span class="rankings-game-item__like toggleFollowEvent {{auth()->check() && !is_null($player->likes()->firstWhere(['user_id' => auth()->id(),'action' => 'follow']))?'active':''}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"><i class="icon-heart1"></i></span>
                         <div class="rankings-game-item__pic">
-                            <a href="{{$player->url()}}"><img src="{{$player->avatar('xs')}}" alt="{{$player->displayName(false)}}"></a>
+                            <a href="{{$player->url()}}"><img src="{{$player->avatar('xs')}}" alt="{{$player->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'"></a>
                         </div>
                         <div class="rankings-game-item__title">
                             <a href="{{$player->url()}}">{{$player->displayName(true)}}</a>

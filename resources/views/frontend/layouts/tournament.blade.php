@@ -229,12 +229,12 @@
                             <em>{{$competition->title}}</em>
                         </div>
                         <div class="user-comments-tournoment__header-left">
-                            <span>مرتب سازی بر اساس </span>
+                            <span>فیلتر </span>
                             <div class="comments__select">
                                 <select>
-                                    <option value="latest">جدیدترین دیدگاه ها</option>
-                                    <option value="popular" selected>محبوب ترین دیدگاه ها</option>
-                                    <option value="oldest">قدیمی ترین دیدگاه ها</option>
+                                    <option value="latest">جدید</option>
+                                    <option value="popular" selected>محبوب</option>
+                                    <option value="oldest">قدیمی</option>
                                 </select>
                             </div>
                         </div>
@@ -245,7 +245,7 @@
                         <div id="comment-form-container" class="user-comments-tournoment__submit">
                             <div class="user-comments-tournoment__submit-top">
                                 <figure>
-                                    <img src="{{auth()->user()->avatar()}}" alt="{{auth()->user()->displayName(false)}}">
+                                    <img src="{{auth()->user()->avatar()}}" alt="{{auth()->user()->displayName(false)}}"  onerror="this.src='/assets/img/default.jpg'">
                                 </figure>
                                 <em>{{auth()->user()->displayName()}} بنویس
                                     <span>بر روی مسابقه {{$competition->title}} <span></span></span>
@@ -255,7 +255,13 @@
                             <form id="comment_form" class="user-comments-tournoment__submit-content" onsubmit="sendTournamentComment($(this).find('input[name=title]').val(),$(this).find('textarea[name=content]').val(),this)">
                                 @CSRF
                                 <div class="user-comments-tournoment__submit-content-right">
-                                    <button type="submit"><i class="icon-arr-up"></i></button>
+                                    <button type="submit"><i class="icon-arr-up"></i>
+                                        <span style="font-size: 15px;color: white;font-weight: bold;margin-right: 10px;">
+ارسال دیدگاه
+  </span>
+
+                                    </button>
+
                                 </div>
                                 <div class="user-comments-tournoment__submit-content-left">
                                     <input name="title" type="text" placeholder="عنوان خود را اینجا وارد نمایید  ..." value="{{old('title')}}">
@@ -383,6 +389,25 @@
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.env.js"></script>
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.min.js"></script>
     <script>
+        $(document).on('click', '.comments__dropdown-toggle', function () {
+            $(this).next('.comments__dropdown-menu').toggleClass('active');
+        });
+        $(document).ready(function () {
+            // Handle click event for Show Replies button
+            $(document).on('click', '.comments__show-replies', function () {
+
+                var $parent = $(this).closest('.parent');
+                var $replies = $parent.nextUntil('.parent', '.isReply'); // Select all .isReply until next .parent
+
+                // Toggle visibility of replies
+                $replies.toggleClass('show');
+
+                // Update button text and icon based on state
+                var isVisible = $replies.hasClass('show');
+                $(this).find('span').text(isVisible ? 'مخفی کردن پاسخ‌ها' : 'نمایش پاسخ‌ها');
+                $(this).find('i').toggleClass('icon-eye icon-eye-off');
+            });
+        });
         const token = $('meta[name=csrf-token]').attr('content');
 
         $(document).ready(function(){
@@ -631,7 +656,7 @@
             let ParentClass = currentDepth === 1 ? "parent" : "isReply" ;
 
             let title = comment.title==null ?  "" : comment.title  ;
-            htmlRender += `<div data-id="${comment.id}" data-name="${comment.user.name}" class="user-comments-tournoment__content ${ParentClass}">
+            htmlRender += `<div data-id="${comment.id}" data-name="${comment.user.name}" class="user-comments-tournoment__content ${ParentClass}" style="flex-wrap:wrap">
                                     <div class="user-comments-tournoment__date-avatar">
                                         <figure class="user-comments-tournoment__content-profil">
                                             <img src="${comment.user.avatar}" alt="${comment.user.name}">
@@ -640,7 +665,7 @@
                                         <span>${comment.date.month}</span>
                                         <span>${comment.date.year}</span>
                                     </div>
-                                    <div class="user-comments-tournoment__content-left">
+                                    <div class="user-comments-tournoment__content-left" style="width: unset">
                                         <div class="user-comments-tournoment__content-left-top">
                                             <em class="user-comments-tournoment__content-posted-by"><a href="${comment.user.url}" title="${comment.user.name}">${comment.user.blueTick} ${comment.user.name}</a> نوشته</em>
                                             <span class="user-comments-tournoment__content-title">${title}</span>
@@ -649,55 +674,84 @@
 
             if(comment.user_tags != null) {
                 comment.user_tags.forEach(function (item) {
-                    htmlRender += `<a href="/u/${item}" style="color:orangered"><b>@${item}</b></a><br>`;
+                    htmlRender += `<a href="/u/${item}" style="color:orangered"><b>@${item}</b></a><br></div>`;
                 });
             }
 
-            commentReplyHtml = ` <div onclick="replyComment(this)" class="comments__reply ml-3">
-                                            <i class="icon-arr-up-right"></i>
-                                            پاسخ دهید
-                                   </div>
+            commentReplyHtml = ` <div class="d-none d-lg-flex">
 
-                                    <div class="comments__like "
+                                    <div class="comments__like ml-3 "
                                           onclick="attachedComment(this)" data-id="${comment.id}">
-                                        <i class="icon-alert"></i>
+                                        <i class="icon-link"></i>
                                         <span>پیوند ثابت</span>
                                     </div>`;
 
                 if(comment.canDelete){
                     commentReplyHtml += `
-                            <div class="comments__like" onclick="actions(this)"
+                        <div title="حذف" class="comments__like ml-0 ml-lg-2 " onclick="actions(this)"
                                  data-action="delete-comment" data-id="${comment.id}">
-                                <i class="icon-remove-circle"></i>
+                                <i class="icon-close-circle-border"></i>
                                 <span>حذف</span>
                                 </div>`;
 
+
                 }
+                    commentReplyHtml += `</div>
+    <div class="comments__dropdown-toggle d-block d-lg-none">
+        <i class="icon-arr-l-no-d"></i>
+    </div>    <div class="comments__dropdown-menu d-none">`;
+                    if(comment.canDelete) {
+                        commentReplyHtml += `
+                        <div title="حذف" class="comments__like comments__dropdown-item ml-0 ml-lg-2 " onclick="actions(this)"
+                                 data-action="delete-comment" data-id="${comment.id}">
+                                <i class="icon-close-circle-border"></i>
+                                <span>حذف</span>
+                                </div>`;
+                    }
+            commentReplyHtml += `
+
+
+            <div class="comments__like comments__dropdown-item ml-3 "
+            onclick="attachedComment(this)" data-id="${comment.id}">
+                <i class="icon-link"></i>
+            <span>پیوند ثابت</span>
+            </div></div>`;
 
 
 
 
-            htmlRender += `<div class="comments__footer">
-                                            <div class="comments__like toggleLikeEvent${comment.liked?' active':''}" data-type="Comment" data-id="${comment.id}">
+
+            htmlRender += `</div><div style="flex: 0 100%;" class="comments__footer mt-5 row position-relative justify-content-lg-start">
+                                            <div class="comments__like ml-3 toggleLikeEvent${comment.liked?' active':''}" data-type="Comment" data-id="${comment.id}">
                                                 <i class="icon-like"></i>
-                                                <span>می پسندم</span>
+                                                <!--<span style="margin-left: 10px;">می پسندم</span>-->
                                                 <em class="counter">${comment.likes}</em>
                                             </div>
-                                            <div class="comments__like toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
+                                            <div  class="comments__like mr-2  ml-3 toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
                                                 <i class="icon-dislike"></i>
-                                                <span>نمیپسندم</span>
+                                                <!--<span style="margin-left: 10px;">نمیپسندم</span>-->
                                                 <em class="counter">${comment.dislikes}</em>
-                                            </div>
-                                            ${commentReplyHtml}
+                                            </div>`;
+            if(comment.replies.length>0 && ParentClass === 'parent'){
+                htmlRender += `<div class="comments__show-replies comments__like ml-0 ml-lg-2">
+                    <i class="icon-eye"></i>
+                    <span style="align-self: center;margin-left: 15px;">نمایش پاسخ‌ها</span>
+                </div>`;
+            }
+            htmlRender += ` <div onclick="replyComment(this)" style="margin-left: auto;" class="comments__reply comments__like ml-0 ml-lg-2">
+                <i class="icon-arr-right-down-curve" style="margin-left: 7px;"></i>
+                <span>
+پاسخ
+</span>
 
-                                        </div>`;
+            </div>${commentReplyHtml}</div>`;
 
 
 
 
             htmlRender += `</div>`;
 
-            htmlRender += `</div>`;
+            // htmlRender += `</div>`;
             if(comment.replies.length > 0){
                 //  htmlRender += `<ul style="margin-top:44px;margin-right:35px;">`;
                 comment.replies.forEach(function(reply){

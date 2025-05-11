@@ -89,7 +89,14 @@
 }
 
 .isReply{
-    margin-right: 10%;
+    margin-bottom: 0 !important;
+    margin-right: 10% !important;
+    background: #f4f4f4 !important;
+}
+
+.isReply .comments__content{
+    background: #f4f4f4 !important;
+
 }
 
 .swiper-container .post--blog {
@@ -504,6 +511,7 @@ input.input-text {
 
 .comments__reply { /* add pointer */
     cursor: pointer;
+    align-self: center;
 }
 
 .comments__content { /* add width */
@@ -886,15 +894,15 @@ input.input-text {
 }
 .hamburger-toggle {
     display: none;
-    position: absolute;
-    top: 120px;
-    right: 32px;
+    position: fixed;
+    bottom: 50px;
+    right: 10px;
 
     z-index: 1000;
     background: none;
     border: none;
     cursor: pointer;
-    padding: 10px;
+    padding: 5px 10px;
 }
 
 .hamburger-toggle span {
@@ -912,7 +920,7 @@ input.input-text {
 }
 .hamburger-toggle.is-active{
     top: 10px;
-    right: 10px;
+    bottom: unset;
 }
 .hamburger-toggle.is-active span:nth-child(1) {
     transform: rotate(45deg) translate(5px, 5px);
@@ -940,15 +948,18 @@ input.input-text {
         margin-top: 40px !important;
     }
     .right-sidebar {
+        height: 100%;
         position: fixed;
         top: 0;
         right: 0;
         transform: translateX(100%); /* Hidden to the right */
+        transition: transform 0.3s ease;
         width: 80%;
         /*max-width: 300px;*/
         z-index: 999;
         box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
         border-radius: 0 !important;
+        overflow-y: auto;
 
     }
     .right-sidebar.is-open {
@@ -1002,9 +1013,124 @@ input.input-text {
             #dd293f;
     color: #fff;
 }
-element {
-}
 .selectize-control.multi .selectize-input > div{
     background: #dd293f !important;
     color: white !important;
+}
+.form-game__name-input .selectize-dropdown {
+    max-height: 115px !important;
+    overflow: auto;
+}
+.loader-circle::before {
+    content: "";
+
+    color: #fff;
+
+    height: 70px;
+
+    width: 70px;
+
+    background: #0000;
+
+    border-radius: 50%;
+
+    border: 10px solid #f00;
+
+    animation: loader-circle-57-spin 1s infinite;
+    display:block;
+}
+@keyframes loader-circle-57-spin {
+    50% {
+        transform: rotatez(180deg);
+        border-style: dashed;
+        border-color: red maroon indianred orangered;
+    }
+    100% {
+        transform: rotatez(360deg);
+    }
+}
+.pop__slider .swiper-button-next {
+     position: absolute;
+     top: 45%;
+     right: -70px;
+     transform: translate(0, -50%);
+     padding: 55px 21px;
+     background-color: rgba(131, 141, 152, .1);
+     color: #dd293f;
+     border-radius: 60px;
+     cursor: pointer;
+     transition: .3s;
+     z-index: 15;
+ }
+.pop__slider .swiper-button-prev {
+    position: absolute;
+    top: 45%;
+    left: -70px;
+    transform: translate(0, -50%);
+    padding: 55px 21px;
+    background-color: rgba(131, 141, 152, .1);
+    color: #dd293f;
+    border-radius: 60px;
+    cursor: pointer;
+    transition: .3s;
+    z-index: 15;
+}
+
+
+.pop__slider .swiper-slide {
+    filter: blur(10px);
+    opacity: 0.6;
+    height:400px;
+}
+
+.pop__slider .swiper-slide-active {
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
+.pop__slider .swiper-slide-active + .swiper-slide + .swiper-slide + .swiper-slide{
+    filter: blur(0);
+    opacity: 1;
+}
+.swiper-slide{
+    z-index:1;
+}
+
+.swiper-slide:hover{
+    z-index:10;
+}
+.platforms1{
+    display: none;
+}
+.platforms2{
+    display: block;
+}
+@media (max-width: 1500px) {
+    .platforms1{
+        display: block;
+    }
+    .platforms2{
+        display: none;
+    }
+}
+.isReply .comments__content{
+    background: #f4f4f4;
+}
+
+.isReply .profile__twits-content--text{
+    background-color: #f4f4f4 !important;
+}
+
+.replies-container .isReply figure {
+    background-color: #f4f4f4 !important;;
+}
+.replies-container .isReply .comments__date {
+    background-color: #f4f4f4 !important;;
 }

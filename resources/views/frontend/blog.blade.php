@@ -106,7 +106,7 @@
             <div class="blog__thumb-slider">
                 <div class="swiper-container">
                     <div class="swiper-wrapper">
-                        @foreach(config('app.theme.sliders.blog') as $slide)
+                        @foreach($blogSliders as $slide)
                         <div class="swiper-slide">
                             <div class="blog__thumb-slider-item">
                                 {{--<a href="#" title="{{$slide['title']}}">--}}

@@ -39,7 +39,6 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="game_id">
                                     <option disabled selected hidden value="">بازی</option>
-                                    <option value="0">همه </option>
                                     @foreach($games as $game)
                                         <option value="{{$game->id}}">{{$game->name()}}</option>
                                     @endforeach
@@ -48,9 +47,7 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="type">
                                     <option  disabled selected hidden value="">نوع بازی</option>
-                                    <option value="0">همه </option>
-
-                                @foreach(config('app.competitionTypes') as $type)
+                                    @foreach(config('app.competitionTypes') as $type)
                                         <option value="{{$type['type_id']}}">{{$type['name']}}</option>
                                     @endforeach
                                 </select>
@@ -58,9 +55,7 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="category_id">
                                     <option  selected value="">ژانر</option>
-                                    <option value="0">همه </option>
-
-                                @foreach($categories as $category)
+                                    @foreach($categories as $category)
                                     <option value="{{$category->id}}">{{$category->name}}</option>
                                     @endforeach
                                 </select>
@@ -80,8 +75,7 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="console_id">
                                     <option  disabled selected hidden value="">پلتفرم</option>
-                                    <option value="0">همه </option>
-                                @foreach($consoles as $console)
+                                    @foreach($consoles as $console)
                                         <option value="{{$console->id}}">{{$console->name()}}</option>
                                     @endforeach
                                 </select>
@@ -141,7 +135,8 @@
                                         <div class="competitions-item__title">
                                             <a href="{{$competition->creator()->url()}}">
                                                 <img src="{{$competition->creator()->avatar()}}"
-                                                     alt="{{$competition->creator()->displayName(false)}}">
+                                                     alt="{{$competition->creator()->displayName(false)}}"
+                                                     onerror="this.src='/assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="{{$competition->url()}}">{{$competition->title}}</a></h3>
@@ -405,7 +400,7 @@
                                     <div class="competitions-item__shadow">
                                         <div class="competitions-item__title">
                                             <a href="${item.creator.url}">
-                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}">
+                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}"  onerror="this.src='assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="${item.url}">${item.title}</a></h3>
@@ -490,6 +485,5 @@
                 $('.cat-tournament__content .container .row').append(html);
             }
         }
-
     </script>
 @endsection

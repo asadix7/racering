@@ -12,6 +12,8 @@
     <link rel="apple-touch-icon-precomposed" href="{{asset('assets/img/icon-192.png')}}" />
     <link rel="icon" sizes="192x192" href="{{asset('assets/img/icon-192.png')}}" />
     <meta property="og:site_name" content="{{config('app.name')}}" />
+    <link href="{{asset('assets/admin/plugins/web-fonts/icons.css')}}" rel="stylesheet"/>
+
     <meta property="og:title" content="{{config('app.name')}}" />
     <meta property="og:image" content="{{config('app.logo')}}" />
     <meta property="og:url" content="{{config('app.url')}}" />
@@ -53,34 +55,7 @@
         gtag('config', 'UA-229607839-1');
     </script>
     <style>
-        .loader-circle::before {
-            content: "";
 
-            color: #fff;
-
-            height: 70px;
-
-            width: 70px;
-
-            background: #0000;
-
-            border-radius: 50%;
-
-            border: 10px solid #f00;
-
-            animation: loader-circle-57-spin 1s infinite;
-            display:block;
-        }
-        @keyframes loader-circle-57-spin {
-            50% {
-                transform: rotatez(180deg);
-                border-style: dashed;
-                border-color: red maroon indianred orangered;
-            }
-            100% {
-                transform: rotatez(360deg);
-            }
-        }
     </style>
     @yield('head','')
 </head>

@@ -173,10 +173,7 @@
                     <div class="popup">
                         <div class="content box-div">
                             <div class="box-div__header">
-                                <h2>
-                                    ثبت پیامک دریافتی برای درخواست واریزی
-                                    - مدت زمان اعتبار {{$minutesLeft}} دقیقه
-                                </h2>
+                                <h2>ثبت پیامک دریافتی برای درخواست واریزی</h2>
                                 <i class="icon-close"></i>
                             </div>
                             <div class="modal-body">

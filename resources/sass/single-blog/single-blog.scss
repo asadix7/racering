@@ -955,7 +955,7 @@
 
   /* Show dropdown when toggled (requires JavaScript to toggle this class) */
   .comments__dropdown-menu.active {
-    display: block;
+    display: block !important;
   }
 
   /* Styling for each dropdown item */
