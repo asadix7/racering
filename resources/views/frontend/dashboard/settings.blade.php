@@ -11,7 +11,6 @@
             justify-content: space-between;
             margin-top: 32px;
         }
-
         .flex-container > label {
             background-color: #fdf5e6;
             margin: 10px;
@@ -543,11 +542,12 @@
                     @if($profileGames->count() >0)
 
                         @foreach($profileGames as $profileGame)
+
                             <label class="game-id">پلتفرم
                                 <select name="gameid[]">
                                     <option value="">انتخاب کنید</option>
                                     @foreach($consoles as $game)
-                                        <option value="{{$game->id}}" {{$profileGame->console_id === $game->id?'selected':''}}>{{$game->name}}</option>
+                                        <option value="{{$game->id}}" {{$profileGame->console_id == $game->id?'selected':''}}>{{$game->name}}</option>
                                     @endforeach
                                 </select>
                             </label>
@@ -653,10 +653,10 @@
                     pdate.formatPersian = this.persianDigit;
                     return pdate.format(self.format);
                 },
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
-                        enabled: true
+                        enabled: false
                     }
                 },
                 navigator:{
@@ -665,7 +665,6 @@
                     }
                 },
                 maxDate: new persianDate().add('month', 3).valueOf(),
-
             });
 
 
