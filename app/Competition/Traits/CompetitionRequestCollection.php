@@ -10,9 +10,16 @@ trait CompetitionRequestCollection
 
     public function generateStoreCompetitionCollection(array $data, User $user, $retryChances)
     {
+
         $is_online     = ($data['is_presence'] ?? 0) ? 0 : 1;
         $want_send_sms = ($data['want_send_sms'] ?? 0) ? 1 : 0;
         $is_public     = ($data['is_private'] ?? 0) ? 0 : 1;
+
+        if(isset($data['forChangeOnline']) ) {
+            $is_online  = $data['forChangeOnline'] ;
+        }
+
+
 
         $slug        = $data['slug']        ?? "";
         $entry_price        = $data['entry_price']        ?? "";

@@ -63,6 +63,7 @@ class BlogController extends Controller
         }
         $uploadOptions = json_decode(Options::firstWhere('key', 'blogPostPictures')->value, true);
         $games         = Game::all();
+
         return view('admin.blog.edit_blog_post', ['categories' => $categories, 'uploadOptions' => $uploadOptions, 'games' => $games]);
     }
     public function store(Request $request)

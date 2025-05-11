@@ -158,13 +158,20 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     }
     public function updateProcess(Competition $competition, array $data, User $user)
     {
+        //when user want update the setting dont have allow to change Online Status (But admin can)
+        if($competition->is_online==0 && !isAdmin()){
+            $data["forChangeOnline"] =$competition->is_online;
+        }
+
         $this->data = $data;
+
 
         $competitionCollect = $this->generateCompetitionCollection($data, $user);
 
         if (!$competition->canChangeAwards()) {
             $competitionCollect->forget("prizes");
         }
+        $competitionCollect->forget("forChangeOnline");
         $competitionCollect->forget("slug");
         $competitionCollect->forget("country_id");
         $competitionCollect->forget("is_team");
