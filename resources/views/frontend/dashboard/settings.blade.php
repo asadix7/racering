@@ -107,7 +107,7 @@
                            >
                         <option value="">انتخاب کنید</option>
                         @foreach($provinces as $province)
-                            <option value="{{$province->id}}" {{$user->province_id === $province->id ?'selected':''}}>{{$province->name}}</option>
+                            <option value="{{$province->id}}" {{(int) $user->province_id === $province->id ?'selected':''}}>{{$province->name}}</option>
                         @endforeach
                     </select>
                 </label>
@@ -119,7 +119,6 @@
                             name="city"
                             {{!is_null($user->city()->first())?'data-id='.$user->city()->first()->id:''}}
                            >
-
                         <option value="">انتخاب کنید</option>
                     </select>
                 </label>
