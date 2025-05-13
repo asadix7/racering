@@ -425,7 +425,8 @@
                     <label for="input-club-pic">تصویر باشگاه
                         <div id="club-pic">
                             @if(!is_null($clubPicture))
-                                <img class="prev-pic" src="{{asset($clubPicture->mediaUrl('thumb'))}}" alt="تصویر باشگاه">
+                                <img class="prev-pic" src="{{ asset('uploads/' . $clubPicture->mediaUrl('thumb')) }}" alt="تصویر باشگاه ">
+
                                 <span class="placeholder-text">{{config("app.identifyStatuses.{$clubPicture->status}")}}</span>
                             @endif
                             @if($user->hasVerifiedClub())
@@ -439,7 +440,8 @@
                     <label for="input-post-pic">تاییدیه کد پستی
                         <div id="post-pic">
                             @if(!is_null($clubZipcode))
-                                <img class="prev-pic" src="{{asset($clubZipcode->mediaUrl('thumb'))}}" alt="تصویر تاییدیه کد پستی">
+                                <img class="prev-pic" src="{{ asset('uploads/' . $clubZipcode->mediaUrl('thumb')) }}" alt="تصویر  تاییدیه کد پستی ">
+
                                 <span class="placeholder-text">{{config("app.identifyStatuses.{$clubZipcode->status}")}}</span>
                             @endif
                             @if($user->hasVerifiedClub())
@@ -454,7 +456,7 @@
                         مجوز یا پروانه فعالیت
                         <div id="permission-pic">
                             @if(!is_null($clubPermit))
-                                <img class="prev-pic" src="{{asset($clubPermit->mediaUrl('thumb'))}}" alt="تصویر سلفی با تعهد نامه و کارت ملی">
+                                <img class="prev-pic" src="{{ asset('uploads/' . $clubPermit->mediaUrl('thumb')) }}" alt="تصویر سلفی با تعهد نامه و کارت ملی">
                                 <span class="placeholder-text">{{config("app.identifyStatuses.{$clubPermit->status}")}}</span>
                             @endif
                             @if($user->hasVerifiedClub())

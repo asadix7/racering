@@ -662,7 +662,7 @@ class User extends Authenticatable
     public function hasVerifiedClub()
     {
         //TODO: check if user has verified club
-        return true;
+        return false;
     }
 
     // Identity & Bank Accounts User Functions
