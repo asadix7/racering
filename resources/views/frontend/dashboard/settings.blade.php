@@ -426,7 +426,6 @@
                         <div id="club-pic">
                             @if(!is_null($clubPicture))
                                 <img class="prev-pic" src="{{ asset('uploads/' . $clubPicture->mediaUrl('thumb')) }}" alt="تصویر باشگاه ">
-
                                 <span class="placeholder-text">{{config("app.identifyStatuses.{$clubPicture->status}")}}</span>
                             @endif
                             @if($user->hasVerifiedClub())
