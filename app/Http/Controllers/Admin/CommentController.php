@@ -31,7 +31,7 @@ class CommentController extends Controller
         $fromDate = $toDate = '';
 
 
-        $comments = Comment::with(['commentable',"user"])->orderByRaw('publish = 0, created_at ASC')
+        $comments = Comment::with(['commentable',"user"])->orderByRaw('publish = 0, created_at DESC')
 
             ->when($from && $to, function ($query) use ($from,$to) {
                 $fromDate = $this->convertToGregorianDate($from);
