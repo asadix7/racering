@@ -33,17 +33,18 @@
                                                     @foreach($reports as $report)
                                                         <?php
                                                                 $comment = $report->comment()->first();
-
-
+                                                                $commentLink = $comment->commentable->url()."?did={$comment->id}";
                                                         ?>
-
-
                                                         <li data-id="{{$report->id}}" class="">
                                                             <div class="head">
-                                                                <span class="title">{{@$comment->title()}}</span>
+                                                                <span class="title">
+                                                                    <a href="{{$commentLink}}">
+                                                                        {{@$comment->title()}}
+                                                                    </a></span>
+                                                                <span class="title"> کاربر منتشر کننده :  {{$comment->user->UserRealName()}} </span>
+                                                                <span class="title"> تاریخ انتشار  :  {{ Pdate($comment->create_at) }} </span>
                                                                 <span class="title">کاربر گزارش دهنده :  {{$report->user->fname}} </span>
-
-                                                                <a href="{{$comment->commentable->url()}}" class="type">{{$comment->title()}}</a>
+                                                                <a href="{{$commentLink}}" class="type">{{$comment->title()}}</a>
 
                                                                 <span class="time">{{verta($comment->created_at)->format('Y-n-j H:i')}}</span>
                                                            {{--     <div class="actions">
