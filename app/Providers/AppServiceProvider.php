@@ -124,14 +124,17 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
-
-        $smtpConfig = [
-            'host'       => Options::firstWhere('key', 'smtp_server')->value ?? 'smtp.mailgun.org',
-            'port'       => Options::firstWhere('key', 'smtp_port')->value ?? 587,
-            'username'   => Options::firstWhere('key', 'smtp_user')->value ?? null,
-            'password'   => Options::firstWhere('key', 'smtp_pass')->value ?? null,
-        ];
-        Config::set('mail.custom', $smtpConfig);
+        try {
+            $smtpConfig = [
+                'host' => Options::firstWhere('key', 'smtp_server')?->value ?? 'smtp.mailgun.org',
+                'port' => Options::firstWhere('key', 'smtp_port')?->value ?? 587,
+                'username' => Options::firstWhere('key', 'smtp_user')?->value ?? null,
+                'password' => Options::firstWhere('key', 'smtp_pass')?->value ?? null,
+            ];
+            Config::set('mail.custom', $smtpConfig);
+        } catch (\Exception $e) {
+            \Log::error('Failed to set SMTP config: ' . $e->getMessage());
+        }
 
 
     }

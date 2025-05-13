@@ -26,6 +26,19 @@
             margin-top: 32px;
             flex-direction: row;
         }
+        .alert {
+            position: relative;
+            padding: 0.75rem 1.25rem;
+            margin-bottom: 1rem;
+            border: 1px solid transparent;
+            border-radius: 0.25rem;
+        }
+
+        .alert-primary {
+            color: #004085;
+            background-color: #cce5ff;
+            border-color: #b8daff;
+        }
 
     </style>
 
@@ -276,7 +289,7 @@
                         @else
                              (اختیاری)
                         @endif
-                        <input id="input-codeMelli" {{$user->identified()?'disabled':''}}
+                        <input id="input-codeMelli" {{$user->identified() ? 'disabled': ''}}
                         name="code_melli" type="text" placeholder="کدملی را وارد کنید" value="{{old('game_id') ?? $user->code_melli}}">
                         @if($user->identified())
                             <span class="icon-checkd2"></span>
@@ -290,7 +303,7 @@
                              (اختیاری)
                         @endif
 
-                        <input id="input-cart-number" name="cart_number" type="text" placeholder="شماره کارت بانکی را وارد کنید" value="{{$user->cart_number}}">
+                        <input id="input-cart-number"  {{$user->identified() ? 'disabled': ''}} name="cart_number" type="text" placeholder="شماره کارت بانکی را وارد کنید" value="{{$user->cart_number}}">
                         @if($user->identified())
                             <span class="icon-checkd2"></span>
                         @endif
@@ -362,7 +375,7 @@
                         @endif
                         <div id="meli-pic">
                             @if(!is_null($nationalCard))
-                                <img class="prev-pic" src="{{asset($nationalCard->mediaUrl('thumb'))}}" alt="تصویر کارت ملی">
+                                <img class="prev-pic" src="{{ asset('uploads/' . $nationalCard->mediaUrl('thumb')) }}" alt="تصویر کارت ملی">
                                 <span class="placeholder-text">{{config("app.identifyStatuses.{$nationalCard->status}")}}</span>
                             @endif
                             @if($user->identified())
@@ -381,7 +394,10 @@
                         @endif
                         <div id="selfie">
                             @if(!is_null($selfiePicture))
-                                <img class="prev-pic" src="{{asset($selfiePicture->mediaUrl('thumb'))}}" alt="تصویر سلفی با تعهد نامه و کارت ملی">
+{{--
+                                <img class="prev-pic"  src="{{ url('/private-file/' . ltrim($selfiePicture->mediaUrl('thumb'), '/')) }}" alt="تصویر سلفی با تعهد نامه و کارت ملی">
+--}}
+                                <img class="prev-pic" src="{{ asset('uploads/' . $selfiePicture->mediaUrl('thumb')) }}" alt="تصویر سلفی">
                                 <span class="placeholder-text">{{config("app.identifyStatuses.{$selfiePicture->status}")}}</span>
                             @endif
                             @if($user->identified())
@@ -392,7 +408,11 @@
                         </div>
                         <input id="input-selfie" {{$user->identified()?'disabled':''}} name="selfiePicture" type="file" placeholder="تصویر سلفی">
                     </label>
-                    @if(!$user->identified())
+                    <div class="alert alert-primary" role="alert">
+                        پر کردن تمام فیلدهای مربوط به حساب بانکی الزامی است. لطفا تمام فیلدهای مربوط به شماره حساب، شماره کارت و شماره شبا و نام بانک را به شکل کامل پر کنید.
+                    </div>
+
+                @if(!$user->identified())
                         <div class="blue-tick-verify">
                             <span class="alert-icon icon-alert-tiangle"></span>
                             <span>جهت دریافت<em><i class="icon-blue-tick"></i>تیک آبی</em> فیلد های بالا باید تایید شود.</span>

@@ -44,6 +44,7 @@ class SettingController extends Controller
     // Settings
     public function settings()
     {
+
         $games    = Game::all();
         $consoles = Console::all();
 
@@ -340,12 +341,12 @@ class SettingController extends Controller
                 'first_name'    => ['required', 'string', 'max:255'],
                 'last_name'     => ['required', 'string', 'max:255'],
                 'code_melli'    => [$require_meli_authentication, 'string', 'max:10', 'min:10'],
-                'cart_number'   => [$require_bankCart_authentication, 'string', 'max:16', 'min:16'],
+                'cart_number'   => [$require_bankCart_authentication, 'string', /*'max:16', 'min:16'*/],
                 'nationalCard'  => [$require_meliPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'selfiePicture' => [$require_selfiPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'bank_name'     => [$require_bankName_authentication, 'string', 'max:32'],
-                'bank_account'  => [$require_bankAccountNumber_authentication, 'numeric', 'digits_between:30,35'],
-                'bank_iban'     => [$require_bankSheba_authentication, 'numeric', 'digits_between:15,32'],
+                'bank_account'  => [$require_bankAccountNumber_authentication, 'numeric', /*'digits_between:30,35'*/],
+                'bank_iban'     => [$require_bankSheba_authentication, 'numeric', /*'digits_between:15,32'*/],
 
                 'clubPicture' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'clubZipcode' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
@@ -440,6 +441,37 @@ class SettingController extends Controller
     private function uploadDocument($request, $file_id)
     {
         if ($request->hasFile($file_id)) {
+            $userId = $this->user->id;
+            $folder = "identify/{$userId}";
+            $originalFile = $request->file($file_id)->store($folder, "public");
+            $hashName  = getFileName($request->file($file_id)->hashName());
+            $extension = $request->file($file_id)->getClientOriginalExtension();
+            $thumbnail = "{$folder}/{$hashName}-thumbnail.{$extension}";
+            $storage = Storage::disk("public");
+            createThumbnail(
+                $storage->path($originalFile),
+                227,
+                167,
+                $storage->path($thumbnail)
+            );
+
+            // ذخیره در دیتابیس
+            $this->user->identity()->create([
+                'key'   => $file_id,
+                'value' => [
+                    'original' => $originalFile,
+                    'thumb'    => $thumbnail,
+                ],
+                "created_at" => Carbon::now(),
+            ]);
+        }
+    }
+
+
+
+    private function olduploadDocument($request, $file_id)
+    {
+        if ($request->hasFile($file_id)) {
             $originalFile = $request->file($file_id)->store("{$this->user->id}", "private");
             $hashName     = getFileName($request->file($file_id)->hashName());
             $thumbnail    = "{$this->user->id}/" . $hashName . '-thumbnail.' . $request->file($file_id)->getClientOriginalExtension();
@@ -448,8 +480,8 @@ class SettingController extends Controller
             $this->user->identity()->create([
                 'key'   => $file_id,
                 'value' => [
-                    'original' => '/private/' . $originalFile,
-                    'thumb'    => '/private/' . $thumbnail,
+                        'original' => '/private/' . $originalFile,
+                        'thumb'    => '/private/' . $thumbnail,
                 ],
                 "created_at" => Carbon::now(),
             ]);

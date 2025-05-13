@@ -574,8 +574,8 @@
                     @foreach($documents as $document)
                     <div class="col-md-2">
                         <figure class="documents mt-1 mr-auto ml-auto mb-1 rounded overflow-hidden">
-                            <a class="glightbox" title="{{config("app.identityKeys.{$document->key}")}}" href="{{asset($document->mediaUrl('original'))}}">
-                                <img alt="{{config("app.identityKeys.{$document->key}")}}" src="{{asset($document->mediaUrl('thumb'))}}"/>
+                            <a class="glightbox" title="{{config("app.identityKeys.{$document->key}")}}" href="{{asset('uploads/' .$document->mediaUrl('original'))}}">
+                                <img alt="{{config("app.identityKeys.{$document->key}")}}" src="{{asset('uploads/' .$document->mediaUrl('thumb'))}}"/>
                             </a>
                         </figure>
                         <div class="form-select">
