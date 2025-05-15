@@ -147,8 +147,9 @@
 
 
             if(typeof notification.status !== 'undefined'){
+                const code = parseInt(notification.status.code, 10);
                 html += `<div class="invite-actions">`;
-                if([1].includes(notification.status.code)){
+                if ([1].includes(code)) {
                     html += `<button type="button" data-value="1" name="confirm" class="invite-btn accept-button">تایید</button>
                             <button type="button" data-value="0" name="confirm" class="invite-btn deny-button">رد</button>`;
                 }else {
