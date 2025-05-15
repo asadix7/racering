@@ -165,44 +165,48 @@
                     <div class="swiper swiper-last-match">
                         <div class="swiper-wrapper">
                             @foreach($myParticipation as $participation)
-                                <div class="swiper-slide">
-                                    @if($participation->competition != null && $participation->competition->status === 3)
-                                        <div class="swiper-slide__status">
-                                            <div class="swiper-slide__status-layer1">
-                                                <span></span>
+                                @if($participation->competition )
+                                    <div class="swiper-slide">
+                                        @if($participation->competition->status === 3)
+                                            <div class="swiper-slide__status">
+                                                <div class="swiper-slide__status-layer1">
+                                                    <span></span>
+                                                </div>
                                             </div>
-                                        </div>
-                                    @endif
-                                    <a href="{{$participation->competition->url()}}"
-                                       class="last-match__title">{{$participation->competition->title}}</a>
-                                    <div>
-                                        <a href="{{$user->url()}}"><img class="last-match__img"
-                                                                        src="{{$user->avatar()}}"
-                                                                        alt="{{$user->displayName()}}" onerror="this.src='/assets/img/default.jpg'"></a>
+                                        @endif
+                                        <a href="{{$participation?->competition?->url()}}"
+                                           class="last-match__title">{{$participation?->competition->title}}</a>
                                         <div>
-                                            <a href="{{$user->url()}}"
-                                               class="last-match__publisher">{{$user->displayName()}}</a>
-                                            <div class="last-match__rate">
-                                                <span class="last-match__rate-me">رتبه من</span>
-                                                <span class="last-match__rate-value">{{$participation->placement}}</span>
-                                                <span class="last-match__rate-icon icon-chart"></span>
+                                            <a href="{{$user->url()}}"><img class="last-match__img"
+                                                                            src="{{$user->avatar()}}"
+                                                                            alt="{{$user->displayName()}}" onerror="this.src='/assets/img/default.jpg'"></a>
+                                            <div>
+                                                <a href="{{$user->url()}}"
+                                                   class="last-match__publisher">{{$user->displayName()}}</a>
+                                                <div class="last-match__rate">
+                                                    <span class="last-match__rate-me">رتبه من</span>
+                                                    <span class="last-match__rate-value">{{$participation->placement}}</span>
+                                                    <span class="last-match__rate-icon icon-chart"></span>
+                                                </div>
                                             </div>
                                         </div>
+                                        @if(!is_null($notification = $participation->competition->notifications()->first()))
+                                            <hr>
+                                            <div class="last-match__footer">
+                                                @if($notification->type == \App\Notifications\competition\CompetitionReport::class)
+                                                    <span class="last-match__footer-icon icon-alert-tiangle"></span>
+                                                    <span class="last-match__footer-text active">{{@$notification->data['text']}}</span>
+                                                @else
+                                                    <span class="last-match__footer-icon icon-message2"></span>
+                                                    <span class="last-match__footer-text">{{@$notification->data['text']}}</span>
+                                                @endif
+                                            </div>
+                                            <span class="last-match__footer-date">{{verta($notification->created_at)->formatDifference()}}</span>
+                                        @endif
                                     </div>
-                                    @if(!is_null($notification = $participation->competition->notifications()->first()))
-                                        <hr>
-                                        <div class="last-match__footer">
-                                            @if($notification->type == \App\Notifications\competition\CompetitionReport::class)
-                                                <span class="last-match__footer-icon icon-alert-tiangle"></span>
-                                                <span class="last-match__footer-text active">{{@$notification->data['text']}}</span>
-                                            @else
-                                                <span class="last-match__footer-icon icon-message2"></span>
-                                                <span class="last-match__footer-text">{{@$notification->data['text']}}</span>
-                                            @endif
-                                        </div>
-                                        <span class="last-match__footer-date">{{verta($notification->created_at)->formatDifference()}}</span>
-                                    @endif
-                                </div>
+                                @endif
+
+
                             @endforeach
                         </div>
                         <div class="swiper-button-next"><span class="icon-arr-l-no-l"></span></div>
