@@ -2,7 +2,7 @@
 @extends('frontend.layouts.master')
 @section('title',"کاربر {$user->displayName(false)}")
 @section('content')
-    <style>
+    <style xmlns="http://www.w3.org/1999/html">
 
         .userInput-tags{
             background-color: #eef5fd;
@@ -340,17 +340,19 @@
                                         @foreach($userParticipations as $competition)
                                             <div class="col-xl-6 col-lg-8 col-md-12 col-24">
                                                 <div class="competitions-item competitions-item--@@games-modifier">
+                                                    <a href="{{$competition->url()}}">
                                                     <img class="competitions-item__img"
-                                                         src="{{asset('assets/img/pic-games-clash.png')}}" alt="">
+                                                         src="{{$competition->thumbnail()}}" alt="">
+                                                    </a>
                                                     <div class="competitions-item__des">
 
                                                         <div class="competitions-item__shadow">
 
                                                             <div class="competitions-item__title">
-                                                                <img src="{{asset('assets/img/img-game-clash.png')}}"
+                                                                <img src="{{$competition->creator()->avatar()}}"
                                                                      alt="">
                                                                 <div>
-                                                                    <h3>{{ $competition->title }}</h3>
+                                                                    <h3><a href="{{$competition->url()}}">{{ $competition->title }}</a></h3>
                                                                     <span>{{ $competition->slug }}</span>
                                                                 </div>
                                                             </div>
@@ -392,9 +394,11 @@
                                                                 </div>
                                                             @else
                                                                 <div class="competitions-item__address">
-                                                                    <div>
+                                                                    <div class="tip__slider-content-loc" style="width: 90%">
                                                                         <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                                        <span>{{ $competition->address }}</span>
+                                                                        <address style="max-width:65%" class="tip__slider-content-loc-addr">
+                                                                            {{ $competition->address }}
+                                                                        </address>
                                                                     </div>
                                                                     <i class="icon-map-mark"></i>
                                                                 </div>
@@ -461,17 +465,19 @@
                                         @foreach($userCompetitions as $competition)
                                             <div class="col-xl-6 col-lg-8 col-md-12 col-24">
                                                 <div class="competitions-item competitions-item--@@games-modifier">
+                                                    <a href="{{$competition->url()}}">
                                                     <img class="competitions-item__img"
-                                                         src="{{asset('assets/img/pic-games-clash.png')}}" alt="">
+                                                         src="{{$competition->thumbnail()}}" alt="">
+                                                    </a>
                                                     <div class="competitions-item__des">
 
                                                         <div class="competitions-item__shadow">
 
                                                             <div class="competitions-item__title">
-                                                                <img src="{{asset('assets/img/img-game-clash.png')}}"
+                                                                <img src="{{$competition->creator()->avatar()}}"
                                                                      alt="">
                                                                 <div>
-                                                                    <h3>{{ $competition->title }}</h3>
+                                                                    <h3><a href="{{$competition->url()}}">{{ $competition->title }}</a></h3>
                                                                     <span>{{ $competition->slug }}</span>
                                                                 </div>
                                                             </div>
@@ -544,7 +550,7 @@
                                                                 <a class="heart" href="">دنبال کردن</a>
 
                                                             @endif
-                                                            <a href="">{{$competition->status()['name']}}</a>
+                                                                <a href={{$competition->url()}}>{{$competition->status()['name']}}</a>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -737,7 +743,12 @@
                                                      style="height: 33.6px; margin-bottom: 11px;">
                                                     <span>{{$profileGame->account_name}}</span>
 
-                                                    <em> {{$profileGame->console->name}}</em>
+                                                        <?php if (isset($profileGame->console->name)): ?>
+                                                                <em> {{$profileGame->console->name}}</em>
+
+                                                        <?php  endif; ?>
+
+
 
 
                                                 </div>

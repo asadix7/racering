@@ -46,6 +46,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class Competition extends Model
@@ -1126,8 +1127,6 @@ class Competition extends Model
             return [];
         }
 
-
-
         // محاسبه ضریب بر اساس فرمول
         $totalEntryFees = $participantCount * $this->entry_price;
         $totalPrizes = $this->totalPrizesAmount();
@@ -1135,6 +1134,7 @@ class Competition extends Model
         $coefficient = ($totalEntryFees + $totalPrizes) / ($participantCount * 2500) / 100;
 
         $data = [];
+        /** @var Participant $participant */
         foreach ($participants as $participant) {
             $participantScores = $participant->Newscore();
             $scores = [];
@@ -1142,15 +1142,45 @@ class Competition extends Model
             foreach ($participantScores as $key => $value) {
                 // اعمال ضریب دینامیک برای هر نوع نتیجه
                 $multiplier = ($rankingMultipliers[$key] ?? 0) * $coefficient;
-                $scores[$key] =(int) round($value * $multiplier);
-            }
+                $scores[$key] = $value * $multiplier;
 
-            $data[$participant->user->id] = [
-                "sum" => (int) array_sum($scores),
-                "details" => $participantScores,
-                "score" => $scores,
-            ];
+
+                Log::channel('debug')->warning('getRankForParticipants:-- foreach scores: ' . $key, [
+                    "totalEntryFees"=>$totalEntryFees,
+                    "totalPrizes"=>$totalPrizes,
+                    "coefficient"=>$coefficient,
+                    "multiplier"=>$multiplier,
+                    "value"=>$value,
+                    "scores"=>$scores[$key],
+                    "rankingMultipliers"=>$rankingMultipliers[$key],
+                ]);
+
+
+
+            }
+            $userId = $participant->user->id;
+            // اگر قبلاً داده‌ای برای این user داشتیم، باید جمع کنیم
+            if (isset($data[$userId])) {
+                // جمع کردن score
+                foreach ($scores as $key => $val) {
+                    $data[$userId]['score'][$key] = ($data[$userId]['score'][$key] ?? 0) + $val;
+                }
+                // جمع کردن details (نمره خام)
+                foreach ($participantScores as $key => $val) {
+                    $data[$userId]['details'][$key] = ($data[$userId]['details'][$key] ?? 0) + $val;
+                }
+                // مجموع جدید
+                $data[$userId]['sum'] = (int) round(array_sum($data[$userId]['score']));
+            } else {
+                // بار اول ثبت این کاربر
+                $data[$userId] = [
+                    "sum" => (int) array_sum($scores),
+                    "details" => $participantScores,
+                    "score" => $scores,
+                ];
+            }
         }
+        Log::channel('debug')->warning('getRankForParticipants: ', [$data]);
 
         return $data;
     }
@@ -1160,11 +1190,16 @@ class Competition extends Model
     private function updateUserRanks(array $rankData)
     {
         foreach ($this->participants()->where(['participant_type' => morphName(User::class)])->get() as $participant) {
+
             $score = $rankData[$participant->user->id]["sum"] ?? 0;
             /** @var User $user */
             $user = $participant->participant ;
             $user->rankAction($this->game_id, $score, true);
             $user->setRankLogs($this->game_id, $rankData[$participant->user->id]);
+
+            Log::channel('debug')->warning('updateUserRanks:-- user'.$participant->user->id, [$score]);
+
+
         }
     }
 
