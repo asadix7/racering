@@ -131,7 +131,17 @@ class AppServiceProvider extends ServiceProvider
                 'username' => Options::firstWhere('key', 'smtp_user')?->value ?? null,
                 'password' => Options::firstWhere('key', 'smtp_pass')?->value ?? null,
             ];
-            Config::set('mail.custom', $smtpConfig);
+            Config::set('mail.mailers.smtp.host', $smtpConfig['host']);
+            Config::set('mail.from.address', $smtpConfig['username']);
+            Config::set('mail.mailers.smtp.port', $smtpConfig['port']);
+            Config::set('mail.mailers.smtp.username', $smtpConfig['username']);
+            Config::set('mail.mailers.smtp.password', $smtpConfig['password']);
+            Config::set('mail.mailers.smtp.encryption', 'tls');
+            //dd(config('mail.mailers.smtp'));
+
+          //  Config::set('mail.custom', $smtpConfig);
+         //   dd($smtpConfig, config('mail.custom'), config('mail.mailers.custom'));
+
         } catch (\Exception $e) {
             \Log::error('Failed to set SMTP config: ' . $e->getMessage());
         }
