@@ -93,12 +93,21 @@ class ACLService
        return Role::findOrFail($roleId);
     }
 
-    function syncRolesToUsers(array $roleIds, array $userIds)
+    function syncRolesToUsers(array $roleIds, ?array $userIds)
     {
         $roles = Role::whereIn('id', $roleIds)->get();
-        $users = User::whereIn('id', $userIds)->get();
-        foreach ($users as $user) {
-            $user->syncRoles($roles);
+
+        foreach ($roles as $role) {
+            $currentUsers = $role->users;
+            foreach ($currentUsers as $user) {
+                $user->removeRole($role);
+            }
+            if (!empty($userIds)) {
+                $newUsers = User::whereIn('id', $userIds)->get();
+                foreach ($newUsers as $user) {
+                    $user->assignRole($role);
+                }
+            }
         }
 
         return true;
