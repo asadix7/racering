@@ -937,6 +937,9 @@ input.input-text {
 
 /* Mobile: Sidebar hidden off-screen */
 @media (max-width: 992px) {
+    #draggable{
+        position: unset !important;
+    }
     .right-sidebar__profile .profile-top{
         margin-top: 45px !important;
     }
@@ -1017,7 +1020,7 @@ input.input-text {
     background: #dd293f !important;
     color: white !important;
 }
-.form-game__name-input .selectize-dropdown {
+.form-game__name-input .selectize-dropdown-content {
     max-height: 115px !important;
     overflow: auto;
 }
@@ -1106,19 +1109,12 @@ input.input-text {
 .swiper-slide:hover{
     z-index:10;
 }
-.platforms1{
-    display: none;
-}
-.platforms2{
-    display: block;
-}
+
 @media (max-width: 1500px) {
-    .platforms1{
-        display: block;
+    .platforms{
+        order: 1;
     }
-    .platforms2{
-        display: none;
-    }
+
 }
 .isReply .comments__content{
     background: #f4f4f4;
@@ -1133,4 +1129,10 @@ input.input-text {
 }
 .replies-container .isReply .comments__date {
     background-color: #f4f4f4 !important;;
+}
+@media (min-width: 1500px) {
+    .col-xxl-6 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
 }

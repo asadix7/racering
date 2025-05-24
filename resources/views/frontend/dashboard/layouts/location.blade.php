@@ -20,17 +20,19 @@
     <div class="alert alert-primary" role="alert">
         در صورت نیاز به تغییر حالت آنلاین و حضوری پس از ثبت بازی ، نیاز است از طریق تیکت اطلاع دهید
     </div>
-
-
+<div class="d-flex">
+    <div class="d-flex">
     <input name="is_presence" value="0"
            checked id="c33" {{old('is_presence') == 0 ? 'checked':''}}
            type="radio">
     <label for="c33">مسابقه آنلاین است</label>
-
+    </div>
+    <div class="d-flex mr-5">
     <input name="is_presence" value="1" id="c3" {{old('is_presence') == 1 ?'checked':''}}
     type="radio">
     <label for="c3">مسابقه حضوری است</label>
-
+    </div>
+</div>
 
 </div>
 
@@ -106,7 +108,7 @@
                     lat: (latitude?latitude:32),
                     lng: (longitude?longitude:52)
                 },
-                zoom: (latitude && longitude?16:5)
+                zoom: (latitude && longitude?10:5)
             },
             apiKey: '{{config('app.map_api_key')}}'
         });

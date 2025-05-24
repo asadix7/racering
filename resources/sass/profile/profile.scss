@@ -1641,10 +1641,4 @@
 	.comments__dropdown-item span {
 		flex-grow: 1;
 	}
-
-	/* Remove default margins for col classes */
-	[class*="col-"] {
-		margin: 0;
-		padding: 0;
-	}
 }

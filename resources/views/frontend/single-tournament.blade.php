@@ -358,9 +358,10 @@
                                             </div>
                                         @else
                                             <div class="competitions-item__address">
-                                                <div>
+                                                <div class="tip__slider-content-loc" style="width:90%">
                                                     <span>{{ $suggested->province() != null ? $suggested->province()->name : '' }} </span>
-                                                    <span>{{$suggested->address}}</span>
+                                                        <address style="max-width:65%" class="tip__slider-content-loc-addr">
+                                                        {{$suggested->address}}</address>
                                                 </div>
                                                 <i class="icon-map-mark"></i>
                                             </div>

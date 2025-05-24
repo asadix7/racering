@@ -864,7 +864,11 @@
                     Swal.fire({
                         icon: response.ok ? 'success' : 'error',
                         title: response.msg,
-                    });
+                    }).then((result) => {
+                if (!response.ok) { // Check if the "OK" button was clicked
+                    window.location.href = '/dashboard/settings'; // Redirect after clicking OK
+                }
+            });;
                     if (action in callbacks) {
                         callbacks[action](form, fd, response);
                     }

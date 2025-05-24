@@ -1,2 +1,78 @@
 [2025-05-09 19:13:05] local.ERROR: Error: Attempt to read property "userRestrictions" on null {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Observers\\CommentObserver.php","line":19} 
 [2025-05-09 19:13:14] local.ERROR: Error: Attempt to read property "userRestrictions" on null {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Observers\\CommentObserver.php","line":19} 
+[2025-05-15 11:54:27] local.ERROR: Error:  برای شرکت در مسابقه نام نمایشی  الزامی است  {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 11:54:57] local.ERROR: Error: محدودیت‌های ورودی معتبر نمی‌باشند. {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 11:55:05] local.ERROR: Error: محدودیت‌های ورودی معتبر نمی‌باشند. {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 11:55:26] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 11:55:33] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:12:00] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:13:52] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:14:40] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:15:15] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:16:10] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:17:59] local.ERROR: Error: اکشن مورد نظر یافت نشد {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\CommandHandler.php","line":75} 
+[2025-05-15 12:22:22] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:22:29] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 12:23:11] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:34:58] local.ERROR: Error: اکشن مورد نظر یافت نشد {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\CommandHandler.php","line":75} 
+[2025-05-15 13:35:23] local.ERROR: Error: اکشن مورد نظر یافت نشد {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\CommandHandler.php","line":75} 
+[2025-05-15 13:35:46] local.ERROR: Error: اکشن مورد نظر یافت نشد {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\CommandHandler.php","line":75} 
+[2025-05-15 13:37:33] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:37:39] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:38:05] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:38:09] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:38:42] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:38:45] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:40:29] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:40:33] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:40:58] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:41:03] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:42:19] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:43:03] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-05-15 13:43:33] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 

@@ -754,7 +754,7 @@
                     @foreach($playersFrom as $game)
                         <div data-tabc="{{$game->slug}}" data-parent="best-players">
                             <div class="best-players__item-main">
-                        @foreach($game->players()->take(5)->get() as $player)
+                        @foreach($game->players()->take(5)->get()->reverse() as $player)
                                     <div class="best-players__item">
                                         <div class="best-players__pic {{$player->is_online()?'best-players__online':''}}">
                                             <i class="icon-heart1 best-players__like toggleFollowEvent {{has_like($player,'active')}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"></i>

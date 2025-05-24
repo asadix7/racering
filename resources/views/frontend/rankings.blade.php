@@ -71,9 +71,9 @@
                             </span>
                         </div>
                     </div>
-                    <div class="cat-tournament__header-bottom">
+                    <div class="cat-tournament__header-bottom ">
                         <form id="rankingFilter" style="width: 100%">
-                            <div style="display: flex;justify-content: space-between">
+                            <div style="display: flex;justify-content: space-between;align-items: flex-start">
                                 <input type="hidden" value="{{ $page  }}" name="page" >
                                 <div class="cat-tournament__header-bottom-right">
                                     <div class="select select--select-cat-tournament">
@@ -122,7 +122,7 @@
                                     </div>
                                 </div>
                                 <div class="cat-tournament__header-bottom-left">
-                                    <div class="cat-tournament__header-bottom-search">
+                                    <div class="cat-tournament__header-bottom-search ranking-search">
                                         <input id="search" name="s"
                                              value=" {{ $requestData->get('s',"")}}"
                                                type="text" placeholder="جستجو">
@@ -273,6 +273,23 @@
 @endsection
 @section('script')
     <script>
+        /* input search  */
+        $('.ranking-search button').on('click', function (e) {
+            $(this).addClass('serach-cat-tournament');
+            $('.ranking-search input').css({"visibility": "visible", "opacity": "1"});
+            $('.cat-tournament__header-bottom-right .select').css({"filter": "blur(1px)"});
+            $('.cat-tournament__header-bottom-right ul li').css("pointer-events", "none");
+            e.stopPropagation();
+        });
+        $('.ranking-search input').on('click', function (e) {
+            e.stopPropagation();
+        });
+        $('body').on('click', function (e) {
+            $('.ranking-search input').css({"visibility": "hidden", "opacity": "0"});
+            $('.cat-tournament__header-bottom-right .select').css({"filter": "blur(0)", "transform": "scale(1)"});
+            $('.cat-tournament__header-bottom-right ul li').css("pointer-events", "auto");
+            $('.ranking-search button').removeClass('serach-cat-tournament');
+        });
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
 
         let filters = {
@@ -308,7 +325,7 @@
             }else {
                 delete filters['city_id'];
             }
-            doFilterAction();
+            // doFilterAction();
         });
 
         function getCities(){
@@ -349,7 +366,7 @@
             clearTimeout(typingTimer);
             typingTimer = setTimeout(function(){
                 filters['s'] = $('input#search').val();
-                doFilterAction();
+                // doFilterAction();
             }, doneTypingInterval);
         }).on('keydown', function (){
             clearTimeout(typingTimer);

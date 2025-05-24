@@ -123,7 +123,7 @@
                              *@var \App\Models\Competition\Competition $competition
                              */
                             @endphp
-                        <div class="col-xl-6 col-lg-8 col-md-12 col-24">
+                        <div class="col-xxl-6 col-lg-8 col-md-12 col-24">
                             <div class="competitions-item competitions-item--@@games-modifier">
                                 <a href="{{$competition->url()}}">
                                     <img class="competitions-item__img"
@@ -181,9 +181,10 @@
                                             </div>
                                         @else
                                             <div class="competitions-item__address">
-                                                <div>
+                                                <div style="width: 90%" class="tip__slider-content-loc">
                                                     <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                    <span>{{$competition->address}}</span>
+                                                    <address style="max-width:65%" class="tip__slider-content-loc-addr">
+                                                        {{$competition->address}}</address>
                                                 </div>
                                                 <i class="icon-map-mark"></i>
                                             </div>
@@ -400,7 +401,7 @@
                                     <div class="competitions-item__shadow">
                                         <div class="competitions-item__title">
                                             <a href="${item.creator.url}">
-                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}"  onerror="this.src='assets/img/default.jpg'">
+                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}"  onerror="this.src='/assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="${item.url}">${item.title}</a></h3>
@@ -438,15 +439,16 @@
                                                 <span>${item.remainingCapacity} نفر</span>
                                             </div>
                                         </div>`;
-                    if (item.is_online) {
+                    if (item.is_online==true) {
                         html += `<div class="competitions-item__address-custom">
                             <span class="competitions-item__address-custom__status">آنلاین</span>
-                            <div><span>${item.province}</span><span>${item.city}</span></div>
+                            <div><span>${item.province!=null ? item.province : ''}</span><span>${item.city!=null ? item.city : ''}</span></div>
                             </div>`;
                     } else {
-                        html += `<div class="competitions-item__address"><div>
+                        html += `<div class="competitions-item__address"><div style="width:90%" class="tip__slider-content-loc">
                                 <span>${item.province}</span>
-                                            <span>${item.address}</span></div>
+<address style="max-width:65%" class="tip__slider-content-loc-addr">
+${item.address}</address></div>
                                         <i class="icon-map-mark"></i>
                                    </div>`;
                     }
