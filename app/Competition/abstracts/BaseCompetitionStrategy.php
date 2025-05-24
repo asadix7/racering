@@ -62,7 +62,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
         return $competition;
     }
 
-    protected function setAdditionalData($user)
+    protected function setAdditionalData($user): void
     {
         $this->handleRules();
         $this->handleRestrictions();
@@ -95,7 +95,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
 
 
-    private function handleRules()
+    private function handleRules(): void
     {
         if (isset($this->data['rules'])) {
             $this->addRulesTextToCompetition($this->createdCompetition, $this->data);
@@ -108,25 +108,25 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
             $this->DecreaseAndFreezePrize($this->createdCompetition, $this->data, $creator);
         }
     }
-    private function handleFreezePriceCancellation($creator)
+    private function handleFreezePriceCancellation($creator): void
     {
         $this->decreaseAndFreezePriceForCancellation(
             $this->createdCompetition,$creator,$this->getCancellationSiteCommission());
     }
-    private function handleRestrictions()
+    private function handleRestrictions(): void
     {
         $this->addRestrictionsToCompetition($this->createdCompetition, $this->data);
     }
-    private function handleRetryChances()
+    private function handleRetryChances(): void
     {
         $this->addRetryChancesToCompetition($this->createdCompetition, $this->data);
     }
-    private function handleLocation()
+    private function handleLocation(): void
     {
         $this->addLocationToCompetition($this->createdCompetition, $this->data);
     }
 
-    private function handleSiteCommission()
+    private function handleSiteCommission(): void
     {
         if (!$this->createdCompetition->isDraft()) {
             $this->siteCommissionProcess($this->createdCompetition);
@@ -134,7 +134,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     }
 
 
-    public function storeProcess(array $data, User $user)
+    public function storeProcess(array $data, User $user): void
     {
         
 
@@ -190,6 +190,11 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
         $this->setCreateCompetition($competition);
 
+
+        if (isAdmin()) {
+
+            $this->addPlatformsToCompetition($this->createdCompetition, $this->data);
+        }
 
 
         //Base actions

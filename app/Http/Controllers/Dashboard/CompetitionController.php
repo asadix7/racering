@@ -259,8 +259,6 @@ class CompetitionController extends Controller
         //Collect Data to show
         $competition = $this->getCompetition($competition_id);
 
-
-
         // check access
         if (!$competition->caneEdit()) {
             abort(404);
@@ -479,7 +477,7 @@ class CompetitionController extends Controller
     {
         /** @var Competition $competition */
         $competition = Competition::query()
-            ->with(["allFrozenAssets"])
+            ->with(["allFrozenAssets","consoles"])
             ->firstWhere('id', (int) $competition_id);
         if (is_null($competition)) {
             abort(404);

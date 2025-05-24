@@ -47,7 +47,7 @@ trait CompetitionDependencyGetters
             $this->dependencies->getAwardsManager()->decreaseAndFreezePrize($Competition, $totalAwards, $creator);
         }
     }
-    protected function addPlatformsToCompetition($Competition, $data)
+    protected function addPlatformsToCompetition($Competition, $data): void
     {
         $this->dependencies->getPlatformManager()->addPlatformsToCompetition($Competition, $data);
     }
