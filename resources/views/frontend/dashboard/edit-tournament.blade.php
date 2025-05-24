@@ -444,6 +444,7 @@
                                     @endif
 
 
+
                                     @if(!$competition->isStarted() || $user->isAdmin() || $user->id ==$competition->user_id )
                                         <label {!! $user->isAdmin()?'class="admin-action"':'' !!}>
                                             {!! $user->isAdmin()?'<span><i class="icon-star-fill"></i> زمان شروع</span>':'زمان شروع' !!}
@@ -456,8 +457,14 @@
                                         <select id="form-game__platform-input" name="platforms[]" multiple>
                                             <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
                                             @foreach($competition->game()->consoles()->get() as $console)
-                                                <option value="{{$console->id}}"
-                                                        >{{$console->name('en')}}</option>
+
+
+
+                                                <option  value="{{$console->id}}"
+                                                         @if( in_array($console->id, $competition->consoles()->get()->pluck('id')->toArray()))
+                                                             selected
+                                                        @endif
+                                                >{{$console->name('en')}}</option>
                                             @endforeach
                                         </select>
                                     </label>

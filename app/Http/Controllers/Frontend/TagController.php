@@ -35,9 +35,17 @@ class TagController extends Controller
 
     }
 
-    public function load()
+    public function load(Request $request)
     {
-        return Tag::select('id as value', 'name as text')->limit(10)->get();
+        $stmt = $request->get("q");
+       return Tag::query()->select('id as value', 'name as text')
+            ->when(!empty($stmt), function ($query) use ($stmt) {
+                return $query->where('name', 'like', '%' . $stmt . '%');
+            })
+            ->limit(10)->get();
+
+
+
     }
 
 
