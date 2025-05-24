@@ -117,7 +117,7 @@
                     $('.message-body').removeClass('loading');
                 },
                 error: function (xhr){
-                    showError(xhr.status);
+                    // showError(xhr.status);
                     $('.message-body').removeClass('loading');
                 }
             });

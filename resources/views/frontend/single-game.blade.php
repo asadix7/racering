@@ -1,7 +1,7 @@
 @extends('frontend.layouts.master')
 @section('title',$game->name())
 @section('content')
-    <div class="games-menu-container">
+    <div class="games-menu-container" xmlns="http://www.w3.org/1999/html">
         <div class="container container--1500">
             <div class="row">
                 <div class="col-24">
@@ -104,9 +104,10 @@
                                         </div>
                                     @else
                                         <div class="competitions-item__address">
-                                            <div>
+                                            <div class="tip__slider-content-loc" style="width:90%">
                                                 <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                <span>{{$competition->address}}</span>
+                                                <address style="max-width:65%" class="tip__slider-content-loc-addr">
+                                                    {{$competition->address}}</address>
                                             </div>
                                             <i class="icon-map-mark"></i>
                                         </div>

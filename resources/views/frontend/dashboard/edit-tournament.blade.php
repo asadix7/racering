@@ -501,19 +501,22 @@
                                     </div>
 
                                     @if( isAdmin())
-                                        <div class="custom-checkbox">
+                                        <div class="custom-checkbox d-flex">
 
 
                                             @if($competition->is_online)
+                                                <div class="d-flex">
                                                 <input name="is_presence" value="0"
                                                        id="c33"  {{old('is_presence',$competition->is_online==1)? 'checked':''}}
                                                        type="radio">
                                                 <label for="c33">مسابقه آنلاین است</label>
+                                                </div>
                                             @endif
-
+                                                <div class="d-flex mr-5">
                                             <input name="is_presence" value="1" id="c3"
                                                    {{(bool)old('is_presence',!(bool)$competition->is_online) ? 'checked':''}} type="radio">
                                             <label for="c3">مسابقه حضوری است</label>
+                                                </div>
 
                                         </div>
 
@@ -543,8 +546,8 @@
                                                         </label>
                                                     </div>
                                                     <div id="map"></div>
-                                                    <input type="hidden" name="latitude" value="{{old('latitude',@$location['latitude'])}}">
-                                                    <input type="hidden" name="longitude" value="{{old('longitude',@$location['longitude'])}}">
+                                                    <input type="hidden" name="latitude" value="{{old('latitude',@$location['latitude']) ?? "32.63988080748667"}}">
+                                                    <input type="hidden" name="longitude" value="{{old('longitude',@$location['longitude']) ?? "53.29493522644044"}}">
                                                 </div>
                                             </div>
                                         </div>
@@ -848,7 +851,7 @@
                         lat: (latitude?latitude:32),
                         lng: (longitude?longitude:52)
                     },
-                    zoom: (latitude && longitude?16:5)
+                    zoom: (latitude && longitude?10:5)
                 },
                 apiKey: '{{config('app.map_api_key')}}'
             });

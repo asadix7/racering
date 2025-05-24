@@ -351,6 +351,12 @@
 }
 
 @media (max-width: 1500px) {
+    .results_beraket__buttom-left{
+        flex-wrap: wrap;
+    }
+    .results_beraket__buttom-left ins {
+        font-size: 35px;
+    }
     // tornoment page
     .cat-tournament {
         margin: 0 15px;
@@ -727,6 +733,9 @@
 }
 
 @media (max-width: 1200px) {
+    .results_beraket__buttom-left{
+        flex-wrap: unset;
+    }
     .history-game-body__table-item .history-game-body__table-main .table-item__top h4{
         padding-left: 0;
     }
@@ -1459,6 +1468,11 @@
 }
 
 @media (max-width: 992px) {
+    .header-panel__menu-login-panel {
+        top: 83px;
+        max-width: inherit;
+        min-width: 265px;
+    }
     .comments__form form{
         margin-right: 20px;
     button{
@@ -2470,11 +2484,7 @@
     .header-panel .header-bottom__left {
         align-items: center;
     }
-    .header-panel__menu-login-panel {
-        top: 83px;
-        max-width: inherit;
-        min-width: 265px;
-    }
+
     .match-item:not(.set-result) {
         grid-template-columns: 1fr !important;
         padding: 15px !important;
@@ -3348,7 +3358,12 @@
     }
 }
 @media (max-width: 488px) {
-
+    .box-div__footer{
+        flex-wrap: wrap;
+    }
+    .box-div__final-amount{
+        margin-top: 1rem ;
+    }
     .cat-tournament__header-bottom-left ul {
         filter: initial !important;
         transform: initial !important;

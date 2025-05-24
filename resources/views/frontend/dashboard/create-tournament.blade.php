@@ -67,7 +67,7 @@
                     </div>
 
                     <div class="form-section-two__body">
-                        <label for="form-game__name-input" class="form-game__name-input">بازی مورد نظر
+                        <label style="order:1" for="form-game__name-input" class="form-game__name-input">بازی مورد نظر
                             <select name="game_id" id="form-game__name-input">
                                 <option value="" disabled selected>بازی را انتخاب کنید</option>
                                 @foreach($games as $game)
@@ -75,14 +75,9 @@
                                 @endforeach
                             </select>
                         </label>
-                        <label for="form-game__platform-input" class="platforms1">پلتفرم ها
-                            <select name="platforms[]" id="form-game__platform-input" multiple>
-                                <option value="" disabled>پلتفرم را انتخاب کنید</option>
-                            </select>
-                        </label>
 
 
-                        <label for="form-game__entry-input">هزینه شرکت در مسابقه (بر حسب تومان)
+                        <label  style="order:2" for="form-game__entry-input">هزینه شرکت در مسابقه (بر حسب تومان)
                             <input id="form-game__entry-input" type="number"
                                    data-max="{{$maxEntryPrice}}"
                                    step="1000" class="input-text"
@@ -99,7 +94,7 @@
 
 
 
-                        <label for="form-game__time-input">زمان شروع
+                        <label  style="order:3" for="form-game__time-input">زمان شروع
                             <div class="form-game__time">
                                 <input id="form-game__time-input"
                                        value="{{is_null(old('start_at'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('start_at'))}}"
@@ -109,7 +104,7 @@
                                 <span id="form-game__time-icon" class="icon-calendar"></span>
                             </div>
                         </label>
-                        <label for="form-game__platform-input" class="platforms2">پلتفرم ها
+                        <label  style="order:4" for="form-game__platform-input" class="platforms">پلتفرم ها
                             <select name="platforms[]" id="form-game__platform-input" multiple>
                                 <option value="" disabled>پلتفرم را انتخاب کنید</option>
                             </select>

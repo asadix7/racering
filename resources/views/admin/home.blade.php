@@ -293,7 +293,7 @@
                                         <td class="wd-5p">
                                             <div class="main-img-user avatar-md">
                                                 <img alt="{{$user->displayName(false)}}" class="rounded-circle ml-3"
-                                                     src="{{$user->avatar()}}">
+                                                     src="{{$user->avatar()}}"  onerror="this.src='/assets/img/default.jpg'">
                                             </div>
                                         </td>
                                         <td>

@@ -178,7 +178,7 @@
             <div class="row p24">
                 @foreach($awards->all() as $key => $award)
 
-                    <div class="col-md-8 col-xs-22">
+                    <div class="col-md-15 col-xl-8 col-xs-22">
                         <div class="results_beraket">
                             <div class="results_beraket__top">
                                 <div class="results_beraket__top-right">

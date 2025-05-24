@@ -43,7 +43,7 @@
 
                                             <label for="">نام ریپورت کننده </label>
                                             <a  target="_blank" href="{{route('users.profile',$user['username'])}}">
-                                                <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$user->avatar()}}"  onerror="this.src='assets/img/default.jpg'">
+                                                <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$user->avatar()}}"  onerror="this.src='/assets/img/default.jpg'">
                                             </a>
                                             <a  target="_blank" class="mr-2" href="{{route('admin.users.edit',$user['id'])}}">
                                                 {!! $reportedUser->addProIcon() !!}
@@ -54,7 +54,7 @@
 
                                             <label for="">نام ریپورت شده </label>
                                             <a target="_blank" href="{{route('users.profile',$reportedUser['username'])}}">
-                                                <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$reportedUser->avatar()}}"  onerror="this.src='assets/img/default.jpg'">
+                                                <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$reportedUser->avatar()}}"  onerror="this.src='/assets/img/default.jpg'">
                                             </a>
 
                                             <a  target="_blank" class="mr-2" href="{{route('admin.users.edit',$reportedUser['id'])}}">
