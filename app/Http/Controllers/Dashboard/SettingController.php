@@ -571,38 +571,26 @@ class SettingController extends Controller
             }
             $credit = $client->getCredit();
 
-
             if ($credit <= 0) {
                 return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
-            } else {
-                $patternValues = [
-                    "code" => $token,
-                ];
-                $messageId = $client->sendPattern(
-                    "dbadw8r90z6og1x",    // pattern code
-                    "+1000300099",    // originator
-                    "$username",      // recipient
-                    $patternValues,  // pattern values
-                );
-                if ($messageId && is_int($messageId)) {
-                    return redirect()->route('dashboard.settings.set.token', ['type' => $OTPService->getDeviceType()])->with(['success' => 'پیامک برای شما ارسال شد']);
-                } else {
-                    return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
-                }
             }
-        } else {
-            try {
-                $email = $username;
-                $data  = ['code' => $token, 'name' => auth()->user()->displayName()];
-                $res   = Mail::send('mail.otp', $data, function ($message) use ($email) {
-                    $message->to($email);
-                    $message->subject(config('app.name') . ' - ' . __('auth.otpEmailSubject'));
-                });
-                return redirect()->route('dashboard.settings.set.token', ['type' => $OTPService->getDeviceType()])->with(['success' => 'ایمیل تاییدیه برای شما ارسال شد']);
-            } catch (\Exception $e) {
-                return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال ایمیل تاییدیه"]);
+            $patternValues = [
+                "code" => $token,
+            ];
+            $messageId = $client->sendPattern(
+                "dbadw8r90z6og1x",    // pattern code
+                "+1000300099",    // originator
+                "$username",      // recipient
+                $patternValues,  // pattern values
+            );
+            if ($messageId && is_int($messageId)) {
+                return redirect()->route('dashboard.settings.set.token', ['type' => $OTPService->getDeviceType()])->with(['success' => 'پیامک برای شما ارسال شد']);
             }
+            return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
         }
+
+        return $this->sendMail($username, $token, $OTPService);
+
     }
 
 
@@ -763,5 +751,22 @@ class SettingController extends Controller
         return  UserProfileGame::where([
               'account_name' => $account_name,
               'console_id'   => $consoleID])->count() > 0;
+    }
+
+    private function sendMail($username, $token, $OTPService)
+    {
+        try {
+            $email = $username;
+            $data  = ['code' => $token, 'name' => auth()->user()->displayName()];
+            $res   = Mail::send('mail.otp', $data, function ($message) use ($email) {
+                $message->to($email);
+                $message->subject(config('app.name') . ' - ' . __('auth.otpEmailSubject'));
+            });
+            return redirect()->route('dashboard.settings.set.token',
+                ['type' => $OTPService->getDeviceType()])->with(['success' => 'ایمیل تاییدیه برای شما ارسال شد']);
+        } catch (\Exception $e) {
+            return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال ایمیل تاییدیه"]);
+        }
+
     }
 }
