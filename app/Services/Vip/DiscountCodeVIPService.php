@@ -8,6 +8,7 @@ use App\Models\CompetitionDiscountCode;
 use App\Models\FrozenAssets;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -82,11 +83,14 @@ class DiscountCodeVIPService
 
     }
 
+    /**
+     * @throws \Exception
+     */
     protected function freezeAmountForDiscount(User $user, Competition $competition, float $amount): FrozenAssets
     {
         // فرض می‌کنیم موجودی کافی است
         if ($user->wallet < $amount) {
-            throw new \Exception("Insufficient funds in wallet.");
+            throw new Exception("موجودی کافی نیست .");
         }
 
         $user->wallet -= (int)$amount;
