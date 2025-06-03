@@ -108,6 +108,7 @@ $(function () {
 			$(".final-amountnumber ins").text(currentPrice);
 			$(".select-chance .btn-input").prop("disabled", false);
 		} else {
+			$(".select-chance .btn-input").prop("disabled", false);
 			input.val(0);
 			$(".final-amountnumber ins").text(
 				price.toFixed(0).replace(/\d(?=(\d{3})$)/g, "$&,")

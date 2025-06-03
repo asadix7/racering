@@ -13,8 +13,8 @@
         @endif
     @endif
     @if($matches->count() > 0)
-        <div class="container">
-            <div class="brackets">
+        <div class="container" >
+            <div class="brackets" id="draggable" style="cursor: move;user-select:none;position: relative">
                 @php($counter = 1)
 
 
@@ -73,6 +73,53 @@
         </div>
     @endif
 </div>
+<script>
+    // JavaScript to handle dragging
+    const draggable = document.getElementById('draggable');
+    let isDragging = false;
+    let currentX;
+    let currentY;
+    let initialX;
+    let initialY;
+
+    // Mouse down event to start dragging
+    draggable.addEventListener('mousedown', startDragging);
+
+    function startDragging(e) {
+        initialX = e.clientX - currentX;
+        initialY = e.clientY - currentY;
+        isDragging = true;
+
+        // Add event listeners for dragging and stopping
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('mouseup', stopDragging);
+    }
+
+    function drag(e) {
+        if (isDragging) {
+            e.preventDefault(); // Prevent default behaviors like text selection
+            currentX = e.clientX - initialX;
+            currentY = e.clientY - initialY;
+
+            // Update the element's position
+            draggable.style.left = currentX + 'px';
+            // draggable.style.top = currentY + 'px';
+        }
+    }
+
+    function stopDragging() {
+        isDragging = false;
+        // Remove event listeners when dragging stops
+        document.removeEventListener('mousemove', drag);
+        // document.removeEventListener('mouseup', stopDragging);
+    }
+
+    // Initialize position
+    currentX = 0;
+    currentY = 0;
+    draggable.style.left = '0px';
+    draggable.style.top = '0px';
+</script>
         <script>
             document.querySelectorAll('.matchItem[data-number]').forEach(outerDiv => {
             const num = parseInt(outerDiv.getAttribute('data-number'));

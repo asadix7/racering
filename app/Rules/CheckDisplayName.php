@@ -31,6 +31,8 @@ class CheckDisplayName implements Rule
 
     public function message()
     {
-        return  'برای شرکت در مسابقه نام نمایشی  الزامی است  ';
+        return  `برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+  `;
     }
 }

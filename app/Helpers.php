@@ -145,7 +145,7 @@ function getBanner($key): string // example Key : blog.first
     $key = "app.theme.banners.{$key}";
     if (config()->has($key) && config($key . '.active')) {
         $banner = collect(config($key));
-        return "<a href='{$banner->get('url')}'><img src='{$banner->get('picture')}'></a>";
+        return "<a href='{$banner->get('url')}'><img style='width:100%' src='{$banner->get('picture')}'></a>";
     } else {
         return '';
     }

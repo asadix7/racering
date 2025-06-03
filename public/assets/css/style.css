@@ -9019,6 +9019,9 @@ input.input-text {
 
 /* Mobile: Sidebar hidden off-screen */
 @media (max-width: 992px) {
+    #draggable{
+        position: unset !important;
+    }
     .right-sidebar__profile .profile-top{
         margin-top: 45px !important;
     }
@@ -9110,7 +9113,7 @@ input.input-text {
     background: #dd293f !important;
     color: white !important;
 }
-.form-game__name-input .selectize-dropdown {
+.form-game__name-input .selectize-dropdown-content {
     max-height: 115px !important;
     overflow: auto;
 }
@@ -9199,19 +9202,12 @@ input.input-text {
 .swiper-slide:hover{
     z-index:10;
 }
-.platforms1{
-    display: none;
-}
-.platforms2{
-    display: block;
-}
+
 @media (max-width: 1500px) {
-    .platforms1{
-        display: block;
+    .platforms{
+        order: 1;
     }
-    .platforms2{
-        display: none;
-    }
+
 }
 .isReply .comments__content{
     background: #f4f4f4;
@@ -9226,6 +9222,12 @@ input.input-text {
 }
 .replies-container .isReply .comments__date {
     background-color: #f4f4f4 !important;;
+}
+@media (min-width: 1500px) {
+    .col-xxl-6 {
+        flex: 0 0 25%;
+        max-width: 25%;
+    }
 }
 /**
  * selectize.css (v0.12.6)
@@ -22981,7 +22983,7 @@ input[type=radio]:not(.switch):after {
 }
 .results_beraket__buttom-left ins {
   color: #dd293f;
-  font-size: 55px;
+  font-size: 45px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -23193,9 +23195,6 @@ input[type=radio]:not(.switch):after {
   font-size: 14px;
   font-weight: 700;
   padding: 33px 0 31px;
-}
-.ranking-tables tr {
-  position: relative;
 }
 .ranking-tables tr:before {
   content: "";
@@ -24292,7 +24291,7 @@ input[type=radio]:not(.switch):after {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -32px;
+  bottom: -8px;
   background-color: #e7ecf2;
   height: 1px;
 }
@@ -25428,7 +25427,6 @@ input[type=radio]:not(.switch):after {
   /* Separator between dropdown items */
   /* Icon spacing in dropdown */
   /* Text styling in dropdown */
-  /* Remove default margins for col classes */
 }
 .profile .media-type form {
   width: 100%;
@@ -26737,10 +26735,6 @@ input[type=radio]:not(.switch):after {
 .profile .comments__dropdown-item span {
   flex-grow: 1;
 }
-.profile [class*=col-] {
-  margin: 0;
-  padding: 0;
-}
 
 .contact-us__header-top {
   display: flex;
@@ -27301,6 +27295,12 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 1500px) {
+  .results_beraket__buttom-left {
+    flex-wrap: wrap;
+  }
+  .results_beraket__buttom-left ins {
+    font-size: 35px;
+  }
   .cat-tournament {
     margin: 0 15px;
   }
@@ -27627,6 +27627,9 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 1200px) {
+  .results_beraket__buttom-left {
+    flex-wrap: unset;
+  }
   .history-game-body__table-item .history-game-body__table-main .table-item__top h4 {
     padding-left: 0;
   }
@@ -28291,6 +28294,11 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 992px) {
+  .header-panel__menu-login-panel {
+    top: 83px;
+    max-width: inherit;
+    min-width: 265px;
+  }
   .comments__form form {
     margin-right: 20px;
   }
@@ -29201,11 +29209,6 @@ input[type=radio]:not(.switch):after {
   .header-panel .header-bottom__left {
     align-items: center;
   }
-  .header-panel__menu-login-panel {
-    top: 83px;
-    max-width: inherit;
-    min-width: 265px;
-  }
   .match-item:not(.set-result) {
     grid-template-columns: 1fr !important;
     padding: 15px !important;
@@ -30007,6 +30010,12 @@ input[type=radio]:not(.switch):after {
   }
 }
 @media (max-width: 488px) {
+  .box-div__footer {
+    flex-wrap: wrap;
+  }
+  .box-div__final-amount {
+    margin-top: 1rem;
+  }
   .cat-tournament__header-bottom-left ul {
     filter: initial !important;
     transform: initial !important;

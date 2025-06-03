@@ -104,9 +104,11 @@
                                         </div>
                                     @else
                                         <div class="competitions-item__address">
-                                            <div>
+                                            <div class="tip__slider-content-loc" style="width: 90%">
                                                 <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                <span>{{$competition->address}}</span>
+                                                <address style="max-width:65%" class="tip__slider-content-loc-addr">
+                                                    {{$competition->address}}
+                                                </address>
                                             </div>
                                             <i class="icon-map-mark"></i>
                                         </div>
@@ -156,7 +158,7 @@
             </a>
         </div>
         <div class="row">
-            <div class="rankings-games row p28">
+            <div class="rankings-games row w-100 p28">
                 @foreach($players as $player)
                     <div class="col-xl-6 col-lg-8 col-md-12 col-24">
                     <div style="width: unset;margin-bottom: 28px;box-shadow: 0 1px 5px 5px rgba(140, 160, 180, 0.23)" class="rankings-game-item ml-0 ">
@@ -168,7 +170,7 @@
                         <a href="{{$player->url()}}">{{$player->displayName(true)}}</a>
                         <a href="{{$player->url()}}">{{$player->username}}@</a>
                     </div>
-                    <p>{{$player->status()}}<p>
+                    <p style="min-height: 40px;">{{$player->status()}}<p>
                         @if(count($skills = $player->gameSkills(6)))
                             <div class="rankings-game-item__professional">
                                 <span>حرفه ایی در </span>
