@@ -322,8 +322,11 @@ class BlogController extends Controller
 
     public function reportComment(Request $request)
     {
+
+        $commentId = (int) $request->get('id');
         $result  = [];
-        $comment = Comment::find($request->get('id'));
+        $comment = Comment::query()->find($commentId);
+        dd($comment);
 
         $existingReport = $comment->reportcomments()->where('user_id', auth()->user()->id)->first();
 
