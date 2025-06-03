@@ -39,6 +39,7 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="game_id">
                                     <option disabled selected hidden value="">بازی</option>
+                                    <option value="0">همه </option>
                                     @foreach($games as $game)
                                         <option value="{{$game->id}}">{{$game->name()}}</option>
                                     @endforeach
@@ -47,6 +48,8 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="type">
                                     <option  disabled selected hidden value="">نوع بازی</option>
+                                    <option value="0">همه </option>
+
                                     @foreach(config('app.competitionTypes') as $type)
                                         <option value="{{$type['type_id']}}">{{$type['name']}}</option>
                                     @endforeach
@@ -55,8 +58,10 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="category_id">
                                     <option  selected value="">ژانر</option>
+                                    <option value="0">همه </option>
+
                                     @foreach($categories as $category)
-                                    <option value="{{$category->id}}">{{$category->name}}</option>
+                                        <option value="{{$category->id}}">{{$category->name}}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -75,6 +80,7 @@
                             <div class="select select--select-cat-tournament">
                                 <select name="console_id">
                                     <option  disabled selected hidden value="">پلتفرم</option>
+                                    <option value="0">همه </option>
                                     @foreach($consoles as $console)
                                         <option value="{{$console->id}}">{{$console->name()}}</option>
                                     @endforeach
@@ -110,8 +116,8 @@
                             </div>
                         </div>
                     </div>
+                </div>
             </div>
-        </div>
         </div>
         <div class="cat-tournament__content">
             @if(count($competitions) > 0)
@@ -119,108 +125,107 @@
                     <div class="row p28">
                         @foreach($competitions as $competition)
                             @php
-                             /**
-                             *@var \App\Models\Competition\Competition $competition
-                             */
+                                /**
+                                *@var \App\Models\Competition\Competition $competition
+                                */
                             @endphp
-                        <div class="col-xl-6 col-lg-8 col-md-12 col-24">
-                            <div class="competitions-item competitions-item--@@games-modifier">
-                                <a href="{{$competition->url()}}">
-                                    <img class="competitions-item__img"
-                                         src="{{$competition->thumbnail()}}"
-                                         alt="{{$competition->title}}">
-                                </a>
-                                <div class="competitions-item__des">
-                                    <div class="competitions-item__shadow">
-                                        <div class="competitions-item__title">
-                                            <a href="{{$competition->creator()->url()}}">
-                                                <img src="{{$competition->creator()->avatar()}}"
-                                                     alt="{{$competition->creator()->displayName(false)}}"
-                                                     onerror="this.src='/assets/img/default.jpg'">
-                                            </a>
-                                            <div>
-                                                <h3><a href="{{$competition->url()}}">{{$competition->title}}</a></h3>
-                                                <a href="{{$competition->creator()->url()}}" class="creator">{{$competition->creator()->displayName(true)}}</a>
-                                            </div>
-                                        </div>
-                                        <ul class="competitions-item__specifications">
-                                            <li>
-                                                <span>بازی</span>
-                                                <a href="{{$competition->game()->url()}}">{{$competition->game()->name()}}</a>
-                                            </li>
-                                            <li>
-                                                <span>سطح</span>
-                                                <span>{{$competition->level()}}</span>
-                                            </li>
-                                            <li>
-                                                <span>نوع بازی</span>
-                                                <span>{{$competition->type()->get('name')}}</span>
-                                            </li>
-                                            <li>
-                                                <span>تاریخ شروع</span>
-                                                <span>{{verta($competition->start_at)->format('Y.n.j')}}</span>
-                                            </li>
-                                        </ul>
-                                        <div class="competitions-item__capacity">
-                                            <div>
-                                                <span>ظرفیت کلی   :</span>
-                                                <span>{{$competition->capacity}} نفر</span>
-                                            </div>
-                                            <div>
-                                                <span>باقی مانده   :</span>
-                                                <span>{{$competition->remainingCapacity()}} نفر</span>
-                                            </div>
-                                        </div>
-                                        @if($competition->is_online)
-                                            <div class="competitions-item__address-custom">
-                                                <span class="competitions-item__address-custom__status">آنلاین</span>
+                            <div class="col-xl-6 col-lg-8 col-md-12 col-24">
+                                <div class="competitions-item competitions-item--@@games-modifier">
+                                    <a href="{{$competition->url()}}">
+                                        <img class="competitions-item__img"
+                                             src="{{$competition->thumbnail()}}"
+                                             alt="{{$competition->title}}">
+                                    </a>
+                                    <div class="competitions-item__des">
+                                        <div class="competitions-item__shadow">
+                                            <div class="competitions-item__title">
+                                                <a href="{{$competition->creator()->url()}}">
+                                                    <img src="{{$competition->creator()->avatar()}}"
+                                                         alt="{{$competition->creator()->displayName(false)}}">
+                                                </a>
                                                 <div>
-                                                    <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                    <span>{{ $competition->city() != null ? $competition->city()->name : '' }} </span>
+                                                    <h3><a href="{{$competition->url()}}">{{$competition->title}}</a></h3>
+                                                    <a href="{{$competition->creator()->url()}}" class="creator">{{$competition->creator()->displayName(true)}}</a>
                                                 </div>
                                             </div>
-                                        @else
-                                            <div class="competitions-item__address">
+                                            <ul class="competitions-item__specifications">
+                                                <li>
+                                                    <span>بازی</span>
+                                                    <a href="{{$competition->game()->url()}}">{{$competition->game()->name()}}</a>
+                                                </li>
+                                                <li>
+                                                    <span>سطح</span>
+                                                    <span>{{$competition->level()}}</span>
+                                                </li>
+                                                <li>
+                                                    <span>نوع بازی</span>
+                                                    <span>{{$competition->type()->get('name')}}</span>
+                                                </li>
+                                                <li>
+                                                    <span>تاریخ شروع</span>
+                                                    <span>{{verta($competition->start_at)->format('Y.n.j')}}</span>
+                                                </li>
+                                            </ul>
+                                            <div class="competitions-item__capacity">
                                                 <div>
-                                                    <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                    <span>{{$competition->address}}</span>
+                                                    <span>ظرفیت کلی   :</span>
+                                                    <span>{{$competition->capacity}} نفر</span>
                                                 </div>
-                                                <i class="icon-map-mark"></i>
+                                                <div>
+                                                    <span>باقی مانده   :</span>
+                                                    <span>{{$competition->remainingCapacity()}} نفر</span>
+                                                </div>
                                             </div>
-                                        @endif
-                                    </div>
-                                    <div class="competitions-item__award">
-                                        <div>
-                                            <span>جایزه :</span>
-                                            @if(($prize = $competition->allPrizes()) > 0)
-                                                <ins>{{$prize}}</ins>
-                                                <span>تومان</span>
+                                            @if($competition->is_online)
+                                                <div class="competitions-item__address-custom">
+                                                    <span class="competitions-item__address-custom__status">آنلاین</span>
+                                                    <div>
+                                                        <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
+                                                        <span>{{ $competition->city() != null ? $competition->city()->name : '' }} </span>
+                                                    </div>
+                                                </div>
                                             @else
-                                                <span>ندارد</span>
+                                                <div class="competitions-item__address">
+                                                    <div>
+                                                        <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
+                                                        <span>{{$competition->address}}</span>
+                                                    </div>
+                                                    <i class="icon-map-mark"></i>
+                                                </div>
                                             @endif
                                         </div>
-                                        <div>
-                                            <span>ورودی :</span>
-                                            @if(($price = $competition->entry_price) == 0)
-                                                <span>رایگان</span>
-                                            @else
-                                                <ins>{{number_format($price)}}</ins>
-                                                <span>تومان</span>
-                                            @endif
+                                        <div class="competitions-item__award">
+                                            <div>
+                                                <span>جایزه :</span>
+                                                @if(($prize = $competition->allPrizes()) > 0)
+                                                    <ins>{{$prize}}</ins>
+                                                    <span>تومان</span>
+                                                @else
+                                                    <span>ندارد</span>
+                                                @endif
+                                            </div>
+                                            <div>
+                                                <span>ورودی :</span>
+                                                @if(($price = $competition->entry_price) == 0)
+                                                    <span>رایگان</span>
+                                                @else
+                                                    <ins>{{number_format($price)}}</ins>
+                                                    <span>تومان</span>
+                                                @endif
+                                            </div>
                                         </div>
-                                    </div>
-                                    <div class="competitions-item__notify">
-                                        @if(has_like($competition,'active'))
-                                        <a class="heart-active toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال شده</a>
-                                       @else
-                                            <a class="heart toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال کردن</a>
+                                        <div class="competitions-item__notify">
+                                            @if(has_like($competition,'active'))
+                                                <a class="heart-active toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال شده</a>
+                                            @else
+                                                <a class="heart toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال کردن</a>
 
-                                        @endif
-                                        <a href="{{$competition->url()}}">{{$competition->status()['name']}}</a>
+                                            @endif
+                                            <a href="{{$competition->url()}}">{{$competition->status()['name']}}</a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
                         @endforeach
                     </div>
                 </div>
@@ -400,7 +405,7 @@
                                     <div class="competitions-item__shadow">
                                         <div class="competitions-item__title">
                                             <a href="${item.creator.url}">
-                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}"  onerror="this.src='assets/img/default.jpg'">
+                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}">
                                             </a>
                                             <div>
                                                 <h3><a href="${item.url}">${item.title}</a></h3>
@@ -485,5 +490,6 @@
                 $('.cat-tournament__content .container .row').append(html);
             }
         }
+
     </script>
 @endsection
