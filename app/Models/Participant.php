@@ -204,7 +204,7 @@ class Participant extends Model
                 /** @var MatchModelTrait $match */
                 if ($match->winner() == 'tie') {
                     $carry['draw']++;
-                } elseif ($match->winner()?->id == $this?->id) {
+                } elseif ( $match->winner()?->id == $this?->id && $match->IsCountableWinne()) {
                     $carry['win']++;
                 } else {
                     $carry['lose']++;
