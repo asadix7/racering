@@ -98,12 +98,10 @@ class CommentController extends Controller
             ->groupBy('user_id')
             ->pluck('user_id')
             ->map(function ($userId) {
-                return['id' => $userId, "name" => User::find($userId)->username];
+                $userData = User::query()->find($userId);
+                $username = empty($userData) ? "" : $userData->username;
+                return['id' => $userId, "name" => $username];
             });
-
-
-
-
         return view('admin.comments', ['comments' => $commentsRows,
             'uniqueUserNames'                     => $uniqueUserNames,
         ]);
