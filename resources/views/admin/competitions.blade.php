@@ -63,7 +63,6 @@
                                                             {{ $requestData->get('user_id')== $allCreator->id ? ' selected' : ''}}
                                                             value="{{$allCreator->id}}">{{$allCreator->username}}</option>
                                                 @endforeach
-
                                             </select>
                                         </div>
 
