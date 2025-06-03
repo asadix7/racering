@@ -10,6 +10,7 @@ use App\Services\Vip\DiscountCodeVIPService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
@@ -42,9 +43,13 @@ class CompetitionCouponController extends Controller
     }
     public function store(CompetitionDiscountRequest $request): \Illuminate\Http\RedirectResponse
     {
-        $this->discountCodeService->createDiscountCode( $this->user, $request->competition_id, $request->offValue);
+        try {
+            $this->discountCodeService->createDiscountCode( $this->user, $request->competition_id, $request->offValue);
+            return redirect()->route('dashboard.competitionCoupon.list')->with(['success' => 'با موفقیت ثبت شد ', ]);
 
-        return redirect()->route('dashboard.competitionCoupon.list')->with(['success' => 'با موفقیت ثبت شد ', ]);
+        }catch (Exception $exception){
+            return Redirect::back()->withErrors(['message' => $exception->getMessage()]);
+        }
 
     }
 
