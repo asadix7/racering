@@ -35,13 +35,13 @@
             @endif
         @endif
 
-            {{--        @if($tweet->report <= 0)--}}
+            @if($tweet->report() <= 0)
             <div title="گزارش خطا" class="comments__like ml-0 ml-lg-2 report_comment"
-                 data-type="Comment" data-id="{{$tweet->id}}">
+                 data-type="Tweet" data-id="{{$tweet->id}}">
                 <i class="icon-alert"></i>
                 <span>گزارش خطا</span>
             </div>
-        {{--@endif--}}
+            @endif
 
 
         <div class="comments__like ml-0 ml-lg-2 attachedComment"
@@ -73,9 +73,9 @@
                     </div>
                 @endif
             @endif
-        @if($tweet->report <= 0)
+        @if($tweet->report() <= 0)
             <div title="گزارش خطا" class="comments__like comments__dropdown-item report_comment"
-                 data-type="Comment" data-id="{{$tweet->id}}">
+                 data-type="Tweet" data-id="{{$tweet->id}}">
                 <i class="icon-alert"></i>
                 <span>گزارش خطا</span>
             </div>

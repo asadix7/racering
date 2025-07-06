@@ -7,6 +7,8 @@ use App\Models\BlogPost;
 use App\Models\Category;
 use App\Models\Comment;
 use App\Models\Options;
+use App\Models\ReportComment;
+use App\Models\Tweet;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -322,26 +324,55 @@ class BlogController extends Controller
 
     public function reportComment(Request $request)
     {
+        $itemId = (int) $request->get('id');
+        $type = $request->get('type', 'Comment'); // Default to Comment for backward compatibility
+        $result = [];
 
-        $commentId = (int) $request->get('id');
-        $result  = [];
-        $comment = Comment::query()->find($commentId);
-        dd($comment);
+        // Determine the model class based on type
+        $modelClass = null;
+        switch ($type) {
+            case 'Comment':
+                $modelClass = Comment::class;
+                break;
+            case 'Tweet':
+                $modelClass = Tweet::class;
+                break;
+            default:
+                $result['ok'] = false;
+                $result['msg'] = 'نوع گزارش نامعتبر است';
+                return $result;
+        }
 
-        $existingReport = $comment->reportcomments()->where('user_id', auth()->user()->id)->first();
+        // Find the item to report
+        $item = $modelClass::find($itemId);
 
-        if ($comment && !$existingReport) {
-            $report = $comment->reportcomments()->create([
-                'user_id'    => auth()->user()->id,
-                'comment_id' => $comment->id,
+        if (!$item) {
+            $result['ok'] = false;
+            $result['msg'] = 'آیتم مورد نظر یافت نشد';
+            return $result;
+        }
+
+        // Check if user already reported this item
+        $existingReport = ReportComment::where([
+            'reportable_type' => $modelClass,
+            'reportable_id' => $itemId,
+            'user_id' => auth()->user()->id
+        ])->first();
+
+        if (!$existingReport) {
+            $report = ReportComment::create([
+                'user_id' => auth()->user()->id,
+                'reportable_type' => $modelClass,
+                'reportable_id' => $itemId,
             ]);
 
-            $result['ok']  = true;
-            $result['msg'] = 'با موفقیت ثبت شد ';
+            $result['ok'] = true;
+            $result['msg'] = 'با موفقیت ثبت شد';
         } else {
-            $result['ok']  = false;
-            $result['msg'] = 'گزارش شما قبلا ثبت شده است ';
+            $result['ok'] = false;
+            $result['msg'] = 'گزارش شما قبلا ثبت شده است';
         }
+
         return $result;
     }
 
