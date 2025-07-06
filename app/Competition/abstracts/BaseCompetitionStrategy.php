@@ -147,6 +147,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
         $this->setAdditionalData($user);
 
 
+
         $this->addPlatformsToCompetition($this->createdCompetition, $this->data);
 
         $this->handleSiteCommission();
@@ -179,7 +180,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
         if (isAdmin()) {
             if ($data['slug'] ?? '') {
-                $competitionCollect['slug'] = $data['slug'];
+                $competitionCollect['slug'] = $data['‍slug'];
             }
         }
 
@@ -191,10 +192,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
         $this->setCreateCompetition($competition);
 
 
-        if (isAdmin()) {
-
-            $this->addPlatformsToCompetition($this->createdCompetition, $this->data);
-        }
+        $this->addPlatformsToCompetition($this->createdCompetition, $this->data);
 
 
         //Base actions
