@@ -87,7 +87,7 @@
 
                 @if($tweet->report() <= 0)
                 <div title="گزارش خطا" class="comments__like ml-0 ml-lg-2 report_comment"
-                     data-type="Tweet"  data-type="Tweet"  data-type="Tweet" data-id="{{$tweet->id}}">
+                     data-type="Tweet" data-id="{{$tweet->id}}">
                     <i class="icon-alert"></i>
                     <span>گزارش خطا</span>
                 </div>
