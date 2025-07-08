@@ -67,8 +67,7 @@ class Kernel extends ConsoleKernel
         })->everyMinute();
 
         $schedule->job(new UpdateCompetitionStatusJob)->everyMinute();
-
-        $schedule->job(new SendInactiveUserNotificationJob)->everyFiveMinutes();
+        $schedule->job(new SendInactiveUserNotificationJob)->daily();
 
 
     }
