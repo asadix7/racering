@@ -27,7 +27,7 @@ class EliminationBaseCompetitionStrategy extends BaseCompetitionStrategy impleme
         $competition = $params["competition"];
 
         /** @var Competition $competition */
-        $matches = $competition->matches()->orderByRaw('ISNULL(end_at), end_at ASC')
+        $matches = $competition->matches()->orderByRaw('ISNULL(end_at), created_at ASC')
             ->get()
             ->groupBy("step");
 
@@ -52,6 +52,7 @@ class EliminationBaseCompetitionStrategy extends BaseCompetitionStrategy impleme
 
     public function renderBracketView(Competition $competition, Collection $matches, $params = [])
     {
+
         // Returning the HTML content for the elimination matches view.
         return   view('frontend.layouts.Competition.EliminationInfo.BracketTab', [
             'competition' => $competition,

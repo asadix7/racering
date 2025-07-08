@@ -1309,10 +1309,10 @@ class Competition extends Model
 
 
     public function getBothSideNull(){
-
         return $this->matches()
-            ->where('host_id', null)
-            ->where('guest_id', null)
+            ->whereNull('host_id')
+            ->whereNull('guest_id')
+            ->where('step', 1) // Focus on first step matches
             ->get();
     }
 
