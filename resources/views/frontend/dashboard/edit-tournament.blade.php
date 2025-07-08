@@ -1353,6 +1353,7 @@
             const match = $(this).parents('.match-item');
             const id = match.data('id');
             const result = JSON.parse(match.attr('data-result'));
+            let haveBye = !(result.host.exists) || !(result.guest.exists);
 
             // iS League
 
@@ -1407,7 +1408,7 @@
                                 </div>
                             </label>
                             <label class="checkbox ended">
-                                <input name="is_end" value="1" ${result.status.code === 5 ? 'checked' : ''} type="checkbox">
+                                <input name="is_end" value="1" ${(result.status.code === 5 || haveBye) ? 'checked' : ''} type="checkbox">
                                 مسابقه به پایان رسید
                             </label>
 
