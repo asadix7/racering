@@ -791,7 +791,7 @@
                     return pdate.format(self.format);
                 },
                 initialValue: false,
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
                         enabled: true
@@ -1214,7 +1214,7 @@
                 formatter: function (unix) {
                     $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
                 },
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
                         enabled: true
@@ -1294,7 +1294,7 @@
                         return pdate.format(self.format);
                     },
                     initialValue: false,
-                    calendarType: 'gregorian',
+                    calendarType: 'persian',
                     toolbox: {
                         calendarSwitch: {
                             enabled: true
