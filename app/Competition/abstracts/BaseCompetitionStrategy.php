@@ -180,7 +180,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
         if (isAdmin()) {
             if ($data['slug'] ?? '') {
-                $competitionCollect['slug'] = $data['‍slug'];
+                $competitionCollect['slug'] = $data['slug'];
             }
         }
 
