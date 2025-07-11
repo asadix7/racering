@@ -347,8 +347,17 @@ class CompetitionController extends Controller
         $matchesView = $this->competitionService->generateMatchView($competition->type, $params);
 
 
-        if ( $competition->currentStep() == Competition::FIRST_STEP) {
-            $competition->fixNullMatches();
+        if ( $competition->currentStep() == Competition::FIRST_STEP &&
+            $competition->isElimination() ) {
+         //   dd($competition->type());
+            try {
+                $competition->fixNullMatches();
+            }catch (\Exception $exception){
+                Log::channel('debug')->error('Error: ' . $exception->getMessage(), [
+                    'file' => $exception->getFile(),
+                    'line' => $exception->getLine(),
+                ]);
+            }
         }
 
 

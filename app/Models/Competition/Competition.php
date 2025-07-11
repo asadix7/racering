@@ -1241,7 +1241,7 @@ class Competition extends Model
     }
 
 
-    public function fixNullMatches($maxAttempts = 6)
+    public function fixNullMatches($maxAttempts = 8)
     {
 
         $attempt = 0;
