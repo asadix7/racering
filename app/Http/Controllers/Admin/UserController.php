@@ -208,7 +208,7 @@ class UserController extends Controller
             $birthday = convert2english($birthday);
         }
 
-        //  dd($birthday);
+        $birthday = Gdate(explode("/",$birthday));
 
         //Create User
         $user                    = new User();
