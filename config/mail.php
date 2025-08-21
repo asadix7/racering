@@ -42,18 +42,29 @@ return [
     'mailers' => [
         'smtp' => [
             'transport'  => 'smtp',
-            'encryption' => env('MAIL_ENCRYPTION', 'tls'),
+            #'encryption' => env('MAIL_ENCRYPTION', 'tls'),
             #   'host'       => env('MAIL_HOST', 'smtp.mailgun.org'),
             #'port'       => env('MAIL_PORT', 587),
             #'username'   => env('MAIL_USERNAME'),
             #'password'   => "963963@#Sd",
+            'encryption' => config('mail.mailers.smtp.encryption', 'tls'),
 
+            'host'       => config('mail.mailers.smtp.host', 'smtp.mailgun.org'),
+            'port'       => config('mail.mailers.smtp.port', 587),
+            'username'   => config('mail.mailers.smtp.username'),
+            'password'   => config('mail.mailers.smtp.password'),
+
+            'timeout'    => null,
+            'auth_mode'  => null,
+        ],
+
+        'custom' => [
+            'transport'  => 'smtp',
+            'encryption' => env('MAIL_ENCRYPTION', 'tls'),
             'host'       => config('mail.custom.host', 'smtp.mailgun.org'),
             'port'       => config('mail.custom.port', 587),
             'username'   => config('mail.custom.username'),
             'password'   => config('mail.custom.password'),
-
-
             'timeout'    => null,
             'auth_mode'  => null,
         ],
@@ -97,7 +108,7 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'info@atorit.com'),
+        'address' => env('MAIL_FROM_ADDRESS', 'support@atorit.com'),
         'name'    => env('MAIL_FROM_NAME', 'Atorit'),
     ],
 
