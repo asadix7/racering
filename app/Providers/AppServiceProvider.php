@@ -124,14 +124,27 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
+        try {
+            $smtpConfig = [
+                'host' => Options::firstWhere('key', 'smtp_server')?->value ?? 'smtp.mailgun.org',
+                'port' => Options::firstWhere('key', 'smtp_port')?->value ?? 587,
+                'username' => Options::firstWhere('key', 'smtp_user')?->value ?? null,
+                'password' => Options::firstWhere('key', 'smtp_pass')?->value ?? null,
+            ];
+            Config::set('mail.mailers.smtp.host', $smtpConfig['host']);
+            Config::set('mail.from.address', $smtpConfig['username']);
+            Config::set('mail.mailers.smtp.port', $smtpConfig['port']);
+            Config::set('mail.mailers.smtp.username', $smtpConfig['username']);
+            Config::set('mail.mailers.smtp.password', $smtpConfig['password']);
+            Config::set('mail.mailers.smtp.encryption', 'tls');
+            //dd(config('mail.mailers.smtp'));
 
-        $smtpConfig = [
-            'host'       => Options::firstWhere('key', 'smtp_server')->value ?? 'smtp.mailgun.org',
-            'port'       => Options::firstWhere('key', 'smtp_port')->value ?? 587,
-            'username'   => Options::firstWhere('key', 'smtp_user')->value ?? null,
-            'password'   => Options::firstWhere('key', 'smtp_pass')->value ?? null,
-        ];
-        Config::set('mail.custom', $smtpConfig);
+          //  Config::set('mail.custom', $smtpConfig);
+         //   dd($smtpConfig, config('mail.custom'), config('mail.mailers.custom'));
+
+        } catch (\Exception $e) {
+            \Log::error('Failed to set SMTP config: ' . $e->getMessage());
+        }
 
 
     }

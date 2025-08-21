@@ -18,10 +18,13 @@ use App\Http\Controllers\Frontend\TagController;
 use App\Http\Controllers\Profile\BlockController;
 use App\Jobs\SendInactiveUserNotificationJob;
 use App\Models\Competition\Competition;
+use App\Models\Console;
+use App\Models\Game;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Route;
+use App\Models\Options;
 
 /*
 |--------------------------------------------------------------------------
@@ -136,8 +139,6 @@ Route::view('/moderators', 'frontend.moderators')->name('moderators');
 Route::get('/', ['as' => 'home', 'uses' => 'App\Http\Controllers\Frontend\HomeController@index']); // Home Page
 
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); // Dashboard Home Page
-
-
 
 
 // FAQ Pages

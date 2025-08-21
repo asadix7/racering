@@ -365,10 +365,10 @@ class SettingController extends Controller
 
         //
         //
-        //Username:	mail@atorit.atorit.com
+        //Username:	mail@atorit.ivahid.com
         //Password:	963963@#Sd
-        //POP/IMAP Server:	mail.atorit.atorit.com
-        //SMTP Server:	mail.atorit.atorit.com port 587
+        //POP/IMAP Server:	mail.atorit.ivahid.com
+        //SMTP Server:	mail.atorit.ivahid.com port 587
 
 
         $smtp_user        = Options::firstWhere('key', 'smtp_user');

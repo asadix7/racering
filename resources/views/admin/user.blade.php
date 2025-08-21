@@ -373,7 +373,7 @@
                                     <select name="gameid[]" class="form-control">
                                         <option value="">انتخاب کنید</option>
                                         @foreach($consoles as $game)
-                                            <option value="{{$game->id}}" {{$profileGame->console_id === $game->id?'selected':''}}>{{$game->name}}</option>
+                                            <option value="{{$game->id}}" {{$profileGame->console_id == $game->id? 'selected':''}}>{{$game->name}}</option>
                                         @endforeach
                                     </select>
                                 </div>
@@ -456,16 +456,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row row-sm">
-                        <div class="col-md-3">
-                            <label class="form-label">شماره کارت</label>
-                        </div>
-                        <div class="col-md-9">
-                            <div class="form-group">
-                                <input type="text" class="form-control" name="cart-number" placeholder="شماره کارت" value="{{ $user->cart_number ?? '' }}">
-                            </div>
-                        </div>
-                    </div>
+
 
                 </div>
                 <div class="form-group">
@@ -574,8 +565,8 @@
                     @foreach($documents as $document)
                     <div class="col-md-2">
                         <figure class="documents mt-1 mr-auto ml-auto mb-1 rounded overflow-hidden">
-                            <a class="glightbox" title="{{config("app.identityKeys.{$document->key}")}}" href="{{asset($document->mediaUrl('original'))}}">
-                                <img alt="{{config("app.identityKeys.{$document->key}")}}" src="{{asset($document->mediaUrl('thumb'))}}"/>
+                            <a class="glightbox" title="{{config("app.identityKeys.{$document->key}")}}" href="{{asset("uploads/".$document->mediaUrl('original'))}}">
+                                <img alt="{{config("app.identityKeys.{$document->key}")}}" src="{{asset("uploads/".$document->mediaUrl('thumb'))}}"/>
                             </a>
                         </figure>
                         <div class="form-select">
@@ -617,6 +608,10 @@
                                 اطلاعات حساب بانکی
                             </div>
                             <div class="card-body">
+                                <div class="d-flex">
+                                    <p class="col-md-3 text-muted">شماره کارت</p>
+                                    <p class="col-md-9 card-text text-center ltr">{{$user->cart_number}}</p>
+                                </div>
                                 <div class="d-flex">
                                     <p class="col-md-3 text-muted">شماره حساب</p>
                                     <p class="col-md-9 card-text text-center ltr">{{$card->account_number}}</p>

@@ -154,7 +154,6 @@ class RoleController extends Controller
         } catch (\Exception $e) {
 
             return back()->withErrors(['error' =>$e->getMessage()]);
-
         }
     }
 

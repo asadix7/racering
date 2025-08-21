@@ -14,15 +14,21 @@
                 <nav>
                     <ul class="header-top__right-menus">
                         <li><a href="{{route('home')}}">صفحه اصلی</a></li>
-                        @foreach(\App\Models\Page::where('publish',1)->get() as $page)
-                            <li class="{{ $loop->last ? "header-top__new-menu" : "" }}"><a href="/{{ $page->slug }}">
+                        @foreach(config('app.nav-menu')['main-menu'] as $link)
+                            <li class="{{ $loop->last ? "header-top__new-menu" : "" }}"><a href="{{ $link['url'] }}">
                                     <i></i>
-                                    {{ $page->title }}
+                                    {{$link['title']}}
                                 </a></li>
-                            <li>
+                            @endforeach
+                        {{--@foreach(\App\Models\Page::where('publish',1)->get() as $page)--}}
+                            {{--<li class="{{ $loop->last ? "header-top__new-menu" : "" }}"><a href="/{{ $page->slug }}">--}}
+                                    {{--<i></i>--}}
+                                    {{--{{ $page->title }}--}}
+                                {{--</a></li>--}}
+                            {{--<li>--}}
 
 
-                        @endforeach
+                        {{--@endforeach--}}
                                 <form action="/search/"  onsubmit="event.preventDefault(); window.location.href = '/search/' + this.querySelector('input[name=search]').value;">
 
                                 <div class="cat-tournament__header-bottom-search header-search">
@@ -115,32 +121,15 @@
     </div>
     <div class="mega-menu-site-responsive__body" id="res-menu-body">
         <ul>
-            <li>
-                <a href="/faq" title="">
-                    راهنمای کاربران
+            @foreach(config('app.nav-menu')['main-menu'] as $link)
+                <li>
+                    <a href="/{{$link['url']}}" title="">
+                        {{$link['title']}}
 
-                </a>
-            </li>
-            <li>
-                <a href="/pricing" title="">
-                    تعرفه ها
-                </a>
-            </li>
-            <li>
-                <a href="/documentation" title="">
-                    مستندات
-                </a>
-            </li>
-            <li>
-                <a href="/about-us" title="">
-                    درباره ما
-                </a>
-            </li>
-            <li>
-                <a href="/sponsors" title="">
-                    اسپانسر ها
-                </a>
-            </li>
+                    </a>
+                </li>
+                @endforeach
+
             <nav class="header-bottom__left-menu">
                 <ul>
                     <li><a href="#">

@@ -165,7 +165,7 @@ function userChatListCardComponents(userData) {
         : false;
     return `<li class="user-card ${isActive}" data-id="${chat_id}">
                 <div class="user-card__img ${isOnline ? "active-user" : ""}">
-                    <img src="${avatar}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                    <img src="${avatar}" alt="">
                 </div>
                 <div class="user-card__info">
                     <h2 class="username">${displayName}</h2>
@@ -218,7 +218,7 @@ function userListCount({ type, count }) {
 
 
 $(".chat-main").on("click", ".user-card", function () {
-    currentChatId = $(this).data("id");
+    let currentChatId = $(this).data("id");
     $('.user-card').removeClass('active');
     $(this).addClass("active");
     const url = new URL(window.location.href);
@@ -337,6 +337,7 @@ function ChatCardComponent({ id, contentType, message, seen, from_id ,Isme, date
     }
 
 
+
     let tickTemplate =  manageMessagesTick(isMe,seen)
 
     return `<div class="chat-card ${isMe ? "me" : "user"} ${
@@ -353,18 +354,21 @@ function ChatCardComponent({ id, contentType, message, seen, from_id ,Isme, date
 }
 
 function manageMessagesTick(isMe,seen){
-
-    if(isMe && !seen){
-        return `
-                <i class="icon-check"></i>
-           `;
+    let  showDoubleTick = false
+    if(isMe){
+        if(parseInt(seen)===1){
+            showDoubleTick = true
+        }
     }else{
-        return `
-                <i class="icon-check"></i>
-                <i class="icon-check"></i>
-          `;
+        showDoubleTick = true
     }
 
+    if(showDoubleTick){
+        return `<i class="icon-check"></i>
+                <i class="icon-check"></i>`;
+    }else{
+        return `<i class="icon-check"></i> `;
+    }
 }
 
 function isScrolledIntoView(elem) {
@@ -377,9 +381,9 @@ function isScrolledIntoView(elem) {
     return elemBottom <= docViewBottom && elemTop >= docViewTop;
 }
 
-$(".chat-history__body").scroll(function () {
 
-    $(".chat-card").each(function () {
+$(".chat-history__body").on("scroll click", function () {
+
         if (isPartiallyVisible($(this))) {
             let seen = $(this).data("seen");
             let userMessage = $(this).hasClass("user");
@@ -395,7 +399,6 @@ $(".chat-history__body").scroll(function () {
                 );
             }
         }
-    });
 });
 
 function seenMessageRequest(messageID, chatID, callback) {

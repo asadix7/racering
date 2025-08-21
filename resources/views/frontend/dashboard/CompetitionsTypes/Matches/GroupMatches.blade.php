@@ -208,7 +208,7 @@
             formatter: function (unix) {
                 $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
             },
-            calendarType: 'gregorian',
+            calendarType: 'persian',
             toolbox: {
                 calendarSwitch: {
                     enabled: true

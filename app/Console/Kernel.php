@@ -31,7 +31,11 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
 
+
+
         $schedule->call(function () {
+
+
             // برای دریافت داده های نمودار نسبت شرکت کننده ها به ظرفیت کل مسابقات
             $chart_id     = 1;
             $competitions = Competition::where('status', '=', '2')->orWhere('status', '3')->orWhere('status', '4')->whereBetween('created_at', [date('Y-m-d H:i:s', time()), date('Y-m-d H:i:s', time() - 2592000)])->get();
@@ -63,8 +67,7 @@ class Kernel extends ConsoleKernel
         })->everyMinute();
 
         $schedule->job(new UpdateCompetitionStatusJob)->everyMinute();
-
-        //$schedule->job(new SendInactiveUserNotificationJob)->everyFiveMinutes();
+        $schedule->job(new SendInactiveUserNotificationJob)->daily();
 
 
     }

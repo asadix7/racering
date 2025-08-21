@@ -208,7 +208,7 @@ class UserController extends Controller
             $birthday = convert2english($birthday);
         }
 
-        //  dd($birthday);
+        $birthday = Gdate(explode("/",$birthday));
 
         //Create User
         $user                    = new User();
@@ -308,27 +308,9 @@ class UserController extends Controller
             'cards.*.status' => ['integer', 'in:' . implode(',', array_keys((array)config('app.identifyStatuses')))],
         ];
 
+
+
         $isVIP = $request->get('isVIP');
-        $user->is_VIP = $isVIP;
-
-        if ($isVIP) {
-            // تنظیم تاریخ انقضای VIP برای یک هفته بعد
-            $expiredAt = now()->addWeek();
-            $meta = $user->meta()->firstOrNew(['key' => 'isPro']);
-            $meta->value = json_encode([
-                'expired_at' => $expiredAt->toDateTimeString(),
-            ]);
-            $meta->save();
-        }
-        else {
-            // حذف تاریخ انقضا اگر کاربر VIP نیست
-            $meta = $user->meta()->firstWhere(['key' => 'isPro']);
-            if ($meta) {
-                $meta->delete();
-            }
-        }
-
-
 
 
         if ($request->get('tab') == 'profileForm') {
@@ -514,29 +496,49 @@ class UserController extends Controller
 
             if ($validator->fails()) {
                 $errors = $validator->messages();
-
-
                 return back()->with('status', ['returnTo' => 'settings', 'class' => 'alert-warning', 'type' => 'warning', 'message' => 'مشکلی در اعتبارسنجی بوجود آمده'])->withErrors($errors);
             }
-            else {
-                //Save Game Rankings
-                foreach ((array)$request->get('gameRankings') as $game_id => $gameRank) {
-                    $game = Game::find($game_id);
-                    if (!is_null($game)) {
-                        //TODO: inaj bayad dorsot beshe va
 
-                        $user->rankAction($game_id, $gameRank);
-                    }
+            $user->is_VIP = $isVIP;
+
+
+            //Save Game Rankings
+            foreach ((array)$request->get('gameRankings') as $game_id => $gameRank) {
+                $game = Game::find($game_id);
+                if (!is_null($game)) {
+                    //TODO: inaj bayad dorsot beshe va
+
+                    $user->rankAction($game_id, $gameRank);
                 }
-                $user->save();
-
-                $identified        = $user->meta()->firstOrNew(['key' => 'identified']);
-                $identified->value = $request->get('identified') == 'on' ? "1" : "0";
-                $identified->save();
-
-
-                return back()->with('status', ['returnTo' => 'settings', 'class' => 'alert-success', 'type' => 'success', 'message' => 'تنظیمات حساب با موفقیت ذخیره شد']);
             }
+            $user->save();
+
+            $identified        = $user->meta()->firstOrNew(['key' => 'identified']);
+            $identified->value = $request->get('identified') == 'on' ? "1" : "0";
+            $identified->save();
+
+
+            if ($isVIP) {
+                // تنظیم تاریخ انقضای VIP برای یک هفته بعد
+                $expiredAt = now()->addWeek();
+                $meta = $user->meta()->firstOrNew(['key' => 'isPro']);
+                $meta->value = json_encode([
+                    'expired_at' => $expiredAt->toDateTimeString(),
+                ]);
+
+                $meta->save();
+            }
+            else {
+                // حذف تاریخ انقضا اگر کاربر VIP نیست
+                $meta = $user->meta()->firstWhere(['key' => 'isPro']);
+                if ($meta) {
+                    $meta->delete();
+                }
+            }
+
+
+            return back()->with('status', ['returnTo' => 'settings', 'class' => 'alert-success', 'type' => 'success', 'message' => 'تنظیمات حساب با موفقیت ذخیره شد']);
+
         }
         elseif ($request->get('tab') == 'financial') {
             try {

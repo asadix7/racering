@@ -9,6 +9,7 @@ use App\Models\Options;
 use App\Models\SmsToken;
 use App\Models\User;
 use App\Models\UserProfileGame;
+use App\Rules\Filtering;
 use App\Rules\PhoneNumber;
 use App\Rules\Username;
 use App\Services\OTPService;
@@ -32,6 +33,7 @@ class SettingController extends Controller
 {
     //Get Authenticated User
     private User  $user;
+    private $completion = 0;
     public function __construct()
     {
         $this->middleware('auth');
@@ -40,12 +42,47 @@ class SettingController extends Controller
             return $next($request);
         });
     }
-
+    private function isTabComplete($tab)
+    {
+        $user = $this->user;
+        switch ($tab) {
+            case 'user':
+                return !is_null($user->phone) &&
+                    ($user->allow_change_user_name() || !is_null($user->username));
+            case 'password':
+                return !$user->allow_change_pass();
+            case 'games-id':
+                return !$user->profileGames->isEmpty();
+            case 'authentication':
+                return $this->user->identified();
+            case 'phone-verify':
+                return !is_null($user->phone_verified_at) && !is_null($user->email_verified_at);
+            default:
+                return true;
+        }
+    }
     // Settings
     public function settings()
     {
+
         $games    = Game::all();
         $consoles = Console::all();
+        $activeTabs = ['user','password','games-id', 'authentication','phone-verify'];
+        $currentTab = 'user';
+        foreach ($activeTabs as $key =>$tab)
+        {
+            if (!$this->isTabComplete($tab))
+            {
+                $activeTabs = array_slice($activeTabs,0,$key+1);
+                $currentTab = $tab;
+                break;
+            }
+            else{
+                $this->completion+=20;
+            }
+
+        }
+
 
         $provinces = [];
         if ($this->user->country) {
@@ -64,6 +101,9 @@ class SettingController extends Controller
 
         return view('frontend.dashboard.settings', [
             'user'          => $this->user,
+            'activeTabs' => $activeTabs,
+            'currentTab' => $currentTab,
+            'completion' => $this->completion,
             'provinces'     => $provinces,
             'games'         => $games,
             'consoles'      => $consoles,
@@ -93,11 +133,11 @@ class SettingController extends Controller
     public function updateSettings(Request $request)
     {
         $validations = [
-            'displayName'         => ['nullable', 'string', 'max:24'],
+            'displayName'         => ['nullable', 'string', 'max:24', new Filtering()],
             'email'               => ['nullable', 'email:rfc,dns', 'regex:/^([a-z0-9\+_\-]+)(\.[a-z0-9\+_\-]+)*@([a-z0-9\-]+\.)+[a-z]{2,6}$/ix'],
             'phone'               => ['nullable', 'numeric', new PhoneNumber()],
             'avatar'              => ['nullable', 'file', 'max:2048', 'mimes:png,jpg,jpeg'],
-            'biography'           => ['nullable', 'string', 'max:255'],
+            'biography'           => ['nullable', 'string', 'max:255', new Filtering()],
             'email_chats'         => ['nullable', 'string', 'in:on,off'],
             'email_notifications' => ['nullable', 'string', 'in:on,off'],
             'feed_subscription'   => ['nullable', 'string', 'in:on,off'],
@@ -268,7 +308,7 @@ class SettingController extends Controller
         $gameUsername = $request->input('gameUsername');
 
         $validations = [
-            'gameid.*'   => 'required',
+            'gameid.*'   => ['required', new Filtering()],
             'gameUsername.*' => 'required',
         ];
         $validator = Validator::make($request->all(), $validations);
@@ -340,12 +380,12 @@ class SettingController extends Controller
                 'first_name'    => ['required', 'string', 'max:255'],
                 'last_name'     => ['required', 'string', 'max:255'],
                 'code_melli'    => [$require_meli_authentication, 'string', 'max:10', 'min:10'],
-                'cart_number'   => [$require_bankCart_authentication, 'string', 'max:16', 'min:16'],
+                'cart_number'   => [$require_bankCart_authentication, 'string', /*'max:16', 'min:16'*/],
                 'nationalCard'  => [$require_meliPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'selfiePicture' => [$require_selfiPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'bank_name'     => [$require_bankName_authentication, 'string', 'max:32'],
-                'bank_account'  => [$require_bankAccountNumber_authentication, 'numeric', 'digits_between:30,35'],
-                'bank_iban'     => [$require_bankSheba_authentication, 'numeric', 'digits_between:15,32'],
+                'bank_account'  => [$require_bankAccountNumber_authentication, 'numeric', /*'digits_between:30,35'*/],
+                'bank_iban'     => [$require_bankSheba_authentication, 'numeric', /*'digits_between:15,32'*/],
 
                 'clubPicture' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'clubZipcode' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
@@ -440,6 +480,37 @@ class SettingController extends Controller
     private function uploadDocument($request, $file_id)
     {
         if ($request->hasFile($file_id)) {
+            $userId = $this->user->id;
+            $folder = "identify/{$userId}";
+            $originalFile = $request->file($file_id)->store($folder, "public");
+            $hashName  = getFileName($request->file($file_id)->hashName());
+            $extension = $request->file($file_id)->getClientOriginalExtension();
+            $thumbnail = "{$folder}/{$hashName}-thumbnail.{$extension}";
+            $storage = Storage::disk("public");
+            createThumbnail(
+                $storage->path($originalFile),
+                227,
+                167,
+                $storage->path($thumbnail)
+            );
+
+            // ذخیره در دیتابیس
+            $this->user->identity()->create([
+                'key'   => $file_id,
+                'value' => [
+                    'original' => $originalFile,
+                    'thumb'    => $thumbnail,
+                ],
+                "created_at" => Carbon::now(),
+            ]);
+        }
+    }
+
+
+
+    private function olduploadDocument($request, $file_id)
+    {
+        if ($request->hasFile($file_id)) {
             $originalFile = $request->file($file_id)->store("{$this->user->id}", "private");
             $hashName     = getFileName($request->file($file_id)->hashName());
             $thumbnail    = "{$this->user->id}/" . $hashName . '-thumbnail.' . $request->file($file_id)->getClientOriginalExtension();
@@ -448,8 +519,8 @@ class SettingController extends Controller
             $this->user->identity()->create([
                 'key'   => $file_id,
                 'value' => [
-                    'original' => '/private/' . $originalFile,
-                    'thumb'    => '/private/' . $thumbnail,
+                        'original' => '/private/' . $originalFile,
+                        'thumb'    => '/private/' . $thumbnail,
                 ],
                 "created_at" => Carbon::now(),
             ]);
@@ -488,7 +559,7 @@ class SettingController extends Controller
     public function updateStatus(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'user_status' => ['nullable', 'string', 'max:255'],
+            'user_status' => ['nullable', 'string', 'max:255',new Filtering()],
         ]);
         if ($validator->fails()) {
             return [
@@ -539,38 +610,26 @@ class SettingController extends Controller
             }
             $credit = $client->getCredit();
 
-
             if ($credit <= 0) {
                 return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
-            } else {
-                $patternValues = [
-                    "code" => $token,
-                ];
-                $messageId = $client->sendPattern(
-                    "dbadw8r90z6og1x",    // pattern code
-                    "+1000300099",    // originator
-                    "$username",      // recipient
-                    $patternValues,  // pattern values
-                );
-                if ($messageId && is_int($messageId)) {
-                    return redirect()->route('dashboard.settings.set.token', ['type' => $OTPService->getDeviceType()])->with(['success' => 'پیامک برای شما ارسال شد']);
-                } else {
-                    return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
-                }
             }
-        } else {
-            try {
-                $email = $username;
-                $data  = ['code' => $token, 'name' => auth()->user()->displayName()];
-                $res   = Mail::send('mail.otp', $data, function ($message) use ($email) {
-                    $message->to($email);
-                    $message->subject(config('app.name') . ' - ' . __('auth.otpEmailSubject'));
-                });
-                return redirect()->route('dashboard.settings.set.token', ['type' => $OTPService->getDeviceType()])->with(['success' => 'ایمیل تاییدیه برای شما ارسال شد']);
-            } catch (\Exception $e) {
-                return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال ایمیل تاییدیه"]);
+            $patternValues = [
+                "code" => $token,
+            ];
+            $messageId = $client->sendPattern(
+                "dbadw8r90z6og1x",    // pattern code
+                "+1000300099",    // originator
+                "$username",      // recipient
+                $patternValues,  // pattern values
+            );
+            if ($messageId && is_int($messageId)) {
+                return redirect()->route('dashboard.settings.set.token', ['type' => $OTPService->getDeviceType()])->with(['success' => 'پیامک برای شما ارسال شد']);
             }
+            return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
         }
+
+        return $this->sendMail($username, $token, $OTPService);
+
     }
 
 
@@ -731,5 +790,22 @@ class SettingController extends Controller
         return  UserProfileGame::where([
               'account_name' => $account_name,
               'console_id'   => $consoleID])->count() > 0;
+    }
+
+    private function sendMail($username, $token, $OTPService)
+    {
+        try {
+            $email = $username;
+            $data  = ['code' => $token, 'name' => auth()->user()->displayName()];
+            $res   = Mail::send('mail.otp', $data, function ($message) use ($email) {
+                $message->to($email);
+                $message->subject(config('app.name') . ' - ' . __('auth.otpEmailSubject'));
+            });
+            return redirect()->route('dashboard.settings.set.token',
+                ['type' => $OTPService->getDeviceType()])->with(['success' => 'ایمیل تاییدیه برای شما ارسال شد']);
+        } catch (\Exception $e) {
+            return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال ایمیل تاییدیه"]);
+        }
+
     }
 }

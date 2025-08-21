@@ -138,6 +138,7 @@ trait NotifiableSmsTrait
             'setResult'           => "eou3d1rmujep9bq",
             'matchTime'           => "i0ke9mc9f91aiwr",
             'announcement'        => "u5tl60biehrqdn5",
+            'ticketAnnouncement'        => "j919iabkr4xg6ad",
             'register'            => "ibjvi05imdih9ch",
             'StartGame'           => "qv7juvsbgvbimc6",
         ];

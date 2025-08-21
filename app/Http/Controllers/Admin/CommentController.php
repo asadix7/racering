@@ -31,7 +31,7 @@ class CommentController extends Controller
         $fromDate = $toDate = '';
 
 
-        $comments = Comment::with(['commentable',"user"])->orderByRaw('publish = 0, created_at ASC')
+        $comments = Comment::with(['commentable',"user"])->orderByRaw('publish = 0, created_at DESC')
 
             ->when($from && $to, function ($query) use ($from,$to) {
                 $fromDate = $this->convertToGregorianDate($from);
@@ -98,12 +98,10 @@ class CommentController extends Controller
             ->groupBy('user_id')
             ->pluck('user_id')
             ->map(function ($userId) {
-                return['id' => $userId, "name" => User::find($userId)->username];
+                $userData = User::query()->find($userId);
+                $username = empty($userData) ? "" : $userData->username;
+                return['id' => $userId, "name" => $username];
             });
-
-
-
-
         return view('admin.comments', ['comments' => $commentsRows,
             'uniqueUserNames'                     => $uniqueUserNames,
         ]);
@@ -148,8 +146,7 @@ class CommentController extends Controller
         $from = $request->from ?? 0; // مقدار user_id مورد نظر
         $to   = $request->to   ?? 0; // مقد
 
-
-        $reports = ReportComment::with(['comment', 'user'])->orderBy('created_at', 'ASC');
+        $reports = ReportComment::with(['reportable', 'user'])->orderBy('created_at', 'ASC');
         $rows = $reports->paginate(config('app.admin.pagination_limit'))->withQueryString();
 
 

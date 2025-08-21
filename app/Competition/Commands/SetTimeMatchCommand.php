@@ -49,10 +49,10 @@ class SetTimeMatchCommand implements Command
 
         $this->match = $this->getMatchData($competition, $this->request->match_id);
 
-
-        if ($this->request->get("isThird")) {
+        if ($this->match->start_at_update_count>3) {
             return  $this->setRequestForOwnerSetTime($competition, $this->match);
         }
+        $this->match->start_at_update_count->increment();
 
         return  $this->playerMatchConversionProcess($competition);
     }

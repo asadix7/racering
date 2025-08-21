@@ -54,11 +54,12 @@ class MatchesController extends Controller
         $skip                  = ($page - 1) * self::MATCHES_PER_PAGE;
 
         try {
+
             $eloquentBuilderResult = $this->matchesService->setActiveModel($request, $this->user);
 
 
             $result['countAll'] = $eloquentBuilderResult->count();
-            $result['items']    = $eloquentBuilderResult->orderBy("created_at", 'ASC')->skip($skip)->take(self::MATCHES_PER_PAGE)
+            $result['items']    = $eloquentBuilderResult->reorder()->orderBy('start_at', 'asc')->skip($skip)->take(self::MATCHES_PER_PAGE)
                 ->get()->map(function ($match) {
                     return $this->getTableCell($match);
                 });

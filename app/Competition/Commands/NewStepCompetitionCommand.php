@@ -97,13 +97,21 @@ class NewStepCompetitionCommand implements Command
 
         //  dd($matches);e077f1d3-6f92-45a8-b748-352ecaec9187
 
-        //Find Alive Players
-        $players      = collect();
+        // Sort matches by creation time to maintain bracket order
+        $sortedMatches = $matches->sortBy('created_at');
+
+        //Find Alive Players and Losers in bracket order
+        $winners = collect();
         $LoserPlayers = collect();
+
         /** @var Matches $match */
-        foreach ($matches as $match) {
+        foreach ($sortedMatches as $index => $match) {
             if (!is_null($match->winner) && $match->winner !== 'tie') {
-                $players->push($match->winner());
+                $winners->push([
+                    'player' => $match->winner(),
+                    'match_id' => $match->id,
+                    'bracket_position' => $index // Use index as bracket position
+                ]);
             }
             if (!is_null($loserData = $match->loser())) {
                 $LoserPlayers->push($loserData);
@@ -112,30 +120,85 @@ class NewStepCompetitionCommand implements Command
 
         $this->invokeNotificationForLosersEliminationMatch($competition, $LoserPlayers);
 
-
         //Check Game finish  Create New Matches
-        if ($players->count() === 1) {
+        if ($winners->count() === 1) {
             // end tournament action
             $competition->endAction();
             //    $this->setCompetitionLogsForEnding($competition);
         } else {
-            //Save Records
+            //Save Records with proper bracket pairing
             $records = [];
-            foreach ($players->chunk(2) as $data) {
-                $values    = $data->values()->pluck('id')->toArray();
-                $records[] = [
-                    'step'     => $newStep,
-                    'host_id'  => @$values[0],
-                    'guest_id' => @$values[1],
-                ];
+
+            // Pair winners in bracket order: (1st,2nd), (3rd,4th), (5th,6th), etc.
+            // This ensures that winners from adjacent matches in the bracket face each other
+            // Example: Winner of Match1 vs Winner of Match2, Winner of Match3 vs Winner of Match4
+            for ($i = 0; $i < $winners->count(); $i += 2) {
+                $player1 = $winners->get($i);
+                $player2 = $winners->get($i + 1);
+
+                if ($player1 && $player2) {
+                    $records[] = [
+                        'step'     => $newStep,
+                        'host_id'  => $player1['player']->id,
+                        'guest_id' => $player2['player']->id,
+                    ];
+                }
             }
-            $newMatches = $competition->matches()->createMany($records);
+
+            // Create matches one by one with incremental timestamps to maintain bracket order
+            $newMatches = collect();
+            $baseTime = now();
+
+            foreach ($records as $index => $record) {
+                // Add small time difference (seconds) to maintain proper bracket order
+                $record['created_at'] = $baseTime->copy()->addSeconds($index);
+                $record['updated_at'] = $record['created_at'];
+
+                $match = $competition->matches()->create($record);
+                $newMatches->push($match);
+            }
+
             if ($newMatches->count() === 1) { // Last Match
                 $newMatches->first()->update(['is_final' => 1]);
             }
+
+            // Log bracket progression for debugging
+            $this->logBracketProgression($currentStep, $sortedMatches, $winners, $newMatches);
         }
 
         $competition->placementCalculator();
+    }
+
+    /**
+     * Debug method to log bracket progression
+     */
+    private function logBracketProgression($currentStep, $matches, $winners, $newMatches = null)
+    {
+        if (config('app.debug')) {
+            \Log::info("Bracket Progression - Step {$currentStep}", [
+                'current_matches' => $matches->map(function($match) {
+                    return [
+                        'id' => $match->id,
+                        'host' => $match->host ? $match->host->displayName() : 'BYE',
+                        'guest' => $match->guest ? $match->guest->displayName() : 'BYE',
+                        'winner' => $match->winner(),
+                        'created_at' => $match->created_at
+                    ];
+                }),
+                'winners' => $winners->map(function($winner) {
+                    return [
+                        'player' => $winner['player']->displayName(),
+                        'bracket_position' => $winner['bracket_position']
+                    ];
+                }),
+                'new_matches' => $newMatches ? $newMatches->map(function($match) {
+                    return [
+                        'host' => $match->host ? $match->host->displayName() : 'BYE',
+                        'guest' => $match->guest ? $match->guest->displayName() : 'BYE',
+                    ];
+                }) : null
+            ]);
+        }
     }
 
 

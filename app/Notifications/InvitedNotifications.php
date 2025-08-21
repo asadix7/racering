@@ -52,7 +52,7 @@ class InvitedNotifications extends Notification
 
     public function via($notifiable)
     {
-        return [LogChannel::class, 'database', "mail"];
+        return [LogChannel::class, 'database',/* "mail"*/];
     }
 
     /**

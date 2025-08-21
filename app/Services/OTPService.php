@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Exception;
 use App\Exceptions\OTPErrors;
 use App\Models\SmsToken;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 
 class OTPService

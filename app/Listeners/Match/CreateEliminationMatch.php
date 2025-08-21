@@ -189,8 +189,9 @@ class CreateEliminationMatch
     private function createMatches(array $groups, Competition $competition)
     {
         $matchData = [];
+        $baseTime = now();
 
-        foreach ($groups as $group) {
+        foreach ($groups as $index => $group) {
 
             $host_id = ($group[0] == 'Bye') ? null : $group[0];
             $guest_id =isset($group[1]) && $group[1] != 'Bye' ? $group[1] : null;
@@ -201,12 +202,15 @@ class CreateEliminationMatch
                 return;
             }
 
+
             $matchData[] = [
                 'id'             => Str::uuid()->toString(), // تولید UUID برای id
                 'competition_id' => $competition->id,
                 'step'           => 1,
                 'host_id'        => $host_id, // تبدیل Bye به null
                 'guest_id'       => $guest_id, // تبدیل Bye به null
+                "created_at"     =>  $baseTime->copy()->addSeconds($index),
+                "updated_at"     =>  $baseTime,
             ];
         }
 

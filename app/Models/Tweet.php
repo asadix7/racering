@@ -57,6 +57,25 @@ class Tweet extends Model
         return $this->morphMany(Like::class, 'likeable');
     }
 
+    public function reports()
+    {
+        return $this->morphMany(\App\Models\ReportComment::class, 'reportable');
+    }
+
+    public function report()
+    {
+        try {
+            $login_user = auth()->user()->id ?? 0;
+            return \App\Models\ReportComment::where([
+                'reportable_type' => self::class,
+                'reportable_id' => $this->id,
+                'user_id' => $login_user
+            ])->count();
+        } catch (\Exception $e) {
+            return 0;
+        }
+    }
+
     public function data($loadReplies = true, $repliesPerPage = 5)
     {
         $repliesData = [];
@@ -139,6 +158,12 @@ class Tweet extends Model
         return $repliesData;
     }
 
+
+
+    public function url()
+    {
+        return $this->user->url();
+    }
 
 
     protected static function boot()

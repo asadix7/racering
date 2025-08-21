@@ -213,7 +213,7 @@
     <!-- Custom Web Page Scripts -->
 
     <!-- TinyMCE-->
-    <script src="{{asset('assets/admin/plugins/tinymce/tinymce.min.js')}}"></script>
+    <script src="{{asset('assets/js/tinymce/tinymce.min.js')}}"></script>
 
     <!-- Dropzone Js -->
     <script src="{{asset('assets/admin/plugins/dropzone/dropzone.min.js')}}"></script>
@@ -233,7 +233,7 @@
                 language: 'fa',
                 min_height: 500,
                 content_css: `{{asset('assets/admin/plugins/tinymce/content.css')}}`,
-                fontsize_formats: "8pt 10pt 12pt 14pt 18pt 24pt 36pt",
+                font_size_formats: '8px 9px 10px 11px 12px 13px 14px 15px 16px 17px 18px 19px 20px 21px 22px',
                 toolbar: 'formatselect | ' +
                     'fontsizeselect | bold italic | forecolor backcolor | alignright aligncenter ' +
                     'alignleft alignjustify | outdent indent bullist numlist | ' +

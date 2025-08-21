@@ -114,6 +114,27 @@
                                     </li>`;
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
                         response.competitions.forEach(function(competition){
+                            let color;
+                            switch (competition.status.status_id) {
+                                case 1:
+                                    color = 'text-primary';
+                                    break;
+                                case 2:
+                                    color = 'pink'
+                                    break;
+                                case 3:
+                                    color = 'green';
+                                    break;
+                                case 4:
+                                    color = 'text-secondary';
+                                    break;
+                                case 5:
+                                    color = 'text-danger';
+                                    break;
+                                case 6:
+                                    color = 'text-warning';
+                                    break;
+                            }
                             let processBarValue = competition.status.name == "تمام شده" ? ~"100%" : "40%";
 
                             html += `<li class="matches-body__table-item">
@@ -128,7 +149,7 @@
                                             </div>
                                             <h4 data-value="تاریخ" class="table-item__top-date">${competition.createdAt}</h4>
                                             <h4 data-value="جایزه" class="table-item__top-date">${competition.allPrizes}</h4>
-                                            <h4 data-value="وضعیت" class="table-item__top-status green">${competition.status.name}</h4>
+                                            <h4 data-value="وضعیت" class="table-item__top-status ${color}">${competition.status.name}</h4>
                                             <div  data-value="پیشرفت" class="table-item__top-progress">
                                                 <div class="progress__container"><div style="width: ${processBarValue}" class="progress__container-value"></div></div>
                                             </div>

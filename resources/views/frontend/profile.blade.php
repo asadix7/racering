@@ -743,7 +743,12 @@
                                                      style="height: 33.6px; margin-bottom: 11px;">
                                                     <span>{{$profileGame->account_name}}</span>
 
-                                                    <em> {{$profileGame->console->name}}</em>
+                                                        <?php if (isset($profileGame->console->name)): ?>
+                                                                <em> {{$profileGame->console->name}}</em>
+
+                                                        <?php  endif; ?>
+
+
 
 
                                                 </div>

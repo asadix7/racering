@@ -34,7 +34,7 @@ class Invite extends Model
             $this->status = $status;
             $this->save();
         }
-        return $status;
+        return (int) $status;
     }
     public function inviter()
     {

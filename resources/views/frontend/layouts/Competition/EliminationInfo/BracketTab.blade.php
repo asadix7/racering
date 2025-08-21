@@ -19,8 +19,12 @@
 
 
 
-                @foreach($matches->when($competition->HasStepAble(), function ($query) {
-                                return $query->groupBy('step');
+                @foreach($matches->when($competition->HasStepAble(), function ($collection) {
+                                return $collection->groupBy('step')->map(function($stepMatches) {
+                                    return $stepMatches->sortBy('created_at');
+                                });
+                            }, function ($collection) {
+                                return collect([$collection]);
                             }) as $step)
                     <div>
 

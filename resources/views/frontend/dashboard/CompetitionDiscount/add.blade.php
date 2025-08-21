@@ -101,7 +101,7 @@
                     pdate.formatPersian = this.persianDigit;
                     return pdate.format(self.format);
                 },
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
                         enabled: true

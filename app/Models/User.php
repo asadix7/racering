@@ -18,13 +18,16 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Morilog\Jalali\Jalalian;
 use Spatie\Permission\Traits\HasRoles;
+use Tymon\JWTAuth\Contracts\JWTSubject;
 
-class User extends Authenticatable
+
+class User extends Authenticatable implements JWTSubject
 {
     use HasFactory;
     use Notifiable;
     use SoftDeletes;
     use HasRoles;
+
 
 
     /**
@@ -34,7 +37,18 @@ class User extends Authenticatable
      */
 
 
+    /**
+     * JWT required methods
+     */
+    public function getJWTIdentifier()
+    {
+        return $this->getKey(); // Return user primary key
+    }
 
+    public function getJWTCustomClaims()
+    {
+        return []; // Optional custom claims
+    }
 
     public const ABOUT_EXCERPT_LENGTH = 150;
     public const PRIVATE_PROFILE      = 1;
@@ -491,7 +505,7 @@ class User extends Authenticatable
         return $this->hasMany(Chat::class, 'receiver_id');
     }
 
-    
+
 
     public function participatedCompetitions()
     {
@@ -662,7 +676,7 @@ class User extends Authenticatable
     public function hasVerifiedClub()
     {
         //TODO: check if user has verified club
-        return true;
+        return false;
     }
 
     // Identity & Bank Accounts User Functions

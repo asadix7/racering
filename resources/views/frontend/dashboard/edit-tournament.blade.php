@@ -444,6 +444,7 @@
                                     @endif
 
 
+
                                     @if(!$competition->isStarted() || $user->isAdmin() || $user->id ==$competition->user_id )
                                         <label {!! $user->isAdmin()?'class="admin-action"':'' !!}>
                                             {!! $user->isAdmin()?'<span><i class="icon-star-fill"></i> زمان شروع</span>':'زمان شروع' !!}
@@ -456,8 +457,14 @@
                                         <select id="form-game__platform-input" name="platforms[]" multiple>
                                             <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
                                             @foreach($competition->game()->consoles()->get() as $console)
-                                                <option value="{{$console->id}}"
-                                                        >{{$console->name('en')}}</option>
+
+
+
+                                                <option  value="{{$console->id}}"
+                                                         @if( in_array($console->id, $competition->consoles()->get()->pluck('id')->toArray()))
+                                                             selected
+                                                        @endif
+                                                >{{$console->name('en')}}</option>
                                             @endforeach
                                         </select>
                                     </label>
@@ -548,6 +555,9 @@
                                                     <div id="map"></div>
                                                     <input type="hidden" name="latitude" value="{{old('latitude',@$location['latitude']) ?? "32.63988080748667"}}">
                                                     <input type="hidden" name="longitude" value="{{old('longitude',@$location['longitude']) ?? "53.29493522644044"}}">
+                                                    <p style="font-weight: bold;
+  font-size: 14px;" class="text-secondary">برای انتخاب لوکیشن دقیق محل برگزاری میتوانید در دسکتاپ از دکمه های ترکیبی Ctrl+اسکرول موس و در موبایل و تبلت از زوم دو انگشتی استفاده کنید. و در انتها
+                                                        روی محل مورد نظر کلیک کنید.</p>
                                                 </div>
                                             </div>
                                         </div>
@@ -700,6 +710,10 @@
 
 
     <script>
+
+
+
+
         const token = $('meta[name=csrf-token]').attr('content');
         const competitionType = parseInt($('.matches-body').attr('data-competition-type'));
 
@@ -774,16 +788,20 @@
 
         $(document).ready(function () {
             //datepicker for setting of match
-            $(".fields input.startAt").pDatepicker({
+            const picker = $(".fields input.startAt").pDatepicker({
                 "format": "HH:mm YYYY/MM/DD",
                 formatter: function (unix) {
-                    $('.fields input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
+                    // $('.fields input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
                     let self = this;
                     let pdate = new persianDate(unix);
                     pdate.formatPersian = this.persianDigit;
                     return pdate.format(self.format);
                 },
-                initialValue: false,
+                onSelect: function (unix) {
+                    // Update the hidden input with the selected Unix timestamp (in seconds)
+                    $('.fields input.startAtAlt').val(Math.floor(unix / 1000));
+                },
+
                 calendarType: 'gregorian',
                 toolbox: {
                     calendarSwitch: {
@@ -807,6 +825,8 @@
                     }
                 }
             });
+            $('.pwt-btn-calendar').click();
+            picker.setDate(parseInt($('.fields input.startAtAlt').val()) *1000 );
 
 
             if ($('#input-province').val() !== "") {
@@ -821,7 +841,9 @@
                 }
             }
             $('input[name=is_presence]').on('change', function () {
-                $('.address_containerss').toggle(200);
+                $('.address_containerss').toggle(200, function () {
+                    map.map.invalidateSize();
+                });
             });
             if($('input[name=hasRetryChances]').is(':checked')){
                 if($("input[name='hasRetryChances']:checked").val()==1){
@@ -868,8 +890,46 @@
                     popup: false
                 });
             }
+            const $el = $('.tab-title__item[data-tab="settings"][data-parent="edit"]');
 
-            map.addVectorLayers();
+            function moveMapToLocation(locationName,type,province = null) {
+                var data = type ==='city' ? JSON.stringify({ text: locationName, $select:type, $filter: `province eq ${province}`}) : JSON.stringify({ text: locationName, $select:type});
+                $.ajax({
+                    url: 'https://map.ir/search/v2/',
+                    method: 'POST',
+                    data: data,
+                    beforeSend: function (request) {
+                        request.setRequestHeader('x-api-key', '{{config("app.map_api_key")}}');
+                        request.setRequestHeader('content-type', 'application/json');
+                    },
+                    success: function (data) {
+                        if (data.value && data.value.length > 0) {
+                            let lat = data.value[0].geom.coordinates[1];
+                            let lng = data.value[0].geom.coordinates[0];
+                            map.map.flyTo([lat, lng], 12); // حرکت نرم به سمت مکان
+                        }
+                    },
+                    error: function (err) {
+                        console.error('خطا در جستجو:', err);
+                    }
+                });
+            }
+            // وقتی استان انتخاب شد
+            $('#input-province').on('change', function () {
+                let provinceName = $("#input-province option:selected").text();
+                moveMapToLocation(provinceName,'province');
+            });
+
+            // وقتی شهر انتخاب شد
+            $('#input-city').on('change', function () {
+                let cityName = $("#input-city option:selected").text();
+                moveMapToLocation(cityName,'city',$("#input-province option:selected").text());
+            });
+            // 1️⃣ When clicked
+            $(document).on('click', $el,function (){
+                map.map.invalidateSize();
+            });
+            map.addLayers();
             //add marker to map
             map.map.on('click', function(e){
                 map.addMarker({
@@ -884,100 +944,100 @@
                 $('input[name=latitude]').val(e.latlng.lat);
                 $('input[name=longitude]').val(e.latlng.lng);
             });
-            //search object
-            const search = {
-                params: {
-                    text: null
-                },
-                search: function(options, calback) {
-                    if (options.text === null || options.text === '') {
-                        return null;
-                    }
-                    //prepare data
-                    const data = {};
-                    for (let key in options) {
-                        if (options[key] !== null && options[key] !== '') {
-                            data[key] = options[key];
-                        }
-                    }
-                    calback(null); ///show results
-                    $.ajax({
-                        url: `https://map.ir/search/v2/`,
-                        data: JSON.stringify(data),
-                        method: 'POST',
-                        beforeSend: function(request) {
-                            request.setRequestHeader('x-api-key', '{{config('app.map_api_key')}}');
-                            request.setRequestHeader('content-type', 'application/json');
-                        },
-                        success: function(data, status) {
-                            calback(data); ///show results
-                        },
-                        error: function(error) {
-                            calback({ 'odata.count': 0, value: [] }); /// show results
-                        }
-                    });
-                },
-                setParams: function(key, value, onUpdate, calback) {
-                    this.params[key] = value;
-                    if (onUpdate) {
-                        this.search(this.params, calback);
-                    }
-                }
-            };
-            function showResults(results) {
-                if (results === null) {
-                    $('.search-results').text('در حال جستجو...');
-                    $('.search-results').show();
-                } else {
-                    let count = results['odata.count'];
-                    if (count > 0) {
-                        let html = '';
-                        results['value'].forEach(function(item, index) {
-                            html += `<div data-title="${item.title}" data-address="${
-                                item.address
-                            }" data-lat="${item.geom.coordinates[1]}" data-lon="${
-                                item.geom.coordinates[0]
-                            }" class="search-result-item">`;
-                            html += `<p class="search-result-item-title"><img src="https://map.ir/css/images/marker-default-white.svg"/>${
-                                item.title
-                            }</p>`;
-                            html += `<p class="search-result-item-address">${item.address}</p>`;
-                            html += `</div>`;
-                        });
+            {{--//search object--}}
+            {{--const search = {--}}
+                {{--params: {--}}
+                    {{--text: null--}}
+                {{--},--}}
+                {{--search: function(options, calback) {--}}
+                    {{--if (options.text === null || options.text === '') {--}}
+                        {{--return null;--}}
+                    {{--}--}}
+                    {{--//prepare data--}}
+                    {{--const data = {};--}}
+                    {{--for (let key in options) {--}}
+                        {{--if (options[key] !== null && options[key] !== '') {--}}
+                            {{--data[key] = options[key];--}}
+                        {{--}--}}
+                    {{--}--}}
+                    {{--calback(null); ///show results--}}
+                    {{--$.ajax({--}}
+                        {{--url: `https://map.ir/search/v2/`,--}}
+                        {{--data: JSON.stringify(data),--}}
+                        {{--method: 'POST',--}}
+                        {{--beforeSend: function(request) {--}}
+                            {{--request.setRequestHeader('x-api-key', '{{config('app.map_api_key')}}');--}}
+                            {{--request.setRequestHeader('content-type', 'application/json');--}}
+                        {{--},--}}
+                        {{--success: function(data, status) {--}}
+                            {{--calback(data); ///show results--}}
+                        {{--},--}}
+                        {{--error: function(error) {--}}
+                            {{--calback({ 'odata.count': 0, value: [] }); /// show results--}}
+                        {{--}--}}
+                    {{--});--}}
+                {{--},--}}
+                {{--setParams: function(key, value, onUpdate, calback) {--}}
+                    {{--this.params[key] = value;--}}
+                    {{--if (onUpdate) {--}}
+                        {{--this.search(this.params, calback);--}}
+                    {{--}--}}
+                {{--}--}}
+            {{--};--}}
+            {{--function showResults(results) {--}}
+                {{--if (results === null) {--}}
+                    {{--$('.search-results').text('در حال جستجو...');--}}
+                    {{--$('.search-results').show();--}}
+                {{--} else {--}}
+                    {{--let count = results['odata.count'];--}}
+                    {{--if (count > 0) {--}}
+                        {{--let html = '';--}}
+                        {{--results['value'].forEach(function(item, index) {--}}
+                            {{--html += `<div data-title="${item.title}" data-address="${--}}
+                                {{--item.address--}}
+                            {{--}" data-lat="${item.geom.coordinates[1]}" data-lon="${--}}
+                                {{--item.geom.coordinates[0]--}}
+                            {{--}" class="search-result-item">`;--}}
+                            {{--html += `<p class="search-result-item-title"><img src="https://map.ir/css/images/marker-default-white.svg"/>${--}}
+                                {{--item.title--}}
+                            {{--}</p>`;--}}
+                            {{--html += `<p class="search-result-item-address">${item.address}</p>`;--}}
+                            {{--html += `</div>`;--}}
+                        {{--});--}}
 
-                        //show results
-                        $('.search-results').html(html);
-                        $('.search-result-item').on('click', function(e) {
-                            let lat = e.currentTarget.getAttribute('data-lat');
-                            let lng = e.currentTarget.getAttribute('data-lon');
-                            map.addMarker({
-                                name: 'basic-marker',
-                                latlng: {
-                                    lat,
-                                    lng
-                                },
-                                icon: map.icons.blue,
-                                popup: false
-                            });
-                            map.map.setView({lat,lng},16);
-                        });
-                        $('.search-results').show();
-                    } else {
-                        $('.clear-seach').show();
-                        $('.search-results').html('<p>نتیجه ای یافت نشد</p>');
-                    }
-                }
-            }
-            //text change event handling
-            $('#input-address').on('keyup paste', function(e) {
-                let text = $('#input-address').val();
-                if($('#input-province').val() !== ''){
-                    text = $('#input-province').text() + ' ' + text;
-                }
-                if (text.length > 1) {
-                    search.setParams('text', text, true, showResults);
-                }
-            });
+                        {{--//show results--}}
+                        {{--$('.search-results').html(html);--}}
+                        {{--$('.search-result-item').on('click', function(e) {--}}
+                            {{--let lat = e.currentTarget.getAttribute('data-lat');--}}
+                            {{--let lng = e.currentTarget.getAttribute('data-lon');--}}
+                            {{--map.addMarker({--}}
+                                {{--name: 'basic-marker',--}}
+                                {{--latlng: {--}}
+                                    {{--lat,--}}
+                                    {{--lng--}}
+                                {{--},--}}
+                                {{--icon: map.icons.blue,--}}
+                                {{--popup: false--}}
+                            {{--});--}}
+                            {{--map.map.setView({lat,lng},16);--}}
+                        {{--});--}}
+                        {{--$('.search-results').show();--}}
+                    {{--} else {--}}
+                        {{--$('.clear-seach').show();--}}
+                        {{--$('.search-results').html('<p>نتیجه ای یافت نشد</p>');--}}
+                    {{--}--}}
+                {{--}--}}
+            {{--}--}}
+            {{--//text change event handling--}}
+            {{--$('#input-address').on('keyup paste', function(e) {--}}
+                {{--let text = $('#input-address').val();--}}
+                {{--if($('#input-province').val() !== ''){--}}
+                    {{--text = $('#input-province').text() + ' ' + text;--}}
+                {{--}--}}
+                {{--if (text.length > 1) {--}}
+                    {{--search.setParams('text', text, true, showResults);--}}
+                {{--}--}}
+            {{--});--}}
         });
 
         let provinceElement = $('select[name=province]');
@@ -1180,6 +1240,10 @@
                     <div class="box-div__header">
                         <h2>تعیین زمان برگذاری مسابقه</h2>
                         <i class="icon-close"></i>
+                        <span>شما${3- match.data('start_at_update_count')}
+                        فرصت برای تغییر این فیلد دارید
+
+                       </span>
                     </div>
                     <div class="box-div__form">
                         <form onsubmit="ajaxForm(this)" data-action="${action}" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST">
@@ -1207,7 +1271,7 @@
                 formatter: function (unix) {
                     $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
                 },
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
                         enabled: true
@@ -1287,7 +1351,7 @@
                         return pdate.format(self.format);
                     },
                     initialValue: false,
-                    calendarType: 'gregorian',
+                    calendarType: 'persian',
                     toolbox: {
                         calendarSwitch: {
                             enabled: true
@@ -1346,6 +1410,7 @@
             const match = $(this).parents('.match-item');
             const id = match.data('id');
             const result = JSON.parse(match.attr('data-result'));
+            let haveBye = !(result.host.exists) || !(result.guest.exists);
 
             // iS League
 
@@ -1400,7 +1465,7 @@
                                 </div>
                             </label>
                             <label class="checkbox ended">
-                                <input name="is_end" value="1" ${result.status.code === 5 ? 'checked' : ''} type="checkbox">
+                                <input name="is_end" value="1" ${(result.status.code === 5 || haveBye) ? 'checked' : ''} type="checkbox">
                                 مسابقه به پایان رسید
                             </label>
 
@@ -1843,6 +1908,8 @@
         }
         if (window.location.hash === "#settings") {
             setTimeout(function () { $('[data-tab="settings"]').trigger("click");}, 100);
+            map.map.invalidateSize();
+
         }
         if (window.location.hash === "#announcements") {
             setTimeout(function () { $('[data-tab="announcements"]').trigger("click");}, 100);

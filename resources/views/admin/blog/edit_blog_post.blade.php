@@ -821,9 +821,10 @@
                 });
             },
             load: function(query, callback) {
+                console.log(query)
                 if (!query.length) return callback();
                 $.ajax({
-                    url: `{{ route('admin.tags.load') }}`,
+                    url: `{{ route('admin.tags.load') }}?q=${encodeURIComponent(query)}`,
                     type: "GET",
                     success: function(res) {
                         callback(res);

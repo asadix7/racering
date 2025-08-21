@@ -62,7 +62,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
         return $competition;
     }
 
-    protected function setAdditionalData($user)
+    protected function setAdditionalData($user): void
     {
         $this->handleRules();
         $this->handleRestrictions();
@@ -80,6 +80,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     }
     protected function handleDraftCompetition($user)
     {
+        $this->handleLocation();
         $this->addAwardsToCompetition($this->createdCompetition, $this->fetchAwardsFromRequest($this->data));
     }
 
@@ -95,7 +96,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
 
 
-    private function handleRules()
+    private function handleRules(): void
     {
         if (isset($this->data['rules'])) {
             $this->addRulesTextToCompetition($this->createdCompetition, $this->data);
@@ -108,25 +109,25 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
             $this->DecreaseAndFreezePrize($this->createdCompetition, $this->data, $creator);
         }
     }
-    private function handleFreezePriceCancellation($creator)
+    private function handleFreezePriceCancellation($creator): void
     {
         $this->decreaseAndFreezePriceForCancellation(
             $this->createdCompetition,$creator,$this->getCancellationSiteCommission());
     }
-    private function handleRestrictions()
+    private function handleRestrictions(): void
     {
         $this->addRestrictionsToCompetition($this->createdCompetition, $this->data);
     }
-    private function handleRetryChances()
+    private function handleRetryChances(): void
     {
         $this->addRetryChancesToCompetition($this->createdCompetition, $this->data);
     }
-    private function handleLocation()
+    private function handleLocation(): void
     {
         $this->addLocationToCompetition($this->createdCompetition, $this->data);
     }
 
-    private function handleSiteCommission()
+    private function handleSiteCommission(): void
     {
         if (!$this->createdCompetition->isDraft()) {
             $this->siteCommissionProcess($this->createdCompetition);
@@ -134,7 +135,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     }
 
 
-    public function storeProcess(array $data, User $user)
+    public function storeProcess(array $data, User $user): void
     {
         
 
@@ -145,6 +146,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
         //Base actions
         $this->setAdditionalData($user);
+
 
 
         $this->addPlatformsToCompetition($this->createdCompetition, $this->data);
@@ -158,13 +160,20 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     }
     public function updateProcess(Competition $competition, array $data, User $user)
     {
+        //when user want update the setting dont have allow to change Online Status (But admin can)
+        if($competition->is_online==0 && !isAdmin()){
+            $data["forChangeOnline"] =$competition->is_online;
+        }
+
         $this->data = $data;
+
 
         $competitionCollect = $this->generateCompetitionCollection($data, $user);
 
         if (!$competition->canChangeAwards()) {
             $competitionCollect->forget("prizes");
         }
+        $competitionCollect->forget("forChangeOnline");
         $competitionCollect->forget("slug");
         $competitionCollect->forget("country_id");
         $competitionCollect->forget("is_team");
@@ -183,6 +192,8 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
         $this->setCreateCompetition($competition);
 
+
+        $this->addPlatformsToCompetition($this->createdCompetition, $this->data);
 
 
         //Base actions

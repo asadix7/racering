@@ -126,7 +126,7 @@ class CompetitionController extends Controller
             $result['competitions'] = $competitions->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
                 $game   = $competition->game();
                 $status = $competition->status;
-                if ($competition->publish == 0) {
+                if ($competition->publish == 0 and $status != 5) {
                     $status = 6;
                 }
                 $allPrizes = $competition->allPrizes() == 0 ? "ندارد" : $competition->allPrizes();
@@ -259,8 +259,6 @@ class CompetitionController extends Controller
         //Collect Data to show
         $competition = $this->getCompetition($competition_id);
 
-
-
         // check access
         if (!$competition->caneEdit()) {
             abort(404);
@@ -349,8 +347,17 @@ class CompetitionController extends Controller
         $matchesView = $this->competitionService->generateMatchView($competition->type, $params);
 
 
-        if ( $competition->currentStep() == Competition::FIRST_STEP) {
-            $competition->fixNullMatches();
+        if ( $competition->currentStep() == Competition::FIRST_STEP &&
+            $competition->isElimination() ) {
+         //   dd($competition->type());
+            try {
+                $competition->fixNullMatches();
+            }catch (\Exception $exception){
+                Log::channel('debug')->error('Error: ' . $exception->getMessage(), [
+                    'file' => $exception->getFile(),
+                    'line' => $exception->getLine(),
+                ]);
+            }
         }
 
 
@@ -479,7 +486,7 @@ class CompetitionController extends Controller
     {
         /** @var Competition $competition */
         $competition = Competition::query()
-            ->with(["allFrozenAssets"])
+            ->with(["allFrozenAssets","consoles"])
             ->firstWhere('id', (int) $competition_id);
         if (is_null($competition)) {
             abort(404);

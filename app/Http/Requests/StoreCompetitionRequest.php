@@ -32,7 +32,7 @@ class StoreCompetitionRequest extends FormRequest
     {
         return [
             'title'           => ['required', 'string', 'max:255'],
-            'rules'           => ['nullable', 'string', new HTMLContent(), 'max:10240'],
+            'rules'           => ['nullable', 'string', new HTMLContent(), 'max:61440'],
             'description'     => ['required', 'string', new HTMLContent(), 'max:10240'],
             'longitude'       => ['nullable', 'required_if:is_presence,1', 'numeric', 'between:-180,180'],
             'address'         => ['nullable', 'required_if:is_presence,1', 'string', 'max:255'],
@@ -100,14 +100,14 @@ class StoreCompetitionRequest extends FormRequest
         $maxCapacity    = $this->get('max_capacity', CompetitionController::MAX_CAPACITY);
         $maxTotalAwards = $this->get('maxTotalAwards', CompetitionController::MAX_NUMBERS_OF_AWARDS);
         $maxEntryPrice  = $this->get('maxEntryPrice', CompetitionController::MAX_ENTRY_PRICE);
-
+        $publish = request()->get('publish');
         $availableTypes = implode(',', $this->get('availableTypes', ['1'])); // پیش‌فرض به لیست مورد نظر
 
 
 
 
         $rules = [
-            'game_type' => ['required', 'integer', 'in:' . $availableTypes], //
+            'game_type' => [$publish ? 'required' : 'nullable', 'integer', 'in:' . $availableTypes], //
             'capacity'  => ['required', 'integer', 'min:2', 'max:' . $maxCapacity],
             'awards'    => ['nullable', 'array', 'max:' . CompetitionController::MAX_NUMBERS_OF_AWARDS,
                 new MaxTotalAwards($maxTotalAwards)],
@@ -118,7 +118,7 @@ class StoreCompetitionRequest extends FormRequest
 
             'awards.*'          => ['nullable', 'integer', 'min:1000'],
             'slug'              => ['required', 'string', 'max:255', 'unique:competitions,slug'],
-            'Acceptrules'       => ['required', 'string', 'accepted'],
+            'Acceptrules'       => [$publish ? 'required' : 'nullable', 'string', $publish ? 'accepted' : ''],
             'game_id'           => ['required', 'integer', 'exists:games,id'],
             'want_send_sms'     => ['nullable', 'boolean'],
             'have_restrictions' => ['nullable'],

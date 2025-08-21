@@ -2,12 +2,17 @@
     .select2-container .select2-selection--single .select2-selection__rendered {
         color: black; /* تغییر رنگ متن به سیاه */
     }
+    #tabs { scrollbar-width: thin; scrollbar-color: #888 #e6e6e6; }
+    #tabs::-webkit-scrollbar { height: 10px; }
+    #tabs::-webkit-scrollbar-track { background: #e6e6e6; border-radius: 999px; }
+    #tabs::-webkit-scrollbar-thumb { background: #888; border-radius: 999px; }
+    #tabs::-webkit-scrollbar-thumb:hover { background: #666; }
 </style>
 <div class="tournament__tab-slide">
     <div data-tabindex="popular">
 
         <div class="tab-title">
-            <div class="tab-title-right">
+            <div id="tabs" class="tab-title-right">
 
               @if(!empty($bracketTabView))
                 <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt ">براکت ها</div>
@@ -865,7 +870,7 @@
                         icon: response.ok ? 'success' : 'error',
                         title: response.msg,
                     }).then((result) => {
-                if (!response.ok) { // Check if the "OK" button was clicked
+                if (!response.ok && response.msg.includes('تنظیمات')) { // Check if the "OK" button was clicked
                     window.location.href = '/dashboard/settings'; // Redirect after clicking OK
                 }
             });;
@@ -1038,5 +1043,50 @@
         }
 
 
+    </script>
+    <script>
+        $(function () {
+            var $tabs = $("#tabs");
+            var animated = false;
+
+            function isInViewport($el) {
+                var elementTop = $el.offset().top;
+                var elementBottom = elementTop + $el.outerHeight();
+
+                var viewportTop = $(window).scrollTop();
+                var viewportBottom = viewportTop + $(window).height();
+
+                return elementBottom > viewportTop + 200 && elementTop < viewportBottom;
+            }
+
+            function animateScroll() {
+                if (animated) return;
+                animated = true;
+
+                var maxScroll = $tabs[0].scrollWidth - $tabs.innerWidth();
+                var delta = Math.max(120, maxScroll) * -1;
+
+                // حرکت به سمت راست
+                $tabs.animate({ scrollLeft: delta }, 1000, function () {
+
+                    // برگرداندن به ابتدا
+                    setTimeout(function () {
+
+                        $tabs.animate({ scrollLeft: 0 }, 1100);
+                    }, 300);
+                });
+            }
+
+            $(window).on("scroll", function () {
+                if (isInViewport($tabs)) {
+                    animateScroll();
+                }
+            });
+
+            // اگر کاربر اول بار همین‌جا بود
+            if (isInViewport($tabs)) {
+                animateScroll();
+            }
+        });
     </script>
 @endsection

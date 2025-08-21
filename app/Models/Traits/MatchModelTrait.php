@@ -178,6 +178,15 @@ trait MatchModelTrait
         }
         return $this->winner;
     }
+
+
+    public function IsCountableWinne()
+    {
+       return     ( $this->has_host() && $this->has_guest() ) ;
+    }
+
+
+
     public function loser()
     {
         if ($this->winner == 'tie') {

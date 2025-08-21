@@ -99,7 +99,12 @@ class Comment extends Model
     }
     public function reportcomments()
     {
-        return $this->hasMany(ReportComment::class, 'comment_id', 'id');
+        return $this->morphMany(ReportComment::class, 'reportable');
+    }
+
+    public function reports()
+    {
+        return $this->morphMany(ReportComment::class, 'reportable');
     }
 
 

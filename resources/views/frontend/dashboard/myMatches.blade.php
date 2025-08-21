@@ -471,7 +471,7 @@
                 formatter: function (unix) {
                     $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
                 },
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 toolbox: {
                     calendarSwitch: {
                         enabled: true
@@ -513,6 +513,9 @@
 
             let url = '{{ route("dashboard.competitions.action",":id") }}';
             url = url.replace(':id', cpId);
+            let haveBye = !(result.host.exists) || !(result.guest.exists);
+            console.log(haveBye)
+            console.log("result "+ (result.host.exists)+ "  " + (result.guest.exists));
             const html = `
             <div class="popup">
                 <div class="content box-div">
@@ -559,7 +562,7 @@
                                 </div>
                             </label>
                             <label class="checkbox ended">
-                                <input name="is_end" value="1" ${result.status.code === 5 ? 'checked' : ''} type="checkbox">
+                                <input name="is_end" value="1" ${ (result.status.code === 5 || haveBye) ? 'checked' : ''} type="checkbox">
                                 مسابقه به پایان رسید
                             </label>
                             <div class="actions">

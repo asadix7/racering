@@ -7,6 +7,7 @@ use App\Models\Competition\Competition;
 class NotificationTypes
 {
     public const COMPETITION  = "اطلاعیه مسابقات";
+    public const TICKET = "اطلاعیه تیکت";
     public const MATCHRESUALT = "نیتجه بازی";
 
     public const CHANGE_USER_SETTING_TITLE = "تغییرات در تنظیمات حساب کاربری";

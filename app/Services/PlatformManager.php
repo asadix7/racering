@@ -4,15 +4,29 @@ namespace App\Services;
 
 class PlatformManager
 {
+    /**
+     * @throws \Exception
+     */
     public function addPlatformsToCompetition($competition, array $data)
     {
-        if (!empty($competition->game()) && $data['platforms'] ?? '') {
-            $validConsoles = $competition->game()->consoles()->get()->pluck('id');
-            collect($data['platforms'])->each(function ($console_id) use ($validConsoles, $competition) {
-                if ($validConsoles->has($console_id)) {
-                    $competition->consoles()->attach($console_id);
-                }
-            });
+        try {
+            if ($competition->game()->count() > 0) {
+
+                $validConsoles = $competition->game()->consoles()->pluck('consoles.id')->toArray();
+
+                $newConsoles = collect($data['platforms'] ?? [])
+                    ->filter(fn($id) => in_array($id, $validConsoles))
+                    ->toArray();
+
+                // چه لیست پر باشه چه خالی، sync کن
+                $competition->consoles()->sync($newConsoles);
+            }
         }
+        catch (\Exception $e) {
+            throw $e;
+
+        }
+
     }
 }
+

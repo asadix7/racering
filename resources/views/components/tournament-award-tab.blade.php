@@ -5,14 +5,19 @@
     <div data-tabc="apps-b1" data-parent="popular">
         @if($medals->isNotEmpty())
             <div class="row p24">
-                @foreach($medals->take(3) as $medal)
-                    <div class="col-md-8 col-xs-22">
+                @foreach($medals->take(3) as $key=>$medal)
+                    <div class="{{$key>0 ? 'col-lg-12' : 'col-lg-13'}} col-xl-8 col-xs-22">
                         <div class="results_beraket">
                             <div class="results_beraket__top">
                                 <div class="results_beraket__top-right">
-                                    <h2>{{$medal->participant->displayName()}}
-                                        <em>{{$medal->participant->participant->username()}}</em>
+                                    <h2 style="flex-wrap: wrap">{{$medal->participant->displayName()}}
+
+                                        <em><a href="{{$medal->participant->user->url()}}">{{$medal->participant->participant->username()}}</a></em>
+                                        <div class="w-100" style="margin-left: 3px;display: flex;flex-wrap: wrap;font-size: 13px;color: grey;">
+                                            <p style="margin-left: 3px;font-weight:bold;/*! font-size: 20px */">(به رتبه
+                                            </p><p style="margin-left: 3px;color: red;display: inline;/*! font-size: 20px */">{{$medal->participant->placement()}}</p><p style="/*! font-size: 20px */">     دست یافت)</p></div>
                                     </h2>
+
                                     <span>
                                         <ins>{{$medal->participant->countWins()}}</ins>
                                         برد
@@ -77,9 +82,22 @@
                                 @endif
                                 <div class="results_beraket__buttom-left">
                                     <ins>{{$medal->participant->getUserAchievementScore()}}  </ins>
+                                    <ins>
+                                        @isset($awards)
+                                            @isset($awards->all()[$key])
+                                            {{number_format($awards->all()[$key]["amount"])}}
+                                            @else
+                                                -
+                                            @endisset
+                                        @else
+                                            _
+                                        @endisset
+
+                                    </ins>
+
                                     <div class="results_beraket__buttom-first-one">
-                                        <span>به رتبه <em>{{$medal->participant->placement()}}</em></span>
-                                        <span>دست یافت</span>
+                                        <span>جایزه <em>تومان</em></span>
+                                        <span></span>
                                     </div>
                                 </div>
                             </div>

@@ -76,3 +76,8 @@
 [2025-05-15 13:43:33] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
 برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
    {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-06-01 11:32:53] local.ERROR: Error: برای شرکت در مسابقه تعیین نام نمایشی الزامی است.
+برای ثبت نام نمایشی به صفحه تنظیمات حساب کاربری مراجعه کنید.
+   {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":107} 
+[2025-06-01 11:33:51] local.ERROR: Error: شما قبلا ثبت‌نام کرده‌اید. {"file":"G:\\Hosein\\Desktop\\atorit\\app\\Competition\\Commands\\Frontend\\BuyTicketCommand.php","line":157} 
+[2025-08-09 17:53:01] local.ERROR: Error: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'comment_report.reportable_type' in 'where clause' (SQL: select count(*) as aggregate from `comment_report` where `comment_report`.`reportable_type` = Comment and `comment_report`.`reportable_id` = 156 and `comment_report`.`reportable_id` is not null and `user_id` = 48) {"file":"G:\\Hosein\\Desktop\\atorit\\vendor\\laravel\\framework\\src\\Illuminate\\Database\\Connection.php","line":712} 
