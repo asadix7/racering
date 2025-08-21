@@ -126,7 +126,7 @@ class CompetitionController extends Controller
             $result['competitions'] = $competitions->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
                 $game   = $competition->game();
                 $status = $competition->status;
-                if ($competition->publish == 0) {
+                if ($competition->publish == 0 and $status != 5) {
                     $status = 6;
                 }
                 $allPrizes = $competition->allPrizes() == 0 ? "ندارد" : $competition->allPrizes();

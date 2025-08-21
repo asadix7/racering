@@ -4,7 +4,7 @@
     @if(config()->has('app.theme.sliders.home') && count($homeSlider = config('app.theme.sliders.home')) > 0)
         <section class="slider-index">
             <img class="bg-index-1" src="{{asset('assets/img/bg-index1.png')}}">
-            <img class="bg-index-2" src="{{asset('assets/img/bg-index2.png')}}">
+            <img class="bg-index-2" style=" left:0" src="{{asset('assets/img/bg-index2.png')}}">
             <div class="container container--1500">
                 <div class="row">
                     <div class="col-xl-6 col-lg-6 col-sm-8 col-24">

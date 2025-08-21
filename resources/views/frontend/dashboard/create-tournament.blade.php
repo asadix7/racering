@@ -4,6 +4,50 @@
     <link rel="stylesheet" href="https://cdn.map.ir/web-sdk/1.4.2/css/mapp.min.css">
     <link rel="stylesheet" href="https://cdn.map.ir/web-sdk/1.4.2/css/fa/style.css">
 
+    <style>
+        .swal2-popup {
+            width: 40em;
+        }
+        .swal2-preview-container {
+            max-height: 400px;
+            overflow-y: auto;
+            direction: rtl;
+        }
+        .swal2-confirm{
+            background-color: #28a745 !important;
+        }
+        .swal2-preview-grid {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: #f9f9f9;
+        }
+        .swal2-content{
+            margin-top: 1rem;
+        }
+        .swal2-preview-label {
+            font-weight: bold;
+            text-align: right;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .swal2-preview-value {
+            text-align: left;
+            padding: 5px;
+            border-bottom: 1px solid #eee;
+        }
+        .swal2-preview-value ul {
+            margin: 0;
+            padding-right: 20px;
+            list-style: disc;
+        }
+        .swal2-preview-value ul li {
+            margin: 5px 0;
+        }
+    </style>
 @endsection
 @section('content')
 
@@ -12,13 +56,34 @@
             <h4 class="create-match-body__header-text"> ساخت مسابقه {{$type_of_tournament_name}}</h4>
             <hr>
         </div>
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress" style="width: 25%;"></div>
+            </div>
+        </div>
+
         <div class="create-match-body__form">
-            <form id="com_form" class="form-game" method="post" action="{{route('dashboard.competitions.store')}}">
+            <form id="com_form" class="form-game" method="post" action="{{route('dashboard.competitions.store')}}" novalidate>
                 @CSRF
+                <div class="step active mb-3" data-step="1">
+                    <div class="step-title">
+                    <h5>مرحله ۱: اطلاعات مسابقه</h5>
+                    <hr style="flex-grow: 1;">
+                    </div>
                 <div class="form-section-one">
+                    <!-- Step 1: Basic Information -->
+
                     <div class="form-section-one__top">
-                        <label id="form-match__name-label" for="form-match__name">نام مسابقه
-                            <input id="form-match__name" value="{{old('title')}}" name="title" type="text">
+                        <label id="form-match__name-label" for="form-match__name">
+                            <span>
+                                                            نام مسابقه
+
+                                <span style="color:red">*</span>
+                            </span>
+
+
+                            <input required id="form-match__name" value="{{old('title')}}" name="title" type="text">
                         </label>
 
 
@@ -40,35 +105,56 @@
                     </div>
 
                     <div class="form-section-one__bottom">
-                        <label id="create-match__textarea-label" for="create-match-tinymce">توضیحات مسابقه</label>
-                        <textarea name="description" id="create-match-tinymce">{{old('description')}}</textarea>
+                        <label id="create-match__textarea-label" for="create-match-tinymce">
+
+                            توضیحات مسابقه
+                            <span style="color:red">*</span>
+
+
+                        </label>
+                        <textarea required name="description" id="create-match-tinymce">{{old('description')}}</textarea>
                     </div>
 
-                    <div class="form-section-one__bottom">
-                        <label id="create-match__textarea-label" for="create-rules-tinymce">قوانین مسابقه</label>
+                    <div class="form-section-one__bottom mt-5">
+                        <label id="create-match__textarea-label" for="create-rules-tinymce">
+
+                            قوانین مسابقه
+                        <span class="text-warning"> (در صورت خالی گذاشتن، از قوانین پیش فرض سایت استفاده می‌شود.) </span>
+                        </label>
                         <textarea name="rules" id="create-rules-tinymce">{{old('rules')}}</textarea>
                     </div>
+                        {!! $ExtraData !!}
 
 
                 </div>
+                    <div class="step-navigation">
+                        <button type="button" class="next-step">بعدی</button>
+                    </div>
+                </div>
 
 
-                {!! $ExtraData !!}
 
 
                 <input type="hidden" name="game_type" value="{{$type_id}}">
+                <!-- Step 2: Game Details -->
 
+                <div class="step" data-step="2">
+                    <div class="step-title">
 
-                <div class="form-section-two">
-                    <div class="form-section-two__header">
-                        <span class="form-section-two__header-number">2</span>
-                        <span class="form-section-two__header-text">اطلاعات بازی</span>
-                        <hr>
+                    <h5>مرحله ۲: اطلاعات بازی</h5>
                     </div>
+                <div class="form-section-two">
+
+                        {{--{!! $ExtraData !!}--}}
+                    {{--<div class="form-section-two__header">--}}
+                        {{--<span class="form-section-two__header-number">2</span>--}}
+                        {{--<span class="form-section-two__header-text">اطلاعات بازی</span>--}}
+                        {{--<hr>--}}
+                    {{--</div>--}}
 
                     <div class="form-section-two__body">
-                        <label style="order:1" for="form-game__name-input" class="form-game__name-input">بازی مورد نظر
-                            <select name="game_id" id="form-game__name-input">
+                        <label style="order:1" for="form-game__name-input" class="form-game__name-input">بازی مورد نظر <span style="color:red">*</span>
+                            <select name="game_id" id="form-game__name-input" required>
                                 <option value="" disabled selected>بازی را انتخاب کنید</option>
                                 @foreach($games as $game)
                                     <option value="{{$game->id}}" {{old('game_id') == $game->id?'selected':''}}>{{$game->name('en')}}</option>
@@ -94,9 +180,9 @@
 
 
 
-                        <label  style="order:3" for="form-game__time-input">زمان شروع
+                        <label  style="order:3" for="form-game__time-input">زمان شروع <span style="color:red">*</span>
                             <div class="form-game__time">
-                                <input id="form-game__time-input"
+                                <input id="form-game__time-input" required
                                        value="{{is_null(old('start_at'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('start_at'))}}"
                                        type="text" placeholder="یک زمان برای شروع مسابقه انتخاب کنید.">
                                 <input type="hidden" class="startAtAlt" name="start_at">
@@ -111,14 +197,25 @@
                         </label>
                     </div>
                 </div>
-
-
-                <div class="form-section-two">
-                    <div class="form-section-two__header">
-                        <span class="form-section-two__header-number">3</span>
-                        <span class="form-section-two__header-text">تعیین جوایز</span>
-                        <hr>
+                    <div class="step-navigation">
+                        <button type="button" class="next-step">بعدی</button>
+                        <button type="button" class="prev-step">قبلی</button>
                     </div>
+                </div>
+                <input id="set_draft_type" type="hidden" class="startAtAlt" name="publish" value="1">
+
+                <!-- Step 3: Awards and Retry Chances -->
+                <div class="step" data-step="3">
+                    <div class="step-title">
+
+                    <h5>مرحله ۳: تعیین جوایز</h5>
+                    </div>
+                <div class="form-section-two">
+                    {{--<div class="form-section-two__header">--}}
+                        {{--<span class="form-section-two__header-number">3</span>--}}
+                        {{--<span class="form-section-two__header-text">تعیین جوایز</span>--}}
+                        {{--<hr>--}}
+                    {{--</div>--}}
                     <div class="form-section-two__body">
                         <div class="awards-notice">
                             <span class="alert-icon icon-alert-circle"></span>
@@ -192,34 +289,51 @@
                                 </div>
                             </div>
 
-                            @include('frontend.dashboard.layouts.restrictions')
 
-                            @include('frontend.dashboard.layouts.location')
-
-
-
-                            @include('frontend.dashboard.layouts.checkBoxSections')
-
-
-
-                            <div class="custom-checkbox">
-                                <input name="Acceptrules" value="1" id="c1"
-                                       {{old('Acceptrules') == 'on'?'checked':''}} type="checkbox">
-                                <label for="c1"><a href="{{route('rules')}}">قوانین</a> را مطالعه کردم و میپذیرم</label>
-                            </div>
 
 
                         </div>
                     </div>
 
-                    <div class="form-section-two__footer">
-                        <input id="set_draft_type" type="hidden" class="startAtAlt" name="publish" value="1">
-
-                        <button style="min-width: 250px;" class="submit-button" type="submit">ذخیره و ادامه تنظیمات
-                        </button>
-                        <button id="set_draft" class="info submit-button">پیش نویس</button>
+                    <div class="step-navigation">
+                        <button type="button" class="next-step">بعدی</button>
+                        <button id="set_draft" class="info submit-button">پیش‌نویس</button>
+                        <button type="button" class="prev-step">قبلی</button>
                     </div>
                 </div>
+                </div>
+                    <!-- Step 4: Restrictions, Location, and Rules -->
+                    <div class="step" data-step="4">
+                        <div class="form-section-two__body">
+
+                        <div class="tournament-checkboxes">
+                            <div class="step-title">
+
+                        <h5>مرحله ۴: محدودیت‌ها، مکان و قوانین</h5>
+                            </div>
+                        @include('frontend.dashboard.layouts.restrictions')
+
+                        @include('frontend.dashboard.layouts.location')
+
+
+
+                        @include('frontend.dashboard.layouts.checkBoxSections')
+
+
+
+                        <div class="custom-checkbox">
+                            <input name="Acceptrules" value="1" id="c1"
+                                   {{old('Acceptrules') == 'on'?'checked':''}} type="checkbox">
+                            <label for="c1"><a href="{{route('rules')}}">قوانین</a> را مطالعه کردم و میپذیرم</label>
+                        </div>
+                        <div class="step-navigation">
+                            <button id="submit-button" class="submit-button bg-success" type="submit">ذخیره و انتشار مسابقه</button>
+                            <button id="set_draft" class="info submit-button">پیش‌نویس</button>
+                            <button type="button" class="prev-step">قبلی</button>
+                        </div>
+                        </div>
+                        </div>
+                    </div>
 
             </form>
         </div>
@@ -232,10 +346,186 @@
     @include('frontend.dashboard.Js.tournament_validations')
 
     @include('frontend.dashboard.Js.tournament_CheckAwards')
-
+    <script src="https://momentjs.com/downloads/moment-with-locales.js"></script>
 
     <script>
+        // Helper function to strip HTML tags
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html;
+            return tmp.textContent || tmp.innerText || '';
+        }
 
+        // Helper function to get human-readable field name
+        function getFieldLabel(name) {
+            const labels = {
+                title: 'نام مسابقه',
+                slug: 'آدرس',
+                capacity: 'ظرفیت',
+                game_id: 'بازی مورد نظر',
+                entry_price: 'هزینه شرکت (تومان)',
+                start_at: 'زمان شروع',
+                platforms: 'پلتفرم‌ها',
+                awards: 'جوایز',
+                have_restrictions: 'محدودیت دارد؟',
+                hasRetryChances: 'امکان تلاش مجدد',
+                retryChances: 'هزینه‌های تلاش مجدد',
+                restric_province: 'استان شرکت کننده',
+                restric_city: 'شهر شرکت کننده',
+                min_age: 'سن شرکت کننده از',
+                max_age: 'سن شرکت کننده تا',
+                ranking_from: 'رنک شرکت کننده از',
+                ranking_to: 'رنک شرکت کننده تا',
+                is_presence: 'حضوری است؟',
+                address: 'آدرس',
+                province: 'استان',
+                city: 'شهر',
+                Acceptrules: 'پذیرش قوانین',
+                want_send_sms: ' مایل به ارسال پیامک',
+                is_private: 'خصوصی است؟',
+                gender: 'جنسیت شرکت کننده',
+                priority: 'اولویت',
+                count_of_group: 'تعداد گروه ها',
+                count_of_each_group_members: 'تعداد شرکت کننده هر گروه',
+                count_of_each_group_goNext: 'تعداد صعود کننده به مرحله حذفی هر گروه'
+
+            };
+            return labels[name] || name;
+        }
+        // Helper function to format numbers (e.g., add commas)
+        function number_format(number) {
+            return Number(number).toLocaleString('fa-IR');
+        }
+
+        // Collect and format form data for preview
+        function getFormPreview() {
+
+            const formData = $('#com_form').serializeArray();
+            let previewHtml = '<div class="swal2-preview-container"><div class="swal2-preview-grid">';
+            hasRestrictions = false;
+            // let previewHtml = '<ul style="text-align: right; direction: rtl;">';
+            const processedFields = {};
+
+            // Get Selectize instances for game_id and platforms
+            const gameSelectize = $('#form-game__name-input')[0]?.selectize;
+            const platformsSelectize = $('#form-game__platform-input')[0]?.selectize;
+            // Collect platforms from Selectize
+            if (platformsSelectize) {
+                const selectedValues = platformsSelectize.getValue() || [];
+                processedFields['platforms'] = selectedValues.map(value => {
+                    return platformsSelectize.options[value]?.text || value;
+                }).filter(text => text && text !== '');
+            } else {
+                processedFields['platforms'] = [];
+            }
+            formData.forEach(field => {
+                let value = field.value;
+                let displayValue = value;
+                if (field.name === 'is_presence') {
+                    is_presence = value === '1';
+                    displayValue = is_presence ? 'بله' : 'خیر';
+                } else if (field.name === 'want_send_sms' || field.name === 'is_private') {
+                    displayValue = value=== '1' ? 'بله' : 'خیر';
+
+                }
+                else if (field.name === 'have_restrictions') {
+                    hasRestrictions = value === '1';
+                    displayValue = hasRestrictions ? 'بله' : 'خیر';
+                } else if (field.name === 'game_id' && gameSelectize) {
+                    displayValue = gameSelectize.getOption(value)?.text() || 'انتخاب نشده';
+                }
+                // else if (field.name === 'platforms' && platformsSelectize) {
+                //     if (!processedFields['platforms']) {
+                //         processedFields['platforms'] = [];
+                //     }
+                //     const platformText = platformsSelectize.getOption(value)?.text();
+                //     if (platformText) {
+                //         processedFields['platforms'].push(platformText);
+                //     }
+                //     return;
+                // }
+                else if (field.name.startsWith('awards[')) {
+                    if (!processedFields['awards']) {
+                        processedFields['awards'] = [];
+                    }
+                    const index = parseInt(field.name.match(/\d+/)[0]) + 1;
+                    processedFields['awards'].push(`نفر ${num2str(index)}: ${value ? number_format(value) + ' تومان' : 'ندارد'}`);
+                    return;
+                } else if (field.name.startsWith('retryChances[')) {
+                    if (!processedFields['retryChances']) {
+                        processedFields['retryChances'] = [];
+                    }
+                    const index = parseInt(field.name.match(/\d+/)[0]) + 1;
+                    processedFields['retryChances'].push(`تلاش ${index}: ${value ? number_format(value) + ' تومان' : 'ندارد'}`);
+                    return;
+                    } else if (field.name === 'priority') {
+                    displayValue = value === 'goal_difference' ? 'تفاضل گل' : 'بازی رو در رو'
+                    }
+            else if (field.name === 'hasRetryChances') {
+                    displayValue = value === '1' ? 'فعال' : 'غیرفعال';
+                } else if (field.name === 'Acceptrules') {
+                    displayValue = value === '1' ? 'پذیرفته شده' : 'پذیرفته نشده';
+                } else if (field.name === 'entry_price') {
+                    displayValue = value ? number_format(value) + ' تومان' : 'رایگان';
+                }             else if (field.name === 'gender') {
+                            switch(value){
+                                case '0':
+                                    displayValue = 'همه';
+                                case '1':
+                                    displayValue = 'مرد';
+                                case '2':
+                                    displayValue = 'زن'
+                            }
+                }
+            else if (field.name === 'start_at') {
+                    displayValue = $('.form-game__time #form-game__time-input').val() || 'ندارد';
+                } else if (['restric_province', 'restric_city', 'min_age', 'max_age', 'ranking_from', 'ranking_to'].includes(field.name)) {
+                    displayValue = value || 'ندارد';
+                }
+
+                if (!processedFields[field.name]) {
+                    processedFields[field.name] = displayValue || 'ندارد';
+                }
+            });
+
+
+            // Add fields to preview, only include restriction fields if have_restrictions is active
+            const fieldsToShow = [
+                'title', 'slug', 'game_id', 'entry_price', 'start_at', 'platforms', 'awards',
+                'have_restrictions','is_presence','want_send_sms','is_private'
+            ];
+            game_type = $(`input[name=game_type]`).val();
+            if (game_type == '2'){
+                fieldsToShow.push('priority')
+            }
+            else if (game_type == '3'){
+                fieldsToShow.push('priority','count_of_group','count_of_each_group_members','count_of_each_group_goNext')
+            }
+            if (hasRestrictions) {
+                fieldsToShow.push('restric_province', 'restric_city', 'min_age', 'max_age', 'ranking_from', 'ranking_to','gender');
+            }
+            if(is_presence){
+                fieldsToShow.push('province', 'city', 'address');
+
+            }
+            fieldsToShow.push('hasRetryChances', 'retryChances', 'Acceptrules');
+
+            fieldsToShow.forEach(name => {
+                if (processedFields[name]) {
+                    previewHtml += `<div class="swal2-preview-label">${getFieldLabel(name)}</div>`;
+                    if (name === 'platforms') {
+                        previewHtml += `<div class="swal2-preview-value">${processedFields[name].length > 0 ? processedFields[name].join(', ') : 'ندارد'}</div>`;
+                    } else if (name === 'awards' || name === 'retryChances') {
+                        previewHtml += `<div class="swal2-preview-value"><ul>${processedFields[name].length > 0 ? '<li>' + processedFields[name].join('</li><li>') + '</li>' : 'ندارد'}</ul></div>`;
+                    } else {
+                        previewHtml += `<div class="swal2-preview-value">${processedFields[name]}</div>`;
+                    }
+                }
+            });
+
+            previewHtml += '</div></div><p style="margin-top: 2rem;font-weight: bold;">در صورت تایید، برخی از موارد قابل ویرایش نیستند.  لطفا تمامی ورودی ها را با دقت بررسی کنید.</p>';
+            return previewHtml;
+        }
 
 
         function addChance() {
@@ -260,19 +550,23 @@
             return strings[num];
         }
 
-
         $(document).ready(function () {
+
             //datepicker for create match
-            $(".form-game__time #form-game__time-input").pDatepicker({
-                "format": "HH:MM YYYY/MM/DD",
+            let datepicker = $(".form-game__time #form-game__time-input").pDatepicker({
+                format: "HH:mm YYYY/MM/DD",
+                calendarType: 'gregorian',
+
                 formatter: function (unix) {
-                    $('.form-game__time input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
+                    $('.form-game__time input.startAtAlt').val(parseInt(unix / 1000));
                     let self = this;
                     let pdate = new persianDate(unix);
-                    pdate.formatPersian = this.persianDigit;
-                    return pdate.format(self.format);
+                    pdate.formatPersian = true;
+                    let formatted = pdate.format(self.format);
+                    return formatted;
                 },
-                calendarType: 'persian',
+                calendarType: 'gregorian',
+
                 toolbox: {
                     calendarSwitch: {
                         enabled: true
@@ -295,6 +589,9 @@
                     }
                 }
             });
+            $('.pwt-btn-calendar').click();
+
+
 
             if ($(`select[name=game_id]`).val() !== '') {
                 getConsoles();
@@ -306,11 +603,50 @@
                 getConsoles();
             }
 
+            $(document).on("click", '#submit-button', function (e) {
+                e.preventDefault();
+                $('#set_draft_type').val("1");
 
+                // Show preview
+                Swal.fire({
+                    title: 'پیش‌نمایش فرم',
+                    html: getFormPreview(),
+                    text: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند \n' +
+                        'لطفا تمامی ورودی ها را با دقت بررسی کنید',
+                    showCancelButton: true,
+                    confirmButtonText: 'تأیید',
+                    cancelButtonText: 'ویرایش',
+                    customClass: {
+                        popup: 'swal2-rtl'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $("form#com_form").submit();
+
+                    }
+                });
+            });
             $(document).on("click", '#set_draft', function (e) {
                 e.preventDefault();
                 $('#set_draft_type').val("0");
-                $("form#com_form").submit();
+                // Show preview
+                Swal.fire({
+                    title: 'پیش‌نمایش فرم',
+                    html: getFormPreview(),
+                    text: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند \n' +
+                        'لطفا تمامی ورودی ها را با دقت بررسی کنید',
+                    showCancelButton: true,
+                    confirmButtonText: 'تأیید',
+                    cancelButtonText: 'ویرایش',
+                    customClass: {
+                        popup: 'swal2-rtl'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $("form#com_form").submit();
+
+                    }
+                });
 
             });
 

@@ -850,8 +850,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
             <div class="request-loader">
                 <div class="loader-screen">
                     <div class="loader-animation">
@@ -860,7 +858,8 @@
                     </div>
                 </div>
             </div>
-
+        </div>
+    </div>
     <!-- End Main Content-->
 
     <!-- TinyMCE-->
@@ -887,7 +886,7 @@
             min_height: 500,
             content_css: `{{asset('assets/admin/plugins/tinymce/content.css')}}`,
             fontsize_formats: "8pt 10pt 12pt 14pt 18pt 24pt 36pt",
-            license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee',
+            license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k',
 
             toolbar: 'formatselect | ' +
                 'fontsizeselect | bold italic | forecolor backcolor | alignright aligncenter ' +
@@ -925,7 +924,7 @@
                     clearTimeout(typingTimer);
                 });
             },
-            license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee'
+            license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
 
         });
         function searchUsers(value,tinymceEditor = null){

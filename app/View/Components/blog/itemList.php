@@ -16,10 +16,10 @@ class itemList extends Component
      * @param \Illuminate\Pagination\LengthAwarePaginator $posts
      * @return void
      */
-    public function __construct( $posts)
+    public function __construct(LengthAwarePaginator $posts)
     {
         $this->posts = $posts;
-//        $this->pagination = $posts->links('frontend.layouts.blog_pagination');
+        $this->pagination = $posts->links('frontend.layouts.blog_pagination');
 
 
     }

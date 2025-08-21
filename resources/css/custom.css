@@ -89,14 +89,7 @@
 }
 
 .isReply{
-    margin-bottom: 0 !important;
-    margin-right: 10% !important;
-    background: #f4f4f4 !important;
-}
-
-.isReply .comments__content{
-    background: #f4f4f4 !important;
-
+    margin-right: 10%;
 }
 
 .swiper-container .post--blog {
@@ -511,7 +504,6 @@ input.input-text {
 
 .comments__reply { /* add pointer */
     cursor: pointer;
-    align-self: center;
 }
 
 .comments__content { /* add width */
@@ -1016,6 +1008,11 @@ input.input-text {
             #dd293f;
     color: #fff;
 }
+::selection {
+    background:
+            #dd293f;
+    color: #fff;
+}
 .selectize-control.multi .selectize-input > div{
     background: #dd293f !important;
     color: white !important;
@@ -1053,18 +1050,18 @@ input.input-text {
     }
 }
 .pop__slider .swiper-button-next {
-     position: absolute;
-     top: 45%;
-     right: -70px;
-     transform: translate(0, -50%);
-     padding: 55px 21px;
-     background-color: rgba(131, 141, 152, .1);
-     color: #dd293f;
-     border-radius: 60px;
-     cursor: pointer;
-     transition: .3s;
-     z-index: 15;
- }
+    position: absolute;
+    top: 45%;
+    right: -70px;
+    transform: translate(0, -50%);
+    padding: 55px 21px;
+    background-color: rgba(131, 141, 152, .1);
+    color: #dd293f;
+    border-radius: 60px;
+    cursor: pointer;
+    transition: .3s;
+    z-index: 15;
+}
 .pop__slider .swiper-button-prev {
     position: absolute;
     top: 45%;
@@ -1135,4 +1132,11 @@ input.input-text {
         flex: 0 0 25%;
         max-width: 25%;
     }
+}
+.selectize-control.multi .selectize-input > div{
+    background: #dd293f !important;
+    color: white !important;
+}
+.pink{
+    color: #e60077 !important;
 }

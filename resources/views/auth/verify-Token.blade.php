@@ -106,14 +106,14 @@
 @endsection
 @section('script')
     <script>
-            Toast.fire({
+        Toast.fire({
             position:'top-end',
             icon: 'success',
             title: '{{__('auth.otp_sent')}}',
             timer: 5000
         })
-            @if($errors[0]!=null)
-            Toast.fire({
+        @if($errors[0]!=null)
+        Toast.fire({
             position:'top-end',
             icon: 'error',
             title: '{{$errors[0]}}',
@@ -152,41 +152,41 @@
             //     }
             // });
 
-            // // Web OTP API for auto-import from SMS
-            // if ('OTPCredential' in window) {
-            //     console.log('Web OTP API is supported');
-            //     const ac = new AbortController();
-            //     navigator.credentials.get({
-            //         otp: { transport: ['sms'] },
-            //         signal: ac.signal
-            //     }).then(otp => {
-            //         console.log('Web OTP Success: Code =', otp.code);
-            //         const code = otp.code;
-            //         if (code) {
-            //             // Fill inputs in reverse order to match otp[0] to otp[3]
-            //             const codeArray = code.split('').reverse();
-            //             codeArray.forEach((char, i) => {
-            //                 if (i < $inputs.length) {
-            //                     $inputs.eq(i).val(char);
-            //                 }
-            //             });
-            //             ac.abort();
-            //             // Optionally auto-submit the form
-            //             // $('.form-login').submit();
-            //         }
-            //     }).catch(err => {
-            //         console.error('Web OTP Error:', err.message);
-            //         ac.abort();
-            //     });
-            //
-            //     // Abort after 3 minutes
-            //     setTimeout(() => {
-            //         console.log('Web OTP listener timed out');
-            //         ac.abort();
-            //     }, 3 * 60 * 1000);
-            // } else {
-            //     console.log('Web OTP API is not supported in this browser');
-            // }
+            // Web OTP API for auto-import from SMS
+            if ('OTPCredential' in window) {
+                console.log('Web OTP API is supported');
+                const ac = new AbortController();
+                navigator.credentials.get({
+                    otp: { transport: ['sms'] },
+                    signal: ac.signal
+                }).then(otp => {
+                    console.log('Web OTP Success: Code =', otp.code);
+                    const code = otp.code;
+                    if (code) {
+                        // Fill inputs in reverse order to match otp[0] to otp[3]
+                        const codeArray = code.split('').reverse();
+                        codeArray.forEach((char, i) => {
+                            if (i < $inputs.length) {
+                                $inputs.eq(i).val(char);
+                            }
+                        });
+                        ac.abort();
+                        // Optionally auto-submit the form
+                        // $('.form-login').submit();
+                    }
+                }).catch(err => {
+                    console.error('Web OTP Error:', err.message);
+                    ac.abort();
+                });
+            
+                // Abort after 3 minutes
+                setTimeout(() => {
+                    console.log('Web OTP listener timed out');
+                    ac.abort();
+                }, 3 * 60 * 1000);
+            } else {
+                console.log('Web OTP API is not supported in this browser');
+            }
         });
     </script>
 @endsection

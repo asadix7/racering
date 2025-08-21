@@ -9,6 +9,7 @@ use App\Events\UserTaged;
 use App\Models\Competition\Competition;
 use App\Models\Options;
 use App\Models\User;
+use App\Rules\Filtering;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -81,8 +82,8 @@ class AddNewCommentCommand implements Command
         }
 
         $validator = Validator::make($this->request->all(), [
-            'title'       => ['nullable', 'string', 'max:255'],  // Allow 'nullable' for both fields
-            'content'     => ['nullable', 'string', 'max:1024'],
+            'title'       => ['nullable', 'string', 'max:255',new Filtering()],  // Allow 'nullable' for both fields
+            'content'     => ['nullable', 'string', 'max:1024',new Filtering()],
             'parent_id'   => ['nullable', 'integer', 'exists:comments,id'],
             'user_tags'   => ['sometimes', 'array'],
             'user_tags.*' => [Rule::exists(User::class, 'username')],

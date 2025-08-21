@@ -1128,7 +1128,7 @@
         margin-bottom: 15px;
     }
     .profile__profile-info-center {
-        bottom: 94px;
+        bottom: 13px;
     }
     .profile__profile-info-center-img label {
         margin-bottom: 10px;
@@ -1862,7 +1862,7 @@
         justify-content: center;
     }
     .profile__profile-info-center {
-        bottom: 135px;
+        bottom: 156px;
     }
     .profile__profile-info-social::after {
         display: none;
@@ -3250,7 +3250,7 @@
         margin-top: 20px;
     }
     .profile__profile-info-center {
-        bottom: 215px;
+        bottom: 150px;
         left: 50%;
     }
     .profile__profile-info-center-img label > img {
@@ -3449,6 +3449,9 @@
 
     .profile__baner {
         display: none;
+    }
+    .profile__profile-info-center {
+        bottom: 95px;
     }
     .profile__profile-info-right {
         margin-top: 67px;

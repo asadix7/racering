@@ -10,6 +10,7 @@ use App\Models\Options;
 use App\Models\ReportComment;
 use App\Models\Tweet;
 use App\Models\User;
+use App\Rules\Filtering;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -231,8 +232,8 @@ class BlogController extends Controller
             abort(404);
         }
         $validator = Validator::make($request->all(), [
-            'title'       => ['nullable', 'string', 'max:255'],  // Allow 'nullable' for both fields
-            'content'     => ['nullable', 'string', 'max:1024'],
+            'title'       => ['nullable', 'string', 'max:255', new Filtering()],  // Allow 'nullable' for both fields
+            'content'     => ['nullable', 'string', 'max:1024', new Filtering()],
             'parent_id'   => ['nullable', 'integer', 'exists:comments,id'],
             'user_tags'   => ['sometimes', 'array'],
             'user_tags.*' => [Rule::exists(User::class, 'username')],

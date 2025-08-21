@@ -30,7 +30,7 @@
         "socialiteproviders/zoho": "^4.1",
         "spatie/laravel-analytics": "^3.11.0",
         "spatie/laravel-permission": "^6.10",
-      "ext-http": "*"
+        "tymon/jwt-auth": "^1.0@dev"
     },
     "require-dev": {
         "roave/security-advisories": "dev-latest"

@@ -4,6 +4,12 @@
 @section('head')
     <link href="{{asset('assets/admin/plugins/filepond/filepond.min.css')}}" rel="stylesheet">
     <link href="{{asset('assets/admin/plugins/filepond/filepond-plugin-image-preview.min.css')}}" rel="stylesheet">
+    <style>
+        .tox-tinymce{
+            direction: rtl !important;
+            border: none !important;
+        }
+    </style>
 @endsection
 @section('content')
     <div class="main-content side-content pt-0">
@@ -45,6 +51,7 @@
         </div>
     </div>
     <!-- End Main Content-->
+    <script src="{{asset('assets/js/tinymce/tinymce.min.js')}}"></script>
 
     <!-- Custom Web Page Scripts -->
 
@@ -319,11 +326,39 @@
                                         </div>
                                         </div>
                                         </nav>
-                                            <textarea name="text" class="form-control" style="height: ${textareaLineHeight + 'px'};" placeholder="پیام خود را اینجا بنویسید ..."></textarea>
+                                            <textarea id="text" name="text" class="form-control" style="height: ${textareaLineHeight + 'px'};" placeholder="پیام خود را اینجا بنویسید ..."></textarea>
                                             <button class="btn main-msg-send" style="cursor:pointer;" type="submit"><i class="far fa-paper-plane"></i></button>
                                         </form>
                                     </div>`);
                         filepondInitialize();
+                                    tinymce.init({
+                selector: 'textarea#text',
+                content_css: `{{asset('assets/admin/plugins/tinymce/content.css')}}`,
+                plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount    help   charmap quickbars  ',
+                mobile: {
+                    plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap  pagebreak nonbreaking anchor  insertdatetime advlist lists wordcount    help  charmap quickbars  '
+                },
+                menu: {
+                    tc: {
+                        title: 'Comments',
+                        items: 'addcomment showcomments deleteallconversations'
+                    }
+                },
+                menubar: false,
+                statusbar: true,
+                toolbar: 'undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist checklist  | a11ycheck ltr rtl ',
+                // image_advtab: true,
+                width:"100%",
+                  directionality: 'rtl',
+                  height: 200,
+                                    resize: "vertical",
+
+                // image_caption: true,
+                toolbar_mode: 'sliding',
+                license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
+
+            });
+
                         $('#ChatBody').scrollTop($('.content-inner').height());
                         let ticketItem = $(`.ticket[data-id=${ticket_id}]`);
                         if (ticketItem.length) {
@@ -435,6 +470,7 @@
             } else {
                 sendMessageQueue = true;
             }
+                tinymce.triggerSave();
             let formData = new FormData($("#sendMessage")[0]);
             formData.append('_token',$('meta[name="csrf-token"]').attr('content'));
             formData.append('ticket_id',ticket_id);
@@ -533,6 +569,8 @@
             });
             pagination[sectionID]++;
         }
+
+
     </script>
 
 @endsection

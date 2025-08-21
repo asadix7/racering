@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Dashboard;
 use App\Competition\Commands\Traits\CompetitionMatchesTrait;
 use App\Competition\CompetitionStrategyFactory;
 use App\Enums\ComplaintStatus;
+use App\Events\TicketSaved;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\TicketRequest;
+use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\Competition\Competition;
 use App\Models\Ticket;
@@ -217,6 +219,13 @@ class TicketController extends Controller
             $ticket->delete();
             return Redirect::back()->withErrors(['مشکلی در ایجاد تیکت رخ داد']);
         }
+        $announcement                 = new Announcement();
+        $announcement->title          = $request->get('subject');
+        $announcement->description    = $request->get('message');
+        $announcement->save();
+
+
+        TicketSaved::dispatch($ticket, $announcement);
 
         $this->handelComplaint($request, $ticket);
 

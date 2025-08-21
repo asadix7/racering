@@ -325,7 +325,7 @@
             }else {
                 delete filters['city_id'];
             }
-            // doFilterAction();
+            doFilterAction();
         });
 
         function getCities(){
@@ -366,7 +366,7 @@
             clearTimeout(typingTimer);
             typingTimer = setTimeout(function(){
                 filters['s'] = $('input#search').val();
-                // doFilterAction();
+                doFilterAction();
             }, doneTypingInterval);
         }).on('keydown', function (){
             clearTimeout(typingTimer);

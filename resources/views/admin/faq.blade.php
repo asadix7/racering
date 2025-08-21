@@ -247,7 +247,7 @@
     <!-- Custom Web Page Scripts -->
 
     <!-- TinyMCE-->
-    <script src="{{asset('assets/admin/plugins/tinymce/tinymce.min.js')}}"></script>
+    <script src="{{asset('assets/js/tinymce/tinymce.min.js')}}"></script>
 
     <!--Selectize Js-->
     <script src="{{asset('assets/admin/plugins/selectize/selectize.js')}}"></script>

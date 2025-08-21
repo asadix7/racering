@@ -10,15 +10,15 @@
             </div>
             <ul class="footer-one__left">
                 <li>
-                    <a href="">تهران , میدان ولی عصر , خیابان شقایق , پلاک 17 , واحد 8</a>
+                    <a href=""> خیابان ولی‌عصر , روبه‌روی اداره پست, مجتمع تجاری فرهنگیان , واحد F60</a>
                     <i class="icon-map-mark"></i>
                 </li>
                 <li>
-                    <a href="">021 67618000</a>
+                    <a href="">09100149100</a>
                     <i class="icon-mobile"></i>
                 </li>
                 <li>
-                    <a href="">support@wwwar.com</a>
+                    <a href="">support@Atorit.com</a>
                     <i class=" icon-email "></i>
                 </li>
                 <li>
@@ -29,11 +29,7 @@
         </div>
         <div class="footer-two">
             <section class="footer-two__sec-one">
-                <p>لورم ایپسوم متن ساختگی با تولید سادگی نامفهوم از صنعت چاپ و با استفاده از طراحان گرافیک است. چاپگرها
-                    و متون بلکه روزنامه و مجله در ستون و سطرآنچنان که لازم است و برای شرایط فعلی تکنولراوان جامعه و
-                    متخصصان را می طلبد تا با نرم افزارها شناخت بیشتری را برای طراحان رایانه ای عید داشت که تمام و دشواری
-                    موجود در ارائه راهکارها و شرایط سخت تایپ به پایان رسد وزمان ینی دستاوردهای اصلی و جوابگوی سوالات
-                    پیوسته اهل دنیای موجود طراحی اساسا مورد استفاده قرار گیرد.</p>
+                <p>آتوریت یک پلتفرم هوشمند و منعطف برای ساخت، مدیریت و برگزاری مسابقات آنلاین و حضوری است. از رقابت‌های گیمینگ، ای‌اسپورت و بازی‌های رومیزی تا رویدادهای فرهنگی و آموزشی، همه در آتوریت قابل اجراست. برگزارکنندگان می‌توانند به‌سادگی تورنمنت طراحی کنند، ظرفیت و جوایز تعیین کنند و گزارش‌های دقیق دریافت کنند. در آتوریت، همه چیز برای یک رقابت منظم، منصفانه و حرفه‌ای فراهم است.</p>
             </section>
             <section class="footer-two__sec-access">
                 <span>
@@ -41,11 +37,15 @@
                     <span>دسترسی سریع</span>
                 </span>
                 <ul>
-                    <li><a href="">مشاهده مسابقات </a></li>
-                    <li><a href="">مشاهده ایونت ها</a></li>
-                    <li><a href="">مجریان مسابقه</a></li>
-                    <li><a href="">قیمت گذاری ها</a></li>
-                    <li><a href="">قوانین و شرایط</a></li>
+                    @foreach(config('app.nav-menu')['quick-access'] as $link)
+                        <li><a href="{{$link['url']}}">{{$link['title']}}</a></li>
+
+                    {{--<li><a href="/tournaments">مسابقات </a></li>--}}
+                    {{--<li><a href="/rankings">رنکینگ</a></li>--}}
+                    {{--<li><a href="/moderators">مجریان مسابقه</a></li>--}}
+                    {{--<li><a href="/dashboard/tickets/create">تماس با ما</a></li>--}}
+                    {{--<li><a href="/rules">قوانین و شرایط</a></li>--}}
+                        @endforeach
                 </ul>
             </section>
             <section class="footer-two__sec-access">
@@ -54,11 +54,15 @@
                     <span>بخش های کاربری</span>
                 </span>
                 <ul>
-                    <li><a href="">مشاهده مسابقات </a></li>
-                    <li><a href="">مشاهده ایونت ها</a></li>
-                    <li><a href="">مجریان مسابقه</a></li>
-                    <li><a href="">قیمت گذاری ها</a></li>
-                    <li><a href="">قوانین و شرایط</a></li>
+                    @foreach(config('app.nav-menu')['user-access'] as $link)
+                    {{--<li><a href="/dashboard">پیشخوان </a></li>--}}
+                    {{--<li><a href="/dashboard/wallet">کیف پول</a></li>--}}
+                    {{--<li><a href="/dashboard/settings">تنظیمات حساب</a></li>--}}
+                    {{--<li><a href="/dashboard/tournaments">مسابقات ایجاد شده</a></li>--}}
+                    {{--<li><a href="/dashboard/matches">برنامه بازی‌های من</a></li>--}}
+                    <li><a href="{{$link['url']}}">{{$link['title']}}</a></li>
+
+                        @endforeach
                 </ul>
             </section>
 
@@ -70,16 +74,13 @@
 
                     <div class="swiper-wrapper">
                         <div class="swiper-slide two">
-                            <a href="">
-                                <img src="../../assets/img/logo-e-nemad.png" alt="">
-                            </a>
+                            <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=627727&Code=ZaI7eFclY1Xi0FJf71nsoAKWuRlxNA4E'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=627727&Code=ZaI7eFclY1Xi0FJf71nsoAKWuRlxNA4E' alt='' style='cursor:pointer' code='ZaI7eFclY1Xi0FJf71nsoAKWuRlxNA4E'></a>
                             <span>نماد اعتماد الکترونیکی</span>
                         </div>
                         <div class="swiper-slide two">
                             <a href="">
-                                <img src="../../assets/img/logo-e-nemad.png" alt="">
-                            </a>
-                            <span>نماد اعتماد الکترونیکی</span>
+                                <img referrerpolicy='origin' id = 'nbqeoeuksizpfukzwlaojxlz' style = 'cursor:pointer' onclick = 'window.open("https://logo.samandehi.ir/Verify.aspx?id=289641&p=uiwkmcsipfvlgvkaaodsrfth", "Popup","toolbar=no, scrollbars=no, location=no, statusbar=no, menubar=no, resizable=0, width=450, height=630, top=30")' alt = 'logo-samandehi' src = 'https://logo.samandehi.ir/logo.aspx?id=289641&p=odrfaqgwbsiywlbqshwlnbpd' />                            </a>
+                            <span>نماد ساماندهی</span>
                         </div>
                     </div>
 
@@ -104,59 +105,59 @@
                 <div class="swiper best-game-swiper">
                     <div class="swiper-wrapper ">
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>اف‌سی</em>
+                            <span>EA Sports FC</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>ای‌فوتبال</em>
+                            <span>EFOOTBALL</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>تیکن</em>
+                            <span>TEKKEN</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>کانتر استرایک</em>
+                            <span>Counter Strike</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>دوتا</em>
+                            <span>DOTA</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>بازی‌های رو میزی</em>
+                            <span>Board Games</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>اسنوکر</em>
+                            <span>Snooker</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>بیلیارد</em>
+                            <span>Biliard</span>
                         </div>
                         <div class="swiper-slide best-game-slide-item">
-                            <em>کال آف دیوتی</em>
-                            <span>Call of Duty Black Ops Cold War</span>
+                            <em>لیگ افسانه‌ها</em>
+                            <span>League of Legends</span>
                         </div>
                     </div>
                 </div>
             </section>
         </div>
-{{--    <div id="Atorit-logo">
-        <a target="_blank" href="https://atorit.com">
---}}{{--
-            <img src="../../assets/img/Atorit.png" alt="">
---}}{{--
-        </a>
-    </div>--}}
+        {{--    <div id="Atorit-logo">
+                <a target="_blank" href="https://atorit.com">
+        --}}{{--
+                    <img src="../../assets/img/Atorit.png" alt="">
+        --}}{{--
+                </a>
+            </div>--}}
         <div class="copy-right-text">
             <p>
-              این وبسایت متعلق به
-                <span class="red">دبلوار</span>
-                میباشد و تمامی حقوق آن محفوظ میباشد.
+                این وبسایت متعلق به
+                <span class="red">آتوریت</span>
+                است و تمامی حقوق آن محفوظ خواهد‌ بود .
                 <br>
-                طراحی سایت توسط تیم
+                طراحی سایت توسط Atorit.com
             </p>
         </div>
         <div class="footer-icons">

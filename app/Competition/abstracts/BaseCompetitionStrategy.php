@@ -80,6 +80,7 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     }
     protected function handleDraftCompetition($user)
     {
+        $this->handleLocation();
         $this->addAwardsToCompetition($this->createdCompetition, $this->fetchAwardsFromRequest($this->data));
     }
 

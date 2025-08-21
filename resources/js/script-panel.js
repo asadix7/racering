@@ -31,13 +31,64 @@ $(document).ready(() => {
             $(this).hide()
         }
     });
+    tinymce.init({
+        selector: 'textarea#create-match-tinymce',
+        content_css: '/assets/css/panel-tinymce-styles.css',
+        plugins: ' preview   importcss  searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap  pagebreak nonbreaking anchor insertdatetime advlist lists  wordcount     help    charmap  quickbars   ',
+        mobile: {
+            plugins: ' preview  importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap  pagebreak nonbreaking anchor  insertdatetime advlist lists  wordcount   help   charmap quickbars   '
+        },
+        tinycomments_author: 'author',
+        tinycomments_author_name: 'Name of the commenter',
+        tinycomments_mode: 'embedded',
+        menu: {
+            tc: {
+                title: 'Comments',
+                items: 'addcomment showcomments deleteallconversations'
+            }
+        },
+        menubar: false,
+        statusbar: false,
+        toolbar: 'undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist checklist | forecolor backcolor   formatpainter removeformat | pagebreak | charmap  | fullscreen  preview save  | insertfile image media   link anchor codesample | a11ycheck ltr rtl | showcomments addcomment',
+        image_advtab: true,
+        height: 320,
+        image_caption: true,
+        toolbar_mode: 'sliding',
+        license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
 
+    });
+    tinymce.init({
+        selector: 'textarea#create-rules-tinymce',
+        content_css: '/assets/css/panel-tinymce-styles.css',
+        plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount    help   charmap quickbars  ',
+        mobile: {
+            plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap  pagebreak nonbreaking anchor  insertdatetime advlist lists wordcount    help  charmap quickbars  '
+        },
+        tinycomments_author: 'author',
+        tinycomments_author_name: 'Name of the commenter',
+        tinycomments_mode: 'embedded',
+        menu: {
+            tc: {
+                title: 'Comments',
+                items: 'addcomment showcomments deleteallconversations'
+            }
+        },
+        menubar: false,
+        statusbar: false,
+        toolbar: 'undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist checklist | forecolor backcolor   formatpainter removeformat | pagebreak | charmap  | fullscreen  preview save  | insertfile image media   link anchor codesample | a11ycheck ltr rtl | showcomments addcomment',
+        image_advtab: true,
+        height: 320,
+        image_caption: true,
+        toolbar_mode: 'sliding',
+        license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
+
+    });
     if($("textarea#create-match__textarea").length >0){
 
         //create match tinymce in panel
         tinymce.init({
             selector: 'textarea#create-match__textarea',
-            license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee',
+            license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k',
             menubar: false,
             content_css: '/assets/css/panel-tinymce-styles.css',
             directionality: 'rtl',
@@ -245,9 +296,9 @@ $(document).ready(() => {
     tinymce.init({
         selector: 'textarea#new-ticket-tinymce',
         content_css: '/assets/css/panel-tinymce-styles.css',
-        plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker imagetools textpattern noneditable help formatpainter permanentpen pageembed charmap tinycomments mentions quickbars linkchecker emoticons advtable export',
+        plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount    help   charmap quickbars  ',
         mobile: {
-            plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker textpattern noneditable help formatpainter pageembed charmap mentions quickbars linkchecker emoticons advtable'
+            plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap  pagebreak nonbreaking anchor  insertdatetime advlist lists wordcount    help  charmap quickbars  '
         },
         toolbar: 'undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist checklist | forecolor backcolor casechange permanentpen formatpainter removeformat | pagebreak | charmap emoticons | fullscreen  preview save print | insertfile image media pageembed template link anchor codesample | a11ycheck ltr rtl | showcomments addcomment',
         image_advtab: true,
@@ -256,68 +307,17 @@ $(document).ready(() => {
         height: 320,
         image_caption: true,
         toolbar_mode: 'sliding',
-        license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee'
+        license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
 
     });
-    tinymce.init({
-        selector: 'textarea#create-match-tinymce',
-        content_css: '/assets/css/panel-tinymce-styles.css',
-        plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker imagetools textpattern noneditable help formatpainter permanentpen pageembed charmap tinycomments mentions quickbars linkchecker emoticons advtable export',
-        mobile: {
-            plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker textpattern noneditable help formatpainter pageembed charmap mentions quickbars linkchecker emoticons advtable'
-        },
-        tinycomments_author: 'author',
-        tinycomments_author_name: 'Name of the commenter',
-        tinycomments_mode: 'embedded',
-        menu: {
-            tc: {
-                title: 'Comments',
-                items: 'addcomment showcomments deleteallconversations'
-            }
-        },
-        menubar: false,
-        statusbar: false,
-        toolbar: 'undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist checklist | forecolor backcolor casechange permanentpen formatpainter removeformat | pagebreak | charmap emoticons | fullscreen  preview save print | insertfile image media pageembed template link anchor codesample | a11ycheck ltr rtl | showcomments addcomment',
-        image_advtab: true,
-        height: 320,
-        image_caption: true,
-        toolbar_mode: 'sliding',
-        license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee'
 
-    });
-    tinymce.init({
-        selector: 'textarea#create-rules-tinymce',
-        content_css: '/assets/css/panel-tinymce-styles.css',
-        plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker imagetools textpattern noneditable help formatpainter permanentpen pageembed charmap tinycomments mentions quickbars linkchecker emoticons advtable export',
-        mobile: {
-            plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker textpattern noneditable help formatpainter pageembed charmap mentions quickbars linkchecker emoticons advtable'
-        },
-        tinycomments_author: 'author',
-        tinycomments_author_name: 'Name of the commenter',
-        tinycomments_mode: 'embedded',
-        menu: {
-            tc: {
-                title: 'Comments',
-                items: 'addcomment showcomments deleteallconversations'
-            }
-        },
-        menubar: false,
-        statusbar: false,
-        toolbar: 'undo redo | bold italic underline strikethrough | fontselect fontsizeselect formatselect | alignleft aligncenter alignright alignjustify | outdent indent |  numlist bullist checklist | forecolor backcolor casechange permanentpen formatpainter removeformat | pagebreak | charmap emoticons | fullscreen  preview save print | insertfile image media pageembed template link anchor codesample | a11ycheck ltr rtl | showcomments addcomment',
-        image_advtab: true,
-        height: 320,
-        image_caption: true,
-        toolbar_mode: 'sliding',
-        license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee'
-
-    });
 
     tinymce.init({
         selector: 'textarea#edit-description',
         content_css: '/assets/css/panel-tinymce-styles.css',
-        plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker imagetools  noneditable help formatpainter permanentpen pageembed charmap tinycomments mentions quickbars linkchecker emoticons advtable export',
+        plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker imagetools  help formatpainter permanentpen pageembed charmap tinycomments mentions quickbars linkchecker emoticons advtable export',
         mobile: {
-            plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker  noneditable help formatpainter pageembed charmap mentions quickbars linkchecker emoticons advtable'
+            plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker  help formatpainter pageembed charmap mentions quickbars linkchecker emoticons advtable'
         },
         menu: {
             tc: {
@@ -332,7 +332,7 @@ $(document).ready(() => {
         height: 320,
         image_caption: true,
         toolbar_mode: 'sliding',
-        license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee'
+        license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
 
     });
 
@@ -340,10 +340,10 @@ $(document).ready(() => {
     tinymce.init({
         selector: 'textarea#edit-rules',
         content_css: '/assets/css/panel-tinymce-styles.css',
-        plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker imagetools textpattern noneditable help formatpainter permanentpen pageembed charmap tinycomments mentions quickbars linkchecker emoticons advtable export',
+        plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount    help   charmap quickbars  ',
 
         mobile: {
-            plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker textpattern noneditable help formatpainter pageembed charmap mentions quickbars linkchecker emoticons advtable'
+            plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap  pagebreak nonbreaking anchor  insertdatetime advlist lists wordcount    help  charmap quickbars  '
         },
         menu: {
             tc: {
@@ -358,15 +358,15 @@ $(document).ready(() => {
         height: 320,
         image_caption: true,
         toolbar_mode: 'sliding',
-        license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee'
+        license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
 
     });
     tinymce.init({
         selector: 'textarea.reply-ticket-tinymce',
         content_css: '/assets/css/panel-tinymce-styles.css',
-        plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker imagetools textpattern noneditable help formatpainter permanentpen pageembed charmap tinycomments mentions quickbars linkchecker emoticons advtable export',
+        plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap pagebreak nonbreaking anchor insertdatetime advlist lists wordcount    help   charmap quickbars  ',
         mobile: {
-            plugins: 'print preview powerpaste casechange importcss tinydrive searchreplace autolink autosave save directionality advcode visualblocks visualchars fullscreen image link media mediaembed template codesample table charmap hr pagebreak nonbreaking anchor toc insertdatetime advlist lists checklist wordcount tinymcespellchecker a11ychecker textpattern noneditable help formatpainter pageembed charmap mentions quickbars linkchecker emoticons advtable'
+            plugins: ' preview   importcss searchreplace autolink autosave save directionality visualblocks visualchars fullscreen image link media   codesample table charmap  pagebreak nonbreaking anchor  insertdatetime advlist lists wordcount    help  charmap quickbars  '
         },
         menu: {
             tc: {
@@ -381,7 +381,7 @@ $(document).ready(() => {
         height: 320,
         image_caption: true,
         toolbar_mode: 'sliding',
-        license_key: 'gpl|b1p1ms89evvmkb1tv0dw837gvc3kk3jtdzcakm929zfpqvee'
+        license_key: 'fu1jco532xtsrslo9agchlhjw5fci029exhjsew73o91bk9k'
 
     });
 
@@ -451,6 +451,27 @@ $(function () {
             disableOnInteraction: false,
         },
     });
+
+    // Multi-Step functionality
+
+    updateProgressBar();
+    $('.next-step').click(function () {
+        if (currentStep < totalSteps) {
+            // Basic validation for the current step
+            let valid = validateStep(currentStep);
+            if (valid) {
+                showStep(currentStep + 1);
+            }
+        }
+
+    });
+
+    $('.prev-step').click(function () {
+        if (currentStep > 1) {
+            showStep(currentStep - 1);
+        }
+    });
+
 });
 
 $('.header-panel__name-login-panel').on('click', function (e) {
@@ -463,3 +484,54 @@ $('input[name="otp[3]"]').on('keyup', function (e) {
     $(".form-login").submit();
 });
 
+let currentStep = 1;
+const totalSteps = 4;
+
+function validateStep(step) {
+    let valid = true;
+    $(`.step[data-step="${step}"] input:required, .step[data-step="${step}"] select:required, .step[data-step="${step}"] textarea:required`).each(function () {
+        const fieldName = $(this).attr('name');
+
+        if (fieldName === 'description') {
+            value = tinymce.get('create-match-tinymce').getContent();
+            valid = value !== '';
+            console.log(valid)
+            console.log(`TinyMCE description raw: ${value}, plain: ${fieldName}`);
+        }
+        else if (!$(this).val() || $(this).val().trim() === '') {
+            console.log($(this));
+            console.log($(this).val());
+            valid = false;
+
+        }
+    });
+    if(!valid){
+        Toast.fire({
+            icon: 'error',
+            title: 'لطفاً تمام فیلدهای الزامی را پر کنید.'
+        });
+    }
+    return valid;
+}
+function updateProgressBar() {
+    const progress = (currentStep / totalSteps) * 100;
+    $('.progress').css('width', `${progress}%`);
+}
+
+// Multi-Step functionality
+
+function showStep(step) {
+    $('.step').removeClass('active');
+    $(`.step[data-step="${step}"]`).addClass('active');
+    currentStep = step;
+    updateProgressBar();
+    $('.prev-step').prop('disabled', currentStep === 1);
+    $('.next-step').prop('disabled', currentStep === totalSteps);
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth' // Smooth scrolling for better UX
+    });
+    if(currentStep === 4 ) {
+        window.dispatchEvent(new Event('resize'));
+    }
+}

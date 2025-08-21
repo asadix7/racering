@@ -1,0 +1,59 @@
+<?php
+
+?>
+<div data-type="{{$tweet->type}}" class="profile__twits">
+    <div class="comments__date-avatar comments__date-avatar--profile">
+        <figure>
+            <a href="{{$user->url()}}">
+                <img src="{{$user->avatar('small')}}" alt="{{$user->displayName()}}" title="{{$user->displayName()}}">
+            </a>
+        </figure>
+        <div class="comments__date">
+            <em>{{$time->format('j')}}</em>
+            <span>{{$time->format('%B')}}</span>
+            <span>{{$time->format('Y')}}</span>
+        </div>
+    </div>
+    <div class="profile__twits-content">
+        <div class="profile__twits-title">
+            @include('frontend.layouts.tweets.PublishTweet')
+
+            <span><a href="{{$user->url()}}">{!! $user->blueTick()?'<i class="icon-blue-tick"></i>':'' !!}{{$user->displayName()}}</a> نوشته</span>
+            <em>{{$tweet->title}}</em>
+            <div class="content">
+                {!! @$tweet->content['text'] !!}
+            </div>
+
+        </div>
+        @if(!is_null($media = $tweet->media()))
+        <div class="profile__audio-out">
+            <div class="profile__audio-top">
+                <figure>
+                    <img src="{{asset('assets/img/sound-waves.png')}}" alt="{{$media->name}}" title="{{$media->name}}">
+                </figure>
+                <div class="profile__audio-left">
+                    <span>{{$media->name}}</span>
+                    <b class="profile__remind-au"></b>
+                </div>
+            </div>
+            <div class="profile__audio">
+                <audio controls class="player">
+                    <source src="{{$media->url()}}" type="audio/mpeg">
+                </audio>
+            </div>
+        </div>
+        @endif
+        <div class="comments__footer">
+            <div class="comments__like toggleLikeEvent {{has_like($tweet,'active','like')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+                <i class="icon-like"></i>
+                <span>می پسندم</span>
+                <em class="counter">{{$tweet->likes()->where(['action' => 'like'])->count()}}</em>
+            </div>
+            <div class="comments__like toggleDislikeEvent {{has_like($tweet,'active','dislike')}}" data-type="{{$tweet->getMorphClass()}}" data-id="{{$tweet->id}}">
+                <i class="icon-dislike"></i>
+                <span>نمیپسندم</span>
+                <em class="counter">{{$tweet->likes()->where(['action' => 'dislike'])->count()}}</em>
+            </div>
+        </div>
+    </div>
+</div>

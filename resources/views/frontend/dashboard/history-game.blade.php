@@ -151,6 +151,27 @@
                                     </li>`;
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
                         response.competitions.forEach(function(competition){
+                            let color;
+                            switch (competition.status.status_id) {
+                                case 1:
+                                    color = 'text-primary';
+                                    break;
+                                case 2:
+                                    color = 'pink';
+                                    break;
+                                case 3:
+                                    color = 'green';
+                                    break;
+                                case 4:
+                                    color = 'text-secondary';
+                                    break;
+                                case 5:
+                                    color = 'text-danger';
+                                    break;
+                                case 6:
+                                    color = 'text-warning';
+                                    break;
+                            }
                             let can_cansel = '';
                             if(competition.game.cansel_route)
                              can_cansel =` <a class="cansel_route" href="${competition.game.cansel_route}">انصراف</a>`;
@@ -165,7 +186,7 @@
                                                 <h4 data-value="نوع بازی" class="table-item__top-type-game content-item col-xl">${competition.type}</h4>
                                                 <h4 data-value="گردآورنده" class="table-item__top-publisher content-item col-xl"><a href="${competition.creator.url}">${competition.creator.displayName}</a></h4>
                                                 <h4 data-value="تاریخ" class="table-item__top-date content-item col-xl">${competition.createdAt}</h4>
-                                                <h4 data-value="وضعیت" class="table-item__top-status content-item green col-xl">${competition.status.name}</h4>
+                                                <h4 data-value="وضعیت" class="table-item__top-status content-item ${color} col-xl">${competition.status.name}</h4>
                                                 <div data-value="رتبه من" class="table-item__top-rate content-item col-xl justify-content-start">
                                                     <span class="table-item__top-rate-number">${competition.game.placement}</span>
                                                     <span class="table-item__top-rate-icon icon-chart"></span>
