@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Events\User\ChangeTicketStatusEvent;
 use App\Models\Ticket;
+use Illuminate\Support\Arr;
 
 class ChangeTicketStatus
 {
@@ -26,7 +27,10 @@ class ChangeTicketStatus
      */
     public function updated(Ticket $ticket)
     {
-        event(new ChangeTicketStatusEvent($ticket, $ticket->getChanges()));
+        if (Arr::has($ticket->getChanges(),'status')){
+        event(new ChangeTicketStatusEvent($ticket));
+        }
+        //
     }
 
     /**

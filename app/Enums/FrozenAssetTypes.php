@@ -21,7 +21,7 @@ class FrozenAssetTypes
             case self::CANCELLATION_PRICE:
                 return 'مبلغ کنسل کردن مسابقه بلوکه شده';
             case self::AS_ENTER:
-                return 'ورودی';
+                return 'ورودی مسابقه';
             case self::WITHDRAW_REQUEST:
                 return 'درخواست برداشت';
             case self::PROFILE_COMPETITION:

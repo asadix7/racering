@@ -37,7 +37,131 @@ use App\Models\Options;
 |
 */
 Auth::routes();
+    use App\Services\RankingService;
 
+Route::get('test',function (){
+
+$service = app(RankingService::class);
+
+$playerA = [
+    'id'         => 101,
+    'rank'     => 1520,
+    'matches'    => 28,
+    'today_gain' => 18, // how much positive gain they've already earned today
+];
+
+$playerB = [
+    'id'         => 202,
+    'rank'     => 1675,
+    'matches'    => 210,
+    'today_gain' => 0,
+];
+
+$result = 'DRAW'; // 'A_WIN' | 'B_WIN' | 'DRAW'
+$repeatCount = 2; // third time they play today, for example
+$out = $service->applyMatch($playerA, $playerB, $result, $repeatCount);
+    dump($playerA);
+    dump($playerB);
+    dump($result);
+dump($out);
+
+// Player A: 1600 rank, 50 matches played, 10 points gained today
+    $playerA = [
+        'id'         => 101,
+        'rank'     => 1600,
+        'matches'    => 50,
+        'today_gain' => 10, // today the player has gained 10 points
+    ];
+
+// Player B: 1500 rank, 200 matches played, 0 points gained today
+    $playerB = [
+        'id'         => 202,
+        'rank'     => 1500,
+        'matches'    => 200,
+        'today_gain' => 0, // no gain today yet
+    ];
+
+// Let's simulate a draw in this case
+    $result = 'DRAW'; // 'A_WIN' | 'B_WIN' | 'DRAW'
+
+// Assume these two players have already played 3 matches before
+    $repeatCount = 3;
+
+    $out = $service->applyMatch($playerA, $playerB, $result, $repeatCount);
+    dump($playerA);
+    dump($playerB);
+    dump($result);
+// Output results for analysis
+    dump($out);
+    $playerA = [
+        'id'         => 101,
+        'rank'     => 1600,
+        'matches'    => 50,
+        'today_gain' => 10, // today the player has gained 10 points
+    ];
+
+// Player B: 1500 rank, 200 matches played, 0 points gained today
+    $playerB = [
+        'id'         => 202,
+        'rank'     => 1500,
+        'matches'    => 200,
+        'today_gain' => 0, // no gain today yet
+    ];
+
+// Player A wins the match
+    $result = 'A_WIN'; // 'A_WIN' | 'B_WIN' | 'DRAW'
+
+// Assume these two players have already played 3 matches before
+    $repeatCount = 3;
+
+    $out = $service->applyMatch($playerA, $playerB, $result, $repeatCount);
+    dump($playerA);
+    dump($playerB);
+    dump($result);
+// Output results for analysis
+    dump($out);
+    // Player A: 1600 rank, 50 matches played, 10 points gained today
+    $playerA = [
+        'id'         => 101,
+        'rank'     => 1600,
+        'matches'    => 50,
+        'today_gain' => 10, // today the player has gained 10 points
+    ];
+
+// Player B: 1500 rank, 200 matches played, 0 points gained today
+    $playerB = [
+        'id'         => 202,
+        'rank'     => 1500,
+        'matches'    => 200,
+        'today_gain' => 0, // no gain today yet
+    ];
+
+// Player B wins the match
+    $result = 'B_WIN'; // 'A_WIN' | 'B_WIN' | 'DRAW'
+
+// Assume these two players have already played 3 matches before
+    $repeatCount = 3;
+    dump($playerA);
+    dump($playerB);
+    dump($result);
+
+    $out = $service->applyMatch($playerA, $playerB, $result, $repeatCount);
+    dd($out);
+/*
+$out example:
+[
+  'A' => ['delta' => +x.x, 'new_rank' => 15xx.x, 'k'=>.., 'expected'=>.., 'wnorm'=>.., 'm'=>..],
+  'B' => ['delta' => -y.y, 'new_rank' => 16yy.y, ...],
+]
+*/
+
+// Persist:
+// Player::whereKey($playerA['id'])->update(['rank' => $out['A']['new_rank']]);
+// Player::whereKey($playerB['id'])->update(['rank' => $out['B']['new_rank']]);
+// Also update daily gain counter for each player:
+//   new_today_gain = max(0, old_today_gain) + max(0, delta)
+
+});
 Route::get('/ca', static function () {
 
     #DB_DATABASE=sdfarshid_senrest

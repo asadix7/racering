@@ -54,7 +54,7 @@
                                         <li class="matches-body__bottom-left-list-item"><span
                                                     class="item-icon icon-layers"></span>
                                             <div class="item-value"><span
-                                                        class="item-value-unit">{{$competition->categories()->first()->name}}</span>
+                                                        class="item-value-unit">{{!$competition->categories->isEmpty() ? $competition->categories()->first()->name : 'ندارد'}}</span>
                                             </div>
                                         </li>
                                         <li class="matches-body__bottom-left-list-item"><span

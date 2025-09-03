@@ -34,6 +34,7 @@ class SendTicketSavedNotification
         $adminUsers = getAdminUsers();
         $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
         $adminUsersCollection->push($ticket->user);
+        dd($adminUsersCollection->unique());
         try {
             Notification::send($adminUsersCollection, new TicketSavedAnnouncement($announcement,$ticket, true));
         }
@@ -43,7 +44,7 @@ class SendTicketSavedNotification
                 'path' => storage_path('logs/AnnouncementTicketListener.log'), // مسیر فایل لاگ
             ])->error('Error: ' . $e->getMessage(),[
                     'announcement' => $announcement,
-                    'competition_id' => $ticket->id ?? 'N/A',
+                    'ticket_id' => $ticket->id ?? 'N/A',
                     'message' => $e->getMessage(),
                     'file' => $e->getFile(),
                     'line' => $e->getLine(),

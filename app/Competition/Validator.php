@@ -93,7 +93,7 @@ class Validator
             'slug'          => ['nullable', 'string', 'max:255'],
             'awards.*'      => ['nullable', 'integer'],
             'want_send_sms' => ['nullable', 'boolean'],
-            'start_at'      => ['required', 'integer', new CompetitionTime($competition), new AfterNow(),
+            'start_at'      => [!$competition->isStarted() ? 'required' : 'nullable', 'integer', new CompetitionTime($competition), new AfterNow(),
             ],
         ];
 

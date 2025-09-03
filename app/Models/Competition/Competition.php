@@ -49,54 +49,59 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
-class Competition extends Model
-    {
-        use CompetitionModelTrait;
-        use HasFactory;
-        use Notifiable;
-        use CancellationAssets;
-    
-    
-        public const HOURS_BEFORE_ALLOW_CANSEL = 48;
-        public const FIRST_STEP                = 1;
-    
-        public const IS_PUBLISH = 1;
-    
-        protected $table            = 'competitions';
-        public const EXCERPT_LENGTH = 150;
-        public $timestamps          = true;
-    
-        protected $fillable = [
-            'id',
-            'country_id',
-            'province_id',
-            'city_id',
-            'user_id',
-            'game_id',
-            'event_id',
-            'title',
-            'content',
-            'excerpt',
-            'slug',
-            'entry_price',
-            'plans',
-            'tags',
-            'type',
-            'publish',
-            'is_online',
-            'is_public',
-            'is_team',
-            'status',
-            'capacity',
-            'address',
-            'start_at',
-            'end_at',
-            'step',
-            'want_send_sms',
-            'created_at',
-            'updated_at',
+class Competition extends Model {
+
+    use CompetitionModelTrait;
+    use HasFactory;
+    use Notifiable;
+    use CancellationAssets;
+
+
+    public const HOURS_BEFORE_ALLOW_CANSEL = 48;
+    public const FIRST_STEP = 1;
+
+    public const IS_PUBLISH = 1;
+    public const PENALTY =
+        [
+            1 => 10,
+            2 => 15,
+            3 => 30,
         ];
 
+    protected $table = 'competitions';
+    public const EXCERPT_LENGTH = 150;
+    public $timestamps = true;
+
+    protected $fillable = [
+        'id',
+        'country_id',
+        'province_id',
+        'city_id',
+        'user_id',
+        'game_id',
+        'event_id',
+        'title',
+        'content',
+        'excerpt',
+        'slug',
+        'entry_price',
+        'plans',
+        'tags',
+        'type',
+        'publish',
+        'is_online',
+        'is_public',
+        'is_team',
+        'status',
+        'capacity',
+        'address',
+        'start_at',
+        'end_at',
+        'step',
+        'want_send_sms',
+        'created_at',
+        'updated_at',
+    ];
 
 
     public function siteEarn()
@@ -111,7 +116,6 @@ class Competition extends Model
     }
 
 
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'id');
@@ -124,20 +128,23 @@ class Competition extends Model
 
     public function scopeIsPublish($query)
     {
-        return $query->where('publish',1);
+        return $query->where('publish', 1);
     }
+
     public function scopeIsNotStarted($query)
     {
         return $query->whereNull('start_at');
     }
+
     public function scopeIsNotStart($query)
     {
         return $query->where('status', [CompetitionStatus::SIGNING_UP]);
     }
 
 
-    public function isDraft(){
-        return $this->publish != self::IS_PUBLISH ;
+    public function isDraft()
+    {
+        return $this->publish != self::IS_PUBLISH;
     }
 
 
@@ -145,7 +152,6 @@ class Competition extends Model
     {
         return $this->hasMany(Complaint::class, 'competition_id', 'id');
     }
-
 
 
     public function bans()
@@ -162,7 +168,6 @@ class Competition extends Model
     {
         return $this->hasMany(Participant::class)->with("user");
     }
-
 
 
     public function invites()
@@ -235,6 +240,7 @@ class Competition extends Model
     {
         return $this->hasOne(User::class, 'id', 'user_id')->first();
     }
+
     public function creatorObject()
     {
         return $this->hasOne(User::class, 'id', 'user_id');
@@ -244,11 +250,11 @@ class Competition extends Model
     {
         return $this->hasOne(Game::class, 'id', 'game_id')->first();
     }
+
     public function gameRelation()
     {
         return $this->hasOne(Game::class, 'id', 'game_id');
     }
-
 
 
     public function gameData()
@@ -277,13 +283,13 @@ class Competition extends Model
     }
 
 
-
-
     public function canMakeNewStep()
     {
-        if ($this->WhatTypeOfMatchingIs() == CompetitionStrategyFactory::LeagueMatches) {
+        if ($this->WhatTypeOfMatchingIs() == CompetitionStrategyFactory::LeagueMatches)
+        {
             return $this->leagueCanFinish();
-        } else {
+        } else
+        {
             return $this->matches()->exists() && !$this->matches()->whereNull(['end_at'])->exists() && !$this->isEnd();
         }
     }
@@ -293,7 +299,6 @@ class Competition extends Model
     {
         return $this->user_id == auth()->id();
     }
-
 
 
     public function canSetMatchesResult()
@@ -309,15 +314,18 @@ class Competition extends Model
     public function isStarted()
     {
         return !is_null($this->start_at) &&
-                Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) < 0;
+            Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) < 0;
     }
+
     public function isNotStarted(): bool
     {
         return !$this->isStarted();
     }
+
     public function isCanceled($status = null)
     {
         $checkStatus = $status ?? $this->status;
+
         return $checkStatus == CompetitionStatus::CANCELED;
     }
 
@@ -339,10 +347,30 @@ class Competition extends Model
 
     public function canChangeStartTime()
     {
-        if(isAdmin()){
-            return  true;
+        if (isAdmin())
+        {
+            return true;
         }
+
         return ($this->isNotEnded() && $this->isNotStarted());
+    }
+
+    public function canUpdateStartAt()
+    {
+        if (isAdmin())
+        {
+            return true;
+        }
+        if ($this->isHaveParticipant())
+        {
+            if ($this->start_at_update_count >= 3)
+            {
+                return false;
+            }
+        }
+
+        return ($this->isNotEnded() && $this->isNotStarted());
+
     }
 
     public function isNotEnded()
@@ -355,24 +383,22 @@ class Competition extends Model
         return (($this->filledCapacity() == 0) || isAdmin());
     }
 
-    private function leagueCanFinish() :bool
+    private function leagueCanFinish(): bool
     {
         return $this->areAllMatchesFinished() && $this->isNotEnded();
     }
 
-    private function areAllMatchesFinished() : bool
+    private function areAllMatchesFinished(): bool
     {
         return !$this->matches()->whereNull('end_at')->exists();
     }
 
 
-
-
-
     public function isParticipantAllowRefund()
     {
         $tournamentStartTime = Carbon::parse($this->start_at);
-        $hoursDifference     = Carbon::now()->diffInHours($tournamentStartTime);
+        $hoursDifference = Carbon::now()->diffInHours($tournamentStartTime);
+
         return $hoursDifference > self::HOURS_BEFORE_ALLOW_CANSEL;
     }
 
@@ -383,14 +409,16 @@ class Competition extends Model
 
     private function checkDeadLineForCancel()
     {
-        if ($this->is_online) {
+        if ($this->is_online)
+        {
             $cansel_time_range = Options::firstWhere('key', 'cansel_time_range_offline')->value ?? 0;
-        } else {
+        } else
+        {
             $cansel_time_range = Options::firstWhere('key', 'cansel_time_range_online')->value ?? 0;
         }
 
         $tournamentStartTime = Carbon::parse($this->start_at);
-        $hoursDifference     = Carbon::now()->diffInHours($tournamentStartTime);
+        $hoursDifference = Carbon::now()->diffInHours($tournamentStartTime);
 
         return $hoursDifference > $cansel_time_range;
     }
@@ -405,6 +433,7 @@ class Competition extends Model
     {
         return Str::limit($this->title, 100);
     }
+
     public function isOnline()
     {
         return $this->is_online;
@@ -420,20 +449,24 @@ class Competition extends Model
     public function price($invoice_details = null)
     {
         $price = (int)$this->entry_price;
-        if (!is_null($invoice_details)) {
-            if (array_key_exists('retries', $invoice_details)) {
+        if (!is_null($invoice_details))
+        {
+            if (array_key_exists('retries', $invoice_details))
+            {
                 $chances = $this->retryChances();
-                if (!is_null($chances)) {
+                if (!is_null($chances))
+                {
                     $chances = json_decode($chances->value, true);
-                    if (array_key_exists($invoice_details['retries'], $chances)) {
+                    if (array_key_exists($invoice_details['retries'], $chances))
+                    {
                         $price += (int)@$chances[$invoice_details['retries']];
                     }
                 }
             }
         }
+
         return $price;
     }
-
 
 
     public function purchasable()
@@ -445,12 +478,15 @@ class Competition extends Model
     public function purchaseAction($user, $invoice_details = null)
     {
         $quota = 1;
-        if (!is_null($invoice_details)) {
-            if (!is_array($invoice_details)) {
+        if (!is_null($invoice_details))
+        {
+            if (!is_array($invoice_details))
+            {
                 $invoice_details = json_decode($invoice_details, true);
             }
             $quota += (int)@$invoice_details['retries'];
         }
+
         return $this->participateAction($user, $quota);
     }
 
@@ -473,48 +509,58 @@ class Competition extends Model
 
     public function level()
     {
-        $usersMorph   = morphName(User::class);
-        $competition  = $this;
-        $game         = $competition->game();
-        $participants = $competition->participants()->where('participant_type', $usersMorph)->with('participant')->get(
-        );
+        $usersMorph = morphName(User::class);
+        $competition = $this;
+        $game = $competition->game();
+        $participants = $competition->participants()->where('participant_type', $usersMorph)->with('participant')->get();
         $totalRank = $participants->reduce(function ($total, $participant) use ($game, $competition, $usersMorph) {
             $ranking = null;
-            if ($participant->participant != null) {
+            if ($participant->participant != null)
+            {
                 $ranking = $participant->participant->meta()->firstWhere(["key" => "Game_Rank_{$game->id}"]);
             }
-            if (is_null($ranking)) {
+            if (is_null($ranking))
+            {
                 return $total;
             }
+
             return $total + $ranking->value;
         }, 1);
         //جمع کل رنک بازیکنان در بازی مرتبط ÷ تعداد شرکت کننده ها × رنک برد بازی × 0.1
-        try {
-            $count  = $participants->count();
+        try
+        {
+            $count = $participants->count();
             $result = $totalRank / ($count != 0 ? $count : 1) * (int)@$game->rankingData['win'] * 0.1;
-        } catch (Exception $e) {
+        } catch (Exception $e)
+        {
             $result = 0;
         }
         $levels = json_decode(Options::firstWhere('key', 'levels')->value, true);
-        foreach ($levels as $name => $level) {
-            if ($level <= $result) {
+        foreach ($levels as $name => $level)
+        {
+            if ($level <= $result)
+            {
                 return $name;
             }
         }
     }
 
-    public function thumbnail($size="sm-thumb")
+    public function thumbnail($size = "sm-thumb")
     {
         $thumbnail = $this->meta()->with('media')->firstWhere(['key' => 'thumbnail']);
 
-        if (is_null($thumbnail) || is_null($thumbnail->media)) {
-            $thumbnail = getImage($this->game()->gamePictures, 0,$size);
-            if (empty($thumbnail)) {
+        if (is_null($thumbnail) || is_null($thumbnail->media))
+        {
+            $thumbnail = getImage($this->game()->gamePictures, 0, $size);
+            if (empty($thumbnail))
+            {
                 $thumbnail = Media::firstWhere(['id' => 'default-competitions']);
             }
-        } else {
+        } else
+        {
             $thumbnail = $thumbnail->media->url($size);
         }
+
         return $thumbnail;
     }
 
@@ -522,15 +568,19 @@ class Competition extends Model
     {
         $banner = $this->meta()->with('media')->firstWhere(['key' => 'banner']);
 
-        if (is_null($banner) || is_null($banner->media)) {
+        if (is_null($banner) || is_null($banner->media))
+        {
             $banner = $this->game();
-            if (empty($banner)) {
+            if (empty($banner))
+            {
                 $banner = Media::firstWhere(['id' => 'default-competitions']);
             }
             //  $banner = Media::firstWhere(['id' => 'default-competitions']);
-        } else {
+        } else
+        {
             $banner = $banner->media;
         }
+
         return $banner;
     }
 
@@ -556,13 +606,14 @@ class Competition extends Model
     }
 
 
-
     public function rules()
     {
         $rules = $this->meta()->whereNotNull('value')->firstWhere(['key' => 'rules']);
-        if (!is_null($rules)) {
+        if (!is_null($rules))
+        {
             return $rules->value;
-        } else {
+        } else
+        {
             return $this->game()->rules();
         }
     }
@@ -570,7 +621,7 @@ class Competition extends Model
     // در کلاس Competition
     public function rulesChanged()
     {
-        $currentRules  = $this->getOriginalRules();  // مقدار فعلی
+        $currentRules = $this->getOriginalRules();  // مقدار فعلی
         $originalRules = $this->getOriginalRulesBeforeChange();  // مقدار قبلی بارگیری شده از جدول meta
 
         return $currentRules !== $originalRules;
@@ -580,6 +631,7 @@ class Competition extends Model
     {
         // این فرض می‌کند که شما یک روش برای بارگیری rules قبلی از جدول meta دارید
         $rules = $this->meta()->whereNotNull('value')->firstWhere(['key' => 'rules']);
+
         return !is_null($rules) ? $rules->value : null;
     }
 
@@ -587,15 +639,18 @@ class Competition extends Model
     {
         // این فرض می‌کند که شما یک روش برای بارگیری rules قبلی از جدول meta دارید
         $rules = $this->meta()->whereNotNull('value')->firstWhere(['key' => 'rules']);
+
         return !is_null($rules) ? $rules->value : null;
     }
 
 
     public function iframeUrl($queryString = null)
     {
-        if (is_null($queryString)) {
+        if (is_null($queryString))
+        {
             return route('competitions.single.iframe', $this->id);
-        } else {
+        } else
+        {
             return route('competitions.single.iframe', array_merge($this->id, $queryString));
         }
     }
@@ -647,12 +702,14 @@ class Competition extends Model
     public function status()
     {
         $status = config("app.competitionStatuses.{$this->status}");
-        if (is_null($status)) {
+        if (is_null($status))
+        {
             $status = [
                 'status_id' => -1,
-                'name'      => 'نامشخص',
+                'name' => 'نامشخص',
             ];
         }
+
         return $status;
     }
 
@@ -669,18 +726,21 @@ class Competition extends Model
 
     public function getLocation()
     {
-        $data        = $this->meta()->whereIn('key', ['latitude', 'longitude'])->get()->pluck('value', 'key');
+        $data = $this->meta()->whereIn('key', ['latitude', 'longitude'])->get()->pluck('value', 'key');
         $fullAddress = '';
-        if (!is_null($province = $this->province())) {
+        if (!is_null($province = $this->province()))
+        {
             $data['province'] = $province->name;
             $fullAddress .= "{$province->name} ، ";
         }
-        if (!is_null($city = $this->city())) {
+        if (!is_null($city = $this->city()))
+        {
             $data['city'] = $city->name;
             $fullAddress .= "{$city->name} ، ";
         }
         $fullAddress .= $this->address;
         $data['fullAddress'] = $fullAddress;
+
         return $data;
     }
 
@@ -689,14 +749,18 @@ class Competition extends Model
     {
         $prizes = $this->prizes();
         //        dd($prizes);
-        if (is_null($prizes)) {
+        if (is_null($prizes))
+        {
             return 0;
         }
+
         return number_format(
             collect(json_decode($prizes->value))->reduce(function ($total, $prize) {
-                if (isset($prize->amount)) {
+                if (isset($prize->amount))
+                {
                     $total = $total + $prize->amount;
                 }
+
                 return $total;
             }, 0)
         );
@@ -705,9 +769,11 @@ class Competition extends Model
     public function totalPrizesAmount()
     {
         $prizes = $this->prizes();
-        if (is_null($prizes)) {
+        if (is_null($prizes))
+        {
             return 0;
         }
+
         return collect(json_decode($prizes->value))->sum(function ($prize) {
             return $prize->amount ?? 0;
         });
@@ -734,17 +800,20 @@ class Competition extends Model
     public function displayNameWithManageLink()
     {
         $route = route('dashboard.competitions.edit', $this->id);
+
         return " <a href='{$route}'>{$this->title}</a>";
     }
 
     public function stringConsoles()
     {
         $consoles = $this->morphToMany(Console::class, 'consolable')->get();
-        if ($consoles->count() > 0) {
+        if ($consoles->count() > 0)
+        {
             return $consoles->map(function ($console) {
                 return $console->name('en');
             })->implode(', ');
-        } else {
+        } else
+        {
             return 'مشخص نشده';
         }
     }
@@ -778,18 +847,21 @@ class Competition extends Model
     public function isEnd($status = null)
     {
         $checkStatus = $status ?? $this->status;
+
         return in_array($checkStatus, [CompetitionStatus::FINISHED, CompetitionStatus::CANCELED]);
     }
 
     //Competition Action's
     public function canCancelAction()
     {
-        if (isAdmin() || ($this->filledCapacity() == 0)) {
+        if (isAdmin() || ($this->filledCapacity() == 0))
+        {
             return true;
         }
         if (
             $this->isEnd() || $this->isStarted() || !$this->is_owner() || !$this->checkDeadLineForCancel()
-        ) {
+        )
+        {
             return false;
         }
 
@@ -811,19 +883,21 @@ class Competition extends Model
             ->count();
 
 
+        if ($this->remainingCapacity() >= $quota)
+        {
 
-        if ($this->remainingCapacity() >= $quota) {
-
-            for ($currentQuota = 1; $currentQuota <= $quota; $currentQuota++) {
+            for ($currentQuota = 1; $currentQuota <= $quota; $currentQuota++)
+            {
 
                 /** @var User $user */
                 $this->participants()->firstOrCreate([
                     'participant_type' => $user->getMorphClass(),
-                    'participant_id'   => $user->id,
-                    'quota'            => $previous_participations + $currentQuota,
+                    'participant_id' => $user->id,
+                    'quota' => $previous_participations + $currentQuota,
                 ]);
             }
             RegisterCompetition::dispatch($this, $user);
+
             return true;
         }
         throw new Exception('ظرفیت مسابقه  تکمیل شده است ');
@@ -834,10 +908,10 @@ class Competition extends Model
     public function inviteAction($user, $inviter = null)
     {
         return $this->invites()->firstOrCreate([
-            'user_id'      => is_null($inviter) ? auth()->id() : $inviter->id,
+            'user_id' => is_null($inviter) ? auth()->id() : $inviter->id,
             'invited_type' => morphName($user),
-            'invited_id'   => $user->id,
-            'status'       => 1,
+            'invited_id' => $user->id,
+            'status' => 1,
         ]);
     }
 
@@ -845,25 +919,30 @@ class Competition extends Model
     {
         $matches = $this->matches();
         //force parameter is useless for now
-        if (!$force) {
+        if (!$force)
+        {
             $matches = $matches->whereNull('end_at');
         }
         $matches = $matches->get();
-        if (!$matches->isEmpty()) {
+        if (!$matches->isEmpty())
+        {
             $shuffledPlayers = $matches->pluck('host_id')
                 ->merge($matches->pluck('guest_id'))
                 ->values()
                 ->shuffle()
                 ->chunk(2)
                 ->toArray();
-            foreach ($matches as $index => $match) {
-                $players         = array_values((array)@$shuffledPlayers[$index]);
-                $match->host_id  = @$players[0];
+            foreach ($matches as $index => $match)
+            {
+                $players = array_values((array)@$shuffledPlayers[$index]);
+                $match->host_id = @$players[0];
                 $match->guest_id = @$players[1];
                 $match->save();
             }
+
             return true;
         }
+
         return false;
     }
 
@@ -887,6 +966,7 @@ class Competition extends Model
             $this->SetMedals();
 
             $this->SetAwards();
+            $this->returnFrozenAssetsForEntrance();
 
             $this->end_at = Carbon::now();
             $this->status = 4;
@@ -897,18 +977,20 @@ class Competition extends Model
     public function placementCalculator(): void
     {
         //Placements Calculator
-        $placements   = collect();
+        $placements = collect();
         $participants = $this->participants()->get();
-        foreach ($participants as $participant) {
+        foreach ($participants as $participant)
+        {
             $placements->push([
-                'id'             => $participant->id,
+                'id' => $participant->id,
                 'placementValue' => $participant->matches()->where(['winner' => $participant->id])->count(),
             ]);
         }
-        $placements     = $placements->sortByDesc('placementValue');
+        $placements = $placements->sortByDesc('placementValue');
         $placementIndex = 1;
-        foreach ($placements as $placement) {
-            $participant            = $participants->firstWhere('id', '=', $placement['id']);
+        foreach ($placements as $placement)
+        {
+            $participant = $participants->firstWhere('id', '=', $placement['id']);
             $participant->placement = $placementIndex;
             $participant->save();
             $placementIndex++;
@@ -918,12 +1000,13 @@ class Competition extends Model
 
     private function SetAwards()
     {
-        $prizes  = $this->prizes();
+        $prizes = $this->prizes();
         $indexes = (is_null($prizes) || empty(json_decode($prizes->value))) ? null : collect(
             array_keys(json_decode($prizes->value, true))
         );
 
-        if (is_null($indexes)) {
+        if (is_null($indexes))
+        {
             return false;
         }
 
@@ -936,26 +1019,28 @@ class Competition extends Model
                 })->toArray()
             )->get();
 
-        foreach ($participants as $participant) {
+        foreach ($participants as $participant)
+        {
             $lastMatch = $this->matches()->where([
                 'competition_id' => $participant->competition_id,
             ])->latest()->first();
 
             Meta::create([
                 'metable_type' => 'User',
-                'metable_id'   => $participant->participant_id,
-                'key'          => "Awarded",
-                'value'        => $lastMatch->id,
+                'metable_id' => $participant->participant_id,
+                'key' => "Awarded",
+                'value' => $lastMatch->id,
             ]);
 
             $awardPrice = $participant->prize();
-            if ($awardPrice > 0) {
+            if ($awardPrice > 0)
+            {
                 $user = User::find($participant->participant_id);
                 $user->wallet += $awardPrice;
                 $user->save();
 
                 WalletTransaction::create([
-                    'data' => json_encode(["walletBalance"=>$user->wallet]),
+                    'data' => json_encode(["walletBalance" => $user->wallet]),
                     'user_id' => $user->id,
                     'amount' => $awardPrice,
                     'description' => ' دریافت جایزه مسابقه ',
@@ -972,17 +1057,37 @@ class Competition extends Model
 
     }
 
-    public function returnFrozenAssetsForCancellation(){
+    public function returnFrozenAssetsForCancellation()
+    {
 
         $creator = $this->creator();
-        $frozenAssetsForCancellation =   $creator->frozenAssetsForCancellation($this->id);
+        $frozenAssetsForCancellation = $creator->frozenAssetsForCancellation($this->id);
 
-        if (is_null($frozenAssetsForCancellation)) {
+        if (is_null($frozenAssetsForCancellation))
+        {
             return true;
         }
-        $frozenAssetsForCancellationAmount = $frozenAssetsForCancellation?->amount ?? 0 ;
+        $frozenAssetsForCancellationAmount = $frozenAssetsForCancellation ?->amount ?? 0;
 
         $this->withdrawOldFrozenAssetsForCancellation($this, $creator, $frozenAssetsForCancellationAmount);
+
+    }
+    public function returnFrozenAssetsForEntrance()
+    {
+
+        $creator = $this->creator();
+        $frozenAssetsForEntrance = $creator->frozenAssetsForEntrance($this->id);
+
+        if (is_null($frozenAssetsForEntrance))
+        {
+            return true;
+        }
+        $frozenAssetsForEntranceAmount = 0;
+        foreach ($frozenAssetsForEntrance as $asset)
+        {
+            $frozenAssetsForEntranceAmount += $asset ?->amount ?? 0;
+        }
+        $this->withdrawOldFrozenAssetsForEntrance($this, $creator, $frozenAssetsForEntranceAmount);
 
     }
 
@@ -999,7 +1104,8 @@ class Competition extends Model
 
         // اگر تعداد جوایز کمتر از ۳ بود، حداقل ۳ نفر را در نظر بگیریم
         $indexes = collect(array_keys($decodedPrizes));
-        if ($indexes->count() < 3) {
+        if ($indexes->count() < 3)
+        {
             $indexes = collect([0, 1, 2]);
         }
 
@@ -1011,17 +1117,18 @@ class Competition extends Model
                 $indexes->map(fn($placement) => $placement + 1)->toArray()
             )->get();
 
-        foreach ($participants as $participant) {
+        foreach ($participants as $participant)
+        {
             /** @var Participant $participant */
             $placement = $participant->placement; // رتبه شرکت‌کننده
             $hasPrize = isset($decodedPrizes[$placement - 1]); // آیا این شرکت‌کننده جایزه دارد؟
 
             // ایجاد یا دریافت مدال
             $medal = $participant->medals()->firstOrCreate([
-                'type'           => 'winner',
+                'type' => 'winner',
                 'competition_id' => $this->id,
-                'placement'      => $placement, // ثبت رتبه در مدال‌ها
-                'has_prize'      => $hasPrize, // مشخص کردن که این مدال دارای جایزه هست یا نه
+                'placement' => $placement, // ثبت رتبه در مدال‌ها
+                'has_prize' => $hasPrize, // مشخص کردن که این مدال دارای جایزه هست یا نه
             ]);
 
             event(new SetMedalEvent($medal));
@@ -1031,12 +1138,13 @@ class Competition extends Model
 
     public function SetMedalsOld()
     {
-        $prizes  = $this->prizes();
+        $prizes = $this->prizes();
         $indexes = (is_null($prizes) || empty(json_decode($prizes->value))) ? null : collect(
             array_keys(json_decode($prizes->value, true))
         );
 
-        if (is_null($indexes)) {
+        if (is_null($indexes))
+        {
             $indexes = collect([0, 1, 2]);
         }
 
@@ -1049,10 +1157,11 @@ class Competition extends Model
                 })->toArray()
             )->get();
 
-        foreach ($participants as $participant) {
+        foreach ($participants as $participant)
+        {
             /** @var Participant $participant */
             $medal = $participant->medals()->firstOrCreate([
-                'type'           => 'winner',
+                'type' => 'winner',
                 'competition_id' => $this->id,
             ]);
 
@@ -1062,151 +1171,162 @@ class Competition extends Model
 
     private function setRanks($checkSetBefore = true)
     {
-        if ($checkSetBefore) {
+        if ($checkSetBefore)
+        {
             $ranksAreSet = $this->meta()->firstOrNew(['key' => 'ranksAreSet']);
-            if (!is_null($ranksAreSet->value)) {
+            if (!is_null($ranksAreSet->value))
+            {
                 return false; //Rank set Before
             }
         }
-        $this->setRankForParticipants();
+//        $this->setRankForParticipants();
 
         $ranksAreSet->value = 1;
         $ranksAreSet->save();
     }
 
-    public function setRankForParticipants()
-    {
-        $rankData = $this->getRankForParticipants();
+//    public function setRankForParticipants()
+//    {
+//        $rankData = $this->getRankForParticipants();
+//
+//        $this->updateUserRanks($rankData);
+//    }
+//
+//    public function getRankForParticipantsold()
+//    {
+//        $gameRankingScore = $this->game()->rankingData;
+//
+//        /** @var Participant $participant */
+//
+//        $data = [];
+//        foreach ($this->participants()->where(['participant_type' => morphName(User::class)])->get() as $participant)
+//        {
+//            // محاسبه ضرب اعداد
+//            $scores = [];
+//            //get count of win-draw-
+//            foreach ($participant->Newscore() as $key => $value)
+//            {
+//                $scores[$key] = $value * $gameRankingScore[$key];
+//            }
+//            $data[$participant->user->id] = [
+//                "sum" => array_sum($scores),
+//                "details" => $participant->Newscore(),
+//                "score" => $scores,
+//            ];
+//        }
+//
+//        return $data;
+//    }
+//
+//
+        public function getRankForParticipants()
+        {
+            //   ( ‌ جمع شرکت کننده ها + هزینه ورودی ) + جمع کل جوایز   /  تغداد شرکت کننده *  1000 ضریب  بازی میشه  که در ۳ امتیاز برد  ۱ امتیاز مساوی حساب میشه
+            $gameRankingScore = $this->game()->rankingData ?? [];
 
-        $this->updateUserRanks($rankData);
-    }
 
-    public function getRankForParticipantsold()
-    {
-        $gameRankingScore = $this->game()->rankingData;
-
-        /** @var Participant $participant */
-
-        $data = [];
-        foreach ($this->participants()->where(['participant_type' => morphName(User::class)])->get() as $participant) {
-            // محاسبه ضرب اعداد 
-            $scores = [];
-            //get count of win-draw-
-            foreach ($participant->Newscore() as $key => $value) {
-                $scores[$key] = $value * $gameRankingScore[$key];
-            }
-            $data[$participant->user->id] = [
-                "sum"     => array_sum($scores),
-                "details" => $participant->Newscore(),
-                "score"   => $scores,
+//         تنظیم مقادیر پیشفرض برای حالتهای missing data
+            $defaultScores = ['win' => 3, 'lose' => 0, 'draw' => 1];
+            $rankingMultipliers = [
+                'win' => $gameRankingScore['win'] ?? $defaultScores['win'],
+                'lose' => $gameRankingScore['lose'] ?? $defaultScores['lose'],
+                'draw' => $gameRankingScore['draw'] ?? $defaultScores['draw'],
             ];
-        }
 
-        return $data;
-    }
+            $participants = $this->participants()->where(['participant_type' => morphName(User::class)])->get();
+            $participantCount = $participants->count();
 
-
-    public function getRankForParticipants()
-    {
-     //   ( ‌ جمع شرکت کننده ها + هزینه ورودی ) + جمع کل جوایز   /  تغداد شرکت کننده *  1000 ضریب  بازی میشه  که در ۳ امتیاز برد  ۱ امتیاز مساوی حساب میشه
-        $gameRankingScore = $this->game()->rankingData ?? [];
-
-
-        // تنظیم مقادیر پیشفرض برای حالتهای missing data
-        $defaultScores = ['win' => 3, 'lose' => 0, 'draw' => 1];
-        $rankingMultipliers = [
-            'win' => $gameRankingScore['win'] ?? $defaultScores['win'],
-            'lose' => $gameRankingScore['lose'] ?? $defaultScores['lose'],
-            'draw' => $gameRankingScore['draw'] ?? $defaultScores['draw'],
-        ];
-
-        $participants = $this->participants()->where(['participant_type' => morphName(User::class)])->get();
-        $participantCount = $participants->count();
-
-        if ($participantCount === 0) {
-            return [];
-        }
-
-        // محاسبه ضریب بر اساس فرمول
-        $totalEntryFees = $participantCount * $this->entry_price;
-        $totalPrizes = $this->totalPrizesAmount();
-
-        $coefficient = ($totalEntryFees + $totalPrizes) / ($participantCount * 2500) / 100;
-
-        $data = [];
-        /** @var Participant $participant */
-        foreach ($participants as $participant) {
-            $participantScores = $participant->Newscore();
-            $scores = [];
-
-            foreach ($participantScores as $key => $value) {
-                // اعمال ضریب دینامیک برای هر نوع نتیجه
-                $multiplier = ($rankingMultipliers[$key] ?? 0) * $coefficient;
-                $scores[$key] = $value * $multiplier;
-
-
-                Log::channel('debug')->warning('getRankForParticipants:-- foreach scores: ' . $key, [
-                    "totalEntryFees"=>$totalEntryFees,
-                    "totalPrizes"=>$totalPrizes,
-                    "coefficient"=>$coefficient,
-                    "multiplier"=>$multiplier,
-                    "value"=>$value,
-                    "scores"=>$scores[$key],
-                    "rankingMultipliers"=>$rankingMultipliers[$key],
-                ]);
-
-
-
-            }
-            $userId = $participant->user->id;
-            // اگر قبلاً داده‌ای برای این user داشتیم، باید جمع کنیم
-            if (isset($data[$userId])) {
-                // جمع کردن score
-                foreach ($scores as $key => $val) {
-                    $data[$userId]['score'][$key] = ($data[$userId]['score'][$key] ?? 0) + $val;
-                }
-                // جمع کردن details (نمره خام)
-                foreach ($participantScores as $key => $val) {
-                    $data[$userId]['details'][$key] = ($data[$userId]['details'][$key] ?? 0) + $val;
-                }
-                // مجموع جدید
-                $data[$userId]['sum'] = (int) round(array_sum($data[$userId]['score']));
-            } else {
-                // بار اول ثبت این کاربر
-                $data[$userId] = [
-                    "sum" => (int) array_sum($scores),
-                    "details" => $participantScores,
-                    "score" => $scores,
-                ];
+            if ($participantCount === 0)
+            {
+                return [];
             }
         }
-        Log::channel('debug')->warning('getRankForParticipants: ', [$data]);
-
-        return $data;
-    }
-
-
-
-    private function updateUserRanks(array $rankData)
-    {
-        foreach ($this->participants()->where(['participant_type' => morphName(User::class)])->get() as $participant) {
-
-            $score = $rankData[$participant->user->id]["sum"] ?? 0;
-            /** @var User $user */
-            $user = $participant->participant ;
-            $user->rankAction($this->game_id, $score, true);
-            $user->setRankLogs($this->game_id, $rankData[$participant->user->id]);
-
-            Log::channel('debug')->warning('updateUserRanks:-- user'.$participant->user->id, [$score]);
-
-
-        }
-    }
-
+//
+//        // محاسبه ضریب بر اساس فرمول
+//        $totalEntryFees = $participantCount * $this->entry_price;
+//        $totalPrizes = $this->totalPrizesAmount();
+//
+//        $coefficient = ($totalEntryFees + $totalPrizes) / ($participantCount * 2500) / 100;
+//
+//        $data = [];
+//        /** @var Participant $participant */
+//        foreach ($participants as $participant)
+//        {
+//            $participantScores = $participant->Newscore();
+//            $scores = [];
+//
+//            foreach ($participantScores as $key => $value)
+//            {
+//                // اعمال ضریب دینامیک برای هر نوع نتیجه
+//                $multiplier = ($rankingMultipliers[$key] ?? 0) * $coefficient;
+//                $scores[$key] = $value * $multiplier;
+//
+//
+//                Log::channel('debug')->warning('getRankForParticipants:-- foreach scores: ' . $key, [
+//                    "totalEntryFees" => $totalEntryFees,
+//                    "totalPrizes" => $totalPrizes,
+//                    "coefficient" => $coefficient,
+//                    "multiplier" => $multiplier,
+//                    "value" => $value,
+//                    "scores" => $scores[$key],
+//                    "rankingMultipliers" => $rankingMultipliers[$key],
+//                ]);
+//
+//
+//            }
+//            $userId = $participant->user->id;
+//            // اگر قبلاً داده‌ای برای این user داشتیم، باید جمع کنیم
+//            if (isset($data[$userId]))
+//            {
+//                // جمع کردن score
+//                foreach ($scores as $key => $val)
+//                {
+//                    $data[$userId]['score'][$key] = ($data[$userId]['score'][$key] ?? 0) + $val;
+//                }
+//                // جمع کردن details (نمره خام)
+//                foreach ($participantScores as $key => $val)
+//                {
+//                    $data[$userId]['details'][$key] = ($data[$userId]['details'][$key] ?? 0) + $val;
+//                }
+//                // مجموع جدید
+//                $data[$userId]['sum'] = (int)round(array_sum($data[$userId]['score']));
+//            } else
+//            {
+//                // بار اول ثبت این کاربر
+//                $data[$userId] = [
+//                    "sum" => (int)array_sum($scores),
+//                    "details" => $participantScores,
+//                    "score" => $scores,
+//                ];
+//            }
+//        }
+//        Log::channel('debug')->warning('getRankForParticipants: ', [$data]);
+//
+//        return $data;
+//    }
+//
+//
+//    private function updateUserRanks(array $rankData)
+//    {
+//        foreach ($this->participants()->where(['participant_type' => morphName(User::class)])->get() as $participant)
+//        {
+//
+//            $score = $rankData[$participant->user->id]["sum"] ?? 0;
+//            /** @var User $user */
+//            $user = $participant->participant;
+//            $user->rankAction($this->game_id, $score, true);
+//            $user->setRankLogs($this->game_id, $rankData[$participant->user->id]);
+//
+//            Log::channel('debug')->warning('updateUserRanks:-- user' . $participant->user->id, [$score]);
+//
+//
+//        }
+//    }
+//
 
     public function checkPercentageOfCapacity()
     {
-        $capacity       = $this->filledCapacity();
+        $capacity = $this->filledCapacity();
         $total_capacity = $this->capacity;
 
         $thresholds = [0.5, 0.8, 1]; // درصدهای مورد نظر
@@ -1214,13 +1334,17 @@ class Competition extends Model
         // محاسبه مقدار مطلق مورد نظر برای ظرفیت
         $targetCapacity = $total_capacity * $thresholds[0];
 
-        if ($capacity >= $total_capacity * $thresholds[2]) {
+        if ($capacity >= $total_capacity * $thresholds[2])
+        {
             return "100%";
-        } elseif ($capacity >= $total_capacity * $thresholds[1]) {
+        } elseif ($capacity >= $total_capacity * $thresholds[1])
+        {
             return "80%";
-        } elseif ($capacity >= $targetCapacity) {
+        } elseif ($capacity >= $targetCapacity)
+        {
             return "50%";
-        } else {
+        } else
+        {
             return false;
         }
     }
@@ -1245,11 +1369,14 @@ class Competition extends Model
     {
 
         $attempt = 0;
-        while ($attempt < $maxAttempts) {
-            try {
+        while ($attempt < $maxAttempts)
+        {
+            try
+            {
                 // 1. گرفتن بازی‌های دو طرف خالی و دو طرف پر
                 $nullMatches = $this->getBothSideNull();
-                if ($nullMatches->isEmpty()) {
+                if ($nullMatches->isEmpty())
+                {
                     return true;
                 }
 
@@ -1259,12 +1386,14 @@ class Competition extends Model
                     ->take($nullMatches->count())
                     ->get();
 
-                if ($filledMatches->count() < $nullMatches->count()) {
+                if ($filledMatches->count() < $nullMatches->count())
+                {
                     throw new \Exception("تعداد بازی‌های پر کافی نیست.");
                 }
 
                 // 2. انتقال فقط guest_id ها
-                foreach ($nullMatches as $index => $nullMatch) {
+                foreach ($nullMatches as $index => $nullMatch)
+                {
                     $filledMatch = $filledMatches[$index];
 
                     // فقط guest_id رو انتقال میدیم
@@ -1278,12 +1407,15 @@ class Competition extends Model
 
                 // 3. بررسی نتیجه
                 $remainingNullMatches = $this->getBothSideNull();
-                if ($remainingNullMatches->isEmpty()) {
+                if ($remainingNullMatches->isEmpty())
+                {
                     return true;
                 }
 
-            } catch (\Exception $e) {
-                if ($attempt === $maxAttempts - 1) {
+            } catch (\Exception $e)
+            {
+                if ($attempt === $maxAttempts - 1)
+                {
                     throw new \Exception(
                         "بعد از {$maxAttempts} تلاش، امکان توزیع مناسب بازی‌ها وجود ندارد. خطا: " . $e->getMessage()
                     );
@@ -1308,16 +1440,18 @@ class Competition extends Model
     }
 
 
-    public function getBothSideNull(){
+    public function getBothSideNull()
+    {
         return $this->matches()
             ->whereNull('host_id')
             ->whereNull('guest_id')
-            ->where('step', 1) // Focus on first step matches
+            ->where('step', 1)// Focus on first step matches
             ->get();
     }
 
 
-    public function allFrozenAssets(){
+    public function allFrozenAssets()
+    {
 
         return $this->hasMany(FrozenAssets::class, 'competition_id', 'id');
     }
@@ -1329,13 +1463,14 @@ class Competition extends Model
         $oldFeeForSiteCommission = $this->siteEarn()
             ->where('type', SiteEarnTypesEnum::COMPETITION->value)
             ->orderBy('created_at', 'desc')
-            ->first();
+        ->first();
 
-        $amount = 0 ;
-        if (!is_null($oldFeeForSiteCommission)) {
+        $amount = 0;
+        if (!is_null($oldFeeForSiteCommission))
+        {
             $amount = $oldFeeForSiteCommission->amount;
         }
-        return (float) $amount;
+        return (float)$amount;
     }
 
 

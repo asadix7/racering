@@ -7,7 +7,6 @@
                     continue;
                 }
             @endphp
-
             <option value="{{$game->id}}" {{$user->province_id == $game->id?'selected':''}}>{{$game->name}}</option>
         @endforeach
     </select>

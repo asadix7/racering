@@ -21,14 +21,10 @@ class TicketSaved
      *
      * @return void
      */
-    public function __construct()
-    {
-        public function __construct(Ticket $ticket, Announcement $announcement)
+    public function __construct(Ticket $ticket, Announcement $announcement)
     {
         $this->ticket  = $ticket;
         $this->announcement = $announcement;
-    }
-
     }
 
     /**

@@ -83,11 +83,11 @@ class ForgotPasswordController extends Controller
 
 
         $res = $OTPService->setReceiverAddress($request->get('email_phone'))
-                         ->setToken(generateNDigitRandomNumber(4))
-                         ->set_for($OTPService::request_for_forget)
-                         ->setCallBackRouteName('password.request')
-                         ->set_otp_type(0)
-                         ->handel_OTP();
+            ->setToken(generateNDigitRandomNumber(4))
+            ->set_for($OTPService::request_for_forget)
+            ->setCallBackRouteName('password.request')
+            ->set_otp_type(0)
+            ->handel_OTP();
 
         if ($res) {
             return redirect()->route('register.verify.token', ['type' => "forget"])->with(['success' => 'پیامک برای شما ارسال شد']);

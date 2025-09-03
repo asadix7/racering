@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Events\Competition\AnnouncementCompetitionEvent;
+use App\Events\TicketNewMessageAdded;
 use App\Events\TicketSaved;
 use App\Events\User\ChangeSettings;
 use App\Events\User\ChangeTicketStatusEvent;
@@ -36,6 +37,7 @@ use App\Listeners\Match\CreateEliminationMatch;
 use App\Listeners\Match\SendNotificationAndSelCompetitionLogToParticipants;
 use App\Listeners\Match\UpdateFinalTimeForMatch;
 use App\Listeners\Match\SetMatchResultListener;
+use App\Listeners\SendTicketMessageAdded;
 use App\Listeners\SendTicketSavedNotification;
 use App\Listeners\TweetTagedSendNotif;
 use App\Listeners\User\SettingsUpdateListener;
@@ -150,6 +152,9 @@ class EventServiceProvider extends ServiceProvider
         ],
         TicketSaved::class => [
             SendTicketSavedNotification::class,
+        ],
+        TicketNewMessageAdded::class => [
+            SendTicketMessageAdded::class,
         ],
     ];
 

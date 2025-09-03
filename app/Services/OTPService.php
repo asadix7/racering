@@ -6,7 +6,10 @@ use Carbon\Carbon;
 use Exception;
 use App\Exceptions\OTPErrors;
 use App\Models\SmsToken;
+use App\Models\User;
+use App\Models\ShortLink;
 use Illuminate\Support\Facades\Mail;
+
 use Illuminate\Support\Facades\Session;
 
 class OTPService
@@ -83,7 +86,7 @@ class OTPService
     private $count_row;
 
 
-    private string $sessionName = "opt_token";
+private string $sessionName = "opt_token";
 
     public function __construct(SmsToken $Sms_Model, SMSService $send_SMS)
     {
@@ -270,21 +273,25 @@ class OTPService
      */
     private function handel_user_with_email()
     {
-        if (is_numeric($request->get('email_phone'))) {
-            $user = User::firstWhere('phone', $request->get('email_phone'));
+        if (is_numeric(request()->get('email_phone'))) {
+            $user = User::firstWhere('phone', request()->get('email_phone'));
         } else {
-            $user = User::firstWhere('email', $request->get('email_phone'));
+            $user = User::firstWhere('email', request()->get('email_phone'));
         }
 
 
-        $user->resetToken()->create(['token' => $token]);
-        $shortLink = ShortLink::firstOrCreate(['link' => route('password.reset', $token) . "?id={$user->id}"], ['code' => null]);
+        $user->resetToken()->create(['token' => $this->token]);
+        $shortLink = ShortLink::firstOrCreate(['link' => route('password.reset', $this->token) . "?id={$user->id}"], ['code' => null]);
         $link      = route('short.link', $shortLink->code);
-        $email     = $request->get('email_phone');
+        $email     = request()->get('username');
         $data      = [
             'name' => $user->displayName(),
             'link' => $link,
         ];
+        Session::put(OTPService::OTP_TOKEN_SESSION_NAME, [
+            'user_phone' => $email,  // this can be email too
+            'token'      =>  $this->token
+        ]);
         Mail::send('mail.reset_password', $data, function ($message) use ($email) {
             $message->to($email);
             $message->subject(config('app.name') . ' - ' . __('passwords.resetEmailSubject'));

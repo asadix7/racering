@@ -89,29 +89,14 @@ class SMSService
                 $patternValues,  // pattern values
             );
         } catch (Error $e) {
-            throw  new Exception(" در ارسال پیامک با مشکل روبروشدیم ");
+            throw  new Exception($e->getMessage()." در ارسال پیامک با مشکل روبروشدیم ");
         }
         $this->setLastMessageCost($messageId);
 
         return  $messageId;
     }
 
-    public function send_sms_without_pattern($pattern, $patternValues, $receiver)
-    {
-        try {
-            $messageId = $this->SMS_instance->sendPattern(
-                "$pattern",       // pattern code
-                self::sender_number,    // originator
-                "$receiver",      // recipient
-                $patternValues,  // pattern values
-            );
-        } catch (Error $e) {
-            throw  new Exception(" در ارسال پیامک با مشکل روبروشدیم ");
-        }
-        $this->setLastMessageCost($messageId);
 
-        return  $messageId;
-    }
 
     /**
      * @return mixed

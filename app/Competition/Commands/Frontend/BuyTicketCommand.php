@@ -4,6 +4,7 @@ namespace App\Competition\Commands\Frontend;
 
 use App\Competition\Commands\Traits\CompetitionMatchesTrait;
 use App\Competition\Interfaces\Command;
+use App\Competition\Traits\CancellationAssets;
 use App\Enums\UserRestrictionType;
 use App\Http\Controllers\api\WalletController;
 use App\Models\Competition\Competition;
@@ -19,6 +20,7 @@ use Illuminate\Support\Facades\Validator;
 class BuyTicketCommand implements Command
 {
     use CompetitionMatchesTrait;
+    use CancellationAssets;
 
     public const LOG_PER_PAGE = 15;
 
@@ -49,7 +51,12 @@ class BuyTicketCommand implements Command
         // pass request to api/WalletController::pay() method for Gateway
 
 
-        return $payment->pay($this->request);
+        $result = $payment->pay($this->request);
+        if ($result){
+            $this->FrozenAssetsForEntrance($competition,$competition->creator(),$this->request->amount);
+            return $result;
+        }
+
     }
 
     private function intiValidator($competition)

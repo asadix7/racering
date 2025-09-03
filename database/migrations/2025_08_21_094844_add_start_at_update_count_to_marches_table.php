@@ -14,7 +14,7 @@ class AddStartAtUpdateCountToMatchesTable extends Migration
     public function up()
     {
         Schema::table('matches', function (Blueprint $table) {
-            //
+            $table->unsignedInteger('start_at_update_count')->default(0);
         });
     }
 
@@ -26,7 +26,7 @@ class AddStartAtUpdateCountToMatchesTable extends Migration
     public function down()
     {
         Schema::table('matches', function (Blueprint $table) {
-            //
+            $table->dropColumn('start_at_update_count');
         });
     }
 }

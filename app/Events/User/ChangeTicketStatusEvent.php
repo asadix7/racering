@@ -22,11 +22,10 @@ class ChangeTicketStatusEvent
      *
      * @return void
      */
-    public function __construct(Ticket $ticket, array $changes)
+    public function __construct(Ticket $ticket)
     {
         //
         $this->ticket  = $ticket;
-        $this->changes = $changes;
     }
 
     /**
