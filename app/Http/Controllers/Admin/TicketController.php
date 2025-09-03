@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\TicketStatus;
+use App\Events\TicketNewMessageAdded;
+use App\Events\TicketSaved;
 use App\Http\Controllers\Controller;
+use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\Ticket;
 use App\Rules\api\CategoryValidation;
@@ -124,6 +127,12 @@ class TicketController extends Controller
             $ticket->subject = strip_tags($request->subject);
             $ticket->status  = 2;
             $ticket->save();
+            $announcement                 = new Announcement();
+            $announcement->title          = $request->get('subject');
+            $announcement->description    = $request->get('text');
+            $announcement->save();
+
+            TicketSaved::dispatch($ticket, $announcement);
 
             // Send Message
             $request->request->add(['ticket_id' => $ticket->id]);
@@ -241,6 +250,14 @@ class TicketController extends Controller
                 'user_id' => $user->id,
                 'content' => $content,
             ]);
+            if ($ticket->messages()->count() > 1){
+                $announcement                 = new Announcement();
+                $announcement->title          = $ticket->subject;
+                $announcement->description    = $message->text;
+                $announcement->save();
+                $notifyUser = true;
+                TicketNewMessageAdded::dispatch($ticket, $announcement,$notifyUser);
+            }
 
             $ticket->status = 2;
             $ticket->save();

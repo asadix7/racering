@@ -31,7 +31,7 @@ class CompetitionTime implements Rule
         return  true;
 
 
-        return $this->competition->canChangeStartTime() || auth()->user()->isAdmin();
+        return $this->competition->canUpdateStartAt() || auth()->user()->isAdmin();
     }
 
     /**

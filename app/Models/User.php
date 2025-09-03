@@ -615,7 +615,7 @@ class User extends Authenticatable implements JWTSubject
 
 
         //setTotalRank For User
-        $this->setTotalRank();
+//        $this->setTotalRank();
 
     }
 
@@ -1092,6 +1092,15 @@ class User extends Authenticatable implements JWTSubject
             'competition_id' => $competitionID,
         ]);
 
+    }
+
+    public function frozenAssetsForEntrance(int $competitionID)
+    {
+        return $this->frozenAssets()->where([
+            'type'           => FrozenAssetTypes::AS_ENTER,
+            'status'         => 1,
+            'competition_id' => $competitionID,
+        ])->get();
     }
 
     public function fetchOldFrozenAssetsForCancellation(int $competitionID) :float

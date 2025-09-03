@@ -253,12 +253,50 @@
                                 <button type="button" data-action="start" onclick="actions(this)"
                                         class="success" {{!$competition->canStart()?'disabled':''}}>شروع مسابقه
                                 </button>
+                                @if($competition->isHaveParticipant())
+                                <button id="postpone-button" type="button"
+                                        class="bg-warning text-white" {{!$competition->canUpdateStartAt() ?'disabled':''}}>تعویق مسابقه
+                                </button>
+                                    <div id="postpone-competition" class="overlay">
+                                        <div class="popup">
+                                            <div class="content box-div">
+                                                <div class="box-div__header">
+                                                    <h2>تعویق زمان شروع مسابقه</h2>
+                                                    <i class="icon-close"></i>
+                                                </div>
+                                                <div class="box-div__form">
+                                                        <label>
+                                                            زمان جدید شروع مسابقه
+                                                            <input type="text" class="startAt" placeholder="{{verta($competition->start_at)->format('H:i Y/n/j')}}">
+                                                            <input type="hidden" class="startAtAlt" name="start_at" value="{{old('start_at',$competition->timestamp())}}">
+                                                        </label>
+                                                        <div class="custom-checkbox" style="width: 100%;
+  margin-top: 10px;
+  font-weight: bold;">
+                                                            <div class="alert alert-primary" role="alert">
+                                                                <strong>راهنما:</strong><br>
+                                                                - زمان جدید باید حداقل ۱ ساعت از زمان فعلی فاصله داشته باشد.<br>
+                                                                -شما فقط می توانید 3 بار تعویق انجام دهید و این تعویق ها به صورت افزایشی شامل کسر کارمزد از مبلغ بلوکه شده است.<br>
+                                                                - تا الان {{$competition->start_at_update_count}} بار درخواست تعویق داده‌اید.<br>
+                                                                - در صورت نیاز به توضیحات بیشتر، از طریق تیکت اطلاع دهید.
+                                                            </div>
+                                                        </div>
+                                                        <div class="actions">
+                                                            <button id="postpone" class="success" type="button">ثبت زمان جدید</button>
+                                                        </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                @endif
                                 @if($competition->canCancelAction())
                                     <button type="button" data-action="cancel" style=" "
                                             onclick="actions(this)"
                                             class="error" {{$competition->isCanceled() ?'disabled':''}}>لغو مسابقه
                                     </button>
                                 @endif
+
                             </div>
 
 
@@ -446,11 +484,13 @@
 
 
                                     @if(!$competition->isStarted() || $user->isAdmin() || $user->id ==$competition->user_id )
+                                        @if(!$competition->isHaveParticipant())
                                         <label {!! $user->isAdmin()?'class="admin-action"':'' !!}>
                                             {!! $user->isAdmin()?'<span><i class="icon-star-fill"></i> زمان شروع</span>':'زمان شروع' !!}
                                             <input type="text" class="startAt" placeholder="{{verta($competition->start_at)->format('H:i Y/n/j')}}">
                                             <input type="hidden" class="startAtAlt" name="start_at" value="{{old('start_at',$competition->timestamp())}}">
                                         </label>
+                                            @endif
                                     @endif
                                     <label>
                                         پلتفرم ها
@@ -710,6 +750,21 @@
 
 
     <script>
+        $(document).on('click', '#postpone-button', function () {
+            let popup = '#postpone-competition';
+            showPopup(popup);
+        });
+
+        $(document).on('click', '#postpone', function () {
+            let settingsForm = $('div[data-tabc="settings"] form');
+            let formData = settingsForm[0];
+            let startAt = $('input[name="start_at"]').val();
+            settingsForm.append(`<input type="hidden" name="start_at" value=${startAt}>`)
+
+            if (settingsForm.length) {
+                settingsForm.submit();
+            }
+        });
 
 
 
@@ -788,7 +843,7 @@
 
         $(document).ready(function () {
             //datepicker for setting of match
-            const picker = $(".fields input.startAt").pDatepicker({
+            const picker = $(".startAt").pDatepicker({
                 "format": "HH:mm YYYY/MM/DD",
                 formatter: function (unix) {
                     // $('.fields input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
@@ -799,7 +854,7 @@
                 },
                 onSelect: function (unix) {
                     // Update the hidden input with the selected Unix timestamp (in seconds)
-                    $('.fields input.startAtAlt').val(Math.floor(unix / 1000));
+                    $('.startAtAlt').val(Math.floor(unix / 1000));
                 },
 
                 calendarType: 'gregorian',
@@ -826,7 +881,7 @@
                 }
             });
             $('.pwt-btn-calendar').click();
-            picker.setDate(parseInt($('.fields input.startAtAlt').val()) *1000 );
+            picker.setDate(parseInt($('.startAtAlt').val()) *1000 );
 
 
             if ($('#input-province').val() !== "") {
@@ -1240,10 +1295,6 @@
                     <div class="box-div__header">
                         <h2>تعیین زمان برگذاری مسابقه</h2>
                         <i class="icon-close"></i>
-                        <span>شما${3- match.data('start_at_update_count')}
-                        فرصت برای تغییر این فیلد دارید
-
-                       </span>
                     </div>
                     <div class="box-div__form">
                         <form onsubmit="ajaxForm(this)" data-action="${action}" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST">

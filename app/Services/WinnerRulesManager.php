@@ -34,6 +34,12 @@ class WinnerRulesManager
     {
         $winnerRulesJson  = $this->getWinnerRulesFromCompetition($competition);
         $winnerRulesArray = (array)$winnerRulesJson;
+
+        // Fallback: prefer face_to_face_game when no rules are set
+        if (empty($winnerRulesArray)) {
+            return 'face_to_face_game';
+        }
+
         asort($winnerRulesArray);
         return key($winnerRulesArray);
     }

@@ -257,8 +257,8 @@ class PaymentsController extends Controller
         });
 
 
-        Notification::send(getAdmins(), new WithdrawRequest($frozen_assets, $this->user));
-        Notification::send($this->user, new WithdrawRequest($frozen_assets, $this->user));
+        Notification::send(\App\Models\User::whereIn('id', array_column(getAdminUsers(), 'id'))->get(), new WithdrawRequest($frozen_assets, $this->user,'Admin'));
+        Notification::send($this->user, new WithdrawRequest($frozen_assets, $this->user,'User'));
 
         return Redirect::back()->with(['message' => 'درخواست تسویه با موفقیت ارسال شد']);
     }

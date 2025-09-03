@@ -103,7 +103,22 @@
             if (ticket_id) {
                 showTicket(ticket_id);
             }
-
+        $(document).on('click', function(e) {
+                if($(e.target).parents('.attach-btn').length){
+                    $('.pond-container').fadeToggle(200);
+                }else if (!$(e.target).parents('.pond-container').length) {
+                    $('.pond-container').fadeOut(200);
+                }
+            }).on('FilePond:addfile','.my-pond',function(e){
+                $('input[name=filepond]').attr('name','attachments[]');
+                if(e.detail.file.status === 2){
+                    attachmentCount("increment");
+                }
+            }).on('FilePond:removefile','.my-pond',function(e){
+                if(e.detail.file.status === 2){
+                    attachmentCount("decrement");
+                }
+            });
         });
 
         let pagination = {};

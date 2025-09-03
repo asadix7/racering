@@ -7,12 +7,19 @@ use App\Competition\CompetitionStrategyFactory;
 use App\Competition\Interfaces\Command;
 use App\Events\Match\SetMatchResult;
 use App\Models\Competition\Competition;
+use App\Models\Competition\Elimination\Matches;
+use App\Models\Competition\Grouping\GroupMatch;
+use App\Models\Competition\Leauge\LeagueMatch;
+use App\Models\Participant;
 use App\Models\Traits\MatchModelTrait;
+use App\Models\User;
 use App\Rules\Winner;
+use App\Services\RankingService;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\UniversalRanking\GameConfig;
 
 class SetResultCompetitionCommand implements Command
 {
@@ -116,10 +123,13 @@ class SetResultCompetitionCommand implements Command
         } else {
             if ($host_score > $guest_score && $match->has_host()) {
                 $match->winner = $match->host_id;
+                $result = 'A_WIN';
             } elseif ($guest_score > $host_score && $match->has_guest()) {
                 $match->winner = $match->guest_id;
+                $result = 'B_WIN';
             } else {
                 $match->winner = self::TIE;
+                $result = 'DRAW';
             }
         }
 
@@ -152,6 +162,25 @@ class SetResultCompetitionCommand implements Command
             $match->start_at = Carbon::now();
         }
 
+
+        // Compute 3/1/0 points based on the final score
+        if ((int)$host_score > (int)$guest_score) { $pointsHost = 3; $pointsGuest = 0; }
+        elseif ((int)$guest_score > (int)$host_score) { $pointsHost = 0; $pointsGuest = 3; }
+        else { $pointsHost = 1; $pointsGuest = 1; }
+
+        // Build Universal Ranking match and state from current system models
+        $urMatch = $this->buildUniversalMatchFromSystem($competition, $match, $pointsHost, $pointsGuest, (int)$host_score, (int)$guest_score);
+        [$ratings, $games, $gains, $levels, $histories] = $this->buildUniversalStateFromSystem($competition, $match);
+        // Process Universal Ranking and persist per-user state
+        $out = \App\UniversalRanking\Facades\UniversalRanking::processMatch($urMatch, $ratings, $games, $gains, $levels, $histories);
+        foreach ([$match->host->user, $match->guest->user] as $u) {
+            $pid = (string)$u->id;
+            $u->update(['rank' => $out['ratings'][$pid]]);
+            $meta = $u->meta()->firstOrNew(['key' => "Game_Rank_{$competition->game_id}"]);
+            $meta->value = round($out['ratings'][$pid]);
+            $meta->save();
+        }
+
         $match->save();
 
         $this->invokeEvent($match);
@@ -178,6 +207,146 @@ class SetResultCompetitionCommand implements Command
     private function isTieResult()
     {
         return   $this->request->host_score ==  $this->request->guest_score;
+
+    }
+
+    // ===== Universal Ranking adapters =====
+    private function buildUniversalMatchFromSystem(Competition $competition, $match, int $pointsHost, int $pointsGuest, int $hostScore, int $guestScore): \App\UniversalRanking\GameMatch
+    {
+        $hostUser = $match->host->user;
+        $guestUser = $match->guest->user;
+
+        $repeats = $this->countPairRepeatsToday($match);
+        $rep = max(0, $repeats - 1);
+
+        $cfg = GameConfig::fromArray([]);
+
+        switch($competition->type) {
+            case 1:
+                $type =  'h2h';
+                break;
+            case 2:
+                $type =  'team';
+                break;
+            case 3:
+                $type =  'ffa';
+                break;
+
+        }
+        return new \App\UniversalRanking\GameMatch(
+            $type,
+            [
+                new \App\UniversalRanking\Participant((string)$hostUser->id, null, $pointsHost, $hostUser->placement(), $rep),
+                new \App\UniversalRanking\Participant((string)$guestUser->id, null, $pointsGuest, $guestUser->placement(), $rep),
+            ],
+            config: $cfg,
+            prizeLocked: true,
+            prizeAmount: (float)$competition->totalPrizesAmount(),
+            meta: [
+                'mov' => abs($hostScore - $guestScore),
+            ]
+        );
+    }
+
+    private function countPairRepeatsToday($match): int
+    {
+        $todayRange = [now()->startOfDay(), now()->endOfDay()];
+        $pairCount = function($model) use ($match, $todayRange) {
+            return $model::query()
+                ->whereBetween('end_at', $todayRange)
+                ->where(function($q) use ($match) {
+                    $q->where(function($q2) use ($match) {
+                        $q2->where('host_id', $match->host_id)->where('guest_id', $match->guest_id);
+                    })->orWhere(function($q2) use ($match) {
+                        $q2->where('host_id', $match->guest_id)->where('guest_id', $match->host_id);
+                    });
+                })->count();
+        };
+        return $pairCount(Matches::class) + $pairCount(GroupMatch::class) + $pairCount(LeagueMatch::class);
+    }
+
+    private function buildUniversalStateFromSystem(Competition $competition, $match): array
+    {
+        $hostUser = $match->host->user;
+        $guestUser = $match->guest->user;
+
+        $histories = [
+            (string)$hostUser->id => $this->buildHistoryFromLogs($hostUser, (int)$competition->game_id),
+            (string)$guestUser->id => $this->buildHistoryFromLogs($guestUser, (int)$competition->game_id),
+        ];
+
+        $ratings = [
+            (string)$hostUser->id => (float)($hostUser->rank ?? 0),
+            (string)$guestUser->id => (float)($guestUser->rank ?? 0),
+        ];
+
+        $games = [
+            (string)$hostUser->id => (int)$this->getGamesCount($hostUser) ?? 0,
+            (string)$guestUser->id => (int)$this->getGamesCount($guestUser) ?? 0,
+        ];
+
+
+        $gains = [
+            (string)$hostUser->id => $this->getUserGain($hostUser),
+            (string)$guestUser->id => $this->getUserGain($guestUser)
+        ];
+        $levels = [
+            (string)$hostUser->id => (string)($hostUser->placement() ?? ''),
+            (string)$guestUser->id => (string)($guestUser->placement() ?? ''),
+        ];
+
+        return [$ratings, $games, $gains, $levels, $histories];
+    }
+
+    private function buildHistoryFromLogs(User $user, int $gameId): array
+    {
+        $meta = $user->meta()->firstWhere(['key' => "Log_Game_Rank_{$gameId}"]); 
+        if (!$meta || !$meta->value) return [];
+        $logs = json_decode($meta->value, true) ?: [];
+        $wins = 0; $draws = 0;
+        foreach ($logs as $entry) {
+            $d = $entry['details'] ?? null;
+            if (is_array($d)) {
+                $wins += (int)($d['win'] ?? 0);
+                $draws += (int)($d['draw'] ?? 0);
+            }
+        }
+        return array_merge(
+            array_fill(0, $wins, ['points' => 3]),
+            array_fill(0, $draws, ['points' => 1])
+        );
+    }
+
+    private function getUserMeta(User $user, string $key, $default = null)
+    {
+        $m = $user->meta()->firstWhere(['key' => $key]);
+        return $m ? $m->value : $default;
+    }
+
+    private function getGamesCount($user)
+    {
+        $participantIds = Participant::where('participant_type', morphName(User::class))
+            ->where('participant_id', $user->id)
+            ->pluck('id');
+
+        return
+            Matches::whereIn('host_id', $participantIds)->orWhereIn('guest_id', $participantIds)->count()
+            + GroupMatch::whereIn('host_id', $participantIds)->orWhereIn('guest_id', $participantIds)->count()
+            + LeagueMatch::whereIn('host_id', $participantIds)->orWhereIn('guest_id', $participantIds)->count();
+    }
+
+    private function getUserGain($user)
+    {
+        return Competition::whereHas('participants', function ($q) use ($user) {
+            $q->where('participant_type', morphName(User::class))
+                ->where('participant_id', $user->id);
+        })
+            ->whereBetween('end_at', [now()->startOfDay(), now()->endOfDay()])
+            ->get()
+            ->sum(function ($competition) use ($user) {
+                $data = $competition->getRankForParticipants();
+                return (int)($data[$user->id]['sum'] ?? 0);
+            });
 
     }
 }

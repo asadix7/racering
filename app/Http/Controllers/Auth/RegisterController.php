@@ -210,10 +210,10 @@ class RegisterController extends Controller
         $receiver_item = $session_data['user_phone'] ?? '';
         $active_token  = $session_data['token']      ?? '';
         $request_for   = $request->get('request_for') == "forget" ?
-                        OTPService::request_for_forget :
-                        OTPService::request_for_register;
-        
-        
+            OTPService::request_for_forget :
+            OTPService::request_for_register;
+
+
         $type_of_otp = Options::firstWhere('key', 'OTPtype')->value;
 
 
@@ -221,16 +221,28 @@ class RegisterController extends Controller
 
 
         if (!$active_token_row) {
-            return $this->manage_redirect($request_for);
+            // return $this->manage_redirect($request_for);
+            if ($otp != $active_token) {
+                return redirect()->route('dashboard.settings')->with(['error' => "رمز وارد شده صحیح نمیباشد "]);
+            }
+            $this->user->email_verified_at = Carbon::now();
+            $this->user->save();
+            // $active_token_row->delete();
+            $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
+            $user_collection = $this->getExistOrCreateGuestUser($receiver_item);
+
+            $user_id = $user_collection->id;
+
+            Auth::loginUsingId($user_id);
         }
 
         if ($request->otp) {
             $otp = implode('', array_reverse($request->otp));
 
 
-           if($this->isGetOTP($type_of_otp)){
-               $is_correct_token =  $this->handelGetOTPFromUser($active_token_row, $receiver_item);
-           }
+            if($this->isGetOTP($type_of_otp)){
+                $is_correct_token =  $this->handelGetOTPFromUser($active_token_row, $receiver_item);
+            }
             else {
                 $is_correct_token = ($otp == $active_token_row->code);
             }

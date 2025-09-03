@@ -169,7 +169,7 @@
                                                 <tr>
                                                     <td>
                                                         <a href="{{route('users.profile',$user['username'])}}">
-                                                            <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$user->avatar()}}">
+                                                            <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$user->avatar()}}" onerror="this.src='/assets/img/default.jpg'">
                                                         </a>
                                                         <a class="mr-2" href="{{route('admin.users.edit',$user['id'])}}">{{$user->displayName()}}</a>
                                                     </td>

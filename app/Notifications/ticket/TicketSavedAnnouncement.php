@@ -5,6 +5,7 @@ namespace App\Notifications\ticket;
 use App\Enums\NotificationTypes;
 use App\Models\Announcement;
 use App\Models\Ticket;
+use App\Models\User;
 use App\Notifications\Channels\SmsChannel;
 use App\Traits\NotifiableSmsTrait;
 use Illuminate\Bus\Queueable;
@@ -84,22 +85,21 @@ class TicketSavedAnnouncement extends Notification
     }
     public function toSms($notifiable)
     {
-        $this->setSenderData($this->ticket->user);
+        $this->setSenderData(User::query()->where('username','admin')->first());
         $this->setReceiverData($notifiable);
         $this->checkSenderHaveBalanceWallet();
 
 
 
         if (
-            !$this->isAllowedToReceiveSms($this->getReceiverData())
-            || empty($this->getReceiverNumber())
+             empty($this->getReceiverNumber())
         ) {
             return  false;
         }
 
 
         return [
-            "pattern"        => $this->getPattern("ticketAnnouncement"),
+            "pattern"        => $this->getPattern("NewTicketAnnouncement"),
             "receiverNumber" => $this->getReceiverNumber(),
                "senderData" => $this->getSenderData(),
             "patternValues"  => [

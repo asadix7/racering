@@ -9,6 +9,7 @@ use App\Models\Options;
 use App\Models\SmsToken;
 use App\Models\User;
 use App\Models\UserProfileGame;
+use App\Notifications\User\UserIdentifiedNotification;
 use App\Rules\Filtering;
 use App\Rules\PhoneNumber;
 use App\Rules\Username;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
@@ -417,6 +419,10 @@ class SettingController extends Controller
                     }
 
                     $this->user->save();
+                    $adminUsers = getAdminUsers();
+
+                    $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
+                    Notification::send($adminUsersCollection, new UserIdentifiedNotification($this->user));
                 });
             }
 

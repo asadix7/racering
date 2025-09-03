@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Competition\Commands\Traits\CompetitionMatchesTrait;
 use App\Competition\CompetitionStrategyFactory;
 use App\Enums\ComplaintStatus;
+use App\Events\TicketNewMessageAdded;
 use App\Events\TicketSaved;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\TicketRequest;
@@ -237,6 +238,14 @@ class TicketController extends Controller
     {
         if (!$this->ticketService->addMessage($ticket, $data)) {
             return false;
+        }
+        if ($ticket->messages()->count() > 1){
+            $announcement                 = new Announcement();
+            $announcement->title          = $ticket->subject;
+            $announcement->description    = $data['text'];
+            $announcement->save();
+            $notifyUser = false;
+            TicketNewMessageAdded::dispatch($ticket, $announcement,$notifyUser);
         }
         return $this->ticketService->changeTicketStatus($ticket);
     }

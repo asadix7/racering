@@ -133,5 +133,6 @@ return array(
     'Awssat\\Visits\\' => array($vendorDir . '/awssat/laravel-visits/src'),
     'Assert\\' => array($vendorDir . '/beberlei/assert/lib/Assert'),
     'Asm89\\Stack\\' => array($vendorDir . '/asm89/stack-cors/src'),
+    'App\\UniversalRanking\\' => array($baseDir . '/app/UniversalRanking'),
     'App\\' => array($baseDir . '/app'),
 );

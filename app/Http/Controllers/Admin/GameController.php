@@ -148,7 +148,7 @@ class GameController extends Controller
             foreach ($request->get('categories') as $category_id) {
                 $category = Category::where('type', morphName(Game::class))->find($category_id);
                 if (!is_null($category)) {
-                    $game->categories()->attach([$category->first()->id]);
+                    $game->categories()->attach([$category->id]);
                 }
             }
         }
@@ -290,7 +290,7 @@ class GameController extends Controller
             foreach ($request->get('categories') as $category_id) {
                 $category = Category::where('type', morphName(Game::class))->find($category_id);
                 if (!is_null($category)) {
-                    $game->categories()->attach([$category->first()->id]);
+                    $game->categories()->attach([$category->id]);
                 }
             }
         }

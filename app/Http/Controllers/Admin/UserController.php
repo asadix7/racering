@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Models\UserProfileGame;
 use App\Models\userRestriction;
 use App\Models\WalletTransaction;
+use App\Notifications\Admin\IdentifyRequestAcceptedNotification;
 use App\Rules\NoNumbers;
 use App\Rules\PhoneNumber;
 use App\Rules\Username;
@@ -25,6 +26,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 use Morilog\Jalali\Jalalian;
@@ -513,10 +515,16 @@ class UserController extends Controller
             }
             $user->save();
 
-            $identified        = $user->meta()->firstOrNew(['key' => 'identified']);
+            $identified = $user->meta()->firstOrNew(['key' => 'identified']);
+            $oldValue = $identified->value; // store previous value
+
             $identified->value = $request->get('identified') == 'on' ? "1" : "0";
             $identified->save();
 
+            // send notification only if it changed from 0 → 1
+            if ($oldValue != $identified->value && $identified->value == "1") {
+                Notification::send($user, new IdentifyRequestAcceptedNotification());
+            }
 
             if ($isVIP) {
                 // تنظیم تاریخ انقضای VIP برای یک هفته بعد

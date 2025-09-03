@@ -34446,8 +34446,8 @@ function userChatListCardComponents(userData) {
         : false;
     return `<li class="user-card ${isActive}" data-id="${chat_id}">
                 <div class="user-card__img ${isOnline ? "active-user" : ""}">
-                    <img src="${avatar}" alt="">
-                </div>
+                   <img src="${avatar}" alt="" onError="this.src='/assets/img/default.jpg'">
+                                   </div>
                 <div class="user-card__info">
                     <h2 class="username">${displayName}</h2>
                     <span class="last-message">${handleLastMessage(

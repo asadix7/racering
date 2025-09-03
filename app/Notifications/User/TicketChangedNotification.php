@@ -5,21 +5,28 @@ namespace App\Notifications\User;
 use App\Enums\NotificationTypes;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Notifications\Channels\SmsChannel;
+use App\Traits\NotifiableSmsTrait;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 
 class TicketChangedNotification extends Notification
 {
     use Queueable;
+    use NotifiableSmsTrait;
 
     private Ticket $ticket;
-    private $changes;
 
-    public function __construct($ticket, $changes)
+    private bool $shouldSendSms;
+
+    public function __construct($ticket, $shouldSendSms)
     {
         $this->ticket  = $ticket;
-        $this->changes = $changes;
+        $this->shouldSendSms = $shouldSendSms;
+
+
     }
 
 
@@ -31,8 +38,13 @@ class TicketChangedNotification extends Notification
      */
     public function via($notifiable)
     {
-        return ['database'];
-    }
+        if ($this->shouldSendSms) {
+            $Channels[] = SmsChannel::class;
+        } else {
+            $Channels = ['database'];
+        }
+
+        return $Channels;    }
 
     /**
      * Get the mail representation of the notification.
@@ -79,13 +91,29 @@ class TicketChangedNotification extends Notification
     }
 
 
-    public function getChanges()
+    public function toSms($notifiable)
     {
-        return $this->changes;
+        $this->setSenderData(User::query()->where('username','admin')->first());
+        $this->setReceiverData($notifiable);
+        $this->checkSenderHaveBalanceWallet();
+
+
+
+        if (
+             empty($this->getReceiverNumber())
+        ) {
+            return  false;
+        }
+
+
+        return [
+            "pattern"        => $this->getPattern("TicketStatusChangedAnnouncement"),
+            "receiverNumber" => $this->getReceiverNumber(),
+            "senderData" => $this->getSenderData(),
+            "patternValues"  => [
+                "ticket" => Str::limit($this->ticket->subject, 40),
+            ],
+        ];
     }
 
-    public function getOriginal()
-    {
-        return $this->original;
-    }
 }

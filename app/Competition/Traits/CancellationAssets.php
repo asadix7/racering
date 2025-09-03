@@ -74,7 +74,27 @@ trait CancellationAssets
             'transactionable_type' => morphName($competition),
         ]);
     }
+    public function withdrawOldFrozenAssetsForEntrance($competition, $creator, $oldFreezeAsset)
+    {
+        $creator->frozenAssets()
+            ->where('type', FrozenAssetTypes::AS_ENTER)
+            ->where('status', 1)
+            ->where('competition_id', $competition->id)
+            ->delete();
 
+        $creator->wallet += $oldFreezeAsset;
+        $creator->save();
+
+        WalletTransaction::create([
+            'user_id' => $creator->id,
+            'data' => json_encode(["walletBalance"=>$creator->wallet]),
+            'amount' => $oldFreezeAsset,
+            'description' => 'بازگشت وجه بلاک شده برای ورودی مسابقه',
+            'type' => WalletTransaction::CREDIT, // افزودن به کیف پول
+            'transactionable_id' => $competition->id,
+            'transactionable_type' => morphName($competition),
+        ]);
+    }
     public function FrozenAssetsForCancellation($competition, $creator, $cancellationPrice){
 
         $creator->wallet -= $cancellationPrice;
@@ -99,6 +119,16 @@ trait CancellationAssets
         if (!$freezeAsset) {
             throw new Exception('مشکلی در ایجاد مسابقه رخ داد');
         }
+    }
+    public function FrozenAssetsForEntrance($competition, $creator, $price){
+
+        $freezeAsset = $creator->frozenAssets()->create([
+            'amount'         => $price,
+            'type'           => FrozenAssetTypes::AS_ENTER,
+            'status'         => 1,
+            'competition_id' => $competition->id,
+        ]);
+        return $freezeAsset;
     }
 
 

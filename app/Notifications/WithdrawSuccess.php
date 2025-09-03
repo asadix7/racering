@@ -2,13 +2,17 @@
 
 namespace App\Notifications;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
+use App\Notifications\Channels\SmsChannel;
+use App\Traits\NotifiableSmsTrait;
 
 class WithdrawSuccess extends Notification
 {
     use Queueable;
+    use NotifiableSmsTrait;
 
     public $text;
     public $title;
@@ -36,7 +40,7 @@ class WithdrawSuccess extends Notification
      */
     public function via($notifiable)
     {
-        return ['database'];
+        return [SmsChannel::class,'database'];
     }
 
     /**
@@ -67,4 +71,29 @@ class WithdrawSuccess extends Notification
             'type'  => $this->type,
         ];
     }
+    public function toSms($notifiable)
+    {
+        $this->setSenderData(User::query()->where('username','admin')->first());
+        $this->setReceiverData($notifiable);
+        $this->checkSenderHaveBalanceWallet();
+
+
+
+        if (
+             empty($this->getReceiverNumber())
+        ) {
+            return  false;
+        }
+
+
+        return [
+            "pattern"        => $this->getPattern("WithdrawSuccess"),
+            "receiverNumber" => $this->getReceiverNumber(),
+            "senderData" => $this->getSenderData(),
+            "patternValues"  =>
+                ["name-and-lastname"=>$notifiable->UserRealName()],
+
+        ];
+    }
+
 }

@@ -6,6 +6,7 @@ use App\Events\User\ChangeSettings;
 use App\Events\User\ChangeTicketStatusEvent;
 use App\Models\User;
 use App\Notifications\User\TicketChangedNotification;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 
 class TicketUpdateListener
@@ -40,16 +41,31 @@ class TicketUpdateListener
         $user   = $ticket->user()->first();
 
 
+        try
+        {
 
-        Notification::send($user, new TicketChangedNotification($ticket, $event->changes));
+            Notification::send($user, new TicketChangedNotification($ticket, true));
 
-        // دریافت لیست ادمین‌ها
-        $adminUsers = getAdminUsers();
+            // دریافت لیست ادمین‌ها
+            $adminUsers = getAdminUsers();
 
-        // ارسال نوتیفیکیشن به ادمین‌ها
-        if (!empty($adminUsers)  && !$currentUser->isAdmin() ) {
-            $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
-            Notification::send($adminUsersCollection, new TicketChangedNotification($ticket, $event->changes));
+            // ارسال نوتیفیکیشن به ادمین‌ها
+            if (!empty($adminUsers) && !$currentUser->isAdmin())
+            {
+                $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
+                Notification::send($adminUsersCollection, new TicketChangedNotification($ticket, true));
+            }
+        }        catch (\Throwable $e) {
+            Log::build([
+                'driver' => 'single',
+                'path' => storage_path('logs/AnnouncementTicketListener.log'), // مسیر فایل لاگ
+            ])->error('Error: ' . $e->getMessage(),[
+                    'ticket_id' => $ticket->id ?? 'N/A',
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]
+            );
         }
 
     }

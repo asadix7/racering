@@ -88,6 +88,7 @@ class TicketService implements TicketServiceInterface
     public function changeTicketStatus(Ticket $ticket, TicketStatus $status = TicketStatus::WAITING): bool
     {
         $ticket->status = $status->value;
+
         return $ticket->save();
     }
 }

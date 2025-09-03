@@ -3,6 +3,9 @@
 namespace App\Notifications\Admin;
 
 use App\Enums\NotificationTypes;
+use App\Models\User;
+use App\Notifications\Channels\SmsChannel;
+use App\Traits\NotifiableSmsTrait;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -10,6 +13,7 @@ use Illuminate\Notifications\Notification;
 class WithdrawRequest extends Notification
 {
     use Queueable;
+    use NotifiableSmsTrait;
 
     /**
      * Create a new notification instance.
@@ -18,10 +22,13 @@ class WithdrawRequest extends Notification
      */
     public $frozenAsset;
     public $user;
-    public function __construct($frozenAsset, $user)
+    private $userType;
+
+    public function __construct($frozenAsset, $user,$userType)
     {
         $this->frozenAsset = $frozenAsset;
         $this->user        = $user;
+        $this->userType        = $userType;
     }
 
     /**
@@ -32,7 +39,7 @@ class WithdrawRequest extends Notification
      */
     public function via($notifiable)
     {
-        return ['database'];
+        return [SmsChannel::class,'database'];
     }
 
     /**
@@ -63,6 +70,36 @@ class WithdrawRequest extends Notification
             'text'      => "کاربر <a href='{$this->user->url()}'>{$this->user->displayName()}</a> درخواست تسویه ای به مبلغ {$this->frozenAsset->amount()} ثبت کرد",
             'user_id'   => $this->user->id,
             'freeze_id' => $this->frozenAsset->id,
+        ];
+    }
+    public function toSms($notifiable)
+    {
+        $this->setSenderData(User::query()->where('username','admin')->first());
+        $this->setReceiverData($notifiable);
+        $this->checkSenderHaveBalanceWallet();
+
+
+
+        if (
+             empty($this->getReceiverNumber())
+        ) {
+            return  false;
+        }
+        if ($this->userType=='User'){
+            $value = ["name-and-lastname"=>$this->user->UserRealName()];
+        }
+        else{
+            $value = ["username"=>$this->user->username];
+
+        }
+
+        return [
+            "pattern"        => $this->getPattern("WithdrawRequest".$this->userType),
+            "receiverNumber" => $this->getReceiverNumber(),
+            "senderData" => $this->getSenderData(),
+            "patternValues"  =>
+                $value
+            ,
         ];
     }
 }
