@@ -208,9 +208,11 @@ Route::get('/test-email', function () {
 });
 
 
-Route::get('/test-job', function () {
-    dispatch(new SendInactiveUserNotificationJob());
-    return 'Job executed!';
+Route::get('/run-schedule', function () {
+    return 'DONE'; //Return anything
+
+    Artisan::call('schedule:run');
+    return 'DONE'; //Return anything
 });
 
 

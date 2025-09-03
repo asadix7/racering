@@ -365,8 +365,8 @@
                 @if(count($profileGames = $user->profileGames) > 0)
                     <div class="mb-4 main-content-label">اکانت های من در بازی ها</div>
                     <div class="">
-                    @foreach($profileGames as $profileGame)
 
+                    @foreach($profileGames as $profileGame)
                             <div class="d-md-flex mg-b-20">
                                 <div class="parsley-input" id="fnWrapper">
                                     <label>پلتفرم: <span class="tx-danger">*</span></label>
@@ -567,6 +567,7 @@
                         <figure class="documents mt-1 mr-auto ml-auto mb-1 rounded overflow-hidden">
                             <a class="glightbox" title="{{config("app.identityKeys.{$document->key}")}}" href="{{asset("uploads/".$document->mediaUrl('original'))}}">
                                 <img alt="{{config("app.identityKeys.{$document->key}")}}" src="{{asset("uploads/".$document->mediaUrl('thumb'))}}"/>
+
                             </a>
                         </figure>
                         <div class="form-select">

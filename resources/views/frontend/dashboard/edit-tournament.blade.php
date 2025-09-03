@@ -858,6 +858,7 @@
                 },
 
                 calendarType: 'gregorian',
+
                 toolbox: {
                     calendarSwitch: {
                         enabled: true

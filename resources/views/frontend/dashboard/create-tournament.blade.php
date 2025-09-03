@@ -565,6 +565,8 @@
                     let formatted = pdate.format(self.format);
                     return formatted;
                 },
+                calendarType: 'gregorian',
+
                 toolbox: {
                     calendarSwitch: {
                         enabled: true
