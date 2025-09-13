@@ -314,7 +314,7 @@
                             <div class="swiper-wrapper">
                                 @foreach($competitions['all'] as $competition)
                                     <div class="swiper-slide">
-                                    <div class="tip__slider-main">
+                                    <div class="tip__slider-main position-relative">
                                         <figure class="tip__slider-image">
                                             <a href="{{$competition->url()}}">
                                                 <img src="{{$competition->thumbnail('sm-thumb')}}" alt="{{$competition->title}}">
@@ -326,6 +326,27 @@
                                                 <a class="tip__slider-header-author-img" href="{{$creator->url()}}">
                                                     <img src="{{$creator->avatar()}}" alt="{{$creator->displayName()}}" onerror="this.src='/assets/img/default.jpg'">
                                                 </a>
+                                                @if($competition->registration_deadline and !$competition->registrationDeadlinePassed() and $competition->status == 1)
+                                                    <div class="countdown" data-deadline="{{ $competition->registration_deadline ?? '' }}">
+                                                        <div class="time-box">
+                                                            <span id="days" data-part="days">0</span>
+                                                            <div class="time-label">روز</div>
+                                                        </div>
+                                                        <div class="time-box">
+                                                            <span id="hours" data-part="hours">0</span>
+                                                            <div class="time-label">ساعت</div>
+                                                        </div>
+                                                        <div class="time-box">
+                                                            <span id="minutes" data-part="minutes">0</span>
+                                                            <div class="time-label">دقیقه</div>
+                                                        </div>
+                                                        <div class="time-box">
+                                                            <span id="seconds" data-part="seconds">0</span>
+                                                            <div class="time-label">ثانیه</div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+
                                             @endif
                                             <div class="tip__slider-header">
                                                 <h2 class="tip__slider-header-title">
@@ -420,7 +441,11 @@
                                             </li>
                                             <li class="tip__slider-footer-go-to-game">
                                                 <a href="{{$competition->url()}}">
-                                                    {{$competition->status()['name']}}
+                                                    @if($competition->status==1 and $competition->registrationDeadlinePassed())
+                                                        در انتظار شروع
+                                                    @else
+                                                        {{$competition->status()['name']}}
+                                                    @endif
                                                     <i class="icon-arr-left-bold"></i>
                                                 </a>
                                             </li>
@@ -544,8 +569,12 @@
                                                 </li>
                                                 <li class="tip__slider-footer-go-to-game">
                                                     <a href="{{$competition->url()}}">
-                                                        {{$competition->status()['name']}}
-                                                        <i class="icon-arr-left-bold"></i>
+                                                        @if($competition->status==1 and $competition->registrationDeadlinePassed())
+                                                            در انتظار شروع
+                                                        @else
+                                                            {{$competition->status()['name']}}
+                                                        @endif
+                                                            <i class="icon-arr-left-bold"></i>
                                                     </a>
                                                 </li>
                                             </ul>
@@ -668,8 +697,12 @@
                                                 </li>
                                                 <li class="tip__slider-footer-go-to-game">
                                                     <a href="{{$competition->url()}}">
-                                                        {{$competition->status()['name']}}
-                                                        <i class="icon-arr-left-bold"></i>
+                                                        @if($competition->status==1 and $competition->registrationDeadlinePassed())
+                                                            در انتظار شروع
+                                                        @else
+                                                            {{$competition->status()['name']}}
+                                                        @endif
+                                                            <i class="icon-arr-left-bold"></i>
                                                     </a>
                                                 </li>
                                             </ul>

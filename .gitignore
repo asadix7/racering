@@ -1,6 +1,6 @@
-/node_modules
+/node_modules/
 /storage/*.key
-/vendor/*
+/vendor/
 .env
 .env.backup
 .phpunit.result.cache
@@ -8,4 +8,5 @@ Homestead.json
 Homestead.yaml
 npm-debug.log
 yarn-error.log
-/.idea
+/.idea/
+/public/sitemaps/*

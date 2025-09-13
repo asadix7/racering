@@ -28,7 +28,7 @@ var swiper = new Swiper(".tip__slider", {
             spaceBetween: 20,
         },
         1210: {
-            slidesPerView: 3,
+            slidesPerView: 2.5,
             spaceBetween: 20,
         },
 

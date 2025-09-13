@@ -52,10 +52,8 @@ class BuyTicketCommand implements Command
 
 
         $result = $payment->pay($this->request);
-        if ($result){
             $this->FrozenAssetsForEntrance($competition,$competition->creator(),$this->request->amount);
             return $result;
-        }
 
     }
 

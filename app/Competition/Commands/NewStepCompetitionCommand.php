@@ -227,7 +227,7 @@ class NewStepCompetitionCommand implements Command
         try {
             DB::transaction(function () use ($competition, $groups, $groupsRank, $count_of_each_group_goNext) {
                 // Set Rank for Grouping matches before Change the Step of game to Elimination
-                $competition->setRankForParticipants();
+//                $competition->setRankForParticipants();
 
                 // Set Placement of participant after finishing Grouping matches
                 $this->updateGroupCompetitionRates($groups, $groupsRank, $count_of_each_group_goNext);

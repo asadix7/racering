@@ -1056,7 +1056,7 @@
 
   img {
    max-width: 320px;
-   max-height: 134px;
+   max-height: 100px;
 
    &:first-of-type {
     position: relative;
@@ -1077,7 +1077,7 @@
 
  &__slider-header-main {
   display: flex;
-  align-items: center;
+  //align-items: center;
   margin-bottom: 27px;
  }
 
@@ -1094,6 +1094,7 @@
   color: #545b62;
   margin-bottom: 8px;
   transition: .3s;
+  height: 46px;
 
   &:hover {
    color: #dd293f;

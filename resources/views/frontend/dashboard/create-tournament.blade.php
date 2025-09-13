@@ -190,6 +190,16 @@
                                 <span id="form-game__time-icon" class="icon-calendar"></span>
                             </div>
                         </label>
+                        <label  style="order:3" for="form-game__time-deadline">مهلت ثبت نام
+                            <div class="form-game__time">
+                                <input id="form-game__time-deadline"
+                                       value="{{is_null(old('registration_deadline'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('registration_deadline'))}}"
+                                       type="text" placeholder="یک زمان برای مهلت ثبت نام انتخاب کنید.">
+                                <input type="hidden" class="registrationDeadlineAlt" name="registration_deadline">
+                                <span id="span1"></span>
+                                <span id="form-game__time-icon" class="icon-calendar"></span>
+                            </div>
+                        </label>
                         <label  style="order:4" for="form-game__platform-input" class="platforms">پلتفرم ها
                             <select name="platforms[]" id="form-game__platform-input" multiple>
                                 <option value="" disabled>پلتفرم را انتخاب کنید</option>
@@ -551,9 +561,47 @@
         }
 
         $(document).ready(function () {
+            //datepicker for create match
+            let datepicker = $(".form-game__time #form-game__time-deadline").pDatepicker({
+                format: "HH:mm YYYY/MM/DD",
+                calendarType: 'gregorian',
+
+                formatter: function (unix) {
+                    $('.form-game__time input.registrationDeadlineAlt').val(parseInt(unix / 1000));
+                    let self = this;
+                    let pdate = new persianDate(unix);
+                    pdate.formatPersian = true;
+                    let formatted = pdate.format(self.format);
+                    return formatted;
+                },
+                calendarType: 'gregorian',
+
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: true
+                    }
+                },
+                navigator: {
+                    scroll: {
+                        enabled: false
+                    }
+                },
+                maxDate: new persianDate().add('month', 3).valueOf(),
+                minDate: new persianDate().add('hour', 1).valueOf(),
+                timePicker: {
+                    enabled: true,
+                    meridian: {
+                        enabled: false
+                    },
+                    second: {
+                        enabled: false
+                    }
+                }
+            });
+            $('.pwt-btn-calendar')[0].click();
 
             //datepicker for create match
-            let datepicker = $(".form-game__time #form-game__time-input").pDatepicker({
+            let datepicker2 = $(".form-game__time #form-game__time-input").pDatepicker({
                 format: "HH:mm YYYY/MM/DD",
                 calendarType: 'gregorian',
 
@@ -589,7 +637,7 @@
                     }
                 }
             });
-            $('.pwt-btn-calendar').click();
+            $('.pwt-btn-calendar')[1].click();
 
 
 

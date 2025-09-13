@@ -313,7 +313,7 @@ Route::prefix('/t')->group(function () {
             } else {
                 return redirect()->to($competition->url());
             }
-        });
+        })->name('competitions.show');
 
         //Iframe HTML Response
         Route::get('/iframe', ['as' => 'competitions.single.iframe', 'uses' => 'App\Http\Controllers\Frontend\CompetitionController@iframe']);

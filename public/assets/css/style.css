@@ -9238,6 +9238,42 @@ input.input-text {
 .pink{
     color: #e60077 !important;
 }
+.countdown {
+    direction: ltr;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: white;
+    border-radius: 0 0 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333;
+    display: flex;
+    gap: 15px;
+    padding:10px;
+    opacity: 0.85;
+    z-index: 10;
+}
+
+.time-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.time-box span:first-child {
+    font-size: 1rem;
+    color: #dd293f;
+}
+
+.time-label {
+    font-size: 0.9rem;
+    /*font-weight: normal;*/
+    color: #666;
+    margin-top: 5px;
+}
 /**
  * selectize.css (v0.12.6)
  * Copyright (c) 2013–2015 Brian Reavis & contributors
@@ -10750,7 +10786,7 @@ body {
 }
 .tip__slider-image img {
   max-width: 320px;
-  max-height: 134px;
+  max-height: 100px;
 }
 .tip__slider-image img:first-of-type {
   position: relative;
@@ -10767,7 +10803,6 @@ body {
 }
 .tip__slider-header-main {
   display: flex;
-  align-items: center;
   margin-bottom: 27px;
 }
 .tip__slider-header-author-img {
@@ -10782,6 +10817,7 @@ body {
   color: #545b62;
   margin-bottom: 8px;
   transition: 0.3s;
+  height: 46px;
 }
 .tip__slider-header-title:hover {
   color: #dd293f;
@@ -25143,11 +25179,12 @@ input[type=radio]:not(.switch):after {
 }
 .competitions-item__title {
   display: flex;
-  align-items: end;
   margin-bottom: 27px;
 }
-.competitions-item__title img {
+.competitions-item__title a {
   margin-left: 19px;
+}
+.competitions-item__title img {
   width: 48px;
   height: 48px;
   -o-object-fit: cover;
@@ -25159,6 +25196,7 @@ input[type=radio]:not(.switch):after {
   font-size: 17px;
   font-weight: 700;
   margin-bottom: 3px;
+  height: 46px;
 }
 .competitions-item__title div span {
   color: #88919a;
@@ -27366,7 +27404,7 @@ input[type=radio]:not(.switch):after {
   }
   .tip__slider-image img {
     max-width: initial;
-    max-height: 180px;
+    max-height: 100px;
   }
   .main-swiper-button {
     display: none;
@@ -29931,9 +29969,6 @@ input[type=radio]:not(.switch):after {
   }
   .news-tournoment__unread-title {
     font-size: 17px;
-  }
-  .tournament .baner-header-tournament {
-    display: none;
   }
   .reports-tournoment__content-section {
     flex-direction: column;

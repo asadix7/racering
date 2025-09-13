@@ -29,6 +29,7 @@ trait GroupRanking
                     'goalDifference'           => 0,
                     'headToHead'               => 0,
                     'headToHeadGoalDifference' => 0,
+                    'participant'=> $host
                 ];
             }
             if (!isset($rankings[$match->guest_id])) {
@@ -44,7 +45,11 @@ trait GroupRanking
                     'countOfGameLose'              => 0,
                     'countOfGameDraw'              => 0,
                     'points'                   => 0, 'goalDifference' => 0, 'headToHead' => 0,
-                    'headToHeadGoalDifference' => 0];
+                    'headToHeadGoalDifference' => 0,
+                    'participant'=> $guest
+
+                ];
+
             }
 
             if (is_null($match->end_at)) {

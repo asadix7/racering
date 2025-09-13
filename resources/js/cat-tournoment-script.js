@@ -70,7 +70,9 @@ $(function () {
 
 		const input = $(".select-chance input");
 		const price = parseInt($(input).data("price"));
+		console.log(price)
 		let currentValue = parseInt(input.val()) || 0;
+		console.log(currentValue)
 		const chances = $(input).data("chances");
 		const retries = Object.keys(chances).map(chance => parseInt(chance) + 1);
 
@@ -80,6 +82,7 @@ $(function () {
 			const currentPrice = (price + parseInt(chances[currentValue - 1]))
 				.toFixed(0)
 				.replace(/\d(?=(\d{3})$)/g, "$&,");
+			$(input).attr("data-price", currentPrice);
 			$(".final-amountnumber ins").text(currentPrice);
 			$(".select-chance .btn-input-non").prop("disabled", false);
 		} else {

@@ -215,11 +215,12 @@
 
 	&__title {
 		display: flex;
-		align-items: end;
+		//align-items: end;
 		margin-bottom: 27px;
-
-		img {
+		a{
 			margin-left: 19px;
+		}
+		img {
 			width: 48px;
 			height: 48px;
 			object-fit: cover;
@@ -232,6 +233,8 @@
 				font-size: 17px;
 				font-weight: 700;
 				margin-bottom: 3px;
+				height:46px;
+
 			}
 
 			span {

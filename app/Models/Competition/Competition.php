@@ -96,6 +96,7 @@ class Competition extends Model {
         'capacity',
         'address',
         'start_at',
+        'registration_deadline',
         'end_at',
         'step',
         'want_send_sms',
@@ -974,7 +975,7 @@ class Competition extends Model {
         });
     }
 
-    public function placementCalculator(): void
+    public function placementCalculator()
     {
         //Placements Calculator
         $placements = collect();
@@ -983,10 +984,11 @@ class Competition extends Model {
         {
             $placements->push([
                 'id' => $participant->id,
-                'placementValue' => $participant->matches()->where(['winner' => $participant->id])->count(),
+                'placementValue' => $participant->countWins(),
             ]);
         }
         $placements = $placements->sortByDesc('placementValue');
+
         $placementIndex = 1;
         foreach ($placements as $placement)
         {
@@ -1219,28 +1221,28 @@ class Competition extends Model {
 //    }
 //
 //
-        public function getRankForParticipants()
-        {
-            //   ( ‌ جمع شرکت کننده ها + هزینه ورودی ) + جمع کل جوایز   /  تغداد شرکت کننده *  1000 ضریب  بازی میشه  که در ۳ امتیاز برد  ۱ امتیاز مساوی حساب میشه
-            $gameRankingScore = $this->game()->rankingData ?? [];
+    public function getRankForParticipants()
+    {
+        //   ( ‌ جمع شرکت کننده ها + هزینه ورودی ) + جمع کل جوایز   /  تغداد شرکت کننده *  1000 ضریب  بازی میشه  که در ۳ امتیاز برد  ۱ امتیاز مساوی حساب میشه
+        $gameRankingScore = $this->game()->rankingData ?? [];
 
 
 //         تنظیم مقادیر پیشفرض برای حالتهای missing data
-            $defaultScores = ['win' => 3, 'lose' => 0, 'draw' => 1];
-            $rankingMultipliers = [
-                'win' => $gameRankingScore['win'] ?? $defaultScores['win'],
-                'lose' => $gameRankingScore['lose'] ?? $defaultScores['lose'],
-                'draw' => $gameRankingScore['draw'] ?? $defaultScores['draw'],
-            ];
+        $defaultScores = ['win' => 3, 'lose' => 0, 'draw' => 1];
+        $rankingMultipliers = [
+            'win' => $gameRankingScore['win'] ?? $defaultScores['win'],
+            'lose' => $gameRankingScore['lose'] ?? $defaultScores['lose'],
+            'draw' => $gameRankingScore['draw'] ?? $defaultScores['draw'],
+        ];
 
-            $participants = $this->participants()->where(['participant_type' => morphName(User::class)])->get();
-            $participantCount = $participants->count();
+        $participants = $this->participants()->where(['participant_type' => morphName(User::class)])->get();
+        $participantCount = $participants->count();
 
-            if ($participantCount === 0)
-            {
-                return [];
-            }
+        if ($participantCount === 0)
+        {
+            return [];
         }
+    }
 //
 //        // محاسبه ضریب بر اساس فرمول
 //        $totalEntryFees = $participantCount * $this->entry_price;
@@ -1471,6 +1473,13 @@ class Competition extends Model {
             $amount = $oldFeeForSiteCommission->amount;
         }
         return (float)$amount;
+    }
+
+    public function registrationDeadlinePassed()
+    {
+        return !is_null($this->registration_deadline) &&
+            Carbon::now()->diffInSeconds(Carbon::parse($this->registration_deadline), false) < 0;
+
     }
 
 

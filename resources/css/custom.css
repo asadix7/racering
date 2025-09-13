@@ -1140,3 +1140,39 @@ input.input-text {
 .pink{
     color: #e60077 !important;
 }
+.countdown {
+    direction: ltr;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: white;
+    border-radius: 0 0 30px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    text-align: center;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333;
+    display: flex;
+    gap: 15px;
+    padding:10px;
+    opacity: 0.85;
+    z-index: 10;
+}
+
+.time-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.time-box span:first-child {
+    font-size: 1rem;
+    color: #dd293f;
+}
+
+.time-label {
+    font-size: 0.9rem;
+    /*font-weight: normal;*/
+    color: #666;
+    margin-top: 5px;
+}

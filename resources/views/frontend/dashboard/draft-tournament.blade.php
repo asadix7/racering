@@ -168,6 +168,16 @@
                                 <span id="form-game__time-icon" class="icon-calendar"></span>
                             </div>
                         </label>
+                        <label  style="order:3" for="form-game__time-deadline">مهلت ثبت نام
+                            <div class="form-game__time">
+                                <input id="form-game__time-deadline"
+                                       value="{{is_null(old('registration_deadline'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('registration_deadline'))}}"
+                                       type="text" placeholder="یک زمان برای مهلت ثبت نام انتخاب کنید.">
+                                <input type="hidden" class="registrationDeadlineAlt" name="registration_deadline" value="{{old('start_at',verta($competition->registration_deadline)->timestamp)}}">
+                                <span id="span1"></span>
+                                <span id="form-game__time-icon" class="icon-calendar"></span>
+                            </div>
+                        </label>
                         <label>
                             پلتفرم ها
                             <select id="form-game__platform-input" name="platforms[]" multiple>
@@ -719,8 +729,46 @@
                     }
                 }
             });
-            $('.pwt-btn-calendar').click();
+            $('.pwt-btn-calendar')[0].click();
             picker.setDate(parseInt($('.form-game__time .startAtAlt').val()) *1000 );
+            const picker2 = $(".form-game__time #form-game__time-deadline").pDatepicker({
+                "format": "HH:mm YYYY/MM/DD",
+                formatter: function(unix){
+                    // $('.form-game__time input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
+                    let self = this;
+                    let pdate = new persianDate(unix);
+                    pdate.formatPersian = this.persianDigit;
+                    return pdate.format(self.format);
+                },
+                onSelect: function (unix) {
+                    // Update the hidden input with the selected Unix timestamp (in seconds)
+                    $(".form-game__time .registrationDeadlineAlt").val(Math.floor(unix / 1000));
+                },
+                calendarType: 'gregorian',
+                toolbox: {
+                    calendarSwitch: {
+                        enabled: true
+                    }
+                },
+                navigator:{
+                    scroll:{
+                        enabled: false
+                    }
+                },
+                maxDate: new persianDate().add('month', 3).valueOf(),
+                minDate: new persianDate().add('hour', 1).valueOf(),
+                timePicker: {
+                    enabled: true,
+                    meridian: {
+                        enabled: false
+                    },
+                    second: {
+                        enabled: false
+                    }
+                }
+            });
+            $('.pwt-btn-calendar')[1].click();
+            picker2.setDate(parseInt($('.form-game__time .registrationDeadlineAlt').val()) *1000 );
 
 
             if($(`select[name=game_id]`).val() !== ''){

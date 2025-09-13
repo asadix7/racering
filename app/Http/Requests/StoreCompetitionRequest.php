@@ -133,6 +133,7 @@ class StoreCompetitionRequest extends FormRequest
             'ranking_from'      => ['nullable', 'integer'],
             'ranking_to'        => ['nullable', 'integer'],
             'start_at'          => ['required', 'integer', new AfterNow()],
+            'registration_deadline'          => ['nullable', 'integer', new AfterNow()],
         ];
 
 

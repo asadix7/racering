@@ -19,32 +19,249 @@
                 <!-- End Page Header -->
                 <!--Row-->
                 <div class="row row-sm">
-                    <div class="col-sm-12 col-lg-12 col-xl-8">
+                    <div class="col-sm-12 col-lg-12 col-xl-8" style="font-size: 12px;">
                         <!--Row-->
                         <div class="row row-sm  mt-lg-4">
                             <div class="col-sm-12 col-lg-12 col-xl-12">
-                                <div class="card bg-primary custom-card card-box">
+                                <div class="card  custom-card card-box">
                                     <div class="card-body p-4">
-                                        <div class="row align-items-center">
-                                            <div class="offset-xl-3 offset-sm-6 col-xl-8 col-sm-6 col-12 img-bg ">
+                                        <div class="row row-sm">
+                                            <div class="col-xxl-6 col-12 img-bg ">
+                                                <div style="border: 1px solid black;
+  padding: 10px;
+  border-radius: 10px;" >
                                                 <h4 class="d-flex  mb-3">
-                                                    <span class="font-weight-bold text-white ">وضعیت تیکت ها</span>
+                                                    <a href="{{route('admin.tickets')}}">
+                                                    <span class="font-weight-bold "> تیکت ها</span>
+                                                    </a>
                                                 </h4>
                                                 <p class="tx-white-7 mb-1">
-                                                    @if($results['remaining_tickets'] != 0)
-                                                        <b class="text-warning">{{$results['remaining_tickets']}}</b>
-                                                        تیکت پاسخ داده نشده وجود دارد لطفا پاسخ دهید
+                                                    @if(!$tickets->isEmpty())
+                                                        <table class="table table-responsive table-striped">
+                                                            <thead>
+                                                            <tr>
+                                                                <th class="wd-lg-20p"><span>ردیف</span></th>
+                                                                <th class="wd-lg-20p"><span>کاربر</span></th>
+                                                                <th class="wd-lg-20p"><span>عنوان</span></th>
+                                                                <th class="wd-lg-20p"><span>وضعیت</span></th>
+                                                                <th class="wd-lg-20p"><span>تاریخ</span></th>
+
+                                                            </tr>
+                                                            </thead>
+                                                        <tbody>
+                                                        @foreach($tickets as $ticket)
+                                                            <tr>
+                                                                <td>{{$loop->iteration}}</td>
+                                                                <td>
+                                                                    <a class="mr-2" href="{{route('admin.users.edit',$ticket->user['id'])}}">
+                                                                        {{$ticket->user->displayName(true)}}
+                                                                    </a>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="{{route('admin.tickets.visit',$ticket->id)}}">{{ $ticket->subject  }}</a>
+                                                                </td>
+
+                                                                <td >
+                                                                    {{ $ticket->getStatusName() }}
+                                                                </td>
+                                                                <td>
+                                                                    {{ PdateFormat($ticket->updated_at )}}
+                                                                </td>
+
+                                                            </tr>
+                                                            @endforeach
+                                                        </tbody>
+                                                        </table>
                                                     @else
-                                                        تیکت پاسخ داده نشده ای وجود نداره
-                                                    @endif
-                                                </p></div>
-                                            <img src="{{asset('assets/admin/img/pngs/work3.png')}}" alt="user-img">
+                                                        <p class="text-dark">
+                                                        تیکت بررسی نشده ای وجود ندارد
+                                                        </p>
+                                                @endif
+                                                </div>
+                                                </div>
+
+
+                                            <div class="col-xxl-6 col-12 img-bg ">
+                                                <div style="border: 1px solid black;
+  padding: 10px;
+  border-radius: 10px;" >
+                                                <h4 class="d-flex  mb-3">
+                                                    <a href="{{route('admin.withdraw.all')}}">
+                                                    <span class="font-weight-bold "> تسویه حساب ها</span>
+                                                    </a>
+                                                </h4>
+                                                <p class="tx-white-7 mb-1">
+                                                @if(!$checkouts->isEmpty())
+                                                    <table class="table table-responsive table-striped">
+                                                        <thead>
+                                                        <tr>
+                                                            <th class="wd-lg-20p"><span>ردیف</span></th>
+                                                            <th class="wd-lg-20p"><span>کاربر</span></th>
+                                                            <th class="wd-lg-20p"><span>مبلغ</span></th>
+
+                                                            <th class="wd-lg-20p"><span>تاریخ</span></th>
+
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        @foreach($checkouts as $checkout)
+                                                            <tr>
+                                                                <td>{{$loop->iteration}}</td>
+
+                                                                <td>
+                                                                    <a class="mr-2" href="{{route('admin.users.edit',$checkout->user['id'])}}">
+                                                                        {{$checkout->user->displayName(true)}}
+                                                                    </a>
+                                                                </td>
+
+                                                                <td >
+                                                                    {{ $checkout->amount}} تومان
+                                                                </td>
+                                                                <td>
+                                                                    {{ PdateFormat($checkout->updated_at )}}
+                                                                </td>
+
+                                                            </tr>
+                                                        @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                @else
+                                                    <p class="text-dark">
+                                                    درخواست تسویه حساب بررسی نشده ای وجود ندارد
+                                                    </p>
+                                                @endif
+                                            </div>
+
+                                            {{--<img src="{{asset('assets/admin/img/pngs/work3.png')}}" alt="user-img">--}}
+                                        </div>
+                                    </div>
+                                </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row row-sm  mt-lg-4">
+                            <div class="col-sm-12 col-lg-12 col-xl-12">
+                                <div class="card  custom-card card-box">
+                                    <div class="card-body p-4">
+                                        <div class="row row-sm">
+                                            <div class="col-xxl-6 col-12 img-bg ">
+                                                <div style="border: 1px solid black;
+  padding: 10px;
+  border-radius: 10px;">
+                                                <h4 class="d-flex  mb-3">
+                                                    <a href="{{route('admin.reports')}}">
+                                                    <span class="font-weight-bold "> گزارش کاربران</span>
+                                                    </a>
+                                                </h4>
+                                                <p class="tx-white-7 mb-1">
+                                                @if(!$userReports->isEmpty())
+                                                    <table class="table table-responsive table-striped">
+                                                        <thead>
+                                                        <tr>
+                                                            <th class="wd-lg-20p"><span>ردیف</span></th>
+                                                            <th class="wd-lg-20p"><span>کاربر</span></th>
+                                                            <th class="wd-lg-20p"><span>کاربر مورد اعتراض</span></th>
+                                                            <th class="wd-lg-20p"><span>پیام</span></th>
+                                                            <th class="wd-lg-20p"><span>تاریخ</span></th>
+
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        @foreach($userReports as $report)
+                                                            <tr>
+                                                                <td>{{$loop->iteration}}</td>
+                                                                <td>
+                                                                    <a class="mr-2" href="{{route('admin.users.edit',$report->reporter['id'])}}">
+                                                                        {{$report->reporter->displayName(true)}}
+                                                                    </a>
+                                                                </td>
+                                                                <td>
+                                                                    <a href="{{route('admin.reports.visit',$report->id)}}">{{$report->reportedUser->displayName()}}</a>
+
+
+                                                                </td>
+                                                                <td>
+                                                                    {{\Illuminate\Support\Str::limit($report->message)}}
+                                                                </td>
+
+                                                                <td>
+                                                                    {{ PdateFormat($report->updated_at )}}
+                                                                </td>
+
+                                                            </tr>
+                                                        @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                @else
+                                                    <p class="text-dark">
+                                                    گزارش بررسی نشده ای وجود ندارد
+                                                    </p>
+                                                @endif
+                                                </div>
+                                            </div>
+
+
+                                            <div class="col-xxl-6 col-12 img-bg ">
+                                                <div style="border: 1px solid black;
+  padding: 10px;
+  border-radius: 10px;">
+                                                <h4 class="d-flex  mb-3">
+                                                    <a href="{{route('admin.comments.reports')}}">
+                                                    <span class="font-weight-bold "> گزارش پست ها و کامنت ها</span>
+                                                    </a>
+                                                </h4>
+                                                <p class="tx-white-7 mb-1">
+                                                @if(!$postReports->isEmpty())
+                                                    <table class="table table-responsive table-striped">
+                                                        <thead>
+                                                        <tr>
+                                                            <th class="wd-lg-20p"><span>ردیف</span></th>
+                                                            <th class="wd-lg-20p"><span>کاربر</span></th>
+                                                            <th class="wd-lg-20p"><span>آیتم مورد اعتراض</span></th>
+
+                                                            <th class="wd-lg-20p"><span>تاریخ</span></th>
+
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        @foreach($postReports as $report)
+                                                            <tr>
+                                                                <td>{{$loop->iteration}}</td>
+
+                                                                <td>
+                                                                    <a class="mr-2" href="{{route('admin.users.edit',$report->user['id'])}}">
+                                                                        {{$report->user->displayName(true)}}
+                                                                    </a>
+                                                                </td>
+
+                                                                <td >
+                                                                    {{$report->reportable->title}}
+
+                                                                </td>
+                                                                <td>
+                                                                    {{ PdateFormat($report->updated_at )}}
+                                                                </td>
+
+                                                            </tr>
+                                                        @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                @else
+                                                    <p class="text-dark">
+                                                    گزارش بررسی نشده ای وجود ندارد
+                                                    </p>
+                                                @endif
+                                            </div>
+
+                                            {{--<img src="{{asset('assets/admin/img/pngs/work3.png')}}" alt="user-img">--}}
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        </div>
                         <!--Row -->
+
                         <!--Row-->
                         <div class="row row-sm">
                             <div class="col-sm-12 col-md-6 col-lg-6 col-xl-4">
@@ -191,8 +408,8 @@
                                                         class="d-block tx-12 mb-3 text-muted">مسابقاتی که به تازگی قرار گرفته اند</span>
                                             </div>
                                         </div>
-                                        <div class="table-responsive tasks">
-                                            <table class="table card-table table-vcenter text-nowrap mb-0  border">
+                                        <div class="table table-responsive-responsive tasks">
+                                            <table class="table table-responsive card-table table-vcenter text-nowrap mb-0  border">
                                                 <thead>
                                                 <tr>
                                                     <th class="wd-lg-10p">مسابقه</th>
@@ -282,11 +499,12 @@
                             </div><!-- col end -->
                         </div><!-- Row end -->
                     </div><!-- col end -->
+
                     <div class="col-sm-12 col-lg-12 col-xl-4 mt-xl-4">
                         <div class="card custom-card card-dashboard-calendar pb-0">
                             <label class="main-content-label mb-2 pt-1">آخرین کاربران</label>
                             <span class="d-block tx-12 mb-2 text-muted">کاربرانی که به تازگی ثبت نام کرده اند</span>
-                            <table class="table table-hover m-b-0 transcations mt-2">
+                            <table class=" table-hover m-b-0 transcations mt-2">
                                 <tbody>
                                 @foreach($lastUsers as $user)
                                     <tr>
@@ -340,6 +558,66 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row row-sm  mt-lg-4" style="font-size: 12px;">
+                            <div class="col-sm-12 col-lg-12 col-xl-12">
+                                <div class="card  custom-card card-box">
+                                    <div class="card-body p-4">
+                                        <div class="row">
+                                            <div class="col-12 img-bg " style="border: 1px solid black;
+  padding: 10px;
+  border-radius: 10px;" >
+                                                <h4 class="d-flex  mb-3">
+                                                    <a href="{{route('admin.identify.all')}}">
+                                                    <span class="font-weight-bold "> احراز هویت ها</span>
+                                                    </a>
+                                                </h4>
+                                                <p class="tx-white-7 mb-1">
+                                                @if(!$identifyRequests->isEmpty())
+                                                    <table class="table table-responsive table-striped">
+                                                        <thead>
+                                                        <tr>
+                                                            <th class="wd-lg-20p"><span>ردیف</span></th>
+                                                            <th class="wd-lg-20p"><span>کاربر</span></th>
+                                                            <th class="wd-lg-20p"><span>وضعیت</span></th>
+
+                                                            <th class="wd-lg-20p"><span>تاریخ</span></th>
+
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        @foreach($identifyRequests as $request)
+                                                            <tr>
+                                                                <td>{{$loop->iteration}}</td>
+
+                                                                <td>
+                                                                    <a class="mr-2" href="{{route('admin.users.edit',$request['id'])}}">
+                                                                        {{$request->displayName(true)}}
+                                                                    </a>
+                                                                </td>
+
+                                                                <td >
+                                                                    بررسی نشده
+                                                                <td>
+                                                                    {{ PdateFormat($request->meta->first()->updated_at )}}
+                                                                </td>
+
+                                                            </tr>
+                                                        @endforeach
+                                                        </tbody>
+                                                    </table>
+                                                @else
+                                                    <p class="text-dark">
+                                                    درخواست احراز هویت بررسی نشده ای وجود ندارد
+                                                    </p>
+                                                @endif
+                                            </div>
+                                            {{--<img src="{{asset('assets/admin/img/pngs/work3.png')}}" alt="user-img">--}}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
 
                         {{--<div class="card custom-card">
                             <div class="card-header border-bottom-0 pb-0 d-flex pl-3 ml-1">

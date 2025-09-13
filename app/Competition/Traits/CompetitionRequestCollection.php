@@ -50,6 +50,9 @@ trait CompetitionRequestCollection
         if ($data['start_at'] ?? 0) {
             $competition_data['start_at'] = Carbon::createFromTimestamp($data['start_at'])->toDateTimeString();
         }
+        if ($data['registration_deadline'] ?? 0) {
+            $competition_data['registration_deadline'] = Carbon::createFromTimestamp($data['registration_deadline'])->toDateTimeString();
+        }
 
         if ($data['game_id'] ?? 0) {
             $competition_data['game_id'] = (int) $data['game_id'];

@@ -10,6 +10,7 @@ use App\Competition\Traits\Match\GroupRanking;
 use App\Models\Competition\Competition;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 
 class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements CompetitionBracketView
 {
@@ -172,7 +173,6 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
     {
         $priority   = $this->getDependencies()->getWinnerRulesManager()->getWinnerPriorityRulesFromCompetition($competition);
         $groupsRank = $this->runRatingForGroupMatches($groups, $priority);
-
         return [
             'matches'    => $matches ?? [],
             'groupsRank' => collect($groupsRank)->mapWithKeys(function ($ranksData, $name) {
@@ -215,7 +215,7 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
     public function renderRankingTabView(Competition $competition, Collection $matches, $params = [])
     {
         // دریافت جزئیات گروه‌ها
-        $groupMatchesDetails = $this->getGroupMatchesDetails($competition);
+        [$overallRank, $groupMatchesDetails] = $this->getGroupMatchesDetails($competition);
 
 
         if (!empty($groupMatchesDetails)) {
@@ -228,6 +228,7 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
             return view('frontend.layouts.Competition.GroupingInfo.RankingTab', [
                 'competition'         => $competition,
                 'groupMatchesDetails' => $groupMatchesDetails,
+                'overallRank' => $overallRank,
                 'participants'        => $participants,
                 'isInEliminationStep' => $isInEliminationStep,
             ])->render();
@@ -245,8 +246,9 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
 
         $priority = $this->getDependencies()->getWinnerRulesManager()->getWinnerPriorityRulesFromCompetition($competition);
         $groupsRank = $this->runRatingForGroupMatches($groups, $priority);
+        $overallRank = $this->sortGroups(Arr::flatten($groupsRank,1),$priority);
 
-        return $groups->map(function ($group) use ($groupsRank) {
+        return [$overallRank,$groups->map(function ($group) use ($groupsRank) {
             return [
                 'group_id'     => $group->id,
                 'group_name'   => $group->group_name,
@@ -255,7 +257,7 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
                 'rank_data'    => $groupsRank[$group->group_name] ?? [],
                 'end_time'     => $group->end_at,
             ];
-        })->toArray();
+        })->toArray()];
     }
 
 
@@ -319,9 +321,41 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
         return $participants;
     }
 
+    private function sortGroups(array $rankings, $priority)
+    {
 
+        if ($priority == "face_to_face_game") {
+            usort($rankings, function ($a, $b) {
+                // اولویت با امتیازات
+                if ($a['points'] != $b['points']) {
+                    return $b['points'] - $a['points'];
+                }
 
+                // اگر امتیازات مساوی بود، بررسی نتایج بازی‌های رو در رو
+                if ($a['headToHead'] != $b['headToHead']) {
+                    return $b['headToHead'] - $a['headToHead'];
+                }
 
+                // در نهایت، استفاده از تفاضل گل برای تعیین رتبه
+                return $b['goalDifference'] - $a['goalDifference'];
+            });
+        } else {
+            usort($rankings, function ($a, $b) {
+                // اولویت با امتیازات
+                if ($a['points'] != $b['points']) {
+                    return $b['points'] - $a['points'];
+                }
+
+                // اگر امتیازات مساوی بود، بررسی نتایج بازی‌های رو در رو
+                if ($a['goalDifference'] != $b['goalDifference']) {
+                    return $b['goalDifference'] - $a['goalDifference'];
+                }
+                // در نهایت، استفاده از تفاضل گل برای تعیین رتبه
+                return $b['headToHead'] - $a['headToHead'];
+            });
+        }
+        return $rankings;
+    }
 
 
 }

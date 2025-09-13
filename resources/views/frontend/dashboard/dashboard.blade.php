@@ -102,11 +102,33 @@
                                                                        src="{{$competition->thumbnail('xs-thumb')}}"
                                                                        alt="{{$competition->title}}"/></a>
                                 <div class="suggestion-game-info">
+                                    @if($competition->registration_deadline and !$competition->registrationDeadlinePassed() and $competition->status == 1)
+                                        <div class="countdown" data-deadline="{{ $competition->registration_deadline ?? '' }}">
+                                            <div class="time-box">
+                                                <span id="days" data-part="days">0</span>
+                                                <div class="time-label">روز</div>
+                                            </div>
+                                            <div class="time-box">
+                                                <span id="hours" data-part="hours">0</span>
+                                                <div class="time-label">ساعت</div>
+                                            </div>
+                                            <div class="time-box">
+                                                <span id="minutes" data-part="minutes">0</span>
+                                                <div class="time-label">دقیقه</div>
+                                            </div>
+                                            <div class="time-box">
+                                                <span id="seconds" data-part="seconds">0</span>
+                                                <div class="time-label">ثانیه</div>
+                                            </div>
+                                        </div>
+                                    @endif
+
                                     <div class="row">
                                         <a href="{{$competition->creator()->url()}}"><img
                                                     class="suggestion-game-info_icon"
                                                     src="{{$competition->creator()->avatar()}}"
                                                     alt="{{$competition->creator()->displayName()}}" onerror="this.src='/assets/img/default.jpg'"></a>
+
                                         <div>
                                             <a href="{{$competition->url()}}"
                                                class="suggestion-game-title">{{$competition->title}}</a>

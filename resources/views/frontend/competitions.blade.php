@@ -2,6 +2,7 @@
 @extends('frontend.layouts.master')
 @section('title','مسابقات')
 @section('content')
+
     <div class="cat-tournament rankings">
         <div class="cat-tournament__head">
             <div class="container">
@@ -130,23 +131,44 @@
                                 */
                             @endphp
                             <div class="col-xl-6 col-lg-8 col-md-12 col-24">
-                                <div class="competitions-item competitions-item--@@games-modifier">
+                                <div class="position-relative competitions-item competitions-item--@@games-modifier">
                                     <a href="{{$competition->url()}}">
                                         <img class="competitions-item__img"
                                              src="{{$competition->thumbnail()}}"
                                              alt="{{$competition->title}}">
+
                                     </a>
-                                    <div class="competitions-item__des">
+                                    <div class="competitions-item__des ">
                                         <div class="competitions-item__shadow">
                                             <div class="competitions-item__title">
                                                 <a href="{{$competition->creator()->url()}}">
                                                     <img src="{{$competition->creator()->avatar()}}"
-                                                         alt="{{$competition->creator()->displayName(false)}}">
+                                                         alt="{{$competition->creator()->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'">
                                                 </a>
                                                 <div>
                                                     <h3><a href="{{$competition->url()}}">{{$competition->title}}</a></h3>
                                                     <a href="{{$competition->creator()->url()}}" class="creator">{{$competition->creator()->displayName(true)}}</a>
                                                 </div>
+                                                @if(!$competition->registrationDeadlinePassed() and $competition->status == 1)
+                                                <div class="countdown" data-deadline="{{ $competition->registration_deadline ?? '' }}">
+                                                    <div class="time-box">
+                                                        <span id="days" data-part="days">0</span>
+                                                        <div class="time-label">روز</div>
+                                                    </div>
+                                                    <div class="time-box">
+                                                        <span id="hours" data-part="hours">0</span>
+                                                        <div class="time-label">ساعت</div>
+                                                    </div>
+                                                    <div class="time-box">
+                                                        <span id="minutes" data-part="minutes">0</span>
+                                                        <div class="time-label">دقیقه</div>
+                                                    </div>
+                                                    <div class="time-box">
+                                                        <span id="seconds" data-part="seconds">0</span>
+                                                        <div class="time-label">ثانیه</div>
+                                                    </div>
+                                                </div>
+                                                    @endif
                                             </div>
                                             <ul class="competitions-item__specifications">
                                                 <li>
@@ -186,7 +208,7 @@
                                                 </div>
                                             @else
                                                 <div class="competitions-item__address">
-                                                    <div>
+                                                    <div style="white-space: nowrap;  overflow: hidden;text-overflow: ellipsis;">
                                                         <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
                                                         <span>{{$competition->address}}</span>
                                                     </div>
@@ -221,7 +243,13 @@
                                                 <a class="heart toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال کردن</a>
 
                                             @endif
-                                            <a href="{{$competition->url()}}">{{$competition->status()['name']}}</a>
+                                            <a href="{{$competition->url()}}">
+                                                @if($competition->status==1 and $competition->registrationDeadlinePassed())
+                                                    در انتظار شروع
+                                                    @else
+                                                {{$competition->status()['name']}}
+                                                @endif
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -405,7 +433,7 @@
                                     <div class="competitions-item__shadow">
                                         <div class="competitions-item__title">
                                             <a href="${item.creator.url}">
-                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}">
+                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}" onerror="this.src='/assets/img/default.jpg'">
                                             </a>
                                             <div>
                                                 <h3><a href="${item.url}">${item.title}</a></h3>
@@ -449,7 +477,9 @@
                             <div><span>${item.province}</span><span>${item.city}</span></div>
                             </div>`;
                     } else {
-                        html += `<div class="competitions-item__address"><div>
+                        html += `<div class="competitions-item__address"><div style="white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;">
                                 <span>${item.province}</span>
                                             <span>${item.address}</span></div>
                                         <i class="icon-map-mark"></i>
@@ -492,4 +522,5 @@
         }
 
     </script>
+
 @endsection

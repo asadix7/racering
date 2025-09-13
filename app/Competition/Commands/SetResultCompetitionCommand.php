@@ -163,24 +163,47 @@ class SetResultCompetitionCommand implements Command
         }
 
 
-        // Compute 3/1/0 points based on the final score
-        if ((int)$host_score > (int)$guest_score) { $pointsHost = 3; $pointsGuest = 0; }
-        elseif ((int)$guest_score > (int)$host_score) { $pointsHost = 0; $pointsGuest = 3; }
-        else { $pointsHost = 1; $pointsGuest = 1; }
+        if ($match->has_host() and $match->has_guest() and $isEnd)
+        {
+            // Compute 3/1/0 points based on the final score
+            if ((int)$host_score > (int)$guest_score)
+            {
+                $pointsHost = 3;
+                $pointsGuest = 0;
+            } elseif ((int)$guest_score > (int)$host_score)
+            {
+                $pointsHost = 0;
+                $pointsGuest = 3;
+            } else
+            {
+                $pointsHost = 1;
+                $pointsGuest = 1;
+            }
 
-        // Build Universal Ranking match and state from current system models
-        $urMatch = $this->buildUniversalMatchFromSystem($competition, $match, $pointsHost, $pointsGuest, (int)$host_score, (int)$guest_score);
-        [$ratings, $games, $gains, $levels, $histories] = $this->buildUniversalStateFromSystem($competition, $match);
-        // Process Universal Ranking and persist per-user state
-        $out = \App\UniversalRanking\Facades\UniversalRanking::processMatch($urMatch, $ratings, $games, $gains, $levels, $histories);
-        foreach ([$match->host->user, $match->guest->user] as $u) {
-            $pid = (string)$u->id;
-            $u->update(['rank' => $out['ratings'][$pid]]);
-            $meta = $u->meta()->firstOrNew(['key' => "Game_Rank_{$competition->game_id}"]);
-            $meta->value = round($out['ratings'][$pid]);
-            $meta->save();
+            if ($match->host->user== $match->guest->user){
+                $user = $match->host->user;
+                $user->update(['rank' => $user->rank+2]);
+                $meta = $user->meta()->firstOrNew(['key' => "Game_Rank_{$competition->game_id}"]);
+                $meta->value = round($user->rank+2);
+                $meta->save();
+            }
+            else
+            {
+                // Build Universal Ranking match and state from current system models
+                $urMatch = $this->buildUniversalMatchFromSystem($competition, $match, $pointsHost, $pointsGuest, (int)$host_score, (int)$guest_score);
+                [$ratings, $games, $gains, $levels, $histories] = $this->buildUniversalStateFromSystem($competition, $match);
+                // Process Universal Ranking and persist per-user state
+                $out = \App\UniversalRanking\Facades\UniversalRanking::processMatch($urMatch, $ratings, $games, $gains, $levels, $histories);
+                foreach ([$match->host->user, $match->guest->user] as $u)
+                {
+                    $pid = (string)$u->id;
+                    $u->update(['rank' => $out['ratings'][$pid]]);
+                    $meta = $u->meta()->firstOrNew(['key' => "Game_Rank_{$competition->game_id}"]);
+                    $meta->value = round($out['ratings'][$pid]);
+                    $meta->save();
+                }
+            }
         }
-
         $match->save();
 
         $this->invokeEvent($match);
@@ -226,24 +249,26 @@ class SetResultCompetitionCommand implements Command
                 $type =  'h2h';
                 break;
             case 2:
-                $type =  'team';
+                $type =  'ffa';
                 break;
             case 3:
-                $type =  'ffa';
+                $type =  'team';
                 break;
 
         }
         return new \App\UniversalRanking\GameMatch(
             $type,
             [
-                new \App\UniversalRanking\Participant((string)$hostUser->id, null, $pointsHost, $hostUser->placement(), $rep),
-                new \App\UniversalRanking\Participant((string)$guestUser->id, null, $pointsGuest, $guestUser->placement(), $rep),
+                new \App\UniversalRanking\Participant((string)$hostUser->id, $match->host->competition_groups()->where('competition_id',$competition->id)->first(), $pointsHost, $hostUser->placement(), $rep),
+                new \App\UniversalRanking\Participant((string)$guestUser->id, $match->guest->competition_groups()->where('competition_id',$competition->id)->first(), $pointsGuest, $guestUser->placement(), $rep),
             ],
             config: $cfg,
             prizeLocked: true,
             prizeAmount: (float)$competition->totalPrizesAmount(),
             meta: [
                 'mov' => abs($hostScore - $guestScore),
+                'pointsA' => $pointsHost,
+                'pointsB' => $pointsGuest,
             ]
         );
     }

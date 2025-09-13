@@ -96,8 +96,33 @@
                         </a>
                         <img src="{{$banner->url('lg-banner') ?? $banner }}"
                              class="baner-header-tournament__blur">
+                        @if(!$competition->registrationDeadlinePassed() and $competition->status == 1)
+                            <div style="right: 0;
+  left: unset;
+  bottom: 0;
+  top: unset;
+  border-radius: 30px 0 15px;" class="countdown" data-deadline="{{ $competition->registration_deadline ?? '' }}">
+                                <div class="time-box">
+                                    <span id="days" data-part="days">0</span>
+                                    <div class="time-label">روز</div>
+                                </div>
+                                <div class="time-box">
+                                    <span id="hours" data-part="hours">0</span>
+                                    <div class="time-label">ساعت</div>
+                                </div>
+                                <div class="time-box">
+                                    <span id="minutes" data-part="minutes">0</span>
+                                    <div class="time-label">دقیقه</div>
+                                </div>
+                                <div class="time-box">
+                                    <span id="seconds" data-part="seconds">0</span>
+                                    <div class="time-label">ثانیه</div>
+                                </div>
+                            </div>
+                        @endif
                     </figure>
                 </div>
+
             </div>
             <div class="container">
                 <div class="tournament__top-head-award">
@@ -273,17 +298,40 @@
 
                     <div class="tournament__register-race">
                         <div class="tournament__register-race-right">
-                            @if($competition->status == 1)
+                            @switch($competition->status)
+                                @case(1)
+                                    @if($competition->registrationDeadlinePassed())
 
-                            <img src="{{asset('assets/img/racing_hat_.png')}}">
-                            <span>این مسابقه ثبت نام باز دارد !</span>
-                            @else
+                                        <img style="filter: grayscale(85%)" src="{{asset('assets/img/racing_hat_.png')}}">
+                                        <span>پایان مهلت ثبت نام</span>
+                                @elseif($competition->remainingCapacity() > 0)
+                                    <img style="filter: grayscale(85%)" src="{{asset('assets/img/racing_hat_.png')}}">
+                                    <span>ظرفیت ثبت نام تکمیل شد !</span>
+                                @else
+                                        <img src="{{asset('assets/img/racing_hat_.png')}}">
+                                        <span>این مسابقه ثبت نام باز دارد !</span>
+                                    @endif
+@break
+                                @case(2)
+                                <img style="width: 80px" src="{{asset('assets/img/break.jpeg')}}">
+                                <span>زنگ تفریح</span>
+                            @break
+                            @case(3)
+                                <img style="width: 80px" src="{{asset('assets/img/running.jpeg')}}">
+                                <span>در حال برگزاری</span>
+                            @break
+                            @case(4)
                                 <img style="filter: grayscale(85%)" src="{{asset('assets/img/racing_hat_.png')}}">
-                                <span>ظرفیت ثبت نام تکمیل شد !</span>
-                            @endif
+                                <span>مسابقه پایان یافته است</span>
+                            @break
+                                @case(5)
+                                <img style="filter: grayscale(85%)" src="{{asset('assets/img/racing_hat_.png')}}">
+                                <span>لغو شده</span>
+                                @break
+                            @endswitch
 
                         </div>
-                        @if($competition->status == 1)
+                        @if($competition->status == 1 and !$competition->registrationDeadlinePassed() and !$competition->filledCapacity())
                         <em class="register-button popup-button" data-show="#register" >بریم برای ثبت نام<i class="icon-arr-left-bold"></i></em>
                     @endif
                     </div>
@@ -394,7 +442,15 @@
                                             <a class="heart toggleFollowEvent" data-type="{{$suggested->getMorphClass()}}" data-id="{{$suggested->id}}">دنبال کردن</a>
 
                                         @endif
-                                            <a href="{{$suggested->url()}}">{{$competition->status()['name']}}</a>
+                                            <a href="{{$suggested->url()}}">
+
+                                                @if($suggested->status==1 and $suggested->registrationDeadlinePassed())
+                                                    در انتظار شروع
+                                                @else
+                                                    {{$suggested->status()['name']}}
+                                                @endif
+
+                                            </a>
                                     </div>
                                 </div>
                             </div>
