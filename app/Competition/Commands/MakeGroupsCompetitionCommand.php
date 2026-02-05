@@ -84,7 +84,7 @@ class MakeGroupsCompetitionCommand implements Command
 
     protected function groupingOfParticipants(Competition $competition, Collection $participants, object $groupCompetitionConditions)
     {
-        $groupsData      = $this->competitionService->getDependencies()->getGameOrganizer()->makeGroupsForGroupCompetition($groupCompetitionConditions, $participants);
+        $groupsData      = $this->competitionService->getDependencies()->getGameOrganizer()->makeGroupsForGroupCompetition($competition, $groupCompetitionConditions, $participants);
         $groupingMatches = $this->competitionService->getDependencies()->getGameOrganizer()->makeMatchesForGroupingCompetition($groupsData);
         DB::transaction(function () use ($competition, $groupsData, $groupingMatches) {
             $competition->CompetitionGroups()->delete();

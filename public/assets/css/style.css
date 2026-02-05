@@ -9274,6 +9274,19 @@ input.input-text {
     color: #666;
     margin-top: 5px;
 }
+
+.datepicker-plot-area .datepicker-day-view .table-days td.disabled span, .datepicker-plot-area .datepicker-year-view .year-item-disable, .datepicker-plot-area .datepicker-month-view .month-item-disable {
+    color:unset !important;
+    font-weight: 500;
+}
+.datepicker-plot-area .datepicker-year-view .year-item, .datepicker-plot-area .datepicker-month-view .month-item{
+color:unset !important;
+    font-weight: 500;
+}
+.datepicker-plot-area .toolbox .pwt-btn-submit, .datepicker-plot-area .toolbox .pwt-btn-calendar, .datepicker-plot-area .toolbox .pwt-btn-today {
+
+    font-size: 13px !important;
+}
 /**
  * selectize.css (v0.12.6)
  * Copyright (c) 2013–2015 Brian Reavis & contributors
@@ -10830,7 +10843,6 @@ body {
 .tip__slider-content-info {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
 }
 .tip__slider-content-info li {
   display: flex;
@@ -10841,20 +10853,8 @@ body {
   margin-left: 30px;
   margin-bottom: 17px;
 }
-.tip__slider-content-info li:nth-of-type(4) {
-  margin-left: 0;
-  margin-right: auto;
-}
-.tip__slider-content-info li:nth-last-of-type(2) {
-  flex-direction: row;
-}
 .tip__slider-content-info li:nth-last-of-type(2) span {
   margin-left: 7px;
-}
-.tip__slider-content-info li:last-of-type {
-  flex-direction: row;
-  margin-right: auto;
-  margin-left: 0;
 }
 .tip__slider-content-info li:last-of-type span {
   margin-left: 7px;
@@ -23037,6 +23037,7 @@ input[type=radio]:not(.switch):after {
   margin-bottom: initial;
   margin-right: 27px;
   margin-left: 35px;
+  min-width: 150px;
 }
 .results_beraket__top-right--winner-name h2 em {
   padding-top: 4px;
@@ -24716,6 +24717,9 @@ input[type=radio]:not(.switch):after {
   background-color: #e4eaf0;
   display: block;
 }
+.matchItem.semi-final:after {
+  display: none;
+}
 .matchItem:nth-child(2n-1) > div::after {
   content: "";
   position: absolute;
@@ -24959,6 +24963,56 @@ input[type=radio]:not(.switch):after {
   font-size: 20px;
 }
 .final .loser-brackt {
+  box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+  background-color: silver;
+  border-radius: 7px;
+  padding: 8px 10px 5px 18px;
+  color: #252d37;
+  font-size: 15px;
+}
+.final .loser-brackt em {
+  color: #252d37;
+}
+.final .loser-brackt em::before {
+  background-color: #e5b309;
+}
+.final .loser-brackt::before {
+  display: none;
+}
+.final .loser-brackt .score {
+  color: #252d37;
+  font-size: 20px;
+}
+
+.semi-final .match {
+  background-color: transparent;
+  box-shadow: none;
+  padding: inherit;
+  position: relative;
+}
+.semi-final .winner-brackt {
+  padding: 5px 10px 2px 18px;
+  box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+  background-color: #F19D55;
+  border-radius: 7px;
+  color: #252d37;
+  font-size: 15px;
+  margin-bottom: 7px;
+}
+.semi-final .winner-brackt em {
+  color: #252d37;
+}
+.semi-final .winner-brackt em::before {
+  background-color: #e5b309;
+}
+.semi-final .winner-brackt::before {
+  display: none;
+}
+.semi-final .winner-brackt .score {
+  color: #252d37;
+  font-size: 20px;
+}
+.semi-final .loser-brackt {
   box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
   background-color: #ffffff;
   border-radius: 7px;
@@ -30288,7 +30342,7 @@ input[type=radio]:not(.switch):after {
     margin-left: 22px;
   }
   .header-bottom__left-account {
-    font-size: 14px;
+    font-size: 12px;
   }
   .header-bottom__right {
     flex-direction: column;

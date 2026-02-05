@@ -1,0 +1,258 @@
+﻿<?php
+
+namespace App\Listeners\Match;
+
+use App\Competition\Commands\ShuffleCompetitionCommand;
+use App\Competition\CompetitionStrategyFactory;
+use App\Events\CreateEliminationMatches;
+use App\Models\Competition\Competition;
+use App\Models\Participant;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Str;
+
+class CreateEliminationMatch
+{
+    /**
+     * Create the event listener.
+     *
+     * @return void
+     */
+    public function __construct( )
+    {
+
+    }
+
+    /**
+     * Handle the event.
+     *
+     * @param  \App\Events\Competition\CompetitionSaved  $event
+     * @return void
+     */
+    public function handle(CreateEliminationMatches $event)
+    {
+        //Create Match
+
+        /** @var Competition $competition */
+
+        $participants = $event->participants;
+        $competition = $event->competition;
+
+        $this->invokeActions($competition, $participants);
+
+    }
+
+    private function invokeActions(Competition $competition, array $participants)
+    {
+        $StepS = $competition->step;
+        $competitionType  = $competition->WhatTypeOfMatchingIs();
+
+
+        switch ($competitionType) {
+            case CompetitionStrategyFactory::EliminationMatches:
+                $this->createEliminationBracket($competition, $participants);
+                break;
+        }
+    }
+    private function createEliminationBracket(Competition $competition, array $participants)
+    {
+        /** @var Participant $participant */
+        /** @var Competition $competition */
+
+        // 1. Ø¯Ø±ÛŒØ§ÙØª Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù† Ø«Ø¨Øªâ€ŒÙ†Ø§Ù…â€ŒØ´Ø¯Ù‡
+      //  $participants = $participants->pluck('id')->toArray();
+
+        // 2. Ø§ÛŒØ¬Ø§Ø¯ Ù…ÙˆÙ‚Ø¹ÛŒØªâ€ŒÙ‡Ø§ÛŒ Ø¨Ø±Ø§Ú©Øª Ùˆ Ù…Ø­Ø§Ø³Ø¨Ù‡ Bye
+        $slots = $this->getByesNeeded($participants);
+
+        // 3. Ø´Ø§ÙÙ„ Ùˆ Ú¯Ø±ÙˆÙ‡â€ŒØ¨Ù†Ø¯ÛŒ Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù†
+        $groups = $this->shuffleAndGroup($slots);
+
+        // 4. Ø­Ø°Ù Ù…Ø³Ø§Ø¨Ù‚Ø§Øª Ù‚Ø¨Ù„ÛŒ Ø¯Ø± Ú¯Ø§Ù… 1
+        if ($competition->currentStep($competition) == 1) {
+            $competition->matches()->where('step', 1)->delete();
+        }
+        // 5. Ø§ÛŒØ¬Ø§Ø¯ Ù…Ø³Ø§Ø¨Ù‚Ø§Øª
+        $this->createMatches($groups, $competition);
+
+    }
+    private function getByesNeeded($participants)
+    {
+        /** @var Competition $competition */
+        /** @var participant $participants */
+
+        $participantsCount = count($participants);
+
+        // 2. Ù…Ø­Ø§Ø³Ø¨Ù‡ ØªØ¹Ø¯Ø§Ø¯ Ù…ÙˆÙ‚Ø¹ÛŒØªâ€ŒÙ‡Ø§ Ùˆ Bye
+        $nextPowerOfTwo = pow(2, ceil(log($participantsCount, 2)));
+        $totalSlots = $nextPowerOfTwo;
+        $byesNeeded = $nextPowerOfTwo - $participantsCount;
+
+
+        $slots = $participants; // Ø´Ø±ÙˆØ¹ Ø¢Ø±Ø§ÛŒÙ‡ Ø¨Ø§ Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù† Ù…ÙˆØ¬ÙˆØ¯
+        if ($byesNeeded > 0) {
+            $slots = array_merge($slots, array_fill(0, $byesNeeded, "Bye"));
+        }
+
+
+        return $slots ;
+
+
+        // 3. Ø§ÛŒØ¬Ø§Ø¯ Ù…ÙˆÙ‚Ø¹ÛŒØªâ€ŒÙ‡Ø§ÛŒ Ø¨Ø±Ø§Ú©Øª (Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù† + Bye)
+   /*     $slots = array_fill(0, $totalSlots, null);
+        $playerIndex = 0;
+
+        for ($i = 0; $i < $totalSlots; $i++) {
+            if ($i % 2 == 0 || $byesNeeded > 0) {
+                if ($playerIndex < $participantsCount) {
+                    $slots[$i] = $participants[$playerIndex++];
+                } else {
+                    $slots[$i] = 'Bye';
+                    $byesNeeded--;
+                }
+            }
+        }
+
+        return $slots ;*/
+
+    }
+    private function shuffleAndGroup(array $slots): array
+    {
+
+        $data = collect($slots);
+
+        // Ø¬Ø¯Ø§ Ú©Ø±Ø¯Ù† Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù† Ùˆ ByeÙ‡Ø§
+        $players = $data->filter(function ($item) {
+            return $item !== "Bye";
+        })->values();
+
+        $byes = $data->filter(function ($item) {
+            return $item === "Bye";
+        })->values();
+
+
+
+        // Ø´Ø§ÙÙ„ Ú©Ø±Ø¯Ù† Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù†
+        $players = $players->shuffle();
+
+        $groups = collect();
+
+        // 1. Ø§Ø¨ØªØ¯Ø§ ØªØ®ØµÛŒØµ Bye Ù‡Ø§ Ø¨Ù‡ Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù† (Ù‡Ø± Ú¯Ø±ÙˆÙ‡ Ø­Ø¯Ø§Ú©Ø«Ø± ÛŒÚ© Bye)
+        while ($byes->isNotEmpty() && $players->isNotEmpty()) {
+            $group = [];
+            $group[] = $players->shift(); // Ø¨Ø§Ø²ÛŒÚ©Ù† Ø¨Ù‡ Ø¹Ù†ÙˆØ§Ù† Ù…ÛŒØ²Ø¨Ø§Ù†
+            $group[] = $byes->shift();    // ØªØ®ØµÛŒØµ ÛŒÚ© Bye Ø¨Ù‡ Ú¯Ø±ÙˆÙ‡
+            $groups->push($group);
+        }
+
+        // 2. ØªØ®ØµÛŒØµ Ø¨Ø§Ø²ÛŒÚ©Ù†Ø§Ù† Ø¨Ø§Ù‚ÛŒâ€ŒÙ…Ø§Ù†Ø¯Ù‡ Ø¨Ù‡ ØµÙˆØ±Øª Ø¯Ùˆ Ù†ÙØ±Ù‡
+        while ($players->isNotEmpty()) {
+            $group = [];
+            $group[] = $players->shift(); // Ø¨Ø§Ø²ÛŒÚ©Ù† Ø§ÙˆÙ„
+            if ($players->isNotEmpty()) {
+                $group[] = $players->shift(); // Ø¨Ø§Ø²ÛŒÚ©Ù† Ø¯ÙˆÙ…
+            }
+            $groups->push($group);
+        }
+
+        // 3. Ø¨Ø±Ø±Ø³ÛŒ Ù†Ù‡Ø§ÛŒÛŒ Ø¨Ø±Ø§ÛŒ Ø¬Ù„ÙˆÚ¯ÛŒØ±ÛŒ Ø§Ø² Ú¯Ø±ÙˆÙ‡â€ŒÙ‡Ø§ÛŒ Ø¯Ùˆ Bye
+        $finalGroups = collect();
+        foreach ($groups as $group) {
+            if (count($group) === 2 && $group[0] === 'Bye' && $group[1] === 'Bye') {
+                // Ø§Ú¯Ø± Ú¯Ø±ÙˆÙ‡ ÙÙ‚Ø· Ø§Ø² Ø¯Ùˆ Bye ØªØ´Ú©ÛŒÙ„ Ø´Ø¯Ù‡ Ø¨Ø§Ø´Ø¯
+                $finalGroups->push([$group[0]]); // ÛŒÚ©ÛŒ Ø§Ø² ByeÙ‡Ø§ Ø­Ø°Ù Ù…ÛŒâ€ŒØ´ÙˆØ¯
+                $byes->push($group[1]); // Bye Ø¯ÙˆÙ… Ø¨Ù‡ Ø§Ù†ØªÙ‡Ø§ÛŒ Ù„ÛŒØ³Øª Ø¨Ø±Ù…ÛŒâ€ŒÚ¯Ø±Ø¯Ø¯
+            } else {
+                $finalGroups->push($group);
+            }
+        }
+
+        return $finalGroups->toArray();
+    }
+
+    private function reShuffleAndGroup(array $groups, Competition $competition){
+
+        $slots = collect($groups) //  Collection
+        ->flatten() // Ù…Ø³Ø·Ø­ Ú©Ø±Ø¯Ù† Ø¢Ø±Ø§ÛŒÙ‡ Ø¯Ùˆ Ø¨Ø¹Ø¯ÛŒ
+        ->reject(function ($value) {
+            return $value == 'Bye'; // Ø­Ø°Ù Ù…Ù‚Ø§Ø¯ÛŒØ± Bye
+        })
+            ->values() // Ø¨Ø§Ø²Ù†Ø´Ø§Ù†ÛŒ Ú©Ù„ÛŒØ¯Ù‡Ø§ÛŒ Ø¢Ø±Ø§ÛŒÙ‡
+            ->toArray(); // ØªØ¨Ø¯ÛŒÙ„ Ø¨Ù‡ Ø¢Ø±Ø§ÛŒÙ‡
+
+        $groups = $this->shuffleAndGroup($slots);
+
+        $this->createMatches($groups,$competition);
+
+
+    }
+    private function createMatches(array $groups, Competition $competition)
+    {
+        $matchData = [];
+        $baseTime = now();
+
+        foreach ($groups as $index => $group) {
+
+            $host_id = ($group[0] == 'Bye') ? null : $group[0];
+            $guest_id =isset($group[1]) && $group[1] != 'Bye' ? $group[1] : null;
+
+            if (is_null($host_id) && is_null($guest_id)) {
+                // 1. ØªÙ„Ø§Ø´ Ø¨Ø±Ø§ÛŒ Ø¯ÙˆØ¨Ø§Ø±Ù‡ Ú¯Ø±ÙˆÙ‡â€ŒØ¨Ù†Ø¯ÛŒ
+                $this->reShuffleAndGroup($groups, $competition);
+                return;
+            }
+
+
+            $matchData[] = [
+                'id'             => Str::uuid()->toString(), // ØªÙˆÙ„ÛŒØ¯ UUID Ø¨Ø±Ø§ÛŒ id
+                'competition_id' => $competition->id,
+                'step'           => 1,
+                'host_id'        => $host_id, // ØªØ¨Ø¯ÛŒÙ„ Bye Ø¨Ù‡ null
+                'guest_id'       => $guest_id, // ØªØ¨Ø¯ÛŒÙ„ Bye Ø¨Ù‡ null
+                "created_at"     =>  $baseTime->copy()->addSeconds($index),
+                "updated_at"     =>  $baseTime,
+            ];
+        }
+
+        $competition->matches()->insert($matchData);
+        //dd($groups,$matchData);
+
+       // $this->fixNullMatches($competition);
+    }
+
+
+
+
+    private function CreateEliminationMatchForThisParticipantOld($competition, $participant)
+    {
+        /** @var Competition $competition */
+
+        // dd($competition->matches(),"test");
+
+        $match = $competition->matches()->whereNull('host_id')->orWhereNull('guest_id')->first();
+        if (!is_null($match)) {
+            if (!$match->has_host()) {
+                $match->host_id = $participant->id;
+            } else {
+                $match->guest_id = $participant->id;
+            }
+        } else {
+            $match = $competition->matches()->create([
+                'step'    => 1,
+                'host_id' => $participant->id,
+            ]);
+        }
+        $match->save();
+
+        //First Placement
+        $participant->placement = $participant->competition()->withCount('participants')->first()->participants_count;
+        $participant->save();
+    }
+
+
+
+
+
+
+}
+

@@ -136,31 +136,54 @@
             initialValueType: 'persian'
         });
         $(".hasDatepicker2").pDatepicker({
-            responsive: true,
-            format: 'YYYY-M-D-HH-mm', // Updated to include time
-            autoClose: true,
-            initialValue: false, // به جای true مقدار false را قرار دهید
+            format: 'YYYY-M-D',
+            calendarType: 'gregorian',
+            format: "HH:mm YYYY/MM/DD",
+            calendarType: 'gregorian',
 
-            initialValueType: 'persian',
-            timePicker: {
-                enabled: true,         // Enable time picker
-                meridiem: {
-                    enabled: false     // Use 24-hour format
+            formatter: function (unix) {
+                $('.form-game__time input.registrationDeadlineAlt').val(parseInt(unix / 1000));
+                let self = this;
+                let pdate = new persianDate(unix);
+                pdate.formatPersian = true;
+                let formatted = pdate.format(self.format);
+                return formatted;
+            },
+            calendarType: 'gregorian',
+
+            toolbox: {
+                calendarSwitch: {
+                    enabled: true
                 }
             },
-            calendar: {
-                persian: {
-                    locale: 'fa',      // Set locale to English if needed
+            navigator: {
+                scroll: {
+                    enabled: false
+                }
+            },
+            maxDate: new persianDate().add('month', 3).valueOf(),
+            minDate: new persianDate().add('hour', 1).valueOf(),
+            timePicker: {
+                enabled: true,
+                meridian: {
+                    enabled: false
+                },
+                second: {
+                    enabled: false
                 }
             }
         });
-    /*    $(".hasDatepicker2").pDatepicker({
-            responsive: true,
-            format: 'YYYY-M-D',
-            autoClose: true,
-            initialValueType: 'persian'
+        // $('.pwt-btn-calendar').click();
+        // $('.pwt-btn-calendar')[0].click();
+        // $('.pwt-btn-calendar')[1].click();
 
-        });*/
+        /*    $(".hasDatepicker2").pDatepicker({
+                responsive: true,
+                format: 'YYYY-M-D',
+                autoClose: true,
+                initialValueType: 'persian'
+
+            });*/
 
     });
     function setAction(element){

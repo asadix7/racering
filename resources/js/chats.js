@@ -16,7 +16,82 @@ let isSending = false; // برای بررسی ارسال پیام
 var myFile = "";
 var FileType = "";
 
+$(function () {
+    // --- ۱. مدیریت کلیک روی دکمه مخاطبان ---
+    $(document).on("click", "#btn-show-contacts", function() {
+        // تغییر تب به تب مخاطبان (اگر تب را اضافه کردید)
+        $('[data-tab="contacts"]').click();
+        loadContactsList();
+    });
 
+    // --- ۲. تابع لود لیست مخاطبان از بک‌اندر ---
+    function loadContactsList() {
+        showLoader();
+        $.ajax({
+            url: "/api/users/all", // آدرس API لیست کل کاربران را اینجا وارد کنید
+            type: "GET",
+            dataType: "json",
+            success: function (result) {
+                closeLoader();
+                renderContactsList(result.users);
+            },
+            error: function() {
+                closeLoader();
+                console.error("خطا در دریافت لیست مخاطبان");
+            }
+        });
+    }
+
+    // --- ۳. رندر کردن لیست مخاطبان در سایدبار ---
+    function renderContactsList(users) {
+        let contactListContainer = $(".user-contacts-list"); // کانتینری که در پاسخ قبلی ساختیم
+        let html = "";
+
+        users.forEach(user => {
+            html += `
+                <li class="user-card contact-item" data-id="${user.id}" data-name="${user.displayName}" data-avatar="${user.avatar}">
+                    <div class="user-card__img">
+                        <img src="${user.avatar}" alt="${user.displayName}" onError="this.src='/assets/img/default.jpg'">
+                    </div>
+                    <div class="user-card__info">
+                        <h2 class="username">${user.displayName}</h2>
+                        <span class="last-message">برای شروع گفتگو کلیک کنید</span>
+                    </div>
+                </li>`;
+        });
+
+        contactListContainer.html(html);
+        $("#contacts-count").text(users.length);
+    }
+
+    // --- ۴. مدیریت کلیک روی یک مخاطب برای شروع چت ---
+    $(document).on("click", ".contact-item", function() {
+        let userId = $(this).data("id");
+        let userName = $(this).data("name");
+        let userAvatar = $(this).data("avatar");
+
+        // الف) آپدیت URL
+        currentChatId = userId;
+        const url = new URL(window.location.href);
+        url.searchParams.set('chat_id', userId);
+        window.history.pushState({}, document.title, url);
+
+        // ب) تغییر ظاهر هدر چت
+        changeUserTopData({
+            displayName: userName,
+            avatar: userAvatar,
+            isOnline: false,
+            lastSeen: ""
+        });
+
+        // ج) پاک کردن پیام‌های قبلی و لود پیام‌های جدید
+        $(".chat-history__body").html("");
+        fetchMessagesUser(userId);
+
+        // د) بستن لیست مخاطبان و برگشت به تب "همه" (اختیاری)
+        $('[data-tab="all"]').click();
+    });
+});
 $(function () {
 
     $(".btn-attach").click(function () {

@@ -18,9 +18,9 @@ class GameOrganizer
         // منطق چیدمان برای لیگ
     }
 
-    public function makeGroupsForGroupCompetition($conditions, $participantsData)
+    public function makeGroupsForGroupCompetition($competition, $conditions, $participantsData)
     {
-        return $this->groupingParticipants($conditions, $participantsData);
+        return $this->groupingParticipants($competition, $conditions, $participantsData);
     }
 
 
@@ -32,8 +32,9 @@ class GameOrganizer
     }
 
 
-    private function groupingParticipants($conditions, $participantsData)
+    private function groupingParticipants($competition, $conditions, $participantsData)
     {
+
         $participantsData = $participantsData->toArray();
         // Shuffle participants randomly
         shuffle($participantsData);
@@ -47,6 +48,11 @@ class GameOrganizer
         }
 
         // 4. Assign participants to groups
+        if ($competition->elimination_mode == 'double'){
+            $groups['Winners'] = $participantsData;
+            $groups['Losers'] = [];
+        return array_filter($groups);
+        }
         $groups                  = [];
         $currentParticipantIndex = 0;
         for ($i = 0; $i < $totalGroups; $i++) {
@@ -75,22 +81,53 @@ class GameOrganizer
             $groupMatches[$groupIndex] = [];
 
             $groupParticipants = count($group);
-
-            for ($i = 0; $i < $groupParticipants; $i++) {
-                for ($j = $i + 1; $j < $groupParticipants; $j++) {
-                    $match = [
-                        'host_id'  => $group[$i]['id'],
-                        'guest_id' => $group[$j]['id'],
-                    ];
-
-                    if ($isHomeAndAway) {
-                        $groupMatches[$groupIndex][] = $match;
-                        $groupMatches[$groupIndex][] = [
-                            'host_id'  => $group[$j]['id'],
-                            'guest_id' => $group[$i]['id'],
+            if (array_key_exists('Winners',$groups)){
+                for ($i = 0; $i < $groupParticipants; $i++)
+                {
+                    for ($j = $i + 1; $j < $groupParticipants; $j++)
+                    {
+                        $match = [
+                            'host_id' => $group[$i]['id'],
+                            'guest_id' => $group[$j]['id'],
                         ];
-                    } else {
-                        $groupMatches[$groupIndex][] = $match;
+
+                        if ($isHomeAndAway)
+                        {
+                            $groupMatches[$groupIndex][] = $match;
+                            $groupMatches[$groupIndex][] = [
+                                'host_id' => $group[$j]['id'],
+                                'guest_id' => $group[$i]['id'],
+                            ];
+                        } else
+                        {
+                            $groupMatches[$groupIndex][] = $match;
+                        }
+                    }
+                }
+
+            }
+            else
+            {
+                for ($i = 0; $i < $groupParticipants; $i++)
+                {
+                    for ($j = $i + 1; $j < $groupParticipants; $j++)
+                    {
+                        $match = [
+                            'host_id' => $group[$i]['id'],
+                            'guest_id' => $group[$j]['id'],
+                        ];
+
+                        if ($isHomeAndAway)
+                        {
+                            $groupMatches[$groupIndex][] = $match;
+                            $groupMatches[$groupIndex][] = [
+                                'host_id' => $group[$j]['id'],
+                                'guest_id' => $group[$i]['id'],
+                            ];
+                        } else
+                        {
+                            $groupMatches[$groupIndex][] = $match;
+                        }
                     }
                 }
             }

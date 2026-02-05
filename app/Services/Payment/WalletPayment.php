@@ -37,9 +37,13 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
         if (!$this->hasWalletBalance($user, $mustPaid, $giftWalletBalance)) {
             throw new Exception('موجودی کیف پول کافی نیست.');
         }
+        $orderable = $this->orderService->getOrderable($request);
+        $withdrawFromGiftWallet = 0;
         // برداشت از هدیه و کیف پول
-        [$mustPaid, $withdrawFromGiftWallet] = $this->deductFromGiftWallet($user, $mustPaid, $giftWalletBalance);
-
+        if ($orderable->orders()->where('gift_withdraw','!=',0)->count() + 1  <= (30 * $orderable->capacity / 100))
+        {
+            [$mustPaid, $withdrawFromGiftWallet] = $this->deductFromGiftWallet($user, $mustPaid, $giftWalletBalance);
+        }
 
         return $this->finalizeWalletPayment($user, $request, $mustPaid,$withdrawFromGiftWallet);
 
@@ -50,16 +54,21 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
     private function deductFromGiftWallet(User $user, float $mustPaid, float $giftWalletBalance): array
     {
         $withdrawFromGiftWallet = 0;
-
-        if ($giftWalletBalance > 0) {
-            if ($mustPaid <= $giftWalletBalance) {
-                $withdrawFromGiftWallet = $mustPaid;
-                $mustPaid = 0;
-            } else {
-                $withdrawFromGiftWallet = $giftWalletBalance;
-                $mustPaid -= $giftWalletBalance;
+        $max =  $$user->amountPayFromGiftWallet();
+        if ($max > 0 ) {
+            if ($giftWalletBalance >=$max)
+            {
+                if ($mustPaid <= $max)
+                {
+                    $withdrawFromGiftWallet = $mustPaid;
+                    $mustPaid = 0;
+                } else
+                {
+                    $withdrawFromGiftWallet = $max;
+                    $mustPaid -= $max;
+                }
+                $user->updateGiftWallet($giftWalletBalance - $withdrawFromGiftWallet);
             }
-            $user->updateGiftWallet($giftWalletBalance - $withdrawFromGiftWallet);
         }
 
         return [$mustPaid, $withdrawFromGiftWallet];
@@ -67,7 +76,9 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
 
     private function hasWalletBalance(User $user, float $mustPaid, float $giftWalletBalance): bool
     {
-        return $user->wallet  + $giftWalletBalance > ( $mustPaid )  ;
+        return $user->wallet  + $giftWalletBalance >= ( $mustPaid )
+            && $user->amountPayFromGiftWallet() + $user->amountPayFromWallet()  >= ($mustPaid)
+            ;
     }
 
     private function finalizeWalletPayment(User $user, Request $request, float|int $mustPaid ,$withdrawFromGiftWallet)
@@ -86,13 +97,14 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
 
 
 
-            $orderData['transaction_result'] = [
-                'نتیجه'                      => 'خرید از طریق کیف پول انجام شد',
-                'موجودی کاربر (قبل از خرید)' => (int) $user->wallet,
-                'مبلغ برداشتی از حساب'       => (int) $request->get('amount'),
-                'مبلغ برداشتی از حساب گیفت ها '  => $withdrawFromGiftWallet,
-            ];
-            $orderData['status']  = PaymentStatuses::CONFIRMED->value;
+$orderData['transaction_result'] = [
+    'نتیجه'                      => 'خرید از طریق کیف پول انجام شد',
+    'موجودی کاربر (قبل از خرید)' => (int) $user->wallet,
+    'مبلغ برداشتی از حساب'       => (int) $request->get('amount'),
+    'مبلغ برداشتی از حساب گیفت ها '  => $withdrawFromGiftWallet,
+];
+            $orderData['gift_withdraw'] = $withdrawFromGiftWallet;
+$orderData['status']  = PaymentStatuses::CONFIRMED->value;
 
             $order = $this->orderService->createOrder($user, $orderData);
 
@@ -123,8 +135,8 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
 
         }
         catch (Exception $e) {
-            throw new Exception($e->getMessage());
-        }
+    throw new Exception($e->getMessage());
+}
 
 
     }

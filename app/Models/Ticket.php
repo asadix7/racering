@@ -61,4 +61,28 @@ class Ticket extends Model
     {
         return $this->hasOne(Complaint::class, 'ticket_id', 'id');
     }
+
+    public function scopeOrderByPreferredStatus($query)
+    {
+        // ترتیب دلخواه شما:
+        $statusOrder = [
+            TicketStatus::WAITING->value,         // 1
+            TicketStatus::PENDING->value,         // 3
+            TicketStatus::ANSWER->value,          // 2
+            TicketStatus::BASKET_COMPLETE->value, // 4
+        ];
+
+        // ساخت CASE به‌صورت داینامیک (DB-agnostic)
+        $case = 'CASE';
+        foreach ($statusOrder as $i => $statusValue) {
+            $rank = $i + 1;
+            $case .= " WHEN status = {$statusValue} THEN {$rank}";
+        }
+        $case .= ' ELSE ' . (count($statusOrder) + 1) . ' END';
+
+        return $query
+            ->orderByRaw($case)
+            ->orderBy('created_at', 'asc'); // قدیمی به جدید داخل هر گروه
+    }
+
 }

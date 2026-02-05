@@ -20,6 +20,7 @@ class Order extends Model implements FinancialableInterface
     protected $fillable = [
         'id',
         'payment_id',
+        'gift_withdraw',
         'user_id',
         'payed_for',
         'payed_for_id',

@@ -13,25 +13,32 @@
 
         <div class="tab-title">
             <div id="tabs" class="tab-title-right">
+                @if($competition->is_fake)
+                    <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt ">براکت ها</div>
 
-              @if(!empty($bracketTabView))
-                <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt ">براکت ها</div>
-              @endif
+                    <div data-tab="apps-b2" data-parent="popular" class="tab-title-berakrt">نتایج</div>
+                    <div data-tab="apps-b5" data-parent="popular" class="tab-title-berakrt">قوانین</div>
+                    <div data-tab="apps-b8" data-parent="popular" class="tab-title-berakrt">توضیحات</div>
+                @else
+                    @if(!empty($bracketTabView))
+                        <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt ">براکت ها</div>
+                    @endif
 
-                <div data-tab="apps-b1" data-parent="popular" class="tab-title-berakrt active">جوایز</div>
+                    <div data-tab="apps-b1" data-parent="popular" class="tab-title-berakrt active">جوایز</div>
 
-              @if(!empty($resultTabView))
-                   <div data-tab="apps-b2" data-parent="popular" class="tab-title-berakrt">نتایج</div>
-                   <div data-tab="rankingTab" data-parent="popular" class="tab-title-berakrt"> جدول رده بندی و شرکت کنندگان </div>
-            @endif
+                    @if(!empty($resultTabView))
+                        <div data-tab="apps-b2" data-parent="popular" class="tab-title-berakrt">نتایج</div>
+                        <div data-tab="rankingTab" data-parent="popular" class="tab-title-berakrt"> جدول رده بندی و شرکت کنندگان </div>
+                    @endif
 
-                <div data-tab="apps-b3" data-parent="popular" class="tab-title-berakrt">اطلاعیه ها</div>
-                <div data-tab="apps-b4" data-parent="popular" class="tab-title-berakrt">گزارشات</div>
-                <div data-tab="apps-b5" data-parent="popular" class="tab-title-berakrt">قوانین</div>
-                <div data-tab="apps-b8" data-parent="popular" class="tab-title-berakrt">توضیحات</div>
-                <div data-tab="apps-b7" data-parent="popular" class="tab-title-berakrt"
-                     data-action="comments" onclick="actions(this)">نظرات</div>
-                <div data-tab="apps-b6" data-parent="popular" class="tab-title-berakrt">گالری تصاویر و فیلم</div>
+                    <div data-tab="apps-b3" data-parent="popular" class="tab-title-berakrt">اطلاعیه ها</div>
+                    <div data-tab="apps-b4" data-parent="popular" class="tab-title-berakrt">گزارشات</div>
+                    <div data-tab="apps-b5" data-parent="popular" class="tab-title-berakrt">قوانین</div>
+                    <div data-tab="apps-b8" data-parent="popular" class="tab-title-berakrt">توضیحات</div>
+                    <div data-tab="apps-b7" data-parent="popular" class="tab-title-berakrt"
+                         data-action="comments" onclick="actions(this)">نظرات</div>
+                    <div data-tab="apps-b6" data-parent="popular" class="tab-title-berakrt">گالری تصاویر و فیلم</div>
+                @endif
             </div>
             <div class="tab-title-left mt-4" style="justify-content: start;">
                 @if($edit_route)
@@ -45,6 +52,7 @@
                     </a>
 
                 @endif
+                <i class="icon-camera"  onclick="takeScreenshot()"></i>
                 <i class="icon-andis popup-button" data-show="#embed"></i>
                 {!! $matches->count() > 0?'<i class="icon-chap" onclick="printBracket()"></i>':'' !!}
                 <i class="icon-screen-shot" onclick="openFullscreen()"></i>
@@ -168,7 +176,7 @@
             </div>
             <div data-tabc="apps-b8" data-parent="popular">
                 <?php
-                      $competition_content = empty($competition->content) ? $game->content : $competition->content;
+                $competition_content = empty($competition->content) ? $game->content : $competition->content;
                 ?>
 
                 @if(!is_null($competition_content))
@@ -226,7 +234,7 @@
                 @endif
             </div>
             <!-- comments -->
-            <div data-tabc="apps-b7" data-parent="popular">
+            <div data-tabc="apps-b7" data-parent="popular" id="captureArea">
                 <div class="user-comments-tournoment">
                     <div class="user-comments-tournoment__header">
                         <div class="user-comments-tournoment__header-right">
@@ -256,7 +264,7 @@
                                     <span>بر روی مسابقه {{$competition->title}} <span></span></span>
                                 </em>
                             </div>
-{{--                            <form id="comment_form" class="user-comments-tournoment__submit-content" method="POST" action="{{route('competitions.single.action',[$competition->id,'action'=>'new-comment'])}}">--}}
+                            {{--                            <form id="comment_form" class="user-comments-tournoment__submit-content" method="POST" action="{{route('competitions.single.action',[$competition->id,'action'=>'new-comment'])}}">--}}
                             <form id="comment_form" class="user-comments-tournoment__submit-content" onsubmit="sendTournamentComment($(this).find('input[name=title]').val(),$(this).find('textarea[name=content]').val(),this)">
                                 @CSRF
                                 <div class="user-comments-tournoment__submit-content-right">
@@ -271,7 +279,7 @@
                                 <div class="user-comments-tournoment__submit-content-left">
                                     <input name="title" type="text" placeholder="عنوان خود را اینجا وارد نمایید  ..." value="{{old('title')}}">
                                     @include('frontend.hashtag.suggest', ['txtName'=>'content', 'txtId'=>'content'])
-{{--                                    <textarea name="content" placeholder="متن دیدگاه خود را اینجا وارد نمایید ....">{{old('content')}}</textarea>--}}
+                                    {{--                                    <textarea name="content" placeholder="متن دیدگاه خود را اینجا وارد نمایید ....">{{old('content')}}</textarea>--}}
                                 </div>
                             </form>
                         </div>
@@ -298,6 +306,18 @@
         </div>
     </div>
 </div>
+<div id="fake" class="overlay">
+    <div class="popup">
+        <div class="content box-div">
+            <p>
+
+                این مسابقه غیررسمی است و امکان ثبت‌نام ندارد. شرکت‌کنندگان فقط توسط برگزارکننده تعیین می‌شوند. کاربران می‌توانند تنها براکت و نتایج را مشاهده کنند.
+            </p>
+
+        </div>
+    </div>
+</div>
+
 <div id="register" class="overlay">
     <div class="popup">
         <div class="content box-div">
@@ -348,6 +368,17 @@
 
                                 </label>
                             @endif
+                            @if(!isset(auth()->user()->displayName))
+                                <input class="off-coupon" style="border: 1px solid;"
+                                       name="displayName" placeholder="نام نمایشی">
+                            @endif
+                            @auth
+                                @if(auth()->user()->dontHaveGameAccount($competition))
+
+                                    <input class="off-coupon" style="border: 1px solid;"
+                                           name="platformId" placeholder="آیدی شما در این بازی">
+                                @endif
+                            @endauth
                             <input class="off-coupon" style="border: 1px solid;"
                                    name="coupon" placeholder="کد تخفیف ">
 
@@ -370,7 +401,9 @@
                             </span>
                             @if($canPayedWithWallet)
                                 <label class="wallet">
-                                    <input type="checkbox" name="wallet" value="1" checked>
+                                    <input type="checkbox" name="wallet" value="1"
+                                            {{$userWallet > $competition->price() ? 'checked' : ''}}
+                                    >
                                     پرداخت از <b>کیف پول</b>
                                     <em>«{{number_format($userWallet)}}»</em>
                                     <b>+ کیف پول هدیه</b>
@@ -378,11 +411,35 @@
 
                                 </label>
                             @endif
+                            @auth
+                                @if(!isset(auth()->user()->displayName) or auth()->user()->displayName=='کاربرمهمان')
+                                    <input class="off-coupon" style="border: 1px solid;"
+                                           name="displayName" placeholder="نام نمایشی" required>
+                                @endif
+                                @if(auth()->user()->dontHaveGameAccount($competition))
 
+                                    <input class="off-coupon" style="border: 1px solid;"
+                                           name="platformId" placeholder="آیدی شما در این بازی" required>
+                                @endif
+                            @endauth
                             <input class="off-coupon" style="border: 1px solid;"
                                    name="coupon" placeholder="کد تخفیف ">
 
-                            <button type="submit">پرداخت<i class="icon-arr-left-bold"></i></button>
+                            <button type="submit">
+
+
+                                @if($competition->price()==0)
+                                    ثبت نام رایگان
+                                @else
+                                    @if($userWallet > $competition->price())
+                                        شرکت در مسابقه
+                                    @else
+                                        پرداخت ورودی
+                                    @endif
+                                @endif
+
+
+                                <i class="icon-arr-left-bold"></i></button>
                         </div>
                     </div>
                 @endif
@@ -393,6 +450,7 @@
 @section('script')
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.env.js"></script>
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script>
         $(document).on('click', '.comments__dropdown-toggle', function () {
             $(this).next('.comments__dropdown-menu').toggleClass('active');
@@ -691,8 +749,8 @@
                                         <span>پیوند ثابت</span>
                                     </div>`;
 
-                if(comment.canDelete){
-                    commentReplyHtml += `
+            if(comment.canDelete){
+                commentReplyHtml += `
                         <div title="حذف" class="comments__like ml-0 ml-lg-2 " onclick="actions(this)"
                                  data-action="delete-comment" data-id="${comment.id}">
                                 <i class="icon-close-circle-border"></i>
@@ -700,19 +758,19 @@
                                 </div>`;
 
 
-                }
-                    commentReplyHtml += `</div>
+            }
+            commentReplyHtml += `</div>
     <div class="comments__dropdown-toggle d-block d-lg-none">
         <i class="icon-arr-l-no-d"></i>
     </div>    <div class="comments__dropdown-menu d-none">`;
-                    if(comment.canDelete) {
-                        commentReplyHtml += `
+            if(comment.canDelete) {
+                commentReplyHtml += `
                         <div title="حذف" class="comments__like comments__dropdown-item ml-0 ml-lg-2 " onclick="actions(this)"
                                  data-action="delete-comment" data-id="${comment.id}">
                                 <i class="icon-close-circle-border"></i>
                                 <span>حذف</span>
                                 </div>`;
-                    }
+            }
             commentReplyHtml += `
 
 
@@ -779,9 +837,9 @@
 
             if(commentID==undefined){
 
-               commentID = element.attr('data-id');
+                commentID = element.attr('data-id');
             }
-          reloadWithQueryStringVars({"did": commentID});
+            reloadWithQueryStringVars({"did": commentID});
         }
 
 
@@ -870,10 +928,13 @@
                         icon: response.ok ? 'success' : 'error',
                         title: response.msg,
                     }).then((result) => {
-                if (!response.ok && response.msg.includes('تنظیمات')) { // Check if the "OK" button was clicked
-                    window.location.href = '/dashboard/settings'; // Redirect after clicking OK
-                }
-            });;
+                        if (!response.ok && response.msg.includes('تنظیمات')) { // Check if the "OK" button was clicked
+                            window.location.href = '/dashboard/settings'; // Redirect after clicking OK
+                        }
+                        if (!response.ok && response.msg.includes('ثبت‌نام')) { // Check if the "OK" button was clicked
+                            const currentUrl = encodeURIComponent(window.location.href);
+                            window.location.href = `/login?redirect=${currentUrl}`;                        }
+                    });
                     if (action in callbacks) {
                         callbacks[action](form, fd, response);
                     }
@@ -925,7 +986,7 @@
         function openFullscreen() {
             if (document.fullscreenEnabled){
                 document.exitFullscreen();
-        }
+            }
             if (document.documentElement.requestFullscreen) {
                 document.documentElement.requestFullscreen();
             } else if (document.documentElement.webkitRequestFullscreen) { /* Safari */
@@ -949,8 +1010,8 @@
                                                         }
                                                     }
                                                     @page {
-                                                        size:A4 landscape;
-                                                        margin-left: 0px;
+    size: 3000px auto;
+    margin-left: 0px;
                                                         margin-right: 0px;
                                                         margin-top: 0px;
                                                         margin-bottom: 0px;
@@ -1088,5 +1149,55 @@
                 animateScroll();
             }
         });
+    </script>
+    <script src="https://unpkg.com/dom-to-image-more/dist/dom-to-image-more.min.js"></script>
+    <script>
+
+        function takeScreenshot() {
+            showLoader();
+            const div1 = document.getElementById('tournament-information');
+
+
+            const elements = [...document.querySelectorAll('[data-tabc^="apps-"]')]
+                .filter(el => getComputedStyle(el).display !== 'none');
+            const div2 = elements[0];
+
+
+// temp container
+            const temp = document.createElement('div');
+            temp.classList.add('tournament')
+            temp.style.background = '#fff';
+            temp.style.padding = '30px';      // ✅ offset
+            // temp.style.display = 'inline-block';
+            // temp.style.direction = 'rtl';
+            // temp.style.fontFamily = 'Vazirmatn, Tahoma, sans-serif';
+
+// Clone divs
+            const clone1 = div1.cloneNode(true)
+            const el = clone1.querySelector('#map');
+            el?.remove();
+            const clone2 = div2.cloneNode(true);
+
+// ✅ Add margin BETWEEN divs
+            clone1.style.marginBottom = '20px';          // vertical spacing
+// OR: clone1.style.marginLeft = '20px';     // horizontal spacing
+
+            temp.appendChild(clone1);
+            temp.appendChild(clone2);
+
+// must be in DOM
+            document.body.appendChild(temp);
+
+            domtoimage.toPng(temp,{  copyStyle: true}).then(dataUrl => {
+                const link = document.createElement('a');
+                link.download = 'screenshot.png';
+                link.href = dataUrl;
+                link.click();
+
+                document.body.removeChild(temp); // cleanup
+                closeLoader();
+            });
+
+        }
     </script>
 @endsection

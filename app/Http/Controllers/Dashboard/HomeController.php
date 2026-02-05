@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\BlogPost;
 use App\Models\Competition\Competition;
 use App\Models\Message;
+use App\Models\Tweet;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
@@ -22,6 +24,14 @@ class HomeController extends Controller
 
     public function index()
     {
+        $liked = $this->user->likes()
+            ->where(['action' => 'follow', 'likeable_type' => 'User'])
+            ->latest()
+            ->pluck('user_id');
+        $posts = Tweet::whereIn('from_id', $liked)
+            ->inRandomOrder()
+            ->take(5)
+            ->get();
         //get Suggestion Competitions
         $suggestions = Competition::where(['publish' => 1, 'is_public' => 1])
             ->orderBy('start_at', 'DESC')
@@ -49,6 +59,7 @@ class HomeController extends Controller
             'myCompetitions'  => $myCompetitions,
             'myParticipation' => $myParticipation,
             'suggestions'     => $suggestions,
+            'posts'     => $posts,
         ]);
     }
 }

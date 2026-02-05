@@ -57,7 +57,7 @@ class itsFirstOrder implements Rule
 
 
         // چک کردن اینکه آیا با این تعداد درخواستی از حد مجاز بیشتر نمیشه
-        return ($previous_orders + $this->requested_retries) <= $max_allowed_retries;
+        return ($previous_orders + $this->requested_retries) <= $max_allowed_retries + 1;
     }
 
     public function message()

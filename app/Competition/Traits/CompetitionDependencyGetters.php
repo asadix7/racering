@@ -17,16 +17,18 @@ use Illuminate\Support\Facades\Log;
  * restrictions, and platforms to a Competition object. It leverages the services
  * defined in the CompetitionDependencies container for these operations.
  */
-trait CompetitionDependencyGetters
-{
+trait CompetitionDependencyGetters {
+
     protected function addAwardsToCompetition($Competition, $awards)
     {
         $this->dependencies->getAwardsManager()->addAwardsToCompetition($Competition, $awards);
     }
+
     protected function addRetryChancesToCompetition($Competition, $data)
     {
         $retryChancesData = $this->fetchRetryChancesRequest($data);
-        if ($retryChancesData) {
+        if ($retryChancesData)
+        {
             $this->dependencies->getRetryChancesManager()->addRetryChancesToCompetition($Competition, $retryChancesData);
         }
     }
@@ -40,39 +42,42 @@ trait CompetitionDependencyGetters
     {
         $this->dependencies->getRestrictionsManager()->addRestrictionsToCompetition($Competition, $data);
     }
+
     protected function decreaseAndFreezePrize($Competition, $data, User $creator)
     {
         $totalAwards = $this->fetchStoreRequestTotalAwards($this->fetchAwardsFromRequest($data));
-        if ($totalAwards > 0) {
+        if ($totalAwards > 0)
+        {
             $this->dependencies->getAwardsManager()->decreaseAndFreezePrize($Competition, $totalAwards, $creator);
         }
     }
+
     protected function addPlatformsToCompetition($Competition, $data): void
     {
         $this->dependencies->getPlatformManager()->addPlatformsToCompetition($Competition, $data);
     }
 
 
-
-
     protected function decreaseSiteCommission(Competition $competition)
     {
         $creator = $this->createdCompetition->creator();
-        $capacity  = $competition->getCapacity();
+        $capacity = $competition->getCapacity();
 
         $SiteCommission = $this->dependencies->getVIPFeatures()->getCompetitionFeatures()->getCommission();
         $totalCommission = $this->calcSiteCommission($capacity, $SiteCommission);
         $amountShouldWithdraw = 0;
 
         $oldFeeForSiteCommission = $competition->getOldFeeForSiteCommission();
-        if($oldFeeForSiteCommission != $totalCommission){
-            $amountShouldWithdraw =$oldFeeForSiteCommission ;
+        if ($oldFeeForSiteCommission != $totalCommission)
+        {
+            $amountShouldWithdraw = $oldFeeForSiteCommission;
         }
 
-        if($amountShouldWithdraw >0 ){
+        if ($amountShouldWithdraw > 0)
+        {
             $creator->wallet += $amountShouldWithdraw;
             WalletTransaction::create([
-                'data' => json_encode(["walletBalance"=>$creator->wallet]),
+                'data' => json_encode(["walletBalance" => $creator->wallet]),
                 'user_id' => $creator->id,
                 'amount' => $amountShouldWithdraw,
                 'description' => '  بازگشت کسرکمیسیون سایت  برای ایجاد مسابقه ',
@@ -83,14 +88,16 @@ trait CompetitionDependencyGetters
         }
 
 
-        if ($totalCommission > 0) {
+        if ($totalCommission > 0)
+        {
             DB::beginTransaction();
 
-            try {
+            try
+            {
                 $creator->wallet -= $totalCommission;
 
                 WalletTransaction::create([
-                    'data' => json_encode(["walletBalance"=>$creator->wallet]),
+                    'data' => json_encode(["walletBalance" => $creator->wallet]),
                     'user_id' => $creator->id,
                     'amount' => $totalCommission,
                     'description' => '  کسر  کمیسیون سایت  برای ایجاد مسابقه ',
@@ -106,7 +113,8 @@ trait CompetitionDependencyGetters
 
                 DB::commit();
 
-            }catch (Exception  $e){
+            } catch (Exception  $e)
+            {
                 DB::rollBack();
 
                 dd($e->getMessage());
@@ -131,8 +139,6 @@ trait CompetitionDependencyGetters
         $oldFeeForSiteCommission = $competition->getOldFeeForSiteCommission();
         // محاسبه تفاوت کمیسیون
         $commissionDifference = $totalCommission - $oldFeeForSiteCommission;
-
-
 
         DB::beginTransaction();
 

@@ -46,6 +46,8 @@ class StoreCompetitionRequest extends FormRequest
             'platforms.*'     => ['integer', 'exists:consoles,id'],
             'is_private'      => ['nullable', 'boolean'],
             'is_presence'     => ['nullable', 'boolean'],
+            'is_fake'     => ['nullable', 'boolean'],
+            'third_place'     => ['nullable', 'boolean'],
         ];
     }
 
@@ -108,6 +110,7 @@ class StoreCompetitionRequest extends FormRequest
 
         $rules = [
             'game_type' => [$publish ? 'required' : 'nullable', 'integer', 'in:' . $availableTypes], //
+            'elimination_mode' => ['nullable', 'in:single,double'], //
             'capacity'  => ['required', 'integer', 'min:2', 'max:' . $maxCapacity],
             'awards'    => ['nullable', 'array', 'max:' . CompetitionController::MAX_NUMBERS_OF_AWARDS,
                 new MaxTotalAwards($maxTotalAwards)],

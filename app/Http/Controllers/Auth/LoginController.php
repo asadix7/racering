@@ -3,8 +3,11 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\SmsToken;
 use App\Models\User;
 use App\Rules\Username;
+use App\Services\OTPService;
+use App\Services\SMSService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -59,6 +62,7 @@ class LoginController extends Controller
     }
     public function login(Request $request)
     {
+
         $login = request()->input('username');
 
         $credentials = [
@@ -71,13 +75,22 @@ class LoginController extends Controller
         if (is_numeric($login)) {
             $credentials['dataType'] = 'phone';
             $validations['phone']    = ['required', 'string', 'max:255'];
+            if(!User::where('phone',$login)->exists()){
+                return app(RegisterController::class)->WithToken($request,new OTPService(new SmsToken(),new SMSService()));
+
+            }
         } elseif (filter_var($login, FILTER_VALIDATE_EMAIL)) {
             $credentials['dataType'] = 'email';
             $validations['email']    = ['required', 'email:rfc,dns', 'max:255'];
+            if(!User::where('email',$login)->exists()){
+                return app(RegisterController::class)->WithToken($request,new OTPService(new SmsToken(),new SMSService()));
+
+            }
         } else {
             $credentials['dataType'] = 'username';
             $validations['username'] = ['required', 'string', 'max:255'];
         }
+
 
         //Validation
         $request->request->add([$credentials['dataType'] => $login]);
@@ -86,7 +99,9 @@ class LoginController extends Controller
             return view('auth.login', ['errors' => $validator->messages()]);
         } else {
             $request->session()->put('credentials', $credentials);
-            return Redirect::route('login.confirm', ['confirmWith' => 'password']);
+            $redirectUrl = request()->query('redirect'); // Get the value of the 'redirect' query parameter
+
+            return Redirect::route('login.confirm', ['confirmWith' => 'password','redirect'=> $redirectUrl]);
         }
     }
     public function showConfirmLogin(Request $request)
@@ -180,6 +195,10 @@ class LoginController extends Controller
             if (Auth::attempt($credentials, $session['remember'])) {
                 // Logged In
                 $request->session()->forget('credentials');
+                if($redirect = $request->redirect){
+                    return Redirect::to($redirect);
+
+                }
                 if (Auth::user()->type == '1') {
                     return Redirect::route('admin.home');
                 } else {

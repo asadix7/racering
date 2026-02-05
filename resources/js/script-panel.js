@@ -1,4 +1,5 @@
 $(document).ready(() => {
+
     $('.header-search button').on('click', function (e) {
         $(this).addClass('serach-cat-tournament');
         $('.header-search input').css({"visibility": "visible", "opacity": "1"});
@@ -14,7 +15,6 @@ $(document).ready(() => {
 
         $('.header-search button').removeClass('serach-cat-tournament');
     });
-    console.log('test2')
     $(document).on('click', function (e) {
 
         if ($('.header-panel__menu-login-panel').hasClass("open") == true) {

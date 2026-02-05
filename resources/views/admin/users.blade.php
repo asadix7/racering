@@ -226,7 +226,7 @@
                                                         @endif
                                                     </td>
                                                 <td>
-                                                    {{ $user->userAge() }}
+{{--                                                    {{ $user->userAge() }}--}}
                                                 </td>
 
                                                 <td>

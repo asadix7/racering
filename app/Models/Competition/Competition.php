@@ -67,6 +67,12 @@ class Competition extends Model {
             2 => 15,
             3 => 30,
         ];
+    protected $casts = [
+        'start_at' => 'datetime',
+        'end_at'   => 'datetime',
+    ];
+    public const ELIMINATION_SINGLE = 'single';
+    public const ELIMINATION_DOUBLE = 'double';
 
     protected $table = 'competitions';
     public const EXCERPT_LENGTH = 150;
@@ -92,11 +98,14 @@ class Competition extends Model {
         'is_online',
         'is_public',
         'is_team',
+        'is_fake',
         'status',
         'capacity',
         'address',
+        'third_place',
         'start_at',
         'registration_deadline',
+        'elimination_mode',
         'end_at',
         'step',
         'want_send_sms',
@@ -460,7 +469,10 @@ class Competition extends Model {
                     $chances = json_decode($chances->value, true);
                     if (array_key_exists($invoice_details['retries'], $chances))
                     {
-                        $price += (int)@$chances[$invoice_details['retries']];
+                        for ($i=0;$i <=$invoice_details['retries'];$i++)
+                        {
+                            $price += (int)@$chances[$i];
+                        }
                     }
                 }
             }
@@ -670,6 +682,13 @@ class Competition extends Model {
         return $this->meta()->firstWhere(['key' => 'retryChances']);
     }
 
+    public function checkRetries()
+    {
+         return $this->participants()
+            ->where("participant_type","user")
+            ->where("participant_id",auth()->id() )
+            ->count();
+    }
     public function prizes()
     {
         return (optional($this->meta()->firstWhere(['key' => 'Prizes'])));
@@ -901,7 +920,7 @@ class Competition extends Model {
 
             return true;
         }
-        throw new Exception('ظرفیت مسابقه  تکمیل شده است ');
+        throw new Exception("تعداد سهم درخواستی بیش از ظرفیت مسابقه است. ظرفیت باقی مانده:  ". $this->remainingCapacity() . " نفر");
 
         return false;
     }
@@ -979,9 +998,19 @@ class Competition extends Model {
     {
         //Placements Calculator
         $placements = collect();
+        $thirdMatch = null;
         $participants = $this->participants()->get();
         foreach ($participants as $participant)
         {
+            if ($thirdMatch = $participant->matches->where('is_third_place',1)->first()){
+                if ($thirdMatch->winner())
+                {
+                    $thirdMatch->winner()->update(['placement' => 3]);
+                    Participant::where('id', $thirdMatch->loser()['participant_id'])->first()->update(['placement' => 4]);
+                    continue;
+
+                }
+            }
             $placements->push([
                 'id' => $participant->id,
                 'placementValue' => $participant->countWins(),
@@ -992,6 +1021,9 @@ class Competition extends Model {
         $placementIndex = 1;
         foreach ($placements as $placement)
         {
+            if ($thirdMatch and (in_array($placementIndex,[3,4]))){
+                continue;
+                }
             $participant = $participants->firstWhere('id', '=', $placement['id']);
             $participant->placement = $placementIndex;
             $participant->save();

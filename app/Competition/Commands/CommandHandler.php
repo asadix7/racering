@@ -33,6 +33,7 @@ class CommandHandler
         $this->commands['unrestrict']      = app()->make(UnRestrictCompetitionCommand::class);
         $this->commands['cancel-invite']   = app()->make(CancelInviteCompetitionCommand::class);
         $this->commands['set-result']      = app()->make(SetResultCompetitionCommand::class);
+        $this->commands['add-match']      = app()->make(AddMatchCompetitionCommand::class);
         $this->commands['upload-media']    = app()->make(UploadMediaCompetitionCommand::class);
         $this->commands['remove-media']    = app()->make(RemoveMediaCompetitionCommand::class);
         $this->commands['media-info']      = app()->make(MediaInfoCompetitionCommand::class);

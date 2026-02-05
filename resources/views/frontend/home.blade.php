@@ -385,16 +385,20 @@
                                                     <span>تاریخ شروع</span>
                                                     {{verta($competition->start_at)->format('Y/n/j')}}
                                                 </li>
-                                                <li>
-                                                    <span>ظرفیت کلی :</span>
-                                                    {{$competition->capacity}} نفر
-                                                </li>
-                                                <li>
-                                                    <span>ظرفیت باقی مانده   :</span>
-                                                    {{$competition->remainingCapacity()}} نفر
-                                                </li>
-                                            </ul>
 
+                                            </ul>
+    <div class="competitions-item__capacity">
+        <div>
+            <span>ظرفیت کلی :
+            {{$competition->capacity}} نفر
+                </span>
+        </div>
+        <div>
+            <span>ظرفیت باقی مانده   :
+            {{$competition->remainingCapacity()}} نفر
+                </span>
+        </div>
+    </div>
                                             <div class="tip__slider-content-status">
                                                 @if($competition->is_online)
                                                     <span class="tip__slider-content-online">
@@ -787,7 +791,7 @@
                     @foreach($playersFrom as $game)
                         <div data-tabc="{{$game->slug}}" data-parent="best-players">
                             <div class="best-players__item-main">
-                        @foreach($game->players()->take(5)->get()->reverse() as $player)
+                        @foreach($game->players()->take(5)->get() as $player)
                                     <div class="best-players__item">
                                         <div class="best-players__pic {{$player->is_online()?'best-players__online':''}}">
                                             <i class="icon-heart1 best-players__like toggleFollowEvent {{has_like($player,'active')}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"></i>
@@ -799,7 +803,7 @@
                                                 <a href="{{$player->url()}}" class="best-players__title-id">{{$player->username}}@</a>
                                             </div>
                                             <p class="best-players__content">
-                                                {{$player->status()}}
+                                                {{\Illuminate\Support\Str::limit($player->status(),40)}}
                                             </p>
                                             @if(count($skills = $player->gameSkills(6)) > 0)
                                                 <div class="best-players__professional">

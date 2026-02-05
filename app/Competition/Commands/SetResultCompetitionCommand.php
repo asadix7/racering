@@ -187,6 +187,9 @@ class SetResultCompetitionCommand implements Command
                 $meta->value = round($user->rank+2);
                 $meta->save();
             }
+            else if ($match->third){
+                // change placement
+            }
             else
             {
                 // Build Universal Ranking match and state from current system models
@@ -205,7 +208,6 @@ class SetResultCompetitionCommand implements Command
             }
         }
         $match->save();
-
         $this->invokeEvent($match);
     }
 

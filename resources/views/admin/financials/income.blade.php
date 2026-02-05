@@ -120,6 +120,7 @@
                                     <thead>
                                     <tr>
                                         <th>ردیف</th>
+                                        <th>نام کاربری</th>
                                         <th>مبلغ (تومان)</th>
                                         <th> بابت</th>
                                         <th class="text-center">زمان </th>
@@ -130,6 +131,7 @@
                                     @foreach($orders as $order)
                                         <tr>
                                             <td>{{ $loop->index+1 }}</td>
+                                            <td><a href="{{route('admin.users.edit',$order->earnable->user()->first()->id)}}">{{ $order->earnable->user()->first()->username}}</a></td>
                                             <td>{{ number_format((int) $order->amount) }}</td>
 
                                             <td>

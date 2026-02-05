@@ -1176,3 +1176,16 @@ input.input-text {
     color: #666;
     margin-top: 5px;
 }
+
+.datepicker-plot-area .datepicker-day-view .table-days td.disabled span, .datepicker-plot-area .datepicker-year-view .year-item-disable, .datepicker-plot-area .datepicker-month-view .month-item-disable {
+    color:unset !important;
+    font-weight: 500;
+}
+.datepicker-plot-area .datepicker-year-view .year-item, .datepicker-plot-area .datepicker-month-view .month-item{
+color:unset !important;
+    font-weight: 500;
+}
+.datepicker-plot-area .toolbox .pwt-btn-submit, .datepicker-plot-area .toolbox .pwt-btn-calendar, .datepicker-plot-area .toolbox .pwt-btn-today {
+
+    font-size: 13px !important;
+}

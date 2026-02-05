@@ -87,7 +87,9 @@
         display: block;
     }
 
-
+    &.semi-final:after{
+        display: none;
+    }
     &:nth-child(2n - 1) > div::after {
         content: "";
         position: absolute;
@@ -350,6 +352,58 @@
         padding: 5px 10px 2px 18px;
         box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
         background-color: #ffc910;
+        border-radius: 7px;
+        color: #252d37;
+        font-size: 15px;
+        margin-bottom: 7px;
+        em {
+            color: #252d37;
+            &::before {
+                background-color: #e5b309;
+            }
+        }
+        &::before {
+            display: none;
+        }
+        .score {
+            color: #252d37;
+            font-size: 20px;
+        }
+    }
+    .loser-brackt {
+        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+        background-color: silver;
+        border-radius: 7px;
+        padding: 8px 10px 5px 18px;
+        color: #252d37;
+        font-size: 15px;
+
+        em {
+            color: #252d37;
+            &::before {
+                background-color: #e5b309;
+            }
+        }
+        &::before {
+            display: none;
+        }
+        .score {
+            color: #252d37;
+            font-size: 20px;
+        }
+    }
+}
+.semi-final {
+    .match {
+        background-color: transparent;
+        box-shadow: none;
+        padding: inherit;
+        position: relative;
+    }
+    .winner-brackt {
+        padding: 5px 10px 2px 18px;
+        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
+        background-color: #F19D55;
         border-radius: 7px;
         color: #252d37;
         font-size: 15px;

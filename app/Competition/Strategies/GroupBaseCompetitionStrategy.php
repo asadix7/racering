@@ -104,13 +104,13 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
         }
 
         return   view('frontend.dashboard.CompetitionsTypes.Matches.GroupMatches', [
-                        'competition'  => $competition,
-                        'groupMatches' => $groupMatchesDetails,
-                        'groups'       => $groups ?? [],
-                        'currentUser'  => Auth()->user(),
-                        'step'         => 1,
-                        'nextStep'     => $nextStep,
-                    ])->render();
+            'competition'  => $competition,
+            'groupMatches' => $groupMatchesDetails,
+            'groups'       => $groups ?? [],
+            'currentUser'  => Auth()->user(),
+            'step'         => 1,
+            'nextStep'     => $nextStep,
+        ])->render();
     }
 
 
@@ -139,9 +139,9 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
         $this->groups = $competition->CompetitionGroups()->with([
             'matches',
             'participants' => function ($query) {
-                            $query->withPivot('rank')->orderBy('pivot_rank');
-                        }
-            ])->get();
+                $query->withPivot('rank')->orderBy('pivot_rank');
+            }
+        ])->get();
 
     }
 
@@ -246,7 +246,11 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
 
         $priority = $this->getDependencies()->getWinnerRulesManager()->getWinnerPriorityRulesFromCompetition($competition);
         $groupsRank = $this->runRatingForGroupMatches($groups, $priority);
-        $overallRank = $this->sortGroups(Arr::flatten($groupsRank,1),$priority);
+        $overallRank= array_map(function ($participant){
+            $participant['points'] = ((($participant['participant']->countWins()) * 3) + $participant['participant']->countDraws());
+            return $participant;
+        },Arr::flatten($groupsRank,1));
+        $overallRank = $this->sortGroups($overallRank,$priority);
 
         return [$overallRank,$groups->map(function ($group) use ($groupsRank) {
             return [
@@ -269,7 +273,7 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
         $groupsRankData      = [];
 
         $priority   = $this->getDependencies()->getWinnerRulesManager()
-                        ->getWinnerPriorityRulesFromCompetition($competition);
+            ->getWinnerPriorityRulesFromCompetition($competition);
         // استخراج تمام گروه‌های مربوط به مسابقه
         $groupsRank = $this->runRatingForGroupMatches($groups, $priority);
         foreach ($groupsRank as $name => $ranksData) {

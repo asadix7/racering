@@ -207,6 +207,8 @@ class CreateEliminationMatch
                 'id'             => Str::uuid()->toString(), // تولید UUID برای id
                 'competition_id' => $competition->id,
                 'step'           => 1,
+//                'bracket'        => 'winners',
+//                'bracket_round'  => 1,
                 'host_id'        => $host_id, // تبدیل Bye به null
                 'guest_id'       => $guest_id, // تبدیل Bye به null
                 "created_at"     =>  $baseTime->copy()->addSeconds($index),

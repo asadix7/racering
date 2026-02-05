@@ -32,10 +32,10 @@ class CheckBanUser implements Rule
 
         $userDisplayName = $this->current_user->displayName();
 
-        if ($userDisplayName == "کاربرمهمان") {
-            $this->message = " برای شرکت در مسابقه نام نمایشی  الزامی است ";
-            return  false;
-        }
+//        if ($userDisplayName == "کاربرمهمان") {
+//            $this->message = " برای شرکت در مسابقه نام نمایشی  الزامی است ";
+//            return  false;
+//        }
 
 
 

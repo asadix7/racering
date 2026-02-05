@@ -36,6 +36,58 @@
                                                 name="to"  value="{{ verta($plan->end_at)->format('Y-m-d') }}"
                                                 type="text" id="dp1695380339021">
                                      </div>
+                                     <div class="form-group">
+                                         <label for="">مسابقه</label>
+                                         <select id="competitions" name="competitions[]" class="form-control" multiple>
+                                             <option value="" disabled >مسابقه را انتخاب کنید</option>
+                                             @foreach($competitions as $competition)
+                                                 <option {{in_array($competition->id,$plan->competitions->pluck('id')->toArray()) ? "selected" : ""}}  value="{{$competition->id}}"
+                                                 >{{$competition->title}}</option>
+                                             @endforeach
+
+                                         </select>
+                                     </div>
+                                     <div class="form-group">
+                                         <label for="">استان</label>
+                                         <select id="provinces" name="provinces[]" class="form-control" multiple>
+                                             <option value="" disabled >استان را انتخاب کنید</option>
+                                             @foreach($provinces as $province)
+                                                 <option {{in_array($province->id,$plan->provinces->pluck('id')->toArray()) ? "selected" : ""}}  value="{{$province->id}}"
+                                                 >{{$province->name}}</option>
+                                             @endforeach
+
+                                         </select>
+                                         <label for="">شهر</label>
+                                         <select id="cities" name="cities[]" class="form-control" multiple>
+                                             <option value="" disabled >شهر را انتخاب کنید</option>
+                                             @foreach($cities as $city)
+                                                 <option {{in_array($city->id,$plan->cities->pluck('id')->toArray()) ? "selected" : ""}}  value="{{$city->id}}"
+                                                 >{{$city->name}}</option>
+                                             @endforeach
+
+                                         </select>
+                                     </div>
+                                     <div class="form-group">
+                                         <div>
+                                             <label for="">تعداد
+                                             </label>
+                                             <input type="number" class="form-control" name="quantity" value="{{$plan->quantity}}">
+                                         </div>
+                                     </div>
+                                     <div class="form-group">
+                                         <div>
+                                             <label for="">حداقل سن
+                                             </label>
+
+                                             <input type="number" class="form-control" name="min_age" value="{{$plan->min_age}}">
+                                         </div>
+                                         <div>
+                                             <label for="">حداکثر سن
+                                             </label>
+                                             <input type="number" class="form-control" name="max_age" value="{{$plan->max_age}}">
+                                         </div>
+                                     </div>
+
 
                                  </div>
                                  <div class="modal-footer">
@@ -56,6 +108,10 @@
 
 @error('error')
   <script>
+      $("#competitions").selectize();
+      $("#provinces").selectize();
+      $("#cities").selectize();
+
       toastr.options =
           {
               "closeButton" : true,

@@ -179,12 +179,12 @@
 
                                         <tr>
                                             <td>{{ $loop->index+1 }}</td>
-                                            <td>{{ $item->user->username }}</td>
+                                            <td><a href="{{route('admin.users.edit',$item->user->id)}}">{{ $item->user->username }}</a></td>
                                             <td>{{ number_format($item->amount) }}</td>
                                             <td>
                                                 {{ $item->generateTitleForPaymentList() }}
 
-                                                {{ $item->generateTitleLinkForPaymentList() }}
+                                                {!!  $item->generateTitleLinkForPaymentList()  !!}
 
                                             </td>
 

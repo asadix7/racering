@@ -68,14 +68,13 @@
                 @CSRF
                 <div class="step active mb-3" data-step="1">
                     <div class="step-title">
-                    <h5>مرحله ۱: اطلاعات مسابقه</h5>
-                    <hr style="flex-grow: 1;">
+                        <h5>مرحله ۱: اطلاعات مسابقه</h5>
+                        <hr style="flex-grow: 1;">
                     </div>
-                <div class="form-section-one">
-                    <!-- Step 1: Basic Information -->
+                    <div class="form-section-one">
 
-                    <div class="form-section-one__top">
-                        <label id="form-match__name-label" for="form-match__name">
+                        <div class="form-section-one__top">
+                            <label id="form-match__name-label" for="form-match__name">
                             <span>
                                                             نام مسابقه
 
@@ -83,50 +82,52 @@
                             </span>
 
 
-                            <input required id="form-match__name" value="{{old('title')}}" name="title" type="text">
-                        </label>
+                                <input required id="form-match__name" value="{{old('title')}}" name="title" type="text">
+                            </label>
+
+                            @if(request('fake') != 'yes')
+
+                                <label id="form-match__address-label" for="form-match__address">آدرس
+                                    <div style="height: 52px;" class="form-match__address-container">
+                                        <div class="slug-available"></div>
+                                        <input id="form-match__address" value="{{old('slug')}}" name="slug" type="text">
+                                        <div class="form-match__address-domain">
+                                            <span>{{route('competitions.single','')}}/</span>
+                                        </div>
+                                        <div class="form-match__address-domain"
+                                             style="background-color: white;">
+                                            <button style="background-color: white;" id="copy-address-button">کپی</button>
+                                        </div>
 
 
-                        <label id="form-match__address-label" for="form-match__address">آدرس
-                            <div style="height: 52px;" class="form-match__address-container">
-                                <div class="slug-available"></div>
-                                <input id="form-match__address" value="{{old('slug')}}" name="slug" type="text">
-                                <div class="form-match__address-domain">
-                                    <span>{{route('competitions.single','')}}/</span>
-                                </div>
-                                <div class="form-match__address-domain"
-                                     style="background-color: white;">
-                                    <button style="background-color: white;" id="copy-address-button">کپی</button>
-                                </div>
+                                    </div>
+                                </label>
+                            @endif
+                        </div>
+
+                        <div class="form-section-one__bottom">
+                            <label id="create-match__textarea-label" for="create-match-tinymce">
+
+                                توضیحات مسابقه
+                                <span style="color:red">*</span>
 
 
-                            </div>
-                        </label>
-                    </div>
+                            </label>
+                            <textarea required name="description" id="create-match-tinymce">{{old('description')}}</textarea>
+                        </div>
 
-                    <div class="form-section-one__bottom">
-                        <label id="create-match__textarea-label" for="create-match-tinymce">
+                        <div class="form-section-one__bottom mt-5">
+                            <label id="create-match__textarea-label" for="create-rules-tinymce">
 
-                            توضیحات مسابقه
-                            <span style="color:red">*</span>
-
-
-                        </label>
-                        <textarea required name="description" id="create-match-tinymce">{{old('description')}}</textarea>
-                    </div>
-
-                    <div class="form-section-one__bottom mt-5">
-                        <label id="create-match__textarea-label" for="create-rules-tinymce">
-
-                            قوانین مسابقه
-                        <span class="text-warning"> (در صورت خالی گذاشتن، از قوانین پیش فرض سایت استفاده می‌شود.) </span>
-                        </label>
-                        <textarea name="rules" id="create-rules-tinymce">{{old('rules')}}</textarea>
-                    </div>
+                                قوانین مسابقه
+                                <span class="text-warning"> (در صورت خالی گذاشتن، از قوانین پیش فرض سایت استفاده می‌شود.) </span>
+                            </label>
+                            <textarea name="rules" id="create-rules-tinymce">{{old('rules')}}</textarea>
+                        </div>
                         {!! $ExtraData !!}
 
 
-                </div>
+                    </div>
                     <div class="step-navigation">
                         <button type="button" class="next-step">بعدی</button>
                     </div>
@@ -136,100 +137,103 @@
 
 
                 <input type="hidden" name="game_type" value="{{$type_id}}">
-                <!-- Step 2: Game Details -->
 
                 <div class="step" data-step="2">
                     <div class="step-title">
 
-                    <h5>مرحله ۲: اطلاعات بازی</h5>
+                        <h5>مرحله ۲: اطلاعات بازی</h5>
                     </div>
-                <div class="form-section-two">
+                    <div class="form-section-two">
 
                         {{--{!! $ExtraData !!}--}}
-                    {{--<div class="form-section-two__header">--}}
+                        {{--<div class="form-section-two__header">--}}
                         {{--<span class="form-section-two__header-number">2</span>--}}
                         {{--<span class="form-section-two__header-text">اطلاعات بازی</span>--}}
                         {{--<hr>--}}
-                    {{--</div>--}}
+                        {{--</div>--}}
 
-                    <div class="form-section-two__body">
-                        <label style="order:1" for="form-game__name-input" class="form-game__name-input">بازی مورد نظر <span style="color:red">*</span>
-                            <select name="game_id" id="form-game__name-input" required>
-                                <option value="" disabled selected>بازی را انتخاب کنید</option>
-                                @foreach($games as $game)
-                                    <option value="{{$game->id}}" {{old('game_id') == $game->id?'selected':''}}>{{$game->name('en')}}</option>
-                                @endforeach
-                            </select>
-                        </label>
+                        <div class="form-section-two__body">
+                            <label style="order:1" for="form-game__name-input" class="form-game__name-input">بازی مورد نظر <span style="color:red">*</span>
+                                <select name="game_id" id="form-game__name-input" required>
+                                    <option value="" disabled selected>بازی را انتخاب کنید</option>
+                                    @foreach($games as $game)
+                                        <option value="{{$game->id}}" {{old('game_id') == $game->id?'selected':''}}>{{$game->name('en')}}</option>
+                                    @endforeach
+                                </select>
+                            </label>
+
+                            @if(request('fake') != 'yes')
+
+                                <label  style="order:2" for="form-game__entry-input">هزینه شرکت در مسابقه (بر حسب تومان)
+                                    <input id="form-game__entry-input" type="number"
+                                           data-max="{{$maxEntryPrice}}"
+                                           step="1000" class="input-text"
+                                           name="entry_price" value="{{old('entry_price')}}"
+                                           placeholder="ورودی رایگان در صورت خالی گذاشتن">
+                                    <div class="custom-checkbox">
+                                        <div class="alert alert-primary" role="alert">
+                                            در صورت نیاز به تغییر هزینه شرکت در مسابقه پس از ثبت بازی ، نیاز است از طریق تیکت اطلاع دهید
+                                        </div>
+                                    </div>
+                                </label>
+                            @endif
 
 
-                        <label  style="order:2" for="form-game__entry-input">هزینه شرکت در مسابقه (بر حسب تومان)
-                            <input id="form-game__entry-input" type="number"
-                                   data-max="{{$maxEntryPrice}}"
-                                   step="1000" class="input-text"
-                                   name="entry_price" value="{{old('entry_price')}}"
-                                   placeholder="ورودی رایگان در صورت خالی گذاشتن">
-                            <div class="custom-checkbox">
-                                <div class="alert alert-primary" role="alert">
-                                    در صورت نیاز به تغییر هزینه شرکت در مسابقه پس از ثبت بازی ، نیاز است از طریق تیکت اطلاع دهید
+
+
+                            <label  style="order:3" for="form-game__time-input">زمان شروع <span style="color:red">*</span>
+                                <div class="form-game__time">
+                                    <input id="form-game__time-input" required
+                                           value="{{is_null(old('start_at'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('start_at'))}}"
+                                           type="text" placeholder="یک زمان برای شروع مسابقه انتخاب کنید.">
+                                    <input type="hidden" class="startAtAlt" name="start_at">
+                                    <span id="span1"></span>
+                                    <span id="form-game__time-icon" class="icon-calendar"></span>
                                 </div>
-                            </div>
-                        </label>
+                            </label>
+                            @if(request('fake') != 'yes')
 
-
-
-
-
-                        <label  style="order:3" for="form-game__time-input">زمان شروع <span style="color:red">*</span>
-                            <div class="form-game__time">
-                                <input id="form-game__time-input" required
-                                       value="{{is_null(old('start_at'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('start_at'))}}"
-                                       type="text" placeholder="یک زمان برای شروع مسابقه انتخاب کنید.">
-                                <input type="hidden" class="startAtAlt" name="start_at">
-                                <span id="span1"></span>
-                                <span id="form-game__time-icon" class="icon-calendar"></span>
-                            </div>
-                        </label>
-                        <label  style="order:3" for="form-game__time-deadline">مهلت ثبت نام
-                            <div class="form-game__time">
-                                <input id="form-game__time-deadline"
-                                       value="{{is_null(old('registration_deadline'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('registration_deadline'))}}"
-                                       type="text" placeholder="یک زمان برای مهلت ثبت نام انتخاب کنید.">
-                                <input type="hidden" class="registrationDeadlineAlt" name="registration_deadline">
-                                <span id="span1"></span>
-                                <span id="form-game__time-icon" class="icon-calendar"></span>
-                            </div>
-                        </label>
-                        <label  style="order:4" for="form-game__platform-input" class="platforms">پلتفرم ها
-                            <select name="platforms[]" id="form-game__platform-input" multiple>
-                                <option value="" disabled>پلتفرم را انتخاب کنید</option>
-                            </select>
-                        </label>
+                                <label  style="order:3" for="form-game__time-deadline">مهلت ثبت نام
+                                    <div class="form-game__time">
+                                        <input id="form-game__time-deadline"
+                                               value="{{is_null(old('registration_deadline'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('registration_deadline'))}}"
+                                               type="text" placeholder="یک زمان برای مهلت ثبت نام انتخاب کنید.">
+                                        <input type="hidden" class="registrationDeadlineAlt" name="registration_deadline">
+                                        <span id="span1"></span>
+                                        <span id="form-game__time-icon" class="icon-calendar"></span>
+                                    </div>
+                                </label>
+                            @endif
+                            <label  style="order:4" for="form-game__platform-input" class="platforms">پلتفرم ها
+                                <select name="platforms[]" id="form-game__platform-input" multiple>
+                                    <option value="" disabled>پلتفرم را انتخاب کنید</option>
+                                </select>
+                            </label>
+                        </div>
                     </div>
-                </div>
                     <div class="step-navigation">
                         <button type="button" class="next-step">بعدی</button>
                         <button type="button" class="prev-step">قبلی</button>
                     </div>
                 </div>
                 <input id="set_draft_type" type="hidden" class="startAtAlt" name="publish" value="1">
+                @if(request('fake') != 'yes')
 
-                <!-- Step 3: Awards and Retry Chances -->
-                <div class="step" data-step="3">
-                    <div class="step-title">
+                    <div class="step" data-step="3">
+                        <div class="step-title">
 
-                    <h5>مرحله ۳: تعیین جوایز</h5>
-                    </div>
-                <div class="form-section-two">
-                    {{--<div class="form-section-two__header">--}}
-                        {{--<span class="form-section-two__header-number">3</span>--}}
-                        {{--<span class="form-section-two__header-text">تعیین جوایز</span>--}}
-                        {{--<hr>--}}
-                    {{--</div>--}}
-                    <div class="form-section-two__body">
-                        <div class="awards-notice">
-                            <span class="alert-icon icon-alert-circle"></span>
-                            <div>
+                            <h5>مرحله ۳: تعیین جوایز</h5>
+                        </div>
+                        <div class="form-section-two">
+                            {{--<div class="form-section-two__header">--}}
+                            {{--<span class="form-section-two__header-number">3</span>--}}
+                            {{--<span class="form-section-two__header-text">تعیین جوایز</span>--}}
+                            {{--<hr>--}}
+                            {{--</div>--}}
+                            <div class="form-section-two__body">
+                                <div class="awards-notice">
+                                    <span class="alert-icon icon-alert-circle"></span>
+                                    <div>
                                             <span>
                                                 در صورتی که قصد تعیین جایزه دارید روی
                                                 <button class="addAward"
@@ -249,32 +253,32 @@
                                                 </div>
 
                                             </span>
-                            </div>
-                        </div>
-                        <div class="custom-checkbox">
-                            <div class="alert alert-primary" role="alert">
-                                در صورت نیاز به تغییر جایزه پس از ثبت بازی ، نیاز است از طریق تیکت اطلاع دهید
-                            </div>
-                        </div>
+                                    </div>
+                                </div>
+                                <div class="custom-checkbox">
+                                    <div class="alert alert-primary" role="alert">
+                                        در صورت نیاز به تغییر جایزه پس از ثبت بازی ، نیاز است از طریق تیکت اطلاع دهید
+                                    </div>
+                                </div>
 
-                        <div class="awards">
-                            @foreach((array)old('awards') as $index => $award)
-                                <label>جایزه نفر {{number2string($index+1)}}
-                                    <input class="input-text awards-input" name="awards[{{$index}}]" value="{{$award}}"
-                                           type="number" step="1000">
-                                </label>
-                            @endforeach
-                        </div>
-                        <div class="tournament-checkboxes">
-                            <div class="custom-checkbox">
-                                <input name="hasRetryChances" value="1" id="c4" data-max="{{$maxChances}}"
-                                       {{(bool)old('hasRetryChances')?'checked' :''}} type="checkbox">
-                                <label for="c4">شرکت کنندگان امکان خرید سهمیه داشته باشند</label>
-                            </div>
-                            <div class="chances_container">
-                                <div class="chances-notice">
-                                    <span class="alert-icon icon-alert-circle"></span>
-                                    <div>
+                                <div class="awards">
+                                    @foreach((array)old('awards') as $index => $award)
+                                        <label>جایزه نفر {{number2string($index+1)}}
+                                            <input class="input-text awards-input" name="awards[{{$index}}]" value="{{$award}}"
+                                                   type="number" step="1000">
+                                        </label>
+                                    @endforeach
+                                </div>
+                                <div class="tournament-checkboxes">
+                                    <div class="custom-checkbox">
+                                        <input name="hasRetryChances" value="1" id="c4" data-max="{{$maxChances}}"
+                                               {{(bool)old('hasRetryChances')?'checked' :''}} type="checkbox">
+                                        <label for="c4">شرکت کنندگان امکان خرید سهمیه داشته باشند</label>
+                                    </div>
+                                    <div class="chances_container">
+                                        <div class="chances-notice">
+                                            <span class="alert-icon icon-alert-circle"></span>
+                                            <div>
                                                         <span>
                                                             در صورتی که قصد قرار گرفتن سهمیه دارید روی
                                                             <button class="addChance" onclick="addChance()"
@@ -287,63 +291,76 @@
                                                                 <em>در صورت خالی گذاشتن فیلد در نظر گرفته نمیشود</em>
                                                             </div>
                                                         </span>
+                                            </div>
+                                        </div>
+                                        <div class="chances">
+                                            @foreach((array)old('retryChances') as $index => $chance)
+                                                <label>هزینه {{$index+1}} تلاش مجدد
+                                                    <input class="input-text chances-input" name="retryChances[{{$index}}]"
+                                                           value="{{$chance}}" type="number" step="1000">
+                                                </label>
+                                            @endforeach
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="chances">
-                                    @foreach((array)old('retryChances') as $index => $chance)
-                                        <label>هزینه {{$index+1}} تلاش مجدد
-                                            <input class="input-text chances-input" name="retryChances[{{$index}}]"
-                                                   value="{{$chance}}" type="number" step="1000">
-                                        </label>
-                                    @endforeach
+
+
+
+
                                 </div>
                             </div>
 
-
-
-
+                            <div class="step-navigation">
+                                <button type="button" class="next-step">بعدی</button>
+                                <button id="set_draft" class="info submit-button">پیش‌نویس</button>
+                                <button type="button" class="prev-step">قبلی</button>
+                            </div>
                         </div>
                     </div>
-
-                    <div class="step-navigation">
-                        <button type="button" class="next-step">بعدی</button>
-                        <button id="set_draft" class="info submit-button">پیش‌نویس</button>
-                        <button type="button" class="prev-step">قبلی</button>
-                    </div>
-                </div>
-                </div>
-                    <!-- Step 4: Restrictions, Location, and Rules -->
-                    <div class="step" data-step="4">
-                        <div class="form-section-two__body">
+                @endif
+                <div class="step" data-step="{{request('fake') != 'yes' ? 4 : 3}}">
+                    <div class="form-section-two__body">
 
                         <div class="tournament-checkboxes">
                             <div class="step-title">
 
-                        <h5>مرحله ۴: محدودیت‌ها، مکان و قوانین</h5>
+                                <h5>مرحله{{request('fake') != 'yes' ? '۴' : '۳'}}: محدودیت‌ها، مکان و قوانین</h5>
                             </div>
-                        @include('frontend.dashboard.layouts.restrictions')
+                            @include('frontend.dashboard.layouts.restrictions')
 
-                        @include('frontend.dashboard.layouts.location')
-
-
-
-                        @include('frontend.dashboard.layouts.checkBoxSections')
+                            @include('frontend.dashboard.layouts.location')
 
 
+                            @include('frontend.dashboard.layouts.checkBoxSections')
+                            <input name="is_fake" value="{{request('fake') == 'yes' ? 1 : 0}}" id="is_fake"
+                                   type="hidden">
 
-                        <div class="custom-checkbox">
-                            <input name="Acceptrules" value="1" id="c1"
-                                   {{old('Acceptrules') == 'on'?'checked':''}} type="checkbox">
-                            <label for="c1"><a href="{{route('rules')}}">قوانین</a> را مطالعه کردم و میپذیرم</label>
-                        </div>
-                        <div class="step-navigation">
-                            <button id="submit-button" class="submit-button bg-success" type="submit">ذخیره و انتشار مسابقه</button>
-                            <button id="set_draft" class="info submit-button">پیش‌نویس</button>
-                            <button type="button" class="prev-step">قبلی</button>
-                        </div>
-                        </div>
+                            <div class="custom-checkbox">
+                                <input name="Acceptrules" value="1" id="c1"
+                                       {{old('Acceptrules') == 'on'?'checked':''}} type="checkbox">
+                                <label for="c1"><a href="{{route('rules')}}">قوانین</a> را مطالعه کردم و میپذیرم</label>
+                            </div>
+                            @if(request('fake') != 'yes')
+
+                                <div class="my-3 text-danger d-flex">
+                                    <h6 style="margin: 0 0.25rem;">میزان کارمزد ایجاد مسابقه برای جایزه و ...:</h6>
+                                    <h6 style="margin: 0 0.25rem;" id="commission">
+
+                                    </h6>
+                                    <h6 style="margin: 0 0.25rem;">
+
+                                        تومان
+
+                                    </h6>
+                                </div>
+                            @endif
+                            <div class="step-navigation">
+                                <button id="submit-button" class="submit-button bg-success" type="submit">ذخیره و انتشار مسابقه</button>
+                                <button id="set_draft" class="info submit-button">پیش‌نویس</button>
+                                <button type="button" class="prev-step">قبلی</button>
+                            </div>
                         </div>
                     </div>
+                </div>
 
             </form>
         </div>
@@ -468,26 +485,26 @@
                     const index = parseInt(field.name.match(/\d+/)[0]) + 1;
                     processedFields['retryChances'].push(`تلاش ${index}: ${value ? number_format(value) + ' تومان' : 'ندارد'}`);
                     return;
-                    } else if (field.name === 'priority') {
+                } else if (field.name === 'priority') {
                     displayValue = value === 'goal_difference' ? 'تفاضل گل' : 'بازی رو در رو'
-                    }
-            else if (field.name === 'hasRetryChances') {
+                }
+                else if (field.name === 'hasRetryChances') {
                     displayValue = value === '1' ? 'فعال' : 'غیرفعال';
                 } else if (field.name === 'Acceptrules') {
                     displayValue = value === '1' ? 'پذیرفته شده' : 'پذیرفته نشده';
                 } else if (field.name === 'entry_price') {
                     displayValue = value ? number_format(value) + ' تومان' : 'رایگان';
                 }             else if (field.name === 'gender') {
-                            switch(value){
-                                case '0':
-                                    displayValue = 'همه';
-                                case '1':
-                                    displayValue = 'مرد';
-                                case '2':
-                                    displayValue = 'زن'
-                            }
+                    switch(value){
+                        case '0':
+                            displayValue = 'همه';
+                        case '1':
+                            displayValue = 'مرد';
+                        case '2':
+                            displayValue = 'زن'
+                    }
                 }
-            else if (field.name === 'start_at') {
+                else if (field.name === 'start_at') {
                     displayValue = $('.form-game__time #form-game__time-input').val() || 'ندارد';
                 } else if (['restric_province', 'restric_city', 'min_age', 'max_age', 'ranking_from', 'ranking_to'].includes(field.name)) {
                     displayValue = value || 'ندارد';
@@ -561,45 +578,55 @@
         }
 
         $(document).ready(function () {
+            // Multiply the input value by the Blade variable
+            let total = $('input[name=capacity]').val() * {{ $commission }};
+            count = 0;
+            // Update the element with id="commission"
+            $('#commission').text(total);
             //datepicker for create match
+                    @if(request('fake') != 'yes')
+
             let datepicker = $(".form-game__time #form-game__time-deadline").pDatepicker({
-                format: "HH:mm YYYY/MM/DD",
-                calendarType: 'gregorian',
+                    format: "HH:mm YYYY/MM/DD",
+                    calendarType: 'gregorian',
 
-                formatter: function (unix) {
-                    $('.form-game__time input.registrationDeadlineAlt').val(parseInt(unix / 1000));
-                    let self = this;
-                    let pdate = new persianDate(unix);
-                    pdate.formatPersian = true;
-                    let formatted = pdate.format(self.format);
-                    return formatted;
-                },
-                calendarType: 'gregorian',
-
-                toolbox: {
-                    calendarSwitch: {
-                        enabled: true
-                    }
-                },
-                navigator: {
-                    scroll: {
-                        enabled: false
-                    }
-                },
-                maxDate: new persianDate().add('month', 3).valueOf(),
-                minDate: new persianDate().add('hour', 1).valueOf(),
-                timePicker: {
-                    enabled: true,
-                    meridian: {
-                        enabled: false
+                    formatter: function (unix) {
+                        $('.form-game__time input.registrationDeadlineAlt').val(parseInt(unix / 1000));
+                        let self = this;
+                        let pdate = new persianDate(unix);
+                        pdate.formatPersian = true;
+                        let formatted = pdate.format(self.format);
+                        return formatted;
                     },
-                    second: {
-                        enabled: false
-                    }
-                }
-            });
-            $('.pwt-btn-calendar')[0].click();
+                    calendarType: 'gregorian',
 
+                    toolbox: {
+                        calendarSwitch: {
+                            enabled: true
+                        }
+                    },
+                    navigator: {
+                        scroll: {
+                            enabled: false
+                        }
+                    },
+                    autoClose: true,
+
+                    maxDate: new persianDate().add('month', 3).valueOf(),
+                    minDate: new persianDate().add('hour', 1).valueOf(),
+                    timePicker: {
+                        enabled: true,
+                        meridian: {
+                            enabled: false
+                        },
+                        second: {
+                            enabled: false
+                        }
+                    }
+                });
+            $('.pwt-btn-calendar')[count].click();
+            count+=1;
+            @endif
             //datepicker for create match
             let datepicker2 = $(".form-game__time #form-game__time-input").pDatepicker({
                 format: "HH:mm YYYY/MM/DD",
@@ -625,6 +652,8 @@
                         enabled: false
                     }
                 },
+                autoClose: true,
+
                 maxDate: new persianDate().add('month', 3).valueOf(),
                 minDate: new persianDate().add('hour', 1).valueOf(),
                 timePicker: {
@@ -637,7 +666,7 @@
                     }
                 }
             });
-            $('.pwt-btn-calendar')[1].click();
+            $('.pwt-btn-calendar')[count].click();
 
 
 
@@ -758,8 +787,39 @@
             clearTimeout(typingTimer);
         });
 
+        $(document).on('change', 'input[name=capacity]', function () {
+            // Multiply the input value by the Blade variable
+            let total = $(this).val() * {{ $commission }};
 
+            // Update the element with id="commission"
+            $('#commission').text(total);
+        });
+        if($('input[name=count_of_group]')){
+            $(document).on('change','input[name=count_of_group], input[name=count_of_each_group_members]', function () {
+                // Get values from the inputs
+                let countOfGroup = $('input[name=count_of_group]').val() || 0;
+                let countOfEachGroupMembers = $('input[name=count_of_each_group_members]').val() || 0;
 
+                // Example: multiply capacity by commission
+                let total = countOfGroup * countOfEachGroupMembers * {{ $commission }};
+
+                // Or if you want to use the group counts:
+                // let total = countOfGroup * countOfEachGroupMembers * {{ $commission }};
+
+                // Update the result
+                $('#commission').text(total);
+            });
+        }
+        else{
+            $(document).on('change', 'input[name=capacity]', function () {
+                // Multiply the input value by the Blade variable
+                let total = $(this).val() * {{ $commission }};
+
+                // Update the element with id="commission"
+                $('#commission').text(total);
+            });
+
+        }
         $(document).on('change', 'select[name=game_id]', function () {
             getConsoles();
         });

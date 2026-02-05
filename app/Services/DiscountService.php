@@ -35,7 +35,12 @@ class DiscountService
             'offValue' => $offValue,
             'real_amount' => $mustPay + $offValue,
         ]);
+        $discount = Discount::find($discountId);
 
+        if ($discount)
+        {
+            $discount->decrement('quantity');
+        }
         return $mustPay;
     }
 
@@ -53,8 +58,8 @@ class DiscountService
         {
             $competitionID =(int) $request->get("orderable_id");
             $row =  $this->calcDiscountCodeCompetitionOrganizer($discountCode,$competitionID);
-            $this->discountCodeVIPService->changeDiscountCodeStatusToReserved($row);
-            return [ $row->amount, $row->getMorphClass() , $row->id];
+//            $this->discountCodeVIPService->changeDiscountCodeStatusToReserved($row);
+            return [ $row->value, $row->getMorphClass() , $row->id];
         }
 
         $row =  $this->calcAdminDiscountCode($discountCode);
@@ -69,6 +74,7 @@ class DiscountService
     private function calcDiscountCodeCompetitionOrganizer($discountCode,$competitionID)
     {
         $row = $this->discountCodeVIPService->getValueOfDiscount($discountCode,$competitionID);
+
         if (is_null($row)){
             throw new Exception("کد فاقد اعتبار است ");
         }
@@ -79,10 +85,14 @@ class DiscountService
     {
         $row = Discount::query()
             ->where('name', $discountCode)
+            ->where('min_age', '<=', auth()->user()->userAge())
+            ->where('max_age', '>=', auth()->user()->userAge())
             ->where('start_at', '<=', date('Y-m-d'))
             ->where('end_at', '>=', date('Y-m-d'))
             ->first();
-
+        if (isset($row->quantity) and $row->quantity < 1){
+            throw new Exception("این کد ظرفیت ندارد ");
+        }
         if (is_null($row)){
             throw new Exception("کد فاقد اعتبار است ");
         }

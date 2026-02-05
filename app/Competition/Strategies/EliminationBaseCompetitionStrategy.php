@@ -39,13 +39,11 @@ class EliminationBaseCompetitionStrategy extends BaseCompetitionStrategy impleme
                     ];
             })->toArray();
 
-
         return view('frontend.dashboard.CompetitionsTypes.Matches.EliminationMatches', [
             'competition' => $competition,
             'eliminationMatchesDeadLine' => $eliminationMatchesDeadLine,
             'matchesList'  => $matches,
         ])->render();
-
 
     }
 

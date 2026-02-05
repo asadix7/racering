@@ -61,6 +61,9 @@
             <a class="nav-link{{tabSelector(Session::get('status'),'editProfile')}}" data-toggle="tab" href="#editProfile">پروفایل</a>
             <a class="nav-link{{tabSelector(Session::get('status'),'settings')}}" data-toggle="tab" href="#settings">تنظیمات حساب</a>
             <a class="nav-link{{tabSelector(Session::get('status'),'finance')}}" data-toggle="tab" href="#finance"> مالی</a>
+            <a class="nav-link{{tabSelector(Session::get('status'),'walletReport')}}" data-toggle="tab" href="#walletReport"> گزارشات کیف پول</a>
+            <a class="nav-link{{tabSelector(Session::get('status'),'checkouts')}}" data-toggle="tab" href="#checkouts"> تسویه حساب ها</a>
+            <a class="nav-link{{tabSelector(Session::get('status'),'financialManagement')}}" data-toggle="tab" href="#financialManagement"> سوابق مالی</a>
             <a class="nav-link{{tabSelector(Session::get('status'),'documents')}}" data-toggle="tab" href="#documents">مدارک</a>
             <a class="nav-link{{tabSelector(Session::get('status'),'cards')}}" data-toggle="tab" href="#cards">کارت های بانکی</a>
             <a class="nav-link{{tabSelector(Session::get('status'),'ban')}}" data-toggle="tab" href="#ban">محدودیت ها</a>
@@ -545,6 +548,9 @@
     </div>
 
     @include('admin.User.financialTab')
+    @include('admin.User.walletReportTab')
+    @include('admin.User.checkoutsTab')
+    @include('admin.User.financialManagementTab')
 
 
 

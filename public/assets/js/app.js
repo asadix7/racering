@@ -32670,6 +32670,7 @@ var swiper1 = new Swiper(".sec-nemad-slider", {
 }, TICK_MS);
 
 $(document).ready(() => {
+
     $('.header-search button').on('click', function (e) {
         $(this).addClass('serach-cat-tournament');
         $('.header-search input').css({"visibility": "visible", "opacity": "1"});
@@ -32685,7 +32686,6 @@ $(document).ready(() => {
 
         $('.header-search button').removeClass('serach-cat-tournament');
     });
-    console.log('test2')
     $(document).on('click', function (e) {
 
         if ($('.header-panel__menu-login-panel').hasClass("open") == true) {
@@ -34230,7 +34230,7 @@ $(function () {
 		}, 200);
 
 		const input = $(".select-chance input");
-		const price = parseInt($(input).data("price"));
+		let price = parseInt($(input).data("price"));
 		console.log(price)
 		let currentValue = parseInt(input.val()) || 0;
 		console.log(currentValue)
@@ -34243,7 +34243,8 @@ $(function () {
 			const currentPrice = (price + parseInt(chances[currentValue - 1]))
 				.toFixed(0)
 				.replace(/\d(?=(\d{3})$)/g, "$&,");
-			$(input).attr("data-price", currentPrice);
+			price = $(input).data("price",parseInt(price + parseInt(chances[currentValue - 1])));
+			$(input).attr("data-price", parseInt(price + parseInt(chances[currentValue - 1])))
 			$(".final-amountnumber ins").text(currentPrice);
 			$(".select-chance .btn-input-non").prop("disabled", false);
 		} else {
@@ -34258,17 +34259,20 @@ $(function () {
 		}, 200);
 
 		const input = $(".select-chance input");
-		const price = parseInt($(input).data("price"));
+		let price = parseInt($(input).data("price"));
 		let currentValue = parseInt(input.val()) || 0;
 		const chances = $(input).data("chances");
 		const retries = Object.keys(chances).map(chance => parseInt(chance) + 1);
 
-		if (currentValue > 1) {
+		if (currentValue >= 1) {
 			currentValue--;
 			input.val(currentValue);
-			const currentPrice = (price + parseInt(chances[currentValue - 1]))
+			const currentPrice = (price - parseInt(chances[currentValue]))
 				.toFixed(0)
 				.replace(/\d(?=(\d{3})$)/g, "$&,");
+			price = $(input).data("price",parseInt(price - parseInt(chances[currentValue])));
+			$(input).attr("data-price", parseInt(price - parseInt(chances[currentValue])))
+
 			$(".final-amountnumber ins").text(currentPrice);
 			$(".select-chance .btn-input").prop("disabled", false);
 		} else {

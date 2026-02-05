@@ -51,7 +51,6 @@ class TicketController extends Controller
                 });
             })
             ->when(!empty($createFrom), function ($query) use ($createFrom) {
-
                 $from      = convert2english($createFrom);
                 $fromParts = explode('-', $from);
 
@@ -69,8 +68,7 @@ class TicketController extends Controller
                 });
             })
             ->whereNotNull('created_at')
-            ->orderBy('created_at', 'asc'); // برای صفحه‌بندی
-
+            ->orderByPreferredStatus();
 
         $tickets = $presentable->paginate($limit);
 

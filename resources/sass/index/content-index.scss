@@ -1110,7 +1110,7 @@
  &__slider-content-info {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  //flex-wrap: wrap;
 
   li {
    display: flex;
@@ -1122,12 +1122,12 @@
    margin-bottom: 17px;
 
    &:nth-of-type(4) {
-    margin-left: 0;
-    margin-right: auto;
+    //margin-left: 0;
+    //margin-right: auto;
    }
 
    &:nth-last-of-type(2) {
-    flex-direction: row;
+    //flex-direction: row;
 
     span {
      margin-left: 7px;
@@ -1135,9 +1135,9 @@
    }
 
    &:last-of-type {
-    flex-direction: row;
-    margin-right: auto;
-    margin-left: 0;
+    //flex-direction: row;
+    //margin-right: auto;
+    //margin-left: 0;
 
     span {
      margin-left: 7px;

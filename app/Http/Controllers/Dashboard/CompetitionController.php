@@ -11,7 +11,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCompetitionRequest;
 use App\Models\Announcement;
 use App\Models\Competition\Competition;
+use App\Models\FakeMatch;
 use App\Models\Game;
+use App\Models\Options;
 use App\Models\Participant;
 use App\Models\User;
 use App\Rules\HTMLContent;
@@ -45,12 +47,13 @@ class CompetitionController extends Controller
      * @var
      * @description Get Authenticated User
      */
-    private User $user;
-    protected CommandHandler $commandHandler;
-    protected CompetitionService $competitionService;
+private User $user;
+protected CommandHandler $commandHandler;
+protected CompetitionService $competitionService;
+protected Options $options;
 
 
-    public function __construct(CompetitionService $competitionService, CommandHandler $commandHandler)
+    public function __construct(CompetitionService $competitionService, Options $options, CommandHandler $commandHandler)
     {
         $this->middleware('auth');
         $this->middleware(function ($request, $next) {
@@ -59,8 +62,8 @@ class CompetitionController extends Controller
         });
         $this->commandHandler     = $commandHandler;
         $this->competitionService = $competitionService;
+        $this->options= $options;
     }
-
 
 
     public function myCompetitions()
@@ -159,7 +162,6 @@ class CompetitionController extends Controller
         if (!allow_to_create_tournaments()) {
             return redirect()->route('dashboard.settings')->with(['success' => " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست "]);
         }
-
         return view('frontend.dashboard.create-tournament-new', [
             'user'  => $this->user,
             'types' => $this->competitionService->getAvailableTypes(),
@@ -191,6 +193,7 @@ class CompetitionController extends Controller
 
         $typeId                = CompetitionTypes::getTypeId($tournamentType);
         $params['maxCapacity'] = $this->competitionService->getMaxCapacity($typeId);
+        $commission =$this->user->isVIP() ? $this->options->getVipCommission() : $this->options->getRegularCommission();
 
         return view('frontend.dashboard.create-tournament', [
             'user'                       => $this->user,
@@ -207,6 +210,7 @@ class CompetitionController extends Controller
             'allowSentSMSToParticipants' => $this->competitionService->getAllowSentSMSToParticipants(),
 
             'maxAwards' => self::MAX_NUMBERS_OF_AWARDS,
+            'commission' => $commission,
         ]);
     }
 
@@ -245,7 +249,7 @@ class CompetitionController extends Controller
     public function storeCompetitions(StoreCompetitionRequest $request, CompetitionService $competitionService)
     {
         try {
-            $competition = $competitionService->storeCompetition($request->validated(), $this->user);
+            $competition = $competitionService->storeCompetition(array_merge($request->validated(),['is_fake'=>$request->is_fake]), $this->user);
         } catch (\Exception $exception) {
             return Redirect::back()->withErrors([$exception->getMessage()]);
         }
@@ -266,10 +270,10 @@ class CompetitionController extends Controller
 
 
         $participants = $competition->participants()
-                                  ->with([
-                                      "participant",
-                                  ])
-                                    ->orderBy('placement', 'ASC')->get();
+            ->with([
+                "participant",
+            ])
+            ->orderBy('placement', 'ASC')->get();
 
 
 
@@ -331,11 +335,11 @@ class CompetitionController extends Controller
 
 
         $groupCompetitionData = $this->competitionService->getDependencies()->getWinnerRulesManager()
-                                 ->getGroupCompetitionData($competition);
+            ->getGroupCompetitionData($competition);
 
 
         $WinnerRuleValues = $this->competitionService->getDependencies()->getWinnerRulesManager()
-                                       ->getWinnerRulesFromCompetition($competition);
+            ->getWinnerRulesFromCompetition($competition);
 
 
         $competitionTypeSlug = $this->competitionService->competitionTypesToSlug($competition->type);
@@ -349,7 +353,7 @@ class CompetitionController extends Controller
 
         if ( $competition->currentStep() == Competition::FIRST_STEP &&
             $competition->isElimination() ) {
-         //   dd($competition->type());
+            //   dd($competition->type());
             try {
                 $competition->fixNullMatches();
             }catch (\Exception $exception){
@@ -386,15 +390,15 @@ class CompetitionController extends Controller
             'ExtraData'    => $this->competitionService->generateExtraData(
                 $competitionTypeSlug,
                 [
-                   'groupCompetitionData' => $groupCompetitionData,
-                   'competition'          => $competition,
-                   'winnerRuleValues'     => $WinnerRuleValues,
-                   'maxCapacity'          => $maxCapacity,
+                    'groupCompetitionData' => $groupCompetitionData,
+                    'competition'          => $competition,
+                    'winnerRuleValues'     => $WinnerRuleValues,
+                    'maxCapacity'          => $maxCapacity,
                 ]
             ),
             'extraBtnsActions' => view('frontend.dashboard.CompetitionsTypes.ExtraBtnActions', [
-                    'competition' => $competition,
-                        ])->render(),
+                'competition' => $competition,
+            ])->render(),
             'matchesView'                => $matchesView,
             'location'                   => $competition->getLocation(),
             'maxCapacity'                => $maxCapacity,
@@ -402,6 +406,7 @@ class CompetitionController extends Controller
             'allowSentSMSToParticipants' => $this->competitionService->getAllowSentSMSToParticipants(),
             'maxChances'                 => self::MAX_RETRIES,
             'maxAwards'                  => self::MAX_NUMBERS_OF_AWARDS,
+            'fakeMatches'                  => FakeMatch::where('competition_id',$competition_id)->get()->groupBy("step")->sortKeys(),
         ]);
     }
 

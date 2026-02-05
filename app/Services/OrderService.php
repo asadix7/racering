@@ -142,7 +142,7 @@ class OrderService
 
         $giftWalletBalance =  $user->getGiftWallet();
 
-        if ($user->wallet <  ( $mustPaid + $giftWalletBalance) ) {
+        if ($user->wallet <  ( $mustPaid - $giftWalletBalance) ) {
             throw new Exception('موجودی کیف پول کافی نیست.');
         }
 

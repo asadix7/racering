@@ -19,7 +19,13 @@
             <input id="form-game__entry-input" type="number" step="1" class="input-text" name="count_of_each_group_goNext" required
                    value="{{old('count_of_each_group_goNext',$groupCompetitionData->count_of_each_group_goNext ?? '')}}" placeholder="تعداد صعود کننده در هر گروه">
         </label>
-
+        <label for="form-elimination-mode" class="mt-2">نوع حذفی
+            @php $mode = old('elimination_mode', $competition->elimination_mode ?? \App\Models\Competition\Competition::ELIMINATION_SINGLE); @endphp
+            <select id="form-elimination-mode" name="elimination_mode">
+                <option value="single" {{$mode==='single'?'selected':''}}>تک حذفی</option>
+                <option value="double" {{$mode==='double'?'selected':''}}>دو حذفی</option>
+            </select>
+        </label>
         @include('frontend.dashboard.CompetitionsTypes.allow_to_next_tournament')
 
     </div>

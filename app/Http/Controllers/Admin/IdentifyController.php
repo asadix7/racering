@@ -33,71 +33,38 @@ class IdentifyController extends Controller
 
 
         $usersQuery = User::query()
-            // گروه کردن شرط‌ها برای مدارک هویتی و کارت‌های بانکی
             ->where(function ($query) {
-                $query->whereHas('identity', function ($q) {
-                    $q->where('status', '=', 0);  // فیلتر مدارک هویتی با وضعیت 0
-                })
-                    ->orWhereHas('cards', function ($q) {
-                        $q->where('status', '=', 0);  // فیلتر کارت‌های بانکی با وضعیت 0
-                    });
-            })
-            // شمردن تعداد مدارک هویتی و کارت‌های بانکی با وضعیت 0
+                $query->whereHas('identity', fn($q) => $q->where('status', 0))
+              ->orWhereHas('cards', fn($q)   => $q->where('status', 0));
+    })
             ->withCount([
-                'identity' => function ($q) {
-                    $q->where('status', '=', 0);
-                },
-                'cards' => function ($q) {
-                    $q->where('status', '=', 0);
-                }
-            ])
-            ->leftJoin('meta', function ($join) {
-                $join->on('users.id', '=', 'meta.metable_id')
-                    ->where([
-                        'meta.metable_type' => morphName(User::class),
-                        'meta.key'          => 'identified',
-                    ]);
-            });
+                'identity' => fn($q) => $q->where('status', 0),
+        'cards'    => fn($q) => $q->where('status', 0),
+    ])
+    ->leftJoin('meta', function ($join) {
+        $join->on('users.id', '=', 'meta.metable_id')
+            ->where([
+                'meta.metable_type' => morphName(User::class),
+                'meta.key'          => 'identified',
+            ]);
+    })
+        ->select('users.*') // مهم بعد از join
+        // ستون کمکی برای مرتب‌سازی: احرازنشده=0، احرازشده=1
+        ->selectRaw("
+        CASE 
+            WHEN meta.value IS NULL OR meta.value = 0 THEN 0
+            ELSE 1
+        END AS is_verified
+    ");
 
+// ... فیلترهایتان (user_id/phone/...)
 
-        if ($user_id > 0) {
-            $usersQuery->where('users.id', $user_id);
-        }
-        if (!empty($phone)) {
-            $usersQuery->where('users.phone', 'LIKE', "%{$phone}%");
-        }
-        if (!empty($codemeli)) {
-            $usersQuery->where('users.code_melli', 'LIKE', "%{$codemeli}%");
-        }
+$usersQuery
+    // احرازنشده‌ها اول، سپس احرازشده‌ها
+    ->orderBy('is_verified', 'asc')
+    // سپس به دلخواه روی زمان
+    ->orderBy('users.updated_at', 'asc');
 
-        $usersQuery->where(function ($query) use ($fname, $lname, $sname) {
-            if (!empty($fname)) {
-                $query->where('fname', 'LIKE', "%{$fname}%");
-            }
-            if (!empty($lname)) {
-                $query->orWhere('lname', 'LIKE', "%{$lname}%");
-            }
-            if (!empty($sname)) {
-                $query->orWhere('displayName', 'LIKE', "%{$sname}%")
-                    ->orWhere('username', 'LIKE', "%{$sname}%");
-            }
-        });
-
-        if ($competition_id > 0) {
-            $usersQuery->whereHas('competitions', function ($q) use ($competition_id) {
-                $q->where('competitions.id', $competition_id);
-            });
-        }
-
-        if (!empty($province_id)) {
-            $usersQuery->where('province_id', $province_id);
-        }
-
-        if (!empty($city_id)) {
-            $usersQuery->where('city_id', $city_id);
-        }
-
-        $usersQuery->orderByRaw('meta.value IN (0,NULL) DESC, users.updated_at ASC');
 
         // اجرای کوئری و دریافت نتایج
         $users = $usersQuery->paginate($limit) ->withQueryString();  // تعداد نتایج در هر صفحه

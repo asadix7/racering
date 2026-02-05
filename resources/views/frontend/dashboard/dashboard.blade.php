@@ -242,6 +242,68 @@
                         </div>
                     </div>
                 @endif
+                        <div class="dashboard-body-bottom-last-match">
+                            <div class="dashboard-body-bottom-last-match__head">
+                                <span class="head__title">پست‌های دوستان من</span>
+
+                            </div>
+
+                            @if(count($posts) > 0)
+
+                            <div class="single-blog__suggest-posts mt-5">
+                                <div class="swiper-container">
+
+
+                                    <div class="swiper-wrapper">
+                                        @foreach($posts as $post)
+                                            <?php /* @var App\Models\BlogPost  $post */  ?>
+                                            <div class="swiper-slide">
+                                                <article class="post post--blog" style="min-height: unset;">
+                                                    <h2>
+                                                        <a href="{{$post->url()}}" title="{{$post->title}}">
+                                                            {{$post->user->UserRealName()}} یک {{$post->type->label()}} منتشر کرد
+                                                        </a>
+                                                    </h2>
+                                                    <h2>
+                                                        <a href="{{$post->url()}}" title="{{$post->title}}">
+                                                            {{$post->title}}
+                                                        </a>
+                                                    </h2>
+{{--                                                    <p>{{$post->excerpt()}}</p>--}}
+                                                    <div class="post__footer">
+
+                                                        <div class="post__footer-date">
+                                                            {{verta($post->created_at)->format('j . n . Y')}}
+                                                        </div>
+                                                        {{--@if(!is_null($category = $post->categories()->first()))--}}
+                                                            {{--<a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">--}}
+                                                                {{--{{$category->name}}--}}
+                                                            {{--</a>--}}
+                                                        {{--@else--}}
+                                                            {{--<span class="post-category">بدون دسته بندی</span>--}}
+                                                        {{--@endif--}}
+
+                                                    </div>
+
+                                                </article>
+
+                                            </div>
+                                        @endforeach
+                                    </div>
+
+
+                                </div>
+                            </div>
+                    @else
+                        <div class="empty-body">
+                            <div class="empty-section__main">
+                                <span class="empty-body__main-icon icon-trash"></span>
+                                <span class="empty-body__main-text">پستی یافت نشد</span>
+                            </div>
+                        </div>
+                    @endif
+                        </div>
+
             </div>
         </div>
     </div>

@@ -25,6 +25,7 @@
     <link id="theme" rel="stylesheet" type="text/css" media="all" href="{{isset($colorStyle)?$colorStyle:''}}">
 
     <!-- Select2 css -->
+    <link rel="stylesheet" href="{{asset('assets/admin/plugins/selectize/selectize.bootstrap4.min.css')}}">
     <link href="{{asset('assets/admin/plugins/select2/css/select2.min.css')}}" rel="stylesheet">
 
     <!-- Mutipleselect css-->

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Competition\Competition;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Game extends Model
 {
@@ -68,11 +69,17 @@ class Game extends Model
     }
     public function players()
     {
-        return User::whereHas('meta', function ($query) {
-            $query->where(["key" => "Game_Rank_{$this->id}", ['value', '>', '0']]);
-        })->withCount(['meta as rank' => function ($query) {
-            $query->select('value')->where('key', "Game_Rank_{$this->id}");
-        }])->orderByDesc('rank');
+        return User::query()
+            ->whereHas('meta', function ($q) {
+                $q->where('key', "Game_Rank_{$this->id}")
+                    ->where('value', '>', 0);
+            })
+            ->addSelect([
+                'rank' => Meta::select(DB::raw('MAX(CAST(value AS UNSIGNED))'))
+                    ->whereColumn('meta.metable_id', 'users.id')
+                    ->where('key', "Game_Rank_{$this->id}")
+            ])
+            ->orderByRaw('rank DESC');
     }
     public function events()
     {

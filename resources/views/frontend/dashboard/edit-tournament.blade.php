@@ -60,24 +60,26 @@
 
                                     class="stats-content">{{$competition->type()->get('name')}} -{{@$competition->is_public?'عمومی':'خصوصی'}} - {{@$competition->is_online?'آنلاین':'حضوری'}}</span>
                         </div>
-                        <div class="stats-item">
-                            <span class="stats-title">ظرفیت کلی</span>
-                            <span class="stats-content">{{$competition->capacity}}</span>
-                        </div>
-                        <div class="stats-item">
-                            <span class="stats-title">تعداد شرکت کننده ها</span>
-                            <span class="stats-content">{{$competition->filledCapacity()}}</span>
-                        </div>
-                        <div class="stats-item">
-                            <span class="stats-title">مبلغ کسب شده</span>
-                            <span
-                                    class="stats-content">{{($allEarned = $competition->allEarned()) == 0?'مبلغی کسب نشده': number_format($allEarned).' تومان'}}</span>
-                        </div>
-                        <div class="stats-item">
-                            <span class="stats-title">مبلغ کل جایزه</span>
-                            <span
-                                    class="stats-content">{{($allPrize = $competition->allPrizes()) == 0?'بدون جایزه':$allPrize.' تومان'}}</span>
-                        </div>
+                        @if(!$competition->is_fake)
+                            <div class="stats-item">
+                                <span class="stats-title">ظرفیت کلی</span>
+                                <span class="stats-content">{{$competition->capacity}}</span>
+                            </div>
+                            <div class="stats-item">
+                                <span class="stats-title">تعداد شرکت کننده ها</span>
+                                <span class="stats-content">{{$competition->filledCapacity()}}</span>
+                            </div>
+                            <div class="stats-item">
+                                <span class="stats-title">مبلغ کسب شده</span>
+                                <span
+                                        class="stats-content">{{($allEarned = $competition->allEarned()) == 0?'مبلغی کسب نشده': number_format($allEarned).' تومان'}}</span>
+                            </div>
+                            <div class="stats-item">
+                                <span class="stats-title">مبلغ کل جایزه</span>
+                                <span
+                                        class="stats-content">{{($allPrize = $competition->allPrizes()) == 0?'بدون جایزه':$allPrize.' تومان'}}</span>
+                            </div>
+                        @endif
                     </div>
                     @if($competition->isEnd())
                         <div class="edit-form winners">
@@ -133,138 +135,140 @@
                             </div>
                         </div>
                     @endif
-                    <div class="edit-form players">
-                        <div class="form-header">
-                            <span class="section-title">شرکت کننده ها</span>
-                            <div class="popup-button add-participant" data-show="#add-participant">
-                                <span>افزودن</span>
-                                <i class="icon-plus"></i>
-                            </div>
-                        </div>
-                        <div class="players-body">
-                            @if(count($participants) > 0)
-                                <div class="player-item">
-                                    <div class="player-number">
-                                        <span>رتبه</span>
-                                    </div>
-                                    <div class="player-name">
-                                        <span>نام بازیکن/تیم</span>
-                                    </div>
-                                    <div class="player-status">
-                                        <span>وضعیت بازیکن/تیم</span>
-                                    </div>
-                                    <div class="player-score">
-                                        <span>امتیاز کلی</span>
-                                    </div>
-                                    <div class="player-actions">
-                                        <span>عملیات ها</span>
-                                    </div>
-                                </div>
-                                @foreach($participants as $participant)
-                                    <div class="player-item" data-id="{{$participant->id}}">
+                    @if(!$competition->is_fake)
 
+                        <div class="edit-form players">
+                            <div class="form-header">
+                                <span class="section-title">شرکت کننده ها</span>
+                                <div class="popup-button add-participant" data-show="#add-participant">
+                                    <span>افزودن</span>
+                                    <i class="icon-plus"></i>
+                                </div>
+                            </div>
+                            <div class="players-body">
+                                @if(count($participants) > 0)
+                                    <div class="player-item">
                                         <div class="player-number">
-                                            <span>{{$loop->iteration}}</span>
+                                            <span>رتبه</span>
                                         </div>
                                         <div class="player-name">
-                                            @if($participant->isRegistered())
-                                                <a href="{{$participant->participant->url()}}">{{$participant->displayName()}}</a>
-                                            @else
-                                                <span>{{$participant->displayName()}}</span>
-                                            @endif
+                                            <span>نام بازیکن/تیم</span>
                                         </div>
                                         <div class="player-status">
-                                            <span>{{$participant->status()}}</span>
+                                            <span>وضعیت بازیکن/تیم</span>
                                         </div>
                                         <div class="player-score">
+                                            <span>امتیاز کلی</span>
+                                        </div>
+                                        <div class="player-actions">
+                                            <span>عملیات ها</span>
+                                        </div>
+                                    </div>
+                                    @foreach($participants as $participant)
+                                        <div class="player-item" data-id="{{$participant->id}}">
+
+                                            <div class="player-number">
+                                                <span>{{$loop->iteration}}</span>
+                                            </div>
+                                            <div class="player-name">
+                                                @if($participant->isRegistered())
+                                                    <a href="{{$participant->participant->url()}}">{{$participant->displayName()}}</a>
+                                                @else
+                                                    <span>{{$participant->displayName()}}</span>
+                                                @endif
+                                            </div>
+                                            <div class="player-status">
+                                                <span>{{$participant->status()}}</span>
+                                            </div>
+                                            <div class="player-score">
                                             <span class="number">
                                                 <i class="table-item__top-rate-icon icon-chart"></i>
                                                 {{$participant->score()}}
                                             </span>
+                                            </div>
+                                            <div class="player-actions">
+                                                @if($participant->isBan())
+                                                    <button class="restriction" type="button" data-player="{{$participant->id}}"
+                                                            data-action="unrestrict" {{$competition->isEnd()?'disabled':''}}>لغو محرومیت
+                                                    </button>
+                                                @else
+                                                    <button class="restriction" type="button" data-player="{{$participant->id}}"
+                                                            data-action="restrict" {{$competition->isEnd()?'disabled':''}}>محرومیت
+                                                    </button>
+                                                @endif
+                                            </div>
                                         </div>
-                                        <div class="player-actions">
-                                            @if($participant->isBan())
-                                                <button class="restriction" type="button" data-player="{{$participant->id}}"
-                                                        data-action="unrestrict" {{$competition->isEnd()?'disabled':''}}>لغو محرومیت
-                                                </button>
-                                            @else
-                                                <button class="restriction" type="button" data-player="{{$participant->id}}"
-                                                        data-action="restrict" {{$competition->isEnd()?'disabled':''}}>محرومیت
-                                                </button>
-                                            @endif
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @else
-                                <p>شرکت کننده ای وجود ندارد</p>
-                            @endif
-                        </div>
-                    </div>
-                    @if(count($invites) > 0)
-                        <div class="edit-form invites">
-                            <div class="form-header">
-                                <span class="section-title">دعوتنامه ها</span>
+                                    @endforeach
+                                @else
+                                    <p>شرکت کننده ای وجود ندارد</p>
+                                @endif
                             </div>
-                            <div class="invites-body">
-                                <div class="invite-item">
-                                    <div class="invite-number">
-                                        <span>ردیف</span>
-                                    </div>
-                                    <div class="invite-name">
-                                        <span>نام بازیکن/تیم</span>
-                                    </div>
-                                    <div class="invite-status">
-                                        <span>وضعیت</span>
-                                    </div>
-                                    <div class="invite-actions">
-                                        <span>عملیات ها</span>
-                                    </div>
+                        </div>
+                        @if(count($invites) > 0)
+                            <div class="edit-form invites">
+                                <div class="form-header">
+                                    <span class="section-title">دعوتنامه ها</span>
                                 </div>
-                                @foreach($invites as $invite)
-                                    <div class="invite-item" data-id="{{$invite->id}}">
+                                <div class="invites-body">
+                                    <div class="invite-item">
                                         <div class="invite-number">
-                                            <span>{{$loop->iteration}}</span>
+                                            <span>ردیف</span>
                                         </div>
                                         <div class="invite-name">
-                                            {{$invite->invited->displayName()}}
+                                            <span>نام بازیکن/تیم</span>
                                         </div>
                                         <div class="invite-status">
-                                            <span>{{$invite->status()}}</span>
+                                            <span>وضعیت</span>
                                         </div>
                                         <div class="invite-actions">
-                                            @if($invite->status == 1)
-                                                <button type="button" data-id="{{$invite->id}}"
-                                                        data-action="cancel-invite" onclick="actions(this)">لغو دعوتنامه
-                                                </button>
-                                            @endif
+                                            <span>عملیات ها</span>
                                         </div>
                                     </div>
-                                @endforeach
+                                    @foreach($invites as $invite)
+                                        <div class="invite-item" data-id="{{$invite->id}}">
+                                            <div class="invite-number">
+                                                <span>{{$loop->iteration}}</span>
+                                            </div>
+                                            <div class="invite-name">
+                                                {{$invite->invited->displayName()}}
+                                            </div>
+                                            <div class="invite-status">
+                                                <span>{{$invite->status()}}</span>
+                                            </div>
+                                            <div class="invite-actions">
+                                                @if($invite->status == 1)
+                                                    <button type="button" data-id="{{$invite->id}}"
+                                                            data-action="cancel-invite" onclick="actions(this)">لغو دعوتنامه
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
                             </div>
-                        </div>
-                    @endif
-                    <div class="edit-form">
-                        <div class="form-header">
-                            <span class="form-title">عملیات ها</span>
-                        </div>
-                        <div class="form-body">
+                        @endif
+                        <div class="edit-form">
+                            <div class="form-header">
+                                <span class="form-title">عملیات ها</span>
+                            </div>
+                            <div class="form-body">
 
-                            <div class="buttons">
-                                <button type="button" data-action="start" onclick="actions(this)"
-                                        class="success" {{!$competition->canStart()?'disabled':''}}>شروع مسابقه
-                                </button>
-                                @if($competition->isHaveParticipant())
-                                <button id="postpone-button" type="button"
-                                        class="bg-warning text-white" {{!$competition->canUpdateStartAt() ?'disabled':''}}>تعویق مسابقه
-                                </button>
-                                    <div id="postpone-competition" class="overlay">
-                                        <div class="popup">
-                                            <div class="content box-div">
-                                                <div class="box-div__header">
-                                                    <h2>تعویق زمان شروع مسابقه</h2>
-                                                    <i class="icon-close"></i>
-                                                </div>
-                                                <div class="box-div__form">
+                                <div class="buttons">
+                                    <button type="button" data-action="start" onclick="actions(this)"
+                                            class="success" {{!$competition->canStart()?'disabled':''}}>شروع مسابقه
+                                    </button>
+                                    @if($competition->isHaveParticipant() and !auth()->user()->isAdmin())
+                                        <button id="postpone-button" type="button"
+                                                class="bg-warning text-white" {{!$competition->canUpdateStartAt() ?'disabled':''}}>تعویق مسابقه
+                                        </button>
+                                        <div id="postpone-competition" class="overlay">
+                                            <div class="popup">
+                                                <div class="content box-div">
+                                                    <div class="box-div__header">
+                                                        <h2>تعویق زمان شروع مسابقه</h2>
+                                                        <i class="icon-close"></i>
+                                                    </div>
+                                                    <div class="box-div__form">
                                                         <label>
                                                             زمان جدید شروع مسابقه
                                                             <input type="text" class="startAt" placeholder="{{verta($competition->start_at)->format('H:i Y/n/j')}}">
@@ -284,72 +288,228 @@
                                                         <div class="actions">
                                                             <button id="postpone" class="success" type="button">ثبت زمان جدید</button>
                                                         </div>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
+
+                                    @endif
+                                    @if($competition->canCancelAction())
+                                        <button type="button" data-action="cancel" style=" "
+                                                onclick="actions(this)"
+                                                class="error" {{$competition->isCanceled() ?'disabled':''}}>لغو مسابقه
+                                        </button>
+                                    @endif
+
+                                </div>
+
+
+                                <div class="custom-checkbox">
+                                    <div class="alert alert-primary" role="alert">
+                                        برای شروع مسابقه باید گروه بندی یا قرعه کشی ها مشخص شده باشد
+                                        <br>
+                                        در صورت پایان زمان شروع مشخص شده و نداشتن گروه بندی باید زمان شروع را بروزرسانی کنید
+
                                     </div>
 
-                                @endif
-                                @if($competition->canCancelAction())
-                                    <button type="button" data-action="cancel" style=" "
-                                            onclick="actions(this)"
-                                            class="error" {{$competition->isCanceled() ?'disabled':''}}>لغو مسابقه
-                                    </button>
-                                @endif
-
-                            </div>
-
-
-                            <div class="custom-checkbox">
-                                <div class="alert alert-primary" role="alert">
-                                    برای شروع مسابقه باید گروه بندی یا قرعه کشی ها مشخص شده باشد
-                                    <br>
-                                    در صورت پایان زمان شروع مشخص شده و نداشتن گروه بندی باید زمان شروع را بروزرسانی کنید
-
-                                </div>
-
-                                <div class="alert alert-primary" role="alert">
-                                    در صورت نیاز به تعویق مسابقه ، از طریق تیکت زمان جدید شروع مسابقه را اعلام نمایید.
+                                    <div class="alert alert-primary" role="alert">
+                                        در صورت نیاز به تعویق مسابقه ، از طریق تیکت زمان جدید شروع مسابقه را اعلام نمایید.
+                                    </div>
                                 </div>
                             </div>
+                            <!-- end of action buttons -->
                         </div>
-                        <!-- end of action buttons -->
-                    </div>
+                    @endif
                 </div>
                 <div data-tabc="matches" data-parent="edit">
-                    <div class="edit-form">
-                        <div class="form-header">
-                            <span class="form-title">مسابقات</span>
-                        </div>
-                        <div class="form-body matches">
+                    @if(!$competition->is_fake)
+                        <div class="edit-form">
+                            <div class="form-header">
+                                <span class="form-title">مسابقات</span>
+                            </div>
+                            <div class="form-body matches">
 
-                            {!! $matchesView !!}
-                        </div>
-                    </div>
-                    <div class="edit-form">
-                        <div class="form-header">
-                            <span class="form-title">عملیات ها</span>
-                        </div>
-                        <div class="form-body">
-                            <div class="buttons">
-
-                                <button type="submit" data-action="new-step" onclick="actions(this)"
-                                        class="success" {{!$competition->canMakeNewStep()?'disabled':''}}>
-                                    {{ $makeNewStepBTNText  }}
-                                </button>
-
-
-                                <?php
-
-                                ?>
-
-                                {!! $extraBtnsActions !!}
-
-
-
+                                {!! $matchesView !!}
                             </div>
                         </div>
+                        <div class="edit-form">
+                            <div class="form-header">
+                                <span class="form-title">عملیات ها</span>
+                            </div>
+                            <div class="form-body">
+                                <div class="buttons">
+
+                                    <button type="submit" data-action="new-step" onclick="actions(this)"
+                                            class="success" {{!$competition->canMakeNewStep()?'disabled':''}}>
+                                        {{ $makeNewStepBTNText  }}
+                                    </button>
+
+
+                                    <?php
+
+                                    ?>
+
+                                    {!! $extraBtnsActions !!}
+
+
+
+                                </div>
+                            </div>
+                        </div>
+                    @else
+
+                        <button class="btn btn-success text-white font-weight-bold p-2 add-step-btn" style="border-radius: 5px;">اضافه کردن مرحله</button>
+                        <div class="matches-body"
+                             data-competition-type="{{$competition->type}}">
+                            @if(count(($fakeMatches )) > 0)
+                                @foreach($fakeMatches as $step => $matches)
+
+                                    <div class="step-title mb-3" data-step="{{$step}}">
+                                        <hr>
+                                        <button
+                                                class="set-time-grouping"
+                                                type="button">مرحله  {{$loop->iteration}}
+                                        </button>
+                                        <hr>
+                                    </div>
+                                    <button class="btn btn-success text-white font-weight-bold p-2 add-new-match" style="border-radius: 5px;">
+                                        اضافه کردن مسابقه
+
+                                    </button>
+
+                                    <div class="match-item justify-content-center">
+                                        <div class="match-order">ترتیب</div>
+                                        <div class="match-host">میزبان</div>
+                                        <div class="match-time">امتیاز میزبان</div>
+                                        <div class="match-guest">میهمان</div>
+                                        <div class="match-time">امتیاز میهمان</div>
+                                        <div class="match-status">وضعیت</div>
+                                        <div class="match-actions">عملیات ها</div>
+                                    </div>
+
+
+                                    @php
+                                        /** @var \App\Models\Traits\MatchModelTrait $match */
+
+                                    @endphp
+                                    @foreach($matches as  $match)
+
+
+
+
+                                        <div class="match-item ended justify-content-center" data-id="{{$match->id}}"
+                                             {{--data-start="{{$match->timestamp()}}"--}}
+                                             data-result="{{json_encode($match->toArray())}}">
+                                            <div class="match-order">{{$loop->iteration}}</div>
+                                            <div class="match-host">
+                                                <a href="#">{{$match->host_name}}</a>
+                                            </div>
+                                            <div class="match-host">
+                                                <a href="#">{{$match->host_score}}</a>
+                                            </div>
+                                            <div class="match-guest">
+                                                <a href="#">{{$match->guest_name}}</a>
+                                            </div>
+                                            <div class="match-guest">
+                                                <a href="#">{{$match->guest_score}}</a>
+                                            </div>
+                                            {{--<div class="match-time">{!! $match->time() !!}</div>--}}
+                                            <div class="match-status">
+                                                @if ($match->winner === 'tie')
+                                                    مساوی
+                                                @else
+                                                    <span class='d-block'>(<a class="winner-name" href="#"> <i class="icon-crown"></i> {{$match->winner}} </a>)</span>
+                                                @endif
+
+                                            </div>
+                                            <div class="match-actions step-title"  data-step="{{$step+1}}">
+                                                <button class="add-new-match"
+                                                        type="button">تعیین نتیجه
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                    @endforeach
+
+                                @endforeach
+                            @else
+                                <p>مسابقه ای وجود ندارد</p>
+                            @endif
+
+                        </div>
+
+
+                        @stack('MatchTimeConversation')
+
+
+
+                        <script>
+
+                            //Set Match Time
+                            $(document).on('click', '.set-time-grouping', function () {
+                                const match = $(this).parents('.match-item');
+                                const id = $(this).data('id');
+                                const start_at = match.data('start');
+                                let popup = '#set-time';
+                                const html = `
+    <div class="popup">
+        <div class="content box-div">
+            <div class="box-div__header">
+                <h2>تعیین زمان پایان بازی های این مرحله  </h2>
+                <i class="icon-close"></i>
+            </div>
+            <div class="box-div__form">
+                <form onsubmit="ajaxForm(this)" data-action="set-time" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST">
+                    <label>
+                        زمان شروع مسابقه
+                        <input class="pickedTime" type="hidden" name="start_at" value="${start_at}">
+                        <div id="timePicker"></div>
+                    </label>
+                    <div class="actions">
+                        <button class="success" type="submit">تنظیم زمان</button>
                     </div>
+                     <input type="hidden" name="match_id" value="set-time-grouping">
+
+                </form>
+            </div>
+        </div>
+    </div>`;
+                                $(popup).html(html);
+                                //datepicker for set time of matches
+                                $(popup).find('#timePicker').pDatepicker({
+                                    inline: true,
+                                    formatter: function (unix) {
+                                        $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
+                                    },
+                                    calendarType: 'persian',
+                                    toolbox: {
+                                        calendarSwitch: {
+                                            enabled: true
+                                        }
+                                    },
+                                    navigator: {
+                                        scroll: {
+                                            enabled: false
+                                        }
+                                    },
+                                    maxDate: new persianDate().add('month', 3).valueOf(),
+                                    minDate: new persianDate().add('hour', 1).valueOf(),
+                                    timePicker: {
+                                        enabled: true,
+                                        meridian: {
+                                            enabled: false
+                                        },
+                                        second: {
+                                            enabled: false
+                                        }
+                                    }
+                                });
+                                showPopup(popup);
+                            });
+                        </script>
+
+
+                    @endif
                 </div>
                 <div data-tabc="gallery" data-parent="edit">
                     <div class="edit-form">
@@ -383,6 +543,8 @@
                             <form method="POST"
                                   action="{{route('dashboard.competitions.action',[$competition->id,'action' => 'update-settings'])}}">
                                 @CSRF
+                                <input type="hidden" name="game_type" value="{{$competition->type}}">
+
                                 <div class="fields">
                                     <label>
                                         نام مسابقه
@@ -413,7 +575,7 @@
                                     @endif
 
 
-                                     @if($competition->canChangeAwards())
+                                    @if($competition->canChangeAwards())
 
                                         <div class="form-section-two__body">
                                             <div class="awards-notice">
@@ -462,11 +624,11 @@
                                         <textarea id="edit-rules"
                                                   name="rules">{{old('rules',$competition->rules())}}</textarea>
                                     </label>
-                               {{--     <label>
-                                        ظرفیت شرکت کننده ها
-                                        <input type="number" step="2" name="capacity"
-                                               value="{{old('capacity',$competition->capacity)}}">
-                                    </label>--}}
+                                    {{--     <label>
+                                             ظرفیت شرکت کننده ها
+                                             <input type="number" step="2" name="capacity"
+                                                    value="{{old('capacity',$competition->capacity)}}">
+                                         </label>--}}
                                     @if($user->isAdmin())
                                         <label>
                                             هزینه شرکت در مسابقه (تومان)
@@ -508,7 +670,7 @@
 
                                                 <option  value="{{$console->id}}"
                                                          @if( in_array($console->id, $competition->consoles()->get()->pluck('id')->toArray()))
-                                                             selected
+                                                         selected
                                                         @endif
                                                 >{{$console->name('en')}}</option>
                                             @endforeach
@@ -559,17 +721,17 @@
 
                                             @if($competition->is_online)
                                                 <div class="d-flex">
-                                                <input name="is_presence" value="0"
-                                                       id="c33"  {{old('is_presence',$competition->is_online==1)? 'checked':''}}
-                                                       type="radio">
-                                                <label for="c33">مسابقه آنلاین است</label>
+                                                    <input name="is_presence" value="0"
+                                                           id="c33"  {{old('is_presence',$competition->is_online==1)? 'checked':''}}
+                                                           type="radio">
+                                                    <label for="c33">مسابقه آنلاین است</label>
                                                 </div>
                                             @endif
-                                                <div class="d-flex mr-5">
-                                            <input name="is_presence" value="1" id="c3"
-                                                   {{(bool)old('is_presence',!(bool)$competition->is_online) ? 'checked':''}} type="radio">
-                                            <label for="c3">مسابقه حضوری است</label>
-                                                </div>
+                                            <div class="d-flex mr-5">
+                                                <input name="is_presence" value="1" id="c3"
+                                                       {{(bool)old('is_presence',!(bool)$competition->is_online) ? 'checked':''}} type="radio">
+                                                <label for="c3">مسابقه حضوری است</label>
+                                            </div>
 
                                         </div>
 
@@ -754,7 +916,30 @@
 
     @include('frontend.dashboard.Js.tournament_CheckAwards')
 
+    <script>
+        $(document).on('click', '.add-step-btn', function() {
+            let stepNumber = $('.step-title').length + 1;
 
+            const html = `
+        <div class="step-title mb-3" data-step="${stepNumber}">
+            <hr>
+            <button
+                    class="set-time-grouping"
+                    type="button">
+                مرحله ${stepNumber}
+            </button>
+            <hr>
+        </div>
+                                    <button class="btn btn-success text-white font-weight-bold p-2 add-new-match" style="border-radius: 5px;">
+
+اضافه کردن مسابقه
+</button>
+
+    `;
+
+            $('.matches-body').append(html);
+        });
+    </script>
     <script>
         $(document).on('click', '#postpone-button', function () {
             let popup = '#postpone-competition';
@@ -849,84 +1034,89 @@
 
         $(document).ready(function () {
             //datepicker for setting of match
+            let pickerCount = 0;
+                    @if((!$competition->isStarted() && !$competition->isHaveParticipant() && $user->id ==$competition->user_id) || $user->isAdmin() or $competition->isHaveParticipant() )
+
             const picker = $(".startAt").pDatepicker({
-                "format": "HH:mm YYYY/MM/DD",
-                formatter: function (unix) {
-                    // $('.fields input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
-                    let self = this;
-                    let pdate = new persianDate(unix);
-                    pdate.formatPersian = this.persianDigit;
-                    return pdate.format(self.format);
-                },
-                onSelect: function (unix) {
-                    // Update the hidden input with the selected Unix timestamp (in seconds)
-                    $('.startAtAlt').val(Math.floor(unix / 1000));
-                },
-
-                calendarType: 'gregorian',
-
-                toolbox: {
-                    calendarSwitch: {
-                        enabled: true
-                    }
-                },
-                navigator: {
-                    scroll: {
-                        enabled: false
-                    }
-                },
-                maxDate: new persianDate().add('month', 3).valueOf(),
-                minDate: new persianDate().add('hour', 1).valueOf(),
-                timePicker: {
-                    enabled: true,
-                    meridian: {
-                        enabled: false
+                    "format": "HH:mm YYYY/MM/DD",
+                    formatter: function (unix) {
+                        // $('.fields input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
+                        let self = this;
+                        let pdate = new persianDate(unix);
+                        pdate.formatPersian = this.persianDigit;
+                        return pdate.format(self.format);
                     },
-                    second: {
-                        enabled: false
+                    onSelect: function (unix) {
+                        // Update the hidden input with the selected Unix timestamp (in seconds)
+                        $('.startAtAlt').val(Math.floor(unix / 1000));
+                    },
+
+                    calendarType: 'gregorian',
+
+                    toolbox: {
+                        calendarSwitch: {
+                            enabled: true
+                        }
+                    },
+                    navigator: {
+                        scroll: {
+                            enabled: false
+                        }
+                    },
+                    maxDate: new persianDate().add('month', 3).valueOf(),
+                    minDate: new persianDate().add('hour', 1).valueOf(),
+                    timePicker: {
+                        enabled: true,
+                        meridian: {
+                            enabled: false
+                        },
+                        second: {
+                            enabled: false
+                        }
                     }
-                }
-            });
-            $('.pwt-btn-calendar')[1].click();
+                });
+            $('.pwt-btn-calendar')[pickerCount].click();
+            pickerCount++
             picker.setDate(parseInt($('.startAtAlt').val()) *1000 );
+                    @endif
 
             const picker2 = $(".form-game__time #form-game__time-deadline").pDatepicker({
-                "format": "HH:mm YYYY/MM/DD",
-                formatter: function(unix){
-                    // $('.form-game__time input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
-                    let self = this;
-                    let pdate = new persianDate(unix);
-                    pdate.formatPersian = this.persianDigit;
-                    return pdate.format(self.format);
-                },
-                onSelect: function (unix) {
-                    // Update the hidden input with the selected Unix timestamp (in seconds)
-                    $(".form-game__time .registrationDeadlineAlt").val(Math.floor(unix / 1000));
-                },
-                calendarType: 'gregorian',
-                toolbox: {
-                    calendarSwitch: {
-                        enabled: true
-                    }
-                },
-                navigator:{
-                    scroll:{
-                        enabled: false
-                    }
-                },
-                maxDate: new persianDate().add('month', 3).valueOf(),
-                minDate: new persianDate().add('hour', 1).valueOf(),
-                timePicker: {
-                    enabled: true,
-                    meridian: {
-                        enabled: false
+                    "format": "HH:mm YYYY/MM/DD",
+                    formatter: function(unix){
+                        // $('.form-game__time input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
+                        let self = this;
+                        let pdate = new persianDate(unix);
+                        pdate.formatPersian = this.persianDigit;
+                        return pdate.format(self.format);
                     },
-                    second: {
-                        enabled: false
+                    onSelect: function (unix) {
+                        // Update the hidden input with the selected Unix timestamp (in seconds)
+                        $(".form-game__time .registrationDeadlineAlt").val(Math.floor(unix / 1000));
+                    },
+                    calendarType: 'gregorian',
+                    toolbox: {
+                        calendarSwitch: {
+                            enabled: true
+                        }
+                    },
+                    navigator:{
+                        scroll:{
+                            enabled: false
+                        }
+                    },
+                    maxDate: new persianDate().add('month', 3).valueOf(),
+                    minDate: new persianDate().add('hour', 1).valueOf(),
+                    timePicker: {
+                        enabled: true,
+                        meridian: {
+                            enabled: false
+                        },
+                        second: {
+                            enabled: false
+                        }
                     }
-                }
-            });
-            $('.pwt-btn-calendar')[2].click();
+                });
+            $('.pwt-btn-calendar')[pickerCount].click();
             picker2.setDate(parseInt($('.form-game__time .registrationDeadlineAlt').val()) *1000 );
 
 
@@ -1047,97 +1237,97 @@
             });
             {{--//search object--}}
             {{--const search = {--}}
-                {{--params: {--}}
-                    {{--text: null--}}
-                {{--},--}}
-                {{--search: function(options, calback) {--}}
-                    {{--if (options.text === null || options.text === '') {--}}
-                        {{--return null;--}}
-                    {{--}--}}
-                    {{--//prepare data--}}
-                    {{--const data = {};--}}
-                    {{--for (let key in options) {--}}
-                        {{--if (options[key] !== null && options[key] !== '') {--}}
-                            {{--data[key] = options[key];--}}
-                        {{--}--}}
-                    {{--}--}}
-                    {{--calback(null); ///show results--}}
-                    {{--$.ajax({--}}
-                        {{--url: `https://map.ir/search/v2/`,--}}
-                        {{--data: JSON.stringify(data),--}}
-                        {{--method: 'POST',--}}
-                        {{--beforeSend: function(request) {--}}
-                            {{--request.setRequestHeader('x-api-key', '{{config('app.map_api_key')}}');--}}
-                            {{--request.setRequestHeader('content-type', 'application/json');--}}
-                        {{--},--}}
-                        {{--success: function(data, status) {--}}
-                            {{--calback(data); ///show results--}}
-                        {{--},--}}
-                        {{--error: function(error) {--}}
-                            {{--calback({ 'odata.count': 0, value: [] }); /// show results--}}
-                        {{--}--}}
-                    {{--});--}}
-                {{--},--}}
-                {{--setParams: function(key, value, onUpdate, calback) {--}}
-                    {{--this.params[key] = value;--}}
-                    {{--if (onUpdate) {--}}
-                        {{--this.search(this.params, calback);--}}
-                    {{--}--}}
-                {{--}--}}
+            {{--params: {--}}
+            {{--text: null--}}
+            {{--},--}}
+            {{--search: function(options, calback) {--}}
+            {{--if (options.text === null || options.text === '') {--}}
+            {{--return null;--}}
+            {{--}--}}
+            {{--//prepare data--}}
+            {{--const data = {};--}}
+            {{--for (let key in options) {--}}
+            {{--if (options[key] !== null && options[key] !== '') {--}}
+            {{--data[key] = options[key];--}}
+            {{--}--}}
+            {{--}--}}
+            {{--calback(null); ///show results--}}
+            {{--$.ajax({--}}
+            {{--url: `https://map.ir/search/v2/`,--}}
+            {{--data: JSON.stringify(data),--}}
+            {{--method: 'POST',--}}
+            {{--beforeSend: function(request) {--}}
+            {{--request.setRequestHeader('x-api-key', '{{config('app.map_api_key')}}');--}}
+            {{--request.setRequestHeader('content-type', 'application/json');--}}
+            {{--},--}}
+            {{--success: function(data, status) {--}}
+            {{--calback(data); ///show results--}}
+            {{--},--}}
+            {{--error: function(error) {--}}
+            {{--calback({ 'odata.count': 0, value: [] }); /// show results--}}
+            {{--}--}}
+            {{--});--}}
+            {{--},--}}
+            {{--setParams: function(key, value, onUpdate, calback) {--}}
+            {{--this.params[key] = value;--}}
+            {{--if (onUpdate) {--}}
+            {{--this.search(this.params, calback);--}}
+            {{--}--}}
+            {{--}--}}
             {{--};--}}
             {{--function showResults(results) {--}}
-                {{--if (results === null) {--}}
-                    {{--$('.search-results').text('در حال جستجو...');--}}
-                    {{--$('.search-results').show();--}}
-                {{--} else {--}}
-                    {{--let count = results['odata.count'];--}}
-                    {{--if (count > 0) {--}}
-                        {{--let html = '';--}}
-                        {{--results['value'].forEach(function(item, index) {--}}
-                            {{--html += `<div data-title="${item.title}" data-address="${--}}
-                                {{--item.address--}}
-                            {{--}" data-lat="${item.geom.coordinates[1]}" data-lon="${--}}
-                                {{--item.geom.coordinates[0]--}}
-                            {{--}" class="search-result-item">`;--}}
-                            {{--html += `<p class="search-result-item-title"><img src="https://map.ir/css/images/marker-default-white.svg"/>${--}}
-                                {{--item.title--}}
-                            {{--}</p>`;--}}
-                            {{--html += `<p class="search-result-item-address">${item.address}</p>`;--}}
-                            {{--html += `</div>`;--}}
-                        {{--});--}}
+            {{--if (results === null) {--}}
+            {{--$('.search-results').text('در حال جستجو...');--}}
+            {{--$('.search-results').show();--}}
+            {{--} else {--}}
+            {{--let count = results['odata.count'];--}}
+            {{--if (count > 0) {--}}
+            {{--let html = '';--}}
+            {{--results['value'].forEach(function(item, index) {--}}
+            {{--html += `<div data-title="${item.title}" data-address="${--}}
+            {{--item.address--}}
+            {{--}" data-lat="${item.geom.coordinates[1]}" data-lon="${--}}
+            {{--item.geom.coordinates[0]--}}
+            {{--}" class="search-result-item">`;--}}
+            {{--html += `<p class="search-result-item-title"><img src="https://map.ir/css/images/marker-default-white.svg"/>${--}}
+            {{--item.title--}}
+            {{--}</p>`;--}}
+            {{--html += `<p class="search-result-item-address">${item.address}</p>`;--}}
+            {{--html += `</div>`;--}}
+            {{--});--}}
 
-                        {{--//show results--}}
-                        {{--$('.search-results').html(html);--}}
-                        {{--$('.search-result-item').on('click', function(e) {--}}
-                            {{--let lat = e.currentTarget.getAttribute('data-lat');--}}
-                            {{--let lng = e.currentTarget.getAttribute('data-lon');--}}
-                            {{--map.addMarker({--}}
-                                {{--name: 'basic-marker',--}}
-                                {{--latlng: {--}}
-                                    {{--lat,--}}
-                                    {{--lng--}}
-                                {{--},--}}
-                                {{--icon: map.icons.blue,--}}
-                                {{--popup: false--}}
-                            {{--});--}}
-                            {{--map.map.setView({lat,lng},16);--}}
-                        {{--});--}}
-                        {{--$('.search-results').show();--}}
-                    {{--} else {--}}
-                        {{--$('.clear-seach').show();--}}
-                        {{--$('.search-results').html('<p>نتیجه ای یافت نشد</p>');--}}
-                    {{--}--}}
-                {{--}--}}
+            {{--//show results--}}
+            {{--$('.search-results').html(html);--}}
+            {{--$('.search-result-item').on('click', function(e) {--}}
+            {{--let lat = e.currentTarget.getAttribute('data-lat');--}}
+            {{--let lng = e.currentTarget.getAttribute('data-lon');--}}
+            {{--map.addMarker({--}}
+            {{--name: 'basic-marker',--}}
+            {{--latlng: {--}}
+            {{--lat,--}}
+            {{--lng--}}
+            {{--},--}}
+            {{--icon: map.icons.blue,--}}
+            {{--popup: false--}}
+            {{--});--}}
+            {{--map.map.setView({lat,lng},16);--}}
+            {{--});--}}
+            {{--$('.search-results').show();--}}
+            {{--} else {--}}
+            {{--$('.clear-seach').show();--}}
+            {{--$('.search-results').html('<p>نتیجه ای یافت نشد</p>');--}}
+            {{--}--}}
+            {{--}--}}
             {{--}--}}
             {{--//text change event handling--}}
             {{--$('#input-address').on('keyup paste', function(e) {--}}
-                {{--let text = $('#input-address').val();--}}
-                {{--if($('#input-province').val() !== ''){--}}
-                    {{--text = $('#input-province').text() + ' ' + text;--}}
-                {{--}--}}
-                {{--if (text.length > 1) {--}}
-                    {{--search.setParams('text', text, true, showResults);--}}
-                {{--}--}}
+            {{--let text = $('#input-address').val();--}}
+            {{--if($('#input-province').val() !== ''){--}}
+            {{--text = $('#input-province').text() + ' ' + text;--}}
+            {{--}--}}
+            {{--if (text.length > 1) {--}}
+            {{--search.setParams('text', text, true, showResults);--}}
+            {{--}--}}
             {{--});--}}
         });
 
@@ -1472,23 +1662,23 @@
                     }
                 });
 
-           /*     $(".deprivaion").persianDatepicker({
-                    observer: true,
-                    calendarType: 'gregorian',
-                    format: "YYYY/MM/DD",
-                    autoClose: true,
-                    toolbox: {
-                        calendarSwitch: {
-                            enabled: false
-                        }
-                    },
-                    navigator: {
-                        scroll: {
-                            enabled: false
-                        }
-                    },
-                    setDate: null // تنظیم پیش‌فرض به خالی بودن
-                });*/
+                /*     $(".deprivaion").persianDatepicker({
+                         observer: true,
+                         calendarType: 'gregorian',
+                         format: "YYYY/MM/DD",
+                         autoClose: true,
+                         toolbox: {
+                             calendarSwitch: {
+                                 enabled: false
+                             }
+                         },
+                         navigator: {
+                             scroll: {
+                                 enabled: false
+                             }
+                         },
+                         setDate: null // تنظیم پیش‌فرض به خالی بودن
+                     });*/
 
                 $('input[name=isPeriod]').on('change', function () {
                     $('.deprivaion').toggle(200);
@@ -1503,6 +1693,81 @@
         });
 
         // Set Match Result
+        $(document).on('click', '.add-new-match', function () {
+            const match = $(this).parents('.match-item');
+            const id = match.data('id');
+            let result = []
+            if (match.length>0) {
+                result = JSON.parse(match.attr('data-result'));
+            }
+
+            let step = $(this).prevAll('.step-title').first().data('step');
+            if(step ===undefined){
+                step = $(this).parent().data('step');
+
+            }
+            console.log(step)
+
+            let popup = '#set-result';
+            const html = `
+    <div class="popup">
+        <div class="content box-div">
+            <div class="box-div__header">
+                <h2>تعیین نتیجه مسابقه</h2>
+                <i class="icon-close"></i>
+            </div>
+
+            <div class="box-div__form">
+                <form onsubmit="ajaxForm(this)" data-action="add-match" action="#" method="POST" style="flex-direction: row; flex-wrap:wrap">
+                                            <input type="hidden" name="step" value="${step}">
+
+                                            <input type="hidden" name="competition_id" value="{{$competition->id}}">
+                                            <input type="hidden" name="id" value="${result.id}">
+
+
+                    <label class="col-lg-11 ml-2">
+                        اطلاعات میزبان
+                        <input type="text" name="host_name" placeholder="نام میزبان" value="${result?.host_name ?  result.host_name : ''}">
+                        <input class="host_score" type="number" name="host_score" placeholder="امتیاز میزبان" value="${result?.id ?  result.host_score : ''}">
+                    </label>
+
+                    <label class="col-lg-11">
+                        اطلاعات میهمان
+                        <input type="text" name="guest_name" placeholder="نام میهمان" value="${result?.guest_name ?  result.guest_name : ''}">
+                        <input class="guest_score" type="number" name="guest_score" placeholder="امتیاز میهمان" value="${result?.id ?  result.guest_score : ''}">
+                    </label>
+
+                    <label class="col-lg-24">
+                        برنده مسابقه
+
+                        <div class="choose-winner">
+                            <input name="winner" id="host" value="host" type="radio" ${result.winner === result.host_name ? 'checked' : ''}/>
+                            <label for="host">میزبان</label>
+
+                            <input name="winner" id="tie" value="tie" type="radio" ${result.winner === 'tie' ? 'checked' : ''}/>
+                            <label for="tie">مساوی</label>
+
+                            <input name="winner" id="guest" value="guest" type="radio" ${result.winner === result.guest_name ? 'checked' : ''}/>
+                            <label for="guest">میهمان</label>
+                        </div>
+                    </label>
+
+
+                    <div class="actions mx-auto">
+                        <button class="success" type="submit">ثبت نتیجه</button>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+    </div>
+    `;
+            $(popup).html(html);
+            showPopup(popup);
+
+        });
+
         $(document).on('click', '.set-result', function () {
             const match = $(this).parents('.match-item');
             const id = match.data('id');
@@ -1538,7 +1803,7 @@
                                         ${result.host.exists ?
                 `میزبان <a href="${result.host.url}">${result.host.displayName}</a>` :
                 `میزبان ندارد`
-            }
+                }
                                       </span>
                                         <input ${!result.host.exists ? `style="display:none" ` : `value="${result.host.score}"`}class="host_score" type="number" name="host_score">
                                     </label>
@@ -1547,7 +1812,7 @@
                                         ${result.guest.exists ?
                 `میهمان <a href="${result.guest.url}">${result.guest.displayName}</a>` :
                 `میهمان ندارد`
-            }
+                }
                                       </span>
                                         <input ${!result.guest.exists ? `style="display:none" ` : `value="${result.guest.score}"`}class="guest_score" type="number" name="guest_score">
                                     </label>
@@ -1685,6 +1950,14 @@
                 }
             },
             "new-step": (elem, data, response) => {
+                if (response.ok) {
+                    setTimeout(() => {
+                        location = "#matches";
+                        location.reload(true);
+                    }, 1000);
+                }
+            },
+            "add-match": (elem, data, response) => {
                 if (response.ok) {
                     setTimeout(() => {
                         location = "#matches";

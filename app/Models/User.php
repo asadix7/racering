@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\FrozenAssetTypes;
 use App\Enums\UserTypes;
 use App\Models\Competition\Competition;
+use App\Models\Enums\FrozenAssetStatus;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -404,6 +405,14 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(WalletTransaction::class, 'user_id', 'id');
     }
+    public function withdrawAmountOfTheDay()
+    {
+        return $this->frozenAssets()
+            ->where('type',FrozenAssetTypes::WITHDRAW_REQUEST)
+            ->where('status',FrozenAssetStatus::COMFIRTM)
+            ->whereBetween('created_at',[now()->startOfDay(),now()->endOfDay()])
+            ->sum('amount');
+    }
 
     public function comments()
     {
@@ -451,7 +460,7 @@ class User extends Authenticatable implements JWTSubject
     {
         $name = $this->displayName(false) ?? 'نام پیش‌فرض';
 
-         return "<a style='color: red' href=\"{$this->url()}\">{$name}</a>";
+        return "<a style='color: red' href=\"{$this->url()}\">{$name}</a>";
 
     }
 
@@ -528,8 +537,8 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->competitions()->withCount('participants')->get()->pluck('participants_count')
             ->reduce(function ($carry, $item) {
-            return $carry + $item;
-        }, 0);
+                return $carry + $item;
+            }, 0);
     }
 
     public function invites()
@@ -660,10 +669,10 @@ class User extends Authenticatable implements JWTSubject
     }
     public function type()
     {
-       $res = UserTypes::tryFrom(@$this->type);
+        $res = UserTypes::tryFrom(@$this->type);
 
-         return [
-             'id'   => $res?->value,
+        return [
+            'id'   => $res?->value,
              'name' => $res?->label(),
          ];
     }
@@ -788,13 +797,16 @@ class User extends Authenticatable implements JWTSubject
 
     public function allow_change_user_name()
     {
-        return Auth::user()->meta()->firstOrNew(['key' => 'AllowChangeUserName'])->value;
+        $allow = Auth::user()->meta()->firstOrNew(['key' => 'AllowChangeUserName']);
+
+        return $allow->value or Carbon::now()->diffInDays($allow->updated_at) > 60;
     }
 
 
     public function allow_change_pass()
     {
-        return Auth::user()->meta()->firstOrNew(['key' => 'AllowChangePass'])->value;
+        $allow = Auth::user()->meta()->firstOrNew(['key' => 'AllowChangePass']);
+        return $allow->value != 0;
     }
 
 
@@ -917,10 +929,10 @@ class User extends Authenticatable implements JWTSubject
     public function isFollower(int $userId)
     {
         return $this->likes()
-            ->where('action', 'follow')
-            ->where('user_id', $userId)
-            ->where('likeable_type', $this->getMorphClass())
-            ->count() > 0;
+                ->where('action', 'follow')
+                ->where('user_id', $userId)
+                ->where('likeable_type', $this->getMorphClass())
+                ->count() > 0;
     }
 
     public function checkVipDeathLineTime()
@@ -962,7 +974,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function getVIPIcon()
     {
-      return  '<i class="icon-pro" title="icon-pro"></i>';
+        return  '<i class="icon-pro" title="icon-pro"></i>';
     }
 
 
@@ -975,6 +987,28 @@ class User extends Authenticatable implements JWTSubject
     public function getGiftWallet() : float
     {
         return  (float) $this->meta()->firstOrNew(['key' => 'giftWallet'])->value;
+    }
+
+    public function amountPayFromGiftWallet()
+    {
+        $max = 200000;
+        $gift_withdraw = $this->orders()->where('driver','wallet')
+            ->whereBetween('created_at', [Carbon::now()->subDays(7), Carbon::now()])
+            ->sum('gift_withdraw');
+        return $max - $gift_withdraw;
+
+
+    }
+    public function amountPayFromWallet()
+    {
+        $max = 1000000;
+        $gift  = $this->amountPayFromGiftWallet();
+        $wallet = $this->orders()->where('driver','wallet')
+            ->whereBetween('created_at', [Carbon::now()->subDays(7), Carbon::now()])
+            ->sum('payed');
+        return $max - ($wallet - $gift);
+
+
     }
     public function updateGiftWallet( $newBalance)
     {
@@ -1115,5 +1149,19 @@ class User extends Authenticatable implements JWTSubject
 
     }
 
+    // dontHaveGameAccount
+    public function dontHaveGameAccount(Competition $competition)
+    {
 
+        if(!$competition->isOnline()){
+            return false;
+        }
+
+        $competition_consoles = $competition->consoles()->get()->pluck("id");
+
+        if ($this->profileGames->whereIn('console_id', $competition_consoles)->count() <= 0) {
+            return true;
+        }
+        return false;
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Competition\Competition;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Enums\TweetTypes;
 
 class Tweet extends Model
 {
@@ -26,6 +27,7 @@ class Tweet extends Model
     ];
     protected $casts = [
         'content' => 'array',
+            'type' => TweetTypes::class,
     ];
 
     public function media()

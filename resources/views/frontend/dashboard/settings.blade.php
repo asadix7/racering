@@ -294,12 +294,12 @@
                     <!-- Step 1: Personal Information -->
                     <div class="step-container {{ old('step', 1) == 1 ? 'active' : '' }}" data-step="1">
                         <label for="input-username">نام کاربری
-                            @if($user->allow_change_user_name()==1)
+                            @if($user->allow_change_user_name()==1 or is_null($user->allow_change_user_name()))
                                 <input id="input-username" name="username" type="text" placeholder="نام کاربری" value="{{ old('username', $user->username) }}">
                             @else
                                 <input id="input-username" disabled type="text" placeholder="نام کاربری" value="{{ old('username', $user->username) }}">
+                                <span class="icon-checkd2"></span>
                             @endif
-                            <span class="icon-checkd2"></span>
                         </label>
                         <label for="input-name">نام نمایشی
                             <input id="input-name" name="displayName" type="text" placeholder="نام نمایشی خود را وارد نمایید" value="{{ old('displayName', $user->displayName(false)) }}">
@@ -1047,6 +1047,38 @@
 
 
         </div>
+
+            <div class="overlay {{request()->has('register') ? 'd-block' : 'd-none'}}">
+                <div class="popup">
+                    <div class="content box-div ">
+                        <form method="POST" action="{{route('dashboard.settings.account.update')}}">
+                            @csrf
+                            <div class="box-div__header">
+                                <h2>تعیین نام نمایشی</h2>
+                                <i class="icon-close"></i>
+                            </div>
+                                <div class="box-div__alert-text">
+                                    <em>
+                                        <i class="icon-alert"></i>
+                                        لطفا نام نمایشی خود را تعیین نمایید
+                                    </em>
+                                </div>
+                            <input type="hidden" name="redirect" value="{{request()->redirect}}">
+
+                            <div class="box-div__final-amount mx-auto" style="width: 250px;">
+
+                                        <input class="off-coupon" style="border: 1px solid;"
+                                               name="displayName" required placeholder="نام نمایشی">
+                                <input type="hidden" name="register" value="1">
+                                        <button type="submit" style="width:100px;padding: 10px 0 10px 0;font-size:16px">
+
+
+                                            ذخیره
+</button>
+                            </div>
+                        </form>
+                    </div>
+        </div>
     </div>
 @endsection
 
@@ -1058,6 +1090,7 @@
 
 
         $(document).ready(function(){
+
             $(document).on("click", '.confirmable', function (e) {
                 e.preventDefault();
                 Swal.fire({

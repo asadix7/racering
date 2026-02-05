@@ -141,7 +141,7 @@ class RegisterController extends Controller
 
 
         if ($res) {
-            return redirect()->route('register.verify.token')->with(['success' => 'پیامک برای شما ارسال شد', 'username' => $username]);
+            return redirect()->route('register.verify.token', ['redirect'=>$request->redirect])->with(['success' => 'پیامک برای شما ارسال شد', 'username' => $username]);
         }
 
 
@@ -271,8 +271,13 @@ class RegisterController extends Controller
                 $user_collection->meta()->UpdateOrCreate(['key' => 'AllowChangePass'], ['value' => true]);
                 $message = "لطفا رمز خود را تغییر بدید";
             }
+            $redirectUrl = request()->redirect; // Get the value of the 'redirect' query parameter
+            $parameters = ['register'=>true];
+            if ($redirectUrl){
+                return redirect()->route($redirectUrl)->with(['success' => $message]);
 
-            return redirect()->route('dashboard.settings')->with(['success' => $message]);
+            }
+            return redirect()->route('competitions',$parameters)->with(['success' => $message]);
         }
     }
 

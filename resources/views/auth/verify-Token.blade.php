@@ -73,7 +73,7 @@
                 </span>
                     <input type="hidden" value="{{ $request_for }}" name="request_for">
                 </div>
-
+                <input type="hidden" name="redirect" value="{{request()->redirect}}">
                 <div class="login__btn-buttom-login login__btn-buttom-login--btn-login-code">
 
 

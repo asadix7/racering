@@ -27,9 +27,9 @@ class FrozenAssetTypes
             case self::PROFILE_COMPETITION:
                 return 'سهم شمااز شرکنندگان مسابقه';
             case self::DISCOUNT:
-                return 'بلاک شده بخاطر  ساخت کد تخیفیف شرکت در مسابقه';
+                return 'بلاک شده بخاطر  ساخت کد تخفیف شرکت در مسابقه';
             case self::ADMINBLOCK:
-                return 'تسوط ادیمن مسدود شده ';
+                return 'توسط ادمین مسدود شده ';
             default:
                 return 'وضعیت نامعتبر';
         }

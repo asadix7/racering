@@ -32,7 +32,7 @@ class NewStepCompetitionCommand implements Command
     protected $request;
     private $competition;
 
-    protected CompetitionService  $competitionService;
+protected CompetitionService  $competitionService;
 
 
     /**
@@ -120,6 +120,7 @@ class NewStepCompetitionCommand implements Command
 
         $this->invokeNotificationForLosersEliminationMatch($competition, $LoserPlayers);
 
+
         //Check Game finish  Create New Matches
         if ($winners->count() === 1) {
             // end tournament action
@@ -128,21 +129,36 @@ class NewStepCompetitionCommand implements Command
         } else {
             //Save Records with proper bracket pairing
             $records = [];
-
+            $third_match = $winners->count()==2 and $competition->third_place;
             // Pair winners in bracket order: (1st,2nd), (3rd,4th), (5th,6th), etc.
             // This ensures that winners from adjacent matches in the bracket face each other
             // Example: Winner of Match1 vs Winner of Match2, Winner of Match3 vs Winner of Match4
             for ($i = 0; $i < $winners->count(); $i += 2) {
+                if($third_match){
+                    $player1 = $LoserPlayers->get($i);
+                    $player2 = $LoserPlayers->get($i + 1);
+                    if ($player1 && $player2) {
+                        $records[] = [
+                            'step'     => $newStep,
+                            'host_id'  => $player1['participant_id'],
+                            'guest_id' => $player2['participant_id'],
+                            'is_third_place' => 1,
+                        ];
+                    }
+                }
                 $player1 = $winners->get($i);
                 $player2 = $winners->get($i + 1);
 
                 if ($player1 && $player2) {
                     $records[] = [
-                        'step'     => $newStep,
+                        'step'     => $third_match ? $newStep+1 : $newStep,
                         'host_id'  => $player1['player']->id,
                         'guest_id' => $player2['player']->id,
                     ];
                 }
+
+
+
             }
 
             // Create matches one by one with incremental timestamps to maintain bracket order
@@ -157,7 +173,6 @@ class NewStepCompetitionCommand implements Command
                 $match = $competition->matches()->create($record);
                 $newMatches->push($match);
             }
-
             if ($newMatches->count() === 1) { // Last Match
                 $newMatches->first()->update(['is_final' => 1]);
             }
@@ -264,13 +279,13 @@ class NewStepCompetitionCommand implements Command
         }
 
 
-      /*  foreach ($topTeamsFromEachGroup as $groupName => $Players) {
-            foreach ($Players as $Player) {
-                $participantObjectModel = Participant::firstWhere(['id' => $Player["participant_id"]]);
-                // Create Elimination Game for Participants
-                event(new CreateEliminationMatches($participantObjectModel));
-            }
-        }*/
+        /*  foreach ($topTeamsFromEachGroup as $groupName => $Players) {
+              foreach ($Players as $Player) {
+                  $participantObjectModel = Participant::firstWhere(['id' => $Player["participant_id"]]);
+                  // Create Elimination Game for Participants
+                  event(new CreateEliminationMatches($participantObjectModel));
+              }
+          }*/
 
     }
 

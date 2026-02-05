@@ -70,6 +70,11 @@
         </div>
     </div>
     <!-- New User Modal -->
+    <!--Selectize Js-->
+    <script src="{{asset('assets/admin/plugins/selectize/selectize.js')}}"></script>
+    <!--Select2 Js-->
+    <script src="{{asset('assets/admin/plugins/select2/js/select2.min.js')}}"></script>
+    <script src="{{asset('assets/admin/js/select2.js')}}"></script>
 
 <script>
     function newUser(){

@@ -135,30 +135,34 @@ class SettingController extends Controller
     public function updateSettings(Request $request)
     {
         $validations = [
-            'displayName'         => ['nullable', 'string', 'max:24', new Filtering()],
-            'email'               => ['nullable', 'email:rfc,dns', 'regex:/^([a-z0-9\+_\-]+)(\.[a-z0-9\+_\-]+)*@([a-z0-9\-]+\.)+[a-z]{2,6}$/ix'],
-            'phone'               => ['nullable', 'numeric', new PhoneNumber()],
-            'avatar'              => ['nullable', 'file', 'max:2048', 'mimes:png,jpg,jpeg'],
-            'biography'           => ['nullable', 'string', 'max:255', new Filtering()],
-            'email_chats'         => ['nullable', 'string', 'in:on,off'],
+            'displayName' => ['nullable', 'string', 'max:24', new Filtering()],
+            'email' => ['nullable', 'email:rfc,dns', 'regex:/^([a-z0-9\+_\-]+)(\.[a-z0-9\+_\-]+)*@([a-z0-9\-]+\.)+[a-z]{2,6}$/ix'],
+            'phone' => ['nullable', 'numeric', new PhoneNumber()],
+            'avatar' => ['nullable', 'file', 'max:2048', 'mimes:png,jpg,jpeg'],
+            'biography' => ['nullable', 'string', 'max:255', new Filtering()],
+            'email_chats' => ['nullable', 'string', 'in:on,off'],
             'email_notifications' => ['nullable', 'string', 'in:on,off'],
-            'feed_subscription'   => ['nullable', 'string', 'in:on,off'],
-            'socials'             => ['nullable', 'array'],
-            'socials.*'           => ['nullable', 'string', 'max:255'],
+            'feed_subscription' => ['nullable', 'string', 'in:on,off'],
+            'socials' => ['nullable', 'array'],
+            'socials.*' => ['nullable', 'string', 'max:255'],
         ];
 
-
-        if (!$this->user->change_state) {
-            $validations += [
-                'province' => ['nullable', 'integer', 'exists:provinces,id'],
-            ];
-        }
-        if (!$this->user->change_city) {
+        if (!$request->has('register'))
+        {
+            if (!$this->user->change_state)
+            {
+                $validations += [
+                    'province' => ['nullable', 'integer', 'exists:provinces,id'],
+                ];
+            }
+        if (!$this->user->change_city)
+        {
             $validations += [
                 'city' => ['nullable', 'integer', 'exists:cities,id'],
             ];
         }
-        if (!$this->user->change_gender) {
+        if (!$this->user->change_gender)
+        {
             $validations += [
                 'gender' => ['required'],
             ];
@@ -166,44 +170,56 @@ class SettingController extends Controller
 
 
         $gameUsername = $request->input('gameUsername');
-        if ($gameUsername) {
+        if ($gameUsername)
+        {
             $validations += [
-                'gameid.*'   => 'required|exists:games,id',
+                'gameid.*' => 'required|exists:games,id',
                 'gameUsername.*' => 'required|unique:user_profile_games,account_name',
             ];
         }
 
         $wantChangeUserName = false;
-        if ($this->user->allow_change_user_name()) {
+        if (in_array($this->user->allow_change_user_name(), [1, null]))
+        {
             //username
-            if ($this->user->username != $request->get('username')) {
+            if ($this->user->username != $request->get('username') and !$request->has('register'))
+            {
                 $wantChangeUserName = true;
                 $validations['username'] = ['required', 'string', 'max:64', 'min:3', 'unique:users', new Username()];
             }
         }
 
-
-
+    }
         $validator = Validator::make($request->all(), $validations);
         if ($validator->fails()) {
             $errors = $validator->messages();
             return back()->withErrors($errors);
         }
 
-        try {
-            if ($gameUsername) {
-                $gameIds = $request->input('gameid');
-                foreach ($gameIds as $key => $gameId) {
-                    UserProfileGame::create([
-                        'user_id'      => $this->user->id, // شناسه کاربر
-                        'console_id'   => $gameId,
-                        'account_name' => $gameUsername[$key],
-                    ]);
+        try
+        {
+            if (!$request->has('register'))
+            {
+                if ($gameUsername)
+                {
+                    $gameIds = $request->input('gameid');
+                    foreach ($gameIds as $key => $gameId)
+                    {
+                        UserProfileGame::create([
+                            'user_id' => $this->user->id, // شناسه کاربر
+                            'console_id' => $gameId,
+                            'account_name' => $gameUsername[$key],
+                        ]);
+                    }
                 }
             }
-            if($wantChangeUserName){
-                $this->user->meta()->UpdateOrCreate(['key' => 'AllowChangeUserName'], ['value' => 0]);
-                $this->user->username = $request->get('username');
+            if (!$request->has('register'))
+            {
+                if ($wantChangeUserName)
+                {
+                    $this->user->meta()->UpdateOrCreate(['key' => 'AllowChangeUserName'], ['value' => 0]);
+                    $this->user->username = $request->get('username');
+                }
             }
             #Update the new Password
             if ($request->has('new_password')) {
@@ -215,6 +231,7 @@ class SettingController extends Controller
             if ($request->has('displayName')) {
                 $this->user->displayName = $request->get('displayName');
             }
+
             //email
             if ($request->has('email') && is_null($this->user->email_verified_at)) {
                 $this->user->email = $request->get('email');
@@ -223,6 +240,7 @@ class SettingController extends Controller
             if ($request->has('phone') && is_null($this->user->phone_verified_at)) {
                 $this->user->phone = $request->get('phone');
             }
+
             //province
             $this->check_allow_change_state($request);
             //city
@@ -285,7 +303,12 @@ class SettingController extends Controller
                 $this->user->socials = $socials;
             }
             $this->user->save();
+            $redirectUrl = request()->query('redirect'); // Get the value of the 'redirect' query parameter
 
+            if ($redirectUrl){
+                return Redirect::to($redirectUrl);
+
+            }
             return Redirect::route('dashboard.settings')->with('message', 'با موفقیت ویرایش شد');
 
         }

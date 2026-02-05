@@ -275,8 +275,25 @@ class UserController extends Controller
 
         $userRestrictions = $user->userRestrictions()->select("restriction_type")->get()->pluck("restriction_type")->toArray();
 
+        $walletTransactions = $user->wallTransactions()->latest()->paginate(20)->withQueryString();
+        $checkouts = FrozenAssets::where(['frozen_assets.type' => 'withdraw_request'])
+            ->join('users', function ($join) {
+                $join->on('users.id', '=', 'frozen_assets.user_id');
+            })
+            ->leftJoin('cards', function ($join) {
+                $join->on('users.id', '=', 'cards.user_id');
+            })
+            ->leftJoin('meta', function ($join) {
+                $join->on('meta.metable_id', '=', 'frozen_assets.id')
+                    ->where('meta.metable_type', '=', morphName(FrozenAssets::class))
+                    ->where('meta.key', '=', 'result');
+            })->where('frozen_assets.user_id',$user->id)
+            ->groupBy('frozen_assets.id')
+            ->select('frozen_assets.*', 'meta.value', 'users.username', 'users.fname', 'users.lname', 'users.email', 'users.phone', 'users.displayName', 'cards.name', 'cards.iban', 'cards.account_number')
+            ->orderByRaw('frozen_assets.status=1 DESC,frozen_assets.created_at DESC')
+            ->paginate(10)->withQueryString();
 
-
+        $orders = $user->orders()->with("competitions")->latest()->paginate(20)->withQueryString();
         return view('admin.user', [
             'user'             => $user,
             'tweets'           => $tweets,
@@ -290,6 +307,9 @@ class UserController extends Controller
             'cards'            => $user->cards()->orderByRaw('status = 1 DESC,created_at DESC')->get(),
             'documents'        => $user->identity()->orderByRaw('status = 1 DESC,created_at DESC')->get(),
             'ticketCategories' => $ticketCategories,
+            'walletTransactions' => $walletTransactions,
+            'checkouts' => $checkouts,
+            'orders' => $orders,
         ]);
     }
 
@@ -626,6 +646,8 @@ class UserController extends Controller
     {
         if (auth()->id() != $id && $id != '1') {
             $user = User::find($id);
+            $user->username = 'deleted'.$id;
+            $user->save();
             $user->delete();
             return Redirect::route('admin.users.all')->with('status', 'کاربر با موفقیت حذف شد');
         } else {
@@ -657,7 +679,7 @@ class UserController extends Controller
                 'data' => json_encode(["walletBalance"=>$user->wallet ]),
                 'user_id' => $user->id,
                 'amount' => convert2english($adminBlock),
-                'description' => ' بلاک شدن  توسط ادیمن',
+                'description' => ' بلاک شدن  توسط ادمین',
                 'type' => WalletTransaction::DEBIT, // برداشت از کیف پول
                 'transactionable_id' => $freezeAsset->id,
                 'transactionable_type' => morphName($freezeAsset),
@@ -677,7 +699,7 @@ class UserController extends Controller
                     'data' => json_encode(["walletBalance"=> $user->wallet - $assetAmount ]),
                     'user_id' => $user->id,
                     'amount' => $assetAmount,
-                    'description' => 'آزاد شدن  توسط ادیمن',
+                    'description' => 'آزاد شدن  توسط ادمین',
                     'type' => WalletTransaction::CREDIT, // برداشت از کیف پول
                     'transactionable_id' => $asset->id,
                     'transactionable_type' => morphName($asset),

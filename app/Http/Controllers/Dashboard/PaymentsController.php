@@ -17,6 +17,7 @@ use App\Services\Order\OrderService;
 use App\Services\OTPService;
 use App\Services\Payment\PaymentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -112,7 +113,7 @@ class PaymentsController extends Controller
             ],
         );
 
-        $receiver = User::query()->select("phone","username","email","phone","displayName","id")
+        $receiver = User::query()->select("phone","username","email","phone","displayName","id","created_at")
             ->where('username', $request->userInfo)
             //->orWhere('phone', $request->userInfo)
             ->first();
@@ -120,12 +121,53 @@ class PaymentsController extends Controller
         if (!$receiver) {
             return Redirect::back()->withErrors(['message' => 'کاربری با این اطلاعات یافت نشد.']);
         }
+        if ($identified = $receiver->meta()->where(['key' => 'identified'])->first())
+        {
+            if ($identified->value!=1){
+                return Redirect::back()->withErrors(['message' => 'ارسال هدیه به کاربران احراز هویت نشده امکان‌پذیر نیست ']);
 
+            }
+        }
+        if ($receiver->created_at->gt(Carbon::now()->subHours(48))) {
+            return Redirect::back()->withErrors(['message' => 'امکان ارسال هدیه به کاربرانی که کمتر از ۴۸ ساعت از عضویت آن‌ها گذشته وجود ندارد.']);
 
+        }
         if (!$this->haveUserBalance($request->requestAmount)) {
             return Redirect::back()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
         }
+        $todayTransactions = WalletTransaction::where('description', 'کسر مبلغ   برای شارژ هدیه')
+            ->where('user_id', $this->user->id)
+            ->whereDate('created_at', Carbon::today());
+        $todayTransactionsAmount = $todayTransactions->sum('amount') + $request->requestAmount;
 
+        $last7DaysTransactions = WalletTransaction::where('description', 'کسر مبلغ   برای شارژ هدیه')
+                ->where('user_id', $this->user->id)
+                ->whereBetween('created_at', [Carbon::now()->subDays(7), Carbon::now()]);
+        $last30DaysTransactions = WalletTransaction::where('description', 'کسر مبلغ   برای شارژ هدیه')
+            ->where('user_id', $this->user->id)
+            ->whereBetween('created_at', [Carbon::now()->subMonth(), Carbon::now()]);
+        if ($last7DaysTransactions->where('transactionable_id',$receiver->id)->exists()){
+            return Redirect::back()->withErrors(['message' => 'به هر نفر در هفته فقط یک بار امکان ارسال هدیه وجود دارد']);
+
+        }
+        if ($todayTransactions->groupBy('transactionable_id')->get()->count() >=3){
+            return Redirect::back()->withErrors(['message' => 'سقف تعداد ارسال هدیه در روز ۳ نفر است.']);
+
+
+        }
+        if ($last7DaysTransactions->groupBy('transactionable_id')->get()->count() >= 10){
+            return Redirect::back()->withErrors(['message' => 'سقف تعداد ارسال هدیه در هفته ۱۰ نفر است.']);
+
+
+        }
+        if ($last30DaysTransactions->count() >=14){
+            return Redirect::back()->withErrors(['message' => 'سقف تعداد ارسال هدیه در ماه ۱۴ بار است.']);
+        }
+             $last7DaysTransactionsAmount = $last7DaysTransactions->sum('amount') + $request->requestAmount;
+        if ($todayTransactionsAmount > 500000 or $last7DaysTransactionsAmount > 2000000){
+            return Redirect::back()->withErrors(['message' => 'سقف انتقال پول برای هر شخص روزانه ۵۰۰ هزار تومان و در هفته ۲ میلیون تومان می باشد']);
+
+        }
         $receiver_item = $this->user->phone;
         //$receiver_item ="09374856772";
         $Otp_type = 0; //Send
@@ -163,6 +205,9 @@ class PaymentsController extends Controller
 
         if (!$this->haveUserBalance($request->requestAmount)) {
             return Redirect::back()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
+        }
+        if ($this->user->withdrawAmountOfTheDay() + $request->requestAmount > 50000000) {
+            return Redirect::back()->withErrors(['message' => 'سقف برداشت روزانه ۵۰ میلیون تومان است']);
         }
 
         $receiver_item = $this->user->phone;
@@ -304,8 +349,6 @@ class PaymentsController extends Controller
 
         /** @var User $receiverUserModel */
         $receiverUserModel = User::query()->find($request->get("receiverID"));
-
-
 
         /** @var OrderService $orderService */
         $orderService = app()->make(OrderService::class);

@@ -244,7 +244,7 @@
 
                                             @endif
                                             <a href="{{$competition->url()}}">
-                                                @if($competition->status==1 and $competition->registrationDeadlinePassed())
+                                                @if($competition->status==1 and $competition->remainingCapacity() > 0 and $competition->registrationDeadlinePassed())
                                                     در انتظار شروع
                                                     @else
                                                 {{$competition->status()['name']}}

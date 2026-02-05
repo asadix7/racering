@@ -32,6 +32,7 @@ class Matches extends Model
         'start_at',
         'end_at',
         'is_final',
+        'is_third_place',
         'created_at',
         'updated_at',
         'should_finish_at',

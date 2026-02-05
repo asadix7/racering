@@ -51,7 +51,7 @@ private Validator $validator;
             $this->competitionService->editCompetition($this->request, $competition, $this->user);
             if ($competition->wasChanged('start_at') and $competition->isHaveParticipant())
             {
-                if ($competition->start_at_update_count < 3)
+                if ($competition->start_at_update_count < 3 and !isAdmin())
                 {
                     $competition->start_at_update_count += 1;
                     $competition->save();
@@ -78,9 +78,11 @@ private Validator $validator;
     private function calcDelayFee($competition, $penaltyPercent)
     {
         $frozenAsset = $competition->creator()->frozenAssetsForCancellation($competition->id);
-        $penalty = ($frozenAsset->amount * $penaltyPercent) / 100;
-        $frozenAsset->amount = $frozenAsset->amount - $penalty;
-        $frozenAsset->save();
+        if($frozenAsset){
+            $penalty = ($frozenAsset->amount * $penaltyPercent) / 100;
+            $frozenAsset->amount = $frozenAsset->amount - $penalty;
+            $frozenAsset->save();
+        }
     }
 
 }

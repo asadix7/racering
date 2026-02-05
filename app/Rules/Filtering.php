@@ -4,38 +4,39 @@ namespace App\Rules;
 
 use App\Models\BadWord;
 use Illuminate\Contracts\Validation\Rule;
-use Illuminate\Support\Str;
 
 class Filtering implements Rule
 {
-    /**
-     * Create a new rule instance.
-     *
-     * @return void
-     */
-    public function __construct()
-    {
-        //
-    }
-
-    /**
-     * Determine if the validation rule passes.
-     *
-     * @param string $attribute
-     * @param mixed $value
-     * @return bool
-     */
     public function passes($attribute, $value)
     {
         $badWords = BadWord::all()->pluck('words')->toArray();
-        return !Str::contains($value, $badWords);
+
+        foreach ($badWords as $word) {
+            if ($this->containsBadWord($value, $word)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
-    /**
-     * Get the validation error message.
-     *
-     * @return string
-     */
+    protected function containsBadWord(string $haystack, string $badWord): bool
+    {
+        // تبدیل کلمه به کاراکترهای یونیکد (برای فارسی ضروری است)
+        $chars = preg_split('//u', $badWord, -1, PREG_SPLIT_NO_EMPTY);
+
+        // هر حرف را escape می‌کنیم
+        $escaped = array_map(fn($c) => preg_quote($c, '/'), $chars);
+
+    // بین حروف اجازهٔ هر تعداد کاراکتر غیرحرف Unicode می‌دهیم (مثل فاصله، punctuation...)
+    // \P{L} = هر چیزی که حرف نیست
+    $pattern = implode('\P{L}*', $escaped);
+
+    // با فلگ u برای یونیکد
+    return (bool) preg_match("/$pattern/iu", $haystack);
+}
+
+
     public function message()
     {
         return 'کلمات غیر مجاز';

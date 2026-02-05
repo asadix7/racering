@@ -24,7 +24,7 @@ class BuyTicketCommand implements Command
 
     public const LOG_PER_PAGE = 15;
 
-    protected ?User $user;
+protected ?User $user;
     protected $request;
     private $selectedTime;
 
@@ -44,7 +44,25 @@ class BuyTicketCommand implements Command
         $this->user = Auth::user();
 
         $this->intiValidator($competition);
+        $displayName= $this->request->displayName;
+        if (isset($displayName))
+        {
+            $this->user->update(['displayName'=>$displayName]);
+        }
+        $id= $this->request->platformId;
+        if (isset($id))
+        {
+            $competition_consoles = $competition->consoles()->get()->pluck("id");
 
+            foreach($competition_consoles as $console_id){
+            $console = $this->user->profileGames()->where('console_id',$console_id)->first();
+            if(!$console)
+            {
+                $this->user->profileGames()->create(['console_id'=> $console_id, 'account_name'=>$id]);
+
+            }
+        }
+        }
         /** @var WalletController $payment */
         $payment = app()->make(WalletController::class);
 
@@ -52,8 +70,8 @@ class BuyTicketCommand implements Command
 
 
         $result = $payment->pay($this->request);
-            $this->FrozenAssetsForEntrance($competition,$competition->creator(),$this->request->amount);
-            return $result;
+        $this->FrozenAssetsForEntrance($competition,$competition->creator(),$this->request->amount);
+        return $result;
 
     }
 
@@ -63,7 +81,7 @@ class BuyTicketCommand implements Command
         $current_user = $this->user;
 
         if(empty($current_user)){
-            throw new Exception("لطفا ابتدا لاگین کنید ");
+            throw new Exception("لطفا به حساب کاربری خود وارد شوید یا ثبت‌نام کنید");
 
         }
 
@@ -73,9 +91,9 @@ class BuyTicketCommand implements Command
 
         }
 
-        if ($this->dontHaveGameAccount($competition, $current_user)) {
-            throw new Exception("شما برای این بازی در پروفایل خود اکانتی  تعریف نکردید");
-        }
+//        if ($this->dontHaveGameAccount($competition, $current_user)) {
+//            throw new Exception("شما برای این بازی در پروفایل خود اکانتی  تعریف نکردید");
+//        }
 
 
 
@@ -128,17 +146,17 @@ class BuyTicketCommand implements Command
     private function dontHaveGameAccount(Competition $competition, $current_user)
     {
 
-       if(!$competition->isOnline()){
-           return false;
-       }
+        if(!$competition->isOnline()){
+            return false;
+        }
 
-       $competition_consoles = $competition->consoles()->get()->pluck("id");
+        $competition_consoles = $competition->consoles()->get()->pluck("id");
 
         /** @var User $current_user */
         if ($current_user->profileGames->whereIn('console_id', $competition_consoles)->count() <= 0) {
-            return false;
+            return true;
         }
-        return true;
+        return false;
     }
 
 
@@ -171,7 +189,7 @@ class BuyTicketCommand implements Command
             $requested_retries = (int) $this->request->get('retries');
 
 
-            if ( ($countOfTicketsOrdered + $requested_retries  ) > $maxChances) {
+            if ( ($countOfTicketsOrdered + $requested_retries  ) > $maxChances + 1) {
                 throw new \Exception(
                     sprintf(
                         'شما فقط می‌توانید %d بار دیگر در این مسابقه ثبت‌نام کنید.',
@@ -193,7 +211,6 @@ class BuyTicketCommand implements Command
 
 
             $price = $competition->price(['retries' => $selected_index]);
-
             $this->request->merge([
                 'retries' => $this->request->get('retries'),
                 'data'   => ['retries' => $this->request->get('retries')],

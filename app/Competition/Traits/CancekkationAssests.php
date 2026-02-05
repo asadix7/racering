@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Log;
  * restrictions, and platforms to a Competition object. It leverages the services
  * defined in the CompetitionDependencies container for these operations.
  */
-trait CompetitionDependencyGetters
+trait CancekkationAssests
 {
     protected function addAwardsToCompetition($Competition, $awards)
     {
