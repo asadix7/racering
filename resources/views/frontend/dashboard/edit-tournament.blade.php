@@ -1710,58 +1710,57 @@
 
             let popup = '#set-result';
             const html = `
-    <div class="popup">
-        <div class="content box-div">
-            <div class="box-div__header">
-                <h2>تعیین نتیجه مسابقه</h2>
-                <i class="icon-close"></i>
-            </div>
-
-            <div class="box-div__form">
-                <form onsubmit="ajaxForm(this)" data-action="add-match" action="#" method="POST" style="flex-direction: row; flex-wrap:wrap">
-                                            <input type="hidden" name="step" value="${step}">
-
-                                            <input type="hidden" name="competition_id" value="{{$competition->id}}">
-                                            <input type="hidden" name="id" value="${result.id}">
-
-
-                    <label class="col-lg-11 ml-2">
-                        اطلاعات میزبان
-                        <input type="text" name="host_name" placeholder="نام میزبان" value="${result?.host_name ?  result.host_name : ''}">
-                        <input class="host_score" type="number" name="host_score" placeholder="امتیاز میزبان" value="${result?.id ?  result.host_score : ''}">
-                    </label>
-
-                    <label class="col-lg-11">
-                        اطلاعات میهمان
-                        <input type="text" name="guest_name" placeholder="نام میهمان" value="${result?.guest_name ?  result.guest_name : ''}">
-                        <input class="guest_score" type="number" name="guest_score" placeholder="امتیاز میهمان" value="${result?.id ?  result.guest_score : ''}">
-                    </label>
-
-                    <label class="col-lg-24">
-                        برنده مسابقه
-
-                        <div class="choose-winner">
-                            <input name="winner" id="host" value="host" type="radio" ${result.winner === result.host_name ? 'checked' : ''}/>
-                            <label for="host">میزبان</label>
-
-                            <input name="winner" id="tie" value="tie" type="radio" ${result.winner === 'tie' ? 'checked' : ''}/>
-                            <label for="tie">مساوی</label>
-
-                            <input name="winner" id="guest" value="guest" type="radio" ${result.winner === result.guest_name ? 'checked' : ''}/>
-                            <label for="guest">میهمان</label>
-                        </div>
-                    </label>
-
-
-                    <div class="actions mx-auto">
-                        <button class="success" type="submit">ثبت نتیجه</button>
-                    </div>
-
-                </form>
-            </div>
-
+<div class="popup">
+    <div class="content box-div">
+        <div class="box-div__header">
+            <h2>تعیین نتیجه مسابقه</h2>
+            <i class="icon-close"></i>
         </div>
+
+        <div class="box-div__form">
+            <form onsubmit="ajaxForm(this)" data-action="set-result" action="#" method="POST" style="flex-direction: row; flex-wrap:wrap">
+                <input type="hidden" name="step" value="${step}">
+                <input type="hidden" name="competition_id" value="{{$competition->id}}">
+
+                <input type="hidden" name="match_id" value="${result.id}">
+
+                <label class="col-lg-11 ml-2">
+                    اطلاعات میزبان
+                    <input type="text" name="host_name" placeholder="نام میزبان" value="${result?.host_name ?  result.host_name : ''}">
+                    <input class="host_score" type="number" name="host_score" placeholder="امتیاز میزبان" value="${result?.id ?  result.host_score : ''}">
+                </label>
+
+                <label class="col-lg-11">
+                    اطلاعات میهمان
+                    <input type="text" name="guest_name" placeholder="نام میهمان" value="${result?.guest_name ?  result.guest_name : ''}">
+                    <input class="guest_score" type="number" name="guest_score" placeholder="امتیاز میهمان" value="${result?.id ?  result.guest_score : ''}">
+                </label>
+
+                <label class="col-lg-24">
+                    برنده مسابقه
+
+                    <div class="choose-winner">
+                        <input name="winner" id="host" value="host" type="radio" ${result.winner === result.host_name ? 'checked' : ''}/>
+                        <label for="host">میزبان</label>
+
+                        <input name="winner" id="tie" value="tie" type="radio" ${result.winner === 'tie' ? 'checked' : ''}/>
+                        <label for="tie">مساوی</label>
+
+                        <input name="winner" id="guest" value="guest" type="radio" ${result.winner === result.guest_name ? 'checked' : ''}/>
+                        <label for="guest">میهمان</label>
+                    </div>
+                </label>
+
+
+                <div class="actions mx-auto">
+                    <button class="success" type="submit">ثبت نتیجه</button>
+                </div>
+
+            </form>
+        </div>
+
     </div>
+</div>
     `;
             $(popup).html(html);
             showPopup(popup);
@@ -1965,17 +1964,17 @@
                     }, 1000);
                 }
             },
-            "set-match-time": (elem,data,response) => {
-                if (response.ok) {
-                    setTimeout(() => {
-                        location = "#matches";
-                        if(response.isLeague){
-                            location = "#matches?id="+response.isLeague;
-                        }
-                        location.reload(true);
-                    }, 1000);
-                }
-            },
+            // "set-match-time": (elem,data,response) => {
+            //     if (response.ok) {
+            //         setTimeout(() => {
+            //             location = "#matches";
+            //             if(response.isLeague){
+            //                 location = "#matches?id="+response.isLeague;
+            //             }
+            //             location.reload(true);
+            //         }, 1000);
+            //     }
+            // },
             "shuffle": (elem, data, response) => {
                 if (response.ok) {
                     setTimeout(() => {
@@ -1999,7 +1998,56 @@
 
                 }
             },
+                "set-result": (elem, data, response) => {
+                    if (response.ok) {
+                        // Close standard popups and SweetAlerts
+                        // if (typeof Swal !== 'undefined') Swal.close();
 
+                        // Close your custom popup UI
+                        if (typeof closePopup === 'function') {
+                            closePopup('#set-result');
+                        } else {
+                            $('.popup').remove(); // Or however you currently close your popup
+                        }
+
+                        // The backend is sending match_id inside data
+                        let matchId = response.data.match_id;
+                        let matchContainer = $(`#match-row-${matchId}`).length ? $(`#match-row-${matchId}`) : $(`.match-item[data-id=${matchId}]`);
+
+                        if (matchContainer.length) {
+                            // 1. Update the UI scores dynamically
+                            matchContainer.find('.host-score-display').text(data.get('host_score'));
+                            matchContainer.find('.guest-score-display').text(data.get('guest_score'));
+
+                            // 2. Store the fresh result object back into the DOM so the popup has the latest info if opened again
+                            matchContainer.attr('data-result', JSON.stringify(response.data.result));
+
+                            // 3. Handle the status (since statusText is a number from the backend)
+                            let statusCode = response.data.statusText;
+                            let statusLabel = response.data.is_end ?   'پایان یافته' +"("+ response.data.winner +")" :'در انتظار برگزاری'; // Map status number/state to string
+
+                            matchContainer.find('.match-status').text(statusLabel);
+                            matchContainer.attr('data-status-code', statusCode);
+
+                            // 4. Handle end-of-match state
+                            if (response.data.is_end) {
+                                matchContainer.addClass('ended-match ended');
+                                matchContainer.find('.match-action-result').html('<span class="text-muted">نتیجه ثبت شد</span>');
+
+                                // Logic from your old code to toggle step/shuffle buttons based on remaining matches
+                                if ($(`.match-item:not(.ended):not(:first-child)`).length) {
+                                    $(`button[data-action=new-step]`).prop('disabled', true);
+                                    $(`button[data-action=shuffle]`).prop('disabled', false);
+                                } else {
+                                    $(`button[data-action=new-step]`).prop('disabled', false);
+                                    $(`button[data-action=shuffle]`).prop('disabled', true);
+                                }
+                            } else {
+                                matchContainer.removeClass('ended-match ended');
+                            }
+                        }
+                    }
+                },
             makeGroups: (elem, data, response) => {
                 if (response.ok) {
                     setTimeout(() => {
@@ -2028,57 +2076,71 @@
                     $(elem).parents('.invite-item').hide(200);
                 }
             },
-            "set-time": (elem, data, response) => {
+            "set-match-time": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => {
-                        location = "#matches";
-                        if(response.isLeague){
-                            location = "#matches?id="+response.isLeague;
+                    // Close standard popups and SweetAlerts
+                    // if (typeof Swal !== 'undefined') Swal.close();
+
+                    // Close the custom popup UI
+                    if (typeof closePopup === 'function') {
+                        closePopup();
+                    } else {
+                        $('.popup').remove(); // Fallback to remove the popup
+                    }
+
+                    // Get the match ID from the submitted form data
+                    let matchId = data.get('match_id');
+                    let matchContainer = $(`#match-row-${matchId}`).length ? $(`#match-row-${matchId}`) : $(`.match-item[data-id=${matchId}]`);
+
+                    if (matchContainer.length) {
+                        // 1. Update the hidden data attribute so the popup knows the new time if clicked again
+                        matchContainer.attr('data-start', data.get('start_at'));
+
+                        // 2. Update the visual time text in the row
+                        // (Assuming your backend returns a formatted time string in response.time)
+                        if (response.time) {
+                            matchContainer.find('.match-time').text(response.time);
+                        } else {
+                            // Fallback visual update just in case backend doesn't return a formatted string
+                            matchContainer.find('.match-time').text('زمان تنظیم شد');
                         }
-                        location.reload(true);
-                        let match = $(`.match-item[data-id=${data.get('match_id')}]`);
-                        match.attr('data-start', data.get('start_at'));
-                        match.find('.match-time').text(response.time);
-
-                    }, 1000);
-
-
+                    }
                 }
             },
             "invite": (elem, data, response) => {
                 $(elem)[0].reset();
             },
-            "set-result": (elem, data, response) => {
-                setTimeout(() => {
-                    location = "#matches";
-                    if(response.isLeague){
-                        location = "#matches?id="+response.isLeague;
-                    }
-                    location.reload(true);
-                    let match = $(`.match-item[data-id=${data.get('match_id')}]`);
-                    match.attr('data-start', data.get('start_at'));
-                    match.find('.match-time').text(response.time);
+            // "set-result": (elem, data, response) => {
+            //     setTimeout(() => {
+            //         location = "#matches";
+            //         if(response.isLeague){
+            //             location = "#matches?id="+response.isLeague;
+            //         }
+            //         location.reload(true);
+            //         let match = $(`.match-item[data-id=${data.get('match_id')}]`);
+            //         match.attr('data-start', data.get('start_at'));
+            //         match.find('.match-time').text(response.time);
+            //
+            //     }, 1000);
 
-                }, 1000);
-
-                if (response.ok) {
-                    let match = $(`.match-item[data-id=${data.get('match_id')}]`);
-                    match.attr('data-result', JSON.stringify(response.result));
-                    match.find('.match-status').html(response.result.status.message);
-                    if (response.result.status.code === 5) {
-                        match.addClass('ended');
-                    } else {
-                        match.removeClass('ended');
-                    }
-                }
-                if($(`.match-item:not(.ended):not(:first-child)`).length){
-                    $(`button[data-action=new-step]`).prop('disabled',true);
-                    $(`button[data-action=shuffle]`).prop('disabled',false);
-                }else {
-                    $(`button[data-action=new-step]`).prop('disabled',false);
-                    $(`button[data-action=shuffle]`).prop('disabled',true);
-                }
-            },
+                // if (response.ok) {
+                //     let match = $(`.match-item[data-id=${data.get('match_id')}]`);
+                //     match.attr('data-result', JSON.stringify(response.result));
+                //     match.find('.match-status').html(response.result.status.message);
+                //     if (response.result.status.code === 5) {
+                //         match.addClass('ended');
+                //     } else {
+                //         match.removeClass('ended');
+                //     }
+                // }
+                // if($(`.match-item:not(.ended):not(:first-child)`).length){
+                //     $(`button[data-action=new-step]`).prop('disabled',true);
+                //     $(`button[data-action=shuffle]`).prop('disabled',false);
+                // }else {
+                //     $(`button[data-action=new-step]`).prop('disabled',false);
+                //     $(`button[data-action=shuffle]`).prop('disabled',true);
+                // }
+            // },
             "media-info": (elem, data, response) => {
                 let media = $(`.dz-preview[data-id=${response.result.id}]`);
                 media.attr('data-alt', response.result.description);

@@ -38,7 +38,9 @@ use App\Models\Options;
 */
 Auth::routes();
     use App\Services\RankingService;
-
+Route::get('/refresh-captcha', function () {
+    return response()->json(['captcha' => captcha_src('flat')]);
+});
 Route::get('test',function (){
 
 $service = app(RankingService::class);

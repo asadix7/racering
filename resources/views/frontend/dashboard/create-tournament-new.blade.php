@@ -162,20 +162,23 @@
 
                 Swal.fire({
                     title: 'تعیین نوع مسابقه',
-                    text:'آیا مسابقه غیررسمی است؟',
-                    showCancelButton: true,
+                    text:'آیا مسابقه رسمی است؟',
+                    icon: 'question',
+                    showDenyButton: true,
                     confirmButtonText: 'بله',
-                    cancelButtonText: 'خیر',
+                    denyButtonText: 'خیر',
                 }).then((result) => {
 
                     let newUrl = originalHref;
-
+                    if (result.dismiss) {
+                        return;
+                    }
                     if (result.isConfirmed) {
                         // add query on confirm
-                        newUrl += (originalHref.includes("?") ? "&" : "?") + "fake=yes";
-                    } else {
-                        // add query on cancel (optional)
                         newUrl += (originalHref.includes("?") ? "&" : "?") + "fake=no";
+                    } else if (result.isDenied) {
+                        // add query on cancel (optional)
+                        newUrl += (originalHref.includes("?") ? "&" : "?") + "fake=yes";
                     }
 
                     // navigate to the final URL

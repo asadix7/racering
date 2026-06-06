@@ -14,6 +14,17 @@
            @else
                کد تایید را وارد نمایید
            @endif
+           @if(session('requiresCaptcha') || \Illuminate\Support\Facades\RateLimiter::attempts('login.attempts.' . request()->ip()) >= 3)
+               <div class="mt-4">
+            <label>لطفا کپچا را وارد کنید</label>
+            <img src="{{ captcha_src() }}" alt="captcha">
+            <input type="text" name="captcha" required>
+
+            @error('captcha')
+                <span class="text-red-500">{{ $message }}</span>
+            @enderror
+        </div>
+           @endif
 	      </span>
                 <a href="{{route('home')}}" title="برگشت به سايت">
                     بازگشت به سایت

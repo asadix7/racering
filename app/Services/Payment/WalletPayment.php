@@ -54,7 +54,7 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
     private function deductFromGiftWallet(User $user, float $mustPaid, float $giftWalletBalance): array
     {
         $withdrawFromGiftWallet = 0;
-        $max =  $$user->amountPayFromGiftWallet();
+        $max =  $user->amountPayFromGiftWallet();
         if ($max > 0 ) {
             if ($giftWalletBalance >=$max)
             {

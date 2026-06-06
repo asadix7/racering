@@ -1,4 +1,13 @@
-<div data-type="{{$tweet->type}}" class="profile__twits">
+<div data-type="{{$tweet->type->value}}" class="profile__twits">
+
+    <div style="font-size: 16px;
+  font-weight: bold;display: flex;
+  align-items: center;">
+        <p style="margin-left: 5px">
+        {{$tweet->views_count}}
+        </p>
+        <i class="fa fa-eye"></i>
+    </div>
     <div class="comments__date-avatar comments__date-avatar--profile">
         <figure class="bg-transparent">
             <a href="{{$user->url()}}">

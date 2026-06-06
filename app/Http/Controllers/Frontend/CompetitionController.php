@@ -14,6 +14,7 @@ use App\Models\Options;
 use App\Models\User;
 use App\Rules\api\CategoryValidation;
 use App\Services\CompetitionService;
+use App\Traits\RegistersViews;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -21,6 +22,7 @@ use Illuminate\Support\Facades\Validator;
 
 class CompetitionController extends Controller
 {
+    use RegistersViews;
     public const GALLERY_PER_PAGE       = 6;
     public const LOG_PER_PAGE           = 15;
     public const ANNOUNCEMENTS_PER_PAGE = 6;
@@ -255,6 +257,8 @@ class CompetitionController extends Controller
     {
         /** @var Competition $competition */
         $competition = $this->getCompetition(['slug' => $slug]);
+        $this->registerView($competition);
+        $competition->loadCount('views');
 
 
         $likes = $competition->likes->count();

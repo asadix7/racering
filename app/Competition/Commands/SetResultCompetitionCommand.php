@@ -76,13 +76,26 @@ class SetResultCompetitionCommand implements Command
 
 
         $this->invokeSetResult($competition, $match, $isEnd, $winner, $host_score, $guest_score);
-
-        $results = [
+        return [
             'ok'     => true,
             'msg'    => 'نتیجه با موفقیت ثبت شد',
-            'result' => $match->result(),
+            'data'   => [
+                'match_id'   => $match->id,
+                'statusText' => $match->status,
+                            'result' => $match->result(),
+                'winner' => $match->winner()->displayName(),
+
+                'is_end'     => $isEnd,
+                // اگر دکمه‌ها تغییر میکنند، HTML جدید دکمه را هم بفرستید
+                // 'newResultBtn' => view('components.match-btn', ['match' => $match])->render()
+            ]
         ];
-        return $results;
+//        $results = [
+//            'ok'     => true,
+//            'msg'    => 'نتیجه با موفقیت ثبت شد',
+//            'result' => $match->result(),
+//        ];
+//        return $results;
     }
 
 

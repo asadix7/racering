@@ -16,6 +16,7 @@ use App\Rules\Filtering;
 use App\Services\UserReport\DTO\UserReportDTO;
 use App\Services\UserReport\Exceptions\InvalidReportStatusException;
 use App\Services\UserReport\Interfaces\UserReportCommandInterface;
+use App\Traits\RegistersViews;
 use Exception;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
@@ -27,13 +28,14 @@ use Illuminate\Support\Facades\Validator;
 class ProfileController extends Controller
 {
     use \App\Traits\CleanHtml;
+    use RegistersViews;
 
     /**
      * @var false
      */
     private $action_for_wall;
 
-    protected UserReportCommandInterface $userReportCommandService;
+protected UserReportCommandInterface $userReportCommandService;
     public function __construct(UserReportCommandInterface $userReportCommandService )
     {
         $this->userReportCommandService = $userReportCommandService;
@@ -60,7 +62,7 @@ class ProfileController extends Controller
     {
         /** @var User $user */
         $user = User::where('username', $username)
-                ->first();
+            ->first();
 
         $profileGames = [];
         if($user){
@@ -416,10 +418,10 @@ class ProfileController extends Controller
                 }
             })
             ->whereNull('parent_id')
-            ->whereNotIn('from_id', $myBlockedUser);
+            ->whereNotIn('from_id', $myBlockedUser)->withCount('views');
 
         if ($publish_type == 0) {
-            $presentable->orderBy('publish', 'ASC'); // پست‌های منتشر نشده به ترتیب صعودی
+            // $presentable->orderBy('publish', 'ASC'); // پست‌های منتشر نشده به ترتیب صعودی
         }
 
         $countAll = $presentable->orderBy('created_at', 'DESC')->count();
@@ -428,7 +430,7 @@ class ProfileController extends Controller
         $highlightedPresentable = null;
         if ($attachedCommentId) {
             $highlightedPresentable = $user->tweets()
-/*                ->where('publish', '1')*/
+                /*                ->where('publish', '1')*/
                 ->where('id', $attachedCommentId) ->first();
 
 
@@ -441,12 +443,14 @@ class ProfileController extends Controller
         $presentable->skip($skip)->take($perPage)->with('user');
         $presentableItems = $presentable->get()->map(function ($tweet) {
             /** @var Tweet $tweet */
+            $this->registerView($tweet);
             return  $tweet->data();
+
 
         })
             ->reject(function ($item) {
-            return is_null($item);
-        })->values();
+                return is_null($item['html']);
+            })->values();
 
         // اضافه کردن کامنت مشخص شده به اول لیست فقط برای صفحه اول
         if ($page == 1 && $highlightedPresentable) {
@@ -596,22 +600,22 @@ class ProfileController extends Controller
         $currentUserObject = auth()->user() ;
 
         if($currentUserObject and $currentUserObject->isVIP()){
-         return [
-             'audio' => [
-             'mimes' => ['mp3', 'wav', 'ogg'],
-             'max'   => 20240,
-                  ],
-             'video' => [
-                 'mimes' => ['mp4', 'mkv', 'mov'],
-                 'max'   => 20240,
-             ],
-             'photo' => [
-                 'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
-                 'max'   => 4048,
-             ],
-             ];
+            return [
+                'audio' => [
+                    'mimes' => ['mp3', 'wav', 'ogg'],
+                    'max'   => 20240,
+                ],
+                'video' => [
+                    'mimes' => ['mp4', 'mkv', 'mov'],
+                    'max'   => 20240,
+                ],
+                'photo' => [
+                    'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+                    'max'   => 4048,
+                ],
+            ];
         }
-       return self::FILE_TERMS;
+        return self::FILE_TERMS;
 
 
     }
@@ -631,7 +635,7 @@ class ProfileController extends Controller
             if (!$this->userReportCommandService->createReport($data)) {
                 $results['ok'] = false;
                 $results['msg'] = 'خطا در ثبت ' ;
-              //  return response()->json(['error' => 'Failed to create report.'], 400);
+                //  return response()->json(['error' => 'Failed to create report.'], 400);
             }
 
             $results['ok'] = true;

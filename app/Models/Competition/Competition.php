@@ -34,6 +34,7 @@ use App\Models\SiteEarn;
 use App\Models\Tag;
 use App\Models\Traits\CompetitionModelTrait;
 use App\Models\User;
+use App\Models\View;
 use App\Models\WalletTransaction;
 use App\Notifications\competition\CompetitionAnnouncements;
 use App\Notifications\User\AwardsNotifications;
@@ -346,7 +347,7 @@ class Competition extends Model {
 
     public function canStart()
     {
-        return ($this->canChangeStartTime()) && $this->haveMatches();
+        return ($this->canChangeStartTime()) && !$this->haveMatches();
     }
 
 
@@ -1512,6 +1513,11 @@ class Competition extends Model {
         return !is_null($this->registration_deadline) &&
             Carbon::now()->diffInSeconds(Carbon::parse($this->registration_deadline), false) < 0;
 
+    }
+
+    public function views()
+    {
+        return $this->morphMany(View::class, 'viewable');
     }
 
 

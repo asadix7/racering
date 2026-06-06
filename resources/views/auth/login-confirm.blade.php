@@ -15,6 +15,7 @@
                کد تایید را وارد نمایید
            @endif
 	      </span>
+
             <a href="{{route('home')}}" title="برگشت به سايت">
                 بازگشت به سایت
                 <i class="icon-arr-left-bold"></i>
@@ -27,6 +28,25 @@
                     <input name="password" type="password" placeholder="پسورد" class="pass-user">
                     <i style="padding-right: 15px" class="icon-eye-off show-pass"></i>
                 </span>
+                @if(session('requiresCaptcha') || \Illuminate\Support\Facades\RateLimiter::attempts('login.attempts.' . request()->ip()) >= 3)
+                    <label style="font-weight: bold;
+  width: 100%;
+  font-size: 16px;
+  margin-bottom: 1rem;">لطفا کد امنیتی را وارد کنید</label>
+                    <div id="captcha-img">{!! captcha_img('flat') !!}"
+                        <button type="button" id="reload-captcha" class="btn btn-sm bg-info btn-info text-white" style="font-size: 25px;margin-right: 1rem">
+                            &#x21bb; </button>
+                    </div>
+
+                    <span class="mt-4">
+
+                        <input type="text" name="captcha" required class="pass-user">
+
+                        @error('captcha')
+                        <span class="text-red-500">{{ $message }}</span>
+                        @enderror
+                    </span>
+                @endif
             @else
                 <div class="number-login-code">
                     <div class="number-login-code__right">
@@ -95,6 +115,21 @@
 @endsection
 @section('script')
         <script>
+            $(document).ready(function() {
+                $('#reload-captcha').on('click',function() {
+                    $.ajax({
+                        type: 'GET',
+                        url: '/refresh-captcha',
+                        success: function(data) {
+                            // جایگزین کردن محتوای جدید در span
+                            $('#captcha-img').html('<img src="' + data.captcha + '">');
+                        },
+                        error: function(err) {
+                            console.log("خطا در بارگذاری کپچا");
+                        }
+                    });
+                });
+            });
             @if(isset($otp_sent))
             Toast.fire({
                 position:'top-end',

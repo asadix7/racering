@@ -9,7 +9,7 @@
 <div
 
         data-displayName="{{$user->displayName()}}"
-        data-type="{{$tweet->type}}"
+        data-type="{{$tweet->type->value}}"
         data-id="{{$tweet->id}}"
         data-cmid="{{$tweet->id}}"
         id="tweets{{$tweet->id}}"
@@ -18,7 +18,14 @@
 
 
 
-
+    <div style="font-size: 16px;
+  font-weight: bold;display: flex;
+  align-items: center;">
+        <p style="margin-left: 5px">
+            {{$tweet->views_count}}
+        </p>
+        <i class="fa fa-eye"></i>
+    </div>
     @include('frontend.layouts.tweets.ShowDetails.senderInfo')
 
 

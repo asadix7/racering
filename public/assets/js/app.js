@@ -34376,7 +34376,53 @@ let isSending = false; // برای بررسی ارسال پیام
 var myFile = "";
 var FileType = "";
 
+$(function () {
 
+    // --- ۲. تابع لود لیست مخاطبان از بک‌اندر ---
+    function loadContactsList() {
+        afterLoadChatsMain(2);
+
+        // renderContactsList(result.users);
+    }
+
+    // --- ۳. رندر کردن لیست مخاطبان در سایدبار ---
+
+    // --- ۱. مدیریت کلیک روی دکمه مخاطبان ---
+    $(document).on("click", ".btn-show-contacts", function() {
+        // تغییر تب به تب مخاطبان (اگر تب را اضافه کردید)
+        // $('[data-tab="contacts"]').click();
+        loadContactsList();
+    });
+
+
+    // --- ۴. مدیریت کلیک روی یک مخاطب برای شروع چت ---
+    // $(document).on("click", ".contact-item", function() {
+    //     let userId = $(this).data("id");
+    //     let userName = $(this).data("name");
+    //     let userAvatar = $(this).data("avatar");
+    //
+    //     // الف) آپدیت URL
+    //     currentChatId = userId;
+    //     const url = new URL(window.location.href);
+    //     url.searchParams.set('chat_id', userId);
+    //     window.history.pushState({}, document.title, url);
+    //
+    //     // ب) تغییر ظاهر هدر چت
+    //     changeUserTopData({
+    //         displayName: userName,
+    //         avatar: userAvatar,
+    //         isOnline: false,
+    //         lastSeen: ""
+    //     });
+    //
+    //     // ج) پاک کردن پیام‌های قبلی و لود پیام‌های جدید
+    //     $(".chat-history__body").html("");
+    //     fetchMessagesUser(userId);
+    //
+    //     // د) بستن لیست مخاطبان و برگشت به تب "همه" (اختیاری)
+    //     $('[data-tab="all"]').click();
+    // });
+});
 $(function () {
 
     $(".btn-attach").click(function () {
@@ -34447,12 +34493,37 @@ $(".chat-main").ready(function () {
 
     if($(".chat-main").length >0 ){
         afterLoadChatsMain(getUserChatListStatus());
-        setInterval(function () {
-            afterLoadChatsMain(getUserChatListStatus());
-        }, 10000);
+        // setInterval(function () {
+        //     afterLoadChatsMain(getUserChatListStatus());
+        // }, 10000);
     }
 
 });
+function renderContactsList(users) {
+    let contactListContainer = $(".user-contacts-list"); // کانتینری که در پاسخ قبلی ساختیم
+    let html = "";
+
+    users.forEach(user => {
+        html += `
+<a href='/api/chat/create/${user.id}'>
+                <li class="user-card contact-item" data-id="${user.id}" data-name="${user.displayName}" data-avatar="${user.avatar}">
+                    <div class="user-card__img">
+                        <img src="${user.avatar}" alt="${user.displayName}" onError="this.src='/assets/img/default.jpg'">
+                    </div>
+                    <div class="user-card__info">
+                        <h2 class="username">
+${user.displayName}
+
+</h2>
+                        <span class="last-message">برای شروع گفتگو کلیک کنید</span>
+                    </div>
+                </li>
+</a>`;
+    });
+
+    contactListContainer.html(html);
+    $("#contacts-count").text(users.length);
+}
 
 function afterLoadChatsMain(ChatListStatus) {
     let url = "/api/chat/list";
@@ -34477,7 +34548,10 @@ function afterLoadChatsMain(ChatListStatus) {
         dataType: "json",
         success({ result }) {
             userListChats = result;
-            updateUserList(result);
+            if (ChatListStatus!==2) {
+                updateUserList(result);
+            }
+            renderContactsList(result)
 
             if (isFirstLoad) {
                 loadUserWithUrl();
@@ -34578,13 +34652,21 @@ function userListCount({ type, count }) {
 
 
 $(".chat-main").on("click", ".user-card", function () {
-    let currentChatId = $(this).data("id");
-    $('.user-card').removeClass('active');
-    $(this).addClass("active");
-    const url = new URL(window.location.href);
-    url.searchParams.set('chat_id', currentChatId);
-    window.history.pushState({}, document.title, url);
-    selectChatDataFormChatlist(currentChatId);
+
+    if (!$(this).hasClass('contact-item')) {
+
+        let currentChatId = $(this).data("id");
+
+        $('.user-card').removeClass('active');
+
+        $(this).addClass("active");
+
+        const url = new URL(window.location.href);
+        url.searchParams.set('chat_id', currentChatId);
+        window.history.pushState({}, document.title, url);
+
+        selectChatDataFormChatlist(currentChatId);
+    }
 });
 
 function selectChatDataFormChatlist(currentChatId){

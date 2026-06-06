@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -62,20 +63,28 @@ class LoginController extends Controller
     }
     public function login(Request $request)
     {
-
+// ساخت یک کلید یکتا بر اساس IP کاربر یا ایمیل
+        $throttleKey = 'login.attempts.' . $request->ip();
+        $maxAttempts = 3;
         $login = request()->input('username');
-
+// بررسی اینکه آیا کاربر بیش از حد مجاز تلاش کرده است؟
+        $requiresCaptcha = RateLimiter::attempts($throttleKey) >= $maxAttempts;
         $credentials = [
             'remember' => ($request->remember == 'on'),
             'data'     => $login,
         ];
 
         $validations = [];
-
+// اگر تلاش‌ها زیاد بود، فیلد کپچا را الزامی کن
+        if ($requiresCaptcha) {
+            $validations['captcha'] = 'required|captcha'; // نام فیلد و رول بستگی به پکیج شما دارد
+        }
         if (is_numeric($login)) {
             $credentials['dataType'] = 'phone';
             $validations['phone']    = ['required', 'string', 'max:255'];
             if(!User::where('phone',$login)->exists()){
+                // ورود ناموفق: ثبت یک تلاش جدید (با زمان انقضای دلخواه، مثلا ۶۰ ثانیه)
+                RateLimiter::hit($throttleKey, 60);
                 return app(RegisterController::class)->WithToken($request,new OTPService(new SmsToken(),new SMSService()));
 
             }
@@ -83,6 +92,8 @@ class LoginController extends Controller
             $credentials['dataType'] = 'email';
             $validations['email']    = ['required', 'email:rfc,dns', 'max:255'];
             if(!User::where('email',$login)->exists()){
+                // ورود ناموفق: ثبت یک تلاش جدید (با زمان انقضای دلخواه، مثلا ۶۰ ثانیه)
+                RateLimiter::hit($throttleKey, 60);
                 return app(RegisterController::class)->WithToken($request,new OTPService(new SmsToken(),new SMSService()));
 
             }
@@ -173,13 +184,27 @@ class LoginController extends Controller
 
     public function confirmLogin(Request $request)
     {
+        // ساخت یک کلید یکتا بر اساس IP کاربر یا ایمیل
+        $throttleKey = 'login.attempts.' . $request->ip();
+        $maxAttempts = 3;
+// بررسی اینکه آیا کاربر بیش از حد مجاز تلاش کرده است؟
+        $requiresCaptcha = RateLimiter::attempts($throttleKey) >= $maxAttempts;
+        $messages = [
+            'captcha.captcha'  => 'کد امنیتی اشتباه است',
+        ];
+
         $validator = Validator::make($request->all(), [
             'confirmWith' => ['required', 'string', 'in:password,otp'],
             'device'      => ['required_if:confirmWith,otp', 'string', 'in:phone,email'],
             'otp'         => ['required_without:password', 'array', 'size:4'],
             'otp.*'       => ['required', 'numeric'],
             'password'    => ['required_without:otp', 'string'],
-        ]);
+            'captcha'     => [$requiresCaptcha ? 'required' : 'nullable', 'captcha']
+        ], $messages); // <--- Pass the messages array here
+        // اگر تلاش‌ها زیاد بود، فیلد کپچا را الزامی کن
+        if ($requiresCaptcha) {
+            $validations['captcha'] = 'required|captcha'; // نام فیلد و رول بستگی به پکیج شما دارد
+        }
         if ($validator->fails()) {
             return Redirect::route('login.confirm', $request->only(['confirmWith', 'device']))->withErrors([$validator->messages()->first()]);
         } elseif (!$request->session()->has('credentials')) {
@@ -206,6 +231,8 @@ class LoginController extends Controller
                 }
             } else {
                 //Invalid Password
+                RateLimiter::hit($throttleKey, 120);
+
                 return Redirect::route('login.confirm', $request->only(['confirmWith', 'device']))->withErrors([__('auth.password')]);
             }
         } else {

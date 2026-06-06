@@ -132,9 +132,16 @@
                         <span>
                             {!! $competition->is_online?'<i class="icon-wifi"></i>آنلاین':'حضوری' !!}
                         </span>
-                        <h2>{{$competition->title}}</h2>
+                        <h2>{{$competition->title}}
+                        </h2>
                     </div>
-                    @if(($prize = $competition->allPrizes()) > 0)
+                    <div style="font-size: 16px;
+  font-weight: bold;">
+                        {{$competition->views_count}}
+                        <i class="fa fa-eye"></i>
+                    </div>
+
+                @if(($prize = $competition->allPrizes()) > 0)
                         <div class="tournament__top-head-award-left">
                             <ins>{{$prize}}<em>تومــان</em></ins>
                             <div class="tournament__top-head-award-left-jayeze">

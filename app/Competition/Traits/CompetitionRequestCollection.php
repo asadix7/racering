@@ -37,7 +37,8 @@ trait CompetitionRequestCollection
             'is_team'       => 0,
             'publish'       => $data['publish'] ?? 1,
             'third_place'       => $data['third_place'] ?? 0,
-            'is_final'       => $data['is_final'] ?? 0,
+            'is_fake'       => $data['is_fake'] ?? 0,
+
         ];
 
 

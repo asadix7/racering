@@ -140,42 +140,28 @@
                                     </li>`;
 
                         let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
+// در قسمت success تابع ajaxCompetitions
                         response.items.forEach(function(item){
-                            html += `<li class="matches-body__table-item">
-                                        <div class="table-item__top match-item">
-                                            <a data-value="نام مسابقه" href="${item.url}" class="table-item__top-name-match">${item.title}</a>
-                                            <h4 data-value="جایزه" class="table-item__top-date table-item__top-name-game">${item.game.name}</h4>
-                                            <h4 data-value="جایزه" class="table-item__top-date table-item__top-type-game">
-                                                   ${item.matchInfo.host.displayName}<br>
-                                                  (${item.matchInfo.host.PlayerGameID})
-                                            </h4>
-                                            <h4 data-value="میهمان" class="table-item__top-date table-item__top-participant">
-                                                    `+showUserData(item)+`
-                                            </h4>
-                                            <h4 data-value="ددلاین"   class="table-item__top-date">${item.endTime}</h4>
-                                            <h4 data-value="وضیعیت" class="table-item__top-date table-item__top-status">${item.statusText}</h4>
+                            // تغییر مهم: اضافه کردن ID به li
+                            html += `<li id="match-row-${item.id}" class="matches-body__table-item">
+                <div class="table-item__top match-item" data-start="${item.start_at}">
+                    <a data-value="نام مسابقه" href="${item.url}" class="table-item__top-name-match">${item.title}</a>
 
+                    <h4 data-value="ددلاین" class="table-item__top-date match-time">${item.endTime}</h4>
+                    <h4 data-value="وضیعیت" class="table-item__top-date table-item__top-status match-status">${item.statusText}</h4>
 
-                                            <h4 data-value="زمان بازی" class="table-item__top-date align-items-center">
-                                                 ${item.setMatchTimeConversationBtn}
-                                            </h4>
+                    <h4 data-value="زمان بازی" class="table-item__top-date align-items-center match-action-time">
+                            ${item.setMatchTimeConversationBtn}
+                    </h4>
 
-                                             <div data-value="ثبت نتیجه"  class="table-item__top-rate" style="width: 6.2%;">
-                                                 ${item.setMatchResultBtn}
-                                            </div>
+                    <div data-value="ثبت نتیجه" class="table-item__top-rate match-action-result" style="width: 6.2%;">
+                            ${item.setMatchResultBtn}
+                    </div>
 
-                                            <div data-value="ثبت اعتراض"  class="table-item__top-rate mr-auto text-center" style="font-size:13px;background: #fff7f7;">
-                                                 ${item.setComplaintBtn}
-                                            </div>
-
-                                        </div>
-                                    </li>`;
-
-
-
+                    </div>
+            </li>`;
                             rowCounter++;
-                        });
-                        html += `</ul>`;
+                        });                        html += `</ul>`;
                         generatePagination('.matches-body__pagination',response.currentPage,response.perPage,response.countAll);
                         $(`.matches-body__table`).html(html);
                     }

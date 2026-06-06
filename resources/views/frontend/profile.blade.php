@@ -674,12 +674,13 @@
 
                                     {{-- Print Rendered HTML Data --}}
                                     @foreach($tweets['renderedData'] as $data)
-
                                         <div class="isParent" data-cmid="{{$data['tweetID']}}">
+
                                             {!! $data['html'] !!}
 
                                             @if(isset($data['replies']) && count($data['replies']) > 0)
                                                 <div class="replies-container">
+                                                    <p>{{count($data['replies'])}}</p>
                                                     @include('frontend.layouts.tweets.replies', ['replies' => $data['replies']])
                                                 </div>
                                             @endif

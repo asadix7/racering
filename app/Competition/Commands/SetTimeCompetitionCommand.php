@@ -87,6 +87,7 @@ class SetTimeCompetitionCommand implements Command
             'isLeague' => $previous_id ?? 0,
             'msg'      => 'زمان موردنظر با موفقیت تنظیم شد',
             'time'     => verta($this->selectedTime)->format('Y-n-j H:i'),
+            'match_id' => $request->match_id // Returned so the JS callback can easily find the row
         ];
     }
 

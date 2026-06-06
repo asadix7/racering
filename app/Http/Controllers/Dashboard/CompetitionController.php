@@ -406,7 +406,7 @@ protected Options $options;
             'allowSentSMSToParticipants' => $this->competitionService->getAllowSentSMSToParticipants(),
             'maxChances'                 => self::MAX_RETRIES,
             'maxAwards'                  => self::MAX_NUMBERS_OF_AWARDS,
-            'fakeMatches'                  => FakeMatch::where('competition_id',$competition_id)->get()->groupBy("step")->sortKeys(),
+//            'fakeMatches'                  => FakeMatch::where('competition_id',$competition_id)->get()->groupBy("step")->sortKeys(),
         ]);
     }
 

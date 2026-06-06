@@ -41,7 +41,7 @@ class ChatController extends Controller
     {
         $validator = Validator::make($request->all(), [
             'chat_id'  => ['nullable', 'string', new ChatId()],
-            'status' => ['nullable', 'integer', 'in:0,1'],
+            'status' => ['nullable', 'integer', 'in:0,1,2'],
         ]);
         $result = [];
         if ($validator->fails()) {
@@ -52,8 +52,9 @@ class ChatController extends Controller
 
             $chats = $this->user->chats();
 
-
-            if ($request->filled('status')) {
+            if ($request->filled('status') and $request->status==2) {
+                $chats = $this->user->liked()->where('likeable_type','User');
+            }else if ($request->filled('status')) {
                 $chats = $chats->where(['status' => $request->get('status')]);
             }
 
@@ -67,6 +68,7 @@ class ChatController extends Controller
                     $chats->prepend($specificChatData);
                 }
             }
+
 
 
 
@@ -85,31 +87,51 @@ class ChatController extends Controller
     private function chatDetails($chat)
     {
         $details = [];
-        if ($chat->type === 'private') {
-            $user = $chat->users()->firstWhere('users.id', '<>', auth()->id());
-            if (!is_null($user)) {
-                $details['chat_id'] = "User_{$user->id}";
+        if ($chat instanceof Chat)
+        {
+            if ($chat->type === 'private')
+            {
+                $user = $chat->users()->firstWhere('users.id', '<>', auth()->id());
+                if (!is_null($user))
+                {
+                    $details['chat_id'] = "User_{$user->id}";
 
-                $details['displayName'] = !empty($user->displayName) ? $user->displayName : $user->username;
-                $details['avatar']      = $user->avatar();
-                $details['lastSeen']    = $user->lastSeen();
-                $details['unreadCount'] = $chat->messages()->where(['from_id' => $user->id, 'seen' => '0'])->count();
-            } else {
-                $details['displayName'] = 'کاربر حذف شده';
-                $details['avatar']      = '';
-                $details['lastSeen']    = 'خیلی وقت پیش';
-                $details['unreadCount'] = '0';
+                    $details['displayName'] = !empty($user->displayName) ? $user->displayName : $user->username;
+                    $details['avatar'] = $user->avatar();
+                    $details['lastSeen'] = $user->lastSeen();
+                    $details['unreadCount'] = $chat->messages()->where(['from_id' => $user->id, 'seen' => '0'])->count();
+                } else
+                {
+                    $details['displayName'] = 'کاربر حذف شده';
+                    $details['avatar'] = '';
+                    $details['lastSeen'] = 'خیلی وقت پیش';
+                    $details['unreadCount'] = '0';
+                }
             }
+
+            $details['type'] = $chat->type;
+            $details['lastMessage'] = $this->getLastMessage($chat);
+            $details['isArchive'] = $chat->isArchive();
         }
-        $details['type']        = $chat->type;
-        $details['lastMessage'] = $this->getLastMessage($chat);
-        $details['isArchive']   = $chat->isArchive();
+        else{
+            $user = $chat->likeable;
+            $details['chat_id'] = "User_{$user->id}";
+
+            $details['displayName'] = !empty($user->displayName) ? $user->displayName : $user->username;
+            $details['avatar'] = $user->avatar();
+            $details['id'] = $user->id;
+            $details['lastSeen'] = $user->lastSeen();
+        }
         return $details;
     }
     private function getLastMessage($chat)
     {
         /** @var Chat $chat */
-        $lastMessage = $chat->messages()->latest()->first();
+        $lastMessage = null;
+        if($chat instanceof Chat){
+
+            $lastMessage = $chat->messages()->latest()->first();
+        }
 
         if (is_null($lastMessage)) {
             return [

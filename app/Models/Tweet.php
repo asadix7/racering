@@ -32,7 +32,7 @@ class Tweet extends Model
 
     public function media()
     {
-        return Media::firstWhere(['id' => @$this->content[$this->type]]);
+        return Media::firstWhere(['id' => @$this->content[$this->type->value]]);
     }
     public function competition()
     {
@@ -106,7 +106,7 @@ class Tweet extends Model
             'time'       => $this->time(),
         ];
 
-        switch ($this->type) {
+        switch ($this->type->value) {
             case "text":
                 return view('frontend.layouts.tweets.text', $data)->render();
                 break;
@@ -198,5 +198,9 @@ class Tweet extends Model
         }
 
         return $totalRepliesCount;
+    }
+    public function views()
+    {
+        return $this->morphMany(View::class, 'viewable');
     }
 }

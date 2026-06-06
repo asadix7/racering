@@ -86,7 +86,7 @@
                             <span><em id="all-user-count">5</em>همه</span>
                             <span>All</span>
                         </div>
-                        <div class="tab-title__item" data-tab="contacts" data-parent="users" id="tab-contacts">
+                        <div class="tab-title__item btn-show-contacts" data-tab="contacts" data-parent="users" id="tab-contacts" >
                             <span><em id="contacts-count">0</em>مخاطبان</span>
                             <span>Contacts</span>
                         </div>
@@ -101,6 +101,10 @@
                             </ul>
                         </div>
                         <div class="user-archive-container" data-tabc="archive" data-parent="users">
+                            <ul class="user-archive">
+                            </ul>
+                        </div>
+                        <div class="user-contacts-list" data-tabc="contacts" data-parent="users">
                             <ul class="user-archive">
                             </ul>
                         </div>

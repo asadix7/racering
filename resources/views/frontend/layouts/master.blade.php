@@ -3,7 +3,7 @@
 @include('frontend.layouts.helmet')
 <body>
 <div class="wrapper">
-    @include('frontend.layouts.header')
+    @include('frontend.layouts.header2')
     @yield('content')
     @include('frontend.layouts.footer')
     {{-- Request Loader Screen --}}
