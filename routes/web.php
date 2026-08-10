@@ -20,6 +20,8 @@ use App\Jobs\SendInactiveUserNotificationJob;
 use App\Models\Competition\Competition;
 use App\Models\Console;
 use App\Models\Game;
+use App\Models\Tweet;
+use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
@@ -267,6 +269,87 @@ Route::view('/moderators', 'frontend.moderators')->name('moderators');
 Route::get('/', ['as' => 'home', 'uses' => 'App\Http\Controllers\Frontend\HomeController@index']); // Home Page
 
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); // Dashboard Home Page
+Route::get('/dashboard/tournament',function (){
+    $liked = \auth()->user()->likes()
+        ->where(['action' => 'follow', 'likeable_type' => 'User'])
+        ->latest()
+        ->pluck('user_id');
+    $posts = Tweet::whereIn('from_id', $liked)
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
+    //get Suggestion Competitions
+    $suggestions = Competition::where(['publish' => 1, 'is_public' => 1])
+        ->orderBy('start_at', 'DESC')
+        ->withCount('likes')
+        ->orderBy('likes_count', 'DESC')
+        ->take(2)
+        ->get();
+
+    /*
+    $receivedChats = $this->user->chatReceived()->withCount(["messages"=>function($query){
+        $query->where('seen', Message::UNREAD_MESSAGE);
+    }])->get()->sum('messages_count');
+    */
+
+
+
+
+
+
+    $myCompetitions  = auth()->user()->competitions()->take(2)->get();
+    $myParticipation = auth()->user()->participations()->with('competition')->take(6)->get();
+        return view('frontend.dashboard.tournament',
+            [
+                'user'            => auth()->user(),
+                'myCompetitions'  => $myCompetitions,
+                'myParticipation' => $myParticipation,
+                'suggestions'     => $suggestions,
+                'posts'     => $posts,
+        ]);
+})->name('dashboard.t'); // Dashboard Home Page
+Route::get('/dashboard/tweets/{id}', [HomeController::class, 'showTweet'])->name('dashboard.tweets.show');
+Route::get('/dashboard/suggested-users/', function (){
+    $liked = \auth()->user()->likes()
+        ->where(['action' => 'follow', 'likeable_type' => 'User'])
+        ->latest()
+        ->pluck('user_id');
+    $posts = Tweet::whereIn('from_id', $liked)
+        ->inRandomOrder()
+        ->take(5)
+        ->get();
+    //get Suggestion Competitions
+    $suggestions = Competition::where(['publish' => 1, 'is_public' => 1])
+        ->orderBy('start_at', 'DESC')
+        ->withCount('likes')
+        ->orderBy('likes_count', 'DESC')
+        ->take(2)
+        ->get();
+
+    /*
+    $receivedChats = $this->user->chatReceived()->withCount(["messages"=>function($query){
+        $query->where('seen', Message::UNREAD_MESSAGE);
+    }])->get()->sum('messages_count');
+    */
+
+
+
+
+
+
+    $myCompetitions  = auth()->user()->competitions()->take(2)->get();
+    $myParticipation = auth()->user()->participations()->with('competition')->take(6)->get();
+    $presentable = User::query()
+        ->where('type', '<>', '0')->orderBy('rank', 'desc')->take(10)->get();
+
+    return view('frontend.dashboard.suggested-users', [
+        'user'            => auth()->user(),
+        'myCompetitions'  => $myCompetitions,
+        'myParticipation' => $myParticipation,
+        'suggestions'     => $suggestions,
+        'posts'     => $posts,
+        'players' => $presentable
+    ]);})->middleware('auth');
 
 
 // FAQ Pages
@@ -449,7 +532,9 @@ Route::group(['middleware' => ['auth']], function () {
     });
 });
 
-
+Route::get('/about-us',[\App\Http\Controllers\Frontend\PageController::class,'about'])->name('about');
+Route::get('/contact-us',[\App\Http\Controllers\Frontend\PageController::class,'contact'])->name('contact');
+Route::get('/tariffs',[\App\Http\Controllers\Frontend\PageController::class,'tariffs'])->name('tariffs');
 Route::get('/{slug}', ['as' => 'pages', 'uses' => 'App\Http\Controllers\Frontend\PageController@index']); // مشاهده برگه
 
 Route::get('r/{code}', ['as' => 'short.link', 'uses' => 'App\Http\Controllers\ShortLinkController@index']); // Short Links Redirection

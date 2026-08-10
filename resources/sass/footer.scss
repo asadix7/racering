@@ -1,7 +1,11 @@
 .footer-main {
-    background: #fff;
+    //background: #fff;
     padding: 63px 0 56px;
-    box-shadow: 0px 0px 28px 7px #f8f9f9;
+    //box-shadow: 0px 0px 28px 7px #f8f9f9;
+    background: var(--footer-bg);
+    //position: absolute;
+    width: 100%;
+    position: relative; /* به جای absolute جهت جلوگیری از روی هم افتادگی محتوا و حفظ فاصله */
 }
 
 .footer-one {
@@ -43,20 +47,22 @@
         display: flex;
 
         li {
-            margin-right: 50px;
+            //margin-right: 50px;
+            margin-bottom: 1rem;
+            padding: 8px;
             display: flex;
             align-items: center;
 
             a {
                 color: #838d98;
-                font-size: 12px;
+                font-size: 14px;
                 font-weight: 700;
             }
 
             i {
                 color: #dd293f;
-                font-size: 15px;
-                margin-right: 10px;
+                font-size: 24px;
+                margin-left: 10px;
             }
         }
     }
@@ -64,12 +70,12 @@
 
 .footer-two {
     display: flex;
-    border-bottom: 1px solid #f2f3f5;
+    border-bottom: 1px solid var(--footer-border-color);
     margin-bottom: 59px;
     padding-bottom: 59px;
 
     &__sec-one {
-        max-width: 430px;
+        //max-width: 430px;
         margin-left: 67px;
 
         p {
@@ -82,7 +88,7 @@
     }
 
     &__sec-access {
-        max-width: 118px;
+        //max-width: 118px;
         margin-left: 75px;
 
         span {
@@ -96,13 +102,15 @@
             }
 
             span {
-                color: #afb9c5;
-                font-size: 14px;
+                color: var(--footer-header);
+                font-size: 18px;
                 font-weight: 700;
             }
         }
 
         ul {
+            list-style: none;
+            padding-right: 0;
             li {
                 a {
                     color: #838d98;

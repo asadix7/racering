@@ -7,9 +7,9 @@ trait RegistersViews
 {
     public function registerView(Model $model)
     {
-        $model->views()->firstOrCreate([
-            'ip' => request()->ip(),
-        ]);
+//        $model->views()->firstOrCreate([
+//            'ip' => request()->ip(),
+//        ]);
     }
     public function uniqueCount(Model $model): int
     {

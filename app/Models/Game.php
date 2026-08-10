@@ -79,7 +79,7 @@ class Game extends Model
                     ->whereColumn('meta.metable_id', 'users.id')
                     ->where('key', "Game_Rank_{$this->id}")
             ])
-            ->orderByRaw('rank DESC');
+            ->orderByDesc('rank');
     }
     public function events()
     {

@@ -77,9 +77,9 @@ $('#form-game__platform-input').selectize({
     maxItems: null, plugins: ["remove_button"]
 });
 
-$('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
-    }
-);
+// $('select').selectize(    {searchField: ['text'],        sortField: { field: 'text', direction: 'asc' },
+//     }
+// );
 
 // end-selectize
 

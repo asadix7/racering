@@ -258,7 +258,7 @@ class CompetitionController extends Controller
         /** @var Competition $competition */
         $competition = $this->getCompetition(['slug' => $slug]);
         $this->registerView($competition);
-        $competition->loadCount('views');
+//        $competition->loadCount('views');
 
 
         $likes = $competition->likes->count();

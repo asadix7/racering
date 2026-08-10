@@ -3,7 +3,7 @@
 // http://zetcode.com/javascript/snake/
 var height_doc = $( document).height();
 var heightcan_header = $(".width-header-snake").height();
-var heightcan_footer = $(".width-footer-snake").height();
+// var heightcan_footer = $(".width-footer-snake").height();
 
 var blinkOpacity = 1, blinkStep = -0.3; // Smaller step for smoothness
 
@@ -16,7 +16,7 @@ animateApple(); // Start animation loop
 // Toggle apple visibility every 500ms
 
 
-var heightcan_final = height_doc - (heightcan_header + heightcan_footer)  - 50;
+var heightcan_final = height_doc - (heightcan_header)  - 50;
 var widthcan = $(".width-main-snake").width();
 $("#myCanvas").attr("width", widthcan );
 $("#myCanvas").attr("height", Math.floor(heightcan_final) );
@@ -66,7 +66,7 @@ const DOWN_KEY = 40;
 		setTimeout("gameCycle()", DELAY);
 
 		$(".not-found-main__action").remove();
-		$("#myCanvas").css("box-shadow","rgb(238, 238, 238) 0px 0px 10px 10px");
+		// $("#myCanvas").css("box-shadow","rgb(238, 238, 238) 0px 0px 10px 10px");
 	}
 
 	function loadImages() {

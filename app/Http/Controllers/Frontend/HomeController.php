@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Enums\StatisticsReports;
 use App\Http\Controllers\Controller;
+use App\Models\BlogPost;
 use App\Models\Competition\Competition;
 use App\Models\Console;
 use App\Models\FrozenAssets;
@@ -52,33 +53,30 @@ class HomeController extends Controller
 
 
         $consoles     = Console::whereNotNull('icon')->take(12)->get();
-        $competitions = [
-            'all' => Competition::where('is_public', '1')
+        $competitions = Competition::where('is_public', '1')
                 ->where('publish', '1')
                 ->where('status', '<>', '4')
                 ->latest()
                 ->take(7)
-                ->get(),
-            'in-progress' => Competition::where('is_public', '1')
-                ->where('publish', '1')
-                ->where('status', '3')
-                ->latest()
-                ->take(7)
-                ->get(),
-            'soon' => Competition::where('is_public', '1')
-                ->where('publish', '1')
-                ->whereIn('status', ['1', '2'])
-                ->latest()
-                ->take(7)
-                ->get(),
-        ];
+                ->get();
+
         $playersFrom = Game::whereIn('id', (array)config('app.theme.home.bestPlayers.from'))->get();
+        $posts = BlogPost::where('publish', 1)
+            ->latest()
+            ->take(7)
+            ->get();
+        $topHosts = User::withCount('competitions')
+            ->orderBy('competitions_count', 'desc')
+            ->take(8)
+            ->get();
         return view('frontend.home', [
             'consoles'     => $consoles,
             'statistics'   => $statistics,
             'competitions' => $competitions,
             'themeOptions' => $themeOptions['home']['support'],
             'playersFrom'  => $playersFrom,
+            'posts'  => $posts,
+            'topHosts'  => $topHosts,
         ]);
     }
 }

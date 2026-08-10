@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="fa" id="top" dir="rtl">
 @include('frontend.layouts.helmet')
-<body>
-<div class="wrapper">
-    @include('frontend.layouts.header2')
+<body class="{{ session('theme', 'dark') === 'light' ? 'light-mode' : '' }}">
+@include('frontend.layouts.header2')
+<div class="wrapper ">
+
     @yield('content')
     @include('frontend.layouts.footer')
     {{-- Request Loader Screen --}}
@@ -39,6 +40,7 @@
             clearTimeout(typingTimer);
         });
     </script>
+
     @yield('script','')
 </div>
 </body>

@@ -290,7 +290,7 @@ protected UserReportCommandInterface $userReportCommandService;
             $tweet = new Tweet([
                 'from_id' => auth()->id(),
                 'title'   => strip_tags($request->get('title')),
-                'type'    => $type,
+                'type'    => $type ?? 'text',
                 'publish' => $publish,
             ]);
 
@@ -563,7 +563,7 @@ protected UserReportCommandInterface $userReportCommandService;
 
         $validator = Validator::make($request->all(), [
             'title'     => ['nullable', 'string', 'max:255', new Filtering(), new CleanHTML()],
-            'type'      => ['required', 'string', 'in:text,video,audio,photo'],
+//            'type'      => ['required', 'string', 'in:text,video,audio,photo'],
             'text'      => ['nullable', 'string', 'max:10240', new Filtering(), new CleanHTML()],
             'media_id'  => ['nullable', 'string', 'max:255'],
             'parent_id' => ['nullable', 'string', 'exists:tweets,id'],

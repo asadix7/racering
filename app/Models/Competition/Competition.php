@@ -114,7 +114,19 @@ class Competition extends Model {
         'updated_at',
     ];
 
-
+    public function getRecentParticipantsAvatarsAttribute(): array
+    {
+        // با فرض اینکه رابطه participants یا registrations روی مدل تعریف شده است
+        return $this->participants()
+            ->latest()
+            ->take(6)
+            ->get()
+            ->map(function ($user) {
+                // دریافت آواتار یا تصویر فرض در صورت عدم وجود
+                return $user->user->avatar() ?? '/assets/img/default-avatar.jpg';
+            })
+            ->toArray();
+    }
     public function siteEarn()
     {
         return $this->morphMany(SiteEarn::class, 'earnable');

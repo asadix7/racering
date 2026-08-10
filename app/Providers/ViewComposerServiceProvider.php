@@ -7,6 +7,7 @@ namespace App\Providers;
 use App\Enums\ComplaintStatus;
 use App\Enums\ReportStatusEnum;
 use App\Models\Message;
+use App\Models\User;
 use App\Services\Complaint\ComplaintService;
 use App\Services\Complaint\ComplaintServiceInterface;
 use App\Services\UserReport\Interfaces\UserReportQueryInterface;
@@ -45,6 +46,23 @@ class ViewComposerServiceProvider extends ServiceProvider
                 $view->with('unreadReportsCount', $unreadReportsCount);
 
             }
+        });
+        View::composer('frontend.dashboard.layouts.left-sidebar', function ($view) {
+            if (request()->is('dashboard*')) {
+
+                $user = Auth::user();
+
+                $this->setMessageCount($user,$view);
+                $presentable = User::query()
+                    ->where('type', '<>', '0')->orderBy('rank', 'desc')->take(10)->get();
+                $view->with('players', $presentable);
+
+            }
+        });
+        View::composer('frontend.dashboard.suggested-users', function ($view) {
+            $suggestedUsers = User::all()->random(6);
+                $view->with('suggestedUsers', $suggestedUsers);
+
         });
 
     }

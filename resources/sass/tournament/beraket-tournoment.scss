@@ -14,11 +14,11 @@
 
         > header {
             text-align: center;
-            background-color: #f1f5f8;
-            color: #626e7b;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
             font-size: 14px;
             font-weight: 700;
-            border-radius: 5px;
+            border-radius: 12px;
             padding: 9px 0;
             margin-bottom: 21px;
         }
@@ -59,7 +59,7 @@
     align-items: center;
 
     &:before {
-        content: attr(data-number);
+        //content: attr(data-number);
         position: absolute;
         right: -30px;
         top: 0;
@@ -74,6 +74,7 @@
         font-weight: 700;
     }
 
+    // Horizontal connector going left to previous round
     &:after {
         content: "";
         position: absolute;
@@ -82,56 +83,37 @@
         bottom: 0;
         margin: auto;
         width: 21px;
-        height: 1px;
-        background-color: #e4eaf0;
+        height: 2px;
+        background-color: rgba(255, 255, 255, 0.22);
         display: block;
     }
 
     &.semi-final:after{
         display: none;
     }
+
+    // Vertical connector lines — height accounts for 18px gap between match items
+    // so lines fully reach the midpoint between adjacent matches
     &:nth-child(2n - 1) > div::after {
         content: "";
         position: absolute;
         display: block;
-        width: 1px;
-        height: 100%;
-        bottom: -50%;
+        width: 2px;
+        height: calc(50% + 9px);
+        bottom: -9px;
         left: -32px;
+        background: rgba(255, 255, 255, 0.22);
     }
 
     &:nth-child(2n) > div::after {
         content: "";
         position: absolute;
         display: block;
-        width: 1px;
-        height: 100%;
+        width: 2px;
+        height: calc(50% + 9px);
         left: -32px;
-        top: -50%;
-    }
-    //&:nth-child(6n+1) > div::after,
-    //&:nth-child(6n+2) > div::after {
-    //
-    //    background-color: purple;
-    //}
-    //&:nth-child(6n+3) > div::after,
-    //&:nth-child(6n+4) > div::after {
-    //    background-color: yellow;
-    //}
-    //&:nth-child(6n+5) > div::after,
-    //&:nth-child(6n+6) > div::after {
-    //    background-color: red !important;
-    //}
-    &.blue::after, div.blue::after, div.blue::before {
-        background: #0000f9;
-    }
-
-    &.green::after, div.green::after, div.green:before{
-        background: rgb(62, 177, 81);
-    }
-
-    &.red::after, div.red::after, div.red:before{
-        background: #DD293F;
+        top: -9px;
+        background: rgba(255, 255, 255, 0.22);
     }
 }
 
@@ -142,14 +124,14 @@
     border-radius: 7px;
     width: 100%;
     padding: 10px 10px 5px 18px;
-
+    background-color: rgba(28, 26, 26, 0.56);
     &:before {
         content: "";
         position: absolute;
         display: block;
-        //background-color: purple;
+        background-color: rgba(255, 255, 255, 0.22);
         width: 21px;
-        height: 1px;
+        height: 2px;
         left: -32px;
         top: 0;
         bottom: 0;
@@ -212,10 +194,11 @@
     align-items: center;
     position: relative;
     color: #626e7b;
+    border-radius: 7px;
     font-size: 13px;
     font-weight: 700;
     margin-bottom: 14px;
-
+    background: radial-gradient(72.07% 72.07% at 50% 50%, #00B442 0%, #004E1D 100%);
     &:before {
         content: "";
         position: absolute;
@@ -267,6 +250,7 @@
     font-size: 13px;
     font-weight: 700;
     align-items: center;
+    background-color: var(--bg-base) !important;
 
     &--the-final-winner {
         color: #252d37;
@@ -285,7 +269,7 @@
 
         .score {
             color: #252d37;
-            font-size: 20px;
+            font-size: 16px;
         }
     }
 }
@@ -341,7 +325,6 @@
     }
 }
 
-.final {
     .match {
         background-color: transparent;
         box-shadow: none;
@@ -351,47 +334,48 @@
     .winner-brackt {
         padding: 5px 10px 2px 18px;
         box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background-color: #ffc910;
-        border-radius: 7px;
-        color: #252d37;
+        color: white;
         font-size: 15px;
         margin-bottom: 7px;
         em {
-            color: #252d37;
-            &::before {
-                background-color: #e5b309;
-            }
+            color: white;
+            //&::before {
+            //    background-color: #e5b309;
+            //}
         }
         &::before {
             display: none;
         }
         .score {
-            color: #252d37;
-            font-size: 20px;
+            color: white !important;
+            font-size: 16px;
         }
     }
     .loser-brackt {
         box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background-color: silver;
+        background-color: rgba(28, 26, 26, 0.56);
         border-radius: 7px;
         padding: 8px 10px 5px 18px;
-        color: #252d37;
+        color: var(--text-primary);
         font-size: 15px;
 
         em {
-            color: #252d37;
-            &::before {
-                background-color: #e5b309;
-            }
+            color: var(--text-primary);
+            //&::before {
+            //    background-color: #e5b309;
+            //}
         }
         &::before {
             display: none;
         }
         .score {
-            color: #252d37;
-            font-size: 20px;
+            color: var(--text-primary);
+            font-size: 16px;
         }
     }
+.final .winner-brackt{
+    background: radial-gradient(83.95% 83.95% at 50% 50%, rgba(241, 0, 57, 0.90) 0%, rgba(139, 0, 33, 0.90) 100%);        border-radius: 7px;
+
 }
 .semi-final {
     .match {
@@ -403,28 +387,27 @@
     .winner-brackt {
         padding: 5px 10px 2px 18px;
         box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background-color: #F19D55;
-        border-radius: 7px;
-        color: #252d37;
+        background: radial-gradient(72.07% 72.07% at 50% 50%, #00B442 0%, #004E1D 100%);        border-radius: 7px;
+        color: white;
         font-size: 15px;
         margin-bottom: 7px;
         em {
             color: #252d37;
-            &::before {
-                background-color: #e5b309;
-            }
+            //&::before {
+            //    background-color: #e5b309;
+            //}
         }
         &::before {
             display: none;
         }
         .score {
             color: #252d37;
-            font-size: 20px;
+            font-size: 16px;
         }
     }
     .loser-brackt {
         box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background-color: #ffffff;
+        background-color: rgba(28, 26, 26, 0.56);
         border-radius: 7px;
         padding: 8px 10px 5px 18px;
         color: #95a3b2;

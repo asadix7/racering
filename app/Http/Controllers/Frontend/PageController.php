@@ -30,4 +30,19 @@ class PageController extends Controller
             return view('frontend.page', ['page' => $page, 'sections' => $sections, 'importantPages' => $importantPages]);
         }
     }
+
+    public function about()
+    {
+        return view('frontend.about');
+    }
+    public function contact()
+    {
+        return view('frontend.contact');
+    }
+
+    public function tariffs()
+    {
+        return view('frontend.tariffs');
+
+    }
 }

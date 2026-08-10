@@ -17,500 +17,768 @@
             /*flex: 0.5 10%;*/
             /*}*/
         }
+        .hero-tournament-section {
+            position: relative;
+            min-height: 100vh;
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+            display: flex;
+            align-items: center;
+            direction: rtl;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1;
+            backdrop-filter: blur(4px);
+        }
+
+        .hero-content-wrapper {
+            z-index: 2;
+        }
+
+        .prize-card-glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 1.344px 1.344px -0.469px rgba(0, 0, 0, 0.03);
+            min-height: 220px;
+        }
+
+        .avatar-stack {
+            direction: ltr;
+        }
+
+        .avatar-item {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid #1a202c;
+            margin-left: -10px;
+            object-fit: cover;
+        }
+
+        .prize-number {
+            font-size: 3.2rem;
+            font-weight: 800;
+            background: linear-gradient(180deg, #CEF535 0%, #9BC800 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-family: "Yekan Bakh FaNum VF", Tahoma, sans-serif;
+        }
+
+        .currency-vertical {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-size: 0.8rem;
+            color: #a0aec0;
+        }
+
+        .floating-action-bar {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 1.344px 1.344px -0.469px rgba(0, 0, 0, 0.03);
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #cef535;
+        }
+
+        .grid-stats-bar .col {
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .grid-stats-bar .col:last-child {
+            border-left: none;
+        }
+
+        .fs-7 {
+            font-size: 0.825rem;
+        }
+
+        .similar-competitions-tournoment {
+            margin-top: 48px;
+        }
+
+        .similar-competitions-tournoment__header {
+            align-items: center;
+            color: #fff;
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+        }
+
+        .similar-competitions-tournoment__header span {
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 28px;
+        }
+
+        .competition-card {
+            background: #13161c;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.24);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .competition-card__media {
+            height: 156px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .competition-card__media::after {
+            background: linear-gradient(180deg, rgba(241, 0, 57, 0.18) 0%, rgba(0, 0, 0, 0.32) 100%);
+            content: "";
+            inset: 0;
+            position: absolute;
+        }
+
+        .competition-card__media img {
+            height: 100%;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        .competition-card__badge {
+            align-items: center;
+            background: rgba(65, 70, 81, 0.32);
+            backdrop-filter: blur(6px);
+            border-radius: 8px;
+            display: inline-flex;
+            gap: 4px;
+            padding: 4px 8px;
+            position: absolute;
+            right: 8px;
+            top: 8px;
+            z-index: 2;
+        }
+
+        .competition-card__badge span,
+        .competition-card__badge i {
+            color: #fff;
+            font-size: 11px;
+            line-height: 18px;
+        }
+
+        .competition-card__body {
+            display: flex;
+            flex: 1 1 auto;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px 12px 12px;
+        }
+
+        .competition-card__title-row,
+        .competition-card__meta,
+        .competition-card__info-row {
+            align-items: center;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .competition-card__title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 24px;
+            margin: 0;
+        }
+
+        .competition-card__title a,
+        .competition-card__date,
+        .competition-card__game span,
+        .competition-card__capacity span {
+            color: inherit;
+        }
+
+        .competition-card__title-row .toggleFollowEvent {
+            align-items: center;
+            background: transparent;
+            border: 0;
+            color: #f10039;
+            display: inline-flex;
+            height: 28px;
+            justify-content: center;
+            width: 28px;
+        }
+
+        .competition-card__meta,
+        .competition-card__info-row,
+        .competition-card__game,
+        .competition-card__capacity,
+        .competition-card__price {
+            color: #c8cfdb;
+            font-size: 12px;
+            line-height: 19px;
+        }
+
+        .competition-card__game,
+        .competition-card__capacity {
+            align-items: center;
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .competition-card__price {
+            align-items: center;
+            color: #f10039;
+            display: inline-flex;
+            font-size: 18px;
+            font-weight: 700;
+            gap: 6px;
+            line-height: 24px;
+        }
+
+        .competition-card__price .currency {
+            color: #c8cfdb;
+            font-size: 11px;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .competition-card__price .free {
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .competition-card__footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: auto;
+            padding-top: 10px;
+        }
+
+        .competition-card__btn,
+        .competition-card__status {
+            align-items: center;
+            border-radius: 8px;
+            display: flex;
+            font-size: 12px;
+            font-weight: 600;
+            height: 32px;
+            justify-content: center;
+            line-height: 18px;
+            width: 100%;
+        }
+
+        .competition-card__btn {
+            background: linear-gradient(180deg, #f10039 0%, #8b0021 100%);
+            box-shadow: 0 4px 12px rgba(116, 116, 116, 0.24);
+            color: #fff;
+        }
+
+        .competition-card__status {
+            color: #fff;
+            gap: 6px;
+        }
+
+        .competition-card__status.status--cancelled {
+            color: #ff8a8a;
+        }
+
+        .competition-card__status.status--ended {
+            color: #ffd1dc;
+        }
+
+        body.light-mode .similar-competitions-tournoment__header span {
+            color: #181d27;
+        }
+
+        body.light-mode .competition-card {
+            background: #fafafa;
+            border-color: #d5d7da;
+            box-shadow: 0 18px 34px rgba(16, 24, 40, 0.08);
+            color: #181d27;
+        }
+
+        body.light-mode .competition-card__badge {
+            background: rgba(65, 70, 81, 0.14);
+            border: 1px solid rgba(65, 70, 81, 0.14);
+        }
+
+        body.light-mode .competition-card__title,
+        body.light-mode .competition-card__title a {
+            color: #181d27;
+        }
+
+        body.light-mode .competition-card__title-row .toggleFollowEvent {
+            color: #d60032;
+        }
+
+        body.light-mode .competition-card__meta,
+        body.light-mode .competition-card__info-row,
+        body.light-mode .competition-card__game,
+        body.light-mode .competition-card__capacity,
+        body.light-mode .competition-card__date,
+        body.light-mode .competition-card__price .currency {
+            color: #414651;
+        }
+
+        body.light-mode .competition-card__price {
+            color: #d60032;
+        }
+
+        body.light-mode .competition-card__price .free {
+            color: #181d27;
+        }
+
+        body.light-mode .competition-card__footer {
+            border-top-color: #e9eaeb;
+        }
+
+        body.light-mode .competition-card__status {
+            color: #181d27;
+        }
+
+        body.light-mode .competition-card__status.status--cancelled {
+            color: #b42318;
+        }
+
+        body.light-mode .competition-card__status.status--ended {
+            color: #6941c6;
+        }
+
+        body.light-mode .hero-tournament-section {
+            color: #181d27;
+        }
+
+        body.light-mode .hero-overlay {
+            background:
+                linear-gradient(272deg, rgba(255, 255, 255, 0) 73.7%, rgba(255, 255, 255, 0.98) 99.24%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0) 80.31%, #ffffff 100%),
+                linear-gradient(265deg, rgba(255, 255, 255, 0.98) 4.52%, rgba(255, 255, 255, 0.82) 26.42%, rgba(255, 255, 255, 0.45) 41.52%, rgba(255, 255, 255, 0) 56.88%);
+            backdrop-filter: blur(1px);
+        }
+
+        body.light-mode .hero-content-wrapper {
+            color: #181d27;
+        }
+
+        body.light-mode .hero-content-wrapper > .d-flex:first-child a,
+        body.light-mode .hero-content-wrapper > .d-flex:first-child i {
+            color: #181d27 !important;
+        }
+
+        body.light-mode .social-links a {
+            align-items: center;
+            background: rgba(233, 234, 235, 0.2);
+            border-radius: 999px;
+            color: #535862 !important;
+            display: inline-flex;
+            height: 28px;
+            justify-content: center;
+            opacity: 1 !important;
+            width: 28px;
+        }
+
+        body.light-mode .hero-content-wrapper .badge {
+            background: rgba(148, 151, 156, 0.1) !important;
+            border-color: transparent !important;
+            color: #00b442 !important;
+        }
+
+        body.light-mode .hero-content-wrapper .badge i {
+            color: #00b442 !important;
+        }
+
+        body.light-mode .hero-content-wrapper .display-5 {
+            background: linear-gradient(90deg, rgba(96, 96, 96, 0.9) 0%, #333333 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+            letter-spacing: -0.96px;
+        }
+
+        body.light-mode .hero-content-wrapper .display-5 .toggleFollowEvent {
+            background: transparent;
+            border-color: transparent;
+            color: #535862 !important;
+        }
+
+        body.light-mode .hero-content-wrapper .display-5 .toggleFollowEvent i {
+            color: inherit !important;
+        }
+
+        body.light-mode .creator-avatar a,
+        body.light-mode .creator-avatar {
+            color: #181d27 !important;
+        }
+
+        body.light-mode .creator-avatar img {
+            border-color: rgba(168, 85, 247, 0.25) !important;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.08);
+        }
+
+        body.light-mode .hero-content-wrapper .bg-dark.bg-opacity-50 {
+            background: rgba(255, 255, 255, 0.24) !important;
+            border-color: rgba(255, 255, 255, 0.38) !important;
+            box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+        }
+
+        body.light-mode .hero-content-wrapper .bg-dark.bg-opacity-50 i,
+        body.light-mode .hero-content-wrapper .bg-dark.bg-opacity-50 span {
+            color: #414651 !important;
+        }
+
+        body.light-mode .hero-content-wrapper .btn-light.btn-lg {
+            background: linear-gradient(180deg, #f10039 0%, #8b0021 100%);
+            border: 2px solid #b86e9f;
+            box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 1px #b7b7b7, 0 4px 12px rgba(116, 116, 116, 0.24);
+            color: #fff !important;
+        }
+
+        body.light-mode .hero-content-wrapper .btn-light.btn-lg i {
+            color: #fff !important;
+        }
+
+        body.light-mode .hero-content-wrapper a.fs-7,
+        body.light-mode .hero-content-wrapper .fs-7 {
+            color: #535862 !important;
+        }
+
+        body.light-mode .hero-content-wrapper .avatar-item {
+            border-color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.04);
+        }
+
+        body.light-mode .prize-card-glass {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 12px 28px rgba(16, 24, 40, 0.08);
+        }
+
+        body.light-mode .prize-number {
+            background: linear-gradient(180deg, #000000 0%, #e5990b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        body.light-mode .currency-vertical {
+            color: #414651;
+        }
+
+        body.light-mode .floating-action-bar {
+            background: rgba(255, 214, 239, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.42);
+            box-shadow: 0 12px 28px rgba(16, 24, 40, 0.08);
+        }
+
+        body.light-mode .action-btn {
+            color: #181d27;
+        }
+
+        body.light-mode .action-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            color: #f10039;
+        }
+
+        body.light-mode .grid-stats-bar {
+            background: rgba(245, 245, 245, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 8px;
+            backdrop-filter: blur(10px);
+        }
+
+        body.light-mode .grid-stats-bar .col {
+            border-left-color: rgba(83, 88, 98, 0.12);
+            padding-bottom: 8px;
+            padding-top: 8px;
+        }
+
+        body.light-mode .grid-stats-bar [style*="var(--text-primary)"] {
+            color: #181d27 !important;
+        }
+
+        body.light-mode .grid-stats-bar [style*="var(--mini-match-text)"] {
+            color: #535862 !important;
+        }
+
+        @media (max-width: 991px) {
+            .hero-tournament-section {
+                min-height: auto;
+                padding: 48px 0;
+            }
+
+            .hero-content-wrapper .row {
+                row-gap: 24px;
+            }
+
+            .floating-action-bar {
+                flex-direction: row !important;
+                justify-content: center;
+                width: 100%;
+            }
+
+            .grid-stats-bar,
+            .hero-content-wrapper .row.text-center {
+                width: 100% !important;
+            }
+
+            .prize-card-glass {
+                min-height: 180px;
+            }
+
+            .competition-card__title {
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .hero-content-wrapper .display-5 {
+                font-size: 2rem;
+            }
+        }
     </style>
+
 @endsection
 @section('content')
-    <div class="tournament">
-        <div class="bg-tour-white">
-            <div class="tournament__header">
-                <div class="container">
-                    <div class="tournament__header-top">
-                        <div class="tournament__top-header-right">
-                            <!--		breadcrumb-->
-                            <div class="breadcrumb breadcrumb_cat-tournament">
-                                <i class="icon-home2"></i>
-                                <ul>
-                                    <li>
-                                        <a href="{{route('home')}}"
-                                           title="{{config('app.name')}}">{{config('app.name')}}</a>
-                                    </li>
-                                    <li>
-                                        <a href="{{route('competitions')}}" title="مسابقات">مسابقات</a>
-                                    </li>
-                                    <li class="breadcrumb__last">
-                                        {{\Illuminate\Support\Str::limit($competition->title)}}
-                                    </li>
-                                </ul>
-                            </div>
-                            <!--		end-breadcrumb-->
-                        </div>
-                        <div class="tournament__top-header-left">
-                            <ul>
+    <div class="hero-tournament-section" style="background-image: url('{{ $competition->thumbnail('md-thumb') }}');">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content-wrapper position-relative text-white py-4">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <a href="{{ route('competitions') }}" class="text-white text-decoration-none d-flex align-items-center gap-2 font-weight-bold">
+                    <span>{{ $competition->title }}</span>
+                    <i class="fas me-1 fa-arrow-left"></i>
+                </a>
 
-                                <li class="toggleFollowEvent {{has_like($competition,'active')}}"
-                                    data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">
-
-
-                                    @if(has_like($competition,'active'))
-
-                                        دنبال شده
-
-                                        ({{$likes}})
-                                        <i class="icon-heart"></i>
-                                    @else
-                                        دنبال کردن
-                                        ({{$likes}})
-                                        <i class="icon-heart1"></i>
-
-                                    @endif
-                                </li>
-                                <li>
-                                    <a href="{{route('dashboard.tickets.create',['type'=>'report','competition_id'=>"AT{$competition->id}"])}}">
-                                        گزارش
-                                        <i class="icon-alert-tiangle"></i>
-                                    </a>
-                                </li>
-                                <li class="at-code">
-                                    <span>
-                                    AT{{$competition->id}}
-                                    </span>
-                                    <i class=" icon-3line"></i>
-                                </li>
-                                <li class="popup-button" data-show="#embed">
-                                    <span class="d-none d-md-block">
-                                    کد اشتراک
-                                    </span>
-                                    <i class="icon-andis"></i>
-                                </li>
-                                <li class="share-button" data-url="{{$competition->url()}}">
-                                    <span class="d-none d-md-block">
-                                    اشتراک گذاری
-                                    </span>
-                                    <i class="icon-share"></i>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                    <figure class="baner-header-tournament">
-                        <a href="{{$competition->url()}}" title="{{$competition->title}}">
-
-                            {!! $banner->htmlTag('lg-banner') ?? '' !!}
-                        </a>
-                        <img src="{{$banner->url('lg-banner') ?? $banner }}"
-                             class="baner-header-tournament__blur">
-                        @if(!$competition->registrationDeadlinePassed() and $competition->status == 1)
-                            <div style="right: 0;
-  left: unset;
-  bottom: 0;
-  top: unset;
-  border-radius: 30px 0 15px;" class="countdown" data-deadline="{{ $competition->registration_deadline ?? '' }}">
-                                <div class="time-box">
-                                    <span id="days" data-part="days">0</span>
-                                    <div class="time-label">روز</div>
-                                </div>
-                                <div class="time-box">
-                                    <span id="hours" data-part="hours">0</span>
-                                    <div class="time-label">ساعت</div>
-                                </div>
-                                <div class="time-box">
-                                    <span id="minutes" data-part="minutes">0</span>
-                                    <div class="time-label">دقیقه</div>
-                                </div>
-                                <div class="time-box">
-                                    <span id="seconds" data-part="seconds">0</span>
-                                    <div class="time-label">ثانیه</div>
-                                </div>
-                            </div>
-                        @endif
-                    </figure>
+                <div class="d-flex gap-3 social-links">
+                    <a href="https://twitter.com/intent/tweet?url={{ $competition->url() }}" class="text-white opacity-75"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="text-white opacity-75"><i class="fab fa-discord"></i></a>
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ $competition->url() }}" class="text-white opacity-75"><i class="fab fa-facebook"></i></a>
+                    <a href="https://www.linkedin.com/shareArticle?mini=true&url={{ $competition->url() }}" class="text-white opacity-75"><i class="fab fa-linkedin"></i></a>
                 </div>
-
             </div>
-            <div class="container" id="tournament-information">
-                <div class="tournament__top-head-award">
-                    <div class="tournament__top-head-award-right">
-                        <span>
-                            {!! $competition->is_online?'<i class="icon-wifi"></i>آنلاین':'حضوری' !!}
+
+            <div class="row align-items-center my-4">
+                <div class="col-lg-9 col-md-9 text-start">
+                    <div class="d-flex align-items-center justify-content-start gap-3 mb-2">
+                        <span class="badge bg-opacity-20 text-success border border-success rounded-pill px-3 py-1 fs-7">
+                            <i class="fas fa-wifi me-1"></i> {{ $competition->is_online ? 'آنلاین' : 'حضوری' }}
                         </span>
-                        <h2>{{$competition->title}}
-                        </h2>
-                    </div>
-                    <div style="font-size: 16px;
-  font-weight: bold;">
-                        {{$competition->views_count}}
-                        <i class="fa fa-eye"></i>
                     </div>
 
-                @if(($prize = $competition->allPrizes()) > 0)
-                        <div class="tournament__top-head-award-left">
-                            <ins>{{$prize}}<em>تومــان</em></ins>
-                            <div class="tournament__top-head-award-left-jayeze">
-                                <i class="icon-rank-front"></i>
-                                <em>جایزه</em>
-                            </div>
+                    <div class="d-flex flex-column justify-content-start gap-3 mb-3">
+                        <h1 class="display-5 font-weight-bold mb-0 me-2">{{ $competition->title }}
+                            <button class="btn btn-outline-light btn-sm rounded-pill toggleFollowEvent {{ has_like($competition, 'active') ? 'active' : '' }}"
+                                    data-type="{{ $competition->getMorphClass() }}"
+                                    data-id="{{ $competition->id }}">
+                                <i class="{{ has_like($competition, 'active') ? 'fas fa-heart text-danger' : 'far fa-heart' }}"></i>
+                                <span>{{ has_like($competition, 'active') ? 'دنبال شده' : 'دنبال کردن' }}</span>
+                            </button>
+                        </h1>
+                        <div class="creator-avatar position-relative">
+                            <a href="{{ $creator->url() }}">
+                                <img src="{{ $creator->avatar() }}" alt="{{ $creator->displayName() }}" class="rounded-circle border border-2 border-primary" width="48" height="48" onerror="this.src='/assets/img/default.jpg'">
+                                {{$creator->displayName()}}
+                            </a>
                         </div>
-                    @endif
-                </div>
-                <div class="tournament__sponser">
-                    {{--<div class="tournament__sponser-top">
-                        <em>Sponser
-                            <span>بانک سامان</span>
-                        </em>
-                    </div>--}}
-                    <div class="tournament__sponser-content">
-                        <ul style="flex-wrap: wrap;row-gap: 25px;">
-                            <li>
-					<span>
-						<i class="icon-user1"></i>
-						شرکت کننده ها
-					</span>
-                                <em>
-                                    <ins>
-                                        @if(($filled = $competition->filledCapacity()) > 0)
-                                            {{$competition->filledCapacity()}} / {{$competition->capacity}}
-                                            <b>نفر</b>
-                                        @else
-                                            <b>ظرفیت خالی</b>
-                                        @endif
-                                    </ins>
-                                </em>
-                            </li>
-                            <li>
-							<span>
-						<i class="icon-target"></i>
-						بازی
-					</span>
-                                <em><a href="{{$game->url()}}">{{$game->name('fa')}}</a></em>
-                            </li>
-                            <li>
-							<span>
-						<i class="icon-fork2"></i>
-						نوع بازی
-					</span>
-                                <em>{{$competition->type()->get('name')}}</em>
-                            </li>
-                            <li>
-							<span>
-						<i class="icon-layers"></i>
-						دسته بندی
-					</span>
-                                <em>
-                                    @foreach($categories as $category)
-                                        {{$category->name.(!$loop->last?' ، ':'')}}
-                                    @endforeach
-                                </em>
-                            </li>
-                            <li>
-                                <span>
-                                    <i class="icon-clock"></i>
-                                زمان ساخت
-                                </span>
-                                <em>
-                                    {{verta($competition->created_at)->format('Y.n.j H:i')}}
-                                </em>
-                            </li>
-                            <li>
-                                <span>
-                                    <i class="icon-clock"></i>
-                                زمان شروع
-                                </span>
-                                <em>
-                                    {{verta($competition->start_at)->format('Y.n.j H:i')}}
-                                </em>
-                            </li>
-                            <li>
-							<span>
-						<i class="fa fa-credit-card"></i>
-					 ورودی
-					</span>
-                                <em>
-                                    <ins>
-                                        @if(($entry = $competition->entry_price) > 0)
-                                            {{number_format($entry)}}
-                                            <b>تومان</b>
-                                        @else
-                                            <b>رایگان</b>
-                                        @endif
-                                    </ins>
-                                </em>
-                            </li>
-                            <li>
-                                <span><i class="icon-box"></i>پلتفرم</span>
-                                <em>
-                                    @if(count($consoles) > 0)
-                                        @foreach($consoles as $console)
-                                            {{$console->name('fa').(!$loop->last?' ، ':'')}}
-                                        @endforeach
-                                    @else
-                                        آزاد
-                                    @endif
-                                </em>
-                            </li>
-                            <li>
-                                <span>
-                                    <i class="icon-alert-circle"></i>
-                                    سطح مسابقه
-                                </span>
-                                <em>{{$competition->level()}}</em>
-                            </li>
-                        </ul>
-                        <div class="tournament__sponser-content-left">
-                            <div class="tournament__sponser-content-left-text">
-                                <h5>گردآورنده</h5>
-                                <span>
-{{--                                    <em>{{@$creator->type()['name']}}</em>--}}
-                                    <a class="displayName" href="{{$creator->url()}}"
-                                       title="{{$creator->displayName()}}">{!! $creator->blueTick()?'<i class="icon-blue-tick"></i>':'' !!}{{$creator->displayName(true)}}</a>
-					            </span>
-                            </div>
-                            <a href="{{$creator->url()}}"><img src="{{$creator->avatar()}}"
-                                                               onerror="this.src='/assets/img/default.jpg'"></a>
+                    </div>
+
+                    <div class="d-inline-flex align-items-center gap-2 bg-dark bg-opacity-50 border border-secondary rounded-pill px-3 py-1 mb-4">
+                        <i class="far fa-calendar-alt text-muted"></i>
+                        <span class="fs-7 text-light">
+                            {{ verta($competition->start_at)->format('d F') }} - {{ verta($competition->registration_deadline)->format('d F') }}
+                        </span>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-start gap-4 mb-4 flex-wrap">
+                        @if(!$competition->registrationDeadlinePassed() && $competition->status == 1 && $competition->remainingCapacity() > 0)
+                            <a href="{{ $competition->url() }}" class="btn btn-light btn-lg rounded-pill px-4 font-weight-bold text-dark d-flex align-items-center gap-2 shadow">
+                                <i class="fas fa-flag-checkered"></i> ثبت نام
+                            </a>
+                        @else
+                            <button class="btn btn-secondary btn-lg rounded-pill px-4" disabled>پایان ثبت‌نام</button>
+                        @endif
+                        <a href="{{ route('rules') }}" class="text-white text-decoration-none opacity-75 hover-opacity-100 fs-7">قوانین؟</a>
+                    </div>
+
+                    <div class="d-flex align-items-center justify-content-start gap-2">
+                        <span style="color:var(--mini-match-text)" class="fs-7 me-2">+{{ $competition->participants->count() }}</span>
+                        <div class="avatar-stack d-flex align-items-center">
+                            @forelse($competition->participants->take(5) as $participant)
+                                <img class="avatar-item" src="{{ $participant->user->avatar() }}" alt="{{ $participant->user->name }}" onerror="this.src='/assets/img/default.jpg'">
+                            @empty
+                                <img class="avatar-item" src="/assets/img/default.jpg" alt="User">
+                            @endforelse
                         </div>
                     </div>
                 </div>
-                <div class="tournament__infor">
-                    <div class="tournament__infor-right">
-                        @if(!(bool)$competition->is_online)
-                            <img src="{{asset('assets/img/mapp-tournament.png')}}">
+
+                <div class="col-lg-3 col-md-3 my-4 my-lg-0 me-auto" style="display: flex;gap: 12px">
+                    <div class="prize-card-glass p-4 rounded-4 position-relative d-flex flex-column align-items-center justify-content-center text-center">
+                        <div class="prize-badge-icon mb-2">
+                            <img src="{{ asset('assets/img/t-cup.svg') }}" alt="Prize Badge" width="80" onerror="this.src='https://cdni.iconscout.com/illustration/premium/thumb/golden-trophy-5691167-4741315.png'">
+                        </div>
+                        @if(($prize = $competition->allPrizes()) > 0)
+                            <div class="prize-amount-wrapper d-flex align-items-baseline gap-2">
+                                <span class="currency-vertical text-uppercase">تومان</span>
+                                <span class="prize-number font-weight-bold">{{ $prize }}</span>
+                            </div>
+                        @else
+                            <div class="prize-number">0</div>
                         @endif
-                        <ul>
-                            @if(!(bool)$competition->is_online && $location = $competition->getLocation())
-                                <li>محل برگزاری مسابقه :<span>{{@$location['fullAddress']}}</span></li>
-                            @endif
-                            @if(count($supportPhones) > 0)
-                                <li>شماره پشتیبانی و فنی :
-                                    @foreach($supportPhones as $phone)
-                                        <a href="tel:{{$phone->value}}"
-                                           title="تلفن پشتیبان مسابقه">{{$phone->value}}</a>
-                                    @endforeach
-                                </li>
-                            @endif                                @if(count($supportEmails) > 0)
-                                <li>ایمیل :
-                                    @foreach($supportEmails as $email)
-                                        <a href="mailto:{{$email->value}}"
-                                           title="ایمیل پشتیبان مسابقه">{{$email->value}}</a>
-                                    @endforeach
-                                </li>
-                            @endif
-                        </ul>
                     </div>
-                    <div class="tournament__infor-left">
-                        <a class="chat" href="{{$creator->chatUrl()}}"><i class="icon-massage2"></i>ارسال پیام برای
-                            برگزار کننده </a>
-                        <ul>
-                            <li><a href="https://t.me/share/url?url={{$competition->url()}}"
-                                   title="اشتراک گذاری در تلگرام"><i class="icon-telegram"></i></a></li>
-                            <li><a href="https://wa.me/?text={{$competition->url()}}" title="اشتراک گذاری در واتس اپ"><i
-                                            class="icon-whatsapp"></i></a></li>
-                            <li><a href="https://twitter.com/intent/tweet?url={{$competition->url()}}"
-                                   title="اشتراک گذاری در تویتر"><i class="icon-twitter"></i></a></li>
-                            <li><a href="https://www.linkedin.com/shareArticle?mini=true&url={{$competition->url()}}"
-                                   title="اشتراک گذاری در لینکدین"><i class="icon-linkedin"></i></a></li>
-                            <li><a href="https://www.facebook.com/sharer/sharer.php?u={{$competition->url()}}"
-                                   title="اشتراک گذاری در فیسبوک"><i class="icon-facebook"></i></a></li>
-                        </ul>
+                    <div class="col-auto d-none d-lg-flex flex-column gap-3 floating-action-bar p-2 rounded-pill">
+                        <a href="https://t.me/share/url?url={{ $competition->url() }}" title="اشتراک‌گذاری" class="action-btn"><i class="far fa-paper-plane"></i></a>
+                        <a href="javascript:void(0)" class="action-btn share-button" data-url="{{ $competition->url() }}"><i class="fas fa-share-alt"></i></a>
+                        <a href="javascript:void(0)" class="action-btn popup-button" data-show="#embed"><i class="fas fa-code"></i></a>
+                        <a href="{{ route('dashboard.tickets.create', ['type' => 'report', 'competition_id' => "AT{$competition->id}"]) }}" title="گزارش" class="action-btn text-danger"><i class="fas fa-exclamation-triangle"></i></a>
                     </div>
                 </div>
-                @if(!(bool)$competition->is_online)
-                    <div class="tournament__map" id="map" data-latitude="{{@$location['latitude']}}"
-                         data-longitude="{{@$location['longitude']}}"></div>
-                @endif
-
-                <div class="tournament__register-race">
-                    <div class="tournament__register-race-right">
-                        @if($competition->is_fake)
-                            <span></span>
-
-                        @else
-                        @switch($competition->status)
-                            @case(1)
-                            @if($competition->registrationDeadlinePassed())
-
-                                <img style="width: 70px" src="{{asset('assets/img/deadline.png')}}">
-                                <span>پایان مهلت ثبت نام</span>
-                            @elseif(!$competition->remainingCapacity() > 0)
-                                <img style="width: 75px" src="{{asset('assets/img/filled.png')}}">
-                                <span>ظرفیت ثبت نام تکمیل شد !</span>
-                            @else
-                                <img src="{{asset('assets/img/racing_hat_.png')}}">
-                                <span>این مسابقه ثبت نام باز دارد !</span>
-                            @endif
-                            @break
-                            @case(2)
-                            <img style="width: 80px" src="{{asset('assets/img/break.png')}}">
-                            <span>زنگ تفریح</span>
-                            @break
-                            @case(3)
-                            <img style="width: 70px" src="{{asset('assets/img/running.png')}}">
-                            <span>در حال برگزاری</span>
-                            @break
-                            @case(4)
-                            <img style="width: 70px" src="{{asset('assets/img/end.png')}}">
-                            <span>مسابقه پایان یافته است</span>
-                            @break
-                            @case(5)
-                            <img style="width: 75px" src="{{asset('assets/img/canceled.png')}}">
-                            <span>لغو شده</span>
-                            @break
-                        @endswitch
-                            @endif
-
-                    </div>
-                    @if(!$competition->is_fake)
-
-                    @if($competition->participants()->where('participant_id',auth()->id())->doesntExist())
-                    @if($competition->status == 1 and $competition->remainingCapacity() > 0 and !$competition->registrationDeadlinePassed())
-                        <em class="register-button popup-button" data-show="#register">بریم برای ثبت نام<i
-                                    class="icon-arr-left-bold"></i></em>
-                    @endif
-                        @elseif(isset($competition->retryChances()?->value))
-                            @if($competition->checkRetries() < count(json_decode($competition->retryChances()->value))+1)
-                                <em class="register-button popup-button" data-show="#register">خرید سهمیه اضافه<i
-                                            class="icon-arr-left-bold"></i></em>
-                                @else
-                            <em class="register-button popup-button text-secondary" style="cursor: not-allowed">قبلا ثبت نام کردید</em>
-
-                        @endif
-@else
-                        <em class="register-button popup-button text-secondary" style="cursor: not-allowed">قبلا ثبت نام کردید</em>
-
-                    @endif
-                        @else
-                        <em class="fake-button popup-button text-secondary" data-show="#fake">مسابقه غیر رسمی است.</em>
-
-                    @endif
-                </div>
-
             </div>
-        </div>
-        <div class="container">
-            @include('frontend.layouts.tournament')
-            <div class="similar-competitions-tournoment">
-                <div class="similar-competitions-tournoment__header">
-                    <span>
-                        <i class="icon-reload"></i>
-                        مسابقات مشابه و پیشنهادی
-                    </span>
-                    <a href="{{route('competitions')}}">
-                        مشاهده بیشتر
-                        <i class="icon-arr-left-bold"></i>
-                    </a>
+
+            <div class="row text-center mt-5 pt-3 grid-stats-bar" style="width: 70%">
+                <div class="col">
+                    <span style="color:var(--text-primary)" class="d-block font-weight-bold fs-5">{{ $competition->filledCapacity() }} از {{ $competition->capacity }}</span>
+                    <span style="color:var(--mini-match-text)" class="fs-7"><i class="fas fa-users me-1"></i> شرکت کننده</span>
                 </div>
-                <div class="row p28">
-                    @foreach($suggestions as $suggested)
-                        <div class="col-xl-6 col-lg-8 col-md-12 col-24">
-                            <div class="competitions-item competitions-item--@@games-modifier">
-                                <a href="{{$suggested->url()}}"><img class="competitions-item__img"
-                                                                     src="{{$suggested->thumbnail('sm-thumb')}}"
-                                                                     alt="{{$suggested->title}}"></a>
-                                <div class="competitions-item__des">
-                                    <div class="competitions-item__shadow">
-                                        <div class="competitions-item__title">
-                                            <a href="{{$suggested->creator()->url()}}">
-                                                <img src="{{$suggested->creator()->avatar()}}"
-                                                     alt="{{$suggested->creator()->displayName()}}"
-                                                     onerror="this.src='/assets/img/default.jpg'">
-                                            </a>
-                                            <div>
-                                                <h3><a href="{{$suggested->url()}}">{{$suggested->title}}</a></h3>
-                                                <a href="{{$suggested->creator()->url()}}"
-                                                   class="creator">{{$suggested->creator()->displayName(true)}}</a>
-                                            </div>
-                                        </div>
-                                        <ul class="competitions-item__specifications">
-                                            <li>
-                                                <span>بازی</span>
-                                                <a href="{{$suggested->game()->url()}}">{{$suggested->game()->name()}}</a>
-                                            </li>
-                                            <li>
-                                                <span>سطح</span>
-                                                <span>{{$suggested->level()}}</span>
-                                            </li>
-                                            <li>
-                                                <span>نوع بازی</span>
-                                                <span>{{$suggested->type()->get('name')}}</span>
-                                            </li>
-                                            <li>
-                                                <span>تاریخ شروع</span>
-                                                <span>{{verta($suggested->start_at)->format('Y.n.j')}}</span>
-                                            </li>
-                                        </ul>
-                                        <div class="competitions-item__capacity">
-                                            <div>
-                                                <span>ظرفیت کلی   :</span>
-                                                <span>{{$suggested->capacity}} نفر</span>
-                                            </div>
-                                            <div>
-                                                <span>باقی مانده   :</span>
-                                                <span>{{$suggested->remainingCapacity()}} نفر</span>
-                                            </div>
-                                        </div>
-                                        @if($suggested->is_online)
-                                            <div class="competitions-item__address-custom">
-                                                <span class="competitions-item__address-custom__status">آنلاین</span>
-                                                <div>
-                                                    <span>{{ $suggested->province() != null ? $suggested->province()->name : '' }} </span>
-                                                    <span>{{ $suggested->city() != null ? $suggested->city()->name : '' }} </span>
-                                                </div>
-                                            </div>
-                                        @else
-                                            <div class="competitions-item__address">
-                                                <div class="tip__slider-content-loc" style="width:90%">
-                                                    <span>{{ $suggested->province() != null ? $suggested->province()->name : '' }} </span>
-                                                    <address style="max-width:65%" class="tip__slider-content-loc-addr">
-                                                        {{$suggested->address}}</address>
-                                                </div>
-                                                <i class="icon-map-mark"></i>
-                                            </div>
-                                        @endif
-                                    </div>
-                                    <div class="competitions-item__award">
-                                        <div>
-                                            <span>جایزه :</span>
-                                            @if(($prize = $suggested->allPrizes()) > 0)
-                                                <ins>{{$prize}}</ins>
-                                                <span>تومان</span>
-                                            @else
-                                                <span>ندارد</span>
-                                            @endif
-                                        </div>
-                                        <div>
-                                            <span>ورودی :</span>
-                                            @if(($price = $suggested->entry_price) == 0)
-                                                <span>رایگان</span>
-                                            @else
-                                                <ins>{{number_format($price)}}</ins>
-                                                <span>تومان</span>
-                                            @endif
-                                        </div>
-                                    </div>
-                                    <div class="competitions-item__notify">
-                                        @if(has_like($suggested,'active'))
-                                            <a class="heart-active toggleFollowEvent"
-                                               data-type="{{$suggested->getMorphClass()}}" data-id="{{$suggested->id}}">دنبال
-                                                شده</a>
-                                        @else
-                                            <a class="heart toggleFollowEvent"
-                                               data-type="{{$suggested->getMorphClass()}}" data-id="{{$suggested->id}}">دنبال
-                                                کردن</a>
-
-                                        @endif
-                                        <a href="{{$suggested->url()}}">
-
-                                            @if($suggested->status==1 and $suggested->registrationDeadlinePassed())
-                                                در انتظار شروع
-                                            @else
-                                                {{$suggested->status()['name']}}
-                                            @endif
-
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endforeach
+                <div class="col">
+                    <span style="color:var(--text-primary)" class="d-block font-weight-bold fs-5">{{ $game->name('fa') ?? 'FC 26' }}</span>
+                    <span style="color:var(--mini-match-text)" class="fs-7"><i class="fas fa-gamepad me-1"></i> بازی</span>
+                </div>
+                <div class="col">
+                    <span style="color:var(--text-primary)" class="d-block font-weight-bold fs-5">{{ $competition->type()->get('name') }}</span>
+                    <span style="color:var(--mini-match-text)" class="fs-7"><i class="fas fa-sitemap me-1"></i> دسته‌بندی</span>
+                </div>
+                <div class="col">
+                    <span style="color:var(--text-primary)" class="d-block font-weight-bold fs-5">
+                        {{ \Carbon\Carbon::parse($competition->start_at)->diffForHumans() }}
+                    </span>
+                    <span style="color:var(--mini-match-text)" class="fs-7"><i class="fas fa-stopwatch me-1"></i> زمان شروع</span>
+                </div>
+                <div class="col">
+                    <span style="color:var(--text-primary)" class="d-block font-weight-bold fs-5">
+                        {{ $competition->entry_price > 0 ? number_format($competition->entry_price) : 'رایگان' }}
+                    </span>
+                    <span style="color:var(--mini-match-text)" class="fs-7"><i class="fas fa-ticket-alt me-1"></i> ورودی</span>
+                </div>
+                <div class="col">
+                    <span style="color:var(--text-primary)" class="d-block font-weight-bold fs-5">{{ $competition->level() }}</span>
+                    <span style="color:var(--mini-match-text)" class="fs-7"><i class="fas fa-trophy me-1"></i> سطح تورنومنت</span>
                 </div>
             </div>
         </div>
     </div>
+    <div class="container">
+        @include('frontend.layouts.tournament')
+        <div class="similar-competitions-tournoment">
+            <div class="similar-competitions-tournoment__header">
+        <span>
+            <i class="icon-reload"></i>
+            مسابقات پیشنهادی
+        </span>
+{{--                <a href="{{route('competitions')}}">--}}
+{{--                    مشاهده بیشتر--}}
+{{--                    <i class="icon-arr-left-bold"></i>--}}
+{{--                </a>--}}
+            </div>
+
+            <div class="row p28">
+                @foreach($suggestions as $suggested)
+                    <div class="col-xl-3 col-lg-4 col-md-6 col-12 mb-4">
+                        <div class="competition-card">
+                            <div class="competition-card__media">
+                                <a href="{{$suggested->url()}}">
+                                    <img src="{{$suggested->thumbnail('sm-thumb')}}" alt="{{$suggested->title}}">
+                                </a>
+                                <div class="competition-card__badge">
+                                    @if($suggested->is_online)
+                                        <span>آنلاین</span>
+                                        <i class="icon-wifi"></i>
+                                    @else
+                                        <span>{{ $suggested->province() ? $suggested->province()->name : ($suggested->city() ? $suggested->city()->name : '') }}</span>
+                                        <i class="icon-map-mark"></i>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="competition-card__body">
+                                <div class="competition-card__title-row">
+                                    <h3 class="competition-card__title">
+                                        <a href="{{$suggested->url()}}">{{$suggested->title}}</a>
+                                    </h3>
+                                    <button class="toggleFollowEvent {{ has_like($suggested,'active') ? 'is-liked' : '' }}"
+                                            data-type="{{$suggested->getMorphClass()}}"
+                                            data-id="{{$suggested->id}}"
+                                            aria-label="favorite">
+                                        <i class="icon-heart"></i>
+                                    </button>
+                                </div>
+
+                                <div class="competition-card__meta">
+                                    <div class="competition-card__game">
+                                        <span>{{$suggested->game()->name()}}</span>
+                                        <i class="icon-gamepad"></i>
+                                    </div>
+                                    <div class="competition-card__capacity">
+                                        <i class="icon-users"></i>
+                                        <span>{{ $suggested->capacity }}/{{ $suggested->remainingCapacity() }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="competition-card__info-row">
+                                    <div class="competition-card__price">
+                                        @if(($price = $suggested->entry_price) == 0)
+                                            <span class="free">رایگان</span>
+                                        @else
+                                            <span class="amount">{{ number_format($price) }}</span>
+                                            <span class="currency">تومان</span>
+                                        @endif
+                                    </div>
+                                    <div class="competition-card__date">
+                                        {{ verta($suggested->start_at)->format('Y/n/j') }}
+                                    </div>
+                                </div>
+
+                                <div class="competition-card__footer">
+                                    @if($suggested->status == 0)
+                                    <div class="competition-card__status status--cancelled">
+                                        <span>لغو شده</span>
+                                        <i class="icon-close-circle"></i>
+                                    </div>
+                                    @elseif($suggested->status == 1 && $suggested->registrationDeadlinePassed())
+                                        <div class="competition-card__status status--ended">
+                                            <span>مسابقه پایان یافته است</span>
+                                            <i class="icon-close-circle"></i>
+                                        </div>
+                                    @else
+                                        <a href="{{$suggested->url()}}" class="competition-card__btn">
+                                            شرکت در مسابقه
+                                        </a>
+                                    @endif
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>    </div>
+
 @endsection

@@ -158,7 +158,11 @@ ${user.displayName}
                         <span class="last-message">برای شروع گفتگو کلیک کنید</span>
                     </div>
                 </li>
-</a>`;
+</a>
+<svg width="310" height="1" viewBox="0 0 310 1" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path opacity="0.32" d="M0 0H310V1H0V0Z" />
+</svg>
+`;
     });
 
     contactListContainer.html(html);
@@ -251,7 +255,11 @@ function userChatListCardComponents(userData) {
                     <span class="last-view">${lastSeen}</span>
                     ${unreadCountValue ? unreadCountValue : ""}
                 </div>
-            </li>`;
+            </li>
+<svg width="310" height="1" viewBox="0 0 310 1" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path opacity="0.32" d="M0 0H310V1H0V0Z" />
+</svg>
+`;
 }
 
 function  updateLastMessageSeenStatus(lastMessageData){
@@ -295,18 +303,29 @@ $(".chat-main").on("click", ".user-card", function () {
 
     if (!$(this).hasClass('contact-item')) {
 
-        let currentChatId = $(this).data("id");
+        currentChatId = $(this).data("id");
 
         $('.user-card').removeClass('active');
-
         $(this).addClass("active");
 
         const url = new URL(window.location.href);
         url.searchParams.set('chat_id', currentChatId);
         window.history.pushState({}, document.title, url);
 
+        // On mobile: hide sidebar and show chat
+        if (window.innerWidth <= 768) {
+            $(".sidebar").removeClass("active");
+            $(".chat-history").addClass("chat-history--visible");
+        }
+
         selectChatDataFormChatlist(currentChatId);
     }
+});
+
+// Mobile: back button shows sidebar again
+$(document).on("click", ".btn-menu", function () {
+    $(".sidebar").addClass("active");
+    $(".chat-history").removeClass("chat-history--visible");
 });
 
 function selectChatDataFormChatlist(currentChatId){
@@ -331,7 +350,7 @@ function changeUserTopData({ displayName, avatar, isOnline, lastSeen }) {
 
     isOnline
         ? status.html("<em>آنلاین</em>")
-        : status.html(`<em>آخرین فعالیت</em><em>${lastSeen}</em>`);
+        : status.html(`<em>${lastSeen}</em>`);
 }
 
 function fetchMessagesUser(ChatId) {
@@ -349,12 +368,50 @@ function fetchMessagesUser(ChatId) {
     });
 }
 
+function parseMsgDayKey(msg) {
+    if (msg.day_key) return msg.day_key;
+    if (msg.created_at) {
+        return new persianDate(new Date(msg.created_at)).format('YYYY/MM/DD');
+    }
+    if (msg.date && msg.date.includes('-')) return msg.date.split('-')[0].trim();
+    return msg.date || '';
+}
+
+function parseMsgDayLabel(msg) {
+    if (msg.day_label) return msg.day_label;
+    if (msg.created_at) return new persianDate(new Date(msg.created_at)).format('dddd، DD MMMM');
+    return parseMsgDayKey(msg);
+}
+
+function parseMsgTimeLabel(msg) {
+    if (msg.time) return msg.time;
+    if (msg.created_at) return new persianDate(new Date(msg.created_at)).format('HH:mm');
+    if (msg.date && msg.date.includes('-')) return msg.date.split('-')[1].trim();
+    return msg.date || '';
+}
+
+function ChatDaySeparator(msg) {
+    const key = parseMsgDayKey(msg);
+    const label = parseMsgDayLabel(msg);
+    return `<div class="chat-day-separator" data-day-key="${key}">
+                <span class="chat-day-separator__label">${label}</span>
+            </div>`;
+}
+
 function appendMessageInHistory(messages) {
     let chatHistoryContainer = $(".chat-history__body");
     let chatList = "";
-    messages.map((message) => {
+    let currentDayKey = null;
+
+    messages.forEach((message) => {
+        const dayKey = parseMsgDayKey(message);
+        if (dayKey && dayKey !== currentDayKey) {
+            chatList += ChatDaySeparator(message);
+            currentDayKey = dayKey;
+        }
         chatList += ChatCardComponent(message);
     });
+
     chatHistoryContainer.html(chatList);
     $(".chat-card").each(function () {
         let parentWidth = $(this).width();
@@ -364,45 +421,49 @@ function appendMessageInHistory(messages) {
         }
     });
     chatHistoryContainer.scrollTop(chatHistoryContainer[0].scrollHeight);
-
 }
 
-function ChatCardComponent({ id, contentType, message, seen, from_id ,Isme, date }) {
+function ChatCardComponent(msg) {
+    const { id, contentType, message, seen, from_id, Isme } = msg;
     let isMe = Isme;
     let onlyText = false;
     let messageHandle = "";
-
 
     switch (contentType) {
         case "text":
             messageHandle = message[contentType];
             onlyText = true;
             break;
+
         case "photo":
-            messageHandle = `<img src="${message[contentType].preview}"alt="">
-                                <a target="_blank" href="${message[contentType].original}"><i
-                                class="icon-download-under-border"></i></a>`;
+            messageHandle = `<img src="${message[contentType].preview}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;">
+                             <a class="media-download" target="_blank" href="${message[contentType].original}"><i class="icon-download-under-border"></i></a>`;
             break;
+
         case "video":
             messageHandle = `
-                <video controls width="100%">
+                <video controls style="display:block;width:100%;height:100%;object-fit:cover;">
                     <source src="${message.original}" type="video/mp4">
-                    مرورگر شما از ویدیو پشتیبانی نمی‌کند.
-                </video>
-                <a href="${message.original}" target="_blank" download>
-                    <i class="icon-download-under-border"></i>
-                </a>`;
+                </video>`;
             break;
 
         case "audio":
+            let waveformBars = "";
+            for (let i = 1; i <= 40; i++) {
+                let styleNum = (i % 4) === 0 ? 4 : (i % 4);
+                waveformBars += `<span class="wave-bar style-${styleNum}"></span>`;
+            }
             messageHandle = `
-                <audio controls style="width: 100%">
-                    <source src="${message.original}" type="audio/mpeg">
-                    مرورگر شما از پخش صوت پشتیبانی نمی‌کند.
-                </audio>
-                <a href="${message.original}" target="_blank" download>
-                    <i class="icon-download-under-border"></i>
-                </a>`;
+                <div class="audio-player-wrapper">
+                    <button class="btn-audio-toggle" type="button">
+                        <i class="fa fa-play"></i>
+                    </button>
+                    <div class="audio-waveform">
+                        ${waveformBars}
+                    </div>
+                </div>
+                <audio id="voice-message-${id}" src="${message.original}" preload="metadata"></audio>
+            `;
             break;
 
         case "document":
@@ -418,39 +479,28 @@ function ChatCardComponent({ id, contentType, message, seen, from_id ,Isme, date
             break;
     }
 
+    const timeLabel = parseMsgTimeLabel(msg);
+    const tickTemplate = manageMessagesTick(isMe, seen);
+    const audioClass = contentType === "audio" ? "standard-audio-player" : "";
+    const isMedia = contentType === "photo" || contentType === "video";
+    const mediaClass = isMedia ? "chat-card--media" : "";
 
+    const footer = `<div class="message-footer ${isMedia ? "message-footer--overlay" : ""}">
+                        <span class="date">${timeLabel}</span>
+                        <span class="status ${seen ? 'read' : ''}">${tickTemplate}</span>
+                    </div>`;
 
-    let tickTemplate =  manageMessagesTick(isMe,seen)
-
-    return `<div class="chat-card ${isMe ? "me" : "user"} ${
-        !onlyText ? "w-25" : ""
-    }" data-id="${id}" data-seen="${seen}">
-                <span class="message ${
-        !onlyText ? "full-width" : ""
-    }">${messageHandle}</span>
-                <span class="date">${date}</span>
-                <span class="status read ">
-                    ${tickTemplate}
-                </span>
+    return `<div class="chat-card ${isMe ? "me" : "user"} ${!onlyText ? "w-50" : ""} ${audioClass} ${mediaClass}" data-id="voice-message-${id}" data-seen="${seen}">
+                <span class="message ${!onlyText ? "full-width" : ""}">${messageHandle}</span>
+                ${footer}
             </div>`;
 }
-
-function manageMessagesTick(isMe,seen){
-    let  showDoubleTick = false
-    if(isMe){
-        if(parseInt(seen)===1){
-            showDoubleTick = true
-        }
-    }else{
-        showDoubleTick = true
+function manageMessagesTick(isMe, seen) {
+    if (!isMe) return '';
+    if (parseInt(seen) === 1) {
+        return `<i class="fa fa-check-double"></i>`;
     }
-
-    if(showDoubleTick){
-        return `<i class="icon-check"></i>
-                <i class="icon-check"></i>`;
-    }else{
-        return `<i class="icon-check"></i> `;
-    }
+    return `<i class="fa fa-check"></i>`;
 }
 
 function isScrolledIntoView(elem) {
@@ -543,14 +593,16 @@ function getAcceptedFile(type) {
 }
 
 $(document).on("click",".choose-file",function (e) {
+    e.preventDefault();
+    e.stopPropagation();
     let dataType = $(this).data("type");
     let acceptFile = getAcceptedFile(dataType);
     let inputFile = $("#file");
     inputFile.attr("accept", acceptFile);
     inputFile.attr("data-type", dataType);
     FileType = dataType;
-    console.log("choose-file:", FileType);
-
+    // Programmatically open file picker
+    inputFile[0].click();
 });
 
 $("#chat-search").keyup(function (){
@@ -594,25 +646,21 @@ $("#send-message-form").submit(function (e) {
         isSending = true; // قبل از ارسال، ارسال را غیر فعال می‌کنیم
 
 
-        if (inputMessageDisplay == "none") {
-            console.log("send-message-form:", FileType);
+        const resetSending = function () { isSending = false; };
 
+        if (inputMessageDisplay == "none") {
             sendMessage(
                 { type: FileType, body: myFile },
-                function (data) {
-                    addNewMessageToHistory(data);
-                    isSending = false;
-
-                }
+                function (data) { addNewMessageToHistory(data); isSending = false; },
+                resetSending
             );
-        }
-        else {
+        } else {
             const inputMessageText = inputMessage.val();
-            sendMessage({ body: inputMessageText }, function (data) {
-                addNewMessageToHistory(data);
-                isSending = false;
-
-            });
+            sendMessage(
+                { body: inputMessageText },
+                function (data) { addNewMessageToHistory(data); isSending = false; },
+                resetSending
+            );
         }
     }
     else{
@@ -622,33 +670,98 @@ $("#send-message-form").submit(function (e) {
 });
 
 function readURL(e) {
-    let filePlaceHolder = $("#file-name-selected");
-    myFile="";
-    console.log(this.files)
+    myFile = "";
     if (this.files && this.files[0]) {
-        let reader = new FileReader();
-        reader.readAsDataURL(this.files[0]);
-        myFile = this.files[0]; // store file in global variable
-        filePlaceHolder.text(myFile.name);
-
-        // به‌روزرسانی نوع فایل
-        const selectedFileType = $("#file").attr("data-type");
-        $("#file").attr("data-type", selectedFileType || "document"); // مقدار پیش‌فرض در صورت نداشتن نوع
-        console.log("Updated data-type:", $("#file").data("type"));
-
+        myFile = this.files[0];
+        FileType = $("#file").attr("data-type") || "document";
+        console.log("[readURL] file:", myFile.name, "type:", FileType, "currentChatId:", currentChatId);
+        autoSendFile();
+    } else {
+        console.log("[readURL] no file selected");
     }
+}
+
+function autoSendFile() {
+    console.log("[autoSendFile] currentChatId:", currentChatId, "myFile:", myFile ? myFile.name : "empty", "isSending:", isSending);
+    if (!currentChatId || !myFile || isSending) {
+        console.warn("[autoSendFile] aborted - guard failed");
+        return;
+    }
+
+    // Close attach panel, restore text input
+    $(".attach-container").slideUp("fast");
+    $(".input-message").slideDown("fast");
+    $(".emoji-panel").removeClass("unvisible");
+
+    // Insert pending (uploading) bubble immediately
+    const pendingId = "pending-" + Date.now();
+    const pendingBubble = buildPendingBubble(pendingId, myFile, FileType);
+    const historyContainer = $(".chat-history__body");
+    historyContainer.append(pendingBubble);
+    historyContainer.scrollTop(historyContainer[0].scrollHeight);
+
+    isSending = true;
+    const fileToSend = myFile;
+    const typeToSend = FileType;
+    myFile = "";
+    FileType = "";
+    $("#file").val("");
+
+    console.log("[autoSendFile] calling sendMessage type:", typeToSend);
+    sendMessage(
+        { type: typeToSend, body: fileToSend },
+        function (data) {
+            console.log("[autoSendFile] success, data:", data);
+            $(`#${pendingId}`).remove();
+            try {
+                addNewMessageToHistory(data);
+            } catch(e) {
+                console.error("[autoSendFile] addNewMessageToHistory threw:", e);
+            }
+            isSending = false;
+        },
+        function (err) {
+            $(`#${pendingId}`).remove();
+            isSending = false;
+            console.error("[autoSendFile] upload AJAX failed:", err.status, err.responseText);
+        }
+    );
+}
+
+function buildPendingBubble(id, file, type) {
+    const isMedia = type === "photo" || type === "video";
+    let previewHTML = "";
+
+    if (type === "photo") {
+        const localURL = URL.createObjectURL(file);
+        previewHTML = `<img src="${localURL}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;filter:brightness(0.65);">`;
+    } else if (type === "video") {
+        previewHTML = `<div class="pending-file-info"><i class="fa fa-film"></i></div>`;
+    } else if (type === "audio") {
+        previewHTML = `<div class="pending-file-info"><i class="fa fa-music"></i><span>${file.name}</span></div>`;
+    } else {
+        previewHTML = `<div class="pending-file-info"><i class="fa fa-file"></i><span>${file.name}</span></div>`;
+    }
+
+    return `<div id="${id}" class="chat-card me w-50 ${isMedia ? "chat-card--media" : ""} pending-upload">
+                <span class="message ${!isMedia ? "full-width" : ""}">${previewHTML}</span>
+                <div class="upload-spinner"><i class="fa fa-spinner fa-spin"></i></div>
+                <div class="message-footer ${isMedia ? "message-footer--overlay" : ""}">
+                    <span class="date">در حال ارسال...</span>
+                    <span class="status"></span>
+                </div>
+            </div>`;
 }
 
 function sendMessage(
     { type = "text", chat_id = currentChatId, body = null },
-    callback
+    callback,
+    errorCallback
 ) {
     let data = new FormData();
     data.append(type, body);
     data.append("type", type);
     data.append("chat_id", chat_id);
-
-
 
     $.ajax({
         url: "/api/chat/sendMessage",
@@ -656,24 +769,22 @@ function sendMessage(
         data: data,
         processData: false,
         contentType: false,
-        beforeSend: function () {
-            showLoader();
-        },
-        success: function ({ result }) {
-            closeLoader();
-
-            // Reset the form and clear file input after success
-            $("#send-message-form")[0].reset();
-            myFile = ""; // Clear the global variable
-            $("#file").val(""); // Clear the file input field
-            type !== "text" && $(".btn-attach").trigger("click");
-            $("#input-message-text").focus();
-
+        success: function (response) {
+            const result = response.result;
+            if (!result) {
+                console.error("sendMessage: unexpected response", response);
+                if (errorCallback) errorCallback(response);
+                return;
+            }
+            if (type === "text") {
+                $("#send-message-form")[0].reset();
+                $("#input-message-text").focus();
+            }
             callback(result);
         },
-        error: function (error) {
-            closeLoader();
-            console.log(error);
+        error: function (xhr) {
+            console.error("sendMessage AJAX error:", xhr.status, xhr.responseText);
+            if (errorCallback) errorCallback(xhr);
         },
     });
 }
@@ -689,11 +800,16 @@ function addNewMessageToHistory(data) {
         return;
     }
 
-    const { message } = data ;
+    const { message } = data;
+    const normalizedMsg = { ...message, message: message.content };
 
-    historyContainer.append(
-        ChatCardComponent({ ...message, message: message.content })
-    );
+    const dayKey = parseMsgDayKey(normalizedMsg);
+    const lastDayKey = historyContainer.find(".chat-day-separator").last().data("day-key");
+    if (dayKey && dayKey !== lastDayKey) {
+        historyContainer.append(ChatDaySeparator(normalizedMsg));
+    }
+
+    historyContainer.append(ChatCardComponent(normalizedMsg));
     historyContainer.scrollTop(historyContainer[0].scrollHeight);
 
 }
@@ -742,10 +858,7 @@ function handleNewMessagePusher({ result }) {
 
             // اگر بخش '.status' پیدا شد، محتوای HTML آن را به دو آیکون 'icon-check' تغییر می‌دهیم
             if (statusElement.length) {
-                statusElement.html(`
-                            <i class="icon-check"></i>
-                            <i class="icon-check"></i>
-                        `);
+                statusElement.html(`<i class="fa fa-check-double"></i>`);
             }
         });
 
@@ -788,3 +901,48 @@ function archiveChatRequest(ChatId, callback) {
         error(error) {},
     });
 }
+$(document).ready(function() {
+    // شنود کلیک روی بدنه اصلی چت برای پشتیبانی از پیام‌های داینامیک جدید
+    $('.chat-history__body').on('click', '.standard-audio-player .btn-audio-toggle', function(e) {
+        e.preventDefault();
+
+        const $toggleBtn = $(this);
+        const $playerCard = $toggleBtn.closest('.standard-audio-player');
+
+        // پیدا کردن تگ audio بر اساس آیدی ذخیره شده در دیتا یا پیدا کردن تگ داخل خود کارت
+        const audioId = $playerCard.attr('data-audio-id') || $playerCard.find('audio').attr('id');
+        const audio = document.getElementById(audioId);
+        const $icon = $toggleBtn.find('i');
+
+        if (!audio) {
+            console.error("فایل صوتی یافت نشد!");
+            return;
+        }
+
+        // ۱. متوقف کردن تمام صوت‌های دیگر در حال پخش در کل صفحه
+        $('audio').each(function() {
+            if (this !== audio) {
+                this.pause();
+                // تغییر آیکون بقیه پلیرها به حالت Play
+                const $otherCard = $(this).closest('.standard-audio-player');
+                if ($otherCard.length) {
+                    $otherCard.find('.btn-audio-toggle i').attr('class', 'fa fa-play');
+                }
+            }
+        });
+
+        // ۲. مدیریت پخش و توقف صوت فعلی
+        if (audio.paused) {
+            audio.play();
+            $icon.attr('class', 'fa fa-pause'); // آیکون پاز شما
+        } else {
+            audio.pause();
+            $icon.attr('class', 'fa fa-play'); // آیکون پلی شما
+        }
+
+        // ۳. رویداد پایان یافتن صوت (تنها یک‌بار با متد .off() باند می‌شود تا تکرار نشود)
+        $(audio).off('ended').on('ended', function() {
+            $icon.attr('class', 'fa fa-play');
+        });
+    });
+});

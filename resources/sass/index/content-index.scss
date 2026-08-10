@@ -892,7 +892,7 @@
 
  &__tab-main {
   .active {
-   color: #dd293f;
+   //color: #dd293f;
 
    &:before {
     opacity: 1;
@@ -906,36 +906,21 @@
 
  &__tab-title {
   position: relative;
-  color: #868f98;
+  color: var(--text-primary);
   font-size: 15px;
   font-weight: 700;
   margin-left: 40px;
   transition: .3s;
   cursor: pointer;
   padding-bottom: 36px;
+  background-color: rgba(27, 27, 34, 0.4) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+  padding: 15px !important;
 
-  &:before {
-   content: "";
-   position: absolute;
-   bottom: 0;
-   right: 0;
-   left: 0;
-   height: 2px;
-   background-color: #dd293f;
-   opacity: 0;
-   transition: .3s;
-  }
-
-  &:after {
-   content: "\e907";
-   font-family: 'icomoon' !important;
-   position: absolute;
-   bottom: 0;
-   right: 50%;
-   transform: translate(50%, 0);
-   font-size: 7px;
-   opacity: 0;
-   transition: .3s;
+  &.active{
+   background: #F10039 !important;
+   color: white;
   }
  }
 
@@ -954,8 +939,9 @@
   padding-bottom: 41px;
   transition: .3s;
 
-  &:hover {
-   color: #dd293f;
+  &:hover  {
+   background: #F10039;
+
   }
 
   i {
@@ -1419,7 +1405,7 @@
 
 .best-players {
  margin-bottom: 54px;
-
+ position: relative;
  &__more {
   position: relative;
   color: #868f98;

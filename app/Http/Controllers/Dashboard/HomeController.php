@@ -7,6 +7,7 @@ use App\Models\BlogPost;
 use App\Models\Competition\Competition;
 use App\Models\Message;
 use App\Models\Tweet;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 
 class HomeController extends Controller
@@ -49,6 +50,10 @@ class HomeController extends Controller
 
 
 
+        $presentable = User::query()
+            ->where('type', '<>', '0')->orderBy('rank', 'desc')->take(10)->get();
+
+        // dd($presentable->toSql());
 
 
         $myCompetitions  = $this->user->competitions()->take(2)->get();
@@ -60,6 +65,19 @@ class HomeController extends Controller
             'myParticipation' => $myParticipation,
             'suggestions'     => $suggestions,
             'posts'     => $posts,
+            'players' => $presentable
         ]);
+    }
+
+    public function showTweet($id)
+    {
+        $user = $this->user;
+        $tweet = Tweet::findOrFail($id);
+        $myCompetitions  = $this->user->competitions()->take(2)->get();
+        $myParticipation = $this->user->participations()->with('competition')->take(6)->get();
+        $players = User::query()
+            ->where('type', '<>', '0')->orderBy('rank', 'desc')->take(10)->get();
+
+        return view('frontend.dashboard.tweet', compact('tweet','user','myCompetitions','myParticipation','myParticipation','players' ));
     }
 }

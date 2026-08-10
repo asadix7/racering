@@ -297,3 +297,209 @@
 		}
 	}
 }
+body {
+	font-family: var(--font-family);
+	background-color: var(--bg-color);
+	color: var(--text-color-primary);
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	overflow-x: hidden;
+	position: relative;
+	transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Dynamic SVG Background Wrappers mapped to opacity variables */
+.bg-blob-left {
+	position: absolute;
+	top: 0;
+	left: 0px;
+	width: 625px;
+	height: 611px;
+	z-index: -1;
+	transition: opacity 0.3s ease;
+}
+.bg-blob-left { opacity: var(--shape-green-opacity); fill-opacity: var(--shape-green-opacity); }
+
+.bg-blob-right {
+	position: absolute;
+	bottom: 0px;
+	right: 0px;
+	width: 541px;
+	height: 654px;
+	z-index: -1;
+	transition: opacity 0.3s ease;
+}
+.bg-blob-right svg path{
+	fill-opacity: var(--shape-pink-opacity);
+	fill: #F87191;
+}
+
+/* Navigation links */
+.nav-link {
+	color: var(--text-color-muted);
+	font-size: 0.9rem;
+	text-decoration: none;
+	transition: color 0.2s;
+}
+.nav-link:hover {
+	color: var(--accent-color);
+}
+
+/* The Centered Info Box */
+.contact-card {
+	background: var(--card-bg-gradient);
+	background-color: var(--card-solid-fallback);
+	//backdrop-filter: blur(10px);
+	border: 1px solid var(--card-border);
+	border-radius: 24px;
+	max-width: 750px;
+	width: 100%;
+	transition: background 0.3s, border 0.3s;
+
+}
+
+/* Red text underline */
+.title-accent {
+	width: 80px;
+	height: 4px;
+	background: linear-gradient(90deg, #8B0021 0%, #F10039 100%);
+	margin: 15px auto;
+	border-radius: 2px;
+}
+
+/* Icons & Details */
+.contact-item {
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 15px;
+	font-size: 1.05rem;
+	color: var(--text-primary);
+}
+.contact-icon {
+	color: var(--accent-color);
+	font-size: 1.5rem;
+}
+.text-muted-custom {
+	color: var(--text-subtle);
+}
+
+/* Primary Action Buttons */
+.btn-accent {
+	background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);;
+	color: #ffffff;
+	padding: 8px 24px;
+	font-size: 0.9rem;
+	border: none;
+	transition: opacity 0.2s ease, transform 0.1s ease;
+	border-radius: 8px;
+	box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.16), 0 0 1px 0 #B7B7B7, 0 4px 12px 0 rgba(116, 116, 116, 0.24);
+}
+.btn-accent:hover {
+	opacity: 0.9;
+	color: #ffffff;
+}
+.btn-accent:active {
+	transform: scale(0.98);
+}
+
+/* Absolute Theme Switcher Widget */
+.theme-toggle-btn {
+	position: fixed;
+	bottom: 20px;
+	left: 20px;
+	z-index: 1000;
+	border-radius: 50%;
+	width: 50px;
+	height: 50px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.contact h1{
+	background: var(--title-contact);
+	background-clip: text;
+	-webkit-background-clip: text;
+	-webkit-text-fill-color: transparent;
+}
+.contact{
+	position: relative;
+	overflow: hidden;
+	/* تغییر چیدمان برای تضمین توزیع مناسب فضا تا فوتر */
+	display: flex;
+	flex-direction: column;
+	min-height: 85vh; /* ارتفاع بلندتر برای حل مشکل چسبندگی محتوا به فوتر */
+	padding-bottom: 140px; /* ایجاد فاصله‌گذاری عمودی چشم‌نواز تا بالا سر فوتر */
+	margin-top: 50px;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+	/* 1. Header and Page Margins */
+	.contact {
+		padding-bottom: 80px;
+		margin-top: 20px;
+		min-height: auto;
+	}
+
+	.contact h1 {
+		font-size: 2.2rem !important; /* سایز متناسب عنوان تماس با ما */
+	}
+
+	.contact-card {
+		padding: 35px 20px !important;
+		border-radius: 32px; /* گردی زیبای لبه‌های کارت مطابق تصویر */
+	}
+
+	/* 2. Repositioning the Background Blobs for Mobile */
+	.bg-blob-left,
+	.bg-blob-right {
+		display: none;
+	}
+
+	/* 3. Center aligning contact items vertically (Icon on Top of Text) */
+	.contact-card .d-flex.flex-column {
+		gap: 35px !important; /* ایجاد فاصله مناسب بین ۳ بخش آدرس، تلفن و ایمیل */
+	}
+
+	.contact-item {
+		flex-direction: column !important;
+		align-items: center !important;
+		justify-content: center !important;
+		text-align: center !important;
+		gap: 12px !important;
+	}
+
+	.contact-item .col-auto {
+		padding: 0 !important;
+		margin-bottom: 5px;
+	}
+
+	.contact-item .col {
+		padding-left: 0 !important;
+		padding-right: 0 !important;
+		text-align: center !important;
+		font-size: 0.95rem;
+		line-height: 1.7;
+	}
+
+	/* Keep phone and email directional alignments but centered text */
+	.contact-item .col[style*="direction: ltr;"] {
+		direction: ltr !important;
+		width: 100%;
+	}
+
+	///* 4. Action Button Styling on Mobile */
+	//.btn-accent {
+	//	width: 100%;
+	//	max-width: 200px;
+	//	padding: 12px 24px;
+	//	font-size: 0.95rem;
+	//	border-radius: 12px;
+	//	box-shadow: 0 4px 15px rgba(241, 0, 57, 0.2);
+	//}
+}

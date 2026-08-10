@@ -248,7 +248,7 @@ class ThemeOptions extends Controller
                 'title'   => $item->get('title'),
                 'url'     => $item->get('url'),
                 'icon'    => cropper($item->get('icon'), 105, 105, @$themeOptions['home']['popularGames'][$item_id]['icon']),
-                'picture' => cropper($item->get('picture'), 168, 192, @$themeOptions['home']['popularGames'][$item_id]['picture']),
+                'picture' => cropper($item->get('picture'), 375, 461, @$themeOptions['home']['popularGames'][$item_id]['picture']),
             ];
         })->values()->toArray();
 

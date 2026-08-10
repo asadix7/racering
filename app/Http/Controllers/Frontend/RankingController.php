@@ -14,59 +14,59 @@ use Illuminate\Support\Facades\Validator;
 class RankingController extends Controller
 {
     public const PLAYER_PER_PAGE = 20;
-    public function index(request $request)
+    public function index(Request $request)
     {
-        $games       = Game::where(['publish' => '1'])->get();
+        $games     = Game::where(['publish' => '1'])->get();
+        $provinces = Country::find(1)->provinces()->get();
 
-
-        $provinces   = Country::find(1)->provinces()->get();
-        $page        = $request->get("page",1);
-        $currentPageOffset = $page <= 1 ? 0 : $page;
-
+        $page              = (int) $request->get("page", 1);
+        $currentPageOffset = $page <= 1 ? 0 : $page - 1;
 
         try {
-
             $this->validateRequest($request);
-            $presentable =  $this->getPlayersQuery($request);
-
-
+            $presentable = $this->getPlayersQuery($request);
             $countAll    = $presentable->count();
-
-
-
-        }catch (Exception $e){
-
-            return \redirect()->back()->withErrors($e->getMessage());
-
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors($e->getMessage());
         }
 
         $selectedGameData = null;
-        if($request->get("game_id") >0 ){
-            $selectedId = $request->get("game_id") ;
-
-            $selectedGameData = $games->filter( function($item) use ($selectedId){
-                    return $item->id ==$selectedId;
-            })->first();
+        if ($request->get("game_id") > 0) {
+            $selectedId       = $request->get("game_id");
+            $selectedGameData = $games->firstWhere('id', $selectedId);
         }
+
         $cities = [];
-        if($province_id = $request->get("province_id") ){
-            $cities = City::query()->where("province_id",$province_id)->get();
+        if ($province_id = $request->get("province_id")) {
+            $cities = City::query()->where("province_id", $province_id)->get();
         }
 
+        // Paginate players
+        $paginatedPlayers = $presentable->paginate(self::PLAYER_PER_PAGE)->withQueryString();
 
-        return view('frontend.rankings', [
-            'players'   => $presentable->paginate(self::PLAYER_PER_PAGE)->withQueryString(),
-            'page'     => $page,
-            'games'     => $games,
-            'cities'     => $cities,
-            'selectedGameData'     => $selectedGameData,
-            'pageCounter'     => $currentPageOffset * self::PLAYER_PER_PAGE,
-            'countAll'  => $countAll,
-            'hasMore'   => false,
-            'provinces' => $provinces,
+        // Podium & Leaderboard split logic
+        $podium      = collect();
+        $leaderboard = $paginatedPlayers;
+
+        // Separate top 3 for the podium only on page 1 when no search is performed
+        if ($page === 1 && !$request->filled('s')) {
+            $podium      = $paginatedPlayers->take(3);
+            $leaderboard = $paginatedPlayers->slice(3);
+        }
+
+        return view('frontend.leaderboard.index', [
+            'players'          => $paginatedPlayers,
+            'podium'           => $podium,
+            'leaderboard'      => $leaderboard,
+            'page'             => $page,
+            'games'            => $games,
+            'provinces'        => $provinces,
+            'cities'           => $cities,
+            'selectedGameData' => $selectedGameData,
+            'pageCounter'      => $currentPageOffset * self::PLAYER_PER_PAGE,
+            'countAll'         => $countAll,
         ]);
     }
-
     public function ajaxSearch(Request $request)
     {
 

@@ -1,263 +1,265 @@
-.faq-list {
-	background-color: #f9fafb;
-}
-
-.faq-list-left{
-	margin-bottom: 33px;
-	&__show-items{
-		box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
-		background-color: #ffffff;
-		padding: 30px 38px;
-		border-radius: 16px;
-		display: flex;
-		justify-content: space-between;
-		margin-top: 29px;
-		a{
-			color: #dd293f;
-			font-size: 16px;
-			font-weight: 700;
-			position: relative;
-			padding-right: 31px;
-
-			&:before{
-				content: "\e992";
-				position: absolute;
-				top: 0;
-				right: 0;
-				font-family: "icomoon";
-				font-size: 15px;
-			}
-		}
-		&:hover{
-   a{
-				&:before{
-					animation-name: show-items;
-					animation-duration: 2s;
-					animation-iteration-count: infinite;
-				}
-			}
-		}
-		div{
-			span{
-				font-weight: 700;
-				&:first-child {
-					color: #626b75;
-					font-size: 16px;
-				}
-
-				&:last-child {
-					color: #7c858e;
-					font-size: 13px;
-					margin-right: 11px;
-				}
-			}
-
-		}
-
-	}
-
-}
-
-.faq-list-left-items {
-	box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
-	background-color: #ffffff;
-	border-radius: 16px;
-	padding: 38px 38px 35px;
-	margin-bottom: 8px;
-
-	h2 {
-		color: #3c4349;
-		font-size: 22px;
-		font-weight: 700;
-		margin-bottom: 18px;
-		transition: 0.3s;
-	}
-
-	div {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-
-		p {
-			color: #7f8e9d;
-			font-size: 14px;
-			font-weight: 700;
-			overflow: hidden;
-			display: -webkit-box;
-			-webkit-line-clamp: 1;
-			-webkit-box-orient: vertical;
-			flex-basis: 84%;
-		}
-
-		a{
-			font-size: 15px;
-			font-weight: 700;
-			transition: 0.3s;
-		}
-	}
-
-	&__dif {
-		color: #9aa3ac !important;
-	}
-
-	&__ok{
-		color: #dd293f !important;
-
-	}
-
-	&:hover{
-		h2 {
-			color: #dd293f ;
-		}
-		div{
-			a{
-				 color: #878686;
-			}
-		}
-	}
-
-  &--m{
-			margin-bottom: 22px;
-		}
-}
-
-.faq-list-chek {
-	background-color: #f9fafb !important;
-	border: 1px solid #e2e7ec !important;
-}
-
-@keyframes show-items {
-	0%     {transform: rotate(0deg)}
-	100%  {transform: rotate(-360deg)}
-
-
-}
-/* FAQ Hamburger Icon (matches sidebar) */
-.faq-hamburger-toggle {
-	display: none;
-	position: absolute;
-	top: 0;
-	left: 0; /* Offset to avoid sidebar toggle */
-	z-index: 1000; /* Same as sidebar toggle */
-	background: none;
-	border: none;
-	cursor: pointer;
-	padding: 10px;
-}
-.faq-hamburger-toggle span {
-	display: block;
-	width: 25px;
-	height: 3px;
-	background: #333;
-	margin: 5px 0;
-	transition: all 0.3s ease;
-}
-.faq-hamburger-toggle.is-active span:nth-child(1) {
-	transform: rotate(45deg) translate(5px, 5px);
-}
-.faq-hamburger-toggle.is-active span:nth-child(2) {
-	opacity: 0;
-}
-.faq-hamburger-toggle.is-active span:nth-child(3) {
-	transform: rotate(-45deg) translate(7px, -7px);
-}
-
-/* FAQ Content (matches sidebar slide) */
-.faq-list-right__content {
-	//width: 300px;
-	background: #fff;
-	height: 100%;
-	position: relative;
-	transition: transform 0.3s ease;
-	overflow-y: auto;
-	padding: 15px;
-	box-sizing: border-box;
-}
-
-/* Desktop: Visible */
-@media (min-width: 993px) {
-	.faq-list-right__content {
-		transform: translateX(0);
-	}
-}
-
-/* Mobile: Slide from right */
-@media (max-width: 992px) {
-	.faq-hamburger-toggle {
-		display: block;
-	}
-	.faq-list-right__content {
-		position: fixed;
-		top: 0;
-		right: 0;
-		transform: translateX(100%); /* Same as sidebar */
-		width: 80%;
-		max-width: 300px;
-		z-index: 999; /* Same as sidebar */
-		box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); /* Same as sidebar */
-		height: 100%;
-	}
-	.faq-list-right__content.is-open {
-		transform: translateX(0);
-		border-radius:0;
-
-	}
-	.faq-hamburger-menu::after {
-		content: '';
-		position: fixed;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: rgba(0, 0, 0, 0.5); /* Same as sidebar */
-		opacity: 0;
-		visibility: hidden;
-		transition: opacity 0.3s ease;
-		z-index: 998; /* Same as sidebar */
-	}
-	.faq-hamburger-menu.is-open::after {
-		opacity: 1;
-		visibility: visible;
-	}
-}
-
-/* FAQ Form and List */
-.faq-list-right__content form {
-	display: flex;
-	margin-bottom: 15px;
-}
-.faq-list-right__content input {
-	flex: 1;
-	padding: 8px;
-	border: 1px solid #ccc;
-	border-radius: 4px 0 0 4px;
-}
-.faq-list-right__content button {
-	//padding: 8px;
-	background: #333;
-	color: #fff;
-	border: none;
-	border-radius: 0 4px 4px 0;
-	cursor: pointer;
-}
-.faq-list-right__content button i{
-	font-size: 17px;
-	margin-right: 10px;
-}
-.faq-list-right__content ul {
-	list-style: none;
-	padding: 0;
-}
-.faq-list-right__content li {
-	margin: 5px 0;
-}
-.faq-list-right__content a {
-	display: block;
-	padding: 10px;
-	text-decoration: none;
-	color: #333;
-}
-.faq-list-right__content a.active,
-.faq-list-right__content a:hover {
-	background: #f0f0f0;
-}
+//.faq-list {
+//	background-color: #f9fafb;
+//}
+//
+//.faq-list-left{
+//	margin-bottom: 33px;
+//	&__show-items{
+//		box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
+//		background-color: #ffffff;
+//		padding: 30px 38px;
+//		border-radius: 16px;
+//		display: flex;
+//		justify-content: space-between;
+//		margin-top: 29px;
+//		a{
+//			//color: #dd293f;
+//			font-size: 16px;
+//			font-weight: 700;
+//			position: relative;
+//			padding-right: 31px;
+//
+//			&:before{
+//				content: "\e992";
+//				position: absolute;
+//				top: 0;
+//				right: 0;
+//				font-family: "icomoon";
+//				font-size: 15px;
+//			}
+//		}
+//		&:hover{
+//   a{
+//				&:before{
+//					animation-name: show-items;
+//					animation-duration: 2s;
+//					animation-iteration-count: infinite;
+//				}
+//			}
+//		}
+//		div{
+//			span{
+//				font-weight: 700;
+//				&:first-child {
+//					color: #626b75;
+//					font-size: 16px;
+//				}
+//
+//				&:last-child {
+//					color: #7c858e;
+//					font-size: 13px;
+//					margin-right: 11px;
+//				}
+//			}
+//
+//		}
+//
+//	}
+//
+//}
+//
+//.faq-list-left-items {
+//	box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);
+//	background-color: var(--faq-item-bg);
+//	border-radius: 16px;
+//	padding: 38px 38px 35px;
+//	margin-bottom: 8px;
+//
+//	h2 {
+//		color: #3c4349;
+//		font-size: 22px;
+//		font-weight: 700;
+//		margin-bottom: 18px;
+//		transition: 0.3s;
+//	}
+//
+//	div {
+//		display: flex;
+//		align-items: center;
+//		justify-content: space-between;
+//
+//		p {
+//			color: #7f8e9d;
+//			font-size: 14px;
+//			font-weight: 700;
+//			overflow: hidden;
+//			display: -webkit-box;
+//			-webkit-line-clamp: 1;
+//			-webkit-box-orient: vertical;
+//			flex-basis: 84%;
+//		}
+//
+//		a{
+//			font-size: 15px;
+//			font-weight: 700;
+//			transition: 0.3s;
+//		}
+//	}
+//
+//	&__dif {
+//		color: #9aa3ac !important;
+//	}
+//
+//	&__ok{
+//		color: #dd293f !important;
+//
+//	}
+//
+//	&:hover{
+//		h2 {
+//			color: #dd293f ;
+//		}
+//		div{
+//			a{
+//				 color: #878686;
+//			}
+//		}
+//	}
+//
+//  &--m{
+//			margin-bottom: 22px;
+//		}
+//}
+//
+//.faq-list-chek {
+//	background-color: #f9fafb !important;
+//	border: 1px solid #e2e7ec !important;
+//}
+//
+//@keyframes show-items {
+//	0%     {transform: rotate(0deg)}
+//	100%  {transform: rotate(-360deg)}
+//
+//
+//}
+///* FAQ Hamburger Icon (matches sidebar) */
+//.faq-hamburger-toggle {
+//	display: none;
+//	position: absolute;
+//	top: 0;
+//	left: 0; /* Offset to avoid sidebar toggle */
+//	z-index: 1000; /* Same as sidebar toggle */
+//	background: none;
+//	border: none;
+//	cursor: pointer;
+//	padding: 10px;
+//}
+//.faq-hamburger-toggle span {
+//	display: block;
+//	width: 25px;
+//	height: 3px;
+//	background: #333;
+//	margin: 5px 0;
+//	transition: all 0.3s ease;
+//}
+//.faq-hamburger-toggle.is-active span:nth-child(1) {
+//	transform: rotate(45deg) translate(5px, 5px);
+//}
+//.faq-hamburger-toggle.is-active span:nth-child(2) {
+//	opacity: 0;
+//}
+//.faq-hamburger-toggle.is-active span:nth-child(3) {
+//	transform: rotate(-45deg) translate(7px, -7px);
+//}
+//
+///* FAQ Content (matches sidebar slide) */
+//.faq-list-right__content {
+//	//width: 300px;
+//	background: transparent;
+//	height: 100%;
+//	position: relative;
+//	transition: transform 0.3s ease;
+//	overflow-y: auto;
+//	padding: 15px;
+//	box-sizing: border-box;
+//}
+//
+///* Desktop: Visible */
+//@media (min-width: 993px) {
+//	.faq-list-right__content {
+//		transform: translateX(0);
+//	}
+//}
+//
+///* Mobile: Slide from right */
+//@media (max-width: 992px) {
+//	.faq-hamburger-toggle {
+//		display: block;
+//	}
+//	.faq-list-right__content {
+//		position: fixed;
+//		top: 0;
+//		right: 0;
+//		transform: translateX(100%); /* Same as sidebar */
+//		width: 80%;
+//		max-width: 300px;
+//		z-index: 999; /* Same as sidebar */
+//		box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2); /* Same as sidebar */
+//		height: 100%;
+//	}
+//	.faq-list-right__content.is-open {
+//		transform: translateX(0);
+//		border-radius:0;
+//
+//	}
+//	.faq-hamburger-menu::after {
+//		content: '';
+//		position: fixed;
+//		top: 0;
+//		left: 0;
+//		width: 100%;
+//		height: 100%;
+//		background: rgba(0, 0, 0, 0.5); /* Same as sidebar */
+//		opacity: 0;
+//		visibility: hidden;
+//		transition: opacity 0.3s ease;
+//		z-index: 998; /* Same as sidebar */
+//	}
+//	.faq-hamburger-menu.is-open::after {
+//		opacity: 1;
+//		visibility: visible;
+//	}
+//}
+//
+///* FAQ Form and List */
+//.faq-list-right__content form {
+//	display: flex;
+//	margin-bottom: 15px;
+//}
+//.faq-list-right__content input {
+//	flex: 1;
+//	padding: 8px;
+//	border: 1px solid #ccc;
+//	border-radius: 4px 0 0 4px;
+//}
+//.faq-list-right__content button {
+//	//padding: 8px;
+//	background: #333;
+//	color: #fff;
+//	border: none;
+//	border-radius: 0 4px 4px 0;
+//	cursor: pointer;
+//}
+//.faq-list-right__content button i{
+//	font-size: 17px;
+//	margin-right: 10px;
+//}
+//.faq-list-right__content ul {
+//	list-style: none;
+//	padding: 0;
+//}
+//.faq-list-right__content li {
+//	margin: 5px 0;
+//}
+//.faq-list-right__content a {
+//	display: block;
+//	padding: 10px;
+//	text-decoration: none;
+//	color: #333;
+//
+//}
+//.faq-list-right__content a.active,
+//.faq-list-right__content a:hover {
+//	background: var(--faq-item-bg);
+//	border-radius: 12px;
+//}

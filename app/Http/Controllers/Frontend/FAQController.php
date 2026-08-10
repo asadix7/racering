@@ -83,6 +83,7 @@ class FAQController extends Controller
                 return [
                     'question' => $item->question,
                     'excerpt'  => $item->excerpt(),
+                    'answer'   => $item->answer,
                     'url'      => route('faq.single', $item->slug),
                 ];
             }),
@@ -142,33 +143,25 @@ class FAQController extends Controller
             'question' => ['required', 'string', 'max:255'],
         ]);
         if ($validator->fails()) {
-            $message = [
+            return Redirect::back()->withInput()->withErrors($validator)->with('faq_message', [
                 'ok'   => false,
                 'text' => $validator->messages()->first(),
-            ];
-        } else {
-            try {
-                auth()->user()->questions()->create([
-                    'question' => strip_tags($request->question),
-                    'status'   => 1,
-                ]);
-                $message = [
-                    'ok'   => true,
-                    'text' => 'پرسش با موفقیت ثبت شد',
-                ];
-            } catch (\Exception $e) {
-                $message = [
-                    'ok'   => false,
-                    'text' => 'مشکلی در ثبت پرسش رخ داد',
-                ];
-            }
+            ]);
         }
-        $categories = Category::where('type', morphName(FAQ::class))->get();
-        $list       = auth()->user()->questions()->get();
-        return view('frontend.faq-create', [
-            'list'       => $list,
-            'categories' => $categories,
-            'message'    => $message,
-        ]);
+        try {
+            auth()->user()->questions()->create([
+                'question' => strip_tags($request->question),
+                'status'   => 1,
+            ]);
+            return Redirect::back()->with('faq_message', [
+                'ok'   => true,
+                'text' => 'پرسش با موفقیت ثبت شد',
+            ]);
+        } catch (\Exception $e) {
+            return Redirect::back()->withInput()->with('faq_message', [
+                'ok'   => false,
+                'text' => 'مشکلی در ثبت پرسش رخ داد',
+            ]);
+        }
     }
 }

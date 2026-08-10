@@ -4,260 +4,195 @@
         <span></span>
         <span></span>
     </button>
-<div class="right-sidebar tab-title">
-    <div class="right-sidebar__profile">
-        <div class="profile-top">
-            <div class="profile-top__img">
-                <div class="profile-top__img-container">
-                    <img src="{{$user->avatar('xs')}}"    onerror="this.src='/assets/img/default.jpg'" alt="{{$user->displayName(false)}}">
+
+    <aside class="dashboard-sidebar-right right-sidebar tab-title">
+
+        <div class="profile-compact-card">
+            <div class="profile-meta-top">
+                <div class="user-meta-wrapper">
+                    <div class="profile-avatar-wrapper">
+                        <img src="{{ $user->avatar('xs') }}" onerror="this.src='/assets/img/default.jpg'" alt="{{ $user->displayName(false) }}" class="user-avatar">
+                    </div>
+                    <div class="user-names">
+                        <div class="user-id-badge">
+
+                            {{ $user->displayName(true) }}
+                        </div>
+                        <a href="{{ $user->url() }}">{{" " . $user->username}}</a>
+                        {{--                        <h4>--}}
+{{--                            <i class="icon-pro" title="VIP"></i>--}}
+{{--                        </h4>--}}
+                    </div>
+
+
                 </div>
-                <div class="profile-top__img-wave"><span class="icon-wave3"></span></div>
+{{--                <button class="profile-dropdown-toggle" aria-label="Toggle Profile Menu">--}}
+{{--                    <span class="icon-arr-l-no-l"></span> </button>--}}
             </div>
-            <div class="profile-top__info">
-                <div class="profile-top__info-name">
-                    <p>{{$user->displayName(true)}}</p>
-                    <a href="{{route('dashboard.notifications')}}" class="profile-top__info-name-notification">
-                        @if(($count = $user->getUnreadNotifications()->count()) > 0)
-                            <span class="profile-top__info-name-num">{{$count}}</span>
-                        @endif
-                        <span class="profile-top__info-name-icon icon-notification"></span>
-                    </a>
+
+            <hr class="divider">
+
+            <div class="profile-stats-container">
+                <div class="stat-row">
+                    <div class="stat-label-group">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5.78004 9.3335H2.66671C1.93337 9.3335 1.33337 9.9335 1.33337 10.6668V14.6668H5.78004V9.3335Z" stroke="#F10039" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M8.88665 6.6665H7.10665C6.37332 6.6665 5.77332 7.2665 5.77332 7.99984V14.6665H10.22V7.99984C10.22 7.2665 9.62665 6.6665 8.88665 6.6665Z" stroke="#F10039" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M13.3333 11.3335H10.22V14.6668H14.6666V12.6668C14.6666 11.9335 14.0666 11.3335 13.3333 11.3335Z" stroke="#F10039" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M8.3467 1.37988L8.70003 2.08655C8.7467 2.18655 8.87337 2.27988 8.98003 2.29321L9.62003 2.39988C10.0267 2.46655 10.1267 2.76653 9.83336 3.0532L9.33336 3.5532C9.2467 3.63987 9.20003 3.79987 9.2267 3.91321L9.3667 4.52655C9.48003 5.01322 9.22003 5.19989 8.79336 4.94655L8.19337 4.59322C8.0867 4.52655 7.9067 4.52655 7.80003 4.59322L7.20003 4.94655C6.77336 5.19989 6.51336 5.01322 6.6267 4.52655L6.7667 3.91321C6.79337 3.79987 6.7467 3.6332 6.66003 3.5532L6.1667 3.05987C5.87336 2.76654 5.9667 2.4732 6.38003 2.40653L7.02003 2.29989C7.1267 2.27989 7.25336 2.18655 7.30003 2.09322L7.65336 1.38653C7.8467 0.999868 8.15336 0.999882 8.3467 1.37988Z" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="stat-text">رتبه جهانی من</span>
+                    </div>
+                    <span class="stat-value font-gold">{{ $user->placement() }}</span>
                 </div>
-                <div class="profile-top__info-rate">
-                    <span class="profile-top__info-rate-title">رتبه من</span>
-                    <div>
-                        <span class="profile-top__info-rate-number">{{$user->placement()}}</span>
-                        <span class="profile-top__info-rate-icon icon-chart"></span>
+
+                <div class="stat-row">
+                    <div class="stat-label-group">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12.0266 9.03316C11.7466 9.3065 11.5866 9.69983 11.6266 10.1198C11.6866 10.8398 12.3466 11.3665 13.0666 11.3665H14.3333V12.1598C14.3333 13.5398 13.2066 14.6665 11.8266 14.6665H4.17329C2.79329 14.6665 1.66663 13.5398 1.66663 12.1598V7.67318C1.66663 6.29318 2.79329 5.1665 4.17329 5.1665H11.8266C13.2066 5.1665 14.3333 6.29318 14.3333 7.67318V8.63318H12.9866C12.6133 8.63318 12.2733 8.77983 12.0266 9.03316Z" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M1.66663 8.27337V5.22674C1.66663 4.4334 2.15329 3.72671 2.89329 3.44671L8.18663 1.44671C9.01329 1.13337 9.89996 1.74673 9.89996 2.63339V5.16672" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M15.0392 9.31327V10.6866C15.0392 11.0533 14.7458 11.3533 14.3725 11.3666H13.0658C12.3458 11.3666 11.6858 10.84 11.6258 10.12C11.5858 9.69995 11.7458 9.30662 12.0258 9.03328C12.2725 8.77995 12.6125 8.6333 12.9858 8.6333H14.3725C14.7458 8.64663 15.0392 8.94661 15.0392 9.31327Z" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M4.66663 8H9.33329" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="stat-text">کیف پول</span>
+                    </div>
+                    <div class="price-wrapper">
+                        <span class="stat-value">{{ number_format($user->wallet) }}</span>
+                        <span class="currency-unit">تومان</span>
                     </div>
                 </div>
-                <div class="profile-top__info-id">
-                    <span>آی دی من</span><a href="{{$user->url()}}">{{$user->username}} @</a>
-                </div>
             </div>
         </div>
-        <div class="profile-bottom">
-            <div class="profile-bottom__status"><span class="profile-bottom__status-icon icon-message2"></span><span
-                    class="profile-bottom__status-text">استاتوس من</span></div>
-            <div class="profile-bottom__bio"><p style="overflow: auto"> {{$user->status()}}</p></div>
-            <div class="profile-bottom__edit">
-                <a><span class="icon-pen-border-square"></span><em>ویرایش</em></a>
-                <hr>
-            </div>
-        </div>
-    </div>
-    <div class="right-sidebar__create-match">
-        <a href="{{route('dashboard.competitions.create')}}" class="right-sidebar__create-match-link">
-            <span class="right-sidebar__create-match-icon icon-cup"></span>
-            <span class="right-sidebar__create-match-text">ایجاد مسابقه</span>
-            <span class="right-sidebar__create-match-arrow icon-arr-l-no-l"></span>
-        </a>
-    </div>
-        <a href="{{route('dashboard.wallet')}}" class="right-sidebar__wallet">
-            <div class="right-sidebar__wallet-link">
-                <span class="right-sidebar__wallet-icon icon-cart"></span>
-                <span class="right-sidebar__wallet-text">کیف پول</span>
-                <span class="right-sidebar__wallet-value-text">{{number_format($user->wallet)}}</span>
-                <span class="right-sidebar__wallet-value-unit">تومان</span>
-            </div>
-            <div class="right-sidebar__wallet-link">
-                <span class="right-sidebar__wallet-icon icon-cart"></span>
-                <span class="right-sidebar__wallet-text">کیف پول هدیه </span>
-                <span class="right-sidebar__wallet-value-text">{{number_format($user->getGiftWallet())}}</span>
-                <span class="right-sidebar__wallet-value-unit">تومان</span>
-            </div>
-        </a>
-    <div class="right-sidebar__nav">
-        <ul class="right-sidebar__nav-list">
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('users.profile',auth()->user()->username ?? "")}}" class="right-sidebar__nav-list-item-link">
+{{--        <div class="right-sidebar__create-match mt-3">--}}
+{{--            <a href="{{route('dashboard.competitions.create')}}" class="right-sidebar__create-match-link">--}}
+{{--                <span class="right-sidebar__create-match-icon icon-cup"></span>--}}
+{{--                <span class="right-sidebar__create-match-text">ایجاد مسابقه جدید</span>--}}
+{{--                <span class="right-sidebar__create-match-arrow icon-arr-l-no-l"></span>--}}
+{{--            </a>--}}
+{{--        </div>--}}
 
-                    <i class="icon-user1"></i>
-                    <span class="right-sidebar__nav-list-item-link-text">پروفایل من</span>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-windows"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">پیشخوان</span>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                    </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.competitions.plays')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-chart"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">لیست تورنومنت ها</span>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                    </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.competitions')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-back-to-prev-head"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">مسابقات ایجاد شده توسط من</span>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                    </a>
-            </li>
-
-            @if(auth()?->user()?->isVIP())
-
-                <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.competitionCoupon.list')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-back-to-prev-head"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">  کد تخفیف برای شرکت کنندگان</span>
-
+        <nav class="sidebar-nav-menu mt-3">
+            <ul class="right-sidebar__nav-list">
+                <li class="nav-item {{request()->routeIs('users.profile') ? 'active' : ''}}">
+                    <a href="{{route('users.profile', auth()->user()->username ?? '')}}">
+                        <span class="icon icon-user1"></span>
+                        <span class="text">پروفایل من</span>
                     </a>
                 </li>
 
-            @endif
-
-
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('dashboard.banUsers')}}" class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-heart1"></span>
-                    <span class="right-sidebar__nav-list-item-link-text">لیست محروم ها </span>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
-
-
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.matches')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-back-to-prev-head"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">برنامه بازی های من</span>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
+                <li class="nav-item {{request()->routeIs('dashboard') ? 'active' : ''}}">
+                    <a href="{{route('dashboard')}}">
+                        <span class="icon icon-windows"></span>
+                        <span class="text">پیشخوان</span>
                     </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('dashboard.complaints')}}" class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-back-to-prev-head"></span>
-                    <span class="right-sidebar__nav-list-item-link-text"> اعتراضات</span>
-                    <div class="right-sidebar__nav-list-item-link-unread">
-                        <span class="right-sidebar__nav-list-item-link-unread-value">{{$unreadComplaintCount ?? 0}}</span>
-                    </div>
-                </a>
-            </li>
+                </li>
 
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.awards')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-star"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">جوایز من</span>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
+                <li class="nav-item {{request()->routeIs('dashboard.competitions.plays') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.competitions.plays')}}">
+                        <span class="icon icon-chart"></span>
+                        <span class="text">لیست تورنومنت ها</span>
                     </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.competitions.followings')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-heart1"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">مسابقات دنبال شده</span>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                    </a>
-            </li>
+                </li>
 
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('dashboard.blogs.followings')}}" class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-heart1"></span>
-                    <span class="right-sidebar__nav-list-item-link-text">پست های ذخیره شده</span>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('dashboard.followings')}}" class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-user1"></span>
-                    <span class="right-sidebar__nav-list-item-link-text">دوستان من </span>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('dashboard.payments')}}"
-                   class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-paper"></span>
-                    <span class="right-sidebar__nav-list-item-link-text">سوابق مالی من</span>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.notifications')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-message2"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">اعلانات</span>
-                        @if(($count = $user->unreadNotifications()->whereIn('type',config('app.dashboard.notificationTypes'))->count()) > 0)
-                            <div class="right-sidebar__nav-list-item-link-unread">
-                                <span class="right-sidebar__nav-list-item-link-unread-value">{{$count}}</span>
-                            </div>
+                <li class="nav-item {{request()->routeIs('dashboard.competitions') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.competitions')}}">
+                        <span class="icon icon-back-to-prev-head"></span>
+                        <span class="text">مسابقات ایجاد شده من</span>
+                    </a>
+                </li>
+
+                @if(auth()?->user()?->isVIP())
+                    <li class="nav-item">
+                        <a href="{{route('dashboard.competitionCoupon.list')}}">
+                            <span class="icon icon-paper"></span>
+                            <span class="text">کد تخفیف شرکت‌کنندگان</span>
+                        </a>
+                    </li>
+                @endif
+
+                <li class="nav-item">
+                    <a href="{{route('dashboard.banUsers')}}">
+                        <span class="icon icon-heart1"></span>
+                        <span class="text">لیست محروم ها</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{route('dashboard.matches')}}">
+                        <span class="icon icon-back-to-prev-head"></span>
+                        <span class="text">برنامه بازی های من</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{route('dashboard.complaints')}}">
+                        <span class="icon icon-alert-tiangle"></span>
+                        <span class="text">اعتراضات</span>
+                        @if(($unreadComplaintCount ?? 0) > 0)
+                            <span class="badge-unread">{{$unreadComplaintCount}}</span>
                         @endif
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
                     </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('chats')}}" class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-message2"></span>
-                    <span class="right-sidebar__nav-list-item-link-text">چت</span>
-                        <div class="right-sidebar__nav-list-item-link-unread">
-                            <span class="right-sidebar__nav-list-item-link-unread-value">{{$unreadMessageCount ?? 0}}</span>
-                        </div>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
+                </li>
 
-
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.tickets')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-help"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">پشتیبانی</span>
-                        <div class="right-sidebar__nav-list-item-link-unread">
-                            <span class="right-sidebar__nav-list-item-link-unread-value"></span>
-                        </div>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
+                <li class="nav-item">
+                    <a href="{{route('chats')}}">
+                        <span class="icon icon-message2"></span>
+                        <span class="text">چت و گفتگو</span>
+                        @if(($unreadMessageCount ?? 0) > 0)
+                            <span class="badge-unread">{{$unreadMessageCount}}</span>
+                        @endif
                     </a>
-            </li>
-            <li class="right-sidebar__nav-list-item">
-                    <a href="{{route('dashboard.settings')}}" class="right-sidebar__nav-list-item-link">
-                        <span class="right-sidebar__nav-list-item-link-icon icon-setting"></span>
-                        <span class="right-sidebar__nav-list-item-link-text">تنظیمات حساب کاربری</span>
-                        <div class="right-sidebar__nav-list-item-link-unread">
-                            <span class="right-sidebar__nav-list-item-link-unread-value"></span>
-                        </div>
-                        <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
+                </li>
+
+                <li class="nav-item">
+                    <a href="{{route('dashboard.notifications')}}">
+                        <span class="icon icon-notification"></span>
+                        <span class="text">اعلانات</span>
+                        @if(($count = $user->unreadNotifications()->whereIn('type', config('app.dashboard.notificationTypes'))->count()) > 0)
+                            <span class="badge-unread">{{$count}}</span>
+                        @endif
                     </a>
-            </li>
+                </li>
 
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('dashboard.block.list')}}" class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-setting"></span>
-                    <span class="right-sidebar__nav-list-item-link-text">بلاک لیست</span>
-                    <div class="right-sidebar__nav-list-item-link-unread">
-                        <span class="right-sidebar__nav-list-item-link-unread-value"></span>
-                    </div>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
+                <li class="nav-item">
+                    <a href="{{route('dashboard.payments')}}">
+                        <span class="icon icon-paper"></span>
+                        <span class="text">سوابق مالی من</span>
+                    </a>
+                </li>
 
-            <li class="right-sidebar__nav-list-item">
-                <a href="{{route('dashboard.logout')}}" class="right-sidebar__nav-list-item-link">
-                    <span class="right-sidebar__nav-list-item-link-icon icon-logout"></span>
-                    <span class="right-sidebar__nav-list-item-link-text">خروج از حساب کاربری</span>
-                    <span class="right-sidebar__nav-list-item-link-arrow icon-arr-l-no-l"></span>
-                </a>
-            </li>
-        </ul>
-    </div>
-        <a href="{{route('dashboard.pro')}}" class="right-sidebar__pro">
-            <span class="right-sidebar__pro-text">ارتقا حساب کاربری به پیشرفته</span>
-            <span class="right-sidebar__pro-icon icon-pro"></span>
-        </a>
+                <li class="nav-item">
+                    <a href="{{route('dashboard.logout')}}">
+                        <span class="icon icon-logout"></span>
+                        <span class="text text-danger">خروج از حساب</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="upgrade-pro-banner mt-4">
+            <div class="pro-logo-container">
+                <span class="pro-logo-text"><img src="{{asset('assets/img/dashboard/pro.svg')}}" alt=""></span>
+            </div>
+
+            <h3>ارتقا حساب کاربری به اتوریت پرو</h3>
+            <p>دسترسی کامل به امکانات ویژه و رقابت در سطح بالاتر.</p>
+
+            <a href="{{route('dashboard.pro')}}" class="btn-upgrade">
+                🚀 ارتقا
+            </a>
+        </div>
+
+    </aside>
 </div>
-</div>
+
 <script>
     $(document).ready(function() {
         var $toggleButton = $('.hamburger-toggle');
         var $sidebar = $('.right-sidebar');
         var $menuWrapper = $('.hamburger-menu');
 
-        if (!$toggleButton.length || !$sidebar.length || !$menuWrapper.length) {
-            console.error('Hamburger menu elements not found');
-            return;
-        }
-
         $toggleButton.on('click', function() {
-            console.log('Hamburger clicked'); // Debug for Opera
             $sidebar.toggleClass('is-open');
             $toggleButton.toggleClass('is-active');
             $menuWrapper.toggleClass('is-open');
@@ -266,7 +201,6 @@
 
         $menuWrapper.on('click', function(event) {
             if ($(event.target).is($menuWrapper)) {
-                console.log('Overlay clicked'); // Debug for Opera
                 $sidebar.removeClass('is-open');
                 $toggleButton.removeClass('is-active');
                 $menuWrapper.removeClass('is-open');

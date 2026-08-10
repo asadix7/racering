@@ -3,10 +3,10 @@
 @include('frontend.layouts.helmet')
 <body>
 <div class="wrapper">
-    @include('frontend.layouts.header')
+    @include('frontend.layouts.header2')
 
     @yield('content')
-    @include('frontend.layouts.footer')
+{{--    @include('frontend.layouts.footer')--}}
 
 </div>
 <script src="{{asset('assets/js/app.js')}}"></script>

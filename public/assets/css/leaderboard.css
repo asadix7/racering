@@ -1,0 +1,111 @@
+/*
+==============================================
+Leaderboard / Ranking Table Styles
+==============================================
+*/
+
+.leaderboard-wrapper {
+    padding: 1rem;
+}
+
+.leaderboard-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    color: #e2e8f0; /* Light text for dark backgrounds */
+}
+
+.leaderboard-table thead th {
+    padding: 12px 24px;
+    text-align: right;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: #a0aec0; /* Muted color for headers */
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.leaderboard-table tbody tr {
+    background-color: rgba(255, 255, 255, 0.05);
+    transition: background-color 0.2s ease-in-out;
+}
+
+.leaderboard-table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.leaderboard-table tbody td {
+    padding: 16px 24px;
+    vertical-align: middle;
+    font-size: 0.95rem;
+}
+
+.leaderboard-table tbody tr td:first-child {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.leaderboard-table tbody tr td:last-child {
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+
+/* Rank Styles */
+.leaderboard-table .rank {
+    font-size: 1.1rem;
+    font-weight: 700;
+    min-width: 40px;
+    text-align: center;
+    color: #cbd5e0;
+}
+
+/* User Info Styles */
+.leaderboard-table .user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.leaderboard-table .user-info .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid transparent;
+}
+
+.leaderboard-table .user-info .username {
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+}
+
+.leaderboard-table .user-info .username:hover {
+    color: #cef535; /* Highlight color on hover */
+}
+
+/* Top 3 Rank Specific Styles */
+.leaderboard-table tbody tr:nth-child(1) .rank {
+    color: #FFD700; /* Gold */
+}
+.leaderboard-table tbody tr:nth-child(2) .rank {
+    color: #C0C0C0; /* Silver */
+}
+.leaderboard-table tbody tr:nth-child(3) .rank {
+    color: #CD7F32; /* Bronze */
+}
+
+.leaderboard-table tbody tr:nth-child(-n+3) {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.leaderboard-table tbody tr:nth-child(-n+3) .user-info .avatar {
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Score/Points Styles */
+.leaderboard-table .score {
+    font-weight: 700;
+    font-family: "Yekan Bakh FaNum VF", Tahoma, sans-serif;
+}

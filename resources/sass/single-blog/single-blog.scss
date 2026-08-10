@@ -992,8 +992,8 @@
   }
 
   /* Remove default margins for col classes */
-  [class*="col-"] {
-    margin: 0;
-    padding: 0;
-  }
+  //[class*="col-"] {
+  //  margin: 0;
+  //  padding: 0;
+  //}
 }

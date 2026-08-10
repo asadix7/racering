@@ -423,7 +423,7 @@
 
     .footer-two__sec-access {
         margin-left: 35px;
-        text-align: center;
+        //text-align: center;
     }
     .footer-two {
         justify-content: center;
@@ -2026,16 +2026,16 @@
     .not-found-header {
         align-items: center;
     }
-    .not-found-header__mid span {
-        &:first-of-type {
-            font-size: 12px;
-            margin-bottom: 5px;
-        }
-
-        &:last-of-type {
-            font-size: 13px;
-        }
-    }
+    //.not-found-header__mid span {
+    //    &:first-of-type {
+    //        font-size: 12px;
+    //        margin-bottom: 5px;
+    //    }
+    //
+    //    &:last-of-type {
+    //        font-size: 13px;
+    //    }
+    //}
     .footer-two {
         justify-content: space-around;
     }
@@ -2654,12 +2654,12 @@
     .cat-tournament__header-bottom-left ul li label {
         padding: 9px 6px 9px 6px;
     }
-    .not-found-main__action {
-        left: 0;
-    }
-    .not-found-main__action a {
-        font-size: 28px;
-    }
+    //.not-found-main__action {
+    //    left: 0;
+    //}
+    //.not-found-main__action a {
+    //    font-size: 28px;
+    //}
     .not-found-header {
         flex-direction: column;
         margin: 30px 0 30px;

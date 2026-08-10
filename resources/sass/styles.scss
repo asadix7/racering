@@ -1,8 +1,10 @@
 //general
-@import "../css/reset.css";
+//@import "../css/reset.css";
 @import "../css/font.css";
 @import "../css/custom.css";
 @import "general";
+@import "header";
+@import "footer";
 
 //packages
 @import "../../node_modules/selectize/dist/css/selectize.css";
@@ -28,7 +30,8 @@
 @import "faq/faq-creat";
 
 //Rankings
-@import "rankings";
+
+@import "leaderboard";
 
 //about-us
 @import "about-us";
@@ -53,8 +56,6 @@
 @import "tiny-post";
 //styls
 
-@import "header";
-@import "footer";
 
 //panel
 @import "panel/panel";

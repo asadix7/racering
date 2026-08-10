@@ -355,8 +355,11 @@ class ChatController extends Controller
 
            // $chat->touch(); // متد touch به طور خودکار updated_at را به روز می‌کند
 
-            $v    = verta($message->created_at);
-            $date = $v->format('Y.n.j - H:i');
+            $v        = verta($message->created_at);
+            $date     = $v->format('Y.n.j - H:i');
+            $time     = $v->format('H:i');
+            $dayKey   = $v->format('Y.n.j');
+            $dayLabel = $v->format('l، d %B');
 
 
 
@@ -368,6 +371,10 @@ class ChatController extends Controller
                     'seen'        => 0,
                     'Isme'        => $this->checkSenderIsCurrentUser($message),
                     'date'        => $date,
+                    'time'        => $time,
+                    'day_key'     => $dayKey,
+                    'day_label'   => $dayLabel,
+                    'created_at'  => optional($message->created_at)->toDateTimeString(),
                     'contentType' => $message->contentType,
                     'content'     => $message->message,
                 ],
@@ -421,8 +428,8 @@ class ChatController extends Controller
     {
 
        return $messages->get()->map(function ($message) {
-
-            $date =  PdateFormat($message->created_at, 'Y.n.j - H:i');
+            $v = verta($message->created_at);
+            $date = $v->format('Y.n.j - H:i');
             return [
                 'id'          => $message->id,
                 'contentType' => $message->contentType,
@@ -430,6 +437,10 @@ class ChatController extends Controller
                 'seen'        => $message->seen,
                 'Isme'        => $this->checkSenderIsCurrentUser($message),
                 'date'        => $date,
+                'time'        => $v->format('H:i'),
+                'day_key'     => $v->format('Y.n.j'),
+                'day_label'   => $v->format('l، d %B'),
+                'created_at'  => optional($message->created_at)->toDateTimeString(),
             ];
         });
     }
