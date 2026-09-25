@@ -1,10 +1,25 @@
 @extends('frontend.layouts.master')
 @section('content')
-    <div class="wrapper">
+    <style>
+        body.light-mode .not-found-main {
+            position: relative;
+            box-shadow: 0 12px 32px rgba(24, 29, 39, 0.08);
+        }
+
+        body.light-mode .not-found-main::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(65, 70, 81, 0.18);
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
     <div class="not-found-con">
         <div class="container container--1500">
             <div class="row">
-                <div class="col-24 width-header-snake">
+                <div class="col-12 width-header-snake">
                     <div class="not-found-header">
                         <img class="dark-image" src="{{ asset('assets/img/404.svg') }}" alt="">
                         <img class="light-image" src="{{ asset('assets/img/404-light.svg') }}" alt="">
@@ -16,7 +31,7 @@
                 </div>
             </div>
             <div class="row">
-                <div class="col-24 width-main-snake">
+                <div class="col-12 width-main-snake">
                     <div class="not-found-main bg-white">
                         <div class="not-found-main__action">
                             <div>
@@ -47,9 +62,9 @@
                                     </g>
                                 </svg>
                             </div>
-                            <a onclick="init()">Press Any Key To Start</a>
+                            <a type="button" id="start-snake-game" class="snake-start-trigger">Press Any Key To Start</a>
                         </div>
-                        <canvas id="myCanvas">
+                        <canvas id="myCanvas" tabindex="0" role="application" aria-label="Snake game">
                         </canvas>
                     </div>
                 </div>
@@ -75,5 +90,4 @@
     </div>
 
     <script src="{{asset('assets/js/script-404.js')}}"></script>
-</div>
 @endsection

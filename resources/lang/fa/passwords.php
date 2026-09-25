@@ -24,6 +24,11 @@ return [
     'resetEmailText'    => "این ایمیل برای درخواست تغییر رمزعبور شما ارسال شده",
     'resetEmailButton'  => "تغییر رمز عبور",
 
+    // Verify Code Email
+    'otpEmailSubject' => "کد تایید",
+    'otpEmailText'     => "کد تایید شما برای ورود به آتوریت:",
+    'otpEmailFooter'   => "این کد تا چند دقیقه دیگر منقضی می‌شود. درصورتی که شما این درخواست را نداده اید لازم به کاری نیست.",
+
     //reset Password SMS
     'resetSMSText' => "سلام {name} !\nاز لینک زیر رمزعبورت رو تغییر بده\n{link}\n{app.name}",
 ];

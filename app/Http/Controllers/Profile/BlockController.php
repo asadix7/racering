@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Profile;
 
 use App\Http\Controllers\Controller;
 use App\Models\Block;
+use App\Models\Like;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -22,6 +23,18 @@ class BlockController extends Controller
             'blocked_id' => $user->id,
             'blocker_id' => $request->user()->id,
         ]);
+
+        // Remove bidirectional follow relationship when blocking
+        Like::where('action', 'follow')
+            ->where('likeable_type', 'User')
+            ->where(function ($query) use ($request, $user) {
+                $query->where(function ($q) use ($request, $user) {
+                    $q->where('user_id', $request->user()->id)->where('likeable_id', $user->id);
+                })->orWhere(function ($q) use ($request, $user) {
+                    $q->where('user_id', $user->id)->where('likeable_id', $request->user()->id);
+                });
+            })->delete();
+
         return back();
     }
 

@@ -26,14 +26,11 @@ class ViewComposerServiceProvider extends ServiceProvider
     public function register()
     {
         View::composer('frontend.dashboard.layouts.sidebar', function ($view) {
-            if (request()->is('dashboard*')) {
+            $user = Auth::user();
 
-                $user = Auth::user();
-
-                $this->setMessageCount($user,$view);
-
-                $this->setComplaintCount($user,$view);
-            }
+            $view->with('user', $user);
+            $this->setMessageCount($user, $view);
+            $this->setComplaintCount($user, $view);
         });
 
         View::composer('admin.layouts.sidemenu', function ($view) {
@@ -52,23 +49,50 @@ class ViewComposerServiceProvider extends ServiceProvider
 
                 $user = Auth::user();
 
-                $this->setMessageCount($user,$view);
+                $this->setMessageCount($user, $view);
+                $this->setComplaintCount($user, $view);
                 $presentable = User::query()
                     ->where('type', '<>', '0')->orderBy('rank', 'desc')->take(10)->get();
                 $view->with('players', $presentable);
 
+                $followingIds = $user
+                    ? $user->liked()->where(['action' => 'follow', 'likeable_type' => 'User'])->pluck('likeable_id')->toArray()
+                    : [];
+
+                $suggestedUsers = User::query()
+                    ->where('id', '<>', optional($user)->id)
+                    ->whereNotIn('id', $followingIds)
+                    ->inRandomOrder()
+                    ->take(5)
+                    ->get();
+                $view->with('suggestedUsers', $suggestedUsers);
+
             }
         });
         View::composer('frontend.dashboard.suggested-users', function ($view) {
-            $suggestedUsers = User::all()->random(6);
-                $view->with('suggestedUsers', $suggestedUsers);
+            $user = Auth::user();
+            $followingIds = $user
+                ? $user->liked()->where(['action' => 'follow', 'likeable_type' => 'User'])->pluck('likeable_id')->toArray()
+                : [];
 
+            $suggestedUsers = User::query()
+                ->where('id', '<>', optional($user)->id)
+                ->whereNotIn('id', $followingIds)
+                ->inRandomOrder()
+                ->take(20)
+                ->get();
+            $view->with('suggestedUsers', $suggestedUsers);
+            $view->with('followingIds', $followingIds);
         });
 
     }
 
     private function setComplaintCount(?\Illuminate\Contracts\Auth\Authenticatable $user,$view)
     {
+        if (is_null($user)) {
+            $view->with('unreadComplaintCount', 0);
+            return;
+        }
         /** @var ComplaintService $complaintService */
         $complaintService = app(ComplaintServiceInterface::class);
         $unreadComplaintCount = Optional($complaintService->countOfComplaint($user, ComplaintStatus::PENDING))->count;
@@ -77,13 +101,19 @@ class ViewComposerServiceProvider extends ServiceProvider
 
     private function setMessageCount(?\Illuminate\Contracts\Auth\Authenticatable $user, $view)
     {
+        if (is_null($user)) {
+            $view->with('unreadMessageCount', 0);
+            return;
+        }
 
-        $unreadMessageCount = $user->chatReceived()
-            ->withCount(["messages" => function ($query) {
-                $query->where('seen', Message::UNREAD_MESSAGE);
-            }])
-            ->get()
-            ->sum('messages_count');
+        $chatIds = \App\Models\Chat::where('creator_id', $user->id)
+            ->orWhere('receiver_id', $user->id)
+            ->pluck('id');
+
+        $unreadMessageCount = \App\Models\Message::whereIn('chat_id', $chatIds)
+            ->where('from_id', '<>', $user->id)
+            ->where('seen', \App\Models\Message::UNREAD_MESSAGE)
+            ->count();
 
         $view->with('unreadMessageCount', $unreadMessageCount);
 

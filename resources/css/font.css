@@ -1,6 +1,14 @@
 @font-face {
     font-family: YekanBakh;
     font-style: normal;
+    font-weight: 725;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.eot') format('embedded-opentype'), url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.woff') format('woff'), url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: YekanBakh;
+    font-style: normal;
     font-weight: 900;
     src: url('../fonts/yekanbakh/Yekan Bakh FaNum 08 Fat.eot');
     src: url('../fonts/yekanbakh/Yekan Bakh FaNum 08 Fat.eot') format('embedded-opentype'), /* IE6-8 */ url('../fonts/yekanbakh/Yekan Bakh FaNum 08 Fat.woff') format('woff'), /* FF3.6+, IE9, Chrome6+, Saf5.1+*/ url('../fonts/yekanbakh/Yekan Bakh FaNum 08 Fat.ttf') format('truetype');
@@ -46,8 +54,78 @@
     src: url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.eot') format('embedded-opentype'), /* IE6-8 */ url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.woff') format('woff'), /* FF3.6+, IE9, Chrome6+, Saf5.1+*/ url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.ttf') format('truetype');
 }
 
-body {
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 325;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 450;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 600;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 725;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf') format('truetype');
+}
+
+@font-face {
     font-family: YekanBakh;
+    font-style: normal;
+    font-weight: 325;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: YekanBakh;
+    font-style: normal;
+    font-weight: 450;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: YekanBakh;
+    font-style: normal;
+    font-weight: 600;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf') format('truetype');
+}
+
+body {
+    font-family: "Yekan Bakh FaNum VF", YekanBakh, Tahoma, sans-serif;
 }
 
 /*icon moon*/

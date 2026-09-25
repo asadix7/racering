@@ -221,6 +221,10 @@
 		display: flex;
 		flex-direction: column;
         label.wallet {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
             font-weight: 600;
             color: #77808a;
             margin-bottom: 12px;
@@ -235,6 +239,7 @@
             }
             input {
                 margin-left: 5px;
+                flex-shrink: 0;
             }
         }
 		button {

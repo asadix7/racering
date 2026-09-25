@@ -129,7 +129,8 @@ protected CompetitionService  $competitionService;
         } else {
             //Save Records with proper bracket pairing
             $records = [];
-            $third_match = $winners->count()==2 and $competition->third_place;
+            $isFinalRound = $winners->count() === 2;
+            $third_match = $isFinalRound && $competition->third_place;
             // Pair winners in bracket order: (1st,2nd), (3rd,4th), (5th,6th), etc.
             // This ensures that winners from adjacent matches in the bracket face each other
             // Example: Winner of Match1 vs Winner of Match2, Winner of Match3 vs Winner of Match4
@@ -151,9 +152,10 @@ protected CompetitionService  $competitionService;
 
                 if ($player1 && $player2) {
                     $records[] = [
-                        'step'     => $third_match ? $newStep+1 : $newStep,
+                        'step'     => $third_match ? $newStep + 1 : $newStep,
                         'host_id'  => $player1['player']->id,
                         'guest_id' => $player2['player']->id,
+                        'is_final' => $isFinalRound ? 1 : 0,
                     ];
                 }
 
@@ -173,10 +175,6 @@ protected CompetitionService  $competitionService;
                 $match = $competition->matches()->create($record);
                 $newMatches->push($match);
             }
-            if ($newMatches->count() === 1) { // Last Match
-                $newMatches->first()->update(['is_final' => 1]);
-            }
-
             // Log bracket progression for debugging
             $this->logBracketProgression($currentStep, $sortedMatches, $winners, $newMatches);
         }

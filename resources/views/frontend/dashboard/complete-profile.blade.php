@@ -197,7 +197,7 @@
                         <span class="icon icon-folder"></span>
                         <span>انتخاب تصویر</span>
                     </div>
-                    <input type="file" name="avatar" id="filechooser" accept=".png,.jpg,.jpeg">
+                    <input type="file" name="avatar" id="filechooser" accept=".png,.jpg,.jpeg,.gif,.webp">
                 </div>
                 <div class="bio-textarea">
                     <textarea name="biography" id="bio-textarea" rows="4" placeholder="بیوگرافی خود را وارد نمایید ...">{{$user->biography()}}</textarea>

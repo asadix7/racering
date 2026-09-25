@@ -1,0 +1,279 @@
+.competition-card {
+    background: #13161c;
+    border-radius: 13.125px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    will-change: transform;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+}
+
+.competition-card__media {
+    height: 156px;
+    overflow: hidden;
+    position: relative;
+
+    &::after {
+        background: linear-gradient(180deg, rgba(241, 0, 57, 0.18) 0%, rgba(0, 0, 0, 0.32) 100%);
+        content: "";
+        inset: 0;
+        position: absolute;
+    }
+
+    img {
+        height: 100%;
+        object-fit: cover;
+        width: 100%;
+    }
+}
+
+.competition-card__badge {
+    align-items: center;
+    background: rgba(65, 70, 81, 0.32);
+    backdrop-filter: blur(6px);
+    border-radius: 8px;
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px 8px;
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    z-index: 2;
+
+    span,
+    i {
+        color: #fff;
+        font-size: 11px;
+        line-height: 18px;
+    }
+}
+
+.competition-card__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 12px 12px;
+}
+
+.competition-card__title-row,
+.competition-card__meta,
+.competition-card__info-row {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.competition-card__title {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    margin: 0;
+
+    a {
+        color: inherit;
+    }
+}
+
+/* ==========================================================================
+   Whole-card link
+   The title anchor stretches over the entire card so any click on the card
+   opens the tournament. Interactive children are lifted above the overlay.
+   ========================================================================== */
+.competition-card__link {
+    text-decoration: none;
+
+    &::after {
+        content: "";
+        inset: 0;
+        position: absolute;
+        z-index: 1;
+    }
+
+    &:focus-visible::after {
+        outline: 2px solid #f10039;
+        outline-offset: -2px;
+        border-radius: 13.125px;
+    }
+}
+
+/* Only genuinely interactive children are raised — the status label stays
+   under the overlay so its strip remains part of the card click target. */
+.competition-card__title-row .toggleFollowEvent,
+.competition-card__btn {
+    position: relative;
+    z-index: 2;
+}
+
+.competition-card__date,
+.competition-card__game span,
+.competition-card__capacity span {
+    color: inherit;
+}
+
+.competition-card__title-row .toggleFollowEvent {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    color: #c8cfdb;
+    cursor: pointer;
+    display: inline-flex;
+    height: 28px;
+    justify-content: center;
+    transition: color 0.2s;
+    width: 28px;
+
+    &.is-liked {
+        color: #f10039;
+    }
+}
+
+.competition-card__meta,
+.competition-card__info-row,
+.competition-card__game,
+.competition-card__capacity,
+.competition-card__price {
+    color: #c8cfdb;
+    font-size: 12px;
+    line-height: 19px;
+}
+
+.competition-card__game,
+.competition-card__capacity {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+}
+
+.competition-card__price {
+    align-items: center;
+    color: #f10039;
+    display: inline-flex;
+    font-size: 18px;
+    font-weight: 700;
+    gap: 6px;
+    line-height: 24px;
+
+    .currency {
+        color: #c8cfdb;
+        font-size: 11px;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+    }
+
+    .free {
+        color: #fff;
+        font-size: 14px;
+        font-weight: 500;
+    }
+}
+
+.competition-card__footer {
+    box-shadow: 0 -1px 0 0 rgba(255, 255, 255, 0.08);
+    margin-top: auto;
+    padding-top: 10px;
+}
+
+.competition-card__btn,
+.competition-card__status {
+    align-items: center;
+    border-radius: 8px;
+    display: flex;
+    font-size: 12px;
+    font-weight: 600;
+    height: 32px;
+    justify-content: center;
+    line-height: 18px;
+    width: 100%;
+}
+
+.competition-card__btn {
+    background: linear-gradient(180deg, #f10039 0%, #8b0021 100%);
+    box-shadow: 0 4px 12px rgba(116, 116, 116, 0.24);
+    color: #fff;
+
+    &--outline {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        box-shadow: none;
+        color: #c8cfdb;
+    }
+}
+
+.competition-card__status {
+    color: #fff;
+    gap: 6px;
+
+    &.status--cancelled { color: #ff8a8a; }
+    &.status--ended { color: #ffd1dc; }
+    &.status--full { color: #9ae6a3; }
+    &.status--in-progress { color: #a3b8ff; }
+    &.status--break { color: #f3f28a; }
+}
+
+.card-meta-icon {
+    flex-shrink: 0;
+    color: #c8cfdb;
+}
+
+.competition-card__title-row .toggleFollowEvent i.icon-heart {
+    color: #f10039;
+}
+
+// Light mode overrides
+body.light-mode {
+    .competition-card {
+        background: #fafafa;
+        box-shadow: 0 18px 34px rgba(16, 24, 40, 0.08), inset 0 0 0 1px #d5d7da;
+        color: #181d27;
+    }
+
+    .competition-card__badge {
+        background: rgba(65, 70, 81, 0.14);
+        border: 1px solid rgba(65, 70, 81, 0.14);
+    }
+
+    .competition-card__title,
+    .competition-card__title a { color: #181d27; }
+
+    .competition-card__title-row .toggleFollowEvent { color: #d60032; }
+
+    .competition-card__meta,
+    .competition-card__info-row,
+    .competition-card__game,
+    .competition-card__capacity,
+    .competition-card__date,
+    .competition-card__price .currency { color: #414651; }
+
+    .competition-card__price { color: #d60032; }
+
+    .competition-card__price .free { color: #181d27; }
+
+    .competition-card__footer { box-shadow: 0 -1px 0 0 #e9eaeb; }
+
+    .competition-card__status { color: #181d27; }
+
+    .competition-card__status.status--cancelled { color: #b42318; }
+
+    .competition-card__status.status--ended { color: #6941c6; }
+
+    .competition-card__status.status--full { color: #027a48; }
+
+    .competition-card__status.status--in-progress { color: #175cd3; }
+
+    .competition-card__status.status--break { color: #93720a; }
+
+    .competition-card__btn--outline {
+        border-color: #d5d7da;
+        color: #414651;
+    }
+
+    .card-meta-icon { color: #414651; }
+}

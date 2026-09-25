@@ -1,202 +1,208 @@
 @extends('auth.layouts.master')
 @section('title','کد تایید')
+
 @section('content')
-    <div class="login">
-        <figure class="bg-login">
-            <img src="{{asset('assets/img/bg1.png')}}">
-        </figure>
-        <div class="login__content-right">
-            <div class="login__content-right-header">
-	   <span>
-	    	<i class="icon-user"></i>
-		    @if(request()->get('confirmWith') == 'password')
-               رمز عبور را وارد نمایید
-           @else
-               کد تایید را وارد نمایید
-           @endif
-           @if(session('requiresCaptcha') || \Illuminate\Support\Facades\RateLimiter::attempts('login.attempts.' . request()->ip()) >= 3)
-               <div class="mt-4">
-            <label>لطفا کپچا را وارد کنید</label>
-            <img src="{{ captcha_src() }}" alt="captcha">
-            <input type="text" name="captcha" required>
-
-            @error('captcha')
-                <span class="text-red-500">{{ $message }}</span>
-            @enderror
+    <main class="login-page min-vh-100 position-relative overflow-hidden">
+        <div class="auth-bg-glow" aria-hidden="true"></div>
+        <div class="artwork d-none d-xl-block" aria-hidden="true">
+            <img class="artwork-background dark-asset" src="{{ asset('assets/img/background.png') }}" alt="">
+            <img class="artwork-background light-asset" src="{{ asset('assets/img/background-light.png') }}" alt="">
+            <img class="artwork-banner" src="{{ asset('assets/img/banner.png') }}" alt="">
         </div>
-           @endif
-	      </span>
-                <a href="{{route('home')}}" title="برگشت به سايت">
-                    بازگشت به سایت
-                    <i class="icon-arr-left-bold"></i>
+
+        <section class="auth-panel mx-auto" style="margin-top: 5rem">
+            <div class="auth-pane active" style="padding-top: 24px;">
+
+                <a class="auth-stage__back mb-3"
+                   href="{{ route('login', ['tab' => 'register']) }}">
+                    <img class="dark-asset" src="{{ asset('assets/img/icons/vuesax-arrow-right.svg') }}" width="24" height="24" alt="">
+                    <img class="light-asset" src="{{ asset('assets/img/icons/vuesax-arrow-right-light.svg') }}" width="24" height="24" alt="">
+                    <span>بازگشت</span>
                 </a>
-            </div>
 
-            <form method="post" class="form-login"
 
-                  @if(isset($form_address))
-                  action="{{ $form_address }}"
-                  @else
-                  action="{{route("register.confirm.token")}}"
+                <h1 class="auth-title">کد تایید را وارد کنید</h1>
+                <p class="auth-description">
+                    @if($device == 'phone')
+                        کد ارسال شده به شماره موبایل زیر را وارد کنید و سپس روی دکمه ادامه کلیک کنید.<br>
+                       <span style="direction: ltr">
+                        {{ censorText($receiver) }}
+                       </span>
+                           @else
+                        کد تایید برای ایمیل {{ censorText($receiver) }} ارسال شد
+                    @endif
+                </p>
+
+                <form method="post" class="d-flex flex-column gap-4"
+                      action="{{ isset($form_address) ? $form_address : route('register.confirm.token') }}">
+                    @csrf
+                    <input type="hidden" value="{{ $request_for }}" name="request_for">
+                    <input type="hidden" name="redirect" value="{{ request()->redirect }}">
+
+                    <div class="auth-stage__otp-row">
+                        <label class="auth-stage__otp-box">
+                            <input class="auth-stage__otp-digit sms-code-input" type="text" inputmode="numeric" name="otp[0]" maxlength="1" tabindex="1" autocomplete="one-time-code" required>
+                        </label>
+                        <label class="auth-stage__otp-box">
+                            <input class="auth-stage__otp-digit sms-code-input" type="text" inputmode="numeric" name="otp[1]" maxlength="1" tabindex="2" autocomplete="one-time-code" required>
+                        </label>
+                        <label class="auth-stage__otp-box">
+                            <input class="auth-stage__otp-digit sms-code-input" type="text" inputmode="numeric" name="otp[2]" maxlength="1" tabindex="3" autocomplete="one-time-code" required>
+                        </label>
+                        <label class="auth-stage__otp-box">
+                            <input class="auth-stage__otp-digit sms-code-input" type="text" inputmode="numeric" name="otp[3]" maxlength="1" tabindex="4" autocomplete="one-time-code" required>
+                        </label>
+                    </div>
+
+                    @php
+                        $hasErrors = $errors instanceof \Illuminate\Support\ViewErrorBag
+                            ? $errors->any()
+                            : (is_countable($errors ?? null) && count($errors) > 0);
+                        $firstError = $errors instanceof \Illuminate\Support\ViewErrorBag
+                            ? $errors->first()
+                            : ($hasErrors ? reset($errors) : null);
+                    @endphp
+
+                    @if(session('error'))
+                        <span class="auth-stage__feedback d-block text-center">{{ session('error') }}</span>
+                    @elseif($hasErrors)
+                        <span class="auth-stage__feedback d-block text-center">{{ $firstError }}</span>
                     @endif
 
-            >
-
-
-                @csrf
-
-                <div class="number-login-code">
-                    <div class="number-login-code__right">
-                        <em>
-                            @if($device == 'phone')
-                                کد تایید برای شماره موبایل
-                                <ins style="direction: ltr;display: inline-flex;">{{censorText($receiver)}}</ins>
-                            @else
-                                کد تایید برای ایمیل
-                                <ins style="direction: ltr;display: inline-flex;">{{censorText($receiver)}}</ins>
-                            @endif
-                        </em>
+                    <div class="text-center" id="otp-timer-wrapper" style="font-size:14px;line-height:20px;color:#535862;">
+                        <span id="otp-timer-text">
+                            <em class="time" countdown="{{ $countdown }}" style="color:var(--auth-primary,#f10039);direction:ltr;display:inline;font-style:normal;">{{ gmdate('i:s', $countdown) }}</em>
+                            <span> مانده تا دریافت مجدد کد</span>
+                        </span>
+                        <a id="resend-code" style="display:none;color:#f10039;text-decoration:none;" href="{{ url('WithToken?username=' . $receiver) }}">ارسال مجدد</a>
                     </div>
-                    <div class="number-login-code__left">
-                        @if(request()->get('device') == 'phone' && !is_null($user->email))
-                            <a href="{{route('login.confirm',['confirmWith' => 'otp','device' => 'email'])}}" title="ارسال کد به ایمیل">ارسال کد به ایمیل</a>
-                        @elseif(request()->get('device') == 'email' && !is_null($user->phone))
-                            <a href="{{route('login.confirm',['confirmWith' => 'otp','device' => 'phone'])}}" title="ارسال کد به شماره موبایل">ارسال کد به شماره موبایل</a>
-                        @endif
-                        <em class="time" countdown="{{$countdown}}">{{gmdate("i:s", $countdown)}}</em>
-                        <br>
 
-                        <a id="resend-code" style="display: none" href="{{url('WithToken?username='.$receiver)}}">ارسال مجدد</a>
-                    </div>
-                </div>
-                <div class="long-code">
-                <span>
-                    <input class="sms-code-input" type="text" name="otp[3]" placeholder="-" oninput="this.value = this.value.replace(/[^0-9]/g, '');" maxlength="1" tabindex="4" autocomplete="one-time-code" required>
-                </span>
-                    <span>
-                    <input class="sms-code-input" type="text" name="otp[2]" placeholder="-" oninput="this.value = this.value.replace(/[^0-9]/g, '');" maxlength="1" tabindex="3" autocomplete="one-time-code" required>
-                </span>
-                    <span>
-                    <input class="sms-code-input" type="text" name="otp[1]" placeholder="-" oninput="this.value = this.value.replace(/[^0-9]/g, '');" maxlength="1" tabindex="2" autocomplete="one-time-code" required>
-                </span>
-                    <span>
-                    <input class="sms-code-input" type="text" name="otp[0]" placeholder="-" oninput="this.value = this.value.replace(/[^0-9]/g, '');" maxlength="1" tabindex="1" autocomplete="one-time-code" required>
-                </span>
-                    <input type="hidden" value="{{ $request_for }}" name="request_for">
-                </div>
-                <input type="hidden" name="redirect" value="{{request()->redirect}}">
-                <div class="login__btn-buttom-login login__btn-buttom-login--btn-login-code">
-
-
-                    <a href="{{route('register')}}"
-                       title="تغییر شماره همراه"><em>تغییر اطلاعات</em>بازگشت</a>
-
-
-                    <button type="submit">
-                        ادامه
-                        <i class="icon-arr-left-bold"></i>
+                    <button class="continue-btn btn w-100 d-flex align-items-center justify-content-center gap-2" type="submit">
+                        <img class="dark-asset" src="{{ asset('assets/img/arrow-right.svg') }}" alt="">
+                        <img class="light-asset" src="{{ asset('assets/img/arrow-right-light.svg') }}" alt="">
+                        <span>ادامه</span>
                     </button>
-                </div>
-            </form>
-        </div>
-    </div>
+                </form>
 
-    <div class="footer-login">
-        <div class="header-bottom__slider-feature">
-            <span class="header-bottom__slider-feature-text header-bottom__slider-feature-text--feature-text-login">در {{config('app.name')}} می توانیم :</span>
-            <div class="swiper header-bottom__slider-feature-main header-bottom__slider-feature-main--feature-main-login">
-                <div class="swiper-wrapper">
-                    @foreach(config('app.theme.weCan') as $text)
-                        <div class="swiper-slide">{{$text}}</div>
-                    @endforeach
-                </div>
-                <div class="swiper-pagination"></div>
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 @endsection
+
 @section('script')
     <script>
-        Toast.fire({
-            position:'top-end',
-            icon: 'success',
-            title: '{{__('auth.otp_sent')}}',
-            timer: 5000
-        })
-        @if($errors[0]!=null)
-        Toast.fire({
-            position:'top-end',
-            icon: 'error',
-            title: '{{$errors[0]}}',
-            timer: 5000
-        })
-        @endif
-        $(document).ready(function () {
-            const $inputs = $('.sms-code-input');
+        (function scaleArtwork() {
+            var artwork = document.querySelector('.artwork');
+            if (!artwork) return;
+            var naturalH = 103 + 737 + 219;
+            var scale = Math.min(1, window.innerHeight / naturalH);
+            artwork.style.transform = 'scale(' + scale + ')';
+            window.addEventListener('resize', scaleArtwork);
+        })();
 
-            // Handle backspace
-            $inputs.on('keydown', function (e) {
-                const $this = $(this);
-                const index = $inputs.index($this);
-                if ($this.val().length === 1 && index < $inputs.length - 1) {
-                    $inputs.eq(index - 1).focus();
+        $(function () {
+            const $inputs = $('.sms-code-input');
+            const $timer = $('.time');
+            const $timerText = $('#otp-timer-text');
+            const $resendCode = $('#resend-code');
+
+            const formatTime = (seconds) => {
+                const minutes = Math.floor(seconds / 60);
+                const remainingSeconds = seconds % 60;
+                return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+            };
+
+            const startCountdown = () => {
+                if (!$timer.length) {
+                    return;
                 }
-                if (e.key === 'Backspace' && !$this.val() && index > 0) {
-                    $inputs.eq(index + 1).focus();
+
+                let remainingSeconds = parseInt($timer.attr('countdown'), 10);
+
+                if (Number.isNaN(remainingSeconds) || remainingSeconds <= 0) {
+                    $timerText.hide();
+                    $resendCode.show();
+                    return;
+                }
+
+                $timer.text(formatTime(remainingSeconds));
+
+                const intervalId = window.setInterval(() => {
+                    remainingSeconds -= 1;
+
+                    if (remainingSeconds <= 0) {
+                        $timer.text('00:00');
+                        $timerText.hide();
+                        $resendCode.show();
+                        window.clearInterval(intervalId);
+                        return;
+                    }
+
+                    $timer.text(formatTime(remainingSeconds));
+                }, 1000);
+            };
+
+            const trySubmit = () => {
+                if ($inputs.toArray().every(el => el.value.length === 1)) {
+                    $inputs.closest('form').submit();
+                }
+            };
+
+            const distributeCode = (code, startIndex) => {
+                const digits = code.replace(/[^0-9]/g, '').slice(0, $inputs.length - startIndex);
+                digits.split('').forEach((d, i) => {
+                    const input = $inputs.get(startIndex + i);
+                    input.value = d;
+                    $(input).closest('.auth-stage__otp-box').addClass('is-filled');
+                });
+                const focusIndex = Math.min(startIndex + digits.length, $inputs.length - 1);
+                requestAnimationFrame(() => {
+                    $inputs.get(focusIndex).focus();
+                    trySubmit();
+                });
+            };
+
+            $inputs.on('paste', function (e) {
+                e.preventDefault();
+                const text = (e.originalEvent.clipboardData || window.clipboardData).getData('text');
+                distributeCode(text, 0);
+            });
+
+            $inputs.on('input', function () {
+                const digits = this.value.replace(/[^0-9]/g, '');
+                const index = $inputs.index(this);
+                if (digits.length > 1) {
+                    distributeCode(digits, index);
+                    return;
+                }
+                this.value = digits;
+                $(this).closest('.auth-stage__otp-box').toggleClass('is-filled', digits.length > 0);
+                if (digits.length === 1 && index < $inputs.length - 1) {
+                    requestAnimationFrame(() => $inputs.get(index + 1).focus());
+                }
+                trySubmit();
+            });
+
+            $inputs.on('keydown', function (e) {
+                const index = $inputs.index(this);
+                if (e.key === 'Backspace' && !this.value && index > 0) {
+                    $inputs.eq(index - 1).focus();
                 }
             });
 
+            startCountdown();
 
-            // // Handle paste
-            // $inputs.on('paste', function (e) {
-            //     e.preventDefault();
-            //     const index = $inputs.index($(this));
-            //     const pasteData = (e.originalEvent.clipboardData.getData('text') || '').replace(/\D/g, '');
-            //     if (pasteData.length) {
-            //         // Fill inputs in reverse order to match otp[0] to otp[3]
-            //         for (let i = 0; i < pasteData.length && index + i < $inputs.length; i++) {
-            //             $inputs.eq(index - i).val(pasteData[pasteData.length - 1 - i]);
-            //             if (index - i < $inputs.length - 1) {
-            //                 $inputs.eq(index - i + 1).focus();
-            //             }
-            //         }
-            //     }
-            // });
+            // iOS: focus first input so QuickType bar shows OTP suggestion
+            requestAnimationFrame(() => $inputs.first().get(0).focus());
 
-            // Web OTP API for auto-import from SMS
+            // Android: WebOTP API
             if ('OTPCredential' in window) {
-                console.log('Web OTP API is supported');
                 const ac = new AbortController();
-                navigator.credentials.get({
-                    otp: { transport: ['sms'] },
-                    signal: ac.signal
-                }).then(otp => {
-                    console.log('Web OTP Success: Code =', otp.code);
-                    const code = otp.code;
-                    if (code) {
-                        // Fill inputs in reverse order to match otp[0] to otp[3]
-                        const codeArray = code.split('').reverse();
-                        codeArray.forEach((char, i) => {
-                            if (i < $inputs.length) {
-                                $inputs.eq(i).val(char);
-                            }
-                        });
-                        ac.abort();
-                        // Optionally auto-submit the form
-                        // $('.form-login').submit();
-                    }
-                }).catch(err => {
-                    console.error('Web OTP Error:', err.message);
-                    ac.abort();
-                });
-            
-                // Abort after 3 minutes
-                setTimeout(() => {
-                    console.log('Web OTP listener timed out');
-                    ac.abort();
-                }, 3 * 60 * 1000);
-            } else {
-                console.log('Web OTP API is not supported in this browser');
+                navigator.credentials.get({ otp: { transport: ['sms'] }, signal: ac.signal })
+                    .then(otp => distributeCode(otp.code, 0))
+                    .catch(() => {});
+                // abort when user submits manually
+                $inputs.closest('form').one('submit', () => ac.abort());
             }
         });
     </script>

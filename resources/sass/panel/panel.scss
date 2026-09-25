@@ -2,14 +2,197 @@
 	display: flex;
 	justify-content: flex-start;
 	align-items: flex-start;
-	background: #f9fafb;
+	background: var(--bg-all);
 	padding: 38px 0;
 	.panel-body{
 		flex-grow: 1;
 		margin-right: 30px;
+		margin-left: 0;
 		overflow: hidden;
 		position: relative;
 	}
+}
+
+/* ─── Left Sidebar (my tournaments, suggestions, top players) ─── */
+.dashboard-sidebar-left {
+	flex-shrink: 0;
+	width: 280px;
+	//margin-left: 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+.sidebar-block {
+	background: var(--bg-card-front, var(--menu-item-bg));
+	border: 0.5px solid var(--border-color-hard);
+	padding: 16px;
+	border-radius: 28px;
+}
+
+.sidebar-block-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 14px;
+
+	.title {
+		font-size: 14px;
+		font-weight: 450;
+		line-height: 20px;
+		color: var(--text-primary);
+	}
+
+	.more-link {
+		font-size: 12px;
+		font-weight: 450;
+		line-height: 18px;
+		color: var(--more-color);
+		text-decoration: none;
+	}
+}
+
+.sidebar-block-body {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.mini-match-card {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px;
+	background: var(--menu-item-bg);
+	border-radius: 12px;
+}
+
+.mini-match-info {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.mini-match-title {
+	font-size: 12px;
+	font-weight: 450;
+	line-height: 18px;
+	color: var(--text-primary);
+	text-decoration: none;
+}
+
+.mini-match-game {
+	font-size: 11px;
+	font-weight: 325;
+	line-height: 14px;
+	color: var(--mini-match-text);
+}
+
+.mini-match-meta {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.mini-match-text {
+	font-size: 11px;
+	font-weight: 325;
+	line-height: 14px;
+	color: var(--mini-match-text);
+}
+
+.empty-text {
+	font-size: 13px;
+	color: var(--text-muted);
+	text-align: center;
+	padding: 8px 0;
+}
+
+.suggested-user-card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+
+	.avatar {
+		width: 36px;
+		height: 36px;
+		border-radius: 50%;
+		object-fit: cover;
+		flex-shrink: 0;
+	}
+
+	.username {
+		font-size: 12px;
+		font-weight: 325;
+		line-height: 19px;
+		color: var(--text-primary);
+		flex-grow: 1;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.follow-btn {
+		border: none;
+		background: var(--menu-item-bg);
+		color: var(--text-primary);
+		width: 28px;
+		height: 28px;
+		border-radius: 6px;
+		cursor: pointer;
+		flex-shrink: 0;
+	}
+}
+
+.leaderboard-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 6px 0;
+
+	.user-info {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.avatar {
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		object-fit: cover;
+	}
+
+	.rank-number {
+		font-size: 14px;
+		font-weight: 450;
+		line-height: 20px;
+		color: var(--text-primary);
+	}
+
+	.name {
+		font-size: 12px;
+		font-weight: 325;
+		line-height: 19px;
+		color: var(--text-primary);
+	}
+
+	.coins {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 12px;
+		font-weight: 450;
+		line-height: 18px;
+		color: var(--text-primary);
+		background: var(--menu-item-bg);
+		padding: 4px 8px;
+		border-radius: 6px;
+	}
+}
+
+@media (max-width: 1200px) {
+	.dashboard-sidebar-left { display: none; }
 }
 
 @import "right-sidebar";
@@ -29,3 +212,4 @@
 @import "tickets";
 @import "reply-ticket";
 @import "new-ticket";
+@import "chat-widget";

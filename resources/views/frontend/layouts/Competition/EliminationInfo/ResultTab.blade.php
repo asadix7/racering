@@ -3,31 +3,58 @@
         if($competition->is_fake){
             $matches = App\Models\FakeMatch::where('competition_id',$competition->id)->get();
         }
+
+        $resultSeasons = $matches->when($competition->HasStepAble(), function ($collection) {
+            return $collection->groupBy(function ($match) {
+                $step = (int) data_get($match, 'step', 0);
+
+                return (bool) data_get($match, 'is_third_place', false)
+                    ? "third-place-{$step}"
+                    : "step-{$step}";
+            });
+        }, function ($collection) {
+            return collect([$collection]);
+        })->sortBy(function ($season) {
+            $isThirdPlaceSeason = $season->contains(
+                fn ($match) => (bool) data_get($match, 'is_third_place', false)
+            );
+
+            return $isThirdPlaceSeason
+                ? PHP_INT_MAX
+                : (int) data_get($season->first(), 'step', 0);
+        })->values();
+
+        $resultFinalSeasonIndex = $resultSeasons->keys()
+            ->filter(fn ($index) => !$resultSeasons->get($index)->contains(
+                fn ($match) => (bool) data_get($match, 'is_third_place', false)
+            ))
+            ->last();
     @endphp
 
     @if(!$competition->is_fake)
 
         @if($matches->count() > 0)
             <div class="rounds">
-                @foreach($matches->when($competition->HasStepAble(), function ($query) {
-                                 return $query->groupBy('step');
-                             }) as $season)
+                @foreach($resultSeasons as $seasonIndex => $season)
                     @php
-                        $matchCount = $season->count();
-                        $gridClass = $matchCount === 1 ? 'single' : ($matchCount === 5 ? 'five' : '');
+                        $isThirdPlaceSeason = $season->contains(
+                            fn ($match) => (bool) data_get($match, 'is_third_place', false)
+                        );
+                        $isFinalSeason = !$isThirdPlaceSeason
+                            && $season->count() === 1
+                            && ($season->first()->isFinal() || $seasonIndex === $resultFinalSeasonIndex);
                     @endphp
-
                     <section class="round-block">
                         <header class="round-heading">
                             <h2 class="round-title">
-                                مرحله {{ $season->first()->isFinal() ? 'فینال' : ($season->first()->is_third_place ? 'رده‌بندی' : $season->first()->step) }}
+                                مرحله {{ $isFinalSeason ? 'فینال' : ($isThirdPlaceSeason ? 'رده‌بندی' : $season->first()->step) }}
                             </h2>
                             <p class="round-period">
                                 {{ verta($season->first()->created_at)->format('l n %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
                             </p>
                         </header>
 
-                        <div class="match-grid {{ $gridClass }}">
+                        <div class="match-grid">
                             <x-tournament.resualt-tab.show-matches-of-season :season="$season" />
                         </div>
                     </section>
@@ -49,25 +76,26 @@
 
         @if($matches->count() > 0)
             <div class="rounds">
-                @foreach($matches->when($competition->HasStepAble(), function ($query) {
-                                 return $query->groupBy('step');
-                             }) as $season)
+                @foreach($resultSeasons as $seasonIndex => $season)
                     @php
-                        $matchCount = $season->count();
-                        $gridClass = $matchCount === 1 ? 'single' : ($matchCount === 5 ? 'five' : '');
+                        $isThirdPlaceSeason = $season->contains(
+                            fn ($match) => (bool) data_get($match, 'is_third_place', false)
+                        );
+                        $isFinalSeason = !$isThirdPlaceSeason
+                            && $season->count() === 1
+                            && ((bool) data_get($season->first(), 'is_final', false) || $seasonIndex === $resultFinalSeasonIndex);
                     @endphp
-
                     <section class="round-block">
                         <header class="round-heading">
                             <h2 class="round-title">
-                                مرحله {{ $season->first()->is_final ? 'فینال' : ($season->first()->is_third_place ? 'رده‌بندی' : $season->first()->step) }}
+                                مرحله {{ $isFinalSeason ? 'فینال' : ($isThirdPlaceSeason ? 'رده‌بندی' : $season->first()->step) }}
                             </h2>
                             <p class="round-period">
                                 {{ verta($season->first()->created_at)->format('l n %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
                             </p>
                         </header>
 
-                        <div class="match-grid {{ $gridClass }}">
+                        <div class="match-grid">
                             <x-tournament.resualt-tab.show-matches-of-season :season="$season" :competition="$competition" />
                         </div>
                     </section>

@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "atorit",
+      "runtimeExecutable": "php",
+      "runtimeArgs": ["-S", "127.0.0.1:8124", "-t", "public"],
+      "port": 8124,
+      "autoPort": true
+    }
+  ]
+}

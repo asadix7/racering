@@ -5,6 +5,22 @@
  --index-content: #838d98;
 }
 
+html {
+ overflow-x: hidden;
+ overflow-x: clip;
+ max-width: 100vw;
+ width: 100%;
+ overscroll-behavior-x: none;
+ /* Without this, mobile Chrome/Safari auto-inflate text size ("font boosting")
+    on narrow viewports, reflowing content wider than the viewport and making
+    the whole page appear zoomed/shifted. This was only ever set in reset.css,
+    which is not imported (see styles.scss). */
+ -webkit-text-size-adjust: 100%;
+ -moz-text-size-adjust: 100%;
+ -ms-text-size-adjust: 100%;
+ text-size-adjust: 100%;
+}
+
 body {
  background-repeat: no-repeat;
  background-position: top center;
@@ -15,12 +31,28 @@ body {
  text-align: right;
  font-weight: 400;
  overflow-x: hidden;
+ overflow-x: clip;
+ max-width: 100vw;
+ width: 100%;
+ overscroll-behavior-x: none;
  counter-reset: section;
+}
+
+img, video, iframe, embed, object {
+ max-width: 100%;
 }
 
 .wrapper {
  width: 100%;
+ max-width: 100vw;
  overflow-x: hidden;
+ overflow-x: clip;
+ position: relative;
+}
+
+/* Swiper v8+ uses .swiper (not .swiper-container); imported swiper.scss only targets .swiper-container */
+.swiper:not(.swiper-overflow-visible) {
+ overflow: hidden;
 }
 
 .bg-index-1 {

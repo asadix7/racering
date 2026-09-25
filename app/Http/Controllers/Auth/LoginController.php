@@ -220,15 +220,11 @@ class LoginController extends Controller
             if (Auth::attempt($credentials, $session['remember'])) {
                 // Logged In
                 $request->session()->forget('credentials');
-                if($redirect = $request->redirect){
+                $defaultPath = Auth::user()->type == '1' ? route('admin.home') : route('dashboard');
+                if ($redirect = $request->redirect) {
                     return Redirect::to($redirect);
-
                 }
-                if (Auth::user()->type == '1') {
-                    return Redirect::route('admin.home');
-                } else {
-                    return Redirect::route('dashboard');
-                }
+                return redirect()->intended($defaultPath);
             } else {
                 //Invalid Password
                 RateLimiter::hit($throttleKey, 120);
@@ -248,12 +244,13 @@ class LoginController extends Controller
                     // Logged In
                     Auth::login($user, $session['remember']);
                     $metaOTP->value = null;
+                    $metaOTP->save();
                     $request->session()->forget('credentials');
-                    if (Auth::user()->type == '1') {
-                        return Redirect::route('admin.home');
-                    } else {
-                        return Redirect::route('dashboard');
+                    $defaultPath = Auth::user()->type == '1' ? route('admin.home') : route('dashboard');
+                    if ($redirect = $request->redirect) {
+                        return Redirect::to($redirect);
                     }
+                    return redirect()->intended($defaultPath);
                 }
             } else {
                 //Invalid OTP

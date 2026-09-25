@@ -1,3 +1,107 @@
 .rankings {
 
 }
+
+// ── Moderators page ──────────────────────────────────────────────────────────
+.moderators-page {
+
+    // Filter dropdowns — 44 px height, rectangular (8 px radius) per Figma
+    .moderators-filters {
+        gap: 10px;
+        flex-wrap: wrap;
+
+        .select {
+            &--select-cat-tournament {
+                .selectize-control {
+                    height: 44px;
+                    width: 162px;
+                    margin-left: 0;
+                }
+
+                .selectize-input {
+                    border-radius: 8px;
+                    height: 44px;
+                    line-height: 44px;
+                    padding: 0 16px;
+                    border-color: #e0e5eb;
+                    font-size: 14px;
+
+                    .item {
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #545b62;
+                    }
+
+                    input {
+                        font-size: 14px;
+                    }
+                }
+
+                .selectize-control.single .selectize-input::after {
+                    top: 14%;
+                }
+            }
+        }
+    }
+
+    // Always-visible inline search bar
+    .moderators-search {
+        position: relative;
+        display: flex;
+        align-items: center;
+
+        i.icon-search {
+            position: absolute;
+            left: 14px;
+            color: #9099a2;
+            font-size: 15px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        input {
+            height: 44px !important;
+            padding: 0 18px 0 42px !important;
+            border: 1px solid #e0e5eb;
+            border-radius: 8px;
+            outline: none;
+            min-width: 240px;
+            color: #545b62;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            background-color: #fff;
+            transition: border-color .2s, box-shadow .2s;
+
+            &::placeholder {
+                color: #9099a2;
+                font-weight: 400;
+            }
+
+            &:focus {
+                border-color: #c0c8d1;
+                box-shadow: 0 0 0 3px rgba(221, 42, 64, .08);
+            }
+        }
+    }
+
+    // Result count line above the grid
+    .moderators-count {
+        color: #9099a2;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 20px;
+
+        strong {
+            color: #545b62;
+            font-size: 15px;
+        }
+    }
+
+    // Dark-mode overrides
+    body.light-mode & {
+        .cat-tournament__head {
+            background-color: #ffffff;
+        }
+    }
+}

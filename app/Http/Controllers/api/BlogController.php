@@ -306,6 +306,7 @@ class BlogController extends Controller
             'user_id'         => auth()->id(),
             'reportable_type' => $modelClass,
             'reportable_id'   => $itemId,
+            'message'         => request()->get('message'),
         ]);
 
         return response()->json(['ok' => true, 'msg' => 'با موفقیت ثبت شد']);

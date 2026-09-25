@@ -1,11 +1,35 @@
-<div class="hamburger-menu">
-    <button class="hamburger-toggle" aria-label="Toggle Menu">
-        <span></span>
-        <span></span>
-        <span></span>
+<div class="hamburger-menu dashboard-sidebar-wrapper">
+    <button class="dashboard-sidebar-toggle hamburger-toggle" id="dashboardSidebarToggle" aria-label="منوی پیشخوان" type="button">
+        <span class="dst-icon-wrap">
+            <svg class="dst-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="4" y1="7" x2="20" y2="7" />
+                <line x1="4" y1="12" x2="16" y2="12" stroke="#F10039" />
+                <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+        </span>
+        <span class="dst-label">منوی پیشخوان</span>
+        @php
+            $unreadNotifications = $user->unreadNotifications()->whereIn('type', config('app.dashboard.notificationTypes', []))->count();
+            $totalUnread = ($unreadComplaintCount ?? 0) + ($unreadMessageCount ?? 0) + $unreadNotifications;
+        @endphp
+        @if($totalUnread > 0)
+            <span class="dst-badge">{{ $totalUnread }}</span>
+        @endif
     </button>
 
     <aside class="dashboard-sidebar-right right-sidebar tab-title">
+        <div class="sidebar-mobile-header d-lg-none">
+            <div class="smh-brand">
+                <span class="smh-dot"></span>
+                <span class="smh-title">منوی پیشخوان</span>
+            </div>
+            <button class="sidebar-mobile-close" id="dashboardSidebarClose" aria-label="بستن منو" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+        </div>
 
         <div class="profile-compact-card">
             <div class="profile-meta-top">
@@ -18,7 +42,7 @@
 
                             {{ $user->displayName(true) }}
                         </div>
-                        <a href="{{ $user->url() }}">{{" " . $user->username}}</a>
+                        <a href="{{ $user->url() }}">{{"@" . $user->username}}</a>
                         {{--                        <h4>--}}
 {{--                            <i class="icon-pro" title="VIP"></i>--}}
 {{--                        </h4>--}}
@@ -73,8 +97,8 @@
 
         <nav class="sidebar-nav-menu mt-3">
             <ul class="right-sidebar__nav-list">
-                <li class="nav-item {{request()->routeIs('users.profile') ? 'active' : ''}}">
-                    <a href="{{route('users.profile', auth()->user()->username ?? '')}}">
+                <li class="nav-item {{request()->routeIs('dashboard.user.profile') ? 'active' : ''}}">
+                    <a href="{{ $user->url() }}">
                         <span class="icon icon-user1"></span>
                         <span class="text">پروفایل من</span>
                     </a>
@@ -97,7 +121,7 @@
                 <li class="nav-item {{request()->routeIs('dashboard.competitions') ? 'active' : ''}}">
                     <a href="{{route('dashboard.competitions')}}">
                         <span class="icon icon-back-to-prev-head"></span>
-                        <span class="text">مسابقات ایجاد شده من</span>
+                        <span class="text">مسابقات ایجاد شده توسط من</span>
                     </a>
                 </li>
 
@@ -134,13 +158,38 @@
                     </a>
                 </li>
 
+                <li class="nav-item {{request()->routeIs('dashboard.awards') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.awards')}}">
+                        <span class="icon icon-cup"></span>
+                        <span class="text">جوایز من</span>
+                    </a>
+                </li>
+
+                <li class="nav-item {{request()->routeIs('dashboard.competitions.followings') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.competitions.followings')}}">
+                        <span class="icon icon-chart"></span>
+                        <span class="text">مسابقات دنبال شده</span>
+                    </a>
+                </li>
+
+                <li class="nav-item {{request()->routeIs('dashboard.blogs.followings') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.blogs.followings')}}">
+                        <span class="icon icon-paper"></span>
+                        <span class="text">پست های ذخیره شده</span>
+                    </a>
+                </li>
+
+                <li class="nav-item {{request()->routeIs('dashboard.followings') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.followings')}}">
+                        <span class="icon icon-user1"></span>
+                        <span class="text">دوستان من</span>
+                    </a>
+                </li>
+
                 <li class="nav-item">
-                    <a href="{{route('chats')}}">
-                        <span class="icon icon-message2"></span>
-                        <span class="text">چت و گفتگو</span>
-                        @if(($unreadMessageCount ?? 0) > 0)
-                            <span class="badge-unread">{{$unreadMessageCount}}</span>
-                        @endif
+                    <a href="{{route('dashboard.payments')}}">
+                        <span class="icon icon-paper"></span>
+                        <span class="text">سوابق مالی من</span>
                     </a>
                 </li>
 
@@ -155,9 +204,33 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{route('dashboard.payments')}}">
-                        <span class="icon icon-paper"></span>
-                        <span class="text">سوابق مالی من</span>
+                    <a href="{{route('chats')}}">
+                        <span class="icon icon-message2"></span>
+                        <span class="text">چت</span>
+                        @if(($unreadMessageCount ?? 0) > 0)
+                            <span class="badge-unread">{{$unreadMessageCount}}</span>
+                        @endif
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a href="#">
+                        <span class="icon icon-message2"></span>
+                        <span class="text">پشتیبانی</span>
+                    </a>
+                </li>
+
+                <li class="nav-item {{request()->routeIs('dashboard.settings') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.settings')}}">
+                        <span class="icon icon-windows"></span>
+                        <span class="text">تنظیمات حساب کاربری</span>
+                    </a>
+                </li>
+
+                <li class="nav-item {{request()->routeIs('dashboard.block.list') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.block.list')}}">
+                        <span class="icon icon-heart1"></span>
+                        <span class="text">بلاک لیست</span>
                     </a>
                 </li>
 
@@ -168,43 +241,69 @@
                     </a>
                 </li>
             </ul>
-        </nav>
+            <div class="upgrade-pro-banner mt-4">
+                <div class="pro-logo-container">
+                    <span class="pro-logo-text"><img src="{{asset('assets/img/dashboard/pro.svg')}}" alt=""></span>
+                </div>
 
-        <div class="upgrade-pro-banner mt-4">
-            <div class="pro-logo-container">
-                <span class="pro-logo-text"><img src="{{asset('assets/img/dashboard/pro.svg')}}" alt=""></span>
+                <h3>ارتقا حساب کاربری به اتوریت پرو</h3>
+                <p>دسترسی کامل به امکانات ویژه و رقابت در سطح بالاتر.</p>
+
+                <a href="{{route('dashboard.pro')}}" class="btn-upgrade">
+                    🚀 ارتقا
+                </a>
             </div>
 
-            <h3>ارتقا حساب کاربری به اتوریت پرو</h3>
-            <p>دسترسی کامل به امکانات ویژه و رقابت در سطح بالاتر.</p>
+        </nav>
 
-            <a href="{{route('dashboard.pro')}}" class="btn-upgrade">
-                🚀 ارتقا
-            </a>
-        </div>
 
     </aside>
 </div>
 
 <script>
     $(document).ready(function() {
-        var $toggleButton = $('.hamburger-toggle');
+        var $toggleButton = $('#dashboardSidebarToggle, .hamburger-toggle');
+        var $closeButton = $('#dashboardSidebarClose');
         var $sidebar = $('.right-sidebar');
         var $menuWrapper = $('.hamburger-menu');
 
-        $toggleButton.on('click', function() {
-            $sidebar.toggleClass('is-open');
-            $toggleButton.toggleClass('is-active');
-            $menuWrapper.toggleClass('is-open');
-            $('body').css('overflow', $sidebar.hasClass('is-open') ? 'hidden' : '');
+        function openSidebar() {
+            $sidebar.addClass('is-open');
+            $toggleButton.addClass('is-active');
+            $menuWrapper.addClass('is-open');
+            $('body').css('overflow', 'hidden');
+        }
+
+        function closeSidebar() {
+            $sidebar.removeClass('is-open');
+            $toggleButton.removeClass('is-active');
+            $menuWrapper.removeClass('is-open');
+            $('body').css('overflow', '');
+        }
+
+        $toggleButton.on('click', function(e) {
+            e.stopPropagation();
+            if ($sidebar.hasClass('is-open')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
+        });
+
+        $closeButton.on('click', function(e) {
+            e.stopPropagation();
+            closeSidebar();
         });
 
         $menuWrapper.on('click', function(event) {
             if ($(event.target).is($menuWrapper)) {
-                $sidebar.removeClass('is-open');
-                $toggleButton.removeClass('is-active');
-                $menuWrapper.removeClass('is-open');
-                $('body').css('overflow', '');
+                closeSidebar();
+            }
+        });
+
+        $(document).on('keydown', function(e) {
+            if (e.key === 'Escape' && $sidebar.hasClass('is-open')) {
+                closeSidebar();
             }
         });
     });

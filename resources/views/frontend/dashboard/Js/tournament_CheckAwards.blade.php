@@ -12,10 +12,7 @@
         let maxTotalAwards = $('.addAward').data('maxtotal');
         let totalAwardsAmount = calculateTotalAwards();
         if (totalAwardsAmount > maxTotalAwards) {
-            Swal.fire({
-                icon: 'info',
-                text: `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`
-            });
+            showDashToast('info', `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`);
             // بازگرداندن مقدار قبلی
             input.val(input.data('previousValue'));
             return false;
@@ -45,16 +42,10 @@
                 // نگهداری مقدار اولیه
                 newInput.data('previousValue', newInput.val());
             } else {
-                Swal.fire({
-                    icon: 'info',
-                    text: `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`
-                });
+                showDashToast('info', `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`);
             }
         } else {
-            Swal.fire({
-                icon: 'info',
-                text: `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`
-            });
+            showDashToast('info', `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`);
         }
     }
 

@@ -1,0 +1,474 @@
+/* ==========================================================================
+   My Competitions — dashboard table card
+   Figma: Atorit Website / Desktop + Mobile Dashboard (Table)
+   RTL. Dark by default, light via body.light-mode.
+   ========================================================================== */
+
+.mycomp {
+	/* Figma `color.text` — the only design token without a project equivalent.
+	   `color.text.subtle` maps to --text-subtle, `text-tertiary-600` to --more-color. */
+	--mc-text: #F0F0F1;
+
+	/* --- Card ------------------------------------------------------------ */
+	&__card {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 16px;
+		border-radius: 28px;
+		background: var(--post-card-bg);
+		backdrop-filter: blur(80px);
+		-webkit-backdrop-filter: blur(80px);
+	}
+
+	/* --- Title row ------------------------------------------------------- */
+	&__title {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 40px;
+	}
+
+	&__title-right {
+		display: flex;
+		align-items: center;
+		height: 40px;
+	}
+
+	&__title-text {
+		margin: 0;
+		font-size: 18px;
+		font-weight: 600;
+		line-height: 28px;
+		text-align: right;
+		color: var(--text-subtle);
+		white-space: nowrap;
+	}
+
+	&__icon-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 44px;
+		height: 44px;
+		padding: 0;
+		border: 0;
+		border-radius: 12px;
+		background: transparent;
+		color: #85888E;
+		cursor: pointer;
+		transition: background-color .2s ease-in-out, color .2s ease-in-out;
+
+		&:hover,
+		&:focus-visible {
+			background: var(--glass-bg);
+			color: var(--mc-text);
+			outline: none;
+		}
+	}
+
+	&__icon {
+		display: block;
+		width: 20px;
+		height: 20px;
+		background-color: currentColor;
+		-webkit-mask-repeat: no-repeat;
+		mask-repeat: no-repeat;
+		-webkit-mask-position: center;
+		mask-position: center;
+		-webkit-mask-size: contain;
+		mask-size: contain;
+
+		&--search {
+			-webkit-mask-image: url('/assets/img/icons/search-normal.svg');
+			mask-image: url('/assets/img/icons/search-normal.svg');
+		}
+
+		&--menu {
+			-webkit-mask-image: url('/assets/img/icons/menu-lines.svg');
+			mask-image: url('/assets/img/icons/menu-lines.svg');
+		}
+	}
+
+	/* --- Search field (revealed by the title search button) --------------- */
+	&__search {
+		display: none;
+		width: 100%;
+
+		&.is-open {
+			display: block;
+		}
+	}
+
+	&__search-input {
+		width: 100%;
+		height: 40px;
+		padding: 0 16px;
+		border: 1px solid var(--border-color-hard);
+		border-radius: 12px;
+		background: var(--glass-bg);
+		color: var(--mc-text);
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 20px;
+		text-align: right;
+
+		&::placeholder {
+			color: #85888E;
+		}
+
+		&:focus {
+			outline: none;
+			border-color: #F10039;
+		}
+	}
+
+	/* --- Status switch --------------------------------------------------- */
+	&__switch {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 4.482px;
+		height: 40px;
+		padding: 4.482px;
+		border-radius: 12px;
+		background: var(--post-card-bg);
+		overflow-x: auto;
+		scrollbar-width: none;
+
+		&::-webkit-scrollbar {
+			display: none;
+		}
+	}
+
+	&__toggle {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		padding: 4.482px 8.965px 4.482px 8.96px;
+		border-radius: 35.859px;
+		font-size: 14px;
+		font-weight: 600;
+		line-height: 20px;
+		white-space: nowrap;
+		color: var(--mc-text);
+		transition: background-color .2s ease-in-out, color .2s ease-in-out;
+
+		&:hover {
+			color: var(--mc-text);
+			background: var(--glass-bg);
+			text-decoration: none;
+		}
+
+		&.is-active {
+			border-radius: 8px;
+			background: #FAFAFA;
+			color: #0A0B0D;
+		}
+	}
+
+	/* --- Table ----------------------------------------------------------- */
+	.matches-body__table {
+		overflow-x: auto;
+		scrollbar-width: thin;
+	}
+
+	&__table-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	&__head {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		padding: 0 8px;
+		border-radius: 12px;
+		background: rgba(241, 0, 57, 0.15);
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		min-height: 44px;
+		padding: 2px 8px;
+	}
+
+	&__divider {
+		height: 0;
+		border-top: 1px solid var(--border-color-hard);
+	}
+
+	&__cell {
+		display: flex;
+		align-items: center;
+		justify-content: flex-end;
+		padding: 10px;
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 20px;
+		text-align: right;
+		color: var(--mc-text);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+
+		> * {
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	&__head &__cell {
+		height: 40px;
+		font-weight: 600;
+		color: var(--more-color);
+	}
+
+	&__row &__cell {
+		height: 40px;
+	}
+
+	/* Column widths — desktop, right-to-left reading order.
+	   Slots and widths are taken verbatim from the Figma table. */
+	&__cell--name    { width: 105px; flex: 0 0 105px; }
+	&__cell--game    { width: 114px; flex: 0 0 114px; padding-right: 0; }
+	&__cell--type    { flex: 1 0 62px; min-width: 62px; color: var(--text-subtle); }
+	&__cell--prize   { width: 91.83px; flex: 0 0 91.83px; color: var(--text-subtle); }
+	&__cell--date    { width: 125px; flex: 0 0 125px; color: var(--text-subtle); }
+	&__cell--members { width: 61px; flex: 0 0 61px; padding: 10px 16px; color: var(--text-subtle); }
+	&__cell--status  { width: 107px; flex: 0 0 107px; padding: 0 10px; }
+	/* min-width keeps the action button intact; the squeeze falls on --type,
+	   which is ellipsis-truncated in the design too. */
+	&__cell--action  { flex: 1 0 0; min-width: 62px; justify-content: flex-end; padding: 0; }
+
+	/* Links inside cells inherit the cell colour (global `a { color: inherit }`) */
+	&__cell a:hover {
+		color: #F10039;
+		text-decoration: none;
+	}
+
+	/* --- Status badge ---------------------------------------------------- */
+	&__badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		padding: 0 6px;
+		border-radius: 4px;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 18px;
+		white-space: nowrap;
+		color: #ffffff;
+		background: var(--su-badge-bg);
+
+		&--blue   { background: #3C54F5; }
+		&--red    { background: #F10039; }
+		&--green  { background: #00B442; }
+		&--amber  { background: #F59E0B; }
+		&--pink   { background: #EC4899; }
+		&--grey   { background: var(--su-badge-bg); color: var(--more-color); }
+	}
+
+	/* --- Participants ---------------------------------------------------- */
+	&__participants {
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	&__participants-sep {
+		color: var(--more-color);
+	}
+
+	/* --- Row action button ----------------------------------------------- */
+	&__action-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		height: 32px;
+		padding: 0 12px;
+		border-radius: 8px;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 18px;
+		white-space: nowrap;
+		color: #F10039;
+		transition: background-color .2s ease-in-out;
+
+		&:hover,
+		&:focus-visible {
+			background: rgba(241, 0, 57, 0.15);
+			color: #F10039;
+			text-decoration: none;
+			outline: none;
+		}
+	}
+
+	/* --- Loading / empty text -------------------------------------------- */
+	.tickets-body__header-title {
+		display: block;
+		padding: 24px 0;
+		text-align: center;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--more-color);
+	}
+}
+
+/* --- Pagination ----------------------------------------------------------
+   Selectors are deliberately over-qualified: custom.css ships a shared
+   `.matches-body__pagination ul li` rule that would otherwise win.
+   ------------------------------------------------------------------------ */
+.mycomp .mycomp__pagination ul {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	list-style: none;
+	margin: 0;
+	padding: 16px 0 0;
+	border-top: 1px solid var(--border-color-hard);
+}
+
+.mycomp .mycomp__pagination ul li {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	margin: 0;
+	padding: 0;
+	border-radius: 12px;
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 1.22;
+	color: var(--more-color);
+	cursor: pointer;
+	transition: background-color .2s ease-in-out, color .2s ease-in-out;
+}
+
+.mycomp .mycomp__pagination ul li:hover {
+	background: var(--glass-bg);
+}
+
+.mycomp .mycomp__pagination ul li.active {
+	background: var(--glass-bg);
+	color: #F10039;
+}
+
+/* prev / next arrows use the Figma chevrons */
+.mycomp .mycomp__pagination ul li:first-child,
+.mycomp .mycomp__pagination ul li:last-child {
+	background: var(--glass-bg);
+}
+
+.mycomp .mycomp__pagination ul li:first-child span,
+.mycomp .mycomp__pagination ul li:last-child span {
+	display: block;
+	width: 20px;
+	height: 20px;
+	background-color: currentColor;
+	-webkit-mask-repeat: no-repeat;
+	mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	mask-position: center;
+	-webkit-mask-size: contain;
+	mask-size: contain;
+}
+
+.mycomp .mycomp__pagination ul li:first-child span::before,
+.mycomp .mycomp__pagination ul li:last-child span::before {
+	content: none;
+}
+
+.mycomp .mycomp__pagination ul li:first-child span {
+	-webkit-mask-image: url('/assets/img/icons/chevron-right-md.svg');
+	mask-image: url('/assets/img/icons/chevron-right-md.svg');
+}
+
+.mycomp .mycomp__pagination ul li:last-child span {
+	-webkit-mask-image: url('/assets/img/icons/chevron-left-md.svg');
+	mask-image: url('/assets/img/icons/chevron-left-md.svg');
+}
+
+body.light-mode .mycomp {
+	--mc-text: #181D27;
+}
+
+body.light-mode .mycomp__toggle.is-active {
+	background: #181D27;
+	color: #FFFFFF;
+}
+
+/* --- Mobile — 3 columns: name / status / action --------------------------- */
+@media (max-width: 767.98px) {
+	.mycomp {
+		&__card {
+			padding: 16px 0;
+			gap: 8px;
+		}
+
+		&__title,
+		&__switch,
+		&__search {
+			margin: 0 16px;
+		}
+
+		&__title-text {
+			font-size: 16px;
+			line-height: 24px;
+		}
+
+		&__switch {
+			display: none;
+
+			&.is-open {
+				display: flex;
+			}
+		}
+
+		&__head,
+		&__row {
+			padding-right: 8px;
+			padding-left: 8px;
+		}
+
+		&__cell--game,
+		&__cell--type,
+		&__cell--members,
+		&__cell--date,
+		&__cell--prize {
+			display: none;
+		}
+
+		&__cell--name   { flex: 1 0 0; width: auto; min-width: 1px; }
+		&__cell--status { flex: 0 0 106px; width: 106px; }
+		&__cell--action { flex: 0 0 106px; width: 106px; min-width: 106px; }
+
+		.matches-body__table {
+			overflow-x: visible;
+		}
+	}
+}
+
+/* The filter button only exists on mobile */
+.mycomp__filter-toggle {
+	display: none;
+}
+
+@media (max-width: 767.98px) {
+	.mycomp__filter-toggle {
+		display: flex;
+	}
+}

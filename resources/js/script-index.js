@@ -169,6 +169,17 @@ var swiper3 = new Swiper(".tip__slider3", {
     }
 });
 
+new Swiper('.bp-swiper', {
+    slidesPerView: 1.15,
+    spaceBetween: 14,
+    centeredSlides: true,
+    dir: 'rtl',
+    pagination: {
+        el: '.bp-swiper-pagination',
+        clickable: true,
+    },
+});
+
 $(function () {
 
     AOS.init();

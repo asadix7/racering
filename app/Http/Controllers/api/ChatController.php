@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\api;
 
 use App\Events\messageSent;
+use App\Events\MessageSeen;
 use App\Http\Controllers\Controller;
 use App\Models\Chat;
 use App\Models\Chatable;
@@ -10,9 +11,10 @@ use App\Models\Message;
 use App\Models\User;
 use App\Rules\ChatId;
 use App\Rules\ChatTypes;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
@@ -95,9 +97,11 @@ class ChatController extends Controller
                 if (!is_null($user))
                 {
                     $details['chat_id'] = "User_{$user->id}";
-
+                    $details['id'] = $user->id;
+                    $details['username'] = $user->username;
                     $details['displayName'] = !empty($user->displayName) ? $user->displayName : $user->username;
                     $details['avatar'] = $user->avatar();
+                    $details['isOnline'] = $user->is_online();
                     $details['lastSeen'] = $user->lastSeen();
                     $details['unreadCount'] = $chat->messages()->where(['from_id' => $user->id, 'seen' => '0'])->count();
                 } else
@@ -120,6 +124,8 @@ class ChatController extends Controller
             $details['displayName'] = !empty($user->displayName) ? $user->displayName : $user->username;
             $details['avatar'] = $user->avatar();
             $details['id'] = $user->id;
+            $details['username'] = $user->username;
+            $details['isOnline'] = $user->is_online();
             $details['lastSeen'] = $user->lastSeen();
         }
         return $details;
@@ -241,6 +247,9 @@ class ChatController extends Controller
                     if ($message->seen == 0) {
                         $message->seen = 1;
                         $message->save();
+                        app()->terminating(function () use ($message, $chat) {
+                            event(new MessageSeen($message->from_id, $message->id, $chat->id));
+                        });
                         $result['ok']     = true;
                         $result['result'] = 'پیام مورد نظر سین شد';
                     } else {
@@ -344,16 +353,13 @@ class ChatController extends Controller
             $file             = request()->file($type);
             $path             = $file->store("chats/{$type}s", 'public');
             $size             = $file->getSize();
-            $message->message = ['size' => $size, 'original' => getUploadDir() . $path];
+            $name             = $file->getClientOriginalName();
+            $message->message = ['size' => $size, 'name' => $name, 'original' => getUploadDir() . $path];
         }
         if ($chat->messages()->save($message)) {
-            //Chat Updated (for showing up)
-            $chat->updated_at = Carbon::now();
-            $chat->save();
+            DB::table('chats')->where('id', $chat->id)->update(['updated_at' => $message->created_at]);
             $receiver     = $this->chatIdParser($request->get('chat_id'));
             $result['ok'] = true;
-
-           // $chat->touch(); // متد touch به طور خودکار updated_at را به روز می‌کند
 
             $v        = verta($message->created_at);
             $date     = $v->format('Y.n.j - H:i');
@@ -385,9 +391,11 @@ class ChatController extends Controller
                 ],
 
             ];
-
-            // Web Socket Event
-            event(new messageSent($receiver['id'], $result));
+            // Defer broadcasting until after the HTTP response is sent so text sends
+            // do not wait on network I/O to the broadcaster.
+            app()->terminating(function () use ($receiver, $result) {
+                event(new messageSent($receiver['id'], $result));
+            });
         } else {
             $result['ok']  = false;
             $result['msg'] = 'مشکلی در ارسال پیام پیش آمده';
@@ -397,21 +405,24 @@ class ChatController extends Controller
 
     private function getChat($chat_id)
     {
-        if(is_null($chat_id))
-            return null;
+        if (is_null($chat_id)) return null;
 
         $receiver = $this->chatIdParser($chat_id);
-        $chat     = $this->user->chats()->whereHas('users', function ($query) use ($receiver) {
-            $query->where(['chatables.chatable_type' => $receiver['type'], 'chatables.chatable_id' => $receiver['id']]);
-        })->first();
-        if (is_null($chat)) {
-            $chat = $this->user->chats()->create([
-                'type' => 'private',
-            ]);
-            $chat->users()->attach([
-                $receiver['id'],
-            ]);
+        $cacheKey = "chat_pair_{$this->user->id}_{$receiver['type']}_{$receiver['id']}";
+
+        $resolvedId = Cache::remember($cacheKey, 86400, function () use ($receiver) {
+            return $this->user->chats()->whereHas('users', function ($query) use ($receiver) {
+                $query->where(['chatables.chatable_type' => $receiver['type'], 'chatables.chatable_id' => $receiver['id']]);
+            })->value('chats.id');
+        });
+
+        if ($resolvedId) {
+            return Chat::find($resolvedId);
         }
+
+        $chat = $this->user->chats()->create(['type' => 'private']);
+        $chat->users()->attach([$receiver['id']]);
+        Cache::put($cacheKey, $chat->id, 86400);
         return $chat;
     }
 

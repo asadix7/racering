@@ -1,5 +1,110 @@
 @extends('frontend.layouts.master')
 @section('title',$faq->question)
+
+<style>
+    .faq-breadcrumb {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0;
+        justify-content: flex-end;
+        margin-bottom: 16px;
+        padding: 0 16px;
+    }
+
+    .faq-breadcrumb__item {
+        align-items: center;
+        border-radius: 2px;
+        color: #f7f7f7;
+        display: inline-flex;
+        font-family: var(--Font-family-font-family-body, "Yekan Bakh FaNum VF", var(--font-family));
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        min-height: 28px;
+        padding: 4px 10px;
+    }
+
+    .faq-breadcrumb__item,
+    .faq-breadcrumb__item:hover,
+    .faq-breadcrumb__item:focus {
+        text-decoration: none;
+    }
+
+    .faq-breadcrumb__item--current {
+        color: rgba(247, 247, 247, 0.6);
+    }
+
+    .faq-breadcrumb__icon-wrap {
+        align-items: center;
+        display: inline-flex;
+        justify-content: center;
+        min-height: 28px;
+        padding: 6px 4px;
+    }
+
+    .faq-breadcrumb__home {
+        display: block;
+        height: 16px;
+        width: 16px;
+    }
+
+    .faq-breadcrumb__chevron {
+        display: block;
+        height: 8.333px;
+        width: 5px;
+    }
+
+    .faq-breadcrumb__chevron--light {
+        display: none;
+    }
+
+    body.light-mode .faq-breadcrumb__item {
+        color: #181d27;
+    }
+
+    body.light-mode .faq-breadcrumb__item--current {
+        color: rgba(24, 29, 39, 0.6);
+    }
+
+    body.light-mode .faq-breadcrumb__chevron--dark {
+        display: none;
+    }
+
+    body.light-mode .faq-breadcrumb__chevron--light {
+        display: block;
+    }
+
+    body.light-mode .faq-list-menu,
+    body.light-mode .faq-list-menu__right a,
+    body.light-mode .faq-list-right__title,
+    body.light-mode .faq-list-right__content a,
+    body.light-mode .faq-left__main__title,
+    body.light-mode .faq-left__main__title h1 a {
+        color: #181d27;
+    }
+
+    body.light-mode .faq-list-right__content input {
+        background: #f5f5f5;
+        color: #181d27;
+    }
+
+    body.light-mode .faq-list-right__content input::placeholder,
+    body.light-mode .faq-list-right__content button,
+    body.light-mode .faq-left__main__content {
+        color: #414651;
+    }
+
+    body.light-mode .faq-left__main__content :is(p, li, ul, ol, h1, h2, h3, h4, h5, h6) {
+        color: inherit;
+    }
+
+    body.light-mode .faq-list-menu__left a,
+    body.light-mode .faq-left__main__title div a,
+    body.light-mode .faq-left__main__content a {
+        color: #d60032;
+    }
+</style>
 @section('content')
     <div class="faq-list-menu-container">
             <div class="container container--1500">
@@ -48,16 +153,21 @@
                     </div>
 
                     <div class="col-xl-18 col-lg-17 col-md-16 col-24">
-                        <!--		breadcrumb-->
-                        <div class="breadcrumb @@breadcrumb_modifier">
-                            <i class="icon-home2"></i>
-                            <ul>
-                                <li><a href="{{route('home')}}" title="{{config('app.name')}}">{{config('app.name')}}</a></li>
-                                <li><a href="{{route('faq')}}">مرکز راهنمایی</a></li>
-                                <li class="breadcrumb__last">{{\Illuminate\Support\Str::limit($faq->question,\App\Models\FAQ::EXCERPT_LENGTH)}}</li>
-                            </ul>
-                        </div>
-                        <!-- end-breadcrumb-->
+                        <nav class="faq-breadcrumb" aria-label="Breadcrumb">
+                            <a class="faq-breadcrumb__icon-wrap" href="{{route('home')}}" title="{{config('app.name')}}">
+                                <img class="faq-breadcrumb__home" src="{{asset('assets/img/faq-breadcrumb-home.svg')}}" alt="{{config('app.name')}}">
+                            </a>
+                            <span class="faq-breadcrumb__icon-wrap" aria-hidden="true">
+                                <img class="faq-breadcrumb__chevron faq-breadcrumb__chevron--dark" src="{{asset('assets/img/faq-breadcrumb-chevron-dark.svg')}}" alt="">
+                                <img class="faq-breadcrumb__chevron faq-breadcrumb__chevron--light" src="{{asset('assets/img/faq-breadcrumb-chevron-light.svg')}}" alt="">
+                            </span>
+                            <a class="faq-breadcrumb__item" href="{{route('faq')}}">مرکز راهنمایی</a>
+                            <span class="faq-breadcrumb__icon-wrap" aria-hidden="true">
+                                <img class="faq-breadcrumb__chevron faq-breadcrumb__chevron--dark" src="{{asset('assets/img/faq-breadcrumb-chevron-dark.svg')}}" alt="">
+                                <img class="faq-breadcrumb__chevron faq-breadcrumb__chevron--light" src="{{asset('assets/img/faq-breadcrumb-chevron-light.svg')}}" alt="">
+                            </span>
+                            <span class="faq-breadcrumb__item faq-breadcrumb__item--current">{{\Illuminate\Support\Str::limit($faq->question,\App\Models\FAQ::EXCERPT_LENGTH)}}</span>
+                        </nav>
                         <div class="faq-left">
                             <div class="faq-left__main">
                                 <div class="faq-left__main__title">

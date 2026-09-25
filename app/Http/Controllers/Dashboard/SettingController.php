@@ -138,7 +138,7 @@ class SettingController extends Controller
             'displayName' => ['nullable', 'string', 'max:24', new Filtering()],
             'email' => ['nullable', 'email:rfc,dns', 'regex:/^([a-z0-9\+_\-]+)(\.[a-z0-9\+_\-]+)*@([a-z0-9\-]+\.)+[a-z]{2,6}$/ix'],
             'phone' => ['nullable', 'numeric', new PhoneNumber()],
-            'avatar' => ['nullable', 'file', 'max:2048', 'mimes:png,jpg,jpeg'],
+            'avatar' => ['nullable', 'file', 'max:2048', 'mimes:png,jpg,jpeg,gif,webp'],
             'biography' => ['nullable', 'string', 'max:255', new Filtering()],
             'email_chats' => ['nullable', 'string', 'in:on,off'],
             'email_notifications' => ['nullable', 'string', 'in:on,off'],

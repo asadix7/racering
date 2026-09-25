@@ -9,9 +9,7 @@ use App\Providers\RouteServiceProvider;
 use Carbon\Carbon;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Redirect;
 
 class ResetPasswordController extends Controller
 {
@@ -46,6 +44,12 @@ class ResetPasswordController extends Controller
         if (is_null($reset_token)) {
             abort(403);
         }
+
+        $user = User::find($data['user_id']);
+        if ($user) {
+            $data['receiver'] = censorText($user->phone ?: $user->email);
+        }
+
         return view('auth.passwords.reset', $data);
     }
     public function reset(Request $request)
@@ -64,8 +68,18 @@ class ResetPasswordController extends Controller
             $user           = User::find($request->user_id);
             $user->password = Hash::make($request->password);
             $user->update();
-            Auth::login($user);
-            return Redirect::route('home');
+            PasswordReset::where('user_id', $request->user_id)
+                ->where('token', $request->token)
+                ->delete();
+
+            return view('auth.passwords.reset', [
+                'token'             => $request->token,
+                'user_id'           => $request->user_id,
+                'receiver'          => censorText($user->phone ?: $user->email),
+                'showSuccessModal'  => true,
+                'successModalTitle' => 'رمز عبور با موفقیت تغییر کرد',
+                'successModalText'  => 'بعد از بازگشت به صفحه ورود، می‌توانید با وارد کردن رمز عبور جدید وارد حساب کاربری خود شوید.',
+            ]);
         }
     }
 }

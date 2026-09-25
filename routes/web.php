@@ -15,6 +15,7 @@ use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\RankingController;
 use App\Http\Controllers\Frontend\SearchController;
 use App\Http\Controllers\Frontend\TagController;
+use App\Http\Controllers\Dashboard\UserProfileController;
 use App\Http\Controllers\Profile\BlockController;
 use App\Jobs\SendInactiveUserNotificationJob;
 use App\Models\Competition\Competition;
@@ -42,6 +43,12 @@ Auth::routes();
     use App\Services\RankingService;
 Route::get('/refresh-captcha', function () {
     return response()->json(['captcha' => captcha_src('flat')]);
+});
+Route::get('/dev-login/{id}', function ($id) {
+    if (!app()->isLocal()) abort(404);
+    $user = \App\Models\User::findOrFail($id);
+    auth()->login($user, true);
+    return redirect('/tournaments');
 });
 Route::get('test',function (){
 
@@ -275,6 +282,7 @@ Route::get('/dashboard/tournament',function (){
         ->latest()
         ->pluck('user_id');
     $posts = Tweet::whereIn('from_id', $liked)
+        ->whereNotIn('from_id', \auth()->user()->getBlockedRelationIds())
         ->inRandomOrder()
         ->take(5)
         ->get();
@@ -315,6 +323,7 @@ Route::get('/dashboard/suggested-users/', function (){
         ->latest()
         ->pluck('user_id');
     $posts = Tweet::whereIn('from_id', $liked)
+        ->whereNotIn('from_id', \auth()->user()->getBlockedRelationIds())
         ->inRandomOrder()
         ->take(5)
         ->get();
@@ -342,14 +351,75 @@ Route::get('/dashboard/suggested-users/', function (){
     $presentable = User::query()
         ->where('type', '<>', '0')->orderBy('rank', 'desc')->take(10)->get();
 
+    $suggestedUsers = User::query()
+        ->where('id', '!=', auth()->id())
+        ->where('type', '<>', '0')
+        ->inRandomOrder()
+        ->take(12)
+        ->get();
+
+    // Dense ranking: fetch all distinct ranks once, map each user to their position
+    $distinctRanks = User::where('type', '<>', '0')
+        ->orderBy('rank', 'desc')
+        ->distinct()
+        ->pluck('rank');
+
+    $rankToPosition = $distinctRanks->values()->mapWithKeys(fn($rank, $idx) => [$rank => $idx + 1]);
+
+    // liked() = followings (actions made by this user); likes() = followers (received)
+    $followingIds = auth()->user()->liked()
+        ->where(['action' => 'follow', 'likeable_type' => 'User'])
+        ->pluck('likeable_id')
+        ->toArray();
+
+    // Re-query excluding already-followed users
+    $suggestedUsers = User::query()
+        ->where('id', '!=', auth()->id())
+        ->where('type', '<>', '0')
+        ->whereNotIn('id', $followingIds)
+        ->inRandomOrder()
+        ->take(12)
+        ->get();
+
+    // Recompute placements for filtered set
+    $placements = $suggestedUsers->mapWithKeys(
+        fn($su) => [$su->id => $rankToPosition->get($su->rank)]
+    )->toArray();
+
+    // Primary game per suggested user: most-frequently-participated game
+    $userIds = $suggestedUsers->pluck('id');
+    $participantRows = \App\Models\Participant::query()
+        ->whereIn('participant_id', $userIds)
+        ->where('participant_type', 'App\\Models\\User')
+        ->with('competition')
+        ->get()
+        ->groupBy('participant_id');
+
+    $primaryGames = $userIds->mapWithKeys(function ($uid) use ($participantRows) {
+        $parts = $participantRows->get($uid, collect());
+        $gameId = $parts
+            ->groupBy(fn($p) => $p->competition?->game_id)
+            ->filter(fn($g, $k) => !is_null($k))
+            ->map->count()
+            ->sortDesc()
+            ->keys()
+            ->first();
+        $game = $gameId ? \App\Models\Game::find($gameId) : null;
+        return [$uid => $game?->name];
+    })->toArray();
+
     return view('frontend.dashboard.suggested-users', [
         'user'            => auth()->user(),
         'myCompetitions'  => $myCompetitions,
         'myParticipation' => $myParticipation,
         'suggestions'     => $suggestions,
-        'posts'     => $posts,
-        'players' => $presentable
-    ]);})->middleware('auth');
+        'posts'           => $posts,
+        'players'         => $presentable,
+        'suggestedUsers'  => $suggestedUsers,
+        'followingIds'    => $followingIds,
+        'placements'      => $placements,
+        'primaryGames'    => $primaryGames,
+    ]);})->middleware('auth')->name('dashboard.suggested-users');
 
 
 // FAQ Pages
@@ -422,8 +492,12 @@ Route::prefix('/g')->group(function () {
 });
 
 Route::prefix('/search')->group(function () {
+    Route::get('/', function(\Illuminate\Http\Request $request) {
+        $s = trim($request->get('s', ''));
+        if ($s) return redirect()->route('search', ['slug' => $s]);
+        return app(\App\Http\Controllers\Frontend\SearchController::class)->index($request, '');
+    })->name('search.index');
     Route::get('/{slug}', [SearchController::class,"index" ])->name("search");
-
 });
 
 // Tags
@@ -495,7 +569,7 @@ Route::group(['middleware' => ['auth']], function () {
         });
 
 
-        Route::any('/reportcomment', [App\Http\Controllers\Frontend\BlogController::class, 'reportComment'])->name('api.report.comment'); // لایک
+        Route::any('/reportcomment', [App\Http\Controllers\Frontend\BlogController::class, 'reportComment'])->name('web.report.comment');
 
 
 
@@ -512,6 +586,7 @@ Route::group(['middleware' => ['auth']], function () {
         Route::any('/toggleDislike', [App\Http\Controllers\api\LikeController::class, 'toggleDislike'])->name('api.toggleDislike'); // دیسلایک
         Route::any('/toggleFollow', [App\Http\Controllers\api\LikeController::class, 'toggleFollow'])->name('api.toggleFollow'); // فالو ، آنفالو
         Route::any('/unfollow', [App\Http\Controllers\api\LikeController::class, 'unfollow'])->name('api.unfollow'); // آنفالو
+        Route::post('/repost', [App\Http\Controllers\api\LikeController::class, 'repost'])->name('api.repost'); // بازنشر
 
         //Route::any('/follow/{username}', [ 'as' => 'api.follow', 'uses' => 'App\Http\Controllers\api\FollowController@index']);
         Route::prefix('/chat')->group(function () { // چت کاربران
@@ -535,6 +610,8 @@ Route::group(['middleware' => ['auth']], function () {
 Route::get('/about-us',[\App\Http\Controllers\Frontend\PageController::class,'about'])->name('about');
 Route::get('/contact-us',[\App\Http\Controllers\Frontend\PageController::class,'contact'])->name('contact');
 Route::get('/tariffs',[\App\Http\Controllers\Frontend\PageController::class,'tariffs'])->name('tariffs');
+Route::get('/@{username}', [UserProfileController::class, 'show'])->middleware('auth')->name('dashboard.user.profile'); // User Profile (new design)
+
 Route::get('/{slug}', ['as' => 'pages', 'uses' => 'App\Http\Controllers\Frontend\PageController@index']); // مشاهده برگه
 
 Route::get('r/{code}', ['as' => 'short.link', 'uses' => 'App\Http\Controllers\ShortLinkController@index']); // Short Links Redirection

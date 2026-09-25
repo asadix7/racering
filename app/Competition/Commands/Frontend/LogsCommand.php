@@ -2,6 +2,7 @@
 
 namespace App\Competition\Commands\Frontend;
 
+use App\Competition\CompetitionLogLinkNormalizer;
 use App\Competition\Commands\Traits\CompetitionMatchesTrait;
 use App\Competition\Interfaces\Command;
 use App\Enums\CompetitionLogStatus;
@@ -48,7 +49,7 @@ class LogsCommand implements Command
                 return [
                     'id'      => $item->id,
                     'title'   => CompetitionLogStatus::getStatusName($item->type),
-                    'content' => @$item->data,
+                    'content' => CompetitionLogLinkNormalizer::normalize(@$item->data),
                     //'photo' => is_null(@$item->data['photo'])?null:asset(@$item->data['photo']),
                     'time' => verta($item->created_at)->formatDifference(),
                 ];

@@ -20,7 +20,7 @@ class SearchController extends Controller
     public function index(request $request, string $searchText)
     {
 
-        $limit = 8; // Limit to 8 results per category
+        $limit = 4; // One row of 4 cards per category
 
         // Search in Users
         $users = User::where(function ($query) use ($searchText) {

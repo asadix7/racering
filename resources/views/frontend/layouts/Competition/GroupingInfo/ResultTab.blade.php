@@ -4,28 +4,56 @@
     @endphp
 
     @if(count($matches) > 0)
-        <div class="rounds">
+            <div class="rounds">
             @if($isInEliminationStep)
+                @php
+                    $resultSeasons = $matches->when($competition->HasStepAble(), function ($collection) {
+                        return $collection->groupBy(function ($match) {
+                            $step = (int) data_get($match, 'step', 0);
 
-                @foreach($matches->when($competition->HasStepAble(), function ($query) {
-                                 return $query->groupBy('step');
-                             }) as $season)
+                            return (bool) data_get($match, 'is_third_place', false)
+                                ? "third-place-{$step}"
+                                : "step-{$step}";
+                        });
+                    }, function ($collection) {
+                        return collect([$collection]);
+                    })->sortBy(function ($season) {
+                        $isThirdPlaceSeason = $season->contains(
+                            fn ($match) => (bool) data_get($match, 'is_third_place', false)
+                        );
+
+                        return $isThirdPlaceSeason
+                            ? PHP_INT_MAX
+                            : (int) data_get($season->first(), 'step', 0);
+                    })->values();
+
+                    $resultFinalSeasonIndex = $resultSeasons->keys()
+                        ->filter(fn ($index) => !$resultSeasons->get($index)->contains(
+                            fn ($match) => (bool) data_get($match, 'is_third_place', false)
+                        ))
+                        ->last();
+                @endphp
+
+                @foreach($resultSeasons as $seasonIndex => $season)
                     @php
-                        $matchCount = $season->count();
-                        $gridClass = $matchCount === 1 ? 'single' : ($matchCount === 5 ? 'five' : '');
+                        $isThirdPlaceSeason = $season->contains(
+                            fn ($match) => (bool) data_get($match, 'is_third_place', false)
+                        );
+                        $isFinalSeason = !$isThirdPlaceSeason
+                            && $season->count() === 1
+                            && ($season->first()->isFinal() || $seasonIndex === $resultFinalSeasonIndex);
                     @endphp
-
                     <section class="round-block">
                         <header class="round-heading">
                             <h2 class="round-title">
-                                مرحله {{ $season->first()->isFinal() ? 'فینال' : $season->first()->step }}
+                                مرحله {{ $isFinalSeason ? 'فینال' : ($isThirdPlaceSeason ? 'رده‌بندی' : $season->first()->step) }}
                             </h2>
                             <p class="round-period">
                                 {{ verta($season->first()->created_at)->format('l d %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
                             </p>
                         </header>
 
-                        <div class="match-grid {{ $gridClass }}">
+                        <div class="match-grid">
                             <x-tournament.resualt-tab.show-matches-of-season :season="$season" />
                         </div>
                     </section>
@@ -41,9 +69,6 @@
                     $participants  = $groupData["participants"] ?? "";
                     $DeadLineDate  = is_null($GroupDeadLine) ? "-" : verta($GroupDeadLine)->format($dateFormat);
 
-                    $matchCount = is_countable($GroupMatches) ? count($GroupMatches) : 0;
-                    $gridClass  = $matchCount === 1 ? 'single' : ($matchCount === 5 ? 'five' : '');
-
                     /** @var \App\Models\Participant $participant */
                 @endphp
 
@@ -55,7 +80,7 @@
                         <p class="round-period">{{ $DeadLineDate }}</p>
                     </header>
 
-                    <div class="match-grid {{ $gridClass }}">
+                    <div class="match-grid">
                         <x-tournament.resualt-tab.show-matches-of-season :season="$GroupMatches" />
                     </div>
                 </section>

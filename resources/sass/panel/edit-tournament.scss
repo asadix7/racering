@@ -1073,7 +1073,7 @@ input#invite_input {
 /* Request Loader Screen */
 .request-loader {
     display: none;
-    z-index: 99;
+    z-index: 99999;
     position: fixed;
     top: 0;
     right: 0;

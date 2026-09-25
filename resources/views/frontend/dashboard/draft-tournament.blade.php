@@ -582,10 +582,7 @@
                 }
             });
             if(!valid){
-                Toast.fire({
-                    icon: 'error',
-                    title: 'لطفاً تمام فیلدهای الزامی را پر کنید.'
-                });
+                showDashToast('error', 'لطفاً تمام فیلدهای الزامی را پر کنید.');
             }
             return valid;
         }
@@ -657,22 +654,14 @@
                 e.preventDefault();
                 $('#set_draft_type').val("1");
 
-                // Show preview
-                Swal.fire({
-                    title: 'پیش‌نمایش فرم',
-                    html: getFormPreview(),
-                    text: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند \n' +
-                        'لطفا تمامی ورودی ها را با دقت بررسی کنید',
-                    showCancelButton: true,
-                    confirmButtonText: 'تأیید',
-                    cancelButtonText: 'ویرایش',
-                    customClass: {
-                        popup: 'swal2-rtl'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند. لطفا تمامی ورودی‌ها را با دقت بررسی کنید.',
+                    confirmText: 'تأیید',
+                    cancelText: 'ویرایش',
+                    danger: false,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         $("form#com_form").submit();
-
                     }
                 });
             });
@@ -1019,10 +1008,7 @@
 
         setInputFilter(document.getElementById("form-capacity-input"), function(value) {
             if(maxCapacity < value){
-                Toast.fire({
-                    title: `حداکثر ظرفیت مسابقه ${maxCapacity} میباشد`,
-                    icon: `info`,
-                });
+                showDashToast('info', `حداکثر ظرفیت مسابقه ${maxCapacity} میباشد`);
                 return false;
             }
             return /^\d*\.?\d*$/.test(value); // Allow digits and '.' only, using a RegExp
@@ -1088,10 +1074,7 @@
                    <input class="input-text awards-input" name="awards[${awardsCounter}]" type="number" step="1000">
                </label>`);
             }else {
-                Swal.fire({
-                    icon: 'info',
-                    text: `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`
-                });
+                showDashToast('info', `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`);
             }
         }
         function addChance(){
@@ -1102,10 +1085,7 @@
                    <input class="input-text chances-input" name="retryChances[${chanceCounter}]" type="number" step="1000">
                </label>`);
             }else {
-                Swal.fire({
-                    icon: 'info',
-                    text: `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`
-                });
+                showDashToast('info', `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`);
             }
         }
         function num2str(num){
@@ -1160,18 +1140,17 @@
         // Action Buttons
         function actions(elem) {
             let action = $(elem).attr('data-action');
-                Swal.fire({
-                    icon: 'info',
-                    showCancelButton: true,
-                    title: 'آیا از لغو مسابقه اطمینان دارید ؟',
-                    confirmButtonText: `بله`,
-                    cancelButtonText: `خیر`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        actionRequest(elem);
-                    }
-                });
-            }
+            showDashConfirm({
+                title: 'آیا از لغو مسابقه اطمینان دارید ؟',
+                confirmText: 'بله',
+                cancelText: 'خیر',
+                danger: true,
+            }).then((confirmed) => {
+                if (confirmed) {
+                    actionRequest(elem);
+                }
+            });
+        }
         function actionRequest(elem) {
             let data = {
                 ...getDataAttributes(elem),
@@ -1188,17 +1167,7 @@
                     showLoader();
                 },
                 success: function (response) {
-                    if (response.ok) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: response.msg,
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: response.msg
-                        });
-                    }
+                    showDashToast(response.ok ? 'success' : 'error', response.msg);
                     if (data.action in callbacks) {
                         callbacks[data.action](elem, data, response);
                     }

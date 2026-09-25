@@ -32,6 +32,7 @@
 //Rankings
 
 @import "leaderboard";
+@import "rankings";
 
 //about-us
 @import "about-us";
@@ -59,6 +60,7 @@
 
 //panel
 @import "panel/panel";
+@import "panel/my-competitions";
 
 //login
 @import "login/login";
@@ -80,6 +82,10 @@
 //profile
 @import "profile/profile";
 
+//shared
+@import "shared/dash-modal";
+@import "shared/dash-toast";
+
 //contact us
 @import "contact-us";
 
@@ -88,6 +94,10 @@
 
 //chats
 @import "chats";
+
+//competition card component
+@import "competition-card";
+@import "search";
 
 .off-coupon{
   border-radius: 10px;
@@ -115,3 +125,4 @@
     }
   }
 }
+@import "panel/tweet-detail";

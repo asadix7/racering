@@ -2,292 +2,274 @@
 @section('title',"مقالات بلاگ")
 @section('content')
 <section class="blog">
+
+    {{-- ═══════════════════════════════════════════════
+         1. Filter tabs + Search
+    ═══════════════════════════════════════════════ --}}
     <div class="container">
-        <h1 class="heading">
-            <i class="icon-alighn-right"></i>
-            رسانه خبری
-        </h1>
-        <div class="blog__head-out">
-            <div class="blog__head-right">
-                <div class="blog__head-right-t">
-                    <nav>
-                        <ul>
+        <div class="blog__filters">
+            <div class="blog__filter-tabs">
+                <nav>
+                    <ul>
+                        <li class="active">
+                            <a href="{{ route('blog') }}" title="{{ config('app.name') }}">همه پست ها</a>
+                        </li>
+                        <li>
+                            <a href="{{ route('blog', ['sort' => 'latest']) }}">تازه‌ترین ها</a>
+                        </li>
+                        @foreach($selectedCategories as $category)
                             <li>
-                                <a class="active" href="{{route('blog')}}" title="{{config('app.name')}}">مقالات</a>
+                                <a href="{{ route('blog.category', $category->slug) }}" title="{{ $category->name }}">{{ $category->name }}</a>
                             </li>
-                            @foreach($selectedCategories as $category)
-                                <li><a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">{{$category->name}}</a></li>
-                            @endforeach
-                        </ul>
-                    </nav>
-                </div>
-                <span>{{config('app.theme.blog.headerSlogan')}}</span>
+                        @endforeach
+                    </ul>
+                </nav>
             </div>
-            <div class="blog__head-left">
-                <form action="{{route('blog')}}" id="search_form" method="GET">
-                    <div class="blog__head">
-                        <div class="blog__head-select">
-                            <div class="select">
-                                <select name="sort">
-                                    <option value="">ترتیب</option>
-                                    @foreach($searchSorts as $sort_id => $sort)
-                                        <option value="{{$sort_id}}" {{request()->get('sort') == $sort_id?'selected':''}}>{{$sort}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="select">
-                                <select name="category_id">
-                                    <option value="">دسته بندی</option>
-                                    @foreach($categories as $category)
-                                        <option value="{{$category->id}}" {{request()->get('category_id') == $category->id?'selected':''}}>{{$category->name}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="select">
-                                <input class="font-weight-bold" id="BtnSearch" type="text" name="s" placeholder="جستجو کنید ..." value="{{request()->s}}"
-                                       autocomplete="off" style="
-                                         margin-left: 5px; border: 0; font-family: inherit;
-                                        font-size: inherit;
-                                        line-height: 23px;left: 70px;padding: 14px 21px;
-                                        border-radius: 50px;  border: 1px solid #e6ebf1;outline: none; color: #86919d;font-size: 15px;">
-                            </div>
-
-
-                        </div>
-                        <div class="search-archive"  style="position: relative">
-                            <i class="icon-search"></i>
-                        </div>
-                        <input type="submit" style="display: none;"/>
-                    </div>
-                </form>
-            </div>
+            <form action="{{ route('blog') }}" id="search_form" method="GET" class="blog__filter-search">
+                <input type="text" name="s" placeholder="جستجو کنید ..." value="{{ request()->s }}" autocomplete="off">
+                <button type="submit" class="blog__filter-search-btn">
+                    <i class="icon-search"></i>
+                </button>
+                @foreach(request()->except('s') as $key => $value)
+                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                @endforeach
+            </form>
         </div>
     </div>
 
-
-    @if($isSliderActive)
-           <div class="blog__slider">
-        <div class="blog__main-slider">
-            <div class="container">
-                <div class="swiper-container">
-                    <div class="blog__main-slider-navigation">
-                        <div class="swiper-next">
-                            <i class="icon-arr-right-bold"></i>
-                        </div>
-                        <div class="swiper-prev">
-                            <i class="icon-arr-left-bold"></i>
-                        </div>
-                    </div>
-                    <div class="swiper-wrapper">
-                        @foreach($blogSliders as $slide)
-                        <div class="swiper-slide">
-                            <div class="blog__slider-image">
-                                <a href="{{$slide['url']}}" title="{{$slide['title']}}">
-                                    <img src="{{$slide['picture']}}" alt="{{$slide['title']}}" title="{{$slide['title']}}">
-                                </a>
-                                <div class="blog__slider-image-blur">
-                                    <img src="{{$slide['picture']}}" alt="{{$slide['title']}}" title="{{$slide['title']}}">
-                                </div>
-                                @isset($slide['sponsors'])
-                                <div class="blog__slider-sponsor">
-                                    @foreach($slide['sponsors'] as $sponsor)
-                                    <img src="{{$sponsor['picture']}}" alt="{{$sponsor['name']}}" title="{{$sponsor['name']}}">
-                                    @endforeach
-                                </div>
-                                @endisset
+    {{-- ═══════════════════════════════════════════════
+         2. Featured posts 3-column grid
+    ═══════════════════════════════════════════════ --}}
+    @php $featuredPosts = $latestPosts->take(5); @endphp
+    @if($featuredPosts->count() > 0)
+    <div class="container">
+        <div class="blog__featured">
+            {{-- Left column: posts 1 & 2 (stacked) --}}
+            <div class="blog__featured-stack">
+                @foreach($featuredPosts->take(2) as $post)
+                    <a href="{{ route('blog.single', $post->slug) }}"
+                       class="blog__featured-card"
+                       title="{{ $post->title }}"
+                       style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
+                        <div class="blog__featured-card-overlay">
+                            <h3>{{ $post->title }}</h3>
+                            <div class="blog__featured-card-meta">
+                                <span>{{ verta($post->created_at)->format('j . n . Y') }}</span>
+                                <span class="blog__featured-card-sep"></span>
+                                <span>{{ $post->readingTime() }} دقیقه</span>
                             </div>
                         </div>
-                        @endforeach
-                    </div>
-                </div>
+                    </a>
+                @endforeach
             </div>
-        </div>
-        <div class="container">
-            <div class="blog__thumb-slider">
-                <div class="swiper-container">
-                    <div class="swiper-wrapper">
-                        @foreach($blogSliders as $slide)
-                        <div class="swiper-slide">
-                            <div class="blog__thumb-slider-item">
-                                {{--<a href="#" title="{{$slide['title']}}">--}}
-                                <div>
 
-                                    <span>{{$slide['title']}}</span>
-                                </div>
-                                {{--</a>--}}
+            {{-- Middle column: post 3 (tall) --}}
+            @if($featuredPosts->count() >= 3)
+                @php $mainPost = $featuredPosts->skip(2)->first(); @endphp
+                <div class="blog__featured-main">
+                    <a href="{{ route('blog.single', $mainPost->slug) }}"
+                       class="blog__featured-card blog__featured-card--tall"
+                       title="{{ $mainPost->title }}"
+                       style="background-image: url('{{ $mainPost->getImage('lg-thumb') }}')">
+                        <div class="blog__featured-card-overlay">
+                            <h3>{{ $mainPost->title }}</h3>
+                            <div class="blog__featured-card-meta">
+                                <span>{{ verta($mainPost->created_at)->format('j . n . Y') }}</span>
+                                <span class="blog__featured-card-sep"></span>
+                                <span>{{ $mainPost->readingTime() }} دقیقه</span>
                             </div>
                         </div>
-                        @endforeach
-                    </div>
+                    </a>
                 </div>
+            @endif
+
+            {{-- Right column: posts 4 & 5 (stacked) --}}
+            <div class="blog__featured-stack">
+                @foreach($featuredPosts->skip(3) as $post)
+                    <a href="{{ route('blog.single', $post->slug) }}"
+                       class="blog__featured-card"
+                       title="{{ $post->title }}"
+                       style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
+                        <div class="blog__featured-card-overlay">
+                            <h3>{{ $post->title }}</h3>
+                            <div class="blog__featured-card-meta">
+                                <span>{{ verta($post->created_at)->format('j . n . Y') }}</span>
+                                <span class="blog__featured-card-sep"></span>
+                                <span>{{ $post->readingTime() }} دقیقه</span>
+                            </div>
+                        </div>
+                    </a>
+                @endforeach
             </div>
         </div>
     </div>
     @endif
 
 
-
-    <div class="container">
-        <div class="blog__latest">
-            <div class="blog__latest-title">
-                <h2>
-                    <i class="icon-windows"></i>
-                    جدیدترین عناوین
-                </h2>
-                <div class="blog__latest-menus">
-                    <ul>
-                        <li class="active"><a href="{{$latestPosts->url($latestPosts->currentPage())}}">همه پست ها</a></li>
-                        @foreach($categories->take(4) as $category)
-                            <li><a href="{{route('blog.category',$category->slug)}}">{{$category->name}}</a></li>
+    {{-- ═══════════════════════════════════════════════
+         3. Latest posts carousel (تازه‌ترین‌ها)
+    ═══════════════════════════════════════════════ --}}
+    @if($latestPosts->count() > 0)
+    <div class="blog__latest-carousel">
+        <div class="container">
+            <h2 class="blog__carousel-title">تازه‌ترین‌ها</h2>
+            <div class="blog__carousel-wrap">
+                <button class="blog__carousel-nav blog__carousel-nav--prev" type="button" aria-label="قبلی">
+                    <i class="icon-arr-right-bold"></i>
+                </button>
+                <div class="swiper-container blog-carousel-swiper">
+                    <div class="swiper-wrapper">
+                        @foreach($latestPosts as $post)
+                            <div class="swiper-slide">
+                                <a href="{{ route('blog.single', $post->slug) }}"
+                                   class="blog__carousel-card"
+                                   title="{{ $post->title }}"
+                                   style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
+                                    <span class="blog__carousel-card-time">{{ verta($post->created_at)->format('j . n . Y') }}</span>
+                                    <div class="blog__carousel-card-overlay">
+                                        <h3>{{ $post->title }}</h3>
+                                    </div>
+                                </a>
+                            </div>
                         @endforeach
-                    </ul>
-                </div>
-                <a href="{{$latestPosts->nextPageUrl()}}" title="مشاهده بیشتر" class="blog__latest-more">
-                    مشاهده بیشتر
-                    <i class="icon-arr-left-bold"></i>
-                </a>
-            </div>
-            <div class="blog__latest-content">
-                <div class="row p40">
-
-                    <x-blog.item-list :posts="$latestPosts" />
-
-
-
-                </div>
-            </div>
-        </div>
-            <div class="blog__baner">
-                {!! getBanner('blog.first') !!}
-            </div>
-        <div class="blog__latest blog__latest--trend">
-            <div class="blog__latest-title">
-                <h2>
-                    <i class="icon-windows"></i>
-                    داغ ترین ها
-                </h2>
-                <div class="blog__latest-menus">
-                    <ul>
-                        <li class="active"><a href="{{route('blog',['sort'=>'popular'])}}">همه پست ها</a></li>
-                        @foreach($categories->take(4) as $category)
-                            <li><a href="{{route('blog.category',['slug'=>$category->slug,'sort'=>'popular'])}}">{{$category->name}}</a></li>
-                        @endforeach
-                    </ul>
-                </div>
-                <a href="{{route('blog',['sort'=>'popular'])}}" title="مشاهده بیشتر" class="blog__latest-more">
-                    مشاهده بیشتر
-                    <i class="icon-arr-left-bold"></i>
-                </a>
-            </div>
-            <div class="blog__latest-content">
-                <div class="row p40">
-                    @foreach($popularPosts as $post)
-                        <?php
-
-                            $blog_image = str_contains($post->thumbnail()->url('sm-thumb'), "default-thumbnail") ?
-                                getImage($post['postPictures'], 0, $type = 'sm-thumb') :
-                                $post->thumbnail()->url('sm-thumb');
-                                    ?>
-
-                        <div class="col-xl-6">
-                            <article class="post post--@@post-modifier">
-                                <figure>
-                                    <a href="{{route('blog.single',$post->slug)}}" title="{{$post->title}}">
-                                        <img src="{{$blog_image}}" alt="{{$post->title}}" title="{{$post->title}}">
-                                    </a>
-                                </figure>
-                                <h2>
-                                    <a href="{{route('blog.single',$post->slug)}}" title="{{$post->title}}">
-                                        {{$post->title}}
-                                    </a>
-                                </h2>
-                                <p>{{$post->excerpt()}}</p>
-                                <div class="post__footer">
-                                    <div class="post__footer-time">
-                                        <span>{{$post->readingTime()}}</span>
-                                        <em>دقیقه</em>
-                                    </div>
-                                    <div class="post__footer-date">
-                                        {{verta($post->created_at)->format('j . n . Y')}}
-                                    </div>
-                                    @if(!is_null($category = $post->categories()->first()))
-                                        <a class="post-category" href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">
-                                            {{$category->name}}
-                                        </a>
-                                    @else
-                                        <span class="post-category">بدون دسته بندی</span>
-                                    @endif
-                                </div>
-                            </article>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-            <div class="blog__baner">
-                {!! getBanner('blog.second') !!}
-            </div>
-        <!-- latest-part-->
-        <div class="blog__latest-part">
-            <div class="row p90">
-                @foreach($showPostsFrom->take(3) as $category)
-                    <div class="col-xl-8">
-                    <div class="blog__latest-conferences">
-                        <div class="blog__latest-conferences-ttl">
-                            <h2>آخرین {{$category->name}}</h2>
-                            <a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">
-                                مشاهده بیشتر
-                                <i class="icon-arr-left-bold"></i>
-                            </a>
-                        </div>
-                        <div class="blog__latest-conferences-content">
-                            @if(count($posts = $category->blogPosts()->orderBy('id','DESC')->take(4)->get()) > 0)
-                                @foreach($posts as $post)
-                                        <?php
-                                                    $blog_image = str_contains($post->thumbnail()->url('sm-thumb'), "default-thumbnail") ?
-                                                    getImage($post['postPictures'], 0, $type = 'sm-thumb') :
-                                                    $post->thumbnail()->url('sm-thumb');
-                                    ?>
-
-                                    <article class="tiny-post">
-                                <figure>
-                                    <a href="{{route('blog.single',$post->slug)}}" title="{{$post->title}}">
-                                        <img src="{{$blog_image}}" alt="{{$post->title}}" title="{{$post->title}}">
-                                    </a>
-                                </figure>
-                                <div class="tiny-post__caption">
-                                    <h2>
-                                        <a href="{{route('blog.single',$post->slug)}}" title="{{$post->title}}">{{$post->title}}</a>
-                                    </h2>
-                                    <div class="tiny-post__caption-foot">
-                                        <div class="tiny-post__caption-foot-time">
-                                            <em>{{$post->readingTime()}}</em>
-                                            <span>دقیقه</span>
-                                        </div>
-                                        <span>{{verta($post->created_at)->format('j . n . Y')}}</span>
-                                        <a class="post-category" href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">
-                                            {{$category->name}}
-                                        </a>
-                                    </div>
-                                </div>
-                            </article>
-                                @endforeach
-                            @else
-                                <div class="post-not-found">
-                                    <span>مقاله ای یافت نشد</span>
-                                </div>
-                            @endif
-                        </div>
                     </div>
                 </div>
+                <button class="blog__carousel-nav blog__carousel-nav--next" type="button" aria-label="بعدی">
+                    <i class="icon-arr-left-bold"></i>
+                </button>
+            </div>
+            <div class="blog__carousel-pagination"></div>
+        </div>
+    </div>
+    @endif
+
+
+    {{-- ═══════════════════════════════════════════════
+         4. Category columns  (big-post card + list items)
+         Uses: x-blog.big-post and x-blog.post-list-item
+    ═══════════════════════════════════════════════ --}}
+    @if($showPostsFrom->count() > 0)
+    <div class="container">
+        <div class="blog__cat-columns">
+            @foreach($showPostsFrom->take(3) as $category)
+                @php
+                    $catPosts = $category->blogPosts()
+                        ->where('publish', '1')
+                        ->orderBy('id', 'DESC')
+                        ->take(7)
+                        ->get();
+                @endphp
+                <div class="blog__cat-column">
+                    {{-- Column header --}}
+                    <div class="blog__cat-column-header">
+                        <span class="blog__cat-column-name">{{ $category->name }}</span>
+                        <a href="{{ route('blog.category', $category->slug) }}"
+                           class="blog__cat-column-more"
+                           title="{{ $category->name }}">
+                            <i class="icon-arr-right-bold"></i>
+                            مشاهده بیشتر
+                        </a>
+                    </div>
+
+                    @if($catPosts->isNotEmpty())
+                        {{-- Big card: first post --}}
+                        @php $firstPost = $catPosts->first(); @endphp
+                        <a href="{{ route('blog.single', $firstPost->slug) }}"
+                           class="blog__cat-big-card"
+                           title="{{ $firstPost->title }}"
+                           style="background-image: url('{{ $firstPost->getImage('sm-thumb') }}')">
+                            <div class="blog__cat-big-card-overlay">
+                                <div class="blog__cat-big-card-meta">
+                                    <span>{{ verta($firstPost->created_at)->format('j . n . Y') }}</span>
+                                    <i class="blog__cat-big-card-sep"></i>
+                                    <span>{{ $firstPost->readingTime() }} دقیقه</span>
+                                </div>
+                                <h3>{{ $firstPost->title }}</h3>
+                            </div>
+                        </a>
+
+                        {{-- List items: remaining posts (uses x-blog.post-list-item component) --}}
+                        @foreach($catPosts->skip(1) as $post)
+                            <x-blog.post-list-item :post="$post" />
+                        @endforeach
+                    @else
+                        <div class="post-not-found">
+                            <span>مقاله‌ای یافت نشد</span>
+                        </div>
+                    @endif
+                </div>
+            @endforeach
+        </div>
+
+        <div class="blog__baner">
+            {!! getBanner('blog.third') !!}
+        </div>
+    </div>
+    @endif
+
+
+    {{-- ═══════════════════════════════════════════════
+         5. Suggested competitions carousel (مسابقات پیشنهادی)
+    ═══════════════════════════════════════════════ --}}
+    @if(isset($suggestedCompetitions) && $suggestedCompetitions->count() > 0)
+    <div class="blog__suggested">
+        <div class="container">
+            <h2 class="blog__suggested-title">مسابقات پیشنهادی</h2>
+            <div class="blog__suggested-wrap">
+                <button class="blog__suggested-nav blog__suggested-nav--prev" type="button" aria-label="قبلی">
+                    <i class="icon-arr-right-bold"></i>
+                </button>
+                <div class="swiper-container blog-suggested-swiper">
+                    <div class="swiper-wrapper">
+                        @foreach($suggestedCompetitions as $competition)
+                            <div class="swiper-slide blog__suggested-slide">
+                                <x-competition-card :competition="$competition" />
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+                <button class="blog__suggested-nav blog__suggested-nav--next" type="button" aria-label="بعدی">
+                    <i class="icon-arr-left-bold"></i>
+                </button>
+            </div>
+            <div class="blog__suggested-pagination"></div>
+        </div>
+    </div>
+    @endif
+
+
+    {{-- ═══════════════════════════════════════════════
+         6. Latest articles grid (آخرین مطالب)
+    ═══════════════════════════════════════════════ --}}
+    @if($latestPosts->count() > 0)
+    <div class="blog__latest-articles">
+        <div class="container">
+            <h2 class="blog__latest-articles-title">آخرین مطالب</h2>
+            <div class="blog__articles-grid">
+                @foreach($latestPosts as $post)
+                    <a href="{{ route('blog.single', $post->slug) }}"
+                       class="blog__article-item"
+                       title="{{ $post->title }}"
+                       style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
+                        <span class="blog__article-item-time">
+                            {{ verta($post->created_at)->format('j . n . Y') }}
+                            <span class="blog__article-item-sep"></span>
+                            {{ $post->readingTime() }} دقیقه
+                        </span>
+                        <div class="blog__article-item-overlay">
+                            <h3>{{ $post->title }}</h3>
+                        </div>
+                    </a>
                 @endforeach
             </div>
+            @if($latestPosts->hasPages())
+                <div class="blog__pagination">
+                    {{ $latestPosts->links() }}
+                </div>
+            @endif
         </div>
-        @if(count($showPostsFrom) > 0)
-            <div class="blog__baner">
-                {!! getBanner('blog.third') !!}
-            </div>
-        @endif
     </div>
+    @endif
+
 </section>
 @endsection

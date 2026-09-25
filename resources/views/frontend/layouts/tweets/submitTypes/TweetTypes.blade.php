@@ -504,31 +504,16 @@
                     },
                     onError: function (id, name, reason, xhr) {
                         closeLoader();
-                        Swal.fire({
-                            title: "خطا",
-                            text: reason || "خطای ناشناخته‌ای رخ داده است!",
-                            icon: "error",
-                            confirmButtonText: "باشه"
-                        });
+                        showDashToast('error', reason || "خطای ناشناخته‌ای رخ داده است!");
                     },
                     onValidate: function (data) {
 
                         if (data.size && data.size > this._options.validation.sizeLimit) {
-                            Swal.fire({
-                                title: "خطا",
-                                text: "حجم فایل بیش از حد مجاز است!",
-                                icon: "error",
-                                confirmButtonText: "باشه"
-                            });
+                            showDashToast('error', "حجم فایل بیش از حد مجاز است!");
                             return false;
                         }
                         if (!this._options.validation.allowedExtensions.includes(data.name.split('.').pop().toLowerCase())) {
-                            Swal.fire({
-                                title: "خطا",
-                                text: "فرمت فایل پشتیبانی نمی‌شود!",
-                                icon: "error",
-                                confirmButtonText: "باشه"
-                            });
+                            showDashToast('error', "فرمت فایل پشتیبانی نمی‌شود!");
                             return false;
                         }
                         return true;

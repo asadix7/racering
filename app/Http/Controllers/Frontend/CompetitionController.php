@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Competition\Commands\CommandHandler;
+use App\Competition\CompetitionLogLinkNormalizer;
 use App\Enums\CompetitionLogStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
@@ -23,7 +24,7 @@ use Illuminate\Support\Facades\Validator;
 class CompetitionController extends Controller
 {
     use RegistersViews;
-    public const GALLERY_PER_PAGE       = 6;
+    public const GALLERY_PER_PAGE       = 7;
     public const LOG_PER_PAGE           = 15;
     public const ANNOUNCEMENTS_PER_PAGE = 6;
     public const COMMENTS_PER_PAGE      = 10;
@@ -185,7 +186,9 @@ class CompetitionController extends Controller
                     'startAt'           => verta($item->start_at)->format('Y.n.j'),
                     'capacity'          => $item->capacity,
                     'remainingCapacity' => $item->remainingCapacity(),
-                    'status' => $item->status()['name'],
+                    'status'     => $item->status()['name'],
+                    'statusCode' => (int)$item->status,
+                    'canRegister' => ($item->status == 1 && !$item->registrationDeadlinePassed() && $item->remainingCapacity() > 0),
                     'prize'             => $item->allPrizes(),
                     'entry_price'       => (int)$item->entry_price,
                     'follow'            => (auth()->check() && !is_null($item->likes()->firstWhere(['user_id' => auth()->id(), 'action' => 'follow']))),
@@ -369,7 +372,7 @@ class CompetitionController extends Controller
             return [
                 'id'      => $item->id,
                 'title'   => CompetitionLogStatus::getStatusName($item->type),
-                'content' => @$item->data,
+                'content' => CompetitionLogLinkNormalizer::normalize(@$item->data),
                 //'photo' => is_null(@$item->data['photo'])?null:asset(@$item->data['photo']),
                 'time' => verta($item->created_at)->formatDifference(),
             ];

@@ -19,26 +19,8 @@ if (screen.width <= 992) {
     });
 
 }
-// copy-to-clipboard
-const Toast = Swal.mixin({
-    toast: true,
-    position: 'top-end',
-    showConfirmButton: false,
-    timer: 3000,
-    timerProgressBar: true,
-    onOpen: (toast) => {
-        toast.addEventListener('mouseenter', Swal.stopTimer);
-        toast.addEventListener('mouseleave', Swal.resumeTimer);
-    },
-});
 $('.single-blog__rate-copy i').on('click', function () {
-    let text = $(this).siblings('.single-blog__rate-copy-texts').find('em').text();
-    Toast.fire({
-        icon: 'success',
-        title: 'لینک با موفقیت کپی شد',
-        footer: text,
-
-    });
+    showDashToast('success', 'لینک با موفقیت کپی شد');
 });
 $('.single-blog__rate-copy i').on('click', function () {
     copyToClipboard('.single-blog__rate-copy-texts em')

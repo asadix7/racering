@@ -20,81 +20,88 @@
 @endsection
 @section('script')
     <script>
-            let currentTheme = 'dark';
-
-        const desktopThemeBtns = document.querySelectorAll('#desktopThemeToggle .theme-btn');
-        const mobileThemeBtns = document.querySelectorAll('#mobileThemeToggle button');
-
-        function setTheme(theme) {
-            currentTheme = theme;
-
-            document.body.classList.toggle('light-mode', theme === 'light');
-            document.documentElement.setAttribute('data-theme', theme);
-
-            // Update desktop buttons
-            desktopThemeBtns.forEach(btn => {
-                btn.classList.toggle(
-                    'active',
-                    btn.classList.contains(theme)
-                );
-            });
-
-            // Update mobile buttons
-            mobileThemeBtns.forEach(btn => {
-                btn.classList.toggle(
-                    'active',
-                    btn.dataset.themeVal === theme ||
-                    (theme === 'dark' && btn.dataset.themeVal === 'auto')
-                );
-            });
-
-            // Update images
+        function applyHomeDependentImages(theme) {
             document.querySelectorAll('.theme-dependent-img').forEach(img => {
                 const src = img.dataset[`src${theme.charAt(0).toUpperCase() + theme.slice(1)}`];
-                // equivalent to:
-                // theme === 'dark' ? img.dataset.srcDark : img.dataset.srcLight
                 if (src) img.src = src;
             });
-
         }
 
-        // Desktop buttons
-        desktopThemeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                setTheme(btn.classList.contains('light') ? 'light' : 'dark');
-            });
-        });
+        // Apply images on load based on current theme
+        const _homeInitTheme = localStorage.getItem('site_theme') || 'dark';
+        applyHomeDependentImages(_homeInitTheme);
 
-        // Mobile buttons
-        mobileThemeBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                // Treat "auto" as dark, or implement system preference if desired
-                const theme = btn.dataset.themeVal === 'light' ? 'light' : 'dark';
-                setTheme(theme);
-            });
+        // Re-apply images whenever header2 changes the theme
+        document.addEventListener('themeChanged', function(e) {
+            applyHomeDependentImages(e.detail);
         });
-
-        // Initial theme
-        setTheme(currentTheme);
         // Gamer community hero: animated waveform + card cycle
         (function () {
+            const pgSlideCount = {{count($popularGames)}};
+            const pgInitialSlide = Math.floor(pgSlideCount / 2);
+
+            // Build dot indicators
+            (function () {
+                const container = document.getElementById('pgIndicators');
+                if (!container) return;
+                for (let i = 0; i < pgSlideCount; i++) {
+                    const dot = document.createElement('span');
+                    dot.className = 'pg-dot ' + (i === pgInitialSlide ? 'pg-dot-active' : 'pg-dot-inactive');
+                    container.appendChild(dot);
+                }
+            })();
+
+            function pgUpdateDots(activeIndex) {
+                const dots = document.querySelectorAll('#pgIndicators .pg-dot');
+                dots.forEach(function (dot, i) {
+                    dot.className = 'pg-dot ' + (i === activeIndex ? 'pg-dot-active' : 'pg-dot-inactive');
+                });
+            }
+
+            // Extra downward offset for slides 2+ positions away from active
+            function pgAdjustFarSlides(swiper) {
+                const activeIdx = swiper.activeIndex;
+                swiper.slides.forEach(function (slide, i) {
+                    const inner = slide.querySelector('.pg-slide-inner');
+                    if (!inner) return;
+                    const dist = Math.abs(i - activeIdx);
+                    const extra = dist > 1 ? (dist - 1) * 70 : 0;
+                    inner.style.transform = extra ? 'translateY(' + extra + 'px)' : '';
+                });
+            }
+
             const swiper = new Swiper(".mySwiper", {
                 effect: "creative",
                 grabCursor: true,
                 centeredSlides: true,
                 slidesPerView: "auto",
-                initialSlide: Math.floor({{count($popularGames)}} / 2),
+                initialSlide: pgInitialSlide,
                 allowTouchMove: true,
+                navigation: {
+                    nextEl: "#pgNavNext",
+                    prevEl: "#pgNavPrev",
+                },
+                on: {
+                    init: function () {
+                        pgAdjustFarSlides(this);
+                    },
+                    progress: function () {
+                        pgAdjustFarSlides(this);
+                    },
+                    slideChange: function () {
+                        pgUpdateDots(this.realIndex);
+                    },
+                },
                 creativeEffect: {
                     limitProgress: 2,
                     prev: {
                         shadow: true,
-                        translate: ["-95%", "50px", -400],
+                        translate: ["-68%", "55px", -100],
                         rotate: [0, 0, -11],
                     },
                     next: {
                         shadow: true,
-                        translate: ["95%", "50px", -400],
+                        translate: ["68%", "55px", -100],
                         rotate: [0, 0, 11],
                     },
                 },
@@ -102,19 +109,16 @@
 
             // Theme & Pillars Logic
             const sectionElement = document.querySelector('.popular-games-custom');
-            const themeToggleBtn = document.getElementById('theme-toggle');
             const pillarsContainer = document.getElementById('pillars-container');
 
-            let isDarkMode = true;
+            let isDarkMode = (localStorage.getItem('site_theme') || 'dark') !== 'light';
             const pillarCount = 18;
 
             function updatePillars() {
                 if (!pillarsContainer) return;
-                // pillarsContainer.innerHTML = '';
                 for (let i = 0; i < pillarCount; i++) {
                     const pillar = document.createElement('div');
                     pillar.className = 'pillar';
-
                     if (isDarkMode) {
                         pillar.style.background = 'linear-gradient(268.66deg, rgba(22, 22, 24, 0.4) 1.07%, rgba(0, 0, 0, 0.4) 17.36%, rgba(26, 26, 29, 0.004) 98.79%)';
                     } else {
@@ -124,215 +128,375 @@
                 }
             }
 
-            if(themeToggleBtn && sectionElement) {
-                themeToggleBtn.addEventListener('click', () => {
-                    isDarkMode = !isDarkMode;
-                    if (isDarkMode) {
-                        sectionElement.classList.remove("light-mode");
-                        sectionElement.classList.add("dark-mode");
-                        themeToggleBtn.className = "btn btn-light btn-sm rounded-pill fw-bold shadow-sm";
-                        themeToggleBtn.innerText = "Switch to Light Mode";
-                    } else {
-                        sectionElement.classList.remove("dark-mode");
-                        sectionElement.classList.add("light-mode");
-                        themeToggleBtn.className = "btn btn-dark btn-sm rounded-pill fw-bold shadow-sm";
-                        themeToggleBtn.innerText = "Switch to Dark Mode";
-                    }
-                    updatePillars();
-                });
+            function applySectionTheme(theme) {
+                isDarkMode = theme !== 'light';
+                if (sectionElement) {
+                    sectionElement.classList.toggle('dark-mode', isDarkMode);
+                    sectionElement.classList.toggle('light-mode', !isDarkMode);
+                }
+                updatePillars();
             }
 
-            updatePillars();
-            const baseHeights = [8,14,22,10,28,16,8,24,12,18,26,10,16,22,8,14,24,18,12,28,10,16,20,14];
+            document.addEventListener('themeChanged', function(e) {
+                applySectionTheme(e.detail);
+            });
 
+            applySectionTheme(localStorage.getItem('site_theme') || 'dark');
+            updatePillars();
+
+            // ── Waveform ──────────────────────────────────────────────────
             const wf = document.getElementById('gchWaveform');
+            // Heights roughly follow a bell-curve shape for a natural audio look
+            const waveHeights = [
+                4,6,10,14,20,26,32,36,38,36,32,26,22,18,14,10,8,6,
+                8,12,18,24,30,36,40,38,34,28,22,16,12,8,6,4,
+                6,10,16,22,28,34,38,36,30,24,18,12,8,5,4,6
+            ];
+            // progress split: first 38% bars are "played" (red), rest "unplayed" (grey)
+            const playedFraction = 0.38;
 
             function renderWaveform() {
                 if (!wf) return;
-
-                // clear existing bars
                 wf.innerHTML = '';
-
-                // width of each bar + its gap (adjust to match your CSS)
-                const barWidth = 4;   // px, width of .gch-bar
-                const barGap = 3;     // px, gap between bars
-
-                const parentWidth = wf.clientWidth;
-                const count = Math.max(1, Math.floor(parentWidth / (barWidth + barGap)));
-
+                const barW = 3, gap = 2.5;
+                const count = Math.max(1, Math.floor(wf.clientWidth / (barW + gap)));
+                const playedCount = Math.round(count * playedFraction);
                 for (let i = 0; i < count; i++) {
-                    const h = baseHeights[i % baseHeights.length];
+                    const h = waveHeights[i % waveHeights.length];
                     const b = document.createElement('div');
-                    b.className = 'gch-bar';
+                    const played = i < playedCount;
+                    b.className = 'gch-bar ' + (played ? 'gch-bar--played' : 'gch-bar--unplayed');
                     b.style.setProperty('--h', h + 'px');
-                    b.style.animationDelay = (i * 0.065) + 's';
+                    b.style.setProperty('--dur', (0.9 + Math.random() * 0.5).toFixed(2) + 's');
+                    b.style.setProperty('--delay', (i * 0.04).toFixed(2) + 's');
                     wf.appendChild(b);
                 }
             }
 
             renderWaveform();
-
-            // re-render on resize (debounced)
-            let resizeTimeout;
+            let _wfResize;
             window.addEventListener('resize', () => {
-                clearTimeout(resizeTimeout);
-                resizeTimeout = setTimeout(renderWaveform, 150);
+                clearTimeout(_wfResize);
+                _wfResize = setTimeout(renderWaveform, 150);
             });
 
-            const vc = document.getElementById('gchVoiceCard');
-            const nc = document.getElementById('gchNewsCard');
-            if (vc && nc) {
-                let phase = 0;
-                setInterval(() => {
-                    phase = (phase + 1) % 2;
-                    if (phase === 0) {
-                        vc.style.transform = 'translateY(0)';
-                        vc.style.opacity = '1';
-                        nc.style.transform = 'translateY(0)';
-                        nc.style.opacity = '1';
-                        vc.classList.add('gch-entering');
-                        setTimeout(() => vc.classList.remove('gch-entering'), 450);
-                    } else {
-                        vc.style.transform = 'translateY(-18px)';
-                        vc.style.opacity = '0.5';
-                        nc.classList.add('gch-entering');
-                        setTimeout(() => nc.classList.remove('gch-entering'), 450);
+            // ── Card upward scroll ────────────────────────────────────────
+            const track = document.querySelector('.gch-track');
+            const stack = document.querySelector('.gch-stack');
+            if (track && stack) {
+                const GAP = 10; // matches CSS gap
+                const INTERVAL = 3000;
+                let step = 0;
+
+                function getCardHeights() {
+                    return Array.from(track.children).map(c => c.offsetHeight);
+                }
+
+                function initStack() {
+                    const heights = getCardHeights();
+                    // Show roughly first 2 cards' worth of height
+                    const visibleH = heights[0] + GAP + heights[1] * 0.55;
+                    stack.style.height = Math.round(visibleH) + 'px';
+                    track.style.transform = 'translateY(0)';
+                    step = 0;
+                }
+
+                function scrollNext() {
+                    const heights = getCardHeights();
+                    const total = heights.length;
+                    step = (step + 1) % total;
+
+                    if (step === 0) {
+                        // snap back without transition, then re-enable
+                        track.style.transition = 'none';
+                        track.style.transform = 'translateY(0)';
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                track.style.transition = '';
+                            });
+                        });
+                        return;
                     }
-                }, 2800);
+
+                    let offset = 0;
+                    for (let i = 0; i < step; i++) offset += heights[i] + GAP;
+                    track.style.transform = `translateY(-${offset}px)`;
+                }
+
+                initStack();
+                let timer = setInterval(scrollNext, INTERVAL);
+
+                window.addEventListener('resize', () => {
+                    clearInterval(timer);
+                    initStack();
+                    timer = setInterval(scrollNext, INTERVAL);
+                });
             }
         })();
-
-        tippy("[data-tippy-content]", {
-            placement: "top",
-            arrow: true,
-            animation: "fade",
-        });
-        // var swiper5 = new Swiper('.popular-games__slider', {
-        //     slidesPerView: 1,
-        //     // centeredSlides: true,
-        //     spaceBetween: 30,
-        //     // loop: true,
-        //     // speed:3000,
-        //     // autoplay:true,
-        //     navigation: {
-        //         nextEl: ".pop__slider .swiper-button-next",
-        //         prevEl: ".pop__slider .swiper-button-prev",
-        //     },
-        //     breakpoints: {
-        //         1700: {
-        //             slidesPerView: 4,
-        //             spaceBetween: 8,
-        //         },
-        //         1600: {
-        //             slidesPerView: 3.2,
-        //             spaceBetween: 30,
-        //         },
-        //
-        //         1500: {
-        //             slidesPerView: 3.3,
-        //             spaceBetween: 30,
-        //         },
-        //         1400: {
-        //             slidesPerView: 3.3,
-        //             spaceBetween: 20,
-        //         },
-        //         1300: {
-        //             slidesPerView: 3.3,
-        //             spaceBetween: 20,
-        //         },
-        //         1210: {
-        //             slidesPerView: 3,
-        //             spaceBetween: 20,
-        //         },
-        //
-        //         992: {
-        //             slidesPerView: 2.5,
-        //             spaceBetween: 10,
-        //         },
-        //         768: {
-        //             slidesPerView: 2,
-        //             spaceBetween: 5,
-        //         },
-        //         576: {
-        //             slidesPerView: 1.5,
-        //             spaceBetween: 5,
-        //         },
-        //         400: {
-        //             slidesPerView: 1.2,
-        //             spaceBetween: 5,
-        //         },
-        //         300: {
-        //             slidesPerView: 1.2,
-        //             spaceBetween: 5,
-        //         },
-        //         300: {
-        //             slidesPerView: 1.1,
-        //             spaceBetween: 5,
-        //         },
-        //     }
-        // });
     </script>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const swiper = new Swiper('.gameSwiper', {
-            slidesPerView: 'auto',
-            spaceBetween: 20,
-            grabCursor: true,
- navigation: {
-         nextEl: '.custom-next',
-         prevEl: '.custom-prev',
-     },
-     pagination: {
-         el: '.custom-pagination',
-         clickable: true,
-     },
-            initialSlide: 0,
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ===================================================
+    // Desktop: gameSwiper + hero content sync
+    // ===================================================
+    const swiper = new Swiper('.gameSwiper', {
+        slidesPerView: 'auto',
+        spaceBetween: 10,
+        grabCursor: true,
+        centeredSlides: true,
+        initialSlide: 0,
+        slideToClickedSlide: true,
+        watchSlidesProgress: true,
+        watchSlidesVisibility: true,
+        on: {
+            slideChange: function () {
+                setActiveSlide(this.activeIndex);
+            },
+            tap: function (instance) {
+                if (typeof instance.clickedIndex === 'number' && instance.clickedIndex >= 0) {
+                    goToSlide(instance.clickedIndex);
+                }
+            },
+        },
+    });
+
+    const heroSection     = document.getElementById('dynamic-hero');
+    const tournamentTitle = document.getElementById('tournament-title');
+    const tournamentDesc  = document.getElementById('tournament-desc');
+    const prizeAmount     = document.getElementById('prize-amount');
+    const tournamentDate  = document.getElementById('tournament-date');
+    const tournamentLink  = document.getElementById('tournament-link');
+    const rulesLink       = document.getElementById('rules-link');
+    const participantsLink= document.getElementById('participants-link');
+    const tournamentCapacity = document.getElementById('tournament-capacity');
+    const avatarStackContainer = document.getElementById('avatar-stack-container');
+
+    function updateHeroContent(activeSlide) {
+        if (!activeSlide) return;
+        const title          = activeSlide.getAttribute('data-title');
+        const desc           = activeSlide.getAttribute('data-desc');
+        const prize          = activeSlide.getAttribute('data-prize');
+        const bg             = activeSlide.getAttribute('data-bg');
+        const url            = activeSlide.getAttribute('data-url');
+        const rulesUrl       = activeSlide.getAttribute('data-rules-url');
+        const participantsUrl= activeSlide.getAttribute('data-participants-url');
+        const date           = activeSlide.getAttribute('data-date');
+        const capacity       = activeSlide.getAttribute('data-capacity');
+        const avatarsJson    = activeSlide.getAttribute('data-avatars');
+        tournamentTitle.innerText = title;
+        tournamentDesc.innerHTML  = desc;
+        prizeAmount.innerText     = prize;
+        tournamentDate.innerText  = date;
+        tournamentCapacity.innerText = capacity;
+        tournamentLink.setAttribute('href', url);
+        if (rulesLink)        rulesLink.setAttribute('href', rulesUrl);
+        if (participantsLink) participantsLink.setAttribute('href', participantsUrl);
+        heroSection.style.backgroundImage = `url('${bg}')`;
+        if (avatarStackContainer) {
+            avatarStackContainer.innerHTML = '';
+            try {
+                const avatars = JSON.parse(avatarsJson || '[]');
+                avatars.forEach(function(av) {
+                    const img = document.createElement('img');
+                    img.className = 'avatar-item';
+                    img.src = av.src;
+                    img.alt = av.name;
+                    img.onerror = function() { this.src = '/assets/img/default.jpg'; };
+                    avatarStackContainer.appendChild(img);
+                });
+            } catch(e) {}
+        }
+    }
+
+    // Custom pagination — one bullet per slide regardless of Swiper's snapGrid
+    const paginationEl = document.querySelector('.custom-pagination');
+    let currentSlideIndex = 0;
+    const total = swiper.slides.length;
+
+    if (paginationEl) {
+        swiper.slides.forEach((_, i) => {
+            const bullet = document.createElement('span');
+            bullet.className = 'swiper-pagination-bullet' + (i === 0 ? ' swiper-pagination-bullet-active' : '');
+            bullet.addEventListener('click', () => goToSlide(i));
+            paginationEl.appendChild(bullet);
+        });
+    }
+
+    const prevBtn = document.querySelector('.custom-prev');
+    const nextBtn = document.querySelector('.custom-next');
+
+    function setActiveSlide(index) {
+        const slide = swiper.slides[index];
+        if (!slide) return;
+        currentSlideIndex = index;
+        swiper.slides.forEach(s => s.classList.remove('swiper-slide-active'));
+        slide.classList.add('swiper-slide-active');
+        if (paginationEl) {
+            paginationEl.querySelectorAll('.swiper-pagination-bullet').forEach((b, i) => {
+                b.classList.toggle('swiper-pagination-bullet-active', i === index);
+            });
+        }
+        if (prevBtn) prevBtn.classList.toggle('swiper-button-disabled', index === 0);
+        if (nextBtn) nextBtn.classList.toggle('swiper-button-disabled', index === total - 1);
+        updateHeroContent(slide);
+    }
+
+    function goToSlide(index) {
+        swiper.slideTo(index);
+    }
+
+    if (prevBtn) prevBtn.classList.add('swiper-button-disabled');
+
+    if (nextBtn) nextBtn.addEventListener('click', () => {
+        if (currentSlideIndex < total - 1) goToSlide(currentSlideIndex + 1);
+    });
+    if (prevBtn) prevBtn.addEventListener('click', () => {
+        if (currentSlideIndex > 0) goToSlide(currentSlideIndex - 1);
+    });
+
+    swiper.slides.forEach((slide, index) => {
+        slide.addEventListener('click', () => goToSlide(index));
+    });
+
+    // Hero background drag — excluded from thumbnail strip (fixes pointer capture bug)
+    if (heroSection) {
+        const isRtl = getComputedStyle(document.documentElement).direction === 'rtl';
+        const DRAG_THRESHOLD = 50;
+        let dragStartX = null;
+        let dragging   = false;
+
+        heroSection.style.cursor     = 'grab';
+        heroSection.style.touchAction= 'pan-y';
+
+        heroSection.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('a, button, .custom-nav-wrapper, .swiper-container-row')) return;
+            dragStartX = e.clientX;
+            dragging   = true;
+            heroSection.style.cursor = 'grabbing';
+            heroSection.setPointerCapture(e.pointerId);
         });
 
-        // DOM elements for dynamic update
-        const heroSection = document.getElementById('dynamic-hero');
-        const tournamentTitle = document.getElementById('tournament-title');
-        const tournamentDesc = document.getElementById('tournament-desc');
-        const prizeAmount = document.getElementById('prize-amount');
-        const tournamentDate = document.getElementById('tournament-date');
-        const tournamentLink = document.getElementById('tournament-link');
-        const tournamentCapacity = document.getElementById('tournament-capacity');
+        heroSection.addEventListener('pointerup', (e) => {
+            if (!dragging || dragStartX === null) return;
+            const delta   = e.clientX - dragStartX;
+            if (Math.abs(delta) > DRAG_THRESHOLD) {
+                const draggedLeft = delta < 0;
+                const goNext = isRtl ? !draggedLeft : draggedLeft;
+                if (goNext && currentSlideIndex < total - 1) goToSlide(currentSlideIndex + 1);
+                else if (!goNext && currentSlideIndex > 0)   goToSlide(currentSlideIndex - 1);
+            }
+            dragging   = false;
+            dragStartX = null;
+            heroSection.style.cursor = 'grab';
+        });
 
-        function updateHeroContent(activeSlide) {
-            if (!activeSlide) return;
+        heroSection.addEventListener('pointercancel', () => {
+            dragging   = false;
+            dragStartX = null;
+            heroSection.style.cursor = 'grab';
+        });
+    }
 
-            const title = activeSlide.getAttribute('data-title');
-            const desc = activeSlide.getAttribute('data-desc');
-            const prize = activeSlide.getAttribute('data-prize');
-            const bg = activeSlide.getAttribute('data-bg');
-            const url = activeSlide.getAttribute('data-url');
-            const date = activeSlide.getAttribute('data-date');
-            const capacity = activeSlide.getAttribute('data-capacity');
+    // Autoplay — re-scheduled on every slide change so a manual action gets a fresh 5s window
+    function scheduleAutoplay(instance, count) {
+        clearTimeout(instance._autoplayTimer);
+        instance._autoplayTimer = setTimeout(() => {
+            instance.slideTo((instance.activeIndex + 1) % count);
+        }, 5000);
+    }
+    swiper.on('slideChange', () => scheduleAutoplay(swiper, total));
+    scheduleAutoplay(swiper, total);
 
-            tournamentTitle.innerText = title;
-            tournamentDesc.innerHTML = desc;
-            prizeAmount.innerText = prize;
-            tournamentDate.innerText = date;
-            tournamentCapacity.innerText = capacity;
-            tournamentLink.setAttribute('href', url);
+    // ===================================================
+    // Mobile: hero swiper + thumbnail swiper, kept in sync
+    // ===================================================
+    if (window.innerWidth < 992
+        && document.querySelector('.mobileHeroSwiper')
+        && document.querySelector('.mobileThumbSwiper')) {
 
-            heroSection.style.backgroundImage = `url('${bg}')`;
+        const heroSwiper = new Swiper('.mobileHeroSwiper', {
+            slidesPerView: 1,
+            centeredSlides: true,
+            spaceBetween: 16,
+            grabCursor: true,
+        });
+
+        const thumbSwiper = new Swiper('.mobileThumbSwiper', {
+            slidesPerView: 'auto',
+            spaceBetween: 10,
+            slideToClickedSlide: true,
+        });
+
+        // Pagination dots
+        const mhcPagination = document.querySelector('.mhc-pagination');
+        const mhcTotal = heroSwiper.slides.length;
+        const mhcDots  = [];
+
+        if (mhcPagination) {
+            heroSwiper.slides.forEach((_, i) => {
+                const dot = document.createElement('span');
+                dot.className = 'mhc-dot' + (i === 0 ? ' mhc-dot-active' : '');
+                dot.addEventListener('click', () => goMobileTo(i));
+                mhcPagination.appendChild(dot);
+                mhcDots.push(dot);
+            });
         }
 
-        // Update content on slide change
-        swiper.on('slideChange', function () {
-            const activeSlide = swiper.slides[swiper.activeIndex];
-            updateHeroContent(activeSlide);
-        });
+        const mhcNext = document.querySelector('.mhc-next');
+        const mhcPrev = document.querySelector('.mhc-prev');
+        let mhcCurrentIndex = 0;
 
-        // Update content on slide click
-        swiper.slides.forEach((slide, index) => {
-            slide.addEventListener('click', () => {
-                swiper.slideTo(index);
+        function setMobileActive(index) {
+            mhcCurrentIndex = index;
+            mhcDots.forEach((d, i) => d.classList.toggle('mhc-dot-active', i === index));
+            document.querySelectorAll('.mhc-thumb-slide').forEach((s, i) => {
+                s.classList.toggle('active', i === index);
             });
+            if (mhcNext) mhcNext.classList.toggle('swiper-button-disabled', index === mhcTotal - 1);
+            if (mhcPrev) mhcPrev.classList.toggle('swiper-button-disabled', index === 0);
+        }
+
+        function goMobileTo(index) {
+            heroSwiper.slideTo(index);
+            thumbSwiper.slideTo(index);
+        }
+
+        heroSwiper.on('slideChange', () => {
+            const idx = heroSwiper.activeIndex;
+            setMobileActive(idx);
+            thumbSwiper.slideTo(idx);
+        });
+        thumbSwiper.on('tap', (instance) => {
+            if (typeof instance.clickedIndex === 'number' && instance.clickedIndex >= 0) {
+                goMobileTo(instance.clickedIndex);
+            }
         });
 
-    });
+        if (mhcNext) {
+            mhcNext.classList.add('swiper-button-disabled');
+            mhcNext.addEventListener('click', () => {
+                if (mhcCurrentIndex < mhcTotal - 1) goMobileTo(mhcCurrentIndex + 1);
+            });
+        }
+        if (mhcPrev) {
+            mhcPrev.addEventListener('click', () => {
+                if (mhcCurrentIndex > 0) goMobileTo(mhcCurrentIndex - 1);
+            });
+        }
+
+        // Mobile autoplay
+        function scheduleMobileAutoplay() {
+            clearTimeout(heroSwiper._autoplayTimer);
+            heroSwiper._autoplayTimer = setTimeout(() => {
+                goMobileTo((heroSwiper.activeIndex + 1) % mhcTotal);
+            }, 5000);
+        }
+        heroSwiper.on('slideChange', scheduleMobileAutoplay);
+        scheduleMobileAutoplay();
+    }
+
+});
 </script>
 @endsection

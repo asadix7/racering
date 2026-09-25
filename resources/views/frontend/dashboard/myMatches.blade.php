@@ -219,13 +219,13 @@
             event.preventDefault();
             let action = $(form).attr('data-action');
             if (action in confirmables) {
-                Swal.fire({
-                    ...confirmables[action],
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: confirmables[action].title || confirmables[action].html || '',
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         formRequest(form, action);
                     }
                 });
@@ -249,10 +249,7 @@
                 },
                 success: function (response) {
                     $('#add-participant').removeClass('active');
-                    Swal.fire({
-                        icon: response.ok ? 'success' : 'error',
-                        title: response.msg,
-                    });
+                    showDashToast(response.ok ? 'success' : 'error', response.msg);
                     if (action in callbacks) {
                         callbacks[action](form, fd, response);
                     }

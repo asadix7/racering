@@ -64,6 +64,16 @@
         </div>
 
         <div class="create-match-body__form">
+            @if($errors->any())
+                <div class="create-match-errors">
+                    <h6>ایجاد مسابقه انجام نشد:</h6>
+                    <ul>
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <form id="com_form" class="form-game" method="post" action="{{route('dashboard.competitions.store')}}" novalidate>
                 @CSRF
                 <div class="step active mb-3" data-step="1">
@@ -565,10 +575,7 @@
                    <input class="input-text chances-input" name="retryChances[${chanceCounter}]" type="number" step="1000">
                </label>`);
             } else {
-                Swal.fire({
-                    icon: 'info',
-                    text: `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`
-                });
+                showDashToast('info', `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`);
             }
         }
 
@@ -684,42 +691,27 @@
                 e.preventDefault();
                 $('#set_draft_type').val("1");
 
-                // Show preview
-                Swal.fire({
-                    title: 'پیش‌نمایش فرم',
-                    html: getFormPreview(),
-                    text: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند \n' +
-                        'لطفا تمامی ورودی ها را با دقت بررسی کنید',
-                    showCancelButton: true,
-                    confirmButtonText: 'تأیید',
-                    cancelButtonText: 'ویرایش',
-                    customClass: {
-                        popup: 'swal2-rtl'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند. لطفا تمامی ورودی‌ها را با دقت بررسی کنید.',
+                    confirmText: 'تأیید',
+                    cancelText: 'ویرایش',
+                    danger: false,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         $("form#com_form").submit();
-
                     }
                 });
             });
             $(document).on("click", '#set_draft', function (e) {
                 e.preventDefault();
                 $('#set_draft_type').val("0");
-                // Show preview
-                Swal.fire({
-                    title: 'پیش‌نمایش فرم',
-                    html: getFormPreview(),
-                    text: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند \n' +
-                        'لطفا تمامی ورودی ها را با دقت بررسی کنید',
-                    showCancelButton: true,
-                    confirmButtonText: 'تأیید',
-                    cancelButtonText: 'ویرایش',
-                    customClass: {
-                        popup: 'swal2-rtl'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: 'در صورت تایید بعضی از موارد قابل ویرایش نیستند. لطفا تمامی ورودی‌ها را با دقت بررسی کنید.',
+                    confirmText: 'تأیید',
+                    cancelText: 'ویرایش',
+                    danger: false,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         $("form#com_form").submit();
 
                     }

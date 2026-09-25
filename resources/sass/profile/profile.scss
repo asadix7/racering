@@ -329,44 +329,50 @@
 	}
 
 	&__profile-fav {
-		display: flex;
-		flex-direction: column;
+		display: inline-flex;
 		align-items: center;
+		justify-content: center;
 		cursor: pointer;
-		margin-left: 60px;
-		position: relative;
-
-		&:after {
-			content: "";
-			position: absolute;
-			width: 1px;
-			background-color: #eff3f5;
-			top: 6px;
-			bottom: 6px;
-			left: -30px;
-		}
-
-		i {
-			font-size: 17px;
-			color: #878f96;
-			margin-bottom: 21px;
-			transition: .3s;
-		}
+		height: 35px;
+		padding: 0 12px;
+		border-radius: 8px;
+		border: 1px solid #181d27;
+		background-color: transparent;
+		transition: background-color .2s, color .2s, border-color .2s;
+		margin-left: 8px;
 
 		span {
-			color: #878f96;
-			font-size: 13px;
-			font-weight: 700;
-			transition: .3s;
+			color: #181d27;
+			font-size: 12px;
+			font-weight: 600;
+			line-height: 18px;
+			white-space: nowrap;
+			transition: color .2s;
 		}
 
-		&:hover,&.active {
-			i {
-				color: #dd293f;
-			}
+		&:hover {
+			background-color: #181d27;
 
 			span {
-				color: #dd293f;
+				color: #fff;
+			}
+		}
+
+		&.active {
+			background-color: #181d27;
+			border-color: #181d27;
+
+			span {
+				color: #fff;
+			}
+
+			&:hover {
+				background-color: transparent;
+				border-color: #181d27;
+
+				span {
+					color: #181d27;
+				}
 			}
 		}
 	}

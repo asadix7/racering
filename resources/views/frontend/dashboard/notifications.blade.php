@@ -189,17 +189,11 @@
                 },
                 success: function (response){
                     if (response.ok){
-                        Toast.fire({
-                            icon: 'success',
-                            title: response.msg
-                        });
+                        showDashToast('success', response.msg);
                         container.find(`button`).hide(200);
                         container.append(`<p>${response.status}</p>`);
                     }else {
-                        Toast.fire({
-                            icon: 'error',
-                            title: response.msg
-                        });
+                        showDashToast('error', response.msg);
                     }
                 },
                 error: function (xhr){
@@ -223,10 +217,7 @@
                         if(response.ok){
                             item.attr('data-marked','true');
                         }else {
-                            Toast.fire({
-                                icon: 'error',
-                                'title': response.msg
-                            });
+                            showDashToast('error', response.msg);
                         }
                     },
                     error: function (xhr){

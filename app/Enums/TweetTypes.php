@@ -9,6 +9,7 @@ enum TweetTypes: string
     case VIDEO        = 'video';
     case AUDIO = 'audio';
     case COMPETITION = 'competition';
+    case REPOST = 'repost';
 
     public function label(): string
     {
@@ -18,6 +19,7 @@ enum TweetTypes: string
             self::VIDEO      => 'ویدئو',
             self::AUDIO     => 'موسیقی',
             self::COMPETITION     => 'اعلان مسابقه',
+            self::REPOST   => 'بازنشر',
         };
 
     }

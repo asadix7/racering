@@ -365,39 +365,20 @@
                     coupon: $('#offCode').val()
                 },
                 beforeSend: function (){
-                    Swal.fire({
-                        title: 'انتقال به درگاه پرداخت ...',
-                        allowEscapeKey: false,
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading()
-                        }
-                    });
+                    showDashToast('info', 'انتقال به درگاه پرداخت ...');
                 },
                 success: function(response){
                     if(response.ok){
-                        Swal.fire({
-                            title: 'در حال انتقال ...',
-                            icon: 'success',
-                            text: response.msg,
-
-                        });
+                        showDashToast('success', response.msg || 'در حال انتقال ...');
                         window.location.href = response.result.action;
                     }
                     else {
-                        let Message = response.hasOwnProperty("error") ? response.error : response.msg
-                        Swal.fire({
-                            title: 'خطا',
-                            text: Message,
-                            icon: 'error',
-                        });
+                        let Message = response.hasOwnProperty("error") ? response.error : response.msg;
+                        showDashToast('error', Message);
                     }
                 },
                 error: function(){
-                    Swal.fire({
-                        title: 'مشکلی در انتقال به درگاه رخ داد',
-                        icon: 'error',
-                    });
+                    showDashToast('error', 'مشکلی در انتقال به درگاه رخ داد');
                 }
             });
         }
@@ -419,16 +400,10 @@
         function showError(status){
             switch(status) {
                 case 401:
-                    Toast.fire({
-                        'icon': 'error',
-                        'title': 'لطفا ابتدا وارد حساب کاربری خود شوید'
-                    });
+                    showDashToast('error', 'لطفا ابتدا وارد حساب کاربری خود شوید');
                     break;
                 default:
-                    Toast.fire({
-                        'icon': 'error',
-                        'title': 'مشکلی رخ داد'
-                    });
+                    showDashToast('error', 'مشکلی رخ داد');
             }
         }
 
@@ -449,24 +424,16 @@
                     success: function (response){
                         let html = '';
                         if (response.ok){
-                            Toast.fire({
-                                'title': response.msg
-                            });
+                            showDashToast('success', response.msg);
                             Url  = window.location.href+"?code="+$('input[name="offcode"]').val();
                             window.location.replace(Url);
                         }else{
-                            Toast.fire({
-                                'icon': 'error',
-                                'title': response.msg
-                            });
+                            showDashToast('error', response.msg);
                         }
                     },
                     error: function (xhr){
                         console.log(xhr);
-                        Toast.fire({
-                            'icon': 'error',
-                            'title': 'خطا در ثبت درخواست'
-                        });
+                        showDashToast('error', 'خطا در ثبت درخواست');
                     }
                 });
             }

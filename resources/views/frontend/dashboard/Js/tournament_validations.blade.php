@@ -28,10 +28,7 @@
 
             setInputFilter(document.getElementById("form-capacity-input"), function(value) {
                 if(maxCapacity < value){
-                    Toast.fire({
-                        title: `حداکثر ظرفیت مسابقه ${maxCapacity} میباشد`,
-                        icon: `info`,
-                    });
+                    showDashToast('info', `حداکثر ظرفیت مسابقه ${maxCapacity} میباشد`);
                     return false;
                 }
                 return /^\d*\.?\d*$/.test(value); // Allow digits and '.' only, using a RegExp
@@ -40,10 +37,7 @@
 
             setInputFilter(document.getElementById("form-game__entry-input"), function(value) {
                 if(maxEntry < value){
-                    Toast.fire({
-                        title: `حداکثر هزینه ورودی مسابقه ${maxEntry} میباشد`,
-                        icon: `info`,
-                    });
+                    showDashToast('info', `حداکثر هزینه ورودی مسابقه ${maxEntry} میباشد`);
                     return false;
                 }
                 return /^\d*\.?\d*$/.test(value); // Allow digits and '.' only, using a RegExp

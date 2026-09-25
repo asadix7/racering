@@ -12,7 +12,7 @@
                     @if($match->has_host())
                         <div class="team">
                             <a href="{{$match->host->participant->url()}}" title="{{$match->host->displayName()}}">
-                                <img src="{{$match->host->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->host->displayName()}}" class="team-logo">
+                                <img src="{{$match->host->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->host->displayName()}}" class="team-logo rounded-circle">
                             </a>
                             <a href="{{$match->host->participant->url()}}" title="{{$match->host->displayName()}}" class="team-name">
                                 {{$match->host->displayName()}}
@@ -21,7 +21,7 @@
                     @else
                         <div class="team">
                             <a href="#">
-                                <img src="/assets/img/bye.jpeg" class="team-logo" alt="استراحت">
+                                <img src="/assets/img/bye.jpeg" class="team-logo rounded-circle" alt="استراحت">
                             </a>
                             <a href="#" class="team-name">استراحت</a>
                         </div>
@@ -36,7 +36,7 @@
                     @if($match->has_guest())
                         <div class="team">
                             <a href="{{$match->guest->participant->url()}}" title="{{$match->guest->displayName()}}">
-                                <img src="{{$match->guest->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->guest->displayName()}}" class="team-logo">
+                                <img src="{{$match->guest->participant->avatar()}}" onerror="this.src='/assets/img/default.jpg'" alt="{{$match->guest->displayName()}}" class="team-logo rounded-circle">
                             </a>
                             <a href="{{$match->guest->participant->url()}}" title="{{$match->guest->displayName()}}" class="team-name">
                                 {{$match->guest->displayName()}}
@@ -45,7 +45,7 @@
                     @else
                         <div class="team">
                             <a href="#">
-                                <img src="/assets/img/bye.jpeg" class="team-logo" alt="استراحت">
+                                <img src="/assets/img/bye.jpeg" class="team-logo rounded-circle" alt="استراحت">
                             </a>
                             <a href="#" class="team-name">استراحت</a>
                         </div>
@@ -70,7 +70,7 @@
                 <div class="match-main">
                     <div class="team">
                         <a href="#" title="{{$match->host_name}}">
-                            <img src="/assets/img/default.jpg" alt="{{$match->host_name}}" class="team-logo">
+                            <img src="/assets/img/default.jpg" alt="{{$match->host_name}}" class="team-logo rounded-circle">
                         </a>
                         <a href="#" title="{{$match->host_name}}" class="team-name">
                             {{$match->host_name}}
@@ -81,7 +81,7 @@
 
                     <div class="team">
                         <a href="#" title="{{$match->guest_name}}">
-                            <img src="/assets/img/default.jpg" alt="{{$match->guest_name}}" class="team-logo">
+                            <img src="/assets/img/default.jpg" alt="{{$match->guest_name}}" class="team-logo rounded-circle">
                         </a>
                         <a href="#" title="{{$match->guest_name}}" class="team-name">
                             {{$match->guest_name}}

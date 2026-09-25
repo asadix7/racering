@@ -1,51 +1,75 @@
-{{-- Default Template --}}
 @extends('auth.layouts.master')
+@section('title','تایید رمز عبور')
 
 @section('content')
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                <div class="card">
-                    <div class="card-header">{{ __('Confirm Password') }}</div>
+    <main class="auth-stage login-page min-vh-100 position-relative overflow-hidden">
+        <div class="auth-stage__desktop-artwork d-none d-xl-block" aria-hidden="true">
+            <img class="auth-stage__desktop-hero dark-asset" src="{{ asset('assets/img/background.png') }}" alt="">
+            <img class="auth-stage__desktop-hero light-asset" src="{{ asset('assets/img/background-light.png') }}" alt="">
+            <div class="auth-stage__desktop-glow"></div>
+            <img class="auth-stage__desktop-banner" src="{{ asset('assets/img/banner.png') }}" alt="">
+        </div>
+        <div class="auth-stage__glow" style="bottom:-180px;right:-60px;width:570px;height:570px;"></div>
+        <div class="auth-stage__layout">
+            <section class="auth-stage__panel auth-panel mx-auto">
+                <div class="auth-stage__stack auth-stage__stack--narrow">
+                    <a class="auth-stage__back" href="{{ route('login') }}">
+                        <i class="icon-arr-left-bold auth-stage__back-icon"></i>
+                        <span>بازگشت به صفحه ورود</span>
+                    </a>
 
-                    <div class="card-body">
-                        {{ __('Please confirm your password before continuing.') }}
+                    <div class="auth-stage__card auth-stage__card--surface">
+                        <h1 class="auth-stage__title">رمز عبور را تایید نمایید</h1>
+                        <p class="auth-stage__subtitle">برای ادامه، رمز عبور حساب کاربری خود را وارد کنید</p>
 
-
-                        <form method="POST" action="{{ route('password.confirm') }}">
+                        <form method="POST" action="{{ route('password.confirm') }}" class="auth-stage__form">
                             @csrf
 
-                            <div class="form-group row">
-                                <label for="password" class="col-md-4 col-form-label text-md-right">{{ __('Password') }}</label>
-
-                                <div class="col-md-6">
-                                    <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password">
-
-                                    @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{$message}}</strong>
-                                    </span>
-                                    @enderror
-                                </div>
+                            <div class="auth-stage__field auth-stage__password-wrap">
+                                <input id="password"
+                                       type="password"
+                                       class="auth-stage__input @error('password') is-invalid @enderror"
+                                       name="password"
+                                       placeholder="رمز عبور"
+                                       required
+                                       autocomplete="current-password"
+                                       data-password-field>
+                                <button class="auth-stage__password-toggle" type="button" data-password-toggle aria-label="نمایش رمز عبور">
+                                    <i class="icon-eye-off"></i>
+                                </button>
+                                @error('password')
+                                    <span class="auth-stage__feedback">{{ $message }}</span>
+                                @enderror
                             </div>
 
-                            <div class="form-group row mb-0">
-                                <div class="col-md-8 offset-md-4">
-                                    <button type="submit" class="btn btn-primary">
-                                        {{ __('Confirm Password') }}
-                                    </button>
+                            <button type="submit" class="auth-stage__submit">تایید</button>
 
-                                    @if (Route::has('password.request'))
-                                        <a class="btn btn-link" href="{{ route('password.request') }}">
-                                            {{ __('Forgot Your Password?') }}
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
+                            @if (Route::has('password.request'))
+                                <a class="auth-stage__forgot text-decoration-none" href="{{ route('password.request') }}">رمز عبور را فراموش کرده‌اید؟</a>
+                            @endif
                         </form>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
-    </div>
+    </main>
+@endsection
+
+@section('script')
+    @if($errors->any())
+        <script>
+            Toast.fire({ position:'top-end', icon:'error', title:'{{ $errors->first() }}', timer:5000 });
+        </script>
+    @endif
+    <script>
+        $(function () {
+            $(document).on('click', '[data-password-toggle]', function () {
+                const $button = $(this);
+                const $field = $button.siblings('[data-password-field]');
+                const isPassword = $field.attr('type') === 'password';
+                $field.attr('type', isPassword ? 'text' : 'password');
+                $button.toggleClass('is-active', isPassword);
+            });
+        });
+    </script>
 @endsection

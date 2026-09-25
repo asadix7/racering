@@ -23,7 +23,7 @@ use App\Models\User;
 class CompetitionController extends Controller
 {
     public const COMPETITION_PER_PAGE = 10;
-    public const GALLERY_PER_PAGE       = 6;
+    public const GALLERY_PER_PAGE       = 7;
     public const LOG_PER_PAGE           = 15;
     public const ANNOUNCEMENTS_PER_PAGE = 6;
     public const COMMENTS_PER_PAGE      = 10;

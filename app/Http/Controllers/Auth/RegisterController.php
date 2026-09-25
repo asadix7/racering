@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\Options;
+use App\Models\PasswordReset;
 use App\Models\SmsToken;
 use App\Models\User;
 use App\Rules\PhoneNumber;
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class RegisterController extends Controller
 {
@@ -128,7 +130,9 @@ class RegisterController extends Controller
         $validator = Validator::make($request->all(), $validations);
 
         if ($validator->fails()) {
-            return view('auth.register', ['errors' => $validator->messages()]);
+            return $this->redirectToRegisterTab($request)
+                ->withErrors($validator)
+                ->withInput();
         }
 
         $res = $OTPService->setReceiverAddress($username)
@@ -146,7 +150,9 @@ class RegisterController extends Controller
 
 
 
-        $this->redirect_to_register('خطا در ارسال پیامک');
+        return $this->redirectToRegisterTab($request)
+            ->withErrors(['username' => 'خطا در ارسال پیامک'])
+            ->withInput();
 
 
         // Example 6 digit random number\
@@ -162,13 +168,15 @@ class RegisterController extends Controller
             return redirect()->route('register')->with(['error' => 'درخواست شما منقضی شده مجدد تلاش کنید ']);
         }
 
-        $data['device']      = self::Device_type[0];
+        $data['device']      = filter_var($receiver_item, FILTER_VALIDATE_EMAIL) ? self::Device_type[1] : self::Device_type[0];
         $data['countdown']   = $this->resendOTPLimit;
         $data['receiver']    = $receiver_item;
         $data['request_for'] = $request_for;
         $data['errors']      = [$request->session()->get("error")];
 
-        return view('auth.verify-Token', $data)->with('success', 'thank you');
+        $view = $request_for === 'forget' ? 'auth.verify-Token-v2' : 'auth.verify-Token';
+
+        return view($view, $data)->with('success', 'thank you');
     }
 
 
@@ -220,26 +228,24 @@ class RegisterController extends Controller
         $active_token_row = $Sms_Model->check_active_token($receiver_item);
 
 
+        $otp = collect($request->otp ?? [])->sortKeys()->implode('');
+
         if (!$active_token_row) {
             // return $this->manage_redirect($request_for);
             if ($otp != $active_token) {
                 return redirect()->route('dashboard.settings')->with(['error' => "رمز وارد شده صحیح نمیباشد "]);
             }
-            $this->user->email_verified_at = Carbon::now();
-            $this->user->save();
-            // $active_token_row->delete();
             $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
             $user_collection = $this->getExistOrCreateGuestUser($receiver_item);
 
-            $user_id = $user_collection->id;
+            if ($request_for == OTPService::request_for_forget) {
+                return $this->redirectToPasswordResetForm($user_collection);
+            }
 
-            Auth::loginUsingId($user_id);
+            Auth::loginUsingId($user_collection->id);
         }
 
         if ($request->otp) {
-            $otp = implode('', array_reverse($request->otp));
-
-
             if($this->isGetOTP($type_of_otp)){
                 $is_correct_token =  $this->handelGetOTPFromUser($active_token_row, $receiver_item);
             }
@@ -258,18 +264,14 @@ class RegisterController extends Controller
 
             $user_collection = $this->getExistOrCreateGuestUser($receiver_item);
 
-            $user_id = $user_collection->id;
-
-            Auth::loginUsingId($user_id);
-
             $active_token_row->delete();
             $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
 
             if ($request_for == OTPService::request_for_register) {
+                Auth::loginUsingId($user_collection->id);
                 $message = " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست ";
             } else {
-                $user_collection->meta()->UpdateOrCreate(['key' => 'AllowChangePass'], ['value' => true]);
-                $message = "لطفا رمز خود را تغییر بدید";
+                return $this->redirectToPasswordResetForm($user_collection);
             }
             $redirectUrl = request()->redirect; // Get the value of the 'redirect' query parameter
             $parameters = ['register'=>true];
@@ -292,6 +294,14 @@ class RegisterController extends Controller
     private function redirect_to_register($message = 'توکن فعالی برای شما موجود نیست مجددا تلاش کنید')
     {
         return redirect()->route('register')->with(['error' => $message]);
+    }
+
+    private function redirectToRegisterTab(Request $request)
+    {
+        return redirect()->route('login', array_filter([
+            'tab'      => 'register',
+            'redirect' => $request->redirect,
+        ], static fn ($value) => !is_null($value) && $value !== ''));
     }
 
     private function getExistOrCreateGuestUser($user_phone)
@@ -320,6 +330,20 @@ class RegisterController extends Controller
     private function isGetOTP($type_of_otp): bool
     {
         return $type_of_otp == OTPService::GET_OTP ;
+    }
+
+    private function redirectToPasswordResetForm(User $user)
+    {
+        PasswordReset::where('user_id', $user->id)->delete();
+
+        $token = Str::random(64);
+
+        $user->resetToken()->create(['token' => $token]);
+
+        return redirect()->route('password.reset', [
+            'token' => $token,
+            'id' => $user->id,
+        ]);
     }
 
     private function handelGetOTPFromUser($active_token_row, $receiver_item)

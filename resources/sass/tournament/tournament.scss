@@ -459,17 +459,23 @@
 
 		/* Outer Container Pill Bar */
 		.tab-title-right {
-			display: inline-flex;
+			display: flex;
 			align-items: center;
-			background-color: #121316; /* Default Dark Mode container */
+			background-color: rgba(28, 26, 26, 0.56); /* Default Dark Mode container */
 			border-radius: 12px;
-			padding: 4px;
-			//gap: 4px;
+			padding: 4.5px;
+			gap: 4.5px;
 			direction: rtl;
 			width: 100%;
+			min-height: 42px;
+			overflow-x: auto;
+			scrollbar-width: none;
+			&::-webkit-scrollbar {
+				display: none;
+			}
 			/* Light Mode Container Override */
 			body.light-mode & {
-				background-color: #f5f6f8;
+				background-color: #f5f5f5;
 			}
 		}
 
@@ -478,20 +484,32 @@
 			display: inline-flex;
 			align-items: center;
 			justify-content: center;
-			padding: 8px 18px;
+			padding: 0 16px;
+			height: 33px;
+			min-height: 33px;
 			border-radius: 8px;
+			font-family: var(--font-family-yekan, "Yekan Bakh FaNum VF", Tahoma, sans-serif);
 			font-size: 14px;
-			font-weight: 500;
-			color: #a0a5ad; /* Inactive text color (Dark mode) */
+			font-weight: 450;
+			line-height: 20px;
+			color: #f7f7f7; /* Inactive text color (Dark mode) */
 			cursor: pointer;
 			transition: all 0.2s ease-in-out;
 			user-select: none;
 			white-space: nowrap;
-			margin-left: 0; /* Reset previous 50px margin */
-			width: 10%;
+			margin-left: 0;
+			flex: 1 0 auto;
+			width: auto;
+
+			&::before,
+			&::after {
+				display: none !important;
+				content: none !important;
+			}
+
 			/* Light Mode Inactive Tabs */
 			body.light-mode & {
-				color: #525866;
+				color: #181d27;
 			}
 
 			/* Hover States */
@@ -499,21 +517,22 @@
 				color: #ffffff;
 
 				body.light-mode & {
-					color: #0d121c;
+					color: #000000;
 				}
 			}
 
 			/* Active Tab State */
 			&.active {
-				background-color: #f1f3f5; /* Light pill in dark mode */
-				color: #121316;
-				font-weight: 700;
-				box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+				background-color: #f0f0f1; /* Light pill in dark mode */
+				color: #13161b;
+				font-weight: 600;
+				box-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
 
 				/* Light Mode Active State */
 				body.light-mode & {
-					background-color: #191d24; /* Dark pill in light mode */
-					color: #ffffff;
+					background-color: #181d27; /* Dark pill in light mode */
+					color: #fafafa;
+					box-shadow: none;
 				}
 			}
 		}
@@ -1551,9 +1570,9 @@
 
 	&__text {
 		color: var(--text-primary);
-		font-size: 18px;
-		font-weight: 700;
-		text-align: justify;
+		font-size: 14px;
+		font-weight: 400;
+		text-align: right;
 		line-height: 28px;
 		//margin-bottom: 24px;
 		* {
@@ -2309,6 +2328,9 @@
 	height: 100%;
 	direction: rtl;
 	transition: transform 0.3s ease, box-shadow 0.3s ease;
+	will-change: transform;
+	backface-visibility: hidden;
+	-webkit-backface-visibility: hidden;
 
 	&:hover {
 		transform: translateY(-4px);
@@ -2406,7 +2428,7 @@
 
 		> div {
 			display: flex;
-			align-items: center;
+			align-items: normal;
 			gap: 6px;
 		}
 
@@ -2746,13 +2768,15 @@ body.light-mode {
 }
 
 .match-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(344px, 344px));
+	display: flex;
+	flex-wrap: wrap;
 	justify-content: center;
 	gap: 16px;
 }
 
 .match-card {
+	flex: 1 1 344px;
+	max-width: 344px;
 	min-width: 0;
 	overflow: hidden;
 	border: 0;
@@ -2784,7 +2808,8 @@ body.light-mode {
 	width: 32px;
 	height: 32px;
 	flex: 0 0 32px;
-	object-fit: contain;
+	border-radius: 50%;
+	object-fit: cover;
 }
 
 .team-name {
@@ -2823,21 +2848,13 @@ body.light-mode {
 	text-align: center;
 }
 
-.match-grid.single .match-card { grid-column: 2; }
-.match-grid.five .match-card:nth-child(4) { grid-column: 1; transform: translateX(-50%); }
-.match-grid.five .match-card:nth-child(5) { grid-column: 2; transform: translateX(-50%); }
-
 @media (max-width: 1063.98px) {
 	.tournament-board { padding-inline: 16px; }
-	.match-grid { grid-template-columns: repeat(2, minmax(0, 344px)); }
-	.match-grid.single .match-card { grid-column: auto; }
-	.match-grid.five .match-card:nth-child(4),
-	.match-grid.five .match-card:nth-child(5) { grid-column: auto; transform: none; }
 }
 
 @media (max-width: 735px) {
 	.tournament-board { padding-inline: 12px; }
 	.rounds { gap: 32px; }
-	.match-grid { grid-template-columns: minmax(0, 344px); }
+	.match-card { flex-basis: 100%; }
 	.schedule-theme-toggle { bottom: 12px; left: 12px; }
 }

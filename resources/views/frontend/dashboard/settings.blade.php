@@ -252,7 +252,7 @@
                         {{--<span class="icon icon-folder"></span>--}}
                         {{--<span>انتخاب تصویر</span>--}}
                     {{--</div>--}}
-                    {{--<input type="file" name="avatar" id="filechooser" accept=".png,.jpg,.jpeg">--}}
+                    {{--<input type="file" name="avatar" id="filechooser" accept=".png,.jpg,.jpeg,.gif,.webp">--}}
                 {{--</div>--}}
                 {{--<div class="bio-textarea">--}}
                     {{--<textarea name="biography" id="bio-textarea" rows="4" placeholder="بیوگرافی خود را وارد نمایید ...">{{$user->biography()}}</textarea>--}}
@@ -333,7 +333,7 @@
                                 <span class="icon icon-folder"></span>
                                 <span>انتخاب تصویر</span>
                             </div>
-                            <input type="file" name="avatar" id="filechooser" accept=".png,.jpg,.jpeg">
+                            <input type="file" name="avatar" id="filechooser" accept=".png,.jpg,.jpeg,.gif,.webp">
                         </div>
 
                         <div class="step-buttons">
@@ -1093,22 +1093,15 @@
 
             $(document).on("click", '.confirmable', function (e) {
                 e.preventDefault();
-                Swal.fire({
-                    title: 'آیا از ذخیره فرم اطمینان دارید؟',
-                    text: 'در صورت تایید، بعضی از موارد قابل ویرایش نیستند. \n' +
-
-                        'لطفا تمامی ورودی ها را با دقت بررسی کنید',
-                    icon: 'info',
-                    showCancelButton: true,
-                    confirmButtonText: 'تأیید',
-                    cancelButtonText: 'ویرایش',
-                    customClass: {
-                        popup: 'swal2-rtl'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $(this).parents('form').submit();
-
+                const $form = $(this).parents('form');
+                showDashConfirm({
+                    title: 'آیا از ذخیره فرم اطمینان دارید؟ در صورت تایید، بعضی از موارد قابل ویرایش نیستند.',
+                    confirmText: 'تأیید',
+                    cancelText: 'ویرایش',
+                    danger: false,
+                }).then((confirmed) => {
+                    if (confirmed) {
+                        $form.submit();
                     }
                 });
             });

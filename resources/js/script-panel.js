@@ -16,12 +16,10 @@ $(document).ready(() => {
         $('.header-search button').removeClass('serach-cat-tournament');
     });
     $(document).on('click', function (e) {
-
-        if ($('.header-panel__menu-login-panel').hasClass("open") == true) {
-            console.log('test')
-            // Check if the click is outside both the menu and the trigger button
+        if ($('.header-panel__menu-login-panel').hasClass("open")) {
             if (!$(e.target).closest('.header-panel__menu-login-panel').length &&
-                !$(e.target).closest('.header-panel__name-login-panel').length) {
+                !$(e.target).closest('.header-panel__name-login-panel').length &&
+                !$(e.target).closest('.header-panel__pic-login-panel').length) {
                 $('.header-panel__menu-login-panel').removeClass("open").slideUp();
             }
         }
@@ -244,7 +242,7 @@ $(document).ready(() => {
             $(attachHtml).insertBefore('.attach-desc');
 
         } else {
-            Swal.fire('بیش از 10 مورد نمیتوانید اضافه کنید')
+            showDashToast('info', 'بیش از 10 مورد نمیتوانید اضافه کنید')
         }
     });
 
@@ -475,6 +473,7 @@ $(function () {
 });
 
 $('.header-panel__name-login-panel').on('click', function (e) {
+    e.stopPropagation();
     if($('.header-panel__menu-login-panel').hasClass("open") == false)
         $('.header-panel__menu-login-panel').addClass("open").slideDown();
     else
@@ -506,10 +505,7 @@ function validateStep(step) {
         }
     });
     if(!valid){
-        Toast.fire({
-            icon: 'error',
-            title: 'لطفاً تمام فیلدهای الزامی را پر کنید.'
-        });
+        showDashToast('error', 'لطفاً تمام فیلدهای الزامی را پر کنید.');
     }
     return valid;
 }

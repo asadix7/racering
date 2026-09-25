@@ -13,8 +13,111 @@ var userChatStatus = "all";
 const searchParams = new URLSearchParams(window.location.search);
 let isFirstLoad = true; //
 let isSending = false; // برای بررسی ارسال پیام
-var myFile = "";
+var myFile = null;
 var FileType = "";
+let activePendingId = null;
+window.activeUploadXhr = null;   // jqXHR of the current in-flight file upload
+
+function composerElements() {
+    return {
+        form: $("#send-message-form"),
+        textarea: $("#input-message-text"),
+        attachContainer: $(".attach-container"),
+        composerPanel: $(".composer-panel"),
+        sendButton: $(".send-message-button"),
+        fileInput: $("#file"),
+    };
+}
+
+function setSendingState(sending) {
+    isSending = sending;
+    const { form, sendButton } = composerElements();
+    form.toggleClass("is-sending", sending);
+    sendButton.prop("disabled", sending);
+}
+
+function autoResizeTextarea() {
+    const { textarea } = composerElements();
+    const el = textarea.get(0);
+    if (!el) {
+        return;
+    }
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 120) + "px";
+}
+
+function closeAttachPanel() {
+    const { attachContainer, composerPanel, fileInput } = composerElements();
+    composerPanel.removeClass("is-dragover attach-open");
+    attachContainer.stop(true).slideUp(250);
+    fileInput.val("");
+}
+
+function toggleAttachPanel() {
+    const { attachContainer, composerPanel } = composerElements();
+    attachContainer.stop(true).slideToggle(250, function () {
+        if ($(this).is(":visible")) {
+            $(this).css("display", "flex");
+        }
+        composerPanel.toggleClass("attach-open", $(this).is(":visible"));
+    });
+}
+
+function detectFileType(file) {
+    if (!file) {
+        return "document";
+    }
+
+    const mime = (file.type || "").toLowerCase();
+    const fileNameParts = (file.name || "").split(".");
+    const ext = (fileNameParts.length ? fileNameParts.pop() : "").toLowerCase();
+
+    if (mime.startsWith("image/") || ["jpg", "jpeg", "png", "gif"].includes(ext)) {
+        return "photo";
+    }
+    if (mime.startsWith("video/") || ["mp4", "mkv", "avi", "mpg", "mpeg", "mov", "3gp"].includes(ext)) {
+        return "video";
+    }
+    if (mime.startsWith("audio/") || ["mp3", "wav", "aac", "ogg", "flac", "m4a", "oga"].includes(ext)) {
+        return "audio";
+    }
+
+    return "document";
+}
+
+function clearComposer() {
+    const { textarea } = composerElements();
+    textarea.val("");
+    autoResizeTextarea();
+    myFile = null;
+    FileType = "";
+    closeAttachPanel();
+}
+
+function isTouchDevice() {
+    return window.matchMedia("(pointer: coarse)").matches;
+}
+
+function syncViewportOffset() {
+    if (!window.visualViewport) {
+        return;
+    }
+
+    const keyboardInset = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop);
+    document.documentElement.style.setProperty("--chat-keyboard-offset", `${keyboardInset}px`);
+}
+
+function focusComposerIntoView() {
+    const { textarea } = composerElements();
+    const el = textarea.get(0);
+    if (!el) {
+        return;
+    }
+
+    window.setTimeout(function () {
+        el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 150);
+}
 
 $(function () {
 
@@ -64,31 +167,30 @@ $(function () {
     // });
 });
 $(function () {
-
-    $(".btn-attach").click(function () {
-        $(".input-message").slideToggle("fast");
-        $(".emoji-panel").toggleClass("unvisible");
-        $(".attach-container").slideToggle("fast", function () {
-            if ($(this).is(":visible")) {
-                $(this).css("display", "flex");
-                // پاک‌سازی فایل و مقدار متغیر هنگام باز شدن
-                myFile = "";
-                $("#file").val("");
-            }
-        });
+    $(".btn-attach").on("click keydown", function (e) {
+        if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") {
+            return;
+        }
+        e.preventDefault();
+        if (isSending) {
+            return;
+        }
+        toggleAttachPanel();
     });
+});
 
-});
-new EmojiPicker({
-    trigger: [
-        {
-            selector: ".emoji-panel",
-            insertInto: ".input-message",
-        },
-    ],
-    closeButton: true,
-    specialButtons: "#dd293fff",
-});
+if (document.querySelector(".emoji-panel")) {
+    new EmojiPicker({
+        trigger: [
+            {
+                selector: ".emoji-panel",
+                insertInto: ".input-message",
+            },
+        ],
+        closeButton: true,
+        specialButtons: "#dd293fff",
+    });
+}
 
 document.addEventListener('DOMContentLoaded', (event) => {
     if (document.querySelector('ul.user-all')) {
@@ -99,6 +201,77 @@ document.addEventListener('DOMContentLoaded', (event) => {
     }
 
 
+});
+
+$(function () {
+    const { textarea, composerPanel } = composerElements();
+
+    autoResizeTextarea();
+
+    textarea.on("input", autoResizeTextarea);
+    textarea.on("focus", function () {
+        syncViewportOffset();
+        focusComposerIntoView();
+    });
+    textarea.on("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey && !isTouchDevice()) {
+            e.preventDefault();
+            $("#send-message-form").trigger("submit");
+        }
+    });
+
+    if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", syncViewportOffset);
+        window.visualViewport.addEventListener("scroll", syncViewportOffset);
+        syncViewportOffset();
+    }
+
+    // Drag-and-drop on the full chat area for a better UX
+    var dragCounter = 0;
+    var $dropOverlay = $("#chat-drop-overlay");
+    var $chatArea = $(".chat-history");
+
+    $chatArea.on("dragenter", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dragCounter++;
+        if (dragCounter === 1) {
+            $dropOverlay.addClass("is-active");
+        }
+    });
+
+    $chatArea.on("dragover", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    });
+
+    $chatArea.on("dragleave", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dragCounter--;
+        if (dragCounter <= 0) {
+            dragCounter = 0;
+            $dropOverlay.removeClass("is-active");
+        }
+    });
+
+    $chatArea.on("drop", function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        dragCounter = 0;
+        $dropOverlay.removeClass("is-active");
+        const originalEvent = e.originalEvent || {};
+        const dataTransfer = originalEvent.dataTransfer || {};
+        const file = dataTransfer.files ? dataTransfer.files[0] : null;
+        if (!file) return;
+        if (typeof window.chatDropSend === "function") {
+            window.chatDropSend(file);
+        } else {
+            myFile = file;
+            FileType = detectFileType(file);
+            autoSendFile();
+        }
+    });
 });
 
 
@@ -209,6 +382,12 @@ function afterLoadChatsMain(ChatListStatus) {
 function loadUserWithUrl(){
     if(searchParams.has('chat_id')){
          currentChatId =   searchParams.get('chat_id');
+
+        if (window.innerWidth <= 768) {
+            $(".sidebar").removeClass("active");
+            $(".chat-history").addClass("chat-history--visible");
+        }
+
         selectChatDataFormChatlist(currentChatId)
     }
 }
@@ -266,7 +445,7 @@ function  updateLastMessageSeenStatus(lastMessageData){
     let lastMessageID =lastMessageData.id ;
     let lastMessageSeenStatus =lastMessageData.seen ;
     let isme =lastMessageData.Isme ;
-    let chatCard = $(`[data-id='${lastMessageID}']`);
+    let chatCard = $(`[data-msg-id='${lastMessageID}']`);
     chatCard.data("seen", lastMessageSeenStatus);
 
     tickCountTemplate =   manageMessagesTick(isme,lastMessageSeenStatus)
@@ -332,20 +511,26 @@ function selectChatDataFormChatlist(currentChatId){
     let userData = userListChats.filter(
         (user) => user.chat_id == currentChatId
     );
-    $(`li[data-id=${currentChatId}]`).css("background-color:red")
+    if (!userData.length) {
+        return;
+    }
 
+    $("#current_chat_id").val(currentChatId);
     changeUserTopData(userData[0]);
+    $(`.user-card[data-id="${currentChatId}"] .unread`).remove();
     fetchMessagesUser(currentChatId);
 }
 
 
-function changeUserTopData({ displayName, avatar, isOnline, lastSeen }) {
+function changeUserTopData({ displayName, avatar, isOnline, lastSeen, id, username: uname }) {
     let userInfo = $(".user-info");
-    let profile = userInfo.find("img");
     let username = userInfo.find("h2");
     let status = $(userInfo.find("span")[1]);
-    console.log(status)
-    profile.attr("src", avatar);
+    var profileUrl = uname ? "/dashboard/u/" + uname : "#";
+
+    $("#chat-header-avatar").attr("src", avatar);
+    $("#chat-header-avatar-link").attr("href", profileUrl);
+    $("#chat-header-name-link").attr("href", profileUrl);
     username.text(displayName);
 
     isOnline
@@ -363,6 +548,7 @@ function fetchMessagesUser(ChatId) {
 
             let messages = result.messages || [];
             appendMessageInHistory(messages);
+            markVisibleMessagesAsSeen();
         },
         error(error) {},
     });
@@ -436,15 +622,13 @@ function ChatCardComponent(msg) {
             break;
 
         case "photo":
-            messageHandle = `<img src="${message[contentType].preview}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;">
-                             <a class="media-download" target="_blank" href="${message[contentType].original}"><i class="icon-download-under-border"></i></a>`;
+            messageHandle = `<img src="${message[contentType].preview}" alt="" class="chat-media-thumb" data-original="${message[contentType].original}">`;
             break;
 
         case "video":
-            messageHandle = `
-                <video controls style="display:block;width:100%;height:100%;object-fit:cover;">
-                    <source src="${message.original}" type="video/mp4">
-                </video>`;
+            messageHandle = `<div class="chat-video-thumb" data-src="${message[contentType] ? message[contentType].original : message.original}">
+                                <i class="fa fa-play-circle chat-video-play-icon"></i>
+                             </div>`;
             break;
 
         case "audio":
@@ -456,7 +640,7 @@ function ChatCardComponent(msg) {
             messageHandle = `
                 <div class="audio-player-wrapper">
                     <button class="btn-audio-toggle" type="button">
-                        <i class="fa fa-play"></i>
+                        <img class="audio-toggle-icon" src="/assets/img/play-circle-bold.svg" alt="">
                     </button>
                     <div class="audio-waveform">
                         ${waveformBars}
@@ -466,13 +650,17 @@ function ChatCardComponent(msg) {
             `;
             break;
 
-        case "document":
-            messageHandle = `
-                <a href="${message.original}" target="_blank" download>
-                    <i class="icon-file"></i> <strong>دانلود فایل</strong>
-                </a>
-                <small>(${(message.size / 1024).toFixed(1)} KB)</small>`;
+        case "document": {
+            const docUrl = message.original || "";
+            const docName = message.name || decodeURIComponent(docUrl.split("/").pop()) || "فایل";
+            const docSize = message.size ? `<small>(${(message.size / 1024).toFixed(1)} KB)</small>` : "";
+            messageHandle = `<a class="chat-doc-link" href="${docUrl}" download="${docName}" target="_blank" rel="noopener noreferrer">
+                <i class="icon-file"></i>
+                <span class="chat-doc-name">${docName}</span>
+                ${docSize}
+            </a>`;
             break;
+        }
 
         default:
             messageHandle = `<span>نوع ناشناخته</span>`;
@@ -490,7 +678,7 @@ function ChatCardComponent(msg) {
                         <span class="status ${seen ? 'read' : ''}">${tickTemplate}</span>
                     </div>`;
 
-    return `<div class="chat-card ${isMe ? "me" : "user"} ${!onlyText ? "w-50" : ""} ${audioClass} ${mediaClass}" data-id="voice-message-${id}" data-seen="${seen}">
+    return `<div class="chat-card ${isMe ? "me" : "user"} ${!onlyText ? "w-50" : ""} ${audioClass} ${mediaClass}" data-id="voice-message-${id}" data-msg-id="${id}" data-seen="${seen}">
                 <span class="message ${!onlyText ? "full-width" : ""}">${messageHandle}</span>
                 ${footer}
             </div>`;
@@ -514,23 +702,36 @@ function isScrolledIntoView(elem) {
 }
 
 
-$(".chat-history__body").on("scroll click", function () {
+function markVisibleMessagesAsSeen() {
+    const container = $(".chat-history__body");
+    const top = container.scrollTop();
+    const bottom = top + container.innerHeight();
 
-        if (isPartiallyVisible($(this))) {
-            let seen = $(this).data("seen");
-            let userMessage = $(this).hasClass("user");
-            if (!seen && userMessage) {
-                seenMessageRequest(
-                    $(this).data("id"),
-                    currentChatId,
-                    function (data) {
-                        let chatCard = $(`[data-id='${data}']`);
-                        chatCard.data("seen", 1);
-                        chatCard.find(".status").addClass("read");
-                    }
-                );
-            }
+    container.find(".chat-card.user").each(function () {
+        const card = $(this);
+        const alreadySeen = parseInt(card.data("seen"), 10) === 1;
+        if (alreadySeen || card.data("requestingSeen")) {
+            return;
         }
+
+        const offsetTop = this.offsetTop;
+        const offsetBottom = offsetTop + $(this).outerHeight();
+        const isVisible = offsetBottom >= top && offsetTop <= bottom;
+
+        if (isVisible) {
+            card.data("requestingSeen", true);
+            seenMessageRequest(card.data("msg-id"), currentChatId, function (data) {
+                let chatCard = $(`[data-msg-id='${data}']`);
+                chatCard.data("seen", 1);
+                chatCard.data("requestingSeen", false);
+                chatCard.find(".status").addClass("read").html(`<i class="fa fa-check-double"></i>`);
+            });
+        }
+    });
+}
+
+$(".chat-history__body").on("scroll click", function () {
+    markVisibleMessagesAsSeen();
 });
 
 function seenMessageRequest(messageID, chatID, callback) {
@@ -605,127 +806,239 @@ $(document).on("click",".choose-file",function (e) {
     inputFile[0].click();
 });
 
-$("#chat-search").keyup(function (){
-    var text = $(this).val();
-    if (text.length > 2){
-        $("#chat-search-box").fadeIn(200);
-        let url = `/api/users/search?username=${text}`;
-        $.ajax({
-            url: url,
-            type: "GET",
-            dataType: "json",
-            success: function (result) {
-                let html = "<div>";
-                for(var i = 0; i < result.users.length; i++){
-                    var user = result.users[i];
-                    html += "<h6 class='chat-search-user' style='margin: 10px'><a href='/api/chat/create/"+user.id+"'>"+user.displayName+"</a></h6><hr>";
-                }
-                html+="</div>";
-                $("#chat-search-box").html(html);
-            },
-            error(error) {},
+let searchTimer = null;
+
+$("#chat-search").on("input", function () {
+    const text = $(this).val().trim();
+
+    if (!text) {
+        closeSearchBox();
+        updateUserList(userListChats); // restore full list
+        return;
+    }
+
+    // Instant client-side filter of loaded chats
+    const matched = userListChats.filter(u =>
+        u.displayName && u.displayName.includes(text)
+    );
+    renderSearchResults(matched, text);
+
+    // Also hit the API for new users (debounced)
+    clearTimeout(searchTimer);
+    if (text.length >= 2) {
+        searchTimer = setTimeout(function () {
+            $.ajax({
+                url: `/api/users/search?username=${encodeURIComponent(text)}`,
+                type: "GET",
+                dataType: "json",
+                success: function (result) {
+                    // Merge API results with chat-list matches, dedup by id
+                    const existingIds = new Set(matched.map(u => String(u.chat_id).split('_').pop()));
+                    const newUsers = (result.users || []).filter(u => !existingIds.has(String(u.id)));
+                    renderSearchResults(matched, text, newUsers);
+                },
+                error: function () {},
+            });
+        }, 300);
+    }
+});
+
+function renderSearchResults(chatMatches, query, newUsers = []) {
+    const box = $("#chat-search-box");
+
+    if (!chatMatches.length && !newUsers.length) {
+        box.html(`<div class="search-empty">نتیجه‌ای یافت نشد</div>`);
+        box.fadeIn(150);
+        return;
+    }
+
+    let html = "";
+
+    chatMatches.forEach(u => {
+        const name = highlightMatch(u.displayName, query);
+        html += `<div class="search-result-item" data-chat-id="${u.chat_id}">
+                    <div class="search-result-item__avatar">
+                        <img src="${u.avatar}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                    </div>
+                    <div class="search-result-item__name">${name}</div>
+                 </div>`;
+    });
+
+    if (newUsers.length) {
+        if (chatMatches.length) {
+            html += `<div class="search-divider">مخاطبان جدید</div>`;
+        }
+        newUsers.forEach(u => {
+            const name = highlightMatch(u.displayName, query);
+            html += `<div class="search-result-item" data-new-user-id="${u.id}">
+                        <div class="search-result-item__avatar">
+                            <img src="${u.avatar || '/assets/img/default.jpg'}" alt="">
+                        </div>
+                        <div class="search-result-item__name">${name}</div>
+                     </div>`;
         });
-        console.log(text);
-    }else {
-        $("#chat-search-box").fadeOut(200);
+    }
+
+    box.html(html).fadeIn(150);
+}
+
+function highlightMatch(text, query) {
+    if (!query) return text;
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+}
+
+function closeSearchBox() {
+    $("#chat-search-box").fadeOut(100).html("");
+    clearTimeout(searchTimer);
+}
+
+// Click on a matched existing chat
+$(document).on("click", ".search-result-item[data-chat-id]", function () {
+    const chatId = $(this).data("chat-id");
+    $("#chat-search").val("");
+    closeSearchBox();
+    updateUserList(userListChats);
+    // Simulate clicking that user card
+    $(`.user-card[data-id="${chatId}"]`).trigger("click");
+});
+
+// Click on a new user (start chat)
+$(document).on("click", ".search-result-item[data-new-user-id]", function () {
+    const userId = $(this).data("new-user-id");
+    window.location.href = `/api/chat/create/${userId}`;
+});
+
+// Close search box when clicking outside
+$(document).on("click", function (e) {
+    if (!$(e.target).closest(".sidebar__top").length) {
+        closeSearchBox();
+    }
+});
+
+// Close on Escape
+$(document).on("keydown", function (e) {
+    if (e.key === "Escape") {
+        $("#chat-search").val("");
+        closeSearchBox();
+        updateUserList(userListChats);
     }
 });
 
 
 $("#send-message-form").submit(function (e) {
-
     e.preventDefault();
 
-    if (isSending) {
+    if (isSending || !currentChatId) {
         return;
     }
 
-    if (currentChatId) {
-        const inputMessage = $("#input-message-text");
-        const inputMessageDisplay = inputMessage.css("display");
-        isSending = true; // قبل از ارسال، ارسال را غیر فعال می‌کنیم
+    const inputMessageText = $("#input-message-text").val().trim();
 
+    if (myFile) {
+        autoSendFile();
+        return;
+    }
 
-        const resetSending = function () { isSending = false; };
+    if (!inputMessageText) {
+        return;
+    }
 
-        if (inputMessageDisplay == "none") {
-            sendMessage(
-                { type: FileType, body: myFile },
-                function (data) { addNewMessageToHistory(data); isSending = false; },
-                resetSending
-            );
-        } else {
-            const inputMessageText = inputMessage.val();
-            sendMessage(
-                { body: inputMessageText },
-                function (data) { addNewMessageToHistory(data); isSending = false; },
-                resetSending
-            );
+    const pendingId = "pending-" + Date.now();
+    activePendingId = pendingId;
+    $(".chat-history__body").append(buildPendingTextBubble(pendingId, inputMessageText));
+    $(".chat-history__body").scrollTop($(".chat-history__body")[0].scrollHeight);
+
+    setSendingState(true);
+    showLoader();
+
+    sendMessage(
+        { body: inputMessageText },
+        function (data) {
+            $(`#${pendingId}`).remove();
+            activePendingId = null;
+            addNewMessageToHistory(data);
+            clearComposer();
+            setSendingState(false);
+            closeLoader();
+            focusComposerIntoView();
+        },
+        function () {
+            $(`#${pendingId}`).remove();
+            activePendingId = null;
+            setSendingState(false);
+            closeLoader();
         }
-    }
-    else{
-        console.error("Invalid currentChatId TO Send Message:", currentChatId);
-        return;
-    }
+    );
 });
 
 function readURL(e) {
-    myFile = "";
     if (this.files && this.files[0]) {
         myFile = this.files[0];
-        FileType = $("#file").attr("data-type") || "document";
-        console.log("[readURL] file:", myFile.name, "type:", FileType, "currentChatId:", currentChatId);
+        FileType = $("#file").attr("data-type") || detectFileType(myFile);
         autoSendFile();
-    } else {
-        console.log("[readURL] no file selected");
     }
 }
 
 function autoSendFile() {
-    console.log("[autoSendFile] currentChatId:", currentChatId, "myFile:", myFile ? myFile.name : "empty", "isSending:", isSending);
     if (!currentChatId || !myFile || isSending) {
-        console.warn("[autoSendFile] aborted - guard failed");
         return;
     }
 
-    // Close attach panel, restore text input
-    $(".attach-container").slideUp("fast");
-    $(".input-message").slideDown("fast");
-    $(".emoji-panel").removeClass("unvisible");
+    const validationError = validateFileBeforeSend(myFile, FileType);
+    if (validationError) {
+        showChatError(validationError);
+        myFile = null;
+        return;
+    }
 
-    // Insert pending (uploading) bubble immediately
+    closeAttachPanel();
+
     const pendingId = "pending-" + Date.now();
     const pendingBubble = buildPendingBubble(pendingId, myFile, FileType);
     const historyContainer = $(".chat-history__body");
     historyContainer.append(pendingBubble);
     historyContainer.scrollTop(historyContainer[0].scrollHeight);
 
-    isSending = true;
+    activePendingId = pendingId;
+    setSendingState(true);
+    showLoader();
     const fileToSend = myFile;
     const typeToSend = FileType;
-    myFile = "";
-    FileType = "";
-    $("#file").val("");
+    clearComposer();
 
-    console.log("[autoSendFile] calling sendMessage type:", typeToSend);
-    sendMessage(
+    window.activeUploadXhr = sendMessage(
         { type: typeToSend, body: fileToSend },
         function (data) {
-            console.log("[autoSendFile] success, data:", data);
             $(`#${pendingId}`).remove();
-            try {
-                addNewMessageToHistory(data);
-            } catch(e) {
-                console.error("[autoSendFile] addNewMessageToHistory threw:", e);
-            }
-            isSending = false;
+            activePendingId = null;
+            addNewMessageToHistory(data);
+            setSendingState(false);
+            closeLoader();
         },
-        function (err) {
+        function () {
             $(`#${pendingId}`).remove();
-            isSending = false;
-            console.error("[autoSendFile] upload AJAX failed:", err.status, err.responseText);
+            activePendingId = null;
+            setSendingState(false);
+            closeLoader();
+        },
+        function (pct) {
+            const $b = $(`#${pendingId}`);
+            $b.find(".upload-pct").text(pct + "%");
+            $b.find(".upload-progress-bar").css("width", pct + "%");
         }
     );
+}
+
+function buildPendingTextBubble(id, text) {
+    return `<div id="${id}" class="chat-card me pending-upload pending-upload--text">
+                <span class="message">${text}</span>
+                <div class="upload-spinner"><i class="fa fa-spinner fa-spin"></i></div>
+                <div class="message-footer">
+                    <span class="date">در حال ارسال...</span>
+                    <span class="status"></span>
+                </div>
+            </div>`;
 }
 
 function buildPendingBubble(id, file, type) {
@@ -734,11 +1047,39 @@ function buildPendingBubble(id, file, type) {
 
     if (type === "photo") {
         const localURL = URL.createObjectURL(file);
-        previewHTML = `<img src="${localURL}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;filter:brightness(0.65);">`;
+        previewHTML = `<div class="pending-media-preview">
+                            <img src="${localURL}" alt="">
+                            <span class="pending-media-loader"><img class="pending-media-loader__icon" src="/assets/img/upload-cancel-photo.svg" alt=""></span>
+                        </div>`;
     } else if (type === "video") {
-        previewHTML = `<div class="pending-file-info"><i class="fa fa-film"></i></div>`;
+        const localURL = URL.createObjectURL(file);
+        previewHTML = `<div class="pending-media-preview pending-media-preview--video">
+                            <video src="${localURL}" muted playsinline preload="metadata"></video>
+                            <span class="pending-media-loader"><img class="pending-media-loader__icon" src="/assets/img/upload-cancel-photo.svg" alt=""></span>
+                        </div>`;
     } else if (type === "audio") {
-        previewHTML = `<div class="pending-file-info"><i class="fa fa-music"></i><span>${file.name}</span></div>`;
+        let waveformBars = "";
+        for (let i = 1; i <= 40; i++) {
+            let styleNum = (i % 4) === 0 ? 4 : (i % 4);
+            waveformBars += `<span class="wave-bar style-${styleNum}"></span>`;
+        }
+        return `<div id="${id}" class="chat-card me w-50 standard-audio-player pending-upload">
+                    <span class="message full-width">
+                        <div class="audio-player-wrapper">
+                            <button class="btn-audio-toggle" type="button">
+                                <img class="audio-toggle-icon" src="/assets/img/upload-cancel.svg" alt="">
+                            </button>
+                            <div class="audio-waveform">
+                                ${waveformBars}
+                            </div>
+                        </div>
+                    </span>
+                    <div class="upload-spinner"><i class="fa fa-spinner fa-spin"></i></div>
+                    <div class="message-footer">
+                        <span class="date upload-progress-label">در حال ارسال... <span class="upload-pct">0%</span></span><div class="upload-progress-bar-wrap"><div class="upload-progress-bar"></div></div>
+                        <span class="status"></span>
+                    </div>
+                </div>`;
     } else {
         previewHTML = `<div class="pending-file-info"><i class="fa fa-file"></i><span>${file.name}</span></div>`;
     }
@@ -747,32 +1088,105 @@ function buildPendingBubble(id, file, type) {
                 <span class="message ${!isMedia ? "full-width" : ""}">${previewHTML}</span>
                 <div class="upload-spinner"><i class="fa fa-spinner fa-spin"></i></div>
                 <div class="message-footer ${isMedia ? "message-footer--overlay" : ""}">
-                    <span class="date">در حال ارسال...</span>
+                    <span class="date upload-progress-label">در حال ارسال... <span class="upload-pct">0%</span></span><div class="upload-progress-bar-wrap"><div class="upload-progress-bar"></div></div>
                     <span class="status"></span>
                 </div>
             </div>`;
 }
 
+const FILE_MAX_MB = 20;
+const FILE_ACCEPT = {
+    photo:    { exts: ["jpg","jpeg","png","gif"],                           label: "تصویر (JPG، PNG، GIF)" },
+    video:    { exts: ["mp4","mkv","avi","mpg","mpeg","mov","3gp"],         label: "ویدئو (MP4، MKV، AVI …)" },
+    audio:    { exts: ["mp3","wav","aac","ogg","flac","m4a","oga"],         label: "صوت (MP3، WAV، AAC …)" },
+    document: { exts: ["pdf","doc","docx","gz","zip","rar","7z","ppt","pptx","svg","tar","txt","csv"], label: "فایل (PDF، ZIP، DOC …)" },
+};
+
+function showChatError(msg) {
+    showDashToast('error', msg);
+}
+
+function validateFileBeforeSend(file, type) {
+    if (!file) return null;
+    const mb = file.size / 1024 / 1024;
+    if (mb > FILE_MAX_MB) {
+        return `حجم فایل (${mb.toFixed(1)} MB) بیشتر از حد مجاز ${FILE_MAX_MB} مگابایت است`;
+    }
+    const info = FILE_ACCEPT[type];
+    if (info) {
+        const ext = (file.name || "").split(".").pop().toLowerCase();
+        if (!info.exts.includes(ext)) {
+            return `فرمت انتخابی پشتیبانی نمی‌شود. فرمت‌های مجاز: ${info.label}`;
+        }
+    }
+    return null;
+}
+
+function parseServerError(xhr, responseJSON) {
+    if (xhr && xhr.status === 413) {
+        return `حجم فایل بیش از حد مجاز سرور است`;
+    }
+    // Laravel validation bag: response.ok === false, response.msg is MessageBag
+    const bag = responseJSON && (responseJSON.msg || responseJSON.message);
+    if (bag) {
+        if (typeof bag === "string") return bag;
+        // MessageBag has a messages object: { field: ["error …"] }
+        const msgs = bag.messages || bag;
+        if (typeof msgs === "object") {
+            const all = Object.values(msgs).flat();
+            if (all.length) {
+                // Map common Laravel messages to Persian
+                const mapped = all.map(m => {
+                    if (/max/.test(m))   return `حجم فایل بیش از ${FILE_MAX_MB} مگابایت است`;
+                    if (/mimes|mime/.test(m)) return `فرمت فایل پشتیبانی نمی‌شود`;
+                    if (/required/.test(m))   return `فایل یا متن ارسال نشده`;
+                    return m;
+                });
+                return mapped.join(" — ");
+            }
+        }
+    }
+    if (xhr && xhr.status >= 500) return "خطای سرور — لطفاً دوباره امتحان کنید";
+    if (xhr && xhr.status === 0)  return "اتصال به سرور برقرار نشد";
+    return "ارسال با خطا مواجه شد";
+}
+
 function sendMessage(
     { type = "text", chat_id = currentChatId, body = null },
     callback,
-    errorCallback
+    errorCallback,
+    onProgress
 ) {
     let data = new FormData();
     data.append(type, body);
     data.append("type", type);
     data.append("chat_id", chat_id);
 
-    $.ajax({
+    let cancelled = false;
+    const jqxhr = $.ajax({
         url: "/api/chat/sendMessage",
         type: "POST",
         data: data,
         processData: false,
         contentType: false,
+        xhr: function () {
+            const xhr = $.ajaxSettings.xhr();
+            if (xhr.upload && onProgress) {
+                xhr.upload.addEventListener("progress", function (e) {
+                    if (e.lengthComputable) {
+                        onProgress(Math.round((e.loaded / e.total) * 100));
+                    }
+                });
+            }
+            return xhr;
+        },
         success: function (response) {
+            window.activeUploadXhr = null;
+            if (cancelled) return;
             const result = response.result;
-            if (!result) {
-                console.error("sendMessage: unexpected response", response);
+            if (!result || result.ok === false) {
+                const msg = parseServerError(null, result || response);
+                showChatError(msg);
                 if (errorCallback) errorCallback(response);
                 return;
             }
@@ -783,10 +1197,16 @@ function sendMessage(
             callback(result);
         },
         error: function (xhr) {
-            console.error("sendMessage AJAX error:", xhr.status, xhr.responseText);
+            window.activeUploadXhr = null;
+            if (cancelled || xhr.statusText === "abort") return;
+            let json = null;
+            try { json = JSON.parse(xhr.responseText); } catch (e) {}
+            showChatError(parseServerError(xhr, json));
             if (errorCallback) errorCallback(xhr);
         },
     });
+    jqxhr.cancel = function () { cancelled = true; jqxhr.abort(); };
+    return jqxhr;
 }
 
 function addNewMessageToHistory(data) {
@@ -794,8 +1214,6 @@ function addNewMessageToHistory(data) {
     let historyContainer = $(".chat-history__body");
 
     if (!data || !data.message) {
-        console.error(data);
-
         console.error("Invalid data passed to addNewMessageToHistory:", data);
         return;
     }
@@ -809,8 +1227,14 @@ function addNewMessageToHistory(data) {
         historyContainer.append(ChatDaySeparator(normalizedMsg));
     }
 
-    historyContainer.append(ChatCardComponent(normalizedMsg));
+    const cardHtml = ChatCardComponent(normalizedMsg);
+    historyContainer.append(cardHtml);
+    // Re-scroll after any images in the new card finish loading (they start at 0 height)
+    historyContainer.children().last().find('img').on('load error', function () {
+        historyContainer.scrollTop(historyContainer[0].scrollHeight);
+    });
     historyContainer.scrollTop(historyContainer[0].scrollHeight);
+    markVisibleMessagesAsSeen();
 
 }
 
@@ -837,12 +1261,69 @@ if ($(".chat-main").length) {
     privateChannel.bind("newMessage", function ({ message }) {
         handleNewMessagePusher(message);
     });
+
+    privateChannel.bind("messageSeen", function ({ messageId }) {
+        const card = $(`[data-msg-id="${messageId}"]`);
+        if (card.length) {
+            card.data("seen", 1);
+            card.find(".status").addClass("read").html(`<i class="fa fa-check-double"></i>`);
+        }
+    });
+
+    const presenceChannel = pusher.subscribe("presence-online");
+
+    presenceChannel.bind("pusher:member_added", function (member) {
+        updateOnlineStatus(member.id, true);
+    });
+
+    presenceChannel.bind("pusher:member_removed", function (member) {
+        updateOnlineStatus(member.id, false);
+    });
+}
+
+function updateOnlineStatus(userId, isOnline) {
+    const chatId = "User_" + userId;
+
+    // update chat list card dot
+    const card = $(`.user-card[data-id="${chatId}"] .user-card__img`);
+    if (isOnline) {
+        card.addClass("active-user");
+    } else {
+        card.removeClass("active-user");
+    }
+
+    // update header status if this chat is currently open
+    if (currentChatId === chatId) {
+        const status = $(".user-info span").eq(1);
+        if (isOnline) {
+            status.html("<em>آنلاین</em>");
+        } else {
+            // fetch fresh last_seen from already-loaded data
+            const userData = userListChats.find((u) => u.chat_id === chatId);
+            const lastSeen = userData ? userData.lastSeen : "";
+            status.html(`<em>${lastSeen}</em>`);
+        }
+    }
+}
+
+function playNotificationSound() {
+    try {
+        const snd = new Audio("/assets/sounds/notification.mp3");
+        snd.volume = 1;
+        snd.play().catch(() => {});
+    } catch (e) {}
 }
 
 function handleNewMessagePusher({ result }) {
     const { message } = result;
-    message.Isme = message.from == "User_"+getMeID();
+    message.Isme = message.from == "User_" + getMeID();
+
+    if (!message.Isme) {
+        playNotificationSound();
+    }
+
     if (message.from === currentChatId) {
+        // Chat is open — append to history and mark seen immediately
         const data = {
             message: {
                 ...message,
@@ -851,18 +1332,33 @@ function handleNewMessagePusher({ result }) {
             },
         };
         addNewMessageToHistory(data);
-
-        $(".chat-history__body .chat-card.me").each(function () {
-            // برای هر کارت چت با کلاس 'me'، بخش '.status' را پیدا می‌کنیم
-            const statusElement = $(this).find(".status");
-
-            // اگر بخش '.status' پیدا شد، محتوای HTML آن را به دو آیکون 'icon-check' تغییر می‌دهیم
-            if (statusElement.length) {
-                statusElement.html(`<i class="fa fa-check-double"></i>`);
+        markVisibleMessagesAsSeen();
+    } else {
+        // Chat is in the background — bump unread badge and update last message preview
+        const card = $(`.user-card[data-id="${message.from}"]`);
+        if (card.length) {
+            // unread badge
+            let badge = card.find(".unread");
+            if (badge.length) {
+                badge.text(parseInt(badge.text(), 10) + 1);
+            } else {
+                card.find(".user-card__count").append(`<span class="unread">1</span>`);
             }
-        });
-
-
+            // last message preview
+            let preview;
+            if (message.contentType === "text") {
+                preview = typeof message.content === "object"
+                    ? message.content.text
+                    : message.content;
+            } else if (message.contentType === "photo") {
+                preview = "یک تصویر ارسال شده";
+            } else if (message.contentType === "audio") {
+                preview = "یک صوت ارسال شده";
+            } else {
+                preview = "یک فایل ارسال شده";
+            }
+            card.find(".last-message").text(preview);
+        }
     }
 }
 
@@ -882,10 +1378,7 @@ $(".popup-items .item").each(function (index, element) {
 
 function addToArchive() {
     archiveChatRequest(currentChatId, function (messages) {
-        Swal.fire({
-            icon: "success",
-            title: messages,
-        });
+        showDashToast('success', messages);
     });
 }
 
@@ -905,6 +1398,7 @@ $(document).ready(function() {
     // شنود کلیک روی بدنه اصلی چت برای پشتیبانی از پیام‌های داینامیک جدید
     $('.chat-history__body').on('click', '.standard-audio-player .btn-audio-toggle', function(e) {
         e.preventDefault();
+        if ($(this).closest('.pending-upload').length) return; // handled by cancel handler
 
         const $toggleBtn = $(this);
         const $playerCard = $toggleBtn.closest('.standard-audio-player');
@@ -912,7 +1406,6 @@ $(document).ready(function() {
         // پیدا کردن تگ audio بر اساس آیدی ذخیره شده در دیتا یا پیدا کردن تگ داخل خود کارت
         const audioId = $playerCard.attr('data-audio-id') || $playerCard.find('audio').attr('id');
         const audio = document.getElementById(audioId);
-        const $icon = $toggleBtn.find('i');
 
         if (!audio) {
             console.error("فایل صوتی یافت نشد!");
@@ -923,26 +1416,132 @@ $(document).ready(function() {
         $('audio').each(function() {
             if (this !== audio) {
                 this.pause();
-                // تغییر آیکون بقیه پلیرها به حالت Play
                 const $otherCard = $(this).closest('.standard-audio-player');
                 if ($otherCard.length) {
-                    $otherCard.find('.btn-audio-toggle i').attr('class', 'fa fa-play');
+                    const $otherBtn = $otherCard.find('.btn-audio-toggle');
+                    $otherBtn.removeClass('is-playing');
+                    $otherBtn.find('.audio-toggle-icon').attr('src', '/assets/img/play-circle-bold.svg');
+                    $otherCard.find('.wave-bar').removeClass('wave-bar--played');
                 }
             }
         });
 
         // ۲. مدیریت پخش و توقف صوت فعلی
-        if (audio.paused) {
-            audio.play();
-            $icon.attr('class', 'fa fa-pause'); // آیکون پاز شما
-        } else {
-            audio.pause();
-            $icon.attr('class', 'fa fa-play'); // آیکون پلی شما
+        const $icon = $toggleBtn.find('.audio-toggle-icon');
+        const $bars = $playerCard.find('.wave-bar');
+        const totalBars = $bars.length;
+
+        function updateWaveformProgress() {
+            if (!audio.duration) return;
+            const playedCount = Math.round((audio.currentTime / audio.duration) * totalBars);
+            $bars.each(function(i) {
+                // RTL flex: bar 0 is rightmost = audio start → light up from index 0 upward
+                $(this).toggleClass('wave-bar--played', i < playedCount);
+            });
         }
 
-        // ۳. رویداد پایان یافتن صوت (تنها یک‌بار با متد .off() باند می‌شود تا تکرار نشود)
+        if (audio.paused) {
+            audio.play();
+            $toggleBtn.addClass('is-playing');
+            $icon.attr('src', '/assets/img/pause-circle-bold.svg');
+            $(audio).off('timeupdate.wf').on('timeupdate.wf', updateWaveformProgress);
+        } else {
+            audio.pause();
+            $toggleBtn.removeClass('is-playing');
+            $icon.attr('src', '/assets/img/play-circle-bold.svg');
+        }
+
+        // ۳. رویداد پایان یافتن صوت
         $(audio).off('ended').on('ended', function() {
-            $icon.attr('class', 'fa fa-play');
+            $toggleBtn.removeClass('is-playing');
+            $toggleBtn.find('.audio-toggle-icon').attr('src', '/assets/img/play-circle-bold.svg');
+            $bars.removeClass('wave-bar--played');
         });
     });
+
+    // ── Waveform seek on click ──
+    $('.chat-history__body').on('click', '.standard-audio-player .audio-waveform', function(e) {
+        if ($(this).closest('.pending-upload').length) return;
+
+        const $waveform = $(this);
+        const $playerCard = $waveform.closest('.standard-audio-player');
+        const audioId = $playerCard.attr('data-audio-id') || $playerCard.find('audio').attr('id');
+        const audio = document.getElementById(audioId);
+
+        if (!audio || !audio.duration) return;
+
+        const rect = $waveform[0].getBoundingClientRect();
+        // RTL: click on right side = beginning, left side = end
+        const clickX = e.clientX - rect.left;
+        const ratio = 1 - (clickX / rect.width);
+        audio.currentTime = ratio * audio.duration;
+
+        // Update waveform progress immediately
+        const $bars = $playerCard.find('.wave-bar');
+        const totalBars = $bars.length;
+        const playedCount = Math.round(ratio * totalBars);
+        $bars.each(function(i) {
+            $(this).toggleClass('wave-bar--played', i < playedCount);
+        });
+    });
+
+    // ── Cancel upload ──
+    $('.chat-history__body').on('click', '.pending-upload .pending-media-loader, .pending-upload.standard-audio-player .btn-audio-toggle', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const $bubble = $(this).closest('.pending-upload');
+        if (window.activeUploadXhr) {
+            if (typeof window.activeUploadXhr.cancel === 'function') {
+                window.activeUploadXhr.cancel();
+            } else {
+                window.activeUploadXhr.abort();
+            }
+            window.activeUploadXhr = null;
+        }
+        $bubble.remove();
+        activePendingId = null;
+        // reset blade-side sending state if available
+        if (typeof setSending === 'function') setSending(false);
+        if (typeof setSendingState === 'function') setSendingState(false);
+        if (typeof closeLoader === 'function') closeLoader();
+    });
+
+    // ── Lightbox: open photo ──
+    $(document).on('click', '.chat-media-thumb', function () {
+        const original = $(this).data('original');
+        $('#chat-lightbox-img').attr('src', original).show();
+        $('#chat-lightbox-video').hide()[0].pause();
+        openLightbox();
+    });
+
+    // ── Lightbox: open video ──
+    $(document).on('click', '.chat-video-thumb', function () {
+        const src = $(this).data('src');
+        const $video = $('#chat-lightbox-video');
+        $('#chat-lightbox-video-src').attr('src', src);
+        $video[0].load();
+        $video.show();
+        $('#chat-lightbox-img').hide().attr('src', '');
+        openLightbox();
+        $video[0].play();
+    });
+
+    // ── Lightbox: close ──
+    $(document).on('click', '.chat-lightbox__close, .chat-lightbox__backdrop', function () {
+        closeLightbox();
+    });
+    $(document).on('keydown', function (e) {
+        if (e.key === 'Escape') closeLightbox();
+    });
+
+    function openLightbox() {
+        $('#chat-lightbox').fadeIn(200);
+        $('body').css('overflow', 'hidden');
+    }
+    function closeLightbox() {
+        const $video = $('#chat-lightbox-video')[0];
+        if ($video) $video.pause();
+        $('#chat-lightbox').fadeOut(200);
+        $('body').css('overflow', '');
+    }
 });

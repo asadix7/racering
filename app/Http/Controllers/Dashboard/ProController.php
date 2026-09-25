@@ -24,18 +24,21 @@ class ProController extends Controller
     public function proPlans()
     {
         $themeOptions = [];
-        $isUserPro  = $this->user->isVip();
-        $expired_at = null;
+        $isUserPro         = $this->user->isVip();
+        $expired_at        = null;
+        $subscription_date = null;
         if ($isUserPro) {
 
             if(isAdmin()){
-                $expired_at = "ادمین ";
+                $expired_at        = "ادمین ";
+                $subscription_date = '-';
             }else{
-                $value = $this->user->meta()->firstOrNew(['key' => 'isPro'])->value;
-                $expired_at = json_decode($value)->expired_at;
-                $v1         = verta(); // 1396-03-31 22:21:40
-                $v2         = verta($expired_at);
-                $expired_at = $v1->diffDays($v2);
+                $value             = $this->user->meta()->firstOrNew(['key' => 'isPro'])->value;
+                $rawDate           = json_decode($value)->expired_at;
+                $v1                = verta();
+                $v2                = verta($rawDate);
+                $expired_at        = $v1->diffDays($v2);
+                $subscription_date = $v2->format('j F Y');
             }
 
         }else{
@@ -44,10 +47,11 @@ class ProController extends Controller
         }
 
         return view('frontend.dashboard.pro', [
-            'user'         => $this->user,
-            'themeOptions' => $themeOptions,
-            'expired_at'   => $expired_at,
-            'isUserPro'    => !!$isUserPro,
+            'user'              => $this->user,
+            'themeOptions'      => $themeOptions,
+            'expired_at'        => $expired_at,
+            'isUserPro'         => !!$isUserPro,
+            'subscription_date' => $subscription_date,
         ]);
     }
 }

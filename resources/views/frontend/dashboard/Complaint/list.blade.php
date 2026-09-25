@@ -139,10 +139,7 @@
                         // گرفتن پیام خطا از `msg`
                         var errorMessage = xhr.responseJSON.msg;
                         // نمایش پیام خطا (یا هر عملیات دیگر)
-                        Toast.fire({
-                            'icon': 'error',
-                            'title': errorMessage
-                        });
+                        showDashToast('error', errorMessage);
                     }else{
                         showError(xhr.status);
 

@@ -173,7 +173,7 @@ protected ?User $user;
         $chancesPrice = $chances ? json_decode($chances->value, true) : [];
         $chanceKeysBase = array_keys($chancesPrice);
         $chanceKeys = array_map(fn($key) => $key + 1, $chanceKeysBase); // ایندکس از 1 شروع می‌شود
-        $maxChances = $chances ? max($chanceKeys) : 1;
+        $maxChances = ($chances && !empty($chanceKeys)) ? max($chanceKeys) : 1;
         $haveManyExtraTicketBuy = $countOfTicketsOrdered > 0 ? ($countOfTicketsOrdered - 1) : 0;
 
         if (empty($chances) && $countOfTicketsOrdered > 0) {

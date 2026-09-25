@@ -184,11 +184,26 @@ class User extends Authenticatable implements JWTSubject
         $like = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => 'like']);
         if (!is_null($like)) {
             $like->delete(); // Unlike
-            return ['ok' => true, 'status' => 'liked', 'count' => $post->likes()->where('action', 'like')->count(), 'msg' => 'لایک حذف شد'];
+            return ['ok' => true, 'status' => 'liked', 'count' => $post->likes()->where('action', 'like')->count(), 'msg' => 'لایک حذف شد'] + $this->voteState($post, false);
         } else {
             $post->likes()->create(['action' => 'like', 'user_id' => $this->id]); // Like
-            return ['ok' => true, 'status' => 'unliked', 'count' => $post->likes()->where('action', 'like')->count(), 'msg' => 'لایک شد'];
+            return ['ok' => true, 'status' => 'unliked', 'count' => $post->likes()->where('action', 'like')->count(), 'msg' => 'لایک شد'] + $this->voteState($post, true);
         }
+    }
+
+    /**
+     * Authoritative like/dislike state for the current user after a vote.
+     * The client uses this instead of guessing counts locally, so concurrent
+     * clicks can never drift and the opposite button always stays in sync.
+     */
+    private function voteState($post, $liked, $disliked = false)
+    {
+        return [
+            'likes'    => $post->likes()->where('action', 'like')->count(),
+            'dislikes' => $post->likes()->where('action', 'dislike')->count(),
+            'liked'    => $liked,
+            'disliked' => $disliked,
+        ];
     }
 
     public function toggleDislikePost($post)
@@ -199,10 +214,10 @@ class User extends Authenticatable implements JWTSubject
         $dislike = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => 'dislike']);
         if (!is_null($dislike)) {
             $dislike->delete(); // Unlike
-            return ['ok' => true, 'status' => 'disliked', 'count' => $post->likes()->where('action', 'dislike')->count(), 'msg' => 'دیسلایک حذف شد'];
+            return ['ok' => true, 'status' => 'disliked', 'count' => $post->likes()->where('action', 'dislike')->count(), 'msg' => 'دیسلایک حذف شد'] + $this->voteState($post, false, false);
         } else {
             $post->likes()->create(['action' => 'dislike', 'user_id' => $this->id]); // Dislike
-            return ['ok' => true, 'status' => 'undisliked', 'count' => $post->likes()->where('action', 'dislike')->count(), 'msg' => 'دیسلایک شد'];
+            return ['ok' => true, 'status' => 'undisliked', 'count' => $post->likes()->where('action', 'dislike')->count(), 'msg' => 'دیسلایک شد'] + $this->voteState($post, false, true);
         }
     }
 
@@ -214,6 +229,11 @@ class User extends Authenticatable implements JWTSubject
             $follow->delete(); // Unlike
             return ['ok' => true, 'status' => 'unfollow', 'count' => $post->likes()->where('action', 'follow')->count(), 'msg' => 'از دنبال شده ها حذف شد'];
         } else {
+            if ($post instanceof User) {
+                if ($this->isOnYourBlockList($post->id) || $this->iAmInHisBlockList($post->id)) {
+                    return ['ok' => false, 'msg' => 'امکان دنبال کردن کاربر مسدود شده وجود ندارد'];
+                }
+            }
             $post->likes()->create(['action' => 'follow', 'user_id' => $this->id]); // Like
             return ['ok' => true, 'status' => 'followed', 'count' => $post->likes()->where('action', 'follow')->count(), 'msg' => 'به دنبال شده ها اضافه شد'];
         }
@@ -390,7 +410,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function url()
     {
-        return route('users.profile', $this->username);
+        return route('dashboard.user.profile', $this->username);
     }
     public function wallUrl($queryString="")
     {
@@ -498,7 +518,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function tweets()
     {
-        return $this->hasMany(Tweet::class, 'to_id', 'id');
+        return $this->hasMany(Tweet::class, 'from_id', 'id');
     }
     public function tweeted()
     {
@@ -765,7 +785,7 @@ class User extends Authenticatable implements JWTSubject
 
     public function chatUrl()
     {
-        return route('chats', ['chat_id' => "User_" . $this->id]);
+        return route('chats', ['user' => $this->id]);
     }
 
     public function isOnYourBlockList($user_id)
@@ -781,6 +801,20 @@ class User extends Authenticatable implements JWTSubject
     public function getAllMyBlockLists()
     {
         return Block::where('blocker_id', $this->id)->get();
+    }
+
+    /**
+     * IDs of users involved in a block relationship with $this in either direction
+     * (users I blocked, and users who blocked me). Used to hide posts/tweets both ways.
+     */
+    public function getBlockedRelationIds()
+    {
+        return Block::where('blocker_id', $this->id)
+            ->orWhere('blocked_id', $this->id)
+            ->get()
+            ->map(fn ($block) => $block->blocker_id == $this->id ? $block->blocked_id : $block->blocker_id)
+            ->unique()
+            ->values();
     }
 
     public function checkouts()

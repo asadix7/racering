@@ -21,7 +21,7 @@
         </div>
     </div>
     <div class="hero-banner-container d-block d-lg-none">
-        <img id="dynamicBanner" src="{{ asset('assets/img/about-mobile.svg') }}" alt="آتوریت بنر" class="hero-banner-img">
+        <img src="{{ asset('assets/img/about-mobile.svg') }}" alt="آتوریت بنر" class="hero-banner-img">
     </div>
     <div class="container my-5 px-4 px-md-5">
         <div class="row d-none d-lg-block">
@@ -37,7 +37,13 @@
         </div>
 
         <div class="hero-banner-container d-none d-lg-block">
-            <img id="dynamicBanner" src="{{ asset('assets/img/about.svg') }}" alt="آتوریت بنر" class="hero-banner-img">
+            <img
+                src="{{ asset('assets/img/about/about-hero-dark.png') }}"
+                alt="آتوریت بنر"
+                class="hero-banner-img theme-dependent-img"
+                data-src-dark="{{ asset('assets/img/about/about-hero-dark.png') }}"
+                data-src-light="{{ asset('assets/img/about/about-hero-light.png') }}"
+            >
         </div>
 
         <div class="row mb-5">
@@ -140,5 +146,28 @@
         </div>
 
     </div>
+
+    <script>
+        (function () {
+            function syncThemeDependentImages(isLight) {
+                document.querySelectorAll('.theme-dependent-img').forEach(function (img) {
+                    var nextSrc = isLight ? img.dataset.srcLight : img.dataset.srcDark;
+                    if (nextSrc && img.getAttribute('src') !== nextSrc) {
+                        img.setAttribute('src', nextSrc);
+                    }
+                });
+            }
+
+            syncThemeDependentImages(document.body.classList.contains('light-mode'));
+
+            new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    if (mutation.attributeName === 'class') {
+                        syncThemeDependentImages(document.body.classList.contains('light-mode'));
+                    }
+                });
+            }).observe(document.body, { attributes: true });
+        })();
+    </script>
 
 @endsection

@@ -499,10 +499,7 @@
 @section('script')
     <script>
         @if(session('faq_message'))
-        Toast.fire({
-            'icon': `{{session('faq_message')['ok'] ? 'success' : 'error'}}`,
-            'title': `{{session('faq_message')['text']}}`
-        });
+        showDashToast(`{{session('faq_message')['ok'] ? 'success' : 'error'}}`, `{{session('faq_message')['text']}}`);
         @endif
         let typingTimer;
         let doneTypingInterval = 500;

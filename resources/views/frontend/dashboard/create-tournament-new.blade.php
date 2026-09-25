@@ -160,28 +160,15 @@
                 e.preventDefault();
                 let originalHref = $(this).attr("href");
 
-                Swal.fire({
-                    title: 'تعیین نوع مسابقه',
-                    text:'آیا مسابقه رسمی است؟',
-                    icon: 'question',
-                    showDenyButton: true,
-                    confirmButtonText: 'بله',
-                    denyButtonText: 'خیر',
-                }).then((result) => {
-
+                showDashConfirm({
+                    title: 'تعیین نوع مسابقه: آیا مسابقه رسمی است؟',
+                    confirmText: 'بله',
+                    cancelText: 'خیر',
+                    danger: false,
+                }).then((isOfficial) => {
+                    if (isOfficial === null) return;
                     let newUrl = originalHref;
-                    if (result.dismiss) {
-                        return;
-                    }
-                    if (result.isConfirmed) {
-                        // add query on confirm
-                        newUrl += (originalHref.includes("?") ? "&" : "?") + "fake=no";
-                    } else if (result.isDenied) {
-                        // add query on cancel (optional)
-                        newUrl += (originalHref.includes("?") ? "&" : "?") + "fake=yes";
-                    }
-
-                    // navigate to the final URL
+                    newUrl += (originalHref.includes("?") ? "&" : "?") + (isOfficial ? "fake=no" : "fake=yes");
                     window.location.href = newUrl;
                 });
             });

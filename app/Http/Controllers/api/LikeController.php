@@ -18,7 +18,7 @@ class LikeController extends Controller
         }
 
         $validator = Validator::make($request->all(), [
-            'type' => ['required', 'string', 'in:BlogPost'],
+            'type' => ['required', 'string', 'in:BlogPost,Tweet'],
             'id'   => ['required', 'integer'],
         ]);
         if ($validator->fails()) {
@@ -186,10 +186,22 @@ class LikeController extends Controller
             $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
             return $result;
         }
-        if ($request->type == "User" && $request->id == auth()->user()->id) {
-            $result['ok']  = false;
-            $result['msg'] = "خودتان را نمیتوانید فالو کنید"; // نمایش اخرین خطا
-            return $result;
+        if ($request->type == "User") {
+            if ($request->id == auth()->user()->id) {
+                $result['ok']  = false;
+                $result['msg'] = "خودتان را نمیتوانید فالو کنید"; // نمایش اخرین خطا
+                return $result;
+            }
+            if (auth()->user()->isOnYourBlockList($request->id)) {
+                $result['ok']  = false;
+                $result['msg'] = "این کاربر در لیست مسدود شده‌های شما قرار دارد";
+                return $result;
+            }
+            if (auth()->user()->iAmInHisBlockList($request->id)) {
+                $result['ok']  = false;
+                $result['msg'] = "امکان دنبال کردن این کاربر وجود ندارد";
+                return $result;
+            }
         }
 
         $morphMap = Relation::getMorphedModel($request->type);
@@ -245,5 +257,59 @@ class LikeController extends Controller
             }
         }
         return $result;
+    }
+
+    public function repost(Request $request)
+    {
+        if (!auth()->check()) {
+            return ['ok' => false, 'msg' => 'برای بازنشر باید وارد حساب کاربری شوید'];
+        }
+        if (!is_phone_active()) {
+            return ['ok' => false, 'msg' => 'کاربرانی که در سایت موبایلشان تایید نشده امکان فعالیت در این بخش را ندارند'];
+        }
+
+        $validator = Validator::make($request->all(), [
+            'id'   => ['required', 'integer', 'exists:tweets,id'],
+            'text' => ['nullable', 'string', 'max:1000'],
+        ]);
+        if ($validator->fails()) {
+            return ['ok' => false, 'msg' => $validator->errors()->first()];
+        }
+
+        $original = \App\Models\Tweet::find($request->id);
+        if (!$original || $original->publish != 1) {
+            return ['ok' => false, 'msg' => 'پست مورد نظر یافت نشد'];
+        }
+        if (
+            $original->from_id != auth()->id()
+            && (auth()->user()->isOnYourBlockList($original->from_id) || auth()->user()->iAmInHisBlockList($original->from_id))
+        ) {
+            return ['ok' => false, 'msg' => 'پست مورد نظر یافت نشد'];
+        }
+
+        // Prevent reposting one's own post (optional — remove if desired)
+        // Check if user already reposted this post
+        $already = \App\Models\Tweet::where('from_id', auth()->id())
+            ->where('repost_id', $original->id)
+            ->where('type', 'repost')
+            ->exists();
+        if ($already) {
+            return ['ok' => false, 'msg' => 'شما قبلاً این پست را بازنشر داده‌اید'];
+        }
+
+        $userId = auth()->id();
+        $tweet  = \App\Models\Tweet::create([
+            'from_id'   => $userId,
+            'to_id'     => $userId,
+            'type'      => 'repost',
+            'title'     => $original->title,
+            'content'   => ['text' => $request->text ?? ''],
+            'publish'   => 1,
+            'repost_id' => $original->id,
+        ]);
+
+        $count = \App\Models\Tweet::where('repost_id', $original->id)->where('type', 'repost')->count();
+
+        return ['ok' => true, 'msg' => 'بازنشر با موفقیت انجام شد', 'count' => $count];
     }
 }

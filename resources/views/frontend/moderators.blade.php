@@ -1,7 +1,7 @@
 @extends('frontend.layouts.master')
 @section('title',"مجریان مسابقات")
 @section('content')
-    <div class="cat-tournament">
+    <div class="cat-tournament moderators-page">
         <div class="cat-tournament__head">
             <div class="container">
                 <div class="cat-tournament__header">
@@ -22,18 +22,12 @@
                             <!--		end-breadcrumb-->
                             <h2>مجریان مسابقات</h2>
                         </div>
-                        <div class="cat-tournament__header-left">
-                            <span>
-                                <ins>{{$countAll}}</ins>
-                                مجری یافت شد
-                            </span>
-                        </div>
                     </div>
                     <div class="cat-tournament__header-bottom">
-                        <div class="cat-tournament__header-bottom-right">
+                        <div class="cat-tournament__header-bottom-right moderators-filters">
                             <div class="select select--select-cat-tournament">
                                 <select name="game_id">
-                                    <option value="-1">بازی</option>
+                                    <option value="-1">همه بازی ها</option>
                                     @foreach($games as $game)
                                         <option value="{{$game->id}}">{{$game->name()}}</option>
                                     @endforeach
@@ -61,9 +55,9 @@
                             </div>
                         </div>
                         <div class="cat-tournament__header-bottom-left">
-                            <div class="cat-tournament__header-bottom-search">
-                                <input id="search" name="s" type="text" placeholder="جستجو">
-                                <button type="button"><i class="icon-search"></i></button>
+                            <div class="moderators-search">
+                                <i class="icon-search"></i>
+                                <input id="search" name="s" type="text" placeholder="جستجو مجری...">
                             </div>
                         </div>
                     </div>
@@ -73,6 +67,7 @@
         <div class="cat-tournament__content">
             @if(count($players) > 0)
                 <div class="container">
+                    <p class="moderators-count">نمایش <strong>{{$countAll}}</strong> مجری</p>
                     <div class="rankings-games">
                         @foreach($players as $player)
                             <div class="rankings-game-item">
@@ -97,9 +92,7 @@
                                             <div class="swiper-next-games"><i class="icon-arrow-side"></i></div>
                                             <div class="swiper-prev-games"></div>
                                         </div>
-                                        <!-- If we need pagination -->
                                         <div class="swiper-pagination"></div>
-                                        <!-- If we need navigation buttons -->
                                     </div>
                                 @endif
                                 <div class="rankings-game-item__more">
@@ -129,6 +122,11 @@
 @section('script')
     <script>
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
+
+        // Init selectize on filter dropdowns
+        $('.moderators-filters select').each(function(){
+            $(this).selectize({ placeholder: $(this).find('option:first').text() });
+        });
 
         let filters = {
             page: 1,
@@ -204,6 +202,7 @@
             clearTimeout(typingTimer);
             typingTimer = setTimeout(function(){
                 filters['s'] = $('input#search').val();
+                if (!filters['s']) delete filters['s'];
                 doFilterAction();
             }, doneTypingInterval);
         }).on('keydown', function (){
@@ -225,10 +224,7 @@
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 },
                 error: function(){
-                    Toast.fire({
-                        'title': 'مشکلی در دریافت اطلاعات پیش آمد',
-                        'icon': 'error'
-                    });
+                    showDashToast('error', 'مشکلی در دریافت اطلاعات پیش آمد');
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 },
                 complete: function (){
@@ -249,15 +245,15 @@
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 },
                 error: function(){
-                    Toast.fire({
-                        'title': 'مشکلی در دریافت اطلاعات پیش آمد',
-                        'icon': 'error'
-                    });
+                    showDashToast('error', 'مشکلی در دریافت اطلاعات پیش آمد');
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 }
             });
         }
         function addPosts(response,clear = false){
+            if(clear && response.total !== undefined){
+                $('.moderators-count strong').text(response.total);
+            }
             let html = ``;
             if(response.items.length > 0) {
                 response.items.forEach(function (item){

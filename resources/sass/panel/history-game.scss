@@ -14,7 +14,7 @@
   display: flex;
   flex-grow: 1;
   flex-direction: column;
-  background: white;
+  background: var(--bg-all);
   padding: 43px;
   margin-bottom: 32px;
   border-radius: 20px;
@@ -131,7 +131,7 @@
                 max-height: 26px;
                 width: 100%;
                 height: 100%;
-                background: white;
+                background: var(--bg-all);
                 &-layer1{
                   animation: fade 2s infinite;
                   position: relative;

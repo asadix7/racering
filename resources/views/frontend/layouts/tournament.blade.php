@@ -12,16 +12,29 @@
             : json_decode($prizesMeta->value, true)
     )->values();
 
-    $rankedParticipants = $competition->participants()
-        ->with('participant')
-        ->orderBy('placement', 'asc')
+    // Medals are the final, placement-specific award records. This matters when
+    // the same user enters with multiple quotas and owns more than one rank.
+    $medalParticipantsByPlacement = $competition->medals()
+        ->with('participant.participant')
+        ->latest('id')
         ->get()
-        ->filter(fn ($participant) => !is_null($participant->placement))
-        ->values();
+        ->filter(fn ($medal) => !is_null($medal->participant) && !is_null($medal->placement))
+        ->unique(fn ($medal) => (int) $medal->placement)
+        ->mapWithKeys(fn ($medal) => [(int) $medal->placement => $medal->participant]);
 
-    $podiumOrder = [2, 1, 3];
-    $podiumCards = collect($podiumOrder)->map(function ($placement) use ($rankedParticipants, $awardAmounts) {
-        $participant = $rankedParticipants->firstWhere('placement', $placement);
+    // Keep legacy competitions without medal rows renderable.
+    $rankedParticipantsByPlacement = $medalParticipantsByPlacement->isNotEmpty()
+        ? $medalParticipantsByPlacement
+        : $competition->participants()
+            ->with('participant')
+            ->whereNotNull('placement')
+            ->orderBy('placement', 'asc')
+            ->get()
+            ->keyBy(fn ($participant) => (int) $participant->placement);
+
+    $podiumOrder = [3, 1, 2];
+    $podiumCards = collect($podiumOrder)->map(function ($placement) use ($rankedParticipantsByPlacement, $awardAmounts) {
+        $participant = $rankedParticipantsByPlacement->get($placement);
         $award = $awardAmounts->get($placement - 1);
 
         return [
@@ -56,86 +69,233 @@
         ];
     });
 
-    $awardTableParticipants = $rankedParticipants->slice(3)->values();
+    $awardTableRows = $awardAmounts
+        ->slice(3)
+        ->map(function ($award, $index) use ($rankedParticipantsByPlacement) {
+            $placement = $index + 1;
+
+            return [
+                'placement' => $placement,
+                'participant' => $rankedParticipantsByPlacement->get($placement),
+                'amount' => (int) data_get($award, 'amount', 0),
+            ];
+        })
+        ->values();
 @endphp
 <style>
     .select2-container .select2-selection--single .select2-selection__rendered {
         color: black; /* تغییر رنگ متن به سیاه */
     }
-    #tabs { scrollbar-width: thin; scrollbar-color: #888 #e6e6e6; }
-    #tabs::-webkit-scrollbar { height: 10px; }
-    #tabs::-webkit-scrollbar-track { background: #e6e6e6; border-radius: 999px; }
-    #tabs::-webkit-scrollbar-thumb { background: #888; border-radius: 999px; }
-    #tabs::-webkit-scrollbar-thumb:hover { background: #666; }
-
-    body.light-mode .tab-title {
+    /* ==========================================================================
+       Tournament Rules & Description Typography & Card
+       ========================================================================== */
+    .tournoment-rules-game {
+        background: var(--post-card-bg, #f5f5f5);
+        backdrop-filter: blur(80px);
+        -webkit-backdrop-filter: blur(80px);
+        border-radius: 28px;
+        padding: 24px 40px;
+        margin-bottom: 24px;
+    }
+    .tournoment-rules-game__header {
+        margin-bottom: 24px;
+    }
+    .tournoment-rules-game__header span {
+        font-size: 16px;
+        font-weight: var(--fw-bold, 725);
+        line-height: 24px;
+        color: var(--text-primary);
+    }
+    .tournoment-rules-game__text {
+        color: var(--text-subtle, #414651) !important;
+        font-size: 14px !important;
+        font-weight: var(--fw-regular, 450) !important;
+        line-height: 20px !important;
+        text-align: right !important;
+    }
+    .tournoment-rules-game__text * {
+        max-width: 100%;
+        font-size: 14px !important;
+        line-height: 20px !important;
+        color: inherit;
+    }
+    .tournoment-rules-game__text p,
+    .tournoment-rules-game__text span,
+    .tournoment-rules-game__text div,
+    .tournoment-rules-game__text li,
+    .tournoment-rules-game__text font {
+        font-size: 14px !important;
+        font-weight: var(--fw-regular, 450) !important;
+        line-height: 20px !important;
+        color: inherit;
+    }
+    .tournoment-rules-game__text p {
+        margin-bottom: 14px;
+    }
+    .tournoment-rules-game__text p:last-child {
+        margin-bottom: 0;
+    }
+    .tournoment-rules-game__text h1,
+    .tournoment-rules-game__text h1 * {
+        font-size: 18px !important;
+        font-weight: var(--fw-bold, 725) !important;
+        line-height: 1.6 !important;
+        color: var(--text-primary) !important;
+        margin-top: 20px;
+        margin-bottom: 10px;
+    }
+    .tournoment-rules-game__text h2,
+    .tournoment-rules-game__text h2 * {
+        font-size: 16px !important;
+        font-weight: var(--fw-bold, 725) !important;
+        line-height: 1.6 !important;
+        color: var(--text-primary) !important;
+        margin-top: 18px;
         margin-bottom: 8px;
     }
+    .tournoment-rules-game__text h3,
+    .tournoment-rules-game__text h3 * {
+        font-size: 15px !important;
+        font-weight: var(--fw-semibold, 600) !important;
+        line-height: 1.6 !important;
+        color: var(--text-primary) !important;
+        margin-top: 16px;
+        margin-bottom: 8px;
+    }
+    .tournoment-rules-game__text strong,
+    .tournoment-rules-game__text b {
+        font-weight: var(--fw-bold, 725) !important;
+        color: var(--text-primary);
+    }
+    .tournoment-rules-game__text ul,
+    .tournoment-rules-game__text ol {
+        padding-right: 21px;
+        margin-bottom: 14px;
+    }
 
-    body.light-mode #tabs {
+    /* Results tab circular team/user avatars */
+    .team-logo {
+        width: 32px !important;
+        height: 32px !important;
+        flex: 0 0 32px !important;
+        border-radius: 50% !important;
+        object-fit: cover !important;
+    }
+
+    /* ==========================================================================
+       Tournament Tabs Bar (Design Tokens & Styles)
+       ========================================================================== */
+    :root {
+        --font-family-yekan: "Yekan Bakh FaNum VF", YekanBakh, Tahoma, sans-serif;
+        --fw-light: 325;
+        --fw-regular: 450;
+        --fw-semibold: 600;
+        --fw-bold: 725;
+    }
+
+    #tabs,
+    .tournament__tab-slide .tab-title-right {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 6px;
-        border-radius: 18px;
-        background: rgba(255, 255, 255, 0.94);
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        box-shadow: 0 12px 34px rgba(16, 24, 40, 0.06);
-        scrollbar-color: rgba(83, 88, 98, 0.32) rgba(0, 0, 0, 0);
-    }
-
-    body.light-mode #tabs::-webkit-scrollbar {
-        height: 8px;
-    }
-
-    body.light-mode #tabs::-webkit-scrollbar-track {
-        background: transparent;
-    }
-
-    body.light-mode #tabs::-webkit-scrollbar-thumb {
-        background: rgba(83, 88, 98, 0.24);
-    }
-
-    body.light-mode .tab-title-berakrt {
-        align-items: center;
-        background: transparent;
-        border: 1px solid transparent;
+        gap: 4.5px;
+        padding: 4.5px;
         border-radius: 12px;
-        color: #535862;
-        cursor: pointer;
-        display: inline-flex;
-        flex: 0 0 auto;
-        font-size: 14px;
-        font-weight: 600;
-        justify-content: center;
-        line-height: 20px;
+        background: var(--post-card-bg, rgba(255, 255, 255, 0.04));
+        border: none;
+        box-shadow: none;
+        direction: rtl;
+        width: 100%;
         min-height: 42px;
-        padding: 10px 16px;
-        position: relative;
-        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        box-sizing: border-box;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    #tabs::-webkit-scrollbar,
+    .tournament__tab-slide .tab-title-right::-webkit-scrollbar {
+        display: none;
+    }
+
+    body.light-mode #tabs,
+    body.light-mode .tournament__tab-slide .tab-title-right {
+        background: #f5f5f5;
+        border: none;
+        box-shadow: none;
+    }
+
+    /* Tab Items (Toggle) */
+    .tournament__tab-slide .tab-title-berakrt {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 0 auto;
+        width: auto;
+        height: 33px;
+        min-height: 33px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: #f7f7f7;
+        font-family: var(--font-family-yekan, "Yekan Bakh FaNum VF", Tahoma, sans-serif);
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        cursor: pointer;
+        user-select: none;
         white-space: nowrap;
+        margin: 0;
+        transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        position: relative;
     }
 
-    body.light-mode .tab-title-berakrt:hover {
-        background: rgba(255, 255, 255, 0.78);
-        border-color: rgba(0, 0, 0, 0.05);
+    .tournament__tab-slide .tab-title-berakrt::before,
+    .tournament__tab-slide .tab-title-berakrt::after {
+        display: none !important;
+        content: none !important;
+    }
+
+    .tournament__tab-slide .tab-title-berakrt:hover {
+        color: #ffffff;
+    }
+
+    /* Dark Mode Active Tab */
+    .tournament__tab-slide .tab-title-berakrt.active {
+        background: #f5f5f5;
+        color: #181d27;
+        font-weight: 450;
+        box-shadow: 0 0 16px rgba(255, 255, 255, 0.25);
+    }
+
+    .tournament__tab-slide .tab-title-berakrt.active:hover {
         color: #181d27;
     }
 
-    body.light-mode .tab-title-berakrt.active {
-        background: #ffffff;
-        border-color: rgba(0, 0, 0, 0.06);
+    /* Light Mode Inactive Tabs */
+    body.light-mode .tournament__tab-slide .tab-title-berakrt {
         color: #181d27;
-        box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 8px 18px rgba(16, 24, 40, 0.08);
+        background: transparent;
+        border: none;
+        box-shadow: none;
     }
 
-    body.light-mode .tab-title-berakrt.active::after {
-        content: "";
-        position: absolute;
-        inset: auto 12px 6px;
-        height: 2px;
-        border-radius: 999px;
-        background: linear-gradient(90deg, #f10039 0%, #ff7a59 100%);
+    body.light-mode .tournament__tab-slide .tab-title-berakrt:hover {
+        color: #000000;
+        background: transparent;
+    }
+
+    /* Light Mode Active Tab */
+    body.light-mode .tournament__tab-slide .tab-title-berakrt.active {
+        background: #181d27;
+        color: #fafafa;
+        font-weight: 450;
+        border: none;
+        box-shadow: none;
+    }
+
+    body.light-mode .tournament__tab-slide .tab-title-berakrt.active:hover {
+        color: #ffffff;
     }
 
     .leaderboard-wrapper table {
@@ -143,25 +303,24 @@
     }
 
     .tournament-awards-figma {
-        background: #090b10;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 32px;
-        margin-top: 24px;
-        overflow: hidden;
-        padding: 24px;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        margin-top: 32px;
+        padding: 0;
     }
 
     .tournament-awards-figma__podium {
         display: grid;
-        gap: 18px;
+        gap: 24px;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        margin-bottom: 28px;
+        margin-bottom: 36px;
         align-items: end;
     }
 
     .tournament-awards-figma__card {
         position: relative;
-        padding-top: 78px;
+        padding-top: 80px;
     }
 
     .tournament-awards-figma__card.platform-box {
@@ -171,70 +330,68 @@
         width: 100%;
     }
 
+    .platform-rank-1.tournament-awards-figma__card {
+        z-index: 3;
+    }
+
     .tournament-awards-figma__avatar-wrap {
         position: absolute;
         top: 0;
         left: 50%;
         transform: translateX(-50%);
         text-align: center;
-        z-index: 2;
+        z-index: 5;
     }
 
-    .tournament-awards-figma__avatar-ring {
+    .tournament-awards-figma__avatar-wrap .avatar-wrapper-box {
+        margin-bottom: 0;
+    }
+
+    .tournament-awards-figma__avatar-wrap .avatar-card {
+        width: 114px;
+        height: 114px;
+    }
+
+    .platform-rank-1 .tournament-awards-figma__avatar-wrap .avatar-card {
         width: 122px;
         height: 122px;
-        border-radius: 50%;
-        overflow: hidden;
-        background: rgba(255, 255, 255, 0.06);
-        padding: 4px;
-        transition: transform 0.3s ease, box-shadow 0.3s;
-    }
-
-    .tournament-awards-figma__avatar-ring img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        border-radius: 50%;
-    }
-
-    .platform-rank-1 .tournament-awards-figma__avatar-ring {
-        border: 6px solid rgba(255, 215, 0, 0.5);
-        box-shadow: 0 4px 55px 10px rgba(227, 240, 113, 0.3);
-    }
-
-    .platform-rank-2 .tournament-awards-figma__avatar-ring {
-        border: 6px solid #c0c0c0;
-        box-shadow: 0 4px 55px 10px rgba(227, 240, 113, 0.3);
-    }
-
-    .platform-rank-3 .tournament-awards-figma__avatar-ring {
-        border: 6px solid #cd7f32;
-        box-shadow: 0 4px 55px 10px rgba(227, 240, 113, 0.3);
     }
 
     .tournament-awards-figma__player-name {
         color: #fff;
         font-size: 24px;
+        font-weight: 400;
         line-height: 32px;
         margin-top: 14px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 240px;
     }
 
     .tournament-awards-figma__player-handle {
-        color: #82889a;
-        display: block;
-        font-size: 12px;
-        line-height: 18px;
-        margin-top: 4px;
+        display: none;
     }
 
     .tournament-awards-figma__body {
-        background: linear-gradient(180deg, rgba(63, 32, 43, 0.95) 0%, rgba(14, 16, 20, 0.98) 100%);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 0 0 24px 24px;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: linear-gradient(180deg, #392025 0%, #23181a 45%, rgba(10, 11, 13, 0) 100%);
+        border-left: 1px solid rgba(255, 255, 255, 0.05);
+        border-right: 1px solid rgba(255, 255, 255, 0.05);
+        border-top: 1px solid rgba(255, 255, 255, 0.07);
+        border-bottom: none;
+        border-radius: 0 0 16px 16px;
         box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
-        padding: 92px 18px 18px;
+        padding: 75px 20px 24px;
         min-height: 345px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        width: 100%;
+    }
+
+    .platform-rank-1 .tournament-awards-figma__body {
+        min-height: 375px;
     }
 
     .tournament-awards-figma__podium-shell {
@@ -245,44 +402,62 @@
 
     .tournament-awards-figma__podium-top {
         width: 100%;
-        height: 33px;
+        height: 32px;
         display: block;
         margin-bottom: -1px;
     }
 
     .tournament-awards-figma__headline {
         text-align: center;
-        margin-bottom: 24px;
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
     }
 
     .tournament-awards-figma__headline img {
-        width: 48px;
-        height: 48px;
+        width: 47px;
+        height: 47px;
         margin-bottom: 8px;
+        object-fit: contain;
     }
+
     .tournament-awards-figma__headline .img-rank-1 {
-        width: auto;
-        height:auto;
+        width: 177px;
+        height: auto;
+        max-height: 81px;
     }
 
     .tournament-awards-figma__headline strong {
         color: #fff;
         display: block;
-        font-size: 17px;
-        line-height: 26px;
+        font-size: 16px;
+        line-height: 24px;
         font-weight: 700;
     }
 
+    .platform-rank-1 .tournament-awards-figma__headline strong {
+        display: none;
+    }
+
     .tournament-awards-figma__stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        display: flex;
+        flex-direction: row-reverse;
         gap: 8px;
+        width: 100%;
+        max-width: 220px;
+        margin-bottom: 16px;
+    }
+
+    .tournament-awards-figma__stats > * {
+        flex: 1 1 0;
+        min-width: 0;
     }
 
     .tournament-awards-figma__stat {
-        background: rgba(65, 70, 81, 0.18);
+        background: rgba(148, 150, 156, 0.10);
         border-radius: 12px;
-        padding: 10px 8px;
+        padding: 8px 6px;
         text-align: center;
     }
 
@@ -290,27 +465,24 @@
         color: #fff;
         display: block;
         font-size: 16px;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 24px;
     }
 
     .tournament-awards-figma__stat-label {
-        color: #8a8fa0;
+        color: #cecfd2;
         display: block;
         font-size: 12px;
         line-height: 19px;
-        margin-top: 8px;
+        margin-top: 4px;
     }
 
     .tournament-awards-figma__divider {
-        height: 1px;
-        margin: 18px 0;
-        opacity: 0.32;
-        background: radial-gradient(50% 50% at 50% 50%, #cc8b8b 0%, rgba(163, 59, 59, 0) 100%);
+        display: none;
     }
 
     .tournament-awards-figma__prize {
-        align-items: center;
+        align-items: baseline;
         display: flex;
         gap: 6px;
         justify-content: center;
@@ -319,22 +491,28 @@
 
     .tournament-awards-figma__prize-amount {
         color: #f10039;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 38px;
+    }
+
+    .platform-rank-1 .tournament-awards-figma__prize-amount {
         font-size: 36px;
-        font-weight: 700;
-        letter-spacing: -0.03em;
         line-height: 44px;
     }
 
     .tournament-awards-figma__prize-currency {
-        color: #f7ede4;
+        color: #f7f7f7;
         font-size: 12px;
         line-height: 19px;
     }
 
     .tournament-awards-figma__actions {
         display: flex;
-        gap: 10px;
+        gap: 12px;
         justify-content: center;
+        align-items: center;
         flex-wrap: wrap;
     }
 
@@ -342,18 +520,39 @@
     .tournament-awards-figma__action:focus,
     .tournament-awards-figma__action:hover {
         align-items: center;
-        color: #fff;
+        color: #f7f7f7;
         display: inline-flex;
         font-size: 12px;
         gap: 6px;
         line-height: 18px;
         text-decoration: none;
+        background: transparent;
+        border: none;
+        padding: 4px 8px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    .tournament-awards-figma__action:hover {
+        opacity: 0.85;
+        color: #fff;
     }
 
     .tournament-awards-figma__action.is-disabled {
         cursor: not-allowed;
         opacity: 0.45;
         pointer-events: none;
+    }
+
+    .tournament-awards-figma__action-icon {
+        display: block;
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+    }
+
+    .tournament-awards-figma__action-icon.is-active {
+        color: #f10039;
     }
 
     .tournament-awards-figma__table {
@@ -365,62 +564,89 @@
     .tournament-awards-figma__table-header,
     .tournament-awards-figma__table-row {
         display: grid;
-        grid-template-columns: 72px minmax(220px, 1.4fr) 88px 88px 88px 120px minmax(190px, 1fr);
+        grid-template-columns: 48px minmax(200px, 1.8fr) 94px 94px 94px 110px minmax(190px, 1fr);
         align-items: center;
         gap: 12px;
     }
 
     .tournament-awards-figma__table-header {
-        color: #818799;
+        color: #94969c;
         font-size: 14px;
         line-height: 20px;
-        padding: 0 16px 10px;
+        padding: 0 16px 6px;
+    }
+
+    .tournament-awards-figma__th-rank,
+    .tournament-awards-figma__th-win,
+    .tournament-awards-figma__th-loss,
+    .tournament-awards-figma__th-draw,
+    .tournament-awards-figma__th-prize {
+        text-align: center;
+    }
+
+    .tournament-awards-figma__th-player {
+        padding-right: 42px;
+        text-align: right;
     }
 
     .tournament-awards-figma__table-row {
-        background: rgba(241, 0, 57, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(241, 0, 57, 0.05);
+        border: none;
         border-radius: 12px;
-        padding: 10px 16px;
+        padding: 6px 16px;
+        height: 50px;
     }
 
     .tournament-awards-figma__rank,
-    .tournament-awards-figma__metric,
-    .tournament-awards-figma__prize-cell {
-        color: #fff;
+    .tournament-awards-figma__metric {
+        color: #f7f7f7;
         font-size: 14px;
-        font-weight: 600;
+        font-weight: 500;
         line-height: 20px;
+        text-align: center;
     }
 
     .tournament-awards-figma__prize-cell {
         color: #f10039;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        text-align: center;
+        white-space: nowrap;
     }
 
     .tournament-awards-figma__player {
         display: flex;
         align-items: center;
-        /*justify-content: ;*/
         gap: 10px;
+        overflow: hidden;
     }
 
     .tournament-awards-figma__player-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        overflow: hidden;
         text-align: right;
     }
 
     .tournament-awards-figma__player-meta strong {
-        color: #fff;
+        color: #f7f7f7;
         display: block;
-        font-size: 14px;
-        line-height: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 18px;
+        white-space: nowrap;
     }
 
     .tournament-awards-figma__player-meta span {
-        color: #7f8597;
+        color: #94969c;
         display: block;
         font-size: 12px;
         line-height: 16px;
-        margin-top: 2px;
+        direction: ltr;
+        white-space: nowrap;
     }
 
     .tournament-awards-figma__player-avatar {
@@ -428,13 +654,14 @@
         height: 32px;
         border-radius: 50%;
         object-fit: cover;
+        flex-shrink: 0;
     }
 
     .tournament-awards-figma__row-actions {
         display: flex;
         align-items: center;
         gap: 12px;
-        justify-content: flex-start;
+        justify-content: center;
         flex-wrap: wrap;
     }
 
@@ -507,6 +734,24 @@
         position: relative;
         overflow: hidden;
     }
+
+    /* Make hashtag textarea match cm-input style */
+    #captureArea .cm-input-area textarea {
+        width: 100%;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: inherit;
+        font-family: inherit;
+        font-size: 14px;
+        resize: vertical;
+        min-height: 80px;
+        padding: 6px 0;
+        direction: rtl;
+    }
+    #captureArea .cm-input-area textarea::placeholder { color: rgba(255,255,255,.35); }
+    body.light-mode #captureArea .cm-input-area textarea { color: #181d27; }
+    body.light-mode #captureArea .cm-input-area textarea::placeholder { color: #888; }
 
     .user-comments-tournoment__header {
         display: flex;
@@ -918,24 +1163,25 @@
     }
 
     body.light-mode .tournament-awards-figma {
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(252, 243, 246, 0.96) 100%);
-        border-color: rgba(0, 0, 0, 0.08);
-        box-shadow: 0 16px 40px rgba(229, 57, 53, 0.06);
+        background: transparent;
+        border: none;
+        box-shadow: none;
     }
 
     body.light-mode .tournament-awards-figma__body {
-        background: linear-gradient(180deg, #ffffff 0%, #fdf5f7 52%, #f6e7eb 100%);
-        border-color: rgba(0, 0, 0, 0.06);
-        border-top-color: rgba(0, 0, 0, 0.04);
-        box-shadow: 0 10px 30px rgba(229, 57, 53, 0.08);
+        background: linear-gradient(180deg, #f3e6e9 0%, #dec4ca 45%, rgba(255, 255, 255, 0) 100%);
+        border-left: 1px solid rgba(0, 0, 0, 0.04);
+        border-right: 1px solid rgba(0, 0, 0, 0.04);
+        border-top: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: none;
     }
 
     body.light-mode .tournament-awards-figma__podium-top stop:first-child {
-        stop-color: #f5dfe5;
+        stop-color: #f3e6e9;
     }
 
     body.light-mode .tournament-awards-figma__podium-top stop:last-child {
-        stop-color: #fff7f9;
+        stop-color: #dec4ca;
     }
 
     body.light-mode .tournament-awards-figma__player-name,
@@ -944,7 +1190,7 @@
     body.light-mode .tournament-awards-figma__rank,
     body.light-mode .tournament-awards-figma__metric,
     body.light-mode .tournament-awards-figma__player-meta strong {
-        color: #1a1a2e;
+        color: #181d27;
     }
 
     body.light-mode .tournament-awards-figma__player-handle,
@@ -952,21 +1198,14 @@
     body.light-mode .tournament-awards-figma__player-meta span,
     body.light-mode .tournament-awards-figma__empty,
     body.light-mode .tournament-awards-figma__empty-text,
-    body.light-mode .tournament-awards-figma__table-header {
+    body.light-mode .tournament-awards-figma__table-header,
+    body.light-mode .tournament-awards-figma__prize-currency {
         color: #7b8090;
     }
 
     body.light-mode .tournament-awards-figma__stat {
-        background: rgba(244, 224, 230, 0.65);
-        border: 1px solid rgba(0, 0, 0, 0.04);
-    }
-
-    body.light-mode .tournament-awards-figma__divider {
-        background: radial-gradient(50% 50% at 50% 50%, rgba(241, 0, 57, 0.22) 0%, rgba(241, 0, 57, 0) 100%);
-    }
-
-    body.light-mode .tournament-awards-figma__prize-currency {
-        color: #7b8090;
+        background: rgba(148, 150, 156, 0.12);
+        border: none;
     }
 
     body.light-mode .tournament-awards-figma__prize-amount,
@@ -977,11 +1216,11 @@
     body.light-mode .tournament-awards-figma__action,
     body.light-mode .tournament-awards-figma__action:focus,
     body.light-mode .tournament-awards-figma__action:hover {
-        color: #1a1a2e;
+        color: #181d27;
     }
 
     body.light-mode .tournament-awards-figma__action:hover {
-        background: rgba(241, 0, 57, 0.06);
+        opacity: 0.8;
     }
 
     body.light-mode .tournament-awards-figma__action.is-disabled {
@@ -989,27 +1228,20 @@
     }
 
     body.light-mode .tournament-awards-figma__table-row {
-        background: rgba(255, 255, 255, 0.95);
-        border-color: rgba(0, 0, 0, 0.06);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        background: rgba(241, 0, 57, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.04);
+        box-shadow: none;
     }
 
-    body.light-mode .tournament-awards-figma__avatar-ring {
-        background: #ffffff;
-    }
-
-    body.light-mode .platform-rank-1 .tournament-awards-figma__avatar-ring {
-        border-color: rgba(255, 215, 0, 0.6);
+    body.light-mode .platform-rank-1 .tournament-awards-figma__avatar-wrap .avatar-aura::before {
         box-shadow: 0 4px 40px 8px rgba(255, 215, 0, 0.25);
     }
 
-    body.light-mode .platform-rank-2 .tournament-awards-figma__avatar-ring {
-        border-color: rgba(192, 192, 192, 0.75);
+    body.light-mode .platform-rank-2 .tournament-awards-figma__avatar-wrap .avatar-aura::before {
         box-shadow: 0 4px 40px 8px rgba(192, 192, 192, 0.18);
     }
 
-    body.light-mode .platform-rank-3 .tournament-awards-figma__avatar-ring {
-        border-color: rgba(205, 127, 50, 0.75);
+    body.light-mode .platform-rank-3 .tournament-awards-figma__avatar-wrap .avatar-aura::before {
         box-shadow: 0 4px 40px 8px rgba(205, 127, 50, 0.18);
     }
 
@@ -1018,78 +1250,86 @@
     }
 
     @media (max-width: 991px) {
+        #tabs,
+        .tournament__tab-slide .tab-title-right,
         body.light-mode #tabs {
-            padding: 5px;
-            border-radius: 16px;
-            gap: 6px;
+            padding: 4.5px;
+            border-radius: 12px;
+            gap: 4px;
         }
 
+        .tournament__tab-slide .tab-title-berakrt,
         body.light-mode .tab-title-berakrt {
-            min-height: 38px;
+            min-height: 33px;
+            height: 33px;
             font-size: 13px;
-            padding: 8px 12px;
+            padding: 0 12px;
+            flex-shrink: 0;
+            border-radius: 8px;
         }
 
         .tournament-awards-figma {
-            padding: 16px 0 0;
-            border-radius: 24px;
+            margin-top: 16px;
+            padding: 0;
+            border-radius: 0;
         }
 
         .tournament-awards-figma__podium {
-            display: flex;
-            align-items: flex-end;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
             gap: 12px;
-            justify-content: center;
-            margin-bottom: 32px;
-            overflow-x: auto;
-            padding: 0 5px 6px;
-            scrollbar-width: none;
-            flex-wrap: nowrap;
-        }
-
-        .tournament-awards-figma__podium::-webkit-scrollbar {
-            display: none;
+            align-items: end;
+            margin-bottom: 24px;
+            padding: 0;
+            overflow: visible;
         }
 
         .tournament-awards-figma__card {
-            flex: 0 0 33%;
-            min-width: 117px;
+            flex: unset;
+            min-width: 0;
+            padding-top: 52px;
         }
 
         .platform-rank-1.tournament-awards-figma__card {
-            /*flex-basis: 101px;*/
-            /*min-width: 101px;*/
-        }
-
-        .tournament-awards-figma__card {
-            padding-top: 56px;
-        }
-
-        .tournament-awards-figma__avatar-ring {
-            width: 56px;
-            height: 56px;
-            padding: 3px;
-        }
-
-        .platform-rank-1 .tournament-awards-figma__avatar-ring,
-        .platform-rank-2 .tournament-awards-figma__avatar-ring,
-        .platform-rank-3 .tournament-awards-figma__avatar-ring {
-            border-width: 3px;
-            box-shadow: 0 1.723px 23.692px 4.308px rgba(227, 240, 113, 0.3);
+            padding-top: 58px;
         }
 
         .tournament-awards-figma__avatar-wrap {
             width: 100%;
         }
 
+        .tournament-awards-figma__avatar-wrap .avatar-card {
+            width: 56px;
+            height: 56px;
+        }
+
+        .platform-rank-1 .tournament-awards-figma__avatar-wrap .avatar-card {
+            width: 56px;
+            height: 56px;
+        }
+
+        .tournament-awards-figma__avatar-wrap .avatar-aura::before {
+            border-width: 2px;
+        }
+
+        .tournament-awards-figma__avatar-wrap .avatar-aura::after {
+            inset: 3px;
+            border-width: 2px;
+        }
+
+        .tournament-awards-figma__avatar-wrap .avatar-image {
+            inset: 5px;
+        }
+
         .tournament-awards-figma__player-name {
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 500;
             line-height: 18px;
-            margin-top: 16px;
+            margin-top: 4px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            /*max-width: 105px;*/
         }
 
         .tournament-awards-figma__player-handle {
@@ -1097,21 +1337,18 @@
         }
 
         .tournament-awards-figma__podium-top {
-            height: 23px;
-        }
-
-        .platform-rank-1 .tournament-awards-figma__body {
-            min-height: 145px;
-        }
-
-        .platform-rank-2 .tournament-awards-figma__body,
-        .platform-rank-3 .tournament-awards-figma__body {
-            min-height: 142px;
+            height: 14px;
         }
 
         .tournament-awards-figma__body {
             border-radius: 0 0 10px 10px;
-            padding: 50px 8px 10px;
+            padding: 16px 4px 10px;
+            min-height: 143px;
+        }
+
+        .platform-rank-1 .tournament-awards-figma__body {
+            min-height: 161px;
+            padding-top: 20px;
         }
 
         .tournament-awards-figma__headline {
@@ -1121,39 +1358,59 @@
         .tournament-awards-figma__headline img {
             width: 23px;
             height: 23px;
-            margin-bottom: 4px;
+            margin-bottom: 2px;
+        }
+
+        .tournament-awards-figma__headline .img-rank-1 {
+            width: 98px;
+            height: auto;
+            max-height: 45px;
+            margin-bottom: 2px;
         }
 
         .tournament-awards-figma__headline strong {
-            font-size: 11px;
-            line-height: 16px;
+            display: none;
         }
 
         .tournament-awards-figma__stats {
             display: flex;
             justify-content: center;
+            margin-bottom: 6px;
+            max-width: none;
         }
 
-        .tournament-awards-figma__stat {
-            width: 58px;
-            padding: 4px;
-            border-radius: 8px;
-        }
-
-        .tournament-awards-figma__stats .tournament-awards-figma__stat:nth-child(1),
-        .tournament-awards-figma__stats .tournament-awards-figma__stat:nth-child(2) {
+        .tournament-awards-figma__stat--draw,
+        .tournament-awards-figma__stat--lose {
             display: none;
         }
 
-        .tournament-awards-figma__stat-value {
-            font-size: 14px;
-            line-height: 20px;
+        .tournament-awards-figma__stat--win {
+            display: inline-flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 8px;
+            background: rgba(148, 150, 156, 0.10);
+            width: auto;
         }
 
-        .tournament-awards-figma__stat-label {
+        .tournament-awards-figma__stat--win .tournament-awards-figma__stat-value {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 18px;
+        }
+
+        .tournament-awards-figma__stat--win .tournament-awards-figma__stat-label {
+            color: #cecfd2;
             font-size: 11px;
             line-height: 14px;
             margin-top: 0;
+        }
+
+        body.light-mode .tournament-awards-figma__stat--win .tournament-awards-figma__stat-label {
+            color: #7b8090;
         }
 
         .tournament-awards-figma__divider {
@@ -1161,13 +1418,19 @@
         }
 
         .tournament-awards-figma__prize {
-            gap: 6px;
-            margin: 4px 0 0;
+            gap: 4px;
+            margin: 4px 0 6px;
         }
 
         .tournament-awards-figma__prize-amount {
             font-size: 16px;
-            line-height: 24px;
+            font-weight: 600;
+            line-height: 22px;
+        }
+
+        .platform-rank-1 .tournament-awards-figma__prize-amount {
+            font-size: 16px;
+            line-height: 22px;
         }
 
         .tournament-awards-figma__prize-currency {
@@ -1178,8 +1441,8 @@
         }
 
         .tournament-awards-figma__actions {
-            gap: 4px;
-            margin-top: 4px;
+            gap: 6px;
+            margin-top: 2px;
         }
 
         .tournament-awards-figma__action,
@@ -1189,125 +1452,165 @@
             width: 32px;
             height: 32px;
             border-radius: 8px;
+            padding: 0;
+            color: #f7f7f7;
+            background: transparent;
+            border: none;
+        }
+
+        body.light-mode .tournament-awards-figma__action,
+        body.light-mode .tournament-awards-figma__action:focus,
+        body.light-mode .tournament-awards-figma__action:hover {
+            color: #181d27;
         }
 
         .tournament-awards-figma__action span {
             display: none;
         }
 
-        .tournament-awards-figma__action i {
-            font-size: 16px;
-        }
-
+        /* Mobile Table */
         .tournament-awards-figma__table-header {
-            display: grid;
-            grid-template-columns: 68px minmax(0, 147px) minmax(0, 111px) 33px;
-            gap: 8px;
-            align-items: end;
-            padding: 0 8px 2px;
-            color: #535862;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 8px 6px;
+            color: #94969c;
             font-size: 14px;
             line-height: 20px;
         }
 
-        .tournament-awards-figma__table-header > div:nth-child(3),
-        .tournament-awards-figma__table-header > div:nth-child(4),
-        .tournament-awards-figma__table-header > div:nth-child(5),
-        .tournament-awards-figma__table-header > div:nth-child(7) {
+        .tournament-awards-figma__th-win,
+        .tournament-awards-figma__th-loss,
+        .tournament-awards-figma__th-draw,
+        .tournament-awards-figma__th-actions {
             display: none;
         }
 
-        .tournament-awards-figma__table-header > div:nth-child(1) {
-            grid-column: 4;
+        .tournament-awards-figma__th-rank {
+            width: 33px;
             text-align: right;
-            width: auto;
         }
 
-        .tournament-awards-figma__table-header > div:nth-child(2) {
-            grid-column: 2;
+        .tournament-awards-figma__th-player {
+            flex: 1;
             text-align: right;
-            width: auto;
+            padding-right: 12px;
         }
 
-        .tournament-awards-figma__table-header > div:nth-child(6) {
-            grid-column: 3;
-            text-align: right;
-            width: auto;
+        .tournament-awards-figma__th-prize {
+            /*text-align: left;*/
+            width: 100px;
         }
 
         .tournament-awards-figma__table-row {
-            grid-template-columns: 68px minmax(0, 147px) minmax(0, 111px) 33px;
-            gap: 8px;
-            padding: 6px 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
             background: rgba(241, 0, 57, 0.05);
-            border: 0;
+            border: none;
             border-radius: 12px;
-            min-height: 76px;
+            height: 50px;
+            min-height: 50px;
+            gap: 8px;
         }
 
-        .tournament-awards-figma__table-row > .tournament-awards-figma__metric {
+        .tournament-awards-figma__metric {
             display: none;
         }
 
         .tournament-awards-figma__rank {
-            grid-column: 4;
-            width: auto;
-            color: #181d27;
-            font-size: 14px;
-            font-weight: 600;
-            line-height: 20px;
+            width: 24px;
             text-align: right;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            color: #f7f7f7;
+            flex-shrink: 0;
+        }
+
+        body.light-mode .tournament-awards-figma__rank {
+            color: #181d27;
         }
 
         .tournament-awards-figma__player {
-            grid-column: 2;
+            flex: 1;
+            display: flex;
+            align-items: center;
             gap: 8px;
-            justify-self: end;
-            width: 100%;
-        }
-
-        .tournament-awards-figma__player-meta strong {
-            font-size: 12px;
-            line-height: 18px;
-            color: #181d27;
-        }
-
-        .tournament-awards-figma__player-meta span {
-            font-size: 12px;
-            line-height: 16px;
-            margin-top: 4px;
-            color: #535862;
+            overflow: hidden;
+            min-width: 0;
         }
 
         .tournament-awards-figma__player-avatar {
             width: 32px;
             height: 32px;
+            flex-shrink: 0;
+        }
+
+        .tournament-awards-figma__player-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            overflow: hidden;
+            gap: 0;
+        }
+
+        .tournament-awards-figma__player-meta strong {
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 18px;
+            color: #f7f7f7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 90px;
+        }
+
+        body.light-mode .tournament-awards-figma__player-meta strong {
+            color: #181d27;
+        }
+
+        .tournament-awards-figma__player-meta span {
+            font-size: 11px;
+            line-height: 14px;
+            color: #94969c;
+            white-space: nowrap;
+            direction: ltr;
         }
 
         .tournament-awards-figma__prize-cell {
-            grid-column: 3;
-            font-size: 12px;
-            line-height: 18px;
             color: #f10039;
-            font-weight: 600;
-            justify-self: end;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 18px;
             white-space: nowrap;
+            flex-shrink: 0;
+            text-align: center;
+            margin: 0 4px;
         }
 
         .tournament-awards-figma__row-actions {
-            grid-column: 1;
+            display: flex;
+            align-items: center;
             gap: 4px;
-            justify-content: flex-start;
-            flex-wrap: nowrap;
+            flex-shrink: 0;
         }
 
         .tournament-awards-figma__row-actions .tournament-awards-figma__action {
-            color: #181d27;
-            background: transparent;
-            border: 1px solid rgba(24, 29, 39, 0.12);
-            border-radius: 8px;
             width: 32px;
             height: 32px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #f7f7f7;
+            background: transparent;
+            border: none;
+        }
+
+        body.light-mode .tournament-awards-figma__row-actions .tournament-awards-figma__action {
+            color: #181d27;
         }
 
         .tournament-awards-figma__empty {
@@ -1348,368 +1651,483 @@
         }
     }
 
-    .tournament-gallery-figma.tournoment-image-and-video {
-        background: #090b10;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 32px;
-        box-shadow: none;
+    /* ==========================================================================
+       Tournament Gallery (Figma Pixel-Perfect Implementation)
+       Node IDs: 303:76290 (Dark Mode), 327:19721 (Light Mode)
+       ========================================================================== */
+    .tournament-gallery-figma {
+        width: 100%;
+        margin-top: 24px;
         margin-bottom: 40px;
-        padding: 24px;
+        direction: rtl;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__headr {
-        align-items: flex-end;
+    .tournament-gallery-grid {
+        display: flex;
+        flex-direction: column;
         gap: 8px;
-        margin-bottom: 24px;
+        width: 100%;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__headr span {
-        color: #ffffff;
-        font-size: 24px;
-        font-weight: 800;
-        line-height: 32px;
-        margin-left: 0;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__headr em {
-        color: #9499ac;
-        font-size: 14px;
-        font-style: normal;
-        font-weight: 600;
-        line-height: 22px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__headr:before {
-        background: rgba(255, 255, 255, 0.08);
-        bottom: -12px;
-        left: -24px;
-        right: -24px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__gallery {
-        display: grid;
-        grid-template-columns: repeat(12, minmax(0, 1fr));
+    .tournament-gallery-row {
+        width: 100%;
+        display: flex;
         gap: 8px;
-        align-items: stretch;
-        overflow: visible !important;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery {
-        background: #12151c;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+    /* Row 1: Hero Media (Full Width) */
+    .tournament-gallery-row--hero {
+        height: 448px;
+    }
+
+    .tournament-gallery-card--hero {
+        height: 100%;
         border-radius: 14px;
-        box-shadow: 0 32px 60px rgba(0, 0, 0, 0.28);
-        grid-column: span 4;
-        margin: 0 !important;
-        min-height: 220px;
-        overflow: hidden;
+    }
+
+    /* Row 2: Triplet Row (3 Columns) */
+    .tournament-gallery-row--triplet {
+        height: 354px;
+        display: grid;
+        grid-template-columns: 318.5fr 428fr 301.5fr;
+        gap: 8px;
+    }
+
+    .tournament-gallery-row--triplet .tournament-gallery-card {
+        height: 100%;
+        border-radius: 12px;
+    }
+
+    /* Row 3: Asymmetric Row (Stacked right, Tall left in RTL) */
+    .tournament-gallery-row--asymmetric {
+        height: 642px;
+        display: grid;
+        grid-template-columns: 445fr 611fr;
+        gap: 8px;
+    }
+
+    .tournament-gallery-col--stacked {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        height: 100%;
+    }
+
+    .tournament-gallery-col--stacked .tournament-gallery-card {
+        height: calc((100% - 8px) / 2);
+        border-radius: 13px;
+    }
+
+    .tournament-gallery-col--tall {
+        height: 100%;
+    }
+
+    .tournament-gallery-col--tall .tournament-gallery-card {
+        height: 100%;
+        border-radius: 13px;
+    }
+
+    /* Gallery Cards Common */
+    .tournament-gallery-card {
+        width:100%;
         position: relative;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
         transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(1) {
-        grid-column: 1 / -1;
-        min-height: 440px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(2),
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(4) {
-        grid-column: span 3;
-        min-height: 184px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(3) {
-        grid-column: span 6;
-        min-height: 184px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(5) {
-        grid-column: span 7;
-        min-height: 332px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(6),
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(7) {
-        grid-column: span 5;
-        min-height: 162px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery > a,
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery figure {
-        display: block;
-        height: 100%;
-        margin: 0;
-        position: relative;
-        width: 100%;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery figure:before {
-        background: linear-gradient(180deg, rgba(8, 10, 14, 0.08) 0%, rgba(8, 10, 14, 0.64) 100%);
-        opacity: 1;
-        visibility: visible;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery img,
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery video {
-        border-radius: 14px;
-        display: block;
-        height: 100%;
-        object-fit: cover;
-        width: 100%;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:hover {
-        border-color: rgba(241, 0, 57, 0.28);
-        box-shadow: 0 38px 72px rgba(0, 0, 0, 0.34);
+    .tournament-gallery-card:hover {
+        border-color: rgba(241, 0, 57, 0.4);
+        box-shadow: 0 20px 42px rgba(0, 0, 0, 0.45);
         transform: translateY(-2px);
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:hover figure {
-        filter: none;
+    .tournament-gallery-card__link {
+        display: block;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery figure img,
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery figure video {
-        transition: transform 0.35s ease;
+    .tournament-gallery-card__figure {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:hover figure img,
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:hover figure video {
-        transform: scale(1.02);
+    .tournament-gallery-card__figure img,
+    .tournament-gallery-card__figure video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery .icon-gallery {
-        background: rgba(12, 14, 18, 0.52);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        border-radius: 12px;
-        color: #ffffff;
-        font-size: 18px;
-        left: 16px;
-        padding: 12px;
-        top: 16px;
+    .tournament-gallery-card:hover .tournament-gallery-card__figure img,
+    .tournament-gallery-card:hover .tournament-gallery-card__figure video {
+        transform: scale(1.04);
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:hover .icon-gallery {
-        opacity: 1;
-        visibility: visible;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__gallery-zoom {
-        background: rgba(8, 10, 14, 0.38);
-        border-radius: 16px;
+    .tournament-gallery-card__overlay {
+        position: absolute;
         inset: 0;
-        justify-content: center;
-        left: 0;
-        opacity: 0;
-        padding: 24px;
-        top: 0;
-        transform: none;
-        visibility: hidden;
+        background: linear-gradient(180deg, rgba(10, 12, 16, 0.05) 0%, rgba(10, 12, 16, 0.5) 100%);
+        pointer-events: none;
+        transition: opacity 0.25s ease;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__gallery-zoom i {
-        background: linear-gradient(180deg, #f10039 0%, #8b0021 100%);
-        border-radius: 18px;
-        box-shadow: 0 14px 32px rgba(139, 0, 33, 0.28);
-        font-size: 22px;
-        margin-bottom: 12px;
-        padding: 16px;
+    .tournament-gallery-card:hover .tournament-gallery-card__overlay {
+        opacity: 0.7;
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__gallery-zoom em {
-        color: #ffffff;
-        font-size: 13px;
-        font-style: normal;
-        font-weight: 700;
-        line-height: 20px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__footer {
-        align-items: center;
+    /* Play Buttons */
+    .tournament-gallery-card__play-btn {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 64px;
+        height: 64px;
         display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: center;
-        margin-top: 24px;
-    }
-
-    .tournament-gallery-figma .tournoment-image-and-video__footer span {
         align-items: center;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
-        color: #ffffff;
-        display: inline-flex;
-        font-size: 14px;
-        font-weight: 700;
-        height: 44px;
         justify-content: center;
-        margin-left: 0;
-        min-width: 44px;
-        padding: 0 14px;
+        pointer-events: none;
+        z-index: 2;
+        transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.3));
     }
 
-    .tournament-gallery-figma .tournoment-image-and-video__footer span:hover,
-    .tournament-gallery-figma .tournoment-image-and-video__footer .active {
-        background: rgba(255, 255, 255, 0.1);
+    .tournament-gallery-card__play-btn img {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    .tournament-gallery-card__play-btn--hero {
+        width: 121px;
+        height: 121px;
+        filter: drop-shadow(0 9px 9px rgba(0, 0, 0, 0.25));
+    }
+
+    .tournament-gallery-card__play-btn--tall {
+        width: 84px;
+        height: 84px;
+    }
+
+    .tournament-gallery-card:hover .tournament-gallery-card__play-btn {
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    /* Corner Badge (Video / Picture) */
+    .tournament-gallery-card__badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: rgba(18, 21, 28, 0.75);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 14px;
+        z-index: 2;
+        transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .tournament-gallery-card__badge--video {
+        color: #f10039;
+    }
+
+    .tournament-gallery-card:hover .tournament-gallery-card__badge {
+        border-color: rgba(241, 0, 57, 0.5);
+        transform: scale(1.05);
+    }
+
+    /* Fullscreen Zoom Pill */
+    .tournament-gallery-card__zoom {
+        position: absolute;
+        bottom: 14px;
+        left: 14px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        background: rgba(18, 21, 28, 0.8);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 500;
+        z-index: 2;
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        pointer-events: none;
+    }
+
+    .tournament-gallery-card__zoom i {
+        font-size: 14px;
+        color: #f10039;
+    }
+
+    .tournament-gallery-card:hover .tournament-gallery-card__zoom {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Centered RTL Pagination */
+    .tournament-gallery-pagination {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 36px auto 16px;
+        width: 100%;
+    }
+
+    .tournament-gallery-pagination__numbers {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tournament-gallery-pagination__btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.85);
+        font-family: var(--font-family-yekan, "Yekan Bakh FaNum VF", Tahoma, sans-serif);
+        font-size: 16px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        padding: 0;
+        outline: none;
+    }
+
+    .tournament-gallery-pagination__btn:hover:not(:disabled):not(.is-disabled) {
+        background: rgba(255, 255, 255, 0.06);
+        color: #ffffff;
+    }
+
+    .tournament-gallery-pagination__btn.is-active {
+        background: rgba(255, 255, 255, 0.10);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+        font-weight: 600;
+        cursor: default;
+    }
+
+    .tournament-gallery-pagination__btn--prev,
+    .tournament-gallery-pagination__btn--next {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+    }
+
+    .tournament-gallery-pagination__btn--prev:hover:not(:disabled):not(.is-disabled),
+    .tournament-gallery-pagination__btn--next:hover:not(:disabled):not(.is-disabled) {
+        background: rgba(255, 255, 255, 0.12);
         border-color: rgba(255, 255, 255, 0.16);
         color: #ffffff;
     }
 
-    body.light-mode .tournament-gallery-figma.tournoment-image-and-video {
+    .tournament-gallery-pagination__btn.is-disabled,
+    .tournament-gallery-pagination__btn:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    /* Light Mode Overrides */
+    body.light-mode .tournament-gallery-card {
         background: #ffffff;
-        border-color: rgba(0, 0, 0, 0.06);
-        box-shadow: 0 18px 48px rgba(16, 24, 40, 0.08);
-    }
-
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__headr span {
-        color: #181d27;
-    }
-
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__headr em {
-        color: #717680;
-    }
-
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__headr:before {
-        background: #e9eaeb;
-    }
-
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__inner-gallery {
-        background: #f8fafc;
         border-color: rgba(0, 0, 0, 0.08);
-        box-shadow: 0 22px 48px rgba(16, 24, 40, 0.08);
+        box-shadow: 0 8px 24px rgba(16, 24, 40, 0.06);
     }
 
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__inner-gallery figure:before {
-        background: linear-gradient(180deg, rgba(12, 18, 28, 0.04) 0%, rgba(12, 18, 28, 0.18) 100%);
+    body.light-mode .tournament-gallery-card:hover {
+        border-color: rgba(241, 0, 57, 0.35);
+        box-shadow: 0 14px 30px rgba(16, 24, 40, 0.1);
     }
 
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__inner-gallery .icon-gallery {
-        background: rgba(255, 255, 255, 0.72);
+    body.light-mode .tournament-gallery-card__overlay {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(16, 24, 40, 0.4) 100%);
+    }
+
+    body.light-mode .tournament-gallery-card__badge {
+        background: rgba(255, 255, 255, 0.9);
         border-color: rgba(0, 0, 0, 0.08);
         color: #181d27;
+        box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
     }
 
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__gallery-zoom {
-        background: rgba(255, 255, 255, 0.36);
-    }
-
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__footer span {
-        background: #ffffff;
-        border-color: #e9eaeb;
-        color: #181d27;
-    }
-
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__footer span:hover,
-    body.light-mode .tournament-gallery-figma .tournoment-image-and-video__footer .active {
-        background: rgba(241, 0, 57, 0.08);
-        border-color: rgba(241, 0, 57, 0.16);
+    body.light-mode .tournament-gallery-card__badge--video {
         color: #f10039;
     }
 
+    body.light-mode .tournament-gallery-card__zoom {
+        background: rgba(255, 255, 255, 0.92);
+        border-color: rgba(0, 0, 0, 0.08);
+        color: #181d27;
+        box-shadow: 0 4px 12px rgba(16, 24, 40, 0.06);
+    }
+
+    body.light-mode .tournament-gallery-pagination__btn {
+        color: #181d27;
+    }
+
+    body.light-mode .tournament-gallery-pagination__btn:hover:not(:disabled):not(.is-disabled) {
+        background: rgba(0, 0, 0, 0.04);
+        color: #000000;
+    }
+
+    body.light-mode .tournament-gallery-pagination__btn.is-active {
+        background: rgba(0, 0, 0, 0.06);
+        border-color: rgba(0, 0, 0, 0.08);
+        color: #181d27;
+    }
+
+    body.light-mode .tournament-gallery-pagination__btn--prev,
+    body.light-mode .tournament-gallery-pagination__btn--next {
+        background: rgba(0, 0, 0, 0.04);
+        border-color: rgba(0, 0, 0, 0.06);
+        color: #181d27;
+    }
+
+    body.light-mode .tournament-gallery-pagination__btn--prev:hover:not(:disabled):not(.is-disabled),
+    body.light-mode .tournament-gallery-pagination__btn--next:hover:not(:disabled):not(.is-disabled) {
+        background: rgba(0, 0, 0, 0.08);
+        border-color: rgba(0, 0, 0, 0.12);
+        color: #000000;
+    }
+
+    /* Responsive Media Queries */
     @media (max-width: 991px) {
-        .tournament-gallery-figma.tournoment-image-and-video {
-            border-radius: 24px;
-            padding: 18px;
+        .tournament-gallery-row--hero {
+            height: 300px;
         }
 
-        .tournament-gallery-figma .tournoment-image-and-video__headr {
-            align-items: flex-start;
-            flex-direction: column;
-            gap: 4px;
+        .tournament-gallery-card__play-btn--hero {
+            width: 80px;
+            height: 80px;
         }
 
-        .tournament-gallery-figma .tournoment-image-and-video__headr span {
-            font-size: 20px;
-            line-height: 28px;
+        .tournament-gallery-row--triplet {
+            height: 240px;
         }
 
-        .tournament-gallery-figma .tournoment-image-and-video__gallery {
-            grid-template-columns: repeat(6, minmax(0, 1fr));
+        .tournament-gallery-row--asymmetric {
+            height: auto;
+            grid-template-columns: 1fr 1fr;
         }
 
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(1) {
-            min-height: 260px;
+        .tournament-gallery-col--stacked {
+            height: 360px;
         }
 
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(2),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(3),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(4),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(5),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(6),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(7) {
-            grid-column: span 3;
-            min-height: 170px;
+        .tournament-gallery-col--tall {
+            height: 360px;
+        }
+
+        .tournament-gallery-card__play-btn--tall {
+            width: 64px;
+            height: 64px;
         }
     }
 
     @media (max-width: 575px) {
-        .tournament-gallery-figma.tournoment-image-and-video {
-            padding: 14px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__headr span {
-            font-size: 18px;
-            line-height: 26px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__headr em {
-            font-size: 12px;
-            line-height: 18px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__headr:before {
-            left: -14px;
-            right: -14px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__gallery {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+        .tournament-gallery-grid {
             gap: 6px;
         }
 
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(1) {
-            min-height: 192px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(2),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(3),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(4),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(5),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(6),
-        .tournament-gallery-figma .tournoment-image-and-video__inner-gallery:nth-child(7) {
-            min-height: 132px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__gallery-zoom i {
-            font-size: 18px;
-            margin-bottom: 8px;
-            padding: 13px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__gallery-zoom em {
-            font-size: 11px;
-        }
-
-        .tournament-gallery-figma .tournoment-image-and-video__footer {
+        .tournament-gallery-row {
             gap: 6px;
         }
 
-        .tournament-gallery-figma .tournoment-image-and-video__footer span {
+        .tournament-gallery-row--hero {
+            height: 200px;
+        }
+
+        .tournament-gallery-card__play-btn--hero {
+            width: 56px;
+            height: 56px;
+        }
+
+        .tournament-gallery-row--triplet {
+            height: auto;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .tournament-gallery-row--triplet .tournament-gallery-card {
+            height: 150px;
+        }
+
+        .tournament-gallery-row--triplet .tournament-gallery-card:nth-child(3) {
+            grid-column: span 2;
+            height: 150px;
+        }
+
+        .tournament-gallery-row--asymmetric {
+            height: auto;
+            grid-template-columns: 1fr;
+            gap: 6px;
+        }
+
+        .tournament-gallery-col--stacked {
+            height: auto;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+
+        .tournament-gallery-col--stacked .tournament-gallery-card {
+            height: 150px;
+        }
+
+        .tournament-gallery-col--tall {
+            height: 200px;
+        }
+
+        .tournament-gallery-card__play-btn {
+            width: 44px;
+            height: 44px;
+        }
+
+        .tournament-gallery-pagination__btn {
+            width: 38px;
+            height: 38px;
+            font-size: 14px;
             border-radius: 10px;
-            font-size: 13px;
-            height: 40px;
-            min-width: 40px;
-            padding: 0 12px;
         }
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma {
         margin-top: 24px;
         position: relative;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma::before {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma::before {
         content: "";
         position: absolute;
         inset: auto 10% -48px;
@@ -1720,20 +2138,20 @@
         z-index: 0;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma > * {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma > * {
         position: relative;
         z-index: 1;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin {
         margin-top: 0;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin::before {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin::before {
         display: none;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-stages__header {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-stages__header {
         align-items: center;
         background: rgba(9, 11, 16, 0.82);
         border: 1px solid rgba(255, 255, 255, 0.06);
@@ -1742,22 +2160,22 @@
         padding: 16px 18px;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-stages__header + .ranking-tables {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-stages__header + .ranking-tables {
         margin-bottom: 22px;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables {
         border-collapse: separate;
         border-spacing: 0 8px;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables tr:first-child {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables tr:first-child {
         transform: none;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th,
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th:first-child,
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th:last-child {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th,
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th:first-child,
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th:last-child {
         color: #9499ac;
         font-size: 14px;
         font-weight: 500;
@@ -1766,11 +2184,12 @@
         text-align: center;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th:nth-child(2) span {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th:nth-child(2) span {
+        display: inline-flex;
         padding-right: 0;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td {
         background: rgba(31, 13, 19, 0.88);
         border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -1782,192 +2201,265 @@
         text-align: center;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:first-child {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:first-child {
         border-right: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 0 12px 12px 0;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:last-child {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:last-child {
         border-left: 1px solid rgba(255, 255, 255, 0.08);
         border-radius: 12px 0 0 12px;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .the-first-winners-tbl:hover td {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .the-first-winners-tbl:hover td {
         background: rgba(43, 17, 25, 0.94);
         border-color: rgba(241, 0, 57, 0.18);
         transform: none;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .rank-number-tbl {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .rank-number-tbl {
         color: #ffffff;
         font-size: 16px;
         font-weight: 700;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl span {
-        gap: 8px;
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .rank-number-tbl__inner {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl a {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .rank-number-tbl__arrow {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl > .player-identity {
+        display: inline-grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+        width: 220px;
+        max-width: 100%;
+        direction: rtl;
+        text-align: right;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl .player-avatar-link {
+        display: block;
+        width: 32px;
+        height: 32px;
+        line-height: 0;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl a {
         color: #ffffff;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .pic-player-tbl {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl .player-name-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 4px;
+        direction: rtl;
+        min-width: 0;
+        width: 100%;
+        white-space: nowrap;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl .player-name-link bdi {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl .icon-blue-tick {
+        flex-shrink: 0;
+        margin: 0;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .earn-points-tbl {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .earn-points-tbl .points-badge {
+        display: inline-flex;
+        justify-content: center;
+        width: max-content;
+        margin: 0 auto;
+    }
+
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .pic-player-tbl {
         width: 32px;
         height: 32px;
         border: 2px solid rgba(255, 255, 255, 0.12);
         box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.04);
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding-left: 0;
         color: #ffffff;
         font-weight: 600;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl em,
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__date {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl em,
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__date {
         color: #9499ac;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__header span {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__header span {
         color: #ffffff;
         font-size: 18px;
         line-height: 28px;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__lavel {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__lavel {
         color: #e3f071;
     }
 
-    .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-row--qualified td {
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-row--qualified td {
         background: linear-gradient(180deg, rgba(22, 72, 49, 0.92) 0%, rgba(18, 48, 31, 0.92) 100%);
         border-color: rgba(77, 181, 121, 0.24);
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma::before {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma::before {
         background: radial-gradient(circle, rgba(241, 0, 57, 0.08) 0%, rgba(241, 0, 57, 0) 72%);
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-stages__header {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-stages__header {
         background: rgba(255, 255, 255, 0.94);
         border-color: #e9eaeb;
         box-shadow: 0 14px 34px rgba(16, 24, 40, 0.06);
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th {
         color: #535862;
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td {
         background: #fff6f8;
         border-bottom-color: rgba(214, 28, 78, 0.10);
         border-top-color: rgba(214, 28, 78, 0.10);
         color: #181d27;
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:first-child {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:first-child {
         border-right-color: rgba(214, 28, 78, 0.10);
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:last-child {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td:last-child {
         border-left-color: rgba(214, 28, 78, 0.10);
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl a,
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__header span,
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl,
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .rank-number-tbl {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .player-name-tbl a,
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__header span,
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl,
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .rank-number-tbl {
         color: #181d27;
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl em,
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__date {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .prize-money-tbl em,
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__date {
         color: #717680;
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .the-first-winners-tbl:hover td {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .earn-points-tbl .coin-value {
+        color: #181d27;
+    }
+
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .the-first-winners-tbl:hover td {
         background: #ffeef2;
         border-color: rgba(214, 28, 78, 0.16);
     }
 
-    body.light-mode .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-row--qualified td {
+    body.light-mode .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-row--qualified td {
         background: linear-gradient(180deg, #ecfdf3 0%, #dcfae6 100%);
         border-color: rgba(18, 183, 106, 0.18);
     }
 
     @media (max-width: 767px) {
-        .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin {
+        .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin {
             padding-bottom: 8px;
         }
 
-        .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__header {
+        .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .competition-stages__header {
             min-width: 720px;
         }
 
-        .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td,
-        .leaderboard-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th {
+        .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables td,
+        .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-ranking-skin .ranking-tables th {
             padding-left: 12px;
             padding-right: 12px;
         }
     }
 
-    body.light-mode .reports-tournoment .logs-container {
+    .reports-tournoment .logs-container {
+        --tournament-report-text: #f7f7f7;
         display: flex;
         flex-direction: column;
         gap: 16px;
     }
 
-    body.light-mode .reports-tournoment__player-report {
+    body.light-mode .reports-tournoment .logs-container {
+        --tournament-report-text: #181d27;
+    }
+
+    .reports-tournoment__player-report {
         align-items: stretch;
-        background: transparent;
         border-radius: 28px;
         box-shadow: none;
         margin-bottom: 0;
-        min-height: 124px;
     }
 
-    body.light-mode [data-tabc^=apps-] .reports-tournoment__player-report {
-        background: #f5f5f5;
-        border: 1px solid rgba(0, 0, 0, 0.04);
+    [data-tabc^=apps-] .reports-tournoment__player-report {
+        background: var(--post-card-bg, rgba(255, 255, 255, 0.04));
+        border: none;
         border-radius: 28px;
         box-shadow: none;
         backdrop-filter: blur(80px);
+        -webkit-backdrop-filter: blur(80px);
     }
 
-    body.light-mode .reports-tournoment__player-report::after {
+    .reports-tournoment__player-report::after {
         width: 4px;
         right: 0;
-        top: 33px;
-        bottom: 33px;
+        top: 26%;
+        bottom: 26%;
         height: auto;
         border-radius: 20px 0 0 20px;
     }
 
-    body.light-mode .reports-tournoment__content-section {
+    .reports-tournoment__content-section {
         align-items: flex-start;
         background: transparent;
         border-radius: 28px;
         box-shadow: none;
         gap: 16px;
-        min-height: 124px;
-        padding: 16px 20px;
+        min-height: 80px;
+        padding: 16px;
     }
 
-    body.light-mode .reports-tournoment__content-section-right {
+    .reports-tournoment__content-section-right {
         flex: 1 1 auto;
         min-width: 0;
     }
 
-    body.light-mode .reports-tournoment__content-section-right em {
-        color: #181d27;
+    .reports-tournoment__content-section-right em {
+        color: var(--tournament-report-text, #f7f7f7);
         display: block;
         font-size: 16px;
         font-style: normal;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 24px;
     }
 
-    body.light-mode .reports-tournoment__content-section-right-bottom {
+    .reports-tournoment__content-section-right-bottom {
         align-items: center;
         display: flex;
         flex-wrap: wrap;
@@ -1975,42 +2467,43 @@
         margin-top: 16px;
     }
 
-    body.light-mode .reports-tournoment__content-section-right-bottom span,
-    body.light-mode .reports-tournoment__content-section-right-bottom span *:not(ins) {
-        color: #181d27;
+    .reports-tournoment__content-section-right-bottom span,
+    .reports-tournoment__content-section-right-bottom span *:not(ins) {
+        color: var(--tournament-report-text, #f7f7f7);
         font-size: 14px;
         font-weight: 325;
         line-height: 20px;
     }
 
-    body.light-mode .reports-tournoment__content-section-right-bottom a,
-    body.light-mode .reports-tournoment__content-section-right-bottom a *,
-    body.light-mode .reports-tournoment__content-section-right-bottom u {
-        color: #181d27 !important;
+    .reports-tournoment__content-section-right-bottom a,
+    .reports-tournoment__content-section-right-bottom a *,
+    .reports-tournoment__content-section-right-bottom u {
+        color: var(--tournament-report-text, #f7f7f7) !important;
         text-decoration: underline;
         text-underline-offset: 2px;
     }
 
-    body.light-mode .reports-tournoment__content-section-right-bottom ins {
-        color: #181d27;
+    .reports-tournoment__content-section-right-bottom ins {
+        color: var(--tournament-report-text, #f7f7f7);
         font-size: 16px;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 24px;
         margin-left: 0;
         min-width: 0;
+        text-decoration: none;
     }
 
-    body.light-mode .reports-tournoment__content-section-right-bottom ins::before {
+    .reports-tournoment__content-section-right-bottom ins::before {
         display: none;
     }
 
-    body.light-mode .reports-tournoment__content-section-left {
+    .reports-tournoment__content-section-left {
         flex: 0 0 auto;
         min-width: 72px;
     }
 
-    body.light-mode .reports-tournoment__content-section-left span {
-        color: #535862;
+    .reports-tournoment__content-section-left span {
+        color: var(--more-color, #a4a7ae);
         display: block;
         font-size: 11px;
         font-weight: 325;
@@ -2019,52 +2512,204 @@
         white-space: nowrap;
     }
 
-    body.light-mode .reports-tournoment__player-report-pic {
+    .reports-tournoment__player-report-pic {
         margin-left: 12px;
     }
 
-    body.light-mode .reports-tournoment__player-report-pic img {
+    .reports-tournoment__player-report-pic img {
         border-radius: 14px;
         height: 84px;
         object-fit: cover;
         width: 86px;
     }
 
-    body.light-mode .reports-tournoment__footer-number {
+    .reports-tournoment__player-report.status-white::after {
+        background-color: #f7f7f7;
+    }
+
+    .reports-tournoment__player-report.status-yellow::after {
+        background-color: #d1f100;
+    }
+
+    .reports-tournoment__player-report.status-cyan::after {
+        background-color: #00d5f1;
+    }
+
+    .reports-tournoment__player-report.status-red::after {
+        background-color: #f10039;
+    }
+
+    .reports-tournoment__player-report.status-green::after {
+        background-color: #00b442;
+    }
+
+    .reports-tournoment__player-report.status-default::after {
+        background-color: #717680;
+    }
+
+    body.light-mode .reports-tournoment__content-section-left span {
+        color: #535862;
+    }
+
+    body.light-mode .reports-tournoment__player-report.status-white::after {
+        background-color: #181d27;
+    }
+
+    .reports-tournoment__footer-number {
         align-items: center;
-        background: #ffffff;
-        border: 1px solid #e9eaeb;
-        border-radius: 18px;
-        box-shadow: 0 12px 30px rgba(16, 24, 40, 0.05);
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+        margin-top: 32px;
         margin-bottom: 50px;
-        padding: 12px 16px;
+        padding: 0;
+        width: 100%;
+    }
+
+    .reports-tournoment__footer-number span {
+        align-items: center;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        color: #f7f7f7;
+        cursor: pointer;
+        display: inline-flex;
+        font-size: 14px;
+        font-weight: 450;
+        height: 36px;
+        justify-content: center;
+        line-height: 20px;
+        min-width: 36px;
+        padding: 0 10px;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .reports-tournoment__footer-number span:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.12);
+        color: #ffffff;
+    }
+
+    .reports-tournoment__footer-number .active {
+        background: rgba(241, 0, 57, 0.18);
+        border-color: rgba(241, 0, 57, 0.28);
+        color: #ffffff;
+    }
+
+    .reports-tournoment__footer-number .ellipsis {
+        background: transparent;
+        border-color: transparent;
+        cursor: default;
+        pointer-events: none;
     }
 
     body.light-mode .reports-tournoment__footer-number span {
-        align-items: center;
-        border: 1px solid transparent;
-        border-radius: 12px;
-        color: #535862;
-        display: inline-flex;
-        font-size: 14px;
-        font-weight: 600;
-        justify-content: center;
-        min-width: 40px;
-        padding: 8px 12px;
+        background: #ffffff;
+        border-color: #e9eaeb;
+        color: #181d27;
     }
 
     body.light-mode .reports-tournoment__footer-number span:hover {
-        background: rgba(241, 0, 57, 0.06);
-        color: #181d27;
+        background: rgba(0, 0, 0, 0.04);
+        border-color: #d5d7da;
+        color: #000000;
     }
 
     body.light-mode .reports-tournoment__footer-number .active {
-        background: rgba(241, 0, 57, 0.08);
-        border-color: rgba(241, 0, 57, 0.14);
+        background: rgba(241, 0, 57, 0.1);
+        border-color: rgba(241, 0, 57, 0.2);
         color: #181d27;
     }
 
-    /* Announcement section dark mode */
+    body.light-mode .reports-tournoment__footer-number .ellipsis {
+        background: transparent;
+        border-color: transparent;
+    }
+
+    /* Tournament Announcements Figma Styling */
+    .tournament-announcements-figma {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        width: 100%;
+        margin-bottom: 24px;
+    }
+
+    .tournament-announcements-figma .announcements-container {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .announcement-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        /*align-items: flex-end;*/
+        gap: 24px;
+        width: 100%;
+        padding: 24px 40px;
+        background: var(--post-card-bg, #f5f5f5);
+        backdrop-filter: blur(80px);
+        -webkit-backdrop-filter: blur(80px);
+        border-radius: 28px;
+    }
+
+    .announcement-card__accent,
+    .announcement-card__icon,
+    .announcement-card__date svg {
+        display: none;
+    }
+
+    .announcement-card__title {
+        font-size: 16px;
+        font-weight: var(--fw-bold, 725);
+        line-height: 24px;
+        color: var(--text-primary);
+        margin: 0;
+        text-align: right;
+        width: 100%;
+    }
+
+    .announcement-card__body {
+        width: 100%;
+        font-size: 14px;
+        font-weight: var(--fw-regular, 450);
+        line-height: 20px;
+        color: var(--text-subtle);
+        text-align: right;
+    }
+
+    .announcement-card__body p {
+        margin: 0 0 14px 0;
+    }
+
+    .announcement-card__body p:last-child {
+        margin-bottom: 0;
+    }
+
+    .announcement-card__body ul,
+    .announcement-card__body ol {
+        padding-right: 21px;
+        margin-bottom: 14px;
+    }
+
+    .announcement-card__date {
+        display: inline-flex;
+        align-items: center;
+        color: var(--text-subtle);
+        opacity: 0.7;
+        font-size: 11px;
+        font-weight: var(--fw-regular, 450);
+        line-height: 14px;
+    }
+
+    /* Backward compatibility fallback */
     .news-tournoment {
         background: rgba(9, 11, 16, 0.96);
         border: 1px solid rgba(255, 255, 255, 0.06);
@@ -2072,66 +2717,41 @@
         box-shadow: none;
     }
 
-    .news-tournoment__items li::before {
-        background-color: rgba(255, 255, 255, 0.06);
-    }
-
-    .news-tournoment__item-title {
-        color: #f10039;
-    }
-
-    .news-tournoment__item-body,
-    .news-tournoment__item-text,
-    .news-tournoment__item-content {
-        color: #c8cfdb;
-    }
-
-    .news-tournoment__item-date {
-        color: #6b7280;
-    }
-
-    body.light-mode .news-tournoment {
-        background: #ffffff;
-        border-color: rgba(0, 0, 0, 0.06);
-        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.15);
-    }
-
-    body.light-mode .news-tournoment__items li::before {
-        background-color: #eaedef;
-    }
-
-    body.light-mode .news-tournoment__item-body,
-    body.light-mode .news-tournoment__item-text,
-    body.light-mode .news-tournoment__item-content {
-        color: #6a7279;
-    }
-
-    body.light-mode .news-tournoment__item-date {
-        color: #9099a2;
-    }
-
     @media (max-width: 767px) {
-        body.light-mode .reports-tournoment__content-section {
+        .reports-tournoment__content-section {
             gap: 12px;
             padding: 14px 16px;
         }
 
-        body.light-mode .reports-tournoment__content-section-left {
+        .reports-tournoment__content-section-left {
             min-width: 0;
             width: 100%;
         }
 
-        body.light-mode .reports-tournoment__content-section-left span {
+        .reports-tournoment__content-section-left span {
             text-align: right;
         }
 
-        body.light-mode .reports-tournoment__player-report::after {
+        .reports-tournoment__player-report::after {
             top: 24px;
             bottom: 24px;
         }
 
-        body.light-mode .reports-tournoment__footer-number {
-            padding: 10px 12px;
+        .reports-tournoment__footer-number {
+            gap: 6px;
+            margin-top: 24px;
+        }
+
+        .reports-tournoment__footer-number span {
+            height: 34px;
+            min-width: 34px;
+            padding: 0 8px;
+        }
+
+        .tournoment-rules-game,
+        .announcement-card {
+            padding: 20px;
+            border-radius: 20px;
         }
     }
 </style>
@@ -2141,30 +2761,37 @@
         <div class="tab-title">
             <div id="tabs" class="tab-title-right">
                 @if($competition->is_fake)
-                    <div data-tab="apps-b8" data-parent="popular" class="tab-title-berakrt">توضیحات</div>
-                    <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt ">براکت ها</div>
-
+                    <div data-tab="apps-b8" data-parent="popular" class="tab-title-berakrt active">توضیحات</div>
+                    <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt">براکت ها</div>
                     <div data-tab="apps-b2" data-parent="popular" class="tab-title-berakrt">نتایج</div>
                     <div data-tab="apps-b5" data-parent="popular" class="tab-title-berakrt">قوانین</div>
                 @else
+                    <div data-tab="apps-b8" data-parent="popular" class="tab-title-berakrt active">توضیحات</div>
+
                     @if(!empty($bracketTabView))
-                        <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt ">براکت ها</div>
+                        <div data-tab="apps-b" data-parent="popular" class="tab-title-berakrt">براکت ها</div>
                     @endif
 
-                    <div data-tab="apps-b1" data-parent="popular" class="tab-title-berakrt active">جوایز</div>
+                    <div data-tab="apps-b1" data-parent="popular" class="tab-title-berakrt">جوایز</div>
 
                     @if(!empty($resultTabView))
                         <div data-tab="apps-b2" data-parent="popular" class="tab-title-berakrt">نتایج</div>
-                        <div data-tab="rankingTab" data-parent="popular" class="tab-title-berakrt"> جدول رده‌بندی </div>
                     @endif
 
-                    <div data-tab="apps-b3" data-parent="popular" class="tab-title-berakrt">اطلاعیه ها</div>
+                    @php $announcementsCount = count($announcements); @endphp
+                    <div data-tab="apps-b3" data-parent="popular" class="tab-title-berakrt">اطلاعیه ها@if($announcementsCount > 0) ({{ $announcementsCount }})@endif</div>
+
                     <div data-tab="apps-b4" data-parent="popular" class="tab-title-berakrt">گزارشات</div>
+
                     <div data-tab="apps-b5" data-parent="popular" class="tab-title-berakrt">قوانین</div>
-                    <div data-tab="apps-b8" data-parent="popular" class="tab-title-berakrt">توضیحات</div>
-                    <div data-tab="apps-b7" data-parent="popular" class="tab-title-berakrt"
-                         data-action="comments" onclick="actions(this)">نظرات</div>
-                    <div data-tab="apps-b6" data-parent="popular" class="tab-title-berakrt">گالری تصاویر و فیلم</div>
+
+                    @if(!empty($resultTabView))
+                        <div data-tab="rankingTab" data-parent="popular" class="tab-title-berakrt">جدول رده‌بندی</div>
+                    @endif
+
+                    @php $commentsCount = $competition->comments()->where('publish', '1')->count(); @endphp
+                    <div data-tab="apps-b7" data-parent="popular" class="tab-title-berakrt">نظرات@if($commentsCount > 0) ({{ $commentsCount }})@endif</div>
+                    <div data-tab="apps-b6" data-parent="popular" class="tab-title-berakrt">گالری</div>
                 @endif
             </div>
             {{--            <div class="tab-title-left mt-4" style="justify-content: start;">--}}
@@ -2210,14 +2837,22 @@
                                     $username = $participantModel && method_exists($participantModel, 'username') ? $participantModel->username() : null;
                                     $profileUrl = $canInteract && method_exists($participantModel, 'url') ? $participantModel->url() : 'javascript:void(0)';
                                 @endphp
+                                @php
+                                    $rankClass = match($card['placement']) { 1 => 'rank-gold', 2 => 'rank-silver', 3 => 'rank-bronze' };
+                                @endphp
                                 <div class="tournament-awards-figma__card platform-box platform-rank-{{ $card['placement'] }}">
                                     <div class="tournament-awards-figma__avatar-wrap">
-                                        <div class="tournament-awards-figma__avatar-ring">
-                                            <img
-                                                    src="{{ $participantModel && method_exists($participantModel, 'avatar') ? $participantModel->avatar() : asset('assets/img/default.jpg') }}"
-                                                    alt="{{ $participant?->displayName() ?? $card['label'] }}"
-                                                    onerror="this.src='{{ asset('assets/img/default.jpg') }}'"
-                                            >
+                                        <div class="avatar-wrapper-box">
+                                            <div class="avatar-card {{ $rankClass }}">
+                                                <span class="avatar-aura"></span>
+                                                <span class="avatar-image">
+                                                    <img
+                                                            src="{{ $participantModel && method_exists($participantModel, 'avatar') ? $participantModel->avatar() : asset('assets/img/default.jpg') }}"
+                                                            alt="{{ $participant?->displayName() ?? $card['label'] }}"
+                                                            onerror="this.src='{{ asset('assets/img/default.jpg') }}'"
+                                                    >
+                                                </span>
+                                            </div>
                                         </div>
                                         <div class="tournament-awards-figma__player-name">
                                             {{ $participant?->displayName() ?? $card['label'] }}
@@ -2238,38 +2873,61 @@
                                         </svg>
                                         <div class="tournament-awards-figma__body">
                                             <div class="tournament-awards-figma__headline">
-                                                <img
-                                                        class="theme-dependent-img img-rank-{{$card['placement']}}"
-                                                        src="{{ $card['medal'] }}"
-                                                        data-src-dark="{{ $card['medal'] }}"
-                                                        data-src-light="{{ $card['medalLight'] }}"
-                                                        alt="مدال {{ $card['label'] }}"
-                                                >
+                                                @if($card['placement'] === 1)
+                                                    {{-- Desktop banner (≥992px) --}}
+                                                    <img
+                                                            class="mx-auto theme-dependent-img img-rank-1 d-none d-lg-block"
+                                                            src="{{ $card['medal'] }}"
+                                                            data-src-dark="{{ $card['medal'] }}"
+                                                            data-src-light="{{ $card['medalLight'] }}"
+                                                            alt="مدال {{ $card['label'] }}"
+                                                    >
+                                                    {{-- Mobile banner (<992px) --}}
+                                                    <img
+                                                            class="theme-dependent-img img-rank-1 d-lg-none"
+                                                            src="{{ asset('assets/img/leaderboard_leader_nfar_aval.svg') }}"
+                                                            data-src-dark="{{ asset('assets/img/leaderboard_leader_nfar_aval.svg') }}"
+                                                            data-src-light="{{ asset('assets/img/leaderboard_leader_light_nfar_aval.svg') }}"
+                                                            alt="مدال {{ $card['label'] }}"
+                                                    >
+                                                @else
+                                                    <img
+                                                            class="theme-dependent-img img-rank-{{$card['placement']}}"
+                                                            src="{{ $card['medal'] }}"
+                                                            data-src-dark="{{ $card['medal'] }}"
+                                                            data-src-light="{{ $card['medalLight'] }}"
+                                                            alt="مدال {{ $card['label'] }}"
+                                                    >
+                                                @endif
                                                 <strong>{{ $card['label'] }}</strong>
                                             </div>
                                             <div class="tournament-awards-figma__stats">
-                                                <div class="tournament-awards-figma__stat">
+                                                <div class="tournament-awards-figma__stat tournament-awards-figma__stat--draw">
                                                     <span class="tournament-awards-figma__stat-value">{{ $participant?->countDraws() ?? '۰' }}</span>
                                                     <span class="tournament-awards-figma__stat-label">تساوی</span>
                                                 </div>
-                                                <div class="tournament-awards-figma__stat">
+                                                <div class="tournament-awards-figma__stat tournament-awards-figma__stat--lose">
                                                     <span class="tournament-awards-figma__stat-value">{{ $participant?->countLoses() ?? '۰' }}</span>
                                                     <span class="tournament-awards-figma__stat-label">باخت</span>
                                                 </div>
-                                                <div class="tournament-awards-figma__stat">
+                                                <div class="tournament-awards-figma__stat tournament-awards-figma__stat--win">
                                                     <span class="tournament-awards-figma__stat-value">{{ $participant?->countWins() ?? '۰' }}</span>
                                                     <span class="tournament-awards-figma__stat-label">برد</span>
                                                 </div>
                                             </div>
                                             <div class="tournament-awards-figma__divider"></div>
                                             <div class="tournament-awards-figma__prize">
-                                                <span class="tournament-awards-figma__prize-currency">تومان</span>
                                                 <span class="tournament-awards-figma__prize-amount">{{ $card['amount'] > 0 ? number_format($card['amount']) : '۰' }}</span>
+                                                <span class="tournament-awards-figma__prize-currency">تومان</span>
                                             </div>
                                             <div class="tournament-awards-figma__actions">
                                                 @if($canInteract)
                                                     <a href="{{ $participantModel->chatUrl() }}" class="tournament-awards-figma__action" title="{{ $participant?->displayName() }}">
-                                                        <i class="far fa-comment-alt"></i>
+                                                        <svg class="tournament-awards-figma__action-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M10.6667 1.33333H5.33333C2.66667 1.33333 1.33333 2.66667 1.33333 5.33333V14C1.33333 14.3667 1.63333 14.6667 2 14.6667H10.6667C13.3333 14.6667 14.6667 13.3333 14.6667 10.6667V5.33333C14.6667 2.66667 13.3333 1.33333 10.6667 1.33333Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.60667 5.22667L5.14667 8.68667C5.01334 8.82 4.88667 9.08 4.86001 9.26667L4.67334 10.5867C4.60668 11.0667 4.94001 11.4 5.42001 11.3333L6.73999 11.1467C6.92666 11.12 7.18668 10.9933 7.32001 10.86L10.78 7.4C11.3733 6.80667 11.66 6.11333 10.78 5.23333C9.90001 4.34667 9.20667 4.62667 8.60667 5.22667Z" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.11334 5.72C8.40668 6.76667 9.22668 7.59333 10.28 7.88667" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
                                                         <span>ارسال پیام</span>
                                                     </a>
                                                     <button
@@ -2278,16 +2936,24 @@
                                                             data-id="{{ $participantModel->id }}"
                                                             type="button"
                                                     >
-                                                        <i class="{{ $isFollowed ? 'fas fa-heart text-danger' : 'far fa-heart' }}"></i>
+                                                        <svg class="tournament-awards-figma__action-icon {{ $isFollowed ? 'is-active' : '' }}" width="16" height="16" viewBox="0 0 16 16" fill="{{ $isFollowed ? 'currentColor' : 'none' }}" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M8.41333 13.8733C8.18667 13.9533 7.81333 13.9533 7.58667 13.8733C5.65333 13.2133 1.33333 10.46 1.33333 5.79333C1.33333 3.73333 2.99333 2.06667 5.04 2.06667C6.25333 2.06667 7.32667 2.65333 8 3.56C8.67333 2.65333 9.75333 2.06667 10.96 2.06667C13.0067 2.06667 14.6667 3.73333 14.6667 5.79333C14.6667 10.46 10.3467 13.2133 8.41333 13.8733Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
                                                         <span>{{ $isFollowed ? 'دنبال شده' : 'دنبال کردن' }}</span>
                                                     </button>
                                                 @else
                                                     <span class="tournament-awards-figma__action is-disabled">
-                                                        <i class="far fa-comment-alt"></i>
+                                                        <svg class="tournament-awards-figma__action-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M10.6667 1.33333H5.33333C2.66667 1.33333 1.33333 2.66667 1.33333 5.33333V14C1.33333 14.3667 1.63333 14.6667 2 14.6667H10.6667C13.3333 14.6667 14.6667 13.3333 14.6667 10.6667V5.33333C14.6667 2.66667 13.3333 1.33333 10.6667 1.33333Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.60667 5.22667L5.14667 8.68667C5.01334 8.82 4.88667 9.08 4.86001 9.26667L4.67334 10.5867C4.60668 11.0667 4.94001 11.4 5.42001 11.3333L6.73999 11.1467C6.92666 11.12 7.18668 10.9933 7.32001 10.86L10.78 7.4C11.3733 6.80667 11.66 6.11333 10.78 5.23333C9.90001 4.34667 9.20667 4.62667 8.60667 5.22667Z" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.11334 5.72C8.40668 6.76667 9.22668 7.59333 10.28 7.88667" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
                                                         <span>ارسال پیام</span>
                                                     </span>
                                                     <span class="tournament-awards-figma__action is-disabled">
-                                                        <i class="far fa-heart"></i>
+                                                        <svg class="tournament-awards-figma__action-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M8.41333 13.8733C8.18667 13.9533 7.81333 13.9533 7.58667 13.8733C5.65333 13.2133 1.33333 10.46 1.33333 5.79333C1.33333 3.73333 2.99333 2.06667 5.04 2.06667C6.25333 2.06667 7.32667 2.65333 8 3.56C8.67333 2.65333 9.75333 2.06667 10.96 2.06667C13.0067 2.06667 14.6667 3.73333 14.6667 5.79333C14.6667 10.46 10.3467 13.2133 8.41333 13.8733Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
                                                         <span>دنبال کردن</span>
                                                     </span>
                                                 @endif
@@ -2298,53 +2964,62 @@
                             @endforeach
                         </div>
 
-                        @if($awardTableParticipants->isNotEmpty())
+                        @if($awardTableRows->isNotEmpty())
                             <div class="tournament-awards-figma__table">
                                 <div class="tournament-awards-figma__table-header">
-                                    <div>رتبه</div>
-                                    <div>نام بازیکن</div>
-                                    <div>برد</div>
-                                    <div>باخت</div>
-                                    <div>تساوی</div>
-                                    <div>جایزه</div>
-                                    <div></div>
+                                    <div class="tournament-awards-figma__th-rank">رتبه</div>
+                                    <div class="tournament-awards-figma__th-player">نام بازیکن</div>
+                                    <div class="tournament-awards-figma__th-win">برد</div>
+                                    <div class="tournament-awards-figma__th-loss">باخت</div>
+                                    <div class="tournament-awards-figma__th-draw">تساوی</div>
+                                    <div class="tournament-awards-figma__th-prize">جایزه</div>
+                                    <div class="tournament-awards-figma__th-actions"></div>
                                 </div>
 
-                                @foreach($awardTableParticipants as $participant)
+                                @foreach($awardTableRows as $awardRow)
                                     @php
-                                        $participantModel = $participant->participant;
+                                        $participant = $awardRow['participant'];
+                                        $participantModel = $participant?->participant;
                                         $canInteract = $participantModel && $participantModel->getMorphClass() === 'User';
                                         $isFollowed = $canInteract ? has_like($participantModel, 'active') : false;
-                                        $prizeAmount = (int) data_get($awardAmounts->get($participant->placement - 1), 'amount', 0);
+                                        $prizeAmount = $awardRow['amount'];
+                                        $participantName = $participant?->displayName() ?? 'برنده مشخص نشده';
                                         $username = $participantModel && method_exists($participantModel, 'username') ? $participantModel->username() : null;
+                                        if ($username) {
+                                            $username = ltrim($username, '@');
+                                        }
                                     @endphp
                                     <div class="tournament-awards-figma__table-row">
-                                        <div class="tournament-awards-figma__rank">{{ $participant->placement() }}</div>
+                                        <div class="tournament-awards-figma__rank">{{ $awardRow['placement'] }}</div>
                                         <div class="tournament-awards-figma__player">
                                             <img
                                                     class="tournament-awards-figma__player-avatar"
                                                     src="{{ $participantModel && method_exists($participantModel, 'avatar') ? $participantModel->avatar() : asset('assets/img/default.jpg') }}"
-                                                    alt="{{ $participant->displayName() }}"
+                                                    alt="{{ $participantName }}"
                                                     onerror="this.src='{{ asset('assets/img/default.jpg') }}'"
                                             >
                                             <div class="tournament-awards-figma__player-meta">
-                                                <strong>{{ $participant->displayName() }}</strong>
+                                                <strong>{{ $participantName }}</strong>
                                                 @if($username)
                                                     <span>{{ '@' . $username }}</span>
                                                 @endif
                                             </div>
 
                                         </div>
-                                        <div class="tournament-awards-figma__metric">{{ $participant->countWins() }}</div>
-                                        <div class="tournament-awards-figma__metric">{{ $participant->countLoses() }}</div>
-                                        <div class="tournament-awards-figma__metric">{{ $participant->countDraws() }}</div>
+                                        <div class="tournament-awards-figma__metric tournament-awards-figma__metric--win">{{ $participant?->countWins() ?? '۰' }}</div>
+                                        <div class="tournament-awards-figma__metric tournament-awards-figma__metric--loss">{{ $participant?->countLoses() ?? '۰' }}</div>
+                                        <div class="tournament-awards-figma__metric tournament-awards-figma__metric--draw">{{ $participant?->countDraws() ?? '۰' }}</div>
                                         <div class="tournament-awards-figma__prize-cell">
                                             {{ $prizeAmount > 0 ? number_format($prizeAmount) . ' ت' : '-' }}
                                         </div>
                                         <div class="tournament-awards-figma__row-actions">
                                             @if($canInteract)
-                                                <a href="{{ $participantModel->chatUrl() }}" class="tournament-awards-figma__action" title="{{ $participant->displayName() }}">
-                                                    <i class="far fa-comment-alt"></i>
+                                                <a href="{{ $participantModel->chatUrl() }}" class="tournament-awards-figma__action" title="{{ $participantName }}">
+                                                    <svg class="tournament-awards-figma__action-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M10.6667 1.33333H5.33333C2.66667 1.33333 1.33333 2.66667 1.33333 5.33333V14C1.33333 14.3667 1.63333 14.6667 2 14.6667H10.6667C13.3333 14.6667 14.6667 13.3333 14.6667 10.6667V5.33333C14.6667 2.66667 13.3333 1.33333 10.6667 1.33333Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.60667 5.22667L5.14667 8.68667C5.01334 8.82 4.88667 9.08 4.86001 9.26667L4.67334 10.5867C4.60668 11.0667 4.94001 11.4 5.42001 11.3333L6.73999 11.1467C6.92666 11.12 7.18668 10.9933 7.32001 10.86L10.78 7.4C11.3733 6.80667 11.66 6.11333 10.78 5.23333C9.90001 4.34667 9.20667 4.62667 8.60667 5.22667Z" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.11334 5.72C8.40668 6.76667 9.22668 7.59333 10.28 7.88667" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
                                                     <span>ارسال پیام</span>
                                                 </a>
                                                 <button
@@ -2353,16 +3028,24 @@
                                                         data-id="{{ $participantModel->id }}"
                                                         type="button"
                                                 >
-                                                    <i class="{{ $isFollowed ? 'fas fa-heart text-danger' : 'far fa-heart' }}"></i>
+                                                    <svg class="tournament-awards-figma__action-icon {{ $isFollowed ? 'is-active' : '' }}" width="16" height="16" viewBox="0 0 16 16" fill="{{ $isFollowed ? 'currentColor' : 'none' }}" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M8.41333 13.8733C8.18667 13.9533 7.81333 13.9533 7.58667 13.8733C5.65333 13.2133 1.33333 10.46 1.33333 5.79333C1.33333 3.73333 2.99333 2.06667 5.04 2.06667C6.25333 2.06667 7.32667 2.65333 8 3.56C8.67333 2.65333 9.75333 2.06667 10.96 2.06667C13.0067 2.06667 14.6667 3.73333 14.6667 5.79333C14.6667 10.46 10.3467 13.2133 8.41333 13.8733Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
                                                     <span>{{ $isFollowed ? 'دنبال شده' : 'دنبال کردن' }}</span>
                                                 </button>
                                             @else
                                                 <span class="tournament-awards-figma__action is-disabled">
-                                                    <i class="far fa-comment-alt"></i>
+                                                    <svg class="tournament-awards-figma__action-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M10.6667 1.33333H5.33333C2.66667 1.33333 1.33333 2.66667 1.33333 5.33333V14C1.33333 14.3667 1.63333 14.6667 2 14.6667H10.6667C13.3333 14.6667 14.6667 13.3333 14.6667 10.6667V5.33333C14.6667 2.66667 13.3333 1.33333 10.6667 1.33333Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.60667 5.22667L5.14667 8.68667C5.01334 8.82 4.88667 9.08 4.86001 9.26667L4.67334 10.5867C4.60668 11.0667 4.94001 11.4 5.42001 11.3333L6.73999 11.1467C6.92666 11.12 7.18668 10.9933 7.32001 10.86L10.78 7.4C11.3733 6.80667 11.66 6.11333 10.78 5.23333C9.90001 4.34667 9.20667 4.62667 8.60667 5.22667Z" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                            <path d="M8.11334 5.72C8.40668 6.76667 9.22668 7.59333 10.28 7.88667" stroke="currentColor" stroke-width="0.8" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                                                        </svg>
                                                     <span>ارسال پیام</span>
                                                 </span>
                                                 <span class="tournament-awards-figma__action is-disabled">
-                                                    <i class="far fa-heart"></i>
+                                                    <svg class="tournament-awards-figma__action-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                        <path d="M8.41333 13.8733C8.18667 13.9533 7.81333 13.9533 7.58667 13.8733C5.65333 13.2133 1.33333 10.46 1.33333 5.79333C1.33333 3.73333 2.99333 2.06667 5.04 2.06667C6.25333 2.06667 7.32667 2.65333 8 3.56C8.67333 2.65333 9.75333 2.06667 10.96 2.06667C13.0067 2.06667 14.6667 3.73333 14.6667 5.79333C14.6667 10.46 10.3467 13.2133 8.41333 13.8733Z" stroke="currentColor" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+                                                    </svg>
                                                     <span>دنبال کردن</span>
                                                 </span>
                                             @endif
@@ -2387,7 +3070,7 @@
 
             {!! $resultTabView !!}
 
-            <div data-tabc="rankingTab" data-parent="popular" class="leaderboard-wrapper tournament-leaderboard-figma">
+            <div data-tabc="rankingTab" data-parent="popular" class="tournament-ranking-wrapper tournament-leaderboard-figma">
                 {!! $rankingTabView !!}
             </div>
 
@@ -2404,20 +3087,22 @@
                         <div class="tournament-awards-figma__empty-text">هنوز اطلاعیه ای ثبت نشده.</div>
                     </div>
                 @else
-                    <div class="news-tournoment">
-                        <ul class="news-tournoment__items">
+                    <div class="tournament-announcements-figma">
+                        <div class="announcements-container">
                             @foreach($announcements as $announcement)
-                                <li data-id="{{$announcement->id}}">
-                                    <h2 class="news-tournoment__item-title">{{$announcement->title}}</h2>
-                                    <p class="news-tournoment__item-body">{!! $announcement->description !!}</p>
-                                    <span class="news-tournoment__item-date">{{Pdate($announcement->created_at)}}</span>
-                                </li>
+                                <article class="announcement-card" data-id="{{ $announcement->id }}">
+                                    <h3 class="announcement-card__title">{{ $announcement->title }}</h3>
+                                    <div class="announcement-card__body">
+                                        {!! $announcement->description !!}
+                                    </div>
+                                    <div class="announcement-card__date">
+                                        <span>{{ Pdate($announcement->created_at) }}</span>
+                                    </div>
+                                </article>
                             @endforeach
-                        </ul>
+                        </div>
                     </div>
-                    <div class="news-tournoment__footer-number">
-
-                    </div>
+{{--                    <div class="news-tournoment__footer-number"></div>--}}
                 @endif
             </div>
             <div data-tabc="apps-b4" data-parent="popular">
@@ -2501,12 +3186,12 @@
             <div data-tabc="apps-b5" data-parent="popular">
                 @if(!is_null($rules))
                     <div class="tournoment-rules-game">
-                        <div class="tournoment-rules-game__header text-center">
-                            <span style="color: var(--text-primary)">قوانین بازی</span>
+                        <div class="tournoment-rules-game__header">
+                            <span>قوانین بازی</span>
                             <hr style="opacity: 0.32;
 background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(163, 59, 59, 0.00) 100%));height: 1px">
                         </div>
-                        <div class="tournoment-rules-game__text col-24">{!! $rules !!}</div>
+                        <div class="tournoment-rules-game__text col-24" style="padding-top: 2rem;">{!! $rules !!}</div>
                     </div>
                 @else
                     <div class="tournament-awards-figma__empty">
@@ -2554,34 +3239,182 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                         <div class="tournament-awards-figma__empty-text">هنوز محتوایی قرار نگرفته.</div>
                     </div>
                 @else
-                    <div class="tournoment-image-and-video tournament-gallery-figma">
-                        <div class="tournoment-image-and-video__headr">
-                            <span>چندرسانه‌ای</span>
-                            <em>{{$competition->title}}</em>
-                        </div>
-                        <div class="tournoment-image-and-video__gallery">
-                            @foreach((array)@$gallery['data'] as $media)
-                                <div class="tournoment-image-and-video__inner-gallery">
-                                    <a href="{{@$media['original']}}" class="glightbox">
-                                        <figure>
-                                            {!! @$media['htmlTag'] !!}
-                                        </figure>
-                                        {!! @$media['typeIcon'] !!}
-                                        <div class="tournoment-image-and-video__gallery-zoom">
-                                            <i class="icon-screen-shot"></i>
-                                            <em>تمام صفحه</em>
-                                        </div>
-                                    </a>
+                    @php
+                        $galleryItems = collect($gallery['data'] ?? []);
+                        $heroMedia = $galleryItems->get(0);
+                        $tripletMedia = $galleryItems->slice(1, 3)->values();
+                        $asymmetricMedia = $galleryItems->slice(4, 3)->values();
+                        $galleryCountAll = (int) data_get($gallery, 'pagination.countAll', 0);
+                        $galleryPerPage = (int) data_get($gallery, 'pagination.perPage', 7);
+                        $galleryTotalPages = $galleryPerPage > 0 ? (int) ceil($galleryCountAll / $galleryPerPage) : 1;
+                    @endphp
+
+                    <div class="tournament-gallery-figma">
+                        <div class="tournament-gallery-grid">
+                            {{-- Row 1: Hero Media --}}
+                            @if($heroMedia)
+                                @php
+                                    $isVideo = !empty($heroMedia['isVideo']) || (@$heroMedia['type'] === 'video');
+                                @endphp
+                                <div class="tournament-gallery-row tournament-gallery-row--hero">
+                                    <div class="tournament-gallery-card tournament-gallery-card--hero {{ $isVideo ? 'is-video' : 'is-image' }}">
+                                        <a href="{{ @$heroMedia['original'] }}" class="glightbox tournament-gallery-card__link" data-gallery="tournament-gallery">
+                                            <figure class="tournament-gallery-card__figure">
+                                                {!! @$heroMedia['htmlTag'] !!}
+                                                <div class="tournament-gallery-card__overlay"></div>
+                                            </figure>
+                                            @if($isVideo)
+                                                <div class="tournament-gallery-card__play-btn tournament-gallery-card__play-btn--hero" aria-hidden="true">
+                                                    <img src="{{ asset('assets/img/tournament/gallery-play-btn.svg') }}" alt="Play video">
+                                                </div>
+                                                <span class="tournament-gallery-card__badge tournament-gallery-card__badge--video" title="ویدئو">
+                                                    <i class="icon-video"></i>
+                                                </span>
+                                            @else
+                                                <span class="tournament-gallery-card__badge tournament-gallery-card__badge--image" title="تصویر">
+                                                    <i class="icon-picture"></i>
+                                                </span>
+                                            @endif
+                                            <div class="tournament-gallery-card__zoom">
+                                                <i class="icon-screen-shot"></i>
+                                                <span>تمام صفحه</span>
+                                            </div>
+                                        </a>
+                                    </div>
                                 </div>
-                            @endforeach
+                            @endif
+
+                            {{-- Row 2: Triplet Row (Up to 3 items) --}}
+                            @if($tripletMedia->isNotEmpty())
+                                <div class="tournament-gallery-row tournament-gallery-row--triplet">
+                                    @foreach($tripletMedia as $media)
+                                        @php
+                                            $isVideo = !empty($media['isVideo']) || (@$media['type'] === 'video');
+                                        @endphp
+                                        <div class="tournament-gallery-card {{ $isVideo ? 'is-video' : 'is-image' }}">
+                                            <a href="{{ @$media['original'] }}" class="glightbox tournament-gallery-card__link" data-gallery="tournament-gallery">
+                                                <figure class="tournament-gallery-card__figure">
+                                                    {!! @$media['htmlTag'] !!}
+                                                    <div class="tournament-gallery-card__overlay"></div>
+                                                </figure>
+                                                @if($isVideo)
+                                                    <div class="tournament-gallery-card__play-btn" aria-hidden="true">
+                                                        <img src="{{ asset('assets/img/tournament/gallery-play-btn.svg') }}" alt="Play video">
+                                                    </div>
+                                                    <span class="tournament-gallery-card__badge tournament-gallery-card__badge--video" title="ویدئو">
+                                                        <i class="icon-video"></i>
+                                                    </span>
+                                                @else
+                                                    <span class="tournament-gallery-card__badge tournament-gallery-card__badge--image" title="تصویر">
+                                                        <i class="icon-picture"></i>
+                                                    </span>
+                                                @endif
+                                                <div class="tournament-gallery-card__zoom">
+                                                    <i class="icon-screen-shot"></i>
+                                                    <span>تمام صفحه</span>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            {{-- Row 3: Asymmetric Row (Stacked right, Tall left in RTL) --}}
+                            @if($asymmetricMedia->isNotEmpty())
+                                @php
+                                    $stackedMedia = $asymmetricMedia->slice(0, 2)->values();
+                                    $tallMedia = $asymmetricMedia->get(2);
+                                @endphp
+                                <div class="tournament-gallery-row tournament-gallery-row--asymmetric">
+                                    @if($stackedMedia->isNotEmpty())
+                                        <div class="tournament-gallery-col tournament-gallery-col--stacked">
+                                            @foreach($stackedMedia as $media)
+                                                @php
+                                                    $isVideo = !empty($media['isVideo']) || (@$media['type'] === 'video');
+                                                @endphp
+                                                <div class="tournament-gallery-card {{ $isVideo ? 'is-video' : 'is-image' }}">
+                                                    <a href="{{ @$media['original'] }}" class="glightbox tournament-gallery-card__link" data-gallery="tournament-gallery">
+                                                        <figure class="tournament-gallery-card__figure">
+                                                            {!! @$media['htmlTag'] !!}
+                                                            <div class="tournament-gallery-card__overlay"></div>
+                                                        </figure>
+                                                        @if($isVideo)
+                                                            <div class="tournament-gallery-card__play-btn" aria-hidden="true">
+                                                                <img src="{{ asset('assets/img/tournament/gallery-play-btn.svg') }}" alt="Play video">
+                                                            </div>
+                                                            <span class="tournament-gallery-card__badge tournament-gallery-card__badge--video" title="ویدئو">
+                                                                <i class="icon-video"></i>
+                                                            </span>
+                                                        @else
+                                                            <span class="tournament-gallery-card__badge tournament-gallery-card__badge--image" title="تصویر">
+                                                                <i class="icon-picture"></i>
+                                                            </span>
+                                                        @endif
+                                                        <div class="tournament-gallery-card__zoom">
+                                                            <i class="icon-screen-shot"></i>
+                                                            <span>تمام صفحه</span>
+                                                        </div>
+                                                    </a>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    @if($tallMedia)
+                                        @php
+                                            $isVideo = !empty($tallMedia['isVideo']) || (@$tallMedia['type'] === 'video');
+                                        @endphp
+                                        <div class="tournament-gallery-col tournament-gallery-col--tall">
+                                            <div class="tournament-gallery-card {{ $isVideo ? 'is-video' : 'is-image' }}">
+                                                <a href="{{ @$tallMedia['original'] }}" class="glightbox tournament-gallery-card__link" data-gallery="tournament-gallery">
+                                                    <figure class="tournament-gallery-card__figure">
+                                                        {!! @$tallMedia['htmlTag'] !!}
+                                                        <div class="tournament-gallery-card__overlay"></div>
+                                                    </figure>
+                                                    @if($isVideo)
+                                                        <div class="tournament-gallery-card__play-btn tournament-gallery-card__play-btn--tall" aria-hidden="true">
+                                                            <img src="{{ asset('assets/img/tournament/gallery-play-btn.svg') }}" alt="Play video">
+                                                        </div>
+                                                        <span class="tournament-gallery-card__badge tournament-gallery-card__badge--video" title="ویدئو">
+                                                            <i class="icon-video"></i>
+                                                        </span>
+                                                    @else
+                                                        <span class="tournament-gallery-card__badge tournament-gallery-card__badge--image" title="تصویر">
+                                                            <i class="icon-picture"></i>
+                                                        </span>
+                                                    @endif
+                                                    <div class="tournament-gallery-card__zoom">
+                                                        <i class="icon-screen-shot"></i>
+                                                        <span>تمام صفحه</span>
+                                                    </div>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
                         </div>
-                        @if($gallery['pagination']['countAll'] > $gallery['pagination']['perPage'])
-                            <div class="tournoment-image-and-video__footer text-center">
 
-                                @for($page = 1;$gallery['pagination']['countAll'] > ($page * $gallery['pagination']['perPage'] - $gallery['pagination']['perPage']);$page++)
-                                    <span data-page="{{$page}}" data-action="gallery" onclick="actions(this)" {!! $page == 1?'class="active"':'' !!}>{{$page}}</span>
-                                @endfor
-
+                        {{-- Pagination --}}
+                        @if($galleryTotalPages > 1)
+                            <div class="tournament-gallery-pagination" data-total-pages="{{ $galleryTotalPages }}" data-current-page="1">
+                                <button type="button" class="tournament-gallery-pagination__btn tournament-gallery-pagination__btn--prev is-disabled" data-action="gallery" data-page="1" disabled aria-label="صفحه قبل">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="9 18 15 12 9 6"></polyline>
+                                    </svg>
+                                </button>
+                                <div class="tournament-gallery-pagination__numbers">
+                                    @for($page = 1; $page <= $galleryTotalPages; $page++)
+                                        <button type="button" class="tournament-gallery-pagination__btn tournament-gallery-pagination__btn--num {{ $page === 1 ? 'is-active' : '' }}" data-page="{{ $page }}" data-action="gallery" onclick="actions(this)">
+                                            {{ convert2persian($page) }}
+                                        </button>
+                                    @endfor
+                                </div>
+                                <button type="button" class="tournament-gallery-pagination__btn tournament-gallery-pagination__btn--next {{ $galleryTotalPages <= 1 ? 'is-disabled' : '' }}" data-action="gallery" data-page="2" {{ $galleryTotalPages <= 1 ? 'disabled' : '' }} onclick="actions(this)" aria-label="صفحه بعد">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <polyline points="15 18 9 12 15 6"></polyline>
+                                    </svg>
+                                </button>
                             </div>
                         @endif
                     </div>
@@ -2589,63 +3422,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
             </div>
             <!-- comments -->
             <div data-tabc="apps-b7" data-parent="popular" id="captureArea">
-                <div class="user-comments-tournoment">
-                    <div class="user-comments-tournoment__header">
-                        <div class="user-comments-tournoment__header-right">
-                            <span>دیدگاه کاربران</span>
-                            <em>{{$competition->title}}</em>
-                        </div>
-                        <div class="user-comments-tournoment__header-left">
-                            <span>فیلتر </span>
-                            <div class="comments__select">
-                                <select>
-                                    <option value="latest">جدید</option>
-                                    <option value="popular" selected>محبوب</option>
-                                    <option value="oldest">قدیمی</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="comments__pagination"></div>
-
-                    @if(isLogin() && $commentsActivate == 1)
-                        <div id="comment-form-container" class="user-comments-tournoment__submit">
-                            <div class="user-comments-tournoment__submit-top">
-                                <figure>
-                                    <img src="{{auth()->user()->avatar()}}" alt="{{auth()->user()->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'">
-                                </figure>
-                                <em>{{auth()->user()->displayName()}} بنویس
-                                    <span>بر روی مسابقه {{$competition->title}} <span></span></span>
-                                </em>
-                            </div>
-                            <form id="comment_form" class="user-comments-tournoment__submit-content" onsubmit="sendTournamentComment($(this).find('input[name=title]').val(),$(this).find('textarea[name=content]').val(),this)">
-                                @csrf
-                                <div class="user-comments-tournoment__submit-content-right">
-                                    <button type="submit">
-                                        <i class="icon-arr-up"></i>
-                                        <span>ارسال دیدگاه</span>
-                                    </button>
-                                </div>
-                                <div class="user-comments-tournoment__submit-content-left">
-                                    <input name="title" type="text" placeholder="عنوان خود را اینجا وارد نمایید  ..." value="{{old('title')}}">
-                                    @include('frontend.hashtag.suggest', ['txtName'=>'content', 'txtId'=>'content'])
-                                </div>
-                            </form>
-                        </div>
-                    @endif
-
-                    @if(!isLogin() && $commentsActivate == 1)
-                        <div class="tournament-awards-figma__empty">
-                            <div class="tournament-awards-figma__empty-visual" aria-hidden="true">
-                                <img class="tournament-awards-figma__empty-layer" src="{{ $awardsEmptyStateAssets['background'] }}" alt="">
-                                <img class="tournament-awards-figma__empty-search" src="{{ $awardsEmptyStateAssets['search'] }}" alt="">
-                                <img class="tournament-awards-figma__empty-line tournament-awards-figma__empty-line--one" src="{{ $awardsEmptyStateAssets['lineOne'] }}" alt="">
-                                <img class="tournament-awards-figma__empty-line tournament-awards-figma__empty-line--two" src="{{ $awardsEmptyStateAssets['lineTwo'] }}" alt="">
-                            </div>
-                            <div class="tournament-awards-figma__empty-text">برای ارسال دیدگاه ابتدا وارد حساب کاربری خود شوید.</div>
-                        </div>
-                    @endif
-                </div>
+                <x-comments :model="$competition" :comments-activate="$commentsActivate ?? 1" />
             </div>
 
         </div>
@@ -2687,7 +3464,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                     <h2>خرید بلیط و شرکت در مسابقه</h2>
                     <i class="icon-close"></i>
                 </div>
-                @if(!is_null($chances = $competition->retryChances()) && $chances = json_decode($chances->value,true))
+                @if(!is_null($chances = $competition->retryChances()) && !empty($chances = json_decode($chances->value,true)))
                     <div class="box-div__alert-text">
                         <em>
                             <i class="icon-alert"></i>
@@ -2861,11 +3638,29 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
         const token = $('meta[name=csrf-token]').attr('content');
 
         $(document).ready(function(){
+            const tournamentHashTabs = {
+                '#comment': 'apps-b7',
+                '#rules': 'apps-b5',
+                '#participants': 'rankingTab'
+            };
 
-            if (window.location.hash === "#comment") {
+            function openTournamentHashTab(shouldScroll) {
+                const tabName = tournamentHashTabs[window.location.hash];
+                const $tab = tabName ? $('[data-tab="' + tabName + '"]') : $();
 
-                setTimeout(function () { $('[data-tab="apps-b7"]').trigger("click");}, 500);
+                if (!$tab.length) {
+                    return;
+                }
+
+                $tab.trigger('click');
+
+                if (shouldScroll) {
+                    document.getElementById('tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
+
+            setTimeout(function () { openTournamentHashTab(window.location.hash !== ''); }, 500);
+            window.addEventListener('hashchange', function () { openTournamentHashTab(true); });
 
 
             if($('#map').length){
@@ -2944,10 +3739,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
         $('.share-button').on('click',function(){
             const url = $(this).data('url');
             navigator.clipboard.writeText(url);
-            Toast.fire({
-                title: "لینک مسابقه کپی شد",
-                icon: "success"
-            });
+            showDashToast("success", "لینک مسابقه کپی شد");
         });
 
         //actions to need confirm
@@ -2977,26 +3769,132 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
 
         //Ajax Callback's
         const callbacks = {
-            gallery: (elem,data,response) => {
-                if (response.ok) {
-                    $(`.tournoment-image-and-video__footer span.active`).removeClass('active');
-                    $(elem).addClass('active');
-                    let htmlRender = ``;
-                    response.data.forEach(function(media){
-                        htmlRender += `<div class="tournoment-image-and-video__inner-gallery"><a href="${media.original}" class="glightbox">
-                                                <figure>
-                                                    ${media.htmlTag}
-                                                </figure>
-                                                ${media.typeIcon}
-                                                <div class="tournoment-image-and-video__gallery-zoom">
-                                                    <i class="icon-screen-shot"></i>
-                                                    <em>تمام صفحه</em>
-                                                </div>
-                                            </a></div>`;
+            gallery: (elem, data, response) => {
+                if (response.ok && Array.isArray(response.data)) {
+                    const items = response.data;
+                    const playBtnSvg = "{{ asset('assets/img/tournament/gallery-play-btn.svg') }}";
 
-                    });
-                    $(`.tournoment-image-and-video__gallery`).html(htmlRender);
-                    lightbox.reload();
+                    const renderCard = (media, isHero, isTall) => {
+                        const isVideo = Boolean(media.isVideo || media.type === 'video');
+                        let cardClass = 'tournament-gallery-card ' + (isVideo ? 'is-video' : 'is-image');
+                        if (isHero) cardClass += ' tournament-gallery-card--hero';
+
+                        let playBtnClass = 'tournament-gallery-card__play-btn';
+                        if (isHero) playBtnClass += ' tournament-gallery-card__play-btn--hero';
+                        else if (isTall) playBtnClass += ' tournament-gallery-card__play-btn--tall';
+
+                        const playBtnHtml = isVideo
+                            ? `<div class="${playBtnClass}" aria-hidden="true">
+                                <img src="${playBtnSvg}" alt="Play video">
+                               </div>`
+                            : '';
+
+                        const badgeHtml = isVideo
+                            ? `<span class="tournament-gallery-card__badge tournament-gallery-card__badge--video" title="ویدئو">
+                                <i class="icon-video"></i>
+                               </span>`
+                            : `<span class="tournament-gallery-card__badge tournament-gallery-card__badge--image" title="تصویر">
+                                <i class="icon-picture"></i>
+                               </span>`;
+
+                        return `<div class="${cardClass}">
+                            <a href="${media.original || '#'}" class="glightbox tournament-gallery-card__link" data-gallery="tournament-gallery">
+                                <figure class="tournament-gallery-card__figure">
+                                    ${media.htmlTag || ''}
+                                    <div class="tournament-gallery-card__overlay"></div>
+                                </figure>
+                                ${playBtnHtml}
+                                ${badgeHtml}
+                                <div class="tournament-gallery-card__zoom">
+                                    <i class="icon-screen-shot"></i>
+                                    <span>تمام صفحه</span>
+                                </div>
+                            </a>
+                        </div>`;
+                    };
+
+                    let htmlRender = '';
+                    if (items.length > 0) {
+                        // Row 1: Hero
+                        const hero = items[0];
+                        if (hero) {
+                            htmlRender += `<div class="tournament-gallery-row tournament-gallery-row--hero">${renderCard(hero, true, false)}</div>`;
+                        }
+
+                        // Row 2: Triplet (items 1..3)
+                        const triplet = items.slice(1, 4);
+                        if (triplet.length > 0) {
+                            htmlRender += `<div class="tournament-gallery-row tournament-gallery-row--triplet">` +
+                                triplet.map(m => renderCard(m, false, false)).join('') +
+                            `</div>`;
+                        }
+
+                        // Row 3: Asymmetric (items 4..6: 2 stacked, 1 tall)
+                        const asymmetric = items.slice(4, 7);
+                        if (asymmetric.length > 0) {
+                            const stacked = asymmetric.slice(0, 2);
+                            const tall = asymmetric[2];
+
+                            htmlRender += `<div class="tournament-gallery-row tournament-gallery-row--asymmetric">`;
+                            if (stacked.length > 0) {
+                                htmlRender += `<div class="tournament-gallery-col tournament-gallery-col--stacked">` +
+                                    stacked.map(m => renderCard(m, false, false)).join('') +
+                                `</div>`;
+                            }
+                            if (tall) {
+                                htmlRender += `<div class="tournament-gallery-col tournament-gallery-col--tall">` +
+                                    renderCard(tall, false, true) +
+                                `</div>`;
+                            }
+                            htmlRender += `</div>`;
+                        }
+                    }
+
+                    $('.tournament-gallery-grid').html(htmlRender);
+
+                    // Update pagination
+                    const $pagination = $('.tournament-gallery-pagination');
+                    if ($pagination.length) {
+                        const totalPages = parseInt($pagination.attr('data-total-pages'), 10) || 1;
+                        const currentPage = parseInt(data.page, 10) || 1;
+                        $pagination.attr('data-current-page', currentPage);
+
+                        $pagination.find('.tournament-gallery-pagination__btn--num').each(function () {
+                            const pageNum = parseInt($(this).attr('data-page'), 10);
+                            if (pageNum === currentPage) {
+                                $(this).addClass('is-active');
+                            } else {
+                                $(this).removeClass('is-active');
+                            }
+                        });
+
+                        const $prevBtn = $pagination.find('.tournament-gallery-pagination__btn--prev');
+                        if (currentPage <= 1) {
+                            $prevBtn.addClass('is-disabled').attr('disabled', 'disabled').attr('data-page', '1').removeAttr('onclick');
+                        } else {
+                            $prevBtn.removeClass('is-disabled').removeAttr('disabled').attr('data-page', currentPage - 1).attr('onclick', 'actions(this)');
+                        }
+
+                        const $nextBtn = $pagination.find('.tournament-gallery-pagination__btn--next');
+                        if (currentPage >= totalPages) {
+                            $nextBtn.addClass('is-disabled').attr('disabled', 'disabled').attr('data-page', totalPages).removeAttr('onclick');
+                        } else {
+                            $nextBtn.removeClass('is-disabled').removeAttr('disabled').attr('data-page', currentPage + 1).attr('onclick', 'actions(this)');
+                        }
+                    }
+
+                    if (typeof GLightbox !== 'undefined') {
+                        GLightbox({ selector: '.glightbox' });
+                    } else if (typeof lightbox !== 'undefined' && lightbox.reload) {
+                        lightbox.reload();
+                    }
+
+                    const $galleryTab = $('[data-tabc="apps-b6"]');
+                    if ($galleryTab.length && typeof $galleryTab.offset === 'function') {
+                        $('html, body').animate({
+                            scrollTop: $galleryTab.offset().top - 120
+                        }, 250);
+                    }
                 }
             },
             logs: (elem, data, response) => {
@@ -3051,55 +3949,21 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                     $(elem).addClass('active');
                     let htmlRender = ``;
                     response.data.forEach(function(item){
-                        htmlRender += `<li data-id="${item.id}">
-                                            <h2 class="news-tournoment__item-title">${item.title}</h2>
-                                            <p class="news-tournoment__item-text">${item.excerpt}</p>
-                                            ${item.excerpt !== item.content?`<p class="news-tournoment__item-content">${item.content}</p>
-                                            <button class="news-tournoment__item-btn-view">مشاهده کامل</button>`:''}
-                                            <span class="news-tournoment__item-date">${item.created_at}</span>
-                                        </li>`;
+                        htmlRender += `<article class="announcement-card" data-id="${item.id}">
+                            <h3 class="announcement-card__title">${item.title}</h3>
+                            <div class="announcement-card__body">
+                                ${item.content || item.excerpt || ''}
+                            </div>
+                            <div class="announcement-card__date">
+                                <span>${item.created_at}</span>
+                            </div>
+                        </article>`;
                     });
-                    $(`ul.news-tournoment__items`).html(htmlRender);
-                }
-            },
-            comments: (elem,data,response) => {
-
-                var hasComment = urlParams.get('did');
-                let Path = window.location.pathname;
-                if(hasComment){
-                    Path = window.location.pathname +"?did="+hasComment;
-                }
-                window.location.href = window.location.origin+ Path  + '#comment';
-                $('.user-comments-tournoment__content').remove();
-                $('.user-comments-tournoment .alert-top-beraket, .user-comments-tournoment .tournament-awards-figma__empty').remove();
-
-                let htmlRender = ``;
-                if (response.data.length > 0){
-                    response.data.forEach((comment) => {
-                        htmlRender += pushComment(comment);
-                    });
-                }
-                else {
-                    htmlRender = `<div class="tournament-awards-figma__empty">
-                        <div class="tournament-awards-figma__empty-visual" aria-hidden="true">
-                            <img class="tournament-awards-figma__empty-layer" src="{{ $awardsEmptyStateAssets['background'] }}" alt="">
-                            <img class="tournament-awards-figma__empty-search" src="{{ $awardsEmptyStateAssets['search'] }}" alt="">
-                            <img class="tournament-awards-figma__empty-line tournament-awards-figma__empty-line--one" src="{{ $awardsEmptyStateAssets['lineOne'] }}" alt="">
-                            <img class="tournament-awards-figma__empty-line tournament-awards-figma__empty-line--two" src="{{ $awardsEmptyStateAssets['lineTwo'] }}" alt="">
-                        </div>
-                        <div class="tournament-awards-figma__empty-text">دیدگاهی یافت نشد.</div>
-                    </div>`;
-                }
-                $(htmlRender).insertBefore('.comments__pagination');
-
-                if (response.countAll > response.perPage){
-                    let paginationRender = '<div class="news-tournoment__footer-number">';
-                    const SortType = $(`.comments__select select`).val();
-                    for(let page = 1;response.countAll > (page * response.perPage - response.perPage);page++){
-                        paginationRender += `<span data-page="${page}" data-sort="${SortType}" data-action="comments" onclick="actions(this)" ${page === response.page?'class="active"':''}>${page}</span>`;
+                    if ($(`.tournament-announcements-figma .announcements-container`).length) {
+                        $(`.tournament-announcements-figma .announcements-container`).html(htmlRender);
+                    } else {
+                        $(`ul.news-tournoment__items`).html(htmlRender);
                     }
-                    paginationRender += '</div>';
-                    $('.comments__pagination').html(paginationRender);
                 }
             },
             ticket: (form,data,response) => {
@@ -3114,141 +3978,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                         }
                     },1000);
                 }
-            },
-            "delete-comment":(elem,data,response)=>{
-                if(response.ok){
-                    location.reload();
-                }
             }
-        }
-
-        function pushComment(comment,location = 'bottom',currentDepth = 1,maxDepth = 50){
-
-            let htmlRender = "";
-            let ParentClass = currentDepth === 1 ? "parent" : "isReply" ;
-
-            let title = comment.title==null ?  "" : comment.title  ;
-            htmlRender += `<div data-id="${comment.id}" data-name="${comment.user.name}" class="user-comments-tournoment__content ${ParentClass}" style="flex-wrap:wrap">
-                                    <div class="user-comments-tournoment__date-avatar">
-                                        <figure class="user-comments-tournoment__content-profil">
-                                            <img src="${comment.user.avatar}" alt="${comment.user.name}">
-                                        </figure>
-                                        <em>${comment.date.day}</em>
-                                        <span>${comment.date.month}</span>
-                                        <span>${comment.date.year}</span>
-                                    </div>
-                                    <div class="user-comments-tournoment__content-left" style="width: unset">
-                                        <div class="user-comments-tournoment__content-left-top">
-                                            <em class="user-comments-tournoment__content-posted-by"><a href="${comment.user.url}" title="${comment.user.name}">${comment.user.blueTick} ${comment.user.name}</a> نوشته</em>
-                                            <span class="user-comments-tournoment__content-title">${title}</span>
-                                        </div>
-                                        <p class="user-comments-tournoment__content-text">${comment.content}</p>`;
-
-            if(comment.user_tags != null) {
-                comment.user_tags.forEach(function (item) {
-                    htmlRender += `<a href="/u/${item}" style="color:orangered"><b>@${item}</b></a><br></div>`;
-                });
-            }
-
-            commentReplyHtml = ` <div class="d-none d-lg-flex">
-
-                                    <div class="comments__like ml-3 "
-                                          onclick="attachedComment(this)" data-id="${comment.id}">
-                                        <i class="icon-link"></i>
-                                        <span>پیوند ثابت</span>
-                                    </div>`;
-
-            if(comment.canDelete){
-                commentReplyHtml += `
-                        <div title="حذف" class="comments__like ml-0 ml-lg-2 " onclick="actions(this)"
-                                 data-action="delete-comment" data-id="${comment.id}">
-                                <i class="icon-close-circle-border"></i>
-                                <span>حذف</span>
-                                </div>`;
-
-
-            }
-            commentReplyHtml += `</div>
-    <div class="comments__dropdown-toggle d-block d-lg-none">
-        <i class="icon-arr-l-no-d"></i>
-    </div>    <div class="comments__dropdown-menu d-none">`;
-            if(comment.canDelete) {
-                commentReplyHtml += `
-                        <div title="حذف" class="comments__like comments__dropdown-item ml-0 ml-lg-2 " onclick="actions(this)"
-                                 data-action="delete-comment" data-id="${comment.id}">
-                                <i class="icon-close-circle-border"></i>
-                                <span>حذف</span>
-                                </div>`;
-            }
-            commentReplyHtml += `
-
-
-            <div class="comments__like comments__dropdown-item ml-3 "
-            onclick="attachedComment(this)" data-id="${comment.id}">
-                <i class="icon-link"></i>
-            <span>پیوند ثابت</span>
-            </div></div>`;
-
-
-
-
-
-            htmlRender += `</div><div style="flex: 0 100%;" class="comments__footer mt-5 row position-relative justify-content-lg-start">
-                                            <div class="comments__like ml-3 toggleLikeEvent${comment.liked?' active':''}" data-type="Comment" data-id="${comment.id}">
-                                                <i class="icon-like"></i>
-                                                <!--<span style="margin-left: 10px;">می پسندم</span>-->
-                                                <em class="counter">${comment.likes}</em>
-                                            </div>
-                                            <div  class="comments__like mr-2  ml-3 toggleDislikeEvent ${comment.disliked?'active':''}" data-type="Comment" data-id="${comment.id}">
-                                                <i class="icon-dislike"></i>
-                                                <!--<span style="margin-left: 10px;">نمیپسندم</span>-->
-                                                <em class="counter">${comment.dislikes}</em>
-                                            </div>`;
-            if(comment.replies.length>0 && ParentClass === 'parent'){
-                htmlRender += `<div class="comments__show-replies comments__like ml-0 ml-lg-2">
-                    <i class="icon-eye"></i>
-                    <span style="align-self: center;margin-left: 15px;">نمایش پاسخ‌ها</span>
-                </div>`;
-            }
-            htmlRender += ` <div onclick="replyComment(this)" style="margin-left: auto;" class="comments__reply comments__like ml-0 ml-lg-2">
-                <i class="icon-arr-right-down-curve" style="margin-left: 7px;"></i>
-                <span>
-پاسخ
-</span>
-
-            </div>${commentReplyHtml}</div>`;
-
-
-
-
-            htmlRender += `</div>`;
-
-            // htmlRender += `</div>`;
-            if(comment.replies.length > 0){
-                //  htmlRender += `<ul style="margin-top:44px;margin-right:35px;">`;
-                comment.replies.forEach(function(reply){
-                    htmlRender += pushComment(reply,location,currentDepth+1);
-                });
-                // htmlRender += `</ul>`;
-            }
-
-
-            return htmlRender
-        }
-
-
-        function attachedComment(element){
-            const parentDive = $(element).parents('div.user-comments-tournoment__content');
-            let commentID = parentDive.prevAll("div.parent").attr('data-id');
-            if(parentDive.hasClass("parent")){
-                commentID = parentDive.attr('data-id');
-            }
-
-            if(commentID==undefined){
-
-                commentID = element.attr('data-id');
-            }
-            reloadWithQueryStringVars({"did": commentID});
         }
 
 
@@ -3257,13 +3987,13 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
         function actions(elem){
             let action = $(elem).attr('data-action');
             if (action in confirmables) {
-                Swal.fire({
-                    ...confirmables[action],
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: confirmables[action].title || '',
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         actionRequest(elem);
                     }
                 });
@@ -3304,13 +4034,13 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
             event.preventDefault();
             let action = $(form).attr('data-action');
             if (action in confirmables) {
-                Swal.fire({
-                    ...confirmables[action],
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: confirmables[action].title || '',
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         formRequest(form, action);
                     }
                 });
@@ -3333,17 +4063,14 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                 },
                 success: function (response) {
                     $('#add-participant').removeClass('active');
-                    Swal.fire({
-                        icon: response.ok ? 'success' : 'error',
-                        title: response.msg,
-                    }).then((result) => {
-                        if (!response.ok && response.msg.includes('تنظیمات')) { // Check if the "OK" button was clicked
-                            window.location.href = '/dashboard/settings'; // Redirect after clicking OK
-                        }
-                        if (!response.ok && response.msg.includes('ثبت‌نام')) { // Check if the "OK" button was clicked
-                            const currentUrl = encodeURIComponent(window.location.href);
-                            window.location.href = `/login?redirect=${currentUrl}`;                        }
-                    });
+                    showDashToast(response.ok ? 'success' : 'error', response.msg);
+                    if (!response.ok && response.msg.includes('تنظیمات')) {
+                        setTimeout(() => { window.location.href = '/dashboard/settings'; }, 1500);
+                    }
+                    if (!response.ok && response.msg.includes('ثبت‌نام')) {
+                        const currentUrl = encodeURIComponent(window.location.href);
+                        setTimeout(() => { window.location.href = `/login?redirect=${currentUrl}`; }, 1500);
+                    }
                     if (action in callbacks) {
                         callbacks[action](form, fd, response);
                     }
@@ -3365,33 +4092,6 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
             });
             return results;
         }
-        //Comments
-        function sortComments(){
-            $('.tab-title-berakrt[data-tab=apps-b7]').attr('data-sort',$('.comments__select select').val());
-        }
-        sortComments();
-        function replyComment(element){
-            const parent = $(element).parents('[data-id]:eq(0)');
-            let commentForm = $(`#comment_form`);
-            let parentElement = commentForm.find('input[name=parent_id]');
-            if (parentElement.length > 0){
-                parentElement.val(parent.attr('data-id'));
-            }else {
-                commentForm.append(`<input type="hidden" name="parent_id" value="${parent.attr('data-id')}">`);
-            }
-            $(`.user-comments-tournoment__submit-top em span span`).html(`«در پاسخ به ${parent.attr('data-name')}» <i class="icon-close-circle-border" onclick="cancelCommentReply()"></i>`);
-            $([document.documentElement, document.body]).animate({
-                scrollTop: $('#comment-form-container').offset().top
-            }, 500);
-        }
-        function cancelCommentReply(){
-            $(`#comment_form input[name=parent_id]`).remove();
-            $(`.user-comments-tournoment__submit-top em span span`).html('');
-        }
-        $(document).on('change','.comments__select select',function(){
-            sortComments();
-            $('.tab-title-berakrt[data-tab=apps-b7]').click();
-        });
         function openFullscreen() {
             if (document.fullscreenEnabled){
                 document.exitFullscreen();
@@ -3465,54 +4165,6 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                 }
             },300);
         }
-
-        function sendTournamentComment(title,content, resetFormElement = null){
-            event.preventDefault();
-            var userTags = null;
-            if($(resetFormElement).find('input[name="user_tags[]"]')){
-                var userTags = [];
-                $('input[name="user_tags[]"]').each(function() {
-                    userTags.push($(this).val());
-                });
-            }
-
-            let data = {
-                _token: $('meta[name="csrf-token"]').attr('content'),
-                content:content,
-                parent_id:$(resetFormElement).find('input[name="parent_id"]').val(),
-                userTags: userTags
-            };
-            if(title){
-                data.title = title;
-            }
-            $.ajax({
-                url: `{{route('competitions.single.action',[$competition->id,'action'=>'new-comment'])}}`,
-                type: "POST",
-                data: data,
-                success: function(response){
-                    Toast.fire({
-                        'icon': response.ok?'success':'error',
-                        'title': response.msg
-                    });
-
-                    if(response.ok){
-
-                        $('.hatshtag_section').html('');
-                        $(resetFormElement)[0].reset();
-                        setTimeout(function () {
-                            location = "#comment";
-                            location.reload(true);
-                        }, 1000);
-                    }
-
-                },
-                error: function (xhr){
-                    showError(xhr.status);
-                }
-            });
-        }
-
-
     </script>
     <script>
         $(function () {

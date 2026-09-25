@@ -1,5 +1,5 @@
 
-<div data-type="{{$tweet->type}}" class="profile__twits">
+<div data-type="{{$tweet->type->value}}" class="profile__twits">
 
     <div style="font-size: 16px;
   font-weight: bold;display: flex;

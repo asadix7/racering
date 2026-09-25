@@ -70,6 +70,7 @@ class RuleController extends Controller
                 return [
                     'title'   => $item->title,
                     'excerpt' => $item->excerpt(),
+                    'content' => $item->content,
                     'url'     => $item->url(),
                 ];
             }),

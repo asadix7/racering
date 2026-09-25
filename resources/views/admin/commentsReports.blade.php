@@ -1,6 +1,6 @@
 @inject('requestData', 'Illuminate\Http\Request')
 @extends('admin.layouts.master')
-@section('title','نظرات')
+@section('title','گزارش تخلف')
 @section('content')
     <style>
         .comment-filter .active {
@@ -12,12 +12,10 @@
         <div class="container-fluid ">
             <div class="inner-body">
                 <div class="page-header comment-filter">
-                    <h2 class="main-content-title tx-24 mg-b-5">گزارش خطا </h2>
-
-
+                    <h2 class="main-content-title tx-24 mg-b-5">گزارش تخلف</h2>
                     <ol class="breadcrumb">
                         <li class="breadcrumb-item active"><a href="{{route('admin.home')}}">داشبورد</a></li>
-                        <li class="breadcrumb-item" aria-current="page">گزارشات </li>
+                        <li class="breadcrumb-item" aria-current="page">گزارشات</li>
                     </ol>
                 </div>
                 <div class="row row-sm">
@@ -30,62 +28,80 @@
                                             @if($reports->count() > 0)
                                                 <ul class="comments">
                                                     @foreach($reports as $report)
-                                                            <?php
-                                                            $reportable = $report->reportable;
-                                                            $reportableType = class_basename($report->reportable_type);
+                                                        @php
+                                                            $reportable     = $report->reportable;
+                                                            $reportableType = class_basename($report->reportable_type ?? '');
 
-                                                            // Check if reportable item exists
-                                                            if (!$reportable || empty($reportable)) {
-                                                                continue;
-                                                                $commentLink = '#';
-                                                                $title = 'آیتم حذف شده';
-                                                                $content = 'این آیتم از سیستم حذف شده است';
-                                                            } else if ($reportableType === 'Comment') {
-                                                                // Check if comment and its commentable exist
-                                                                if ($reportable->commentable) {
-                                                                    $commentLink = $reportable->commentable->url()."?did={$reportable->id}";
+                                                            if (!$reportable) {
+                                                                $commentLink   = '#';
+                                                                $title         = 'آیتم حذف شده';
+                                                                $content       = 'این آیتم از سیستم حذف شده است';
+                                                                $publisherName = '—';
+                                                                $publishedAt   = null;
+                                                                $typeLabel     = $reportableType;
+                                                            } elseif ($reportableType === 'Comment') {
+                                                                $commentLink   = $reportable->commentable
+                                                                    ? $reportable->commentable->url() . "?did={$reportable->id}&comment={$reportable->id}"
+                                                                    : '#';
+                                                                $title         = $reportable->title();
+                                                                $content       = $reportable->content;
+                                                                $publisherName = optional($reportable->user)->UserRealName() ?? '—';
+                                                                $publishedAt   = $reportable->created_at;
+                                                                $typeLabel     = 'نظر';
+                                                            } elseif ($reportableType === 'Tweet') {
+                                                                $tweetUser     = $reportable->user;
+                                                                $isReply       = !is_null($reportable->parent_id);
+                                                                $linkTweetId   = $isReply ? $reportable->parent_id : $reportable->id;
+                                                                $commentLink   = route('dashboard.tweets.show', $linkTweetId) . ($isReply ? '#cm-' . $reportable->id : '');
+                                                                $title         = $reportable->title ?? ($isReply ? 'کامنت پست' : 'پست');
+                                                                $tweetContent  = $reportable->content ?? [];
+                                                                if (!empty($tweetContent['text'])) {
+                                                                    $content = $tweetContent['text'];
+                                                                } elseif (!empty($tweetContent['competition_id'])) {
+                                                                    $content = 'اعلان مسابقه (شناسه: ' . $tweetContent['competition_id'] . ')';
                                                                 } else {
-                                                                    $commentLink = '#';
+                                                                    $content = implode(' | ', array_filter(array_values($tweetContent)));
                                                                 }
-                                                                $title = $reportable->title();
-                                                                $content = $reportable->content;
-                                                            } else if ($reportableType === 'Tweet') {
-                                                                // Check if tweet and its user exist
-                                                                $commentLink = $reportable->url()."?did={$reportable->id}";
-
-                                                                $title = $reportable->title ?? 'Tweet';
-                                                                $content = $reportable->content['text'] ?? '';
+                                                                $publisherName = optional($tweetUser)->UserRealName() ?? '—';
+                                                                $publishedAt   = $reportable->created_at;
+                                                                $typeLabel     = $isReply ? 'کامنت پست' : 'پست';
                                                             } else {
-                                                                $commentLink = '#';
-                                                                $title = 'Unknown';
-                                                                $content = '';
+                                                                $commentLink   = '#';
+                                                                $title         = 'نوع ناشناخته';
+                                                                $content       = '';
+                                                                $publisherName = '—';
+                                                                $publishedAt   = null;
+                                                                $typeLabel     = $reportableType;
                                                             }
-                                                            ?>
-                                                        <li data-id="{{$report->id}}" class="">
+
+                                                            $reporterName = optional($report->user)->displayName()
+                                                                ?? optional($report->user)->fname
+                                                                ?? '—';
+                                                        @endphp
+                                                        <li data-id="{{ $report->id }}">
                                                             <div class="head">
                                                                 <span class="title">
-                                                                    <a href="{{$commentLink}}">
-                                                                        {{$title}} ({{$reportableType}})
-                                                                    </a></span>
-                                                                <span class="title"> کاربر منتشر کننده :  {{$reportable->user->UserRealName()}} </span>
-                                                                <span class="title"> تاریخ انتشار  :  {{ Pdate($reportable->created_at) }} </span>
-                                                                <span class="title">کاربر گزارش دهنده :  {{$report->user->fname}} </span>
-                                                                <a href="{{$commentLink}}" class="type">{{$title}}</a>
-
-                                                                <span class="time">{{verta($reportable->created_at)->format('Y-n-j H:i')}}</span>
-                                                                {{--     <div class="actions">
-                                                                         <form method="POST" action="{{route('admin.comments.action')}}">
-                                                                             <input type="hidden" name="comment_id" value="{{$report->id}}">
-                                                                             <label>
-                                                                                 <select class="form-control" name="status">
-                                                                                     <option value="-1">حذف</option>
-                                                                                 </select>
-                                                                             </label>
-                                                                             <button type="submit" class="btn btn-success">ذخیره</button>
-                                                                         </form>
-                                                                     </div>--}}
+                                                                    <a href="{{ $commentLink }}">
+                                                                        {{ $title }}
+                                                                        <small class="text-muted">({{ $typeLabel }})</small>
+                                                                    </a>
+                                                                </span>
+                                                                <span class="title">کاربر منتشر کننده: {{ $publisherName }}</span>
+                                                                @if($publishedAt)
+                                                                    <span class="title">تاریخ انتشار: {{ Pdate($publishedAt) }}</span>
+                                                                @endif
+                                                                <span class="title">گزارش دهنده: {{ $reporterName }}</span>
+                                                                <span class="title">تاریخ گزارش: {{ Pdate($report->created_at) }}</span>
+                                                                @if($publishedAt)
+                                                                    <span class="time">{{ verta($publishedAt)->format('Y-n-j H:i') }}</span>
+                                                                @endif
                                                             </div>
-                                                            <div class="content">{{$content}}</div>
+                                                            @if($report->message)
+                                                                <div class="content" style="background:#fff3cd;border-right:3px solid #ffc107;padding:6px 10px;margin-bottom:6px;border-radius:4px;">
+                                                                    <strong>دلیل گزارش:</strong> {{ $report->message }}
+                                                                </div>
+                                                            @endif
+                                                            <div class="content">{{ $content }}</div>
                                                         </li>
                                                     @endforeach
                                                 </ul>
@@ -106,9 +122,7 @@
     <div class="request-loader">
         <div class="loader-screen">
             <div class="loader-animation">
-                {{--                <img src="{{asset('assets/img/loader.gif')}}" alt="لطفا منتظر بمانید ...">--}}
                 <div class="loader-circle"></div>
-
             </div>
         </div>
     </div>
@@ -117,7 +131,6 @@
     <script>
         const token = $('[name=csrf-token]').attr('content');
 
-        //Request Loader Screen
         function showLoader(){
             $('.request-loader').fadeIn(300);
         }
@@ -157,14 +170,6 @@
                     closeLoader();
                 }
             });
-        });
-
-        $('#types').select2({}).on('select2:select', function (e){
-            $(e.params.data.element).parents('form').submit();
-        });
-
-        $(document).on('change','input[name=read_at]',function (){
-            window.location.href = $(this).attr('data-url');
         });
     </script>
 @endsection

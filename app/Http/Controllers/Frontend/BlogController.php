@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
 use App\Models\Category;
+use App\Models\Competition\Competition;
 use App\Models\Comment;
 use App\Models\Options;
 use App\Models\ReportComment;
@@ -85,17 +86,19 @@ class BlogController extends Controller
         }
 
         // Blog Main Page
-        $latestPosts   = BlogPost::where('publish', '1')->latest()->paginate($postsPerPage);
-        $showPostsFrom = $categories->whereIn('id', config('app.theme')['blog']['showPostsFrom']);
-        $popularPosts  = BlogPost::where('publish', '1')->withCount('comments')->orderByDesc('comments_count')->take(4)->get();
+        $latestPosts             = BlogPost::where('publish', '1')->latest()->paginate($postsPerPage);
+        $showPostsFrom           = $categories->whereIn('id', config('app.theme')['blog']['showPostsFrom']);
+        $popularPosts            = BlogPost::where('publish', '1')->withCount('comments')->orderByDesc('comments_count')->take(4)->get();
+        $suggestedCompetitions   = Competition::isPublish()->latest()->take(8)->get();
 
 
         return view('frontend.blog',
             $viewArgs +
             [
-                'showPostsFrom'      => $showPostsFrom,
-                'latestPosts'        => $latestPosts,
-                'popularPosts'       => $popularPosts,
+                'showPostsFrom'          => $showPostsFrom,
+                'latestPosts'            => $latestPosts,
+                'popularPosts'           => $popularPosts,
+                'suggestedCompetitions'  => $suggestedCompetitions,
             ]
         );
 
@@ -325,8 +328,12 @@ class BlogController extends Controller
 
     public function reportComment(Request $request)
     {
+        if (!auth()->check()) {
+            return response()->json(['ok' => false, 'msg' => 'ابتدا وارد حساب کاربری خود شوید']);
+        }
+
         $itemId = (int) $request->get('id');
-        $type = $request->get('type', 'Comment'); // Default to Comment for backward compatibility
+        $type = $request->get('type', 'Comment');
         $result = [];
 
         // Determine the model class based on type
@@ -339,42 +346,42 @@ class BlogController extends Controller
                 $modelClass = Tweet::class;
                 break;
             default:
-                $result['ok'] = false;
-                $result['msg'] = 'نوع گزارش نامعتبر است';
-                return $result;
+                return response()->json(['ok' => false, 'msg' => 'نوع گزارش نامعتبر است']);
         }
 
         // Find the item to report
         $item = $modelClass::find($itemId);
 
         if (!$item) {
-            $result['ok'] = false;
-            $result['msg'] = 'آیتم مورد نظر یافت نشد';
-            return $result;
+            return response()->json(['ok' => false, 'msg' => 'آیتم مورد نظر یافت نشد']);
         }
 
-        // Check if user already reported this item
-        $existingReport = ReportComment::where([
-            'reportable_type' => $modelClass,
-            'reportable_id' => $itemId,
-            'user_id' => auth()->user()->id
-        ])->first();
-
-        if (!$existingReport) {
-            $report = ReportComment::create([
-                'user_id' => auth()->user()->id,
+        try {
+            $existingReport = ReportComment::where([
                 'reportable_type' => $modelClass,
-                'reportable_id' => $itemId,
-            ]);
+                'reportable_id'   => $itemId,
+                'user_id'         => auth()->id(),
+            ])->first();
 
-            $result['ok'] = true;
-            $result['msg'] = 'با موفقیت ثبت شد';
-        } else {
-            $result['ok'] = false;
-            $result['msg'] = 'گزارش شما قبلا ثبت شده است';
+            if (!$existingReport) {
+                ReportComment::create([
+                    'user_id'         => auth()->id(),
+                    'reportable_type' => $modelClass,
+                    'reportable_id'   => $itemId,
+                    'message'         => $request->get('message'),
+                ]);
+                $result['ok']  = true;
+                $result['msg'] = 'با موفقیت ثبت شد';
+            } else {
+                $result['ok']  = false;
+                $result['msg'] = 'گزارش شما قبلا ثبت شده است';
+            }
+        } catch (\Exception $e) {
+            \Log::error('reportComment error: ' . $e->getMessage());
+            return response()->json(['ok' => false, 'msg' => 'خطا: ' . $e->getMessage()]);
         }
 
-        return $result;
+        return response()->json($result);
     }
 
 

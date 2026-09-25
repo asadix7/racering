@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="fa" id="top" dir="rtl">
 @include('frontend.layouts.helmet')
-<body class="{{ session('theme', 'dark') === 'light' ? 'light-mode' : '' }}">
+<body class="">
+<script>(function(){var t=localStorage.getItem('site_theme');if(t==='light')document.body.classList.add('light-mode');}());</script>
 @include('frontend.layouts.header2')
 <div class="wrapper ">
 

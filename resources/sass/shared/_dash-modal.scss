@@ -1,0 +1,96 @@
+.dash-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transition: opacity 0.2s;
+
+    &.show { opacity: 1; }
+    &.show .dash-modal { transform: translateY(0); }
+}
+.dash-modal {
+    direction: rtl;
+    width: 100%;
+    max-width: 420px;
+    background: #16181D;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    transform: translateY(16px);
+    transition: transform 0.2s;
+
+    &__title {
+        margin: 0 0 14px;
+        font-size: 15px;
+        font-weight: 600;
+        line-height: 24px;
+        color: var(--text-primary, #F7F7F7);
+    }
+
+    &__input {
+        width: 100%;
+        min-height: 84px;
+        resize: vertical;
+        background: var(--input-bg, rgba(255, 255, 255, 0.06));
+        border: 1px solid var(--border-color-hard, #22262F);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 13px;
+        line-height: 22px;
+        color: var(--text-primary, #F7F7F7);
+        outline: none;
+
+        &:focus { border-color: var(--accent-pink, #d61c4e); }
+    }
+
+    &__actions {
+        display: flex;
+        justify-content: flex-start;
+        gap: 10px;
+        margin-top: 16px;
+    }
+
+    &__btn {
+        min-width: 96px;
+        border: 1px solid transparent;
+        border-radius: 10px;
+        padding: 9px 18px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.2s, background 0.2s;
+
+        &:hover { opacity: 0.85; }
+
+        &--primary { background: var(--accent-pink, #d61c4e); color: #fff; }
+        &--danger  { background: #F10039; color: #fff; }
+        &--ghost {
+            background: transparent;
+            border-color: var(--border-color-hard, #22262F);
+            color: var(--text-secondary, #aaaaaa);
+        }
+    }
+}
+body.light-mode {
+    .dash-modal {
+        background: #ffffff;
+        border-color: #E9EAEB;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+    }
+    .dash-modal__title { color: #181D27; }
+    .dash-modal__input {
+        background: rgba(0, 0, 0, 0.03);
+        border-color: #E9EAEB;
+        color: #181D27;
+    }
+    .dash-modal__btn--ghost {
+        border-color: #E9EAEB;
+        color: #535862;
+    }
+}

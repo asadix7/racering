@@ -90,17 +90,14 @@
                     "در صورتی که 48 ساعت قبل از شروع مسابقه درخواست انصراف بدهید هزینه ثبت نام برگشت داده میشود ";
 
 
-                Swal.fire({
-                    icon: 'info',
-                    title: 'آیا از انصراف بازی مطمئن هستید ، در صورت انصراف هزینه ورودی  ؟',
-                    text: cancellationRole,
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: 'آیا از انصراف بازی مطمئن هستید ، در صورت انصراف هزینه ورودی  ؟\n' + cancellationRole,
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         window.location.href = link;
-
                     }
                 });
 

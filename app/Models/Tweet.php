@@ -24,15 +24,26 @@ class Tweet extends Model
         'created_at',
         'updated_at',
         'parent_id',
+        'repost_id',
     ];
     protected $casts = [
         'content' => 'array',
             'type' => TweetTypes::class,
     ];
 
+    public function repostOf()
+    {
+        return $this->belongsTo(Tweet::class, 'repost_id');
+    }
+
+    public function reposts()
+    {
+        return $this->hasMany(Tweet::class, 'repost_id');
+    }
+
     public function media()
     {
-        return Media::firstWhere(['id' => @$this->content[$this->type->value]]);
+        return $this->type ? Media::firstWhere(['id' => @$this->content[$this->type->value]]) : null;
     }
     public function competition()
     {
@@ -119,6 +130,12 @@ class Tweet extends Model
             case "photo":
                 return view('frontend.layouts.tweets.photo', $data)->render();
                 break;
+            case "repost":
+                $original = $this->repostOf;
+                if (is_null($original)) return null;
+                $data['original'] = $original;
+                return view('frontend.layouts.tweets.repost', $data)->render();
+                break;
             case "competition":
                 $competition = $this->competition();
                 if (is_null($competition)) {
@@ -202,5 +219,13 @@ class Tweet extends Model
     public function views()
     {
         return $this->morphMany(View::class, 'viewable');
+    }
+
+    public function formattedViewsCount(): string
+    {
+        $count = $this->views_count ?? $this->views()->count();
+        if ($count >= 1_000_000) return round($count / 1_000_000, 1) . 'M';
+        if ($count >= 1_000)     return round($count / 1_000, 1) . 'k';
+        return (string) $count;
     }
 }

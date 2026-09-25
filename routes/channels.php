@@ -20,3 +20,8 @@ Broadcast::channel('App.Models.User.{id}', function ($user, $id) {
 Broadcast::channel('iChat.{userId}', function ($user, $userId) {
     return $user->id == $userId;
 });
+
+// Presence channel — membership list = who's online
+Broadcast::channel('online', function ($user) {
+    return ['id' => $user->id];
+});

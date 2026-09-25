@@ -1,245 +1,479 @@
-// JavaScript Snake example
-// Author Jan Bodnar
-// http://zetcode.com/javascript/snake/
-var height_doc = $( document).height();
-var heightcan_header = $(".width-header-snake").height();
-// var heightcan_footer = $(".width-footer-snake").height();
+(function () {
+var height_doc = $(document).height();
+var heightcan_header = $(".width-header-snake").height() || 0;
+var blinkOpacity = 1;
+var blinkStep = -0.03;
+var starter = $(".not-found-main__action").first().clone();
 
-var blinkOpacity = 1, blinkStep = -0.3; // Smaller step for smoothness
+var canvas = null;
+var ctx = null;
+var head = null;
+var apple = null;
+var ball = null;
+
+var dots = 0;
+var apple_x = 0;
+var apple_y = 0;
+var x = [];
+var y = [];
+
+var leftDirection = false;
+var rightDirection = true;
+var upDirection = false;
+var downDirection = false;
+var currentDirection = "right";
+var pendingDirection = null;
+var directionLocked = false;
+var inGame = false;
+var gameStarted = false;
+var gameTimer = null;
+var touchStartX = 0;
+var touchStartY = 0;
+var lastTouchTime = 0;
+var canvasWidth = 0;
+var canvasHeight = 0;
+
+var DOT_SIZE = 25;
+var ALL_DOTS = 9000;
+var DELAY = 200;
+var MIN_SWIPE_DISTANCE = 24;
+
+var LEFT_KEY = 37;
+var RIGHT_KEY = 39;
+var UP_KEY = 38;
+var DOWN_KEY = 40;
 
 function animateApple() {
-	blinkOpacity += blinkStep;
-	if (blinkOpacity <= 0.7 || blinkOpacity >= 1) blinkStep *= -1; // Prevent full disappearance
-	setTimeout(animateApple, 5); // Faster updates for smooth effect
+    blinkOpacity += blinkStep;
+
+    if (blinkOpacity <= 0.7 || blinkOpacity >= 1) {
+        blinkStep *= -1;
+    }
+
+    setTimeout(animateApple, 16);
 }
-animateApple(); // Start animation loop
-// Toggle apple visibility every 500ms
 
+function isMobileViewport() {
+    return window.matchMedia("(max-width: 992px)").matches;
+}
 
-var heightcan_final = height_doc - (heightcan_header)  - 50;
-var widthcan = $(".width-main-snake").width();
-$("#myCanvas").attr("width", widthcan );
-$("#myCanvas").attr("height", Math.floor(heightcan_final) );
-var starter = $(".not-found-main__action").clone();
+function getCanvasMetrics() {
+    var container = $(".not-found-main").first();
+    var containerWidth = container.length ? container.innerWidth() : 0;
+    var widthcan = containerWidth || $(".width-main-snake").width() || 320;
+    var containerHeight = container.length ? container.innerHeight() : 0;
+    var viewportHeight = window.innerHeight || height_doc || 640;
+    var fallbackHeight = isMobileViewport() ? (viewportHeight * 0.55) : (height_doc - heightcan_header - 50);
+    var heightcan_final = containerHeight || fallbackHeight;
+    var safeHeight = Math.max(Math.floor(heightcan_final), isMobileViewport() ? 220 : 240);
+    var safeWidth = Math.max(Math.floor(widthcan), 240);
+    var finalHeight = containerHeight ? Math.floor(containerHeight) : (isMobileViewport() ? Math.min(safeHeight, 360) : safeHeight);
 
-	var canvas;
-	var ctx;
+    return {
+        width: safeWidth,
+        height: finalHeight,
+        drawWidth: safeWidth,
+        drawHeight: finalHeight
+    };
+}
 
-	var head;
-	var apple;
-	var ball;
+function updateCanvasSize() {
+    var metrics = getCanvasMetrics();
 
-	var dots;
-	var apple_x;
-	var apple_y;
+    canvasWidth = metrics.drawWidth;
+    canvasHeight = metrics.drawHeight;
 
-	var leftDirection = false;
-	var rightDirection = true;
-	var upDirection = false;
-	var downDirection = false;
-	var inGame = true;
+    $("#myCanvas").attr("width", metrics.width);
+    $("#myCanvas").attr("height", metrics.height);
+    $("#myCanvas").css({
+        width: "100%",
+        maxWidth: metrics.width + "px",
+        touchAction: "none"
+    });
+}
 
-const DOT_SIZE = 25;
-const ALL_DOTS = 9000;
-const MAX_RAND = 15;
-const DELAY = 200;
-const C_HEIGHT = Math.floor(heightcan_final-30);
-const C_WIDTH = widthcan-20;
+function resetDirections() {
+    leftDirection = false;
+    rightDirection = true;
+    upDirection = false;
+    downDirection = false;
+    currentDirection = "right";
+    pendingDirection = null;
+    directionLocked = false;
+}
 
-const LEFT_KEY = 37;
-const RIGHT_KEY = 39;
-const UP_KEY = 38;
-const DOWN_KEY = 40;
+function loadImages() {
+    head = new Image();
+    head.src = "/assets/img/head.png";
 
-	var x = new Array(ALL_DOTS);
-	var y = new Array(ALL_DOTS);
+    ball = new Image();
+    ball.src = "/assets/img/dot.png";
 
+    apple = new Image();
+    apple.src = "/assets/img/head.png";
+}
 
-	function init() {
+function createSnake() {
+    dots = 5;
+    x = new Array(ALL_DOTS);
+    y = new Array(ALL_DOTS);
 
-		canvas = document.getElementById('myCanvas');
-		ctx = canvas.getContext('2d');
+    for (var z = 0; z < dots; z++) {
+        x[z] = 50 - z * DOT_SIZE;
+        y[z] = 50;
+    }
+}
 
-		loadImages();
-		createSnake();
-		locateApple();
-		setTimeout("gameCycle()", DELAY);
+function locateApple() {
+    var maxX = Math.max(1, Math.floor(canvasWidth / DOT_SIZE));
+    var maxY = Math.max(1, Math.floor(canvasHeight / DOT_SIZE));
 
-		$(".not-found-main__action").remove();
-		// $("#myCanvas").css("box-shadow","rgb(238, 238, 238) 0px 0px 10px 10px");
-	}
+    apple_x = Math.floor(Math.random() * maxX) * DOT_SIZE;
+    apple_y = Math.floor(Math.random() * maxY) * DOT_SIZE;
+}
 
-	function loadImages() {
+function checkApple() {
+    if (x[0] === apple_x && y[0] === apple_y) {
+        dots++;
+        locateApple();
+    }
+}
 
-		head = new Image();
-		head.src = '/assets/img/head.png';
+function move() {
+    applyPendingDirection();
 
-		ball = new Image();
-		ball.src = '/assets/img/dot.png';
+    for (var z = dots; z > 0; z--) {
+        x[z] = x[z - 1];
+        y[z] = y[z - 1];
+    }
 
-		apple = new Image();
-		apple.src = '/assets/img/head.png';
-	}
+    if (leftDirection) {
+        x[0] -= DOT_SIZE;
+    }
 
-	function createSnake() {
+    if (rightDirection) {
+        x[0] += DOT_SIZE;
+    }
 
-		dots = 5;
+    if (upDirection) {
+        y[0] -= DOT_SIZE;
+    }
 
-		for (var z = 0; z < dots; z++) {
-			x[z] = 50 - z * 10;
-			y[z] = 50;
-		}
-	}
+    if (downDirection) {
+        y[0] += DOT_SIZE;
+    }
 
-	function checkApple() {
+    directionLocked = false;
+}
 
-		if ((x[0] == apple_x) && (y[0] == apple_y)) {
+function isOppositeDirection(nextDirection, activeDirection) {
+    return (
+        (nextDirection === "left" && activeDirection === "right") ||
+        (nextDirection === "right" && activeDirection === "left") ||
+        (nextDirection === "up" && activeDirection === "down") ||
+        (nextDirection === "down" && activeDirection === "up")
+    );
+}
 
-			dots++;
-			locateApple();
-		}
-	}
+function applyDirection(direction) {
+    leftDirection = direction === "left";
+    rightDirection = direction === "right";
+    upDirection = direction === "up";
+    downDirection = direction === "down";
+    currentDirection = direction;
+}
+
+function applyPendingDirection() {
+    if (!pendingDirection) {
+        return;
+    }
+
+    applyDirection(pendingDirection);
+    pendingDirection = null;
+}
+
+function checkCollision() {
+    for (var z = dots - 1; z > 0; z--) {
+        if (x[0] === x[z] && y[0] === y[z]) {
+            inGame = false;
+            break;
+        }
+    }
+
+    if (y[0] >= canvasHeight || y[0] < 0 || x[0] >= canvasWidth || x[0] < 0) {
+        inGame = false;
+    }
+}
+
+function drawStartOverlay() {
+    if (!$(".not-found-main__action").length) {
+        $(".not-found-main").append(starter.clone());
+    }
+}
 
 function doDrawing() {
-	ctx.clearRect(0, 0, C_WIDTH, C_HEIGHT);
+    if (!ctx) {
+        return;
+    }
 
-	if (inGame) {
-		ctx.save();
-		ctx.globalAlpha = blinkOpacity; // Apply blinking effect
-		ctx.drawImage(apple, apple_x, apple_y);
-		ctx.restore();
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-		for (let z = 0; z < dots; z++) {
-			ctx.drawImage(z === 0 ? head : ball, x[z], y[z]);
-		}
-	} else {
-		$(".not-found-main").append(starter);
-		$("#myCanvas").css("box-shadow", "unset");
-	}
+    if (!inGame) {
+        drawStartOverlay();
+        return;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = blinkOpacity;
+    ctx.drawImage(apple, apple_x, apple_y, DOT_SIZE, DOT_SIZE);
+    ctx.restore();
+
+    for (var z = 0; z < dots; z++) {
+        ctx.drawImage(z === 0 ? head : ball, x[z], y[z], DOT_SIZE, DOT_SIZE);
+    }
 }
-	function gameOver() {
 
-		ctx.fillStyle = 'white';
-		ctx.textBaseline = 'middle';
-		ctx.textAlign = 'center';
-		ctx.font = 'normal bold 18px serif';
+function gameOver() {
+    ctx.fillStyle = "#1f2937";
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    ctx.font = "normal bold 18px sans-serif";
+    ctx.fillText("Game over", canvasWidth / 2, canvasHeight / 2);
 
-		ctx.fillText('Game over', C_WIDTH / 2, C_HEIGHT / 2);
-	}
+    window.setTimeout(function () {
+        resetGame();
+        doDrawing();
+    }, 900);
+}
 
-	function move() {
+function gameCycle() {
+    if (!gameStarted) {
+        return;
+    }
 
-		for (var z = dots; z > 0; z--) {
-			x[z] = x[(z - 1)];
-			y[z] = y[(z - 1)];
-		}
+    move();
+    checkCollision();
 
-		if (leftDirection) {
-			x[0] -= DOT_SIZE;
-		}
+    if (!inGame) {
+        window.clearTimeout(gameTimer);
+        gameTimer = null;
+        gameOver();
+        return;
+    }
 
-		if (rightDirection) {
-			x[0] += DOT_SIZE;
-		}
+    checkApple();
+    doDrawing();
+    gameTimer = window.setTimeout(gameCycle, DELAY);
+}
 
-		if (upDirection) {
-			y[0] -= DOT_SIZE;
-		}
+function resetGame() {
+    window.clearTimeout(gameTimer);
+    gameTimer = null;
+    inGame = false;
+    gameStarted = false;
+    resetDirections();
+    createSnake();
+    locateApple();
+}
 
-		if (downDirection) {
-			y[0] += DOT_SIZE;
-		}
-	}
+function startGame() {
+    if (!canvas) {
+        canvas = document.getElementById("myCanvas");
+    }
 
-	function checkCollision() {
+    if (!canvas || gameStarted) {
+        if (canvas) {
+            canvas.focus();
+        }
+        return;
+    }
 
-		for (var z = dots; z > 0; z--) {
+    ctx = canvas.getContext("2d");
+    updateCanvasSize();
+    createSnake();
+    locateApple();
+    inGame = true;
+    gameStarted = true;
 
-			if ((z > 4) && (x[0] == x[z]) && (y[0] == y[z])) {
-				inGame = false;
-			}
-		}
+    $(".not-found-main__action").remove();
+    canvas.focus();
+    doDrawing();
+    gameCycle();
+}
 
-		if (y[0] >= C_HEIGHT) {
-			inGame = false;
-		}
+function setDirection(nextDirection) {
+    if (!gameStarted) {
+        startGame();
+    }
 
-		if (y[0] < 0) {
-			inGame = false;
-		}
+    if (directionLocked) {
+        return;
+    }
 
-		if (x[0] >= C_WIDTH) {
-			inGame = false;
-		}
+    if (isOppositeDirection(nextDirection, currentDirection)) {
+        if (dots > 1) {
+            inGame = false;
+            doDrawing();
+            window.clearTimeout(gameTimer);
+            gameTimer = null;
+            gameOver();
+        }
+        return;
+    }
 
-		if (x[0] < 0) {
-			inGame = false;
-		}
-	}
+    pendingDirection = nextDirection;
+    directionLocked = true;
+}
 
-	function locateApple() {
+function handleKeyboard(event) {
+    if (!$(".not-found-con").length) {
+        return;
+    }
 
-		var r = Math.floor(Math.random() * MAX_RAND);
-		apple_x = r * DOT_SIZE;
+    var key = event.keyCode || event.which;
 
-		r = Math.floor(Math.random() * MAX_RAND);
-		apple_y = r * DOT_SIZE;
-	}
+    if ([LEFT_KEY, RIGHT_KEY, UP_KEY, DOWN_KEY, 32, 13].indexOf(key) !== -1) {
+        event.preventDefault();
+    }
 
-	function gameCycle() {
+    if (!gameStarted && [32, 13, LEFT_KEY, RIGHT_KEY, UP_KEY, DOWN_KEY].indexOf(key) !== -1) {
+        startGame();
+    }
 
-		if (inGame) {
+    if (key === LEFT_KEY) {
+        setDirection("left");
+    }
 
-			checkApple();
-			checkCollision();
-			move();
-			doDrawing();
-			setTimeout("gameCycle()", DELAY);
-		}
-		else {
-			location.reload();
+    if (key === RIGHT_KEY) {
+        setDirection("right");
+    }
 
-		}
+    if (key === UP_KEY) {
+        setDirection("up");
+    }
 
-	}
+    if (key === DOWN_KEY) {
+        setDirection("down");
+    }
+}
 
-	onkeydown = function (e) {
+function handleTouchStart(event) {
+    if (!event.touches || !event.touches.length) {
+        return;
+    }
 
-		var key = e.keyCode;
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+    lastTouchTime = Date.now();
 
-		if ((key == LEFT_KEY) && (!rightDirection)) {
+    if (!gameStarted) {
+        startGame();
+    }
 
-			leftDirection = true;
-			upDirection = false;
-			downDirection = false;
-		}
+    event.preventDefault();
+}
 
-		if ((key == RIGHT_KEY) && (!leftDirection)) {
+function handleTouchMove(event) {
+    if (gameStarted) {
+        event.preventDefault();
+    }
+}
 
-			rightDirection = true;
-			upDirection = false;
-			downDirection = false;
-		}
+function handleTouchEnd(event) {
+    var changedTouch = event.changedTouches && event.changedTouches[0];
 
-		if ((key == UP_KEY) && (!downDirection)) {
+    if (!changedTouch) {
+        return;
+    }
 
-			upDirection = true;
-			rightDirection = false;
-			leftDirection = false;
-		}
+    var diffX = changedTouch.clientX - touchStartX;
+    var diffY = changedTouch.clientY - touchStartY;
+    var absX = Math.abs(diffX);
+    var absY = Math.abs(diffY);
 
-		if ((key == DOWN_KEY) && (!upDirection)) {
+    if (Date.now() - lastTouchTime < 250 && absX < MIN_SWIPE_DISTANCE && absY < MIN_SWIPE_DISTANCE) {
+        if (!gameStarted) {
+            startGame();
+        }
+        return;
+    }
 
-			downDirection = true;
-			rightDirection = false;
-			leftDirection = false;
-		}
-	};
+    if (Math.max(absX, absY) < MIN_SWIPE_DISTANCE) {
+        return;
+    }
 
- $( document ).ready(function (){
-		if($(".not-found-con").length){
-			document.onkeypress = function() {
-				init();
-			};
-		}
-	});
+    if (absX > absY) {
+        setDirection(diffX > 0 ? "right" : "left");
+        return;
+    }
+
+    setDirection(diffY > 0 ? "down" : "up");
+}
+
+function bindStartTriggers() {
+    $(document).on("click", "#start-snake-game", function (event) {
+        event.preventDefault();
+        startGame();
+    });
+
+    $("#myCanvas").on("click", function () {
+        if (!gameStarted) {
+            startGame();
+        } else {
+            this.focus();
+        }
+    });
+}
+
+function init404Snake() {
+    if (!$(".not-found-con").length) {
+        return;
+    }
+
+    canvas = document.getElementById("myCanvas");
+
+    if (!canvas) {
+        return;
+    }
+
+    ctx = canvas.getContext("2d");
+    loadImages();
+    updateCanvasSize();
+    resetGame();
+    doDrawing();
+    bindStartTriggers();
+
+    document.addEventListener("keydown", handleKeyboard, { passive: false });
+    canvas.addEventListener("touchstart", handleTouchStart, { passive: true });
+    canvas.addEventListener("touchmove", handleTouchMove, { passive: false });
+    canvas.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+    window.addEventListener("resize", function () {
+        var previousWidth = canvasWidth;
+        var previousHeight = canvasHeight;
+
+        height_doc = $(document).height();
+        heightcan_header = $(".width-header-snake").height() || 0;
+        updateCanvasSize();
+
+        if (gameStarted && (previousWidth !== canvasWidth || previousHeight !== canvasHeight)) {
+            resetGame();
+        }
+
+        if (!gameStarted) {
+            doDrawing();
+        }
+    });
+}
+
+function init() {
+    startGame();
+}
+
+animateApple();
+
+$(document).ready(function () {
+    init404Snake();
+});
+window.init = init;
+})();

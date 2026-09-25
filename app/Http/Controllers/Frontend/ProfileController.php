@@ -45,7 +45,7 @@ protected UserReportCommandInterface $userReportCommandService;
     public const TWEET_PER_PAGE = 4;
     public const FILE_TERMS     = [
         'audio' => [
-            'mimes' => ['mp3', 'wav', 'ogg'],
+            'mimes' => ['mp3', 'wav', 'ogg', 'm4a'],
             'max'   => 10240,
         ],
         'video' => [
@@ -53,7 +53,7 @@ protected UserReportCommandInterface $userReportCommandService;
             'max'   => 10240,
         ],
         'photo' => [
-            'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+            'mimes' => ['jpg', 'jpeg', 'png', 'webp', 'gif'],
             'max'   => 2048,
         ],
     ];
@@ -258,16 +258,45 @@ protected UserReportCommandInterface $userReportCommandService;
 
         $fileConfig = $this->getFilesConfig();
 
-        $request->validate([
+        // Validator (not $request->validate()): a thrown ValidationException becomes a
+        // bare 422 that Laravel never logs, so the browser could only show a generic
+        // "server error" instead of the reason the file was rejected.
+        $validator = Validator::make($request->all(), [
             'type'      => ['required', 'string', 'in:text,video,audio,photo'],
             'audio'     => ['required_if:type,audio', 'file', 'mimes:' . implode(',', (array)$fileConfig['audio']['mimes']), 'max:' . (int)$fileConfig['audio']['max']],
             'video'     => ['required_if:type,video', 'file', 'mimes:' . implode(',', (array)$fileConfig['video']['mimes']), 'max:' . (int)$fileConfig['video']['max']],
             'photo'     => ['required_if:type,photo', 'file', 'mimes:' . implode(',', (array)$fileConfig['photo']['mimes']), 'max:' . (int)$fileConfig['photo']['max']],
             'parent_id' => ['nullable', 'integer', 'exists:tweets,id'],
         ]);
+        if ($validator->fails()) {
+            return [
+                'ok'  => false,
+                'msg' => $validator->errors()->first(),
+            ];
+        }
 
-        $media = uploadMedia($request->file($request->get('type')), 'tweets');
+        $file = $request->file($request->get('type'));
+        // PHP drops oversized uploads before Laravel sees them (upload_max_filesize /
+        // post_max_size), leaving a file object that never landed on disk.
+        if (is_null($file) || !$file->isValid()) {
+            return [
+                'ok'  => false,
+                'msg' => 'فایل آپلود نشد؛ حجم آن از حد مجاز سرور بیشتر است (' . ini_get('upload_max_filesize') . ')',
+            ];
+        }
+
+        try {
+            $media = uploadMedia($file, 'tweets');
+        } catch (Exception $e) {
+            Log::error('Tweet media upload failed: ' . $e->getMessage());
+            return [
+                'ok'  => false,
+                'msg' => 'خطا در ذخیره‌سازی فایل',
+            ];
+        }
+
         return [
+            'ok'              => true,
             'success'         => true,
             'id'              => $media->id,
             'action_for_wall' => $this->action_for_wall,
@@ -289,13 +318,18 @@ protected UserReportCommandInterface $userReportCommandService;
 
             $tweet = new Tweet([
                 'from_id' => auth()->id(),
+                'to_id'   => $user->id,
                 'title'   => strip_tags($request->get('title')),
                 'type'    => $type ?? 'text',
                 'publish' => $publish,
             ]);
 
             $content['text'] = $request->get('text');
-            $content['userTags'] =$user_tags;
+            $content['userTags'] = $user_tags;
+            $content['hashtags'] = array_values(array_filter(array_map(
+                fn($h) => preg_replace('/[^a-zA-Z0-9\x{0600}-\x{06FF}_]/u', '', ltrim($h, '#')),
+                (array) $request->get('hashtags', [])
+            )));
 
 
 
@@ -316,10 +350,11 @@ protected UserReportCommandInterface $userReportCommandService;
             DB::beginTransaction();
             try {
                 if ($request->get('parent_id')) {
-                    $parentTweet = $user->tweets()->firstWhere(['id' => $request->get('parent_id')]);
-                    if (!is_null($parentTweet) /*&& is_null($parentTweet->parent_id)*/) {
-                        $tweet->parent_id = $request->get('parent_id');
-                        if ($parentTweet->from_id != $tweet->from_id) {
+                    $parentTweet = Tweet::find($request->get('parent_id'));
+                    if (!is_null($parentTweet)) {
+                        $tweet->parent_id = $parentTweet->id;
+                        $tweet->to_id     = $parentTweet->to_id ?? $user->id;
+                        if ($parentTweet->from_id != $tweet->from_id && $parentTweet->user) {
                             $parentTweet->user->notify(new TweetReply($tweet, $parentTweet, $user));
                         }
                     }
@@ -330,15 +365,12 @@ protected UserReportCommandInterface $userReportCommandService;
 
                 $this->send_notif_for_all_followers($tweet, $user);
 
-                $user->tweets()->save($tweet);
-
-
-
+                $tweet->save();
 
                 DB::commit();
 
                 $results['ok']              = true;
-                $results['cmid']              = $tweet->id;
+                $results['cmid']            = $tweet->id;
                 $results['action_for_wall'] = $this->action_for_wall;
                 $results['msg']             = 'پست با موفقیت ثبت شد';
 
@@ -376,7 +408,7 @@ protected UserReportCommandInterface $userReportCommandService;
             $results['ok']  = false;
             $results['msg'] = $validator->errors()->first();
         } else {
-            $tweet = $user->tweets()->firstWhere(['id' => $request->get('id')]);
+            $tweet = Tweet::find($request->get('id'));
             if (is_null($tweet)) {
                 $results['ok']  = false;
                 $results['msg'] = 'پست مورد نظر یافت نشد';
@@ -568,7 +600,9 @@ protected UserReportCommandInterface $userReportCommandService;
             'media_id'  => ['nullable', 'string', 'max:255'],
             'parent_id' => ['nullable', 'string', 'exists:tweets,id'],
             'user_tags' => ['nullable','array'],
-            'user_tags.*' => 'exists:users,username'
+            'user_tags.*' => 'exists:users,username',
+            'hashtags' => ['nullable','array','max:10'],
+            'hashtags.*' => ['nullable','string','max:50']
 
         ]);
         $validator->sometimes('title', 'required_without:text', function ($input) {
@@ -602,7 +636,7 @@ protected UserReportCommandInterface $userReportCommandService;
         if($currentUserObject and $currentUserObject->isVIP()){
             return [
                 'audio' => [
-                    'mimes' => ['mp3', 'wav', 'ogg'],
+                    'mimes' => ['mp3', 'wav', 'ogg', 'm4a'],
                     'max'   => 20240,
                 ],
                 'video' => [
@@ -610,7 +644,7 @@ protected UserReportCommandInterface $userReportCommandService;
                     'max'   => 20240,
                 ],
                 'photo' => [
-                    'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+                    'mimes' => ['jpg', 'jpeg', 'png', 'webp', 'gif'],
                     'max'   => 4048,
                 ],
             ];
@@ -623,6 +657,27 @@ protected UserReportCommandInterface $userReportCommandService;
     private function addReport(Request $request, $user)
     {
 
+        if (!auth()->check()) {
+            return [
+                'ok'  => false,
+                'msg' => 'ابتدا وارد حساب کاربری خود شوید',
+            ];
+        }
+
+        $validator = Validator::make($request->all(), [
+            'reportText' => ['required', 'string', 'min:3', 'max:1000'],
+        ], [
+            'reportText.required' => 'لطفاً دلیل گزارش را بنویسید',
+            'reportText.min'      => 'دلیل گزارش باید حداقل ۳ حرف باشد',
+            'reportText.max'      => 'دلیل گزارش نمی‌تواند بیش از ۱۰۰۰ حرف باشد',
+        ]);
+        if ($validator->fails()) {
+            return [
+                'ok'  => false,
+                'msg' => $validator->errors()->first(),
+            ];
+        }
+
         try {
             $data = new UserReportDTO(
                 (int)$user->id,
@@ -630,23 +685,21 @@ protected UserReportCommandInterface $userReportCommandService;
                 (int) Auth::id()
             );
 
-            $this->userReportCommandService->createReport($data);
-
+            // Exactly one write: this used to be called twice, inserting the
+            // report twice, and 'ok' was then set to true unconditionally so a
+            // failed insert still reported success to the user.
             if (!$this->userReportCommandService->createReport($data)) {
-                $results['ok'] = false;
-                $results['msg'] = 'خطا در ثبت ' ;
-                //  return response()->json(['error' => 'Failed to create report.'], 400);
+                $results['ok']  = false;
+                $results['msg'] = 'خطا در ثبت گزارش';
+            } else {
+                $results['ok']  = true;
+                $results['msg'] = 'گزارش با موفقیت ثبت شد';
             }
-
-            $results['ok'] = true;
-            $results['msg']     = ' با موفقیت ثبت شد';
-
         }
         catch (InvalidReportStatusException $e) {
             Log::warning('Invalid report status: ' . $e->getMessage());
             $results['ok'] = false;
-            $results['msg'] = 'خطا در ذخیره‌سازی : ' . $e->getMessage();
-
+            $results['msg'] = 'شما نمی‌توانید خودتان را گزارش کنید';
         }
         catch (QueryException $e) {
             Log::critical('Database query error: ' . $e->getMessage());

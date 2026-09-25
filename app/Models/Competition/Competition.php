@@ -359,7 +359,7 @@ class Competition extends Model {
 
     public function canStart()
     {
-        return ($this->canChangeStartTime()) && !$this->haveMatches();
+        return ($this->canChangeStartTime()) && $this->haveMatches();
     }
 
 
@@ -623,12 +623,39 @@ class Competition extends Model {
 
     public function suggestions()
     {
-        return self::where(['publish' => 1, 'is_public' => 1])
+        $limit = 4;
+
+        $baseQuery = fn () => self::where(['publish' => 1, 'is_public' => 1])
+            ->where('id', '!=', $this->id);
+
+        // Prefer competitions that are still open: not held yet, not full, registration still open
+        $open = $baseQuery()
+            ->where('status', CompetitionStatus::SIGNING_UP)
+            ->where(function ($query) {
+                $query->whereNull('registration_deadline')
+                    ->orWhere('registration_deadline', '>', Carbon::now());
+            })
+            ->withCount(['likes', 'participants'])
+            ->having('participants_count', '<', DB::raw('capacity'))
             ->orderBy('start_at', 'DESC')
-            ->withCount('likes')
             ->orderBy('likes_count', 'DESC')
-            ->take(4)
+            ->take($limit)
             ->get();
+
+        if ($open->count() < $limit)
+        {
+            $fallback = $baseQuery()
+                ->whereNotIn('id', $open->pluck('id'))
+                ->withCount('likes')
+                ->orderBy('start_at', 'DESC')
+                ->orderBy('likes_count', 'DESC')
+                ->take($limit - $open->count())
+                ->get();
+
+            $open = $open->concat($fallback);
+        }
+
+        return $open;
     }
 
 

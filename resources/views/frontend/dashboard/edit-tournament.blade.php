@@ -1402,10 +1402,7 @@
                                     let _ref;
                                     return (_ref = file.previewElement) != null ? _ref.parentNode.removeChild(file.previewElement) : void 0;
                                 } else {
-                                    Swal.fire({
-                                        icon: 'error',
-                                        title: response.msg
-                                    });
+                                    showDashToast('error', response.msg);
                                 }
                             },
                             error: function (xhr) {
@@ -2163,13 +2160,13 @@
         function actions(elem) {
             let action = $(elem).attr('data-action');
             if (action in confirmables) {
-                Swal.fire({
-                    ...confirmables[action],
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: confirmables[action].title || '',
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         actionRequest(elem);
                     }
                 });
@@ -2194,17 +2191,7 @@
                     showLoader();
                 },
                 success: function (response) {
-                    if (response.ok) {
-                        Swal.fire({
-                            icon: 'success',
-                            title: response.msg,
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: response.msg
-                        });
-                    }
+                    showDashToast(response.ok ? 'success' : 'error', response.msg);
                     if (data.action in callbacks) {
                         callbacks[data.action](elem, data, response);
                     }
@@ -2223,13 +2210,13 @@
             event.preventDefault();
             let action = $(form).attr('data-action');
             if (action in confirmables) {
-                Swal.fire({
-                    ...confirmables[action],
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: confirmables[action].title || '',
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         formRequest(form, action);
                     }
                 });
@@ -2252,15 +2239,8 @@
                     showLoader();
                 },
                 success: function (response) {
-                    const actionsWithoutOkButton = ['set-time', 'set-result'];
-
                     $('#add-participant').removeClass('active');
-                    Swal.fire({
-                        icon: response.ok ? 'success' : 'error',
-                        title: response.msg,
-                        showConfirmButton: !actionsWithoutOkButton.includes(action)
-
-                    });
+                    showDashToast(response.ok ? 'success' : 'error', response.msg);
                     if (action in callbacks) {
                         callbacks[action](form, fd, response);
                     }
@@ -2312,10 +2292,7 @@
                    <input class="input-text chances-input" name="retryChances[${chanceCounter}]" type="number" step="1000">
                </label>`);
             }else {
-                Swal.fire({
-                    icon: 'info',
-                    text: `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`
-                });
+                showDashToast('info', `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`);
             }
         }
         function num2str(num){

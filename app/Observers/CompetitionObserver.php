@@ -19,7 +19,8 @@ class CompetitionObserver
         $user = $competition->creator();
 
         $user->tweets()->create([
-            'from_id' => auth()->id(),
+            'from_id' => $user->id,
+            'to_id'   => $user->id,
             'title'   => 'مسابقه جدید ایجاد شد',
             'type'    => 'competition',
             'content' => [

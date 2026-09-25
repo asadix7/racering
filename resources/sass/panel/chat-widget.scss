@@ -1,0 +1,658 @@
+// ─── Chat Widget Wrapper (toggle + panel as one unit) ────────────────────────
+
+.chat-widget-wrap {
+    position: fixed;
+    bottom: 0;
+    right: 100px;
+    z-index: 1050;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 300px;
+    background: var(--bg-all);
+    border: 0.5px solid var(--border-color-hard);
+    border-bottom: none;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+    box-shadow: 0 -8px 40px rgba(0,0,0,0.15);
+
+    @media (max-width: 768px) {
+        display: none !important;
+    }
+}
+
+// ─── Dashboard Chat Panel ────────────────────────────────────────────────────
+
+.dashboard-chat-panel {
+    width: 100%;
+    height: 440px;
+    background: var(--bg-all);
+    display: none;  // toggled by jQuery slideDown/slideUp
+    flex-direction: column;
+    overflow: hidden;
+    direction: rtl;
+
+    &.open {
+        display: flex;
+    }
+}
+
+// ── Header ───────────────────────────────────────────────────────────────────
+.dcp-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 0.5px solid var(--border-color-hard);
+    background: var(--menu-item-bg);
+    flex-shrink: 0;
+    direction: rtl;
+    min-height: 48px;
+
+    &__title {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    &__actions {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    &__btn {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--text-muted);
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        transition: background 0.15s, color 0.15s;
+        text-decoration: none;
+        flex-shrink: 0;
+        padding: 0;
+
+        &:hover {
+            background: var(--bg-card-front, rgba(0,0,0,0.05));
+            color: var(--text-primary);
+        }
+    }
+
+    &__user {
+        flex: 1 0 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow: hidden;
+        justify-content: flex-end;
+        min-width: 0;
+    }
+
+    &__avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    &__name {
+        font-size: 12px;
+        font-weight: 450;
+        line-height: 18px;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex-shrink: 1;
+        min-width: 0;
+        text-align: right;
+    }
+}
+
+// ── Messages-view header (Figma: 4471-232011 dark / 4471-232691 light) ───────
+// Dark default (--glass-bg); light override via body.light-mode (--post-card-bg)
+.dcp-header--msgs {
+    direction: ltr;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    padding: 8px;
+    min-height: unset;
+    border-bottom: 1px solid var(--border-color-hard);
+    background: var(--glass-bg);         // dark: rgba(148,151,156,0.10)
+    border-top: none;
+    border-left: none;
+    border-right: none;
+}
+
+body.light-mode .dcp-header--msgs {
+    background: var(--post-card-bg);     // light: #f5f5f5
+}
+
+// ── Icon-only button (20×20, Figma: shrink-0 size-[20px]) ────────────────────
+.dcp-header__icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: none;
+
+    img {
+        display: block;
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+    }
+}
+
+// Dark mode: invert the dark-stroke icons (caret #181D27, more #414651) to white
+// Arrow icons (#CECFD2) are already light — no filter needed on them
+.dcp-header--msgs .dcp-header__icon-btn--dark-icon img {
+    filter: brightness(0) invert(1);
+}
+
+body.light-mode .dcp-header--msgs .dcp-header__icon-btn--dark-icon img {
+    filter: none;
+}
+
+// ── User info section (flex-1, right-packed) ─────────────────────────────────
+.dcp-header--msgs .dcp-header__user {
+    flex: 1 0 0;
+    min-width: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+}
+
+// ── Name: Figma exact — 147px fixed, weight 450, 12px/18px, ellipsis ─────────
+.dcp-header--msgs .dcp-header__name {
+    width: 147px;
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    letter-spacing: 0;
+    font-style: normal;
+    color: var(--text-primary);
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    word-break: break-word;
+}
+
+// ── Avatar wrapper (Figma: inline-grid) ──────────────────────────────────────
+.dcp-header__avatar-wrap {
+    display: inline-grid;
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+// ── Avatar: 32×32 circle ─────────────────────────────────────────────────────
+.dcp-header--msgs .dcp-header__avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+// ── Unread badge (shared between tab and header) ──────────────────────────────
+.chat-header-unread-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: var(--color-primary, #dd293f);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+// ── Body ─────────────────────────────────────────────────────────────────────
+.dashboard-chat-panel__body {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+// ── List view ────────────────────────────────────────────────────────────────
+#panel-chat-list-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.panel-search-wrap {
+    padding: 8px 10px;
+    border-bottom: 0.5px solid var(--border-color-hard);
+    flex-shrink: 0;
+
+    input {
+        width: 100%;
+        background: var(--menu-item-bg);
+        border: none;
+        border-radius: 10px;
+        padding: 7px 12px;
+        font-size: 12px;
+        color: var(--text-primary);
+        font-family: inherit;
+        outline: none;
+        direction: rtl;
+
+        &::placeholder { color: var(--text-muted); }
+    }
+}
+
+// Mirror .user-all / .user-card from chats page
+ul.panel-user-all {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    flex: 1;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: var(--border-color-hard); border-radius: 2px; }
+
+    .user-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        cursor: pointer;
+        transition: background 0.15s;
+        direction: rtl;
+
+        &:hover, &.active { background: var(--menu-item-bg); }
+
+        .user-card__img {
+            position: relative;
+            flex-shrink: 0;
+
+            img {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                object-fit: cover;
+                display: block;
+            }
+
+            &.active-user::after {
+                content: '';
+                position: absolute;
+                bottom: 1px;
+                right: 1px;
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                background: #00b442;
+                border: 2px solid var(--bg-all);
+            }
+        }
+
+        .user-card__info {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+
+            .username {
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--text-primary);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                margin: 0;
+            }
+
+            .last-message {
+                font-size: 11px;
+                color: var(--text-muted);
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+        }
+
+        .user-card__count {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+            flex-shrink: 0;
+
+            .last-view {
+                font-size: 10px;
+                color: var(--text-muted);
+                white-space: nowrap;
+            }
+
+            .unread {
+                background: var(--primary);
+                color: #fff;
+                font-size: 10px;
+                font-weight: 600;
+                min-width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0 4px;
+            }
+        }
+    }
+
+    .panel-loading-item {
+        padding: 20px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--text-muted);
+    }
+}
+
+.chat-sidebar-footer {
+    border-top: 0.5px solid var(--border-color-hard);
+    padding: 10px 16px;
+    text-align: center;
+    flex-shrink: 0;
+
+    a {
+        font-size: 12px;
+        color: var(--primary);
+        text-decoration: none;
+        &:hover { text-decoration: underline; }
+    }
+}
+
+// ── Messages view ────────────────────────────────────────────────────────────
+#panel-chat-messages-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+}
+
+.panel-history-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    &::-webkit-scrollbar { width: 4px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb { background: var(--border-color-hard); border-radius: 2px; }
+}
+
+// ── Form ─────────────────────────────────────────────────────────────────────
+.dashboard-chat-panel__form {
+    flex-shrink: 0;
+    border-top: 0.5px solid var(--border-color-hard);
+
+    // Reuse the same .chat-history__form styles via the form inside
+    form {
+        display: flex;
+        align-items: flex-end;
+        gap: 6px;
+        padding: 8px 10px;
+        direction: rtl;
+
+        textarea.input-message {
+            flex: 1;
+            resize: none;
+            border: none;
+            background: none;
+            outline: none;
+            font-family: inherit;
+            font-size: 13px;
+            color: var(--text-primary);
+            max-height: 80px;
+            direction: rtl;
+            line-height: 1.5;
+
+            &::placeholder { color: var(--text-muted); }
+        }
+
+        .panel-btn-attach {
+            cursor: pointer;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            &:hover { color: var(--primary); }
+        }
+
+        button[type="submit"] {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-muted);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            padding: 4px;
+            //transform: scaleX(-1);
+            &:hover { opacity: 0.8; }
+        }
+    }
+}
+
+// ── Attach type picker ────────────────────────────────────────────────────────
+.panel-attach-container {
+    display: flex;
+    gap: 12px;
+    padding: 6px 10px 4px;
+    border-top: 0.5px solid var(--border-color-hard);
+    direction: rtl;
+
+    .panel-choose-file {
+        cursor: pointer;
+        color: var(--text-muted);
+        font-size: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        transition: background .15s, color .15s;
+
+        &:hover {
+            background: var(--border-color-hard);
+            color: var(--primary, #f10039);
+        }
+    }
+}
+
+// ── Drag & drop overlay on panel ─────────────────────────────────────────────
+.panel-drop-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, .55);
+    border-radius: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        color: #fff;
+        font-size: 13px;
+        pointer-events: none;
+
+        i { font-size: 32px; }
+    }
+}
+
+// ── Upload progress bar inside panel bubbles ──────────────────────────────────
+#panel-history-body {
+    .upload-progress-bar-wrap {
+        width: 100%;
+        height: 3px;
+        background: rgba(255, 255, 255, .25);
+        border-radius: 4px;
+        margin-top: 4px;
+        overflow: hidden;
+    }
+
+    .upload-progress-bar {
+        height: 100%;
+        width: 0%;
+        background: #f10039;
+        border-radius: 4px;
+        transition: width .15s ease;
+    }
+
+    .upload-pct { font-weight: 700; color: #f10039; font-size: 11px; margin-inline-start: 4px; }
+
+    .message-footer--overlay {
+        .upload-pct { color: #fff; }
+        .upload-progress-bar { background: rgba(255, 255, 255, .9); }
+        .upload-progress-bar-wrap { background: rgba(255, 255, 255, .25); }
+    }
+
+    .pending-media-preview {
+        position: relative;
+        border-radius: 8px;
+        overflow: hidden;
+
+        img, video { max-width: 100%; border-radius: 8px; display: block; }
+
+        .pending-media-loader {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, .35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            &__icon { width: 32px; height: 32px; opacity: .9; }
+        }
+    }
+
+    .pending-file-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .message-footer {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        font-size: 11px;
+        margin-top: 4px;
+        color: var(--text-muted);
+    }
+}
+
+// ── Audio player inside the mini chat panel ───────────────────────────────────
+#panel-history-body .chat-card.standard-audio-player {
+    max-width: 100%;
+    width: 100%;
+
+    .audio-player-wrapper {
+        display: flex;
+        align-items: center;
+        column-gap: 10px;
+        width: 100%;
+        direction: rtl;
+        overflow: hidden;
+    }
+
+    .btn-audio-toggle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: transparent;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        padding: 0;
+        transition: transform 0.2s, opacity 0.2s;
+
+        .audio-toggle-icon {
+            display: block;
+            width: 36px;
+            height: 36px;
+        }
+        &:hover { transform: scale(1.05); }
+        &.is-playing .audio-toggle-icon { opacity: .85; }
+    }
+
+    .audio-waveform {
+        display: flex;
+        align-items: center;
+        column-gap: 2px;
+        flex-grow: 1;
+        height: 28px;
+
+        .wave-bar {
+            width: 2px;
+            border-radius: 50px;
+            display: inline-block;
+            transition: background-color 0.08s ease;
+            background-color: rgba(241, 0, 57, 0.35);
+
+            &.style-1 { height: 10px; }
+            &.style-2 { height: 18px; }
+            &.style-3 { height: 26px; }
+            &.style-4 { height: 14px; }
+            &.wave-bar--played { background-color: #f10039; }
+        }
+    }
+
+    &.me .audio-waveform .wave-bar {
+        background-color: rgba(255, 255, 255, 0.3);
+        &.wave-bar--played { background-color: #f10039; }
+    }
+
+    &.pending-upload .audio-waveform .wave-bar {
+        animation: audioBarPulse 1.2s ease-in-out infinite;
+        &.style-1 { animation-delay: 0s; }
+        &.style-2 { animation-delay: 0.15s; }
+        &.style-3 { animation-delay: 0.3s; }
+        &.style-4 { animation-delay: 0.45s; }
+    }
+}

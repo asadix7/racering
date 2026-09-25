@@ -2,96 +2,91 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title','مسابقات ایجاد شده')
 @section('content')
-    <style>
+    <div class="mycomp matches-body">
+        <div class="mycomp__card">
 
-        .tab-title__item{
-            margin-left: 29px;
-        }
-        .tab-title .active{
-            border-bottom: 2px solid #dd293f;
-            color: #dd293f;
-        }
-        .message-body__header{
-            font-size: 14px;
-            font-weight: 700;
-            margin-left: 29px;
-            padding-bottom: 32px;
-            transition: all .3s ease-in;
-            color: #959ea6;
-            font-weight: 700;
-        }
-        @media (max-width: 768px) {
-            .tab-title__item{
-                margin-left: 29px;
-                background: #ebeef1;
-                border-radius: 10px;
-            }
-            .tab-title .active{
-                background: #dd293f;
-                color: white;
-            }
-            .matches-body__header form{
-                margin-top: 1rem;
-            }
+            <div class="mycomp__title">
+                <button type="button" class="mycomp__icon-btn mycomp__search-toggle" aria-label="جستجو" aria-expanded="false">
+                    <span class="mycomp__icon mycomp__icon--search"></span>
+                </button>
 
-        }
-    </style>
-
-    <div class="matches-body">
-        <div class="matches-body__header d-block d-md-flex">
-            <h4 class="header__text">مسابقات ایجاد شده</h4>
-
-            <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
-                <div class="tab-title" style=" gap: 10px;align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==0  ?  "active" : "" }}  "  >
-                        <a href="{{route('dashboard.competitions', ['status' => 0])}}">همه </a>
-                    </div>
-                    @foreach(config('app.competitionStatuses') as $type)
-                        @if($type['status_id']  )
-                            <div class="tab-title__item font-weight-bold {{ $requestData->get('status')==$type['status_id']  ?  "active" : "" }}  "  >
-                                <a href="{{route('dashboard.competitions', ['status' => $type['status_id']])}}">{{@$type['name']}} </a>
-                            </div>
-                        @endif
-                    @endforeach
+                <div class="mycomp__title-right">
+                    <h4 class="mycomp__title-text">تورنمنت ها</h4>
+                    <button type="button" class="mycomp__icon-btn mycomp__filter-toggle" aria-label="فیلترها" aria-expanded="false">
+                        <span class="mycomp__icon mycomp__icon--menu"></span>
+                    </button>
                 </div>
             </div>
 
-
-            <form action="">
-                <label>
-                    <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
-                </label>
-                <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
+            <form class="mycomp__search{{ $requestData->get('s') ? ' is-open' : '' }}" action="">
+                <input type="hidden" name="status" value="{{ $requestData->get('status') ?? 0 }}">
+                <input class="mycomp__search-input" value="{{ $requestData->get('s') ?? '' }}" name="s" type="search" placeholder="جستجو">
             </form>
 
+            <div class="mycomp__switch">
+                <a class="mycomp__toggle {{ $requestData->get('status') == 0 ? 'is-active' : '' }}"
+                   href="{{ route('dashboard.competitions', ['status' => 0]) }}">همه</a>
+                @foreach(config('app.competitionStatuses') as $type)
+                    @if($type['status_id'])
+                        <a class="mycomp__toggle {{ $requestData->get('status') == $type['status_id'] ? 'is-active' : '' }}"
+                           href="{{ route('dashboard.competitions', ['status' => $type['status_id']]) }}">{{ @$type['name'] }}</a>
+                    @endif
+                @endforeach
+            </div>
+
+            <div class="matches-body__table"></div>
+            <div class="matches-body__pagination mycomp__pagination"></div>
         </div>
-        <div class="matches-body__table"></div>
-        <div class="matches-body__pagination"></div>
     </div>
 @endsection
 @section('script')
     <script>
         let competitionsData = {'page': 1}
+
         $(document).ready(function(){
             const urlParams = new URLSearchParams(window.location.search);
             if(urlParams.has('s')){
                 competitionsData.s = urlParams.get('s');
-                $('.matches-body__header input.header__input').val(urlParams.get('s'));
+                $('.mycomp__search-input').val(urlParams.get('s'));
             }
             ajaxCompetitions();
         });
 
+        //Toggle the search field
+        $(document).on('click','.mycomp__search-toggle',function(){
+            const form = $('.mycomp__search').toggleClass('is-open');
+            $(this).attr('aria-expanded', form.hasClass('is-open'));
+            if (form.hasClass('is-open')) form.find('.mycomp__search-input').trigger('focus');
+        });
+
+        //Toggle the status filters on mobile
+        $(document).on('click','.mycomp__filter-toggle',function(){
+            const isOpen = $('.mycomp__switch').toggleClass('is-open').hasClass('is-open');
+            $(this).attr('aria-expanded', isOpen);
+        });
+
         $(document).on('click','.matches-body__pagination li[data-page]',function(){
-            //Paginate Tickets
+            //Paginate Competitions
             $('.matches-body').addClass('loading');
             competitionsData.page = $(this).data('page');
             ajaxCompetitions();
         });
 
+        function competitionBadgeModifier(statusId){
+            switch (statusId) {
+                case 1: return 'mycomp__badge--blue';
+                case 2: return 'mycomp__badge--pink';
+                case 3: return 'mycomp__badge--green';
+                case 4: return 'mycomp__badge--grey';
+                case 5: return 'mycomp__badge--red';
+                case 6: return 'mycomp__badge--amber';
+                default: return 'mycomp__badge--grey';
+            }
+        }
+
         function ajaxCompetitions(){
             ajaxLoadingTab('.matches-body__table');
             competitionsData.status = {{$requestData->get('status') ?? 0 }} ;
-
 
             $.ajax({
                 url: `{{route('dashboard.competitions.ajax')}}`,
@@ -100,70 +95,42 @@
                 success: function (response){
                     let html = '';
                     if (response.competitions.length > 0){
-                        html += `<ul class="matches-body__table-list">
-                                    <li class="matches-body__table-item">
-                                        <h5 class="matches__item-head-name-match">نام مسابقه</h5>
-                                        <h5 class="matches__item-head-name-game">بازی</h5>
-                                        <h5 class="matches__item-head-type-game">نوع بازی</h5>
-                                        <h5 class="matches__item-head-participant ">شرکت کننده</h5>
-                                        <h5 class="matches__item-head-date">تاریخ</h5>
-                                        <h5 class="matches__item-head-date">جایزه </h5>
-                                        <h5 class="matches__item-head-status">وضعیت</h5>
-                                        <h5 class="matches__item-head-progress">پیشرفت</h5>
-                                        <h5 class="matches__item-head-action">عملیات</h5>
+                        html += `<ul class="mycomp__table-list">
+                                    <li class="mycomp__head">
+                                        <span class="mycomp__cell mycomp__cell--name">نام مسابقه</span>
+                                        <span class="mycomp__cell mycomp__cell--game">بازی</span>
+                                        <span class="mycomp__cell mycomp__cell--type">نوع بازی</span>
+                                        <span class="mycomp__cell mycomp__cell--prize">جایزه</span>
+                                        <span class="mycomp__cell mycomp__cell--date">تاریخ</span>
+                                        <span class="mycomp__cell mycomp__cell--members">شرکت کننده</span>
+                                        <span class="mycomp__cell mycomp__cell--status">وضعیت</span>
+                                        <span class="mycomp__cell mycomp__cell--action">عملیات</span>
                                     </li>`;
-                        let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
-                        response.competitions.forEach(function(competition){
-                            let color;
-                            switch (competition.status.status_id) {
-                                case 1:
-                                    color = 'text-primary';
-                                    break;
-                                case 2:
-                                    color = 'pink'
-                                    break;
-                                case 3:
-                                    color = 'green';
-                                    break;
-                                case 4:
-                                    color = 'text-secondary';
-                                    break;
-                                case 5:
-                                    color = 'text-danger';
-                                    break;
-                                case 6:
-                                    color = 'text-warning';
-                                    break;
-                            }
-                            let processBarValue = competition.status.name == "تمام شده" ? ~"100%" : "40%";
+                        response.competitions.forEach(function(competition, index){
+                            const badge = competitionBadgeModifier(competition.status.status_id);
 
-                            html += `<li class="matches-body__table-item">
-                                        <div class="table-item__top">
-                                            <a data-value="نام مسابقه" href="${competition.url}" class="table-item__top-name-match">${competition.title}</a>
-                                            <a data-value="بازی" href="${competition.game.url}" class="table-item__top-name-game">${competition.game.name}</a>
-                                            <h4 data-value="نوع بازی" class="table-item__top-type-game">${competition.type}</h4>
-                                            <div data-value="شرکت کننده" class="table-item__top-participant">
-                                                <span class="participant__capacity">${competition.filled}</span>
-                                                <span class="participant__separator"> / </span>
-                                                <span class="participant__all">${competition.capacity}</span>
-                                            </div>
-                                            <h4 data-value="تاریخ" class="table-item__top-date">${competition.createdAt}</h4>
-                                            <h4 data-value="جایزه" class="table-item__top-date">${competition.allPrizes}</h4>
-                                            <h4 data-value="وضعیت" class="table-item__top-status ${color}">${competition.status.name}</h4>
-                                            <div  data-value="پیشرفت" class="table-item__top-progress">
-                                                <div class="progress__container"><div style="width: ${processBarValue}" class="progress__container-value"></div></div>
-                                            </div>
-                                            <div data-value="عملیات" class="table-item__top-action">
-                                                <a href="${competition.editUrl}" >
-                                                    <span class="table-item__top-action-text ml-0 bg-success" style="padding: 5px;border-radius: 5px;padding: ;color: white;">مدیریت
-                                                    <span class="table-item__top-action-icon icon-pen-border-square" style="color:white"></span>
+                            if (index > 0) html += `<li class="mycomp__divider"></li>`;
 
-</span>
-                                                </a>
-                                            </div>
-                                        </div>
+                            html += `<li class="mycomp__row">
+                                        <span class="mycomp__cell mycomp__cell--name"><a href="${competition.url}">${competition.title}</a></span>
+                                        <span class="mycomp__cell mycomp__cell--game"><a href="${competition.game.url}">${competition.game.name}</a></span>
+                                        <span class="mycomp__cell mycomp__cell--type">${competition.type}</span>
+                                        <span class="mycomp__cell mycomp__cell--prize">${competition.allPrizes}</span>
+                                        <span class="mycomp__cell mycomp__cell--date">${competition.createdAt}</span>
+                                        <span class="mycomp__cell mycomp__cell--members">
+                                            <span class="mycomp__participants">
+                                                <span>${competition.filled}</span>
+                                                <span class="mycomp__participants-sep">/</span>
+                                                <span>${competition.capacity}</span>
+                                            </span>
+                                        </span>
+                                        <span class="mycomp__cell mycomp__cell--status">
+                                            <span class="mycomp__badge ${badge}">${competition.status.name}</span>
+                                        </span>
+                                        <span class="mycomp__cell mycomp__cell--action">
+                                            <a class="mycomp__action-btn" href="${competition.editUrl}">مدیریت</a>
+                                        </span>
                                     </li>`;
-                            rowCounter++;
                         });
                         html += `</ul>`;
                         generatePagination('.matches-body__pagination',response.currentPage,response.perPage,response.countAll);

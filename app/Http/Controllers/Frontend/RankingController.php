@@ -144,11 +144,11 @@ class RankingController extends Controller
                 $join->on('users.id', '=', 'meta.metable_id')
                     ->where('key', '=', "Game_Rank_{$game_id}");
             })
-                ->orderByRaw('CAST(meta.value as UNSIGNED)DESC')
+                ->orderByRaw('CAST(meta.value as SIGNED) DESC')
                 ->select('users.*', 'meta.value as game_rank');
         }
         else {
-            $presentable->orderBy('rank', 'desc');
+            $presentable->orderByRaw('CAST(`rank` as SIGNED) DESC');
         }
 
         if ($request->get('province_id') > 0) {

@@ -253,12 +253,24 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
         $overallRank = $this->sortGroups($overallRank,$priority);
 
         return [$overallRank,$groups->map(function ($group) use ($groupsRank) {
+            $rankData = $groupsRank[$group->group_name] ?? [];
+            $rankPositions = array_flip(array_column($rankData, 'participant_id'));
+
+            // The relation is loaded using the persisted pivot rank, which may be
+            // stale while matches are in progress. Display participants in the
+            // same order as the freshly calculated points table instead.
+            $participants = $group->participants
+                ->sortBy(function ($participant) use ($rankPositions) {
+                    return $rankPositions[$participant->id] ?? PHP_INT_MAX;
+                })
+                ->values();
+
             return [
                 'group_id'     => $group->id,
                 'group_name'   => $group->group_name,
                 'matches'      => $group->matches,
-                'participants' => $group->participants,
-                'rank_data'    => $groupsRank[$group->group_name] ?? [],
+                'participants' => $participants,
+                'rank_data'    => $rankData,
                 'end_time'     => $group->end_at,
             ];
         })->toArray()];

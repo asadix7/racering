@@ -1,442 +1,652 @@
-.brackets {
-    display: flex;
-    flex-direction: row;
-    margin-bottom: 102px;
-    //justify-content: space-between;
+// ==========================================================================
+// Tournament Bracket Styles (Figma Pixel-Perfect Implementation)
+// Node: 415:79984 (تب‌های مسابقه / براکت)
+// ==========================================================================
 
-    > div {
-        //width: 175px;
+.competition-bracket-tab {
+    direction: rtl;
+    width: 100%;
+    position: relative;
+
+    .container {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    // Top Alert (Preview Bracket Notice)
+    .alert-top-beraket {
+        display: flex;
         align-items: center;
-        margin-left: 89px;
-        flex-basis: 250px;
-        flex-grow: 0;
-        flex-shrink: 0;
+        justify-content: space-between;
+        background: rgba(255, 180, 0, 0.08);
+        border: 1px solid rgba(255, 180, 0, 0.2);
+        border-radius: 12px;
+        padding: 12px 18px;
+        margin-top: 12px;
+        margin-bottom: 24px;
+        color: #f7f7f7;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 20px;
 
-        > header {
-            text-align: center;
-            background-color: var(--bg-base);
-            color: var(--text-primary);
-            font-size: 14px;
-            font-weight: 700;
-            border-radius: 12px;
-            padding: 9px 0;
-            margin-bottom: 21px;
-        }
+        span {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
 
-        > ul {
-            display: flex;
-            flex-direction: column;
-            //justify-content: space-around;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-
-            li:only-child > div:before {
-                display: none;
+            i {
+                color: #ffc107;
+                font-size: 16px;
             }
         }
 
-        &:first-of-type {
-            .matchItem {
-                &:after {
-                    display: none;
+        .close-alert-beraket {
+            color: #94979c;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 4px;
+            transition: color 0.2s ease;
+
+            &:hover {
+                color: #ffffff;
+            }
+        }
+    }
+
+    // Final Winner Styling (Figma node 386-46731: Festive red confetti pattern & radial gradient)
+    .final-winner,
+    .final .winner-brackt,
+    .step-final .winner-brackt,
+    .matchItem.final .winner-brackt,
+    .step-final .matchItem .winner-brackt {
+        background: url('/assets/img/tournament/final-winner-bg.png') center / cover no-repeat, radial-gradient(83.95% 83.95% at 50% 50%, rgba(241, 0, 57, 0.9) 0%, rgba(139, 0, 33, 0.9) 100%) !important;
+        background-color: #f10039 !important;
+        color: #ffffff !important;
+        border-top: none !important;
+        border-bottom: none !important;
+
+        .team-name {
+            color: #ffffff !important;
+            font-weight: 450;
+        }
+
+        .score {
+            color: #ffffff !important;
+            font-weight: 600;
+        }
+    }
+
+    // Stage Switcher (Figma Switch component on mobile)
+    &__stage-switch {
+        display: none;
+        align-items: center;
+        gap: 4.5px;
+        padding: 4.5px;
+        border-radius: 12px;
+        background: rgba(28, 26, 26, 0.56);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        margin-bottom: 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    &__stage-button {
+        flex: 1 0 auto;
+        min-height: 33px;
+        padding: 4.5px 14px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #f7f7f7;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        &.is-active {
+            background: #f0f0f1;
+            color: #13161b;
+            font-weight: 600;
+            box-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
+        }
+    }
+
+    // Desktop Bracket Columns & Tree Layout
+    .brackets {
+        display: flex;
+        flex-direction: row;
+        margin-bottom: 60px;
+        position: relative;
+        padding: 10px 0;
+
+        > div {
+            flex: 0 0 299px;
+            width: 299px;
+            margin-left: 150px; // Figma spacing: x=2313, 1864, 1415 => 150px gap
+            position: relative;
+            display: flex;
+            flex-direction: column;
+
+            &:first-of-type {
+                .matchItem::after {
+                    display: none !important;
+                }
+            }
+
+            &:last-of-type {
+                .matchItem::before,
+                .matchItem > div::before {
+                    display: none !important;
+                }
+            }
+
+            > header {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                flex: 0 0 42px;
+                width: 299px;
+                height: 42px;
+                padding: 4.5px 16px;
+                border-radius: 12px;
+                background: rgba(28, 26, 26, 0.56);
+                border: 1px solid rgba(255, 255, 255, 0.06);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                color: #f7f7f7;
+                font-size: 14px;
+                font-weight: 450;
+                line-height: 20px;
+                text-align: center;
+                margin-bottom: 24px;
+            }
+
+            > ul {
+                display: flex;
+                flex-direction: column;
+                justify-content: space-around;
+                flex: 1 1 auto;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+                list-style: none;
+            }
+        }
+    }
+
+    // Match List Item
+    .matchItem {
+        position: relative;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 0%;
+        min-height: 145px;
+        margin-bottom: 0;
+        padding: 12px 0;
+        box-sizing: border-box;
+
+        // Horizontal incoming line coming from previous round (to the right in RTL, 75px)
+        &::after {
+            content: "";
+            position: absolute;
+            right: -75px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 75px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.40);
+            display: block;
+            pointer-events: none;
+        }
+
+        // Branching lines toward next round (to the left in RTL, 75px)
+        // Top match of a pair (odd): branches left and turns down to midpoint (bottom: 0)
+        &:nth-child(2n - 1)::before {
+            content: "";
+            position: absolute;
+            left: -75px;
+            top: 50%;
+            bottom: 0;
+            width: 75px;
+            border-top: 2px solid rgba(255, 255, 255, 0.40);
+            border-left: 2px solid rgba(255, 255, 255, 0.40);
+            box-sizing: border-box;
+            display: block;
+            pointer-events: none;
+        }
+
+        // Bottom match of a pair (even): branches left and turns up to midpoint (top: 0)
+        &:nth-child(2n)::before {
+            content: "";
+            position: absolute;
+            left: -75px;
+            top: 0;
+            height: 50%;
+            width: 75px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.40);
+            border-left: 2px solid rgba(255, 255, 255, 0.40);
+            box-sizing: border-box;
+            display: block;
+            pointer-events: none;
+        }
+
+        // The first stage / round has no previous round (hide incoming right line)
+        .brackets > div:first-child &::after {
+            display: none !important;
+        }
+
+        // Keep the incoming connection to the final visible while preventing
+        // the tree from continuing past the final and third-place rounds.
+        &.final::before,
+        &.third-place::before,
+        &.third-place::after,
+        &:only-child::before,
+        .step-final &::before,
+        .step-third-place &::before,
+        .step-third-place &::after,
+        .brackets > div:last-child &::before,
+        .brackets > div:has(+ .step-third-place) &::before {
+            display: none !important;
+        }
+    }
+
+    // Final and 3rd-place rounds do not have outgoing connections.
+    .step-final,
+    .step-third-place {
+        .matchItem::before {
+            display: none !important;
+        }
+    }
+
+    .step-third-place {
+        .matchItem::after {
+            display: none !important;
+        }
+    }
+
+    // Match Card (Figma bracket/win & bracket/none: 299px x 121px)
+    .match {
+        width: 299px;
+        min-height: 121px;
+        border-radius: 12px;
+        background: rgba(28, 26, 26, 0.56);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: stretch;
+        padding: 0;
+        margin: 0;
+
+        > div {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 0 0 60px;
+            height: 60px;
+            min-height: 60px;
+            padding: 0 16px;
+            margin: 0;
+            position: relative;
+            box-sizing: border-box;
+
+            + div {
+                border-top: 1px solid rgba(255, 255, 255, 0.06); // Figma Line 01 divider
+            }
+
+            &.winner-brackt,
+            + .winner-brackt {
+                border-top: none !important;
+            }
+        }
+
+        .team-info {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 8px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1 1 auto;
+            min-width: 0;
+            text-align: right;
+        }
+
+        .team-name {
+            display: block;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 450;
+            line-height: 20px;
+        }
+
+        .pic-abator-braket {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            flex-shrink: 0;
+            margin-left: 4px;
+        }
+
+        .score {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 24px;
+            margin-right: auto;
+            margin-left: 0;
+            flex-shrink: 0;
+        }
+
+        // Winner Row (Figma: green radial gradient, white text)
+        .winner-brackt {
+            background: radial-gradient(83.95% 83.95% at 50% 50%, rgba(0, 180, 66, 1) 0%, rgba(0, 78, 29, 1) 100%) !important;
+            color: #ffffff !important;
+            border-top: none !important;
+            border-bottom: none !important;
+
+            .team-name {
+                color: #ffffff !important;
+                font-weight: 450;
+            }
+
+            .score {
+                color: #ffffff !important;
+                font-weight: 600;
+            }
+
+            // Final Winner Row (Figma node 386-46731: Festive red confetti pattern & radial gradient)
+            &.final-winner {
+                background: url('/assets/img/tournament/final-winner-bg.png') center / cover no-repeat, radial-gradient(83.95% 83.95% at 50% 50%, rgba(241, 0, 57, 0.9) 0%, rgba(139, 0, 33, 0.9) 100%) !important;
+                background-color: #f10039 !important;
+                color: #ffffff !important;
+            }
+        }
+
+        > div.final-winner,
+        > div + .final-winner {
+            border-top: none !important;
+        }
+
+        // Loser Row (Figma: transparent background, muted text #cecfd2)
+        .loser-brackt {
+            background: transparent;
+            color: #cecfd2;
+
+            .team-name {
+                color: #cecfd2;
+                font-weight: 450;
+            }
+
+            .score {
+                color: #cecfd2 !important;
+                font-weight: 600;
+            }
+        }
+
+        // Bye (استراحت)
+        .match-bye,
+        .font-weight-bold.text-center {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            width: 100%;
+            text-align: right;
+            color: #f7f7f7;
+            font-size: 14px;
+            font-weight: 450;
+            line-height: 20px;
+        }
+
+        // Live / In Progress Match Indicator
+        .online-play {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #00b442;
+            box-shadow: 0 0 8px #00b442;
+            animation: pulse-online 1.8s infinite;
+        }
+    }
+
+
+
+    // =========================================================================
+    // Light Mode Support (Figma Light Section)
+    // =========================================================================
+    body.light-mode & {
+        .alert-top-beraket {
+            background: rgba(245, 158, 11, 0.08);
+            border-color: rgba(245, 158, 11, 0.2);
+            color: #181d27;
+
+            span i {
+                color: #d97706;
+            }
+
+            .close-alert-beraket {
+                color: #717680;
+
+                &:hover {
+                    color: #181d27;
                 }
             }
         }
-    }
 
-    li:only-child > div:after {
-        display: none;
-    }
-}
-
-.matchItem {
-    height: 100%;
-    margin-bottom: 18px;
-    list-style: none;
-    position: relative;
-    display: flex;
-    align-items: center;
-
-    &:before {
-        //content: attr(data-number);
-        position: absolute;
-        right: -30px;
-        top: 0;
-        width: 15px;
-        bottom: 0;
-        margin: auto;
-        height: 0;
-        line-height: 0;
-        display: block;
-        color: #a7b2be;
-        font-size: 12px;
-        font-weight: 700;
-    }
-
-    // Horizontal connector going left to previous round
-    &:after {
-        content: "";
-        position: absolute;
-        left: calc(100% + 36px);
-        top: 0;
-        bottom: 0;
-        margin: auto;
-        width: 21px;
-        height: 2px;
-        background-color: rgba(255, 255, 255, 0.22);
-        display: block;
-    }
-
-    &.semi-final:after{
-        display: none;
-    }
-
-    // Vertical connector lines — height accounts for 18px gap between match items
-    // so lines fully reach the midpoint between adjacent matches
-    &:nth-child(2n - 1) > div::after {
-        content: "";
-        position: absolute;
-        display: block;
-        width: 2px;
-        height: calc(50% + 9px);
-        bottom: -9px;
-        left: -32px;
-        background: rgba(255, 255, 255, 0.22);
-    }
-
-    &:nth-child(2n) > div::after {
-        content: "";
-        position: absolute;
-        display: block;
-        width: 2px;
-        height: calc(50% + 9px);
-        left: -32px;
-        top: -9px;
-        background: rgba(255, 255, 255, 0.22);
-    }
-}
-
-.match {
-    list-style: none;
-    box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-    background-color: #ffffff;
-    border-radius: 7px;
-    width: 100%;
-    padding: 10px 10px 5px 18px;
-    background-color: rgba(28, 26, 26, 0.56);
-    &:before {
-        content: "";
-        position: absolute;
-        display: block;
-        background-color: rgba(255, 255, 255, 0.22);
-        width: 21px;
-        height: 2px;
-        left: -32px;
-        top: 0;
-        bottom: 0;
-        margin: auto;
-    }
-
-    em {
-        position: relative;
-        color: #97a2ad;
-        font-size: 14px;
-        font-weight: 700;
-        margin-left: 20px;
-        height: 24px;
-        display: flex;
-        align-items: center;
-
-        &:before {
-            content: "";
-            position: absolute;
-            bottom: 5px;
-            width: 1px;
-            left: -11px;
-            background-color: #eef1f4;
-            top: 2px;
+        &__stage-switch {
+            background: #f5f5f5;
+            border-color: rgba(0, 0, 0, 0.06);
         }
-    }
 
-    &--chid-beraket {
-        border-radius: 7px 7px 0 7px;
-        padding: 6px 10px 5px 18px;
-        position: relative;
+        &__stage-button {
+            color: #535862;
 
-        .is-online-beraket {
-            position: absolute;
-            align-items: baseline;
-
-            &:before {
-                position: absolute;
-                content: "\e95b";
-                font-family: "icomoon" !important;
-                bottom: -41px;
-                right: -11px;
-                font-size: 20px;
-                color: #fff;
-                text-shadow: 1px 3px 2px rgba(140, 160, 180, 0.33);
+            &:hover {
+                color: #181d27;
+                background: rgba(0, 0, 0, 0.04);
             }
 
-            i {
-                position: absolute;
-                bottom: -28px;
-                font-size: 12px;
-                color: #3eb251;
-            }
-        }
-    }
-}
-
-.winner-brackt {
-    display: flex;
-    align-items: center;
-    position: relative;
-    color: #626e7b;
-    border-radius: 7px;
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 14px;
-    background: radial-gradient(72.07% 72.07% at 50% 50%, #00B442 0%, #004E1D 100%);
-    &:before {
-        content: "";
-        position: absolute;
-        left: -18px;
-        right: -10px;
-        top: 27px;
-        background-color: #eef1f4;
-        height: 2px;
-    }
-
-    &--the-final-winner {
-        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background-color: #ffc910;
-    }
-
-    .icon-eleman2 {
-        position: absolute;
-        left: -19px;
-        color: #ffc910;
-        font-size: 30px;
-        top: -5px;
-    }
-
-    &:last-of-type {
-        margin-bottom: initial;
-        margin-top: 14px;
-
-        &:before {
-            top: -10px;
-        }
-    }
-}
-
-.pic-abator-braket {
-    border-radius: 50px;
-    box-shadow: 0 0 8px 1px #e8e7e4;
-    margin-left: 12px;
-    width: 22px;
-}
-
-.pic-flag {
-    margin-left: 18px;
-}
-
-.loser-brackt {
-    display: flex;
-    position: relative;
-    color: #95a3b2;
-    font-size: 13px;
-    font-weight: 700;
-    align-items: center;
-    background-color: var(--bg-base) !important;
-
-    &--the-final-winner {
-        color: #252d37;
-        font-size: 15px;
-        align-items: baseline;
-
-        em {
-            color: #252d37;
-
-            &:before {
-                background-color: #e5b309;
-                bottom: 3px;
-                top: 1px;
+            &.is-active {
+                background: #181d27;
+                color: #fafafa;
+                box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12);
             }
         }
 
-        .score {
-            color: #252d37;
-            font-size: 16px;
+        .brackets > div > header {
+            background: #f5f5f5;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            color: #181d27;
+            font-weight: 450;
         }
-    }
-}
 
-.score {
-    margin-right: auto;
-    color: #dd293f;
-    font-size: 16px;
-    font-weight: 700;
-}
-
-.ultimate {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.match-ultimate {
-    box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-    background-color: #ffc910;
-    margin-bottom: 9px;
-    padding: 4px 10px 3px 18px;
-}
-
-.alert-top-beraket {
-    display: flex;
-    align-items: center;
-    border: 1px solid #e6ebf1;
-    justify-content: space-between;
-    margin-bottom: 28px;
-    margin-top: 10px;
-    padding: 14px 21px 13px 18px;
-    border-radius: 7px;
-
-    span {
-        display: flex;
-        color: #86919d;
-        font-size: 13px;
-        font-weight: 700;
-
-        i {
-            color: #dd293f;
-            font-size: 17px;
-            margin-left: 23px;
-        }
-    }
-
-    .close-alert-beraket {
-        color: #b0b9c1;
-        font-size: 11px;
-        cursor: pointer;
-        padding: 5px;
-    }
-}
-
-    .match {
-        background-color: transparent;
-        box-shadow: none;
-        padding: inherit;
-        position: relative;
-    }
-    .winner-brackt {
-        padding: 5px 10px 2px 18px;
-        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        color: white;
-        font-size: 15px;
-        margin-bottom: 7px;
-        em {
-            color: white;
-            //&::before {
-            //    background-color: #e5b309;
-            //}
-        }
-        &::before {
-            display: none;
-        }
-        .score {
-            color: white !important;
-            font-size: 16px;
-        }
-    }
-    .loser-brackt {
-        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background-color: rgba(28, 26, 26, 0.56);
-        border-radius: 7px;
-        padding: 8px 10px 5px 18px;
-        color: var(--text-primary);
-        font-size: 15px;
-
-        em {
-            color: var(--text-primary);
-            //&::before {
-            //    background-color: #e5b309;
-            //}
-        }
-        &::before {
-            display: none;
-        }
-        .score {
-            color: var(--text-primary);
-            font-size: 16px;
-        }
-    }
-.final .winner-brackt{
-    background: radial-gradient(83.95% 83.95% at 50% 50%, rgba(241, 0, 57, 0.90) 0%, rgba(139, 0, 33, 0.90) 100%);        border-radius: 7px;
-
-}
-.semi-final {
-    .match {
-        background-color: transparent;
-        box-shadow: none;
-        padding: inherit;
-        position: relative;
-    }
-    .winner-brackt {
-        padding: 5px 10px 2px 18px;
-        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background: radial-gradient(72.07% 72.07% at 50% 50%, #00B442 0%, #004E1D 100%);        border-radius: 7px;
-        color: white;
-        font-size: 15px;
-        margin-bottom: 7px;
-        em {
-            color: #252d37;
-            //&::before {
-            //    background-color: #e5b309;
-            //}
-        }
-        &::before {
-            display: none;
-        }
-        .score {
-            color: #252d37;
-            font-size: 16px;
-        }
-    }
-    .loser-brackt {
-        box-shadow: 0 1px 3px rgba(140, 160, 180, 0.33);
-        background-color: rgba(28, 26, 26, 0.56);
-        border-radius: 7px;
-        padding: 8px 10px 5px 18px;
-        color: #95a3b2;
-    }
-}
-.playing {
-    .match {
-        position: relative;
-        border-radius: 7px 7px 0 7px;
-        .online-play {
-            position: absolute;
-            bottom: -19px;
-            right: -1px;
-            font-size: 20px;
-            color: #fff;
-            text-shadow: 1px 3px 2px rgba(140, 160, 180, 0.33);
+        .matchItem {
             &::after {
-                content: "\e910";
-                font-family: "icomoon" !important;
-                position: absolute;
-                left: 50%;
-                font-size: 11px;
-                text-shadow: none;
-                color: #3eb251;
+                background: rgba(0, 0, 0, 0.15) !important;
+            }
+
+            &:nth-child(2n - 1)::before {
+                border-color: rgba(0, 0, 0, 0.15) !important;
+            }
+
+            &:nth-child(2n)::before {
+                border-color: rgba(0, 0, 0, 0.15) !important;
+            }
+        }
+
+        .match {
+            background: #f5f5f5; // Figma Light: solid #f5f5f5
+            border: 1px solid rgba(0, 0, 0, 0.06);
+
+            > div + div {
+                border-top: 1px solid rgba(0, 0, 0, 0.06);
+            }
+
+            > div.winner-brackt,
+            > div + .winner-brackt {
+                border-top: none !important;
+            }
+
+            .pic-abator-braket {
+                border-color: rgba(0, 0, 0, 0.08);
+            }
+
+            // Winner row in light mode retains the green radial gradient from Figma
+            .winner-brackt {
+                background: radial-gradient(83.95% 83.95% at 50% 50%, rgba(0, 180, 66, 1) 0%, rgba(0, 78, 29, 1) 100%) !important;
+                color: #ffffff !important;
+                border-top: none !important;
+                border-bottom: none !important;
+
+                .team-name {
+                    color: #ffffff !important;
+                    font-weight: 450;
+                }
+
+                .score {
+                    color: #ffffff !important;
+                    font-weight: 600;
+                }
+
+                // Final Winner (Red)
+                &.final-winner {
+                    background: url('/assets/img/tournament/final-winner-bg.png') center / cover no-repeat, radial-gradient(83.95% 83.95% at 50% 50%, rgba(241, 0, 57, 0.9) 0%, rgba(139, 0, 33, 0.9) 100%) !important;
+                    background-color: #f10039 !important;
+                    color: #ffffff !important;
+                }
+            }
+
+            > div.final-winner,
+            > div + .final-winner {
+                border-top: none !important;
+            }
+
+            .loser-brackt {
+                background: transparent;
+                color: #414651;
+
+                .team-name {
+                    color: #414651;
+                    font-weight: 450;
+                }
+
+                .score {
+                    color: #414651 !important;
+                    font-weight: 600;
+                }
+            }
+
+            .match-bye,
+            .font-weight-bold.text-center {
+                color: #181d27;
+                font-weight: 450;
+            }
+        }
+
+    }
+
+    // =========================================================================
+    // Mobile Responsive Layout (max-width: 991px)
+    // =========================================================================
+    @media (max-width: 991px) {
+        .container {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+
+        &__stage-switch {
+            display: flex;
+        }
+
+        .brackets {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 32px;
+
+            > div {
+                width: 100% !important;
+                flex-basis: auto !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+
+                &:not(.is-active) {
+                    display: none;
+                }
+
+                > header {
+                    display: none; // Handled by __stage-switch tabs
+                }
+
+                > ul {
+                    gap: 16px;
+                    height: auto;
+                }
+            }
+        }
+
+        .matchItem {
+            display: block;
+            width: 100%;
+            margin-bottom: 0;
+
+            &::before,
+            &::after,
+            > div::before,
+            > div::after {
+                display: none !important;
+            }
+        }
+
+        .match {
+            width: 100% !important;
+            max-width: 358px !important; // Figma mobile width
+            margin: 0 auto !important;
+            box-sizing: border-box;
+
+            > div {
+                min-height: 60px;
+                padding: 0 16px;
             }
         }
     }
+}
 
-    .loser-brackt {
-        border-radius: 7px 7px 0 7px;
+@keyframes pulse-online {
+    0% {
+        box-shadow: 0 0 0 0 rgba(0, 180, 66, 0.7);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(0, 180, 66, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(0, 180, 66, 0);
     }
 }

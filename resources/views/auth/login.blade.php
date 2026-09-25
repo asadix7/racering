@@ -2,10 +2,6 @@
 
 @section('title','ورود به حساب کاربری')
 
-@section('css')
-    <link rel="stylesheet" href="{{ asset('assets/css/auth-login.css') }}">
-@endsection
-
 @section('content')
     @php
         $authTab = request('tab') === 'register' ? 'register' : 'login';
@@ -15,27 +11,18 @@
     @endphp
 
     <main class="login-page min-vh-100 position-relative overflow-hidden" data-node-id="1705:26147">
-        <div class="artwork d-none d-lg-block" aria-hidden="true">
+        <div class="auth-bg-glow" aria-hidden="true"></div>
+        <div class="artwork d-none d-xl-block" aria-hidden="true">
             <img class="artwork-background dark-asset" src="{{ asset('assets/img/background.png') }}" alt="">
             <img class="artwork-background light-asset" src="{{ asset('assets/img/background-light.png') }}" alt="">
             <img class="artwork-banner" src="{{ asset('assets/img/banner.png') }}" alt="">
         </div>
 
-        <section class="auth-panel mx-auto" data-node-id="1716:5049">
-            <div class="login__content-right-header d-flex align-items-center justify-content-between mb-3">
-                <span>
-                    <i class="icon-user"></i>
-                    <span class="auth-mode-label">{{ $authTab === 'register' ? 'عضویت' : 'ورود' }}</span>
-                </span>
-                <a href="{{ route('home') }}" title="برگشت به سایت">
-                    بازگشت به سایت
-                    <i class="icon-arr-left-bold"></i>
-                </a>
-            </div>
+            <section class="auth-panel mx-auto" style="margin-top: 5rem">
 
             <div class="auth-tabs d-flex" role="tablist">
-                <button class="auth-tab flex-fill {{ $authTab === 'register' ? 'active' : '' }}" type="button" role="tab" aria-selected="{{ $authTab === 'register' ? 'true' : 'false' }}" data-auth-tab-trigger="register">عضویت</button>
                 <button class="auth-tab flex-fill {{ $authTab === 'login' ? 'active' : '' }}" type="button" role="tab" aria-selected="{{ $authTab === 'login' ? 'true' : 'false' }}" data-auth-tab-trigger="login">ورود</button>
+                <button class="auth-tab flex-fill {{ $authTab === 'register' ? 'active' : '' }}" type="button" role="tab" aria-selected="{{ $authTab === 'register' ? 'true' : 'false' }}" data-auth-tab-trigger="register">عضویت</button>
             </div>
 
             <div class="auth-pane {{ $authTab === 'login' ? 'active' : '' }}" data-auth-tab-panel="login" @if($authTab !== 'login') hidden @endif>
@@ -105,7 +92,7 @@
                         </div>
                     </div>
 
-                    <div class="d-flex align-items-center justify-content-end mb-4">
+                    <div class="d-flex align-items-center justify-content-start mb-4">
                         <div class="form-check d-flex align-items-center gap-2">
                             <input class="form-check-input m-0" id="register-remember" type="checkbox">
                             <label class="form-check-label" for="register-remember">مرا به خاطر بسپار</label>
@@ -125,9 +112,10 @@
 
                 <div class="other-login text-center">
                     <button class="other-login-label btn p-0 d-inline-flex align-items-center gap-1" type="button" aria-expanded="true">
-                        <span>ورود از طریق</span>
                         <img class="dark-asset" src="{{ asset('assets/img/arrow-down.svg') }}" alt="">
                         <img class="light-asset" src="{{ asset('assets/img/arrow-down-light.svg') }}" alt="">
+                        <span>ورود از طریق</span>
+
                     </button>
 
                     <div class="social-login-list d-flex flex-wrap justify-content-center gap-2">
@@ -157,27 +145,17 @@
 @endsection
 
 @section('script')
-    @if(session('error'))
-        <script>
-            Toast.fire({
-                position: 'top-end',
-                icon: 'warning',
-                title: '{{ session('error') }}',
-                timer: 5000
-            })
-        </script>
-    @elseif($errors->any())
-        <script>
-            Toast.fire({
-                position: 'top-end',
-                icon: 'error',
-                title: '{{ $errors->first() }}',
-                timer: 5000
-            })
-        </script>
-    @endif
 
     <script>
+        (function scaleArtwork() {
+            var artwork = document.querySelector('.artwork');
+            if (!artwork) return;
+            var naturalH = 103 + 737 + 219; // top of bg + bg height + banner height = ~1059px
+            var scale = Math.min(1, window.innerHeight / naturalH);
+            artwork.style.transform = 'scale(' + scale + ')';
+            window.addEventListener('resize', scaleArtwork);
+        })();
+
         $(function () {
             const authTabTriggers = $("[data-auth-tab-trigger]");
             const authTabPanels = $("[data-auth-tab-panel]");

@@ -152,35 +152,18 @@
                 url: $(this).data('url'),
                 type: "POST",
                 beforeSend: function(){
-                    Swal.fire({
-                        title: 'انتقال به درگاه پرداخت ...',
-                        allowEscapeKey: false,
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            Swal.showLoading()
-                        }
-                    });
+                    showDashToast('info', 'انتقال به درگاه پرداخت ...');
                 },
                 success: function(response){
                     if(response.ok){
-                        Swal.fire({
-                            title: 'در حال انتقال ...',
-                            icon: 'success',
-                        });
+                        showDashToast('success', 'در حال انتقال ...');
                         window.location.href = response.result.action;
                     }else {
-                        Swal.fire({
-                            title: 'خطا',
-                            text: response.error,
-                            icon: 'error',
-                        });
+                        showDashToast('error', response.error);
                     }
                 },
                 error: function(){
-                    Swal.fire({
-                        title: 'مشکلی در انتقال به درگاه رخ داد',
-                        icon: 'error',
-                    });
+                    showDashToast('error', 'مشکلی در انتقال به درگاه رخ داد');
                 }
             });
         });

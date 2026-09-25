@@ -31,8 +31,9 @@ Route::prefix('/awards')->group(function () {
 
 Route::prefix('/notifications')->group(function () {
     Route::get('/', ['as' => 'dashboard.notifications', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@myNotifications']); // Show My Notifications Page
-    Route::get('/readAll', ['as' => 'dashboard.notifications.readAll', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@readAll']); // Show My Notifications Page
+    Route::match(['get', 'post'], '/readAll', ['as' => 'dashboard.notifications.readAll', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@readAll']); // Read all notifications
     Route::get('/ajax', [NotificationController::class, 'ajaxNotifications'])->name('dashboard.notifications.ajax');
+    Route::get('/menu', [NotificationController::class, 'menuNotifications'])->name('dashboard.notifications.menu');
 
     Route::patch('/mark', ['as' => 'dashboard.notifications.mark', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@markAsRead']); // Mark Notifications as Read
     Route::post('/inviteResponse', ['as' => 'dashboard.notifications.inviteResponse', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@inviteResponse']); // Accept or Deny Invite Request

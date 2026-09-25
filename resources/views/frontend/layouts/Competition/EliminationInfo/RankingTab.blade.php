@@ -79,6 +79,19 @@
         font-weight: 800;
     }
 
+    .competition-ranking-skin .rank-number-tbl__inner {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+    }
+
+    .competition-ranking-skin .rank-number-tbl__arrow {
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+    }
+
     .competition-ranking-skin .player-name-tbl {
         text-align: right;
     }
@@ -206,7 +219,210 @@
         border-color: rgba(18, 183, 106, 0.18);
     }
 
-    @media (max-width: 767px) {
+    @media (max-width: 768px) {
+        .competition-ranking-skin .ranking-tables {
+            display: none;
+        }
+
+        .competition-ranking-skin .ranking-mobile-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .competition-ranking-skin .ranking-mobile-row {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(241, 0, 57, 0.05);
+            border-radius: 12px;
+            padding: 6px 8px;
+            width: 100%;
+            box-sizing: border-box;
+            direction: rtl;
+        }
+
+        .competition-ranking-skin .ranking-mobile-rank-player {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-rank {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1px;
+            width: 48px;
+            flex-shrink: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-rank-num {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 20px;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .competition-ranking-skin .ranking-mobile-rank-arrow {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-player {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-player-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            align-items: flex-end;
+        }
+
+        .competition-ranking-skin .ranking-mobile-player-name {
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 18px;
+            color: #ffffff;
+            white-space: nowrap;
+            text-align: right;
+        }
+
+        .competition-ranking-skin .ranking-mobile-player-username {
+            font-size: 12px;
+            font-weight: 300;
+            line-height: 16px;
+            color: #535862;
+            white-space: nowrap;
+            text-align: right;
+            direction: ltr;
+        }
+
+        .competition-ranking-skin .ranking-mobile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-points {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-points-badge {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 4px;
+            background: rgba(65, 70, 81, 0.1);
+            border-radius: 6px;
+            padding: 6px 8px;
+        }
+
+        .competition-ranking-skin .ranking-mobile-points-badge img {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-points-badge span {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 20px;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .competition-ranking-skin .ranking-mobile-pagination {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .competition-ranking-skin .ranking-mobile-pagination-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(244, 244, 244, 0.1);
+            border: none;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .competition-ranking-skin .ranking-mobile-pagination-btn img {
+            width: 24px;
+            height: 24px;
+        }
+
+        .competition-ranking-skin .ranking-mobile-pagination-pages {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+        }
+
+        .competition-ranking-skin .ranking-mobile-pagination-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.22;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+
+        .competition-ranking-skin .ranking-mobile-pagination-page.active {
+            background: rgba(244, 244, 244, 0.1);
+        }
+
+        body.light-mode .competition-ranking-skin .ranking-mobile-rank-num,
+        body.light-mode .competition-ranking-skin .ranking-mobile-player-name,
+        body.light-mode .competition-ranking-skin .ranking-mobile-points-badge span,
+        body.light-mode .competition-ranking-skin .ranking-mobile-pagination-page {
+            color: #181d27;
+        }
+    }
+
+    @media (min-width: 769px) {
+        .competition-ranking-skin .ranking-mobile-list {
+            display: none;
+        }
+
+        .competition-ranking-skin .ranking-mobile-pagination {
+            display: none;
+        }
+
         .competition-ranking-skin {
             overflow-x: auto;
             padding-bottom: 8px;
@@ -256,19 +472,24 @@
                     $followersCount = method_exists($participantUser, 'countFollowers') ? $participantUser->countFollowers() : 0;
                     ?>
                 <tr class="the-first-winners-tbl">
-                    <td class="rank-number-tbl">{{$loop->iteration}}</td>
+                    <td class="rank-number-tbl">
+                        <span class="rank-number-tbl__inner">
+                            {{$loop->iteration}}
+                            <img class="rank-number-tbl__arrow" src="{{ asset('assets/img/arrow-rank-up.svg') }}" alt="">
+                        </span>
+                    </td>
                     <td class="player-name-tbl">
-                                                <span>
-{{--                                                    @if($participant->participant->blueTick())--}}
-                                                        <i class="icon-blue-tick {{$participantUser->blueTick() ? 'visible' : 'invisible'}}"></i>
-                                                    {{--@endif--}}
-                                                    <a href="{{$participantUser->url()}}" title="{{$participant->displayName()}}">
-                                                        <img src="{{$participantUser->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl"  onerror="this.src='/assets/img/default.jpg'">
-                                                    </a>
-                                                      <a href="{{$participantUser->url()}}" title="{{$participant->displayName()}}">
-                                                        {{$participant->displayName()}}
-                                                      </a>
-                                                </span>
+                        <span class="player-identity">
+                            <a class="player-avatar-link" href="{{$participantUser->url()}}" title="{{$participant->displayName()}}">
+                                <img src="{{$participantUser->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl"  onerror="this.src='/assets/img/default.jpg'">
+                            </a>
+                            <a class="player-name-link" href="{{$participantUser->url()}}" title="{{$participant->displayName()}}">
+                                @if($participantUser->blueTick())
+                                    <i class="icon-blue-tick"></i>
+                                @endif
+                                <bdi>{{$participant->displayName()}}</bdi>
+                            </a>
+                        </span>
                     </td>
                     <td class="followers-count-tbl">{{$followersCount}}</td>
                     <td class="num-of-wins-tbl">{{$participant->countWins()}}</td>
@@ -284,6 +505,54 @@
                 </tr>
             @endforeach
         </table>
+
+        <div class="ranking-mobile-list">
+            @foreach($participants as $participant)
+                <?php
+                    $participantUser = $participant->participant;
+                ?>
+                <div class="ranking-mobile-row">
+                    <div class="ranking-mobile-rank-player">
+                        <div class="ranking-mobile-rank">
+                            <span class="ranking-mobile-rank-num">{{ $loop->iteration }}</span>
+                            <img class="ranking-mobile-rank-arrow" src="{{ asset('assets/img/arrow-rank-up.svg') }}" alt="">
+                        </div>
+                        <div class="ranking-mobile-player">
+                            <div class="ranking-mobile-player-info">
+                                <span class="ranking-mobile-player-name">{{ $participant->displayName() }}</span>
+                                <span class="ranking-mobile-player-username">{{ '@' . ($participantUser->username ?? '') }}</span>
+                            </div>
+                            <img class="ranking-mobile-avatar" src="{{ $participantUser->avatar() }}" alt="{{ $participant->displayName() }}" onerror="this.src='/assets/img/default.jpg'">
+                        </div>
+                    </div>
+                    <div class="ranking-mobile-points">
+                        <div class="ranking-mobile-points-badge">
+                            <span>{{ number_format($participant->score()) }}</span>
+                            <img src="{{ asset('assets/img/gold.svg') }}" alt="Gold">
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+            @if($participants instanceof \Illuminate\Pagination\LengthAwarePaginator && $participants->lastPage() > 1)
+                <div class="ranking-mobile-pagination">
+                    <button class="ranking-mobile-pagination-btn" onclick="window.location='{{ $participants->previousPageUrl() }}'">
+                        <img src="{{ asset('assets/img/arrow-right.svg') }}" alt="قبلی">
+                    </button>
+                    <div class="ranking-mobile-pagination-pages">
+                        @for($p = 1; $p <= min($participants->lastPage(), 5); $p++)
+                            <button class="ranking-mobile-pagination-page {{ $participants->currentPage() === $p ? 'active' : '' }}" onclick="window.location='{{ $participants->url($p) }}'">{{ $p }}</button>
+                        @endfor
+                        @if($participants->lastPage() > 5)
+                            <button class="ranking-mobile-pagination-page">...</button>
+                            <button class="ranking-mobile-pagination-page" onclick="window.location='{{ $participants->url($participants->lastPage()) }}'">{{ $participants->lastPage() }}</button>
+                        @endif
+                    </div>
+                    <button class="ranking-mobile-pagination-btn" onclick="window.location='{{ $participants->nextPageUrl() }}'">
+                        <img src="{{ asset('assets/img/arrow-rank-down.svg') }}" alt="بعدی">
+                    </button>
+                </div>
+            @endif
+        </div>
 
     @else
         <div class="tournament-awards-figma__empty">

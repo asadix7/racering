@@ -218,7 +218,19 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
     public function renderBaseRankingTabView(Competition $competition, Collection $matches, $params = []){
 
-        $participants = $competition->participants()->orderBy('placement', 'ASC')->get();
+        $participants = $competition->participants()
+            ->orderBy('placement', 'ASC')
+            ->get()
+            ->sort(function ($first, $second) {
+                $pointsComparison = $second->score() <=> $first->score();
+
+                if ($pointsComparison !== 0) {
+                    return $pointsComparison;
+                }
+
+                return ($first->placement ?? PHP_INT_MAX) <=> ($second->placement ?? PHP_INT_MAX);
+            })
+            ->values();
 
         // Returning the HTML content for the elimination matches view.
         return   view('frontend.layouts.Competition.EliminationInfo.RankingTab', [

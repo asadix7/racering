@@ -140,7 +140,7 @@ private User $user;
             'displayName' => ['nullable','string','max:24', new Filtering()],
             'email' => ['nullable','email:rfc,dns'],
             'phone' => ['nullable','numeric', new PhoneNumber()],
-            'avatar' => ['nullable','file','max:2048','mimes:png,jpg,jpeg'],
+            'avatar' => ['nullable','file','max:2048','mimes:png,jpg,jpeg,gif,webp'],
             'biography' => ['nullable','string','max:255', new Filtering()],
             'email_chats' => ['nullable','in:on,off'],
             'email_notifications' => ['nullable','in:on,off'],

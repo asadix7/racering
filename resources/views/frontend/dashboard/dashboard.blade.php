@@ -1,762 +1,558 @@
-{{--@extends('frontend.dashboard.layouts.master')--}}
-{{--@section('title','داشبورد')--}}
-{{--@section('content')--}}
-{{--    <div class="dashboard-body">--}}
-{{--        <div class="dashboard-body-top">--}}
-{{--            <div class="dashboard-body-top-matches">--}}
-{{--                <div class="matches-head">--}}
-{{--                    <p class="head-title">مسابقات ایجاد شده من</p>--}}
-{{--                    @if(count($myCompetitions) > 0)--}}
-{{--                        <a class="head-link"><p class="head-link-text">مشاهده کامل</p>--}}
-{{--                            <span class="icon-arr-l-no-l"></span>--}}
-{{--                        </a>--}}
-{{--                    @endif--}}
-{{--                </div>--}}
-{{--                @if(count($myCompetitions) > 0)--}}
-{{--                    @foreach($myCompetitions as $competition)--}}
-{{--                        <div class="matches-body">--}}
-{{--                            <div class="matches-body__top">--}}
-{{--                                <a href="{{$competition->url()}}" class="matches-body-title">{{$competition->title}}</a>--}}
-{{--                                <a href="{{route('dashboard.competitions.edit',$competition->id)}}"--}}
-{{--                                   class="matches-body-link"><span class="matches-body-link__text">ویرایش</span><span--}}
-{{--                                            class="matches-body-link__icon icon-pen-border-square"></span></a>--}}
-{{--                            </div>--}}
-{{--                            <div class="matches-body__bottom">--}}
-{{--                                <div class="matches-body__bottom-right">--}}
-{{--                                    @if(!is_null($notification = $competition->notifications()->where('type',\App\Notifications\competition\CompetitionLog::class)->first()))--}}
-{{--                                        <div class="matches-body__bottom-right-bracket">--}}
-{{--                                            <span class="matches-body__bottom-right-icon icon-message2"></span>--}}
-{{--                                            <span class="matches-body__bottom-right-text">{{$notification->data['text']}}</span>--}}
-{{--                                        </div>--}}
-{{--                                        <span class="matches-body__bottom-right-date">{{verta($notification->created_at)->formatDifference()}}</span>--}}
-{{--                                    @endif--}}
-{{--                                </div>--}}
-{{--                                <div class="matches-body__bottom-left">--}}
-{{--                                    <ul class="matches-body__bottom-left-list">--}}
-{{--                                        <li class="matches-body__bottom-left-list-item"><span--}}
-{{--                                                    class="item-icon icon-user1"></span>--}}
-{{--                                            <div class="item-value"><span--}}
-{{--                                                        class="item-value-val">{{$competition->capacity}}</span> <span--}}
-{{--                                                        class="item-value-unit">نفر</span></div>--}}
-{{--                                        </li>--}}
-{{--                                        <li class="matches-body__bottom-left-list-item"><span--}}
-{{--                                                    class="item-icon icon-target"></span>--}}
-{{--                                            <div class="item-value"><span--}}
-{{--                                                        class="item-value-unit">{{$competition->game()->name('fa')}}</span>--}}
-{{--                                            </div>--}}
-{{--                                        </li>--}}
-{{--                                        <li class="matches-body__bottom-left-list-item"><span--}}
-{{--                                                    class="item-icon icon-fork"></span>--}}
-{{--                                            <div class="item-value"><span--}}
-{{--                                                        class="item-value-unit">{{$competition->type()->get('name')}}</span>--}}
-{{--                                            </div>--}}
-{{--                                        </li>--}}
-{{--                                        <li class="matches-body__bottom-left-list-item"><span--}}
-{{--                                                    class="item-icon icon-layers"></span>--}}
-{{--                                            <div class="item-value"><span--}}
-{{--                                                        class="item-value-unit">{{!$competition->categories->isEmpty() ? $competition->categories()->first()->name : 'ندارد'}}</span>--}}
-{{--                                            </div>--}}
-{{--                                        </li>--}}
-{{--                                        <li class="matches-body__bottom-left-list-item"><span--}}
-{{--                                                    class="item-icon icon-cart "></span>--}}
-{{--                                            <div class="item-value">--}}
-{{--                                                @if(($price = $competition->entry_price) > 0)--}}
-{{--                                                    <span class="item-value-val">{{number_format($price)}}</span> <span--}}
-{{--                                                            class="item-value-unit">تومان</span>--}}
-{{--                                                @else--}}
-{{--                                                    <span class="item-value-unit">رایگان</span>--}}
-{{--                                                @endif--}}
-{{--                                            </div>--}}
-{{--                                        </li>--}}
-{{--                                        <li class="matches-body__bottom-left-list-item"><span--}}
-{{--                                                    class="item-icon icon-box"></span>--}}
-{{--                                            <div class="item-value"><span--}}
-{{--                                                        class="item-value-unit">{{\Illuminate\Support\Str::limit($competition->stringConsoles(),23)}}</span>--}}
-{{--                                            </div>--}}
-{{--                                        </li>--}}
-{{--                                    </ul>--}}
-{{--                                </div>--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                    @endforeach--}}
-{{--                @else--}}
-{{--                    <div class="empty-body mt-5">--}}
-{{--                        <div class="empty-section__main">--}}
-{{--                            <span class="empty-body__main-icon icon-trash"></span>--}}
-{{--                            <span class="empty-body__main-text">متاسفانه هنوز چیزی ثبت نشده است</span>--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-{{--                @endif--}}
-{{--            </div>--}}
-{{--            <div class="dashboard-body-top-suggestion">--}}
-{{--                <div class="swiper swiper-suggestion-game">--}}
-{{--                    <div class="suggestion-game-head">--}}
-{{--                        <span>مسابقات پیشنهادی به شما</span>--}}
-{{--                        <div class="swiper-pagination-suggestion-game"></div>--}}
-{{--                    </div>--}}
-{{--                    <div class="swiper-wrapper">--}}
-{{--                        <!-- Slides -->--}}
-{{--                        @foreach($suggestions as $competition)--}}
-{{--                            <div class="swiper-slide">--}}
-{{--                                <a href="{{$competition->url()}}"><img class="suggestion-game-banner"--}}
-{{--                                                                       src="{{$competition->thumbnail('xs-thumb')}}"--}}
-{{--                                                                       alt="{{$competition->title}}"/></a>--}}
-{{--                                <div class="suggestion-game-info">--}}
-{{--                                    @if($competition->registration_deadline and !$competition->registrationDeadlinePassed() and $competition->status == 1)--}}
-{{--                                        <div class="countdown" data-deadline="{{ $competition->registration_deadline ?? '' }}">--}}
-{{--                                            <div class="time-box">--}}
-{{--                                                <span id="days" data-part="days">0</span>--}}
-{{--                                                <div class="time-label">روز</div>--}}
-{{--                                            </div>--}}
-{{--                                            <div class="time-box">--}}
-{{--                                                <span id="hours" data-part="hours">0</span>--}}
-{{--                                                <div class="time-label">ساعت</div>--}}
-{{--                                            </div>--}}
-{{--                                            <div class="time-box">--}}
-{{--                                                <span id="minutes" data-part="minutes">0</span>--}}
-{{--                                                <div class="time-label">دقیقه</div>--}}
-{{--                                            </div>--}}
-{{--                                            <div class="time-box">--}}
-{{--                                                <span id="seconds" data-part="seconds">0</span>--}}
-{{--                                                <div class="time-label">ثانیه</div>--}}
-{{--                                            </div>--}}
-{{--                                        </div>--}}
-{{--                                    @endif--}}
-
-{{--                                    <div class="row">--}}
-{{--                                        <a href="{{$competition->creator()->url()}}"><img--}}
-{{--                                                    class="suggestion-game-info_icon"--}}
-{{--                                                    src="{{$competition->creator()->avatar()}}"--}}
-{{--                                                    alt="{{$competition->creator()->displayName()}}" onerror="this.src='/assets/img/default.jpg'"></a>--}}
-
-{{--                                        <div>--}}
-{{--                                            <a href="{{$competition->url()}}"--}}
-{{--                                               class="suggestion-game-title">{{$competition->title}}</a>--}}
-{{--                                            <a href="{{$competition->creator()->url()}}"--}}
-{{--                                               class="suggestion-game-publisher">{{$competition->creator()->displayName()}}</a>--}}
-{{--                                        </div>--}}
-{{--                                    </div>--}}
-{{--                                    <ul>--}}
-{{--                                        <li><span>بازی </span><span--}}
-{{--                                                    class="suggestion-game-name">{{$competition->game()->name()}}</span>--}}
-{{--                                        </li>--}}
-{{--                                        <li><span>تاریخ شروع</span><span--}}
-{{--                                                    class="suggestion-game-date">{{verta($competition->start_at)->format('Y/n/j')}}</span>--}}
-{{--                                        </li>--}}
-{{--                                        <li>--}}
-{{--                                            <div><span>ظرفیت کلی:</span><span--}}
-{{--                                                        class="suggestion-game-full-capacity"><b>{{$competition->capacity}}</b> نفر</span>--}}
-{{--                                            </div>--}}
-{{--                                            <div>--}}
-{{--                                                @if($competition->filledCapacity() === 0)--}}
-{{--                                                    <span>ظرفیت خالی</span>--}}
-{{--                                                @elseif($competition->filledCapacity() !== $competition->capacity)--}}
-{{--                                                    <span>باقی مانده:</span><span--}}
-{{--                                                            class="suggestion-game-capacity"><b>{{$competition->remainingCapacity()}}</b> نفر</span>--}}
-{{--                                                @else--}}
-{{--                                                    <span>ظرفیت تکمیل شده</span>--}}
-{{--                                                @endif--}}
-{{--                                            </div>--}}
-{{--                                        </li>--}}
-{{--                                    </ul>--}}
-{{--                                    <div>--}}
-{{--                                        <a href="{{$competition->url()}}" class="suggestion-game-link"><span--}}
-{{--                                                    class="suggestion-game-link-before icon-heart"></span>--}}
-{{--                                            <span>مشاهده توضیحات</span><span--}}
-{{--                                                    class="suggestion-game-link-after icon-arr-l-no-l"></span></a></div>--}}
-{{--                                </div>--}}
-{{--                            </div>--}}
-{{--                        @endforeach--}}
-{{--                    </div>--}}
-{{--                </div>--}}
-{{--            </div>--}}
-{{--        </div>--}}
-{{--        <div class="dashboard-body-bottom-last-match">--}}
-{{--            <div class="dashboard-body-bottom-last-match__head">--}}
-{{--                <span class="head__title">مسابقاتی که اخیرا شرکت کردم</span>--}}
-{{--                <div>--}}
-{{--                    @if(count($myParticipation) > 0)--}}
-{{--                        <a href="{{route('users.profile',$user->username)}}" class="head__link"><span--}}
-{{--                                    class="head__link-text">مشاهده کامل</span>--}}
-{{--                            <span class="head__link-icon icon-arr-l-no-l"></span></a>--}}
-{{--                    @endif--}}
-{{--                </div>--}}
-{{--            </div>--}}
-{{--            <div class="dashboard-body-bottom-last-match__body">--}}
-{{--                @if(count($myParticipation) > 0)--}}
-{{--                    <div class="swiper swiper-last-match">--}}
-{{--                        <div class="swiper-wrapper">--}}
-{{--                            @foreach($myParticipation as $participation)--}}
-{{--                                @if($participation->competition )--}}
-{{--                                    <div class="swiper-slide">--}}
-{{--                                        @if($participation->competition->status === 3)--}}
-{{--                                            <div class="swiper-slide__status">--}}
-{{--                                                <div class="swiper-slide__status-layer1">--}}
-{{--                                                    <span></span>--}}
-{{--                                                </div>--}}
-{{--                                            </div>--}}
-{{--                                        @endif--}}
-{{--                                        <a href="{{$participation?->competition?->url()}}"--}}
-{{--                                           class="last-match__title">{{$participation?->competition->title}}</a>--}}
-{{--                                        <div>--}}
-{{--                                            <a href="{{$user->url()}}"><img class="last-match__img"--}}
-{{--                                                                            src="{{$user->avatar()}}"--}}
-{{--                                                                            alt="{{$user->displayName()}}" onerror="this.src='/assets/img/default.jpg'"></a>--}}
-{{--                                            <div>--}}
-{{--                                                <a href="{{$user->url()}}"--}}
-{{--                                                   class="last-match__publisher">{{$user->displayName()}}</a>--}}
-{{--                                                <div class="last-match__rate">--}}
-{{--                                                    <span class="last-match__rate-me">رتبه من</span>--}}
-{{--                                                    <span class="last-match__rate-value">{{$participation->placement}}</span>--}}
-{{--                                                    <span class="last-match__rate-icon icon-chart"></span>--}}
-{{--                                                </div>--}}
-{{--                                            </div>--}}
-{{--                                        </div>--}}
-{{--                                        @if(!is_null($notification = $participation->competition->notifications()->first()))--}}
-{{--                                            <hr>--}}
-{{--                                            <div class="last-match__footer">--}}
-{{--                                                @if($notification->type == \App\Notifications\competition\CompetitionReport::class)--}}
-{{--                                                    <span class="last-match__footer-icon icon-alert-tiangle"></span>--}}
-{{--                                                    <span class="last-match__footer-text active">{{@$notification->data['text']}}</span>--}}
-{{--                                                @else--}}
-{{--                                                    <span class="last-match__footer-icon icon-message2"></span>--}}
-{{--                                                    <span class="last-match__footer-text">{{@$notification->data['text']}}</span>--}}
-{{--                                                @endif--}}
-{{--                                            </div>--}}
-{{--                                            <span class="last-match__footer-date">{{verta($notification->created_at)->formatDifference()}}</span>--}}
-{{--                                        @endif--}}
-{{--                                    </div>--}}
-{{--                                @endif--}}
-
-
-{{--                            @endforeach--}}
-{{--                        </div>--}}
-{{--                        <div class="swiper-button-next"><span class="icon-arr-l-no-l"></span></div>--}}
-{{--                        <div class="swiper-button-prev"><span class="icon-arr-r-no-r"></span></div>--}}
-{{--                    </div>--}}
-{{--                @else--}}
-{{--                    <div class="empty-body">--}}
-{{--                        <div class="empty-section__main">--}}
-{{--                            <span class="empty-body__main-icon icon-trash"></span>--}}
-{{--                            <span class="empty-body__main-text">متاسفانه هنوز چیزی ثبت نشده است</span>--}}
-{{--                        </div>--}}
-{{--                    </div>--}}
-{{--                @endif--}}
-{{--                        <div class="dashboard-body-bottom-last-match">--}}
-{{--                            <div class="dashboard-body-bottom-last-match__head">--}}
-{{--                                <span class="head__title">پست‌های دوستان من</span>--}}
-
-{{--                            </div>--}}
-
-{{--                            @if(count($posts) > 0)--}}
-
-{{--                            <div class="single-blog__suggest-posts mt-5">--}}
-{{--                                <div class="swiper-container">--}}
-
-
-{{--                                    <div class="swiper-wrapper">--}}
-{{--                                        @foreach($posts as $post)--}}
-{{--                                            <?php /* @var App\Models\BlogPost  $post */  ?>--}}
-{{--                                            <div class="swiper-slide">--}}
-{{--                                                <article class="post post--blog" style="min-height: unset;">--}}
-{{--                                                    <h2>--}}
-{{--                                                        <a href="{{$post->url()}}" title="{{$post->title}}">--}}
-{{--                                                            {{$post->user->UserRealName()}} یک {{$post->type->label()}} منتشر کرد--}}
-{{--                                                        </a>--}}
-{{--                                                    </h2>--}}
-{{--                                                    <h2>--}}
-{{--                                                        <a href="{{$post->url()}}" title="{{$post->title}}">--}}
-{{--                                                            {{$post->title}}--}}
-{{--                                                        </a>--}}
-{{--                                                    </h2>--}}
-{{--                                                    <p>{{$post->excerpt()}}</p>--}}
-{{--                                                    <div class="post__footer">--}}
-
-{{--                                                        <div class="post__footer-date">--}}
-{{--                                                            {{verta($post->created_at)->format('j . n . Y')}}--}}
-{{--                                                        </div>--}}
-{{--                                                        --}}{{--@if(!is_null($category = $post->categories()->first()))--}}
-{{--                                                            --}}{{--<a href="{{route('blog.category',$category->slug)}}" title="{{$category->name}}">--}}
-{{--                                                                --}}{{--{{$category->name}}--}}
-{{--                                                            --}}{{--</a>--}}
-{{--                                                        --}}{{--@else--}}
-{{--                                                            --}}{{--<span class="post-category">بدون دسته بندی</span>--}}
-{{--                                                        --}}{{--@endif--}}
-
-{{--                                                    </div>--}}
-
-{{--                                                </article>--}}
-
-{{--                                            </div>--}}
-{{--                                        @endforeach--}}
-{{--                                    </div>--}}
-
-
-{{--                                </div>--}}
-{{--                            </div>--}}
-{{--                    @else--}}
-{{--                        <div class="empty-body">--}}
-{{--                            <div class="empty-section__main">--}}
-{{--                                <span class="empty-body__main-icon icon-trash"></span>--}}
-{{--                                <span class="empty-body__main-text">پستی یافت نشد</span>--}}
-{{--                            </div>--}}
-{{--                        </div>--}}
-{{--                    @endif--}}
-{{--                        </div>--}}
-
-{{--            </div>--}}
-{{--        </div>--}}
-{{--    </div>--}}
-{{--@endsection--}}
 @extends('frontend.dashboard.layouts.master')
 @section('title','داشبورد')
 @section('content')
 
-    <!-- باکس ایجاد پست جدید -->
-    <div class="create-post-card">
-        <div class="card-title">ایجاد پست</div>
-        <form onsubmit="ajaxForm(this)" data-action="new-tweet"
-              action="{{route('users.profile.action',$user->username)}}"
-              method="POST">
-            @csrf
-            <input type="text" name="title" class="post-title-input" placeholder="عنوان پست">
-            <textarea name="text" class="post-textarea" placeholder="چیزی بنویسید..."></textarea>
-            <div class="post-actions-footer">
+<style>
+    /* ─── Dashboard Typography & Text Colors (Figma node 14-77939) ─── */
+    .create-post-card .card-title {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 24px;
+        color: var(--text-primary, #F7F7F7);
+    }
+    body.light-mode .create-post-card .card-title {
+        color: #181D27;
+    }
 
-                <div class="media-attachments">
+    .post-title-input {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        color: var(--text-primary, #F7F7F7);
+        font-family: inherit;
+    }
+    .post-textarea {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 22px;
+        color: var(--text-primary, #F7F7F7);
+        font-family: inherit;
+    }
+    body.light-mode .post-title-input,
+    body.light-mode .post-textarea {
+        color: #181D27;
+    }
 
-                    <button type="button" class="attach-btn" title="گالری">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M5.05884 13.7158C5.05884 13.7158 5.7355 12.3516 6.7205 12.3516C7.7055 12.3516 8.20884 13.4975 9.3005 13.4975C10.3913 13.4975 11.6155 10.6241 12.8522 10.6241C14.0872 10.6241 14.9755 12.6166 14.9755 12.6166" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M8.44935 7.5874C8.44935 8.30406 7.86852 8.88573 7.15102 8.88573C6.43435 8.88573 5.85352 8.30406 5.85352 7.5874C5.85352 6.87073 6.43435 6.28906 7.15102 6.28906C7.86852 6.2899 8.44935 6.87073 8.44935 7.5874Z" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M2.29175 10.0001C2.29175 15.7809 4.21925 17.7084 10.0001 17.7084C15.7809 17.7084 17.7084 15.7809 17.7084 10.0001C17.7084 4.21925 15.7809 2.29175 10.0001 2.29175C4.21925 2.29175 2.29175 4.21925 2.29175 10.0001Z" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
+    .post-title-input::placeholder,
+    .post-textarea::placeholder,
+    .dash-tag-input::placeholder,
+    .dash-hashtag-input::placeholder {
+        font-size: 14px;
+        font-weight: 400;
+        color: #535862;
+    }
+    body.light-mode .post-title-input::placeholder,
+    body.light-mode .post-textarea::placeholder,
+    body.light-mode .dash-tag-input::placeholder,
+    body.light-mode .dash-hashtag-input::placeholder {
+        color: #717680;
+    }
 
-                    <button type="button" class="attach-btn" title="ویدیو">
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M13.4595 8.06065C14.9912 6.84636 17.0468 5.67176 17.4357 6.09239C18.0785 6.78287 18.023 13.3543 17.4357 13.9813C17.0785 14.3702 15.0071 13.1956 13.4595 11.9892" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path fill-rule="evenodd" clip-rule="evenodd" d="M2.09546 10.0308C2.09546 5.70378 3.53276 4.26172 7.84625 4.26172C12.159 4.26172 13.5963 5.70378 13.5963 10.0308C13.5963 14.357 12.159 15.7998 7.84625 15.7998C3.53276 15.7998 2.09546 14.357 2.09546 10.0308Z" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
+    .btn-submit-post {
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 20px;
+    }
 
-                    <button type="button" class="attach-btn" title="صدا">
+    .attach-btn {
+        background: transparent;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .attach-btn:hover {
+        transform: scale(1.08);
+    }
 
+    .dash-tag-section { position: relative; margin-top: 12px; }
+    .dash-tag-input { width: 100%; border: 1px solid var(--border-color-hard); border-radius: 10px; background: var(--input-bg); color: var(--text-primary, #F7F7F7); padding: 9px 12px; font-size: 13px; font-weight: 400; line-height: 20px; outline: none; font-family: inherit; }
+    body.light-mode .dash-tag-input { color: #181D27; }
+    .dash-tag-input:focus { border-color: var(--accent-pink); }
+    .dash-tag-list { position: absolute; right: 0; left: 0; top: calc(100% + 4px); z-index: 20; margin: 0; padding: 0; list-style: none; overflow: hidden; border: 1px solid var(--border-color-hard); border-radius: 10px; background: #1d2028; box-shadow: 0 10px 24px rgba(0,0,0,.28); }
+    body.light-mode .dash-tag-list { background: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+    .dash-tag-list li { display: flex; align-items: center; gap: 9px; padding: 8px 10px; cursor: pointer; border-bottom: 1px solid var(--border-color); }
+    .dash-tag-list li:last-child { border-bottom: 0; }
+    .dash-tag-list li:hover { background: var(--menu-item-bg); }
+    .dash-tag-list img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+    .dash-tag-list .dash-tag-user { display: flex; flex-direction: column; text-align: right; }
+    .dash-tag-list .dash-tag-name { color: var(--text-primary, #F7F7F7); font-size: 13px; font-weight: 700; line-height: 20px; }
+    body.light-mode .dash-tag-list .dash-tag-name { color: #181D27; }
+    .dash-tag-list .dash-tag-username { color: #a4a7ae; font-size: 11px; font-weight: 400; line-height: 16px; direction: ltr; }
+    body.light-mode .dash-tag-list .dash-tag-username { color: #535862; }
+    .dash-tagged-users { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .dash-tag-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; background: rgba(241,0,57,.12); color: var(--text-primary, #F7F7F7); font-size: 12px; font-weight: 500; line-height: 18px; }
+    body.light-mode .dash-tag-chip { color: #181D27; }
+    .dash-tag-chip button { border: 0; background: transparent; color: var(--accent-pink, #f10039); cursor: pointer; padding: 0; line-height: 1; }
+    .dash-hashtag-section { position: relative; margin-top: 10px; }
+    .dash-hashtag-input { width: 100%; border: 1px solid var(--border-color-hard); border-radius: 10px; background: var(--input-bg); color: var(--text-primary, #F7F7F7); padding: 9px 12px; font-size: 13px; font-weight: 400; line-height: 20px; outline: none; font-family: inherit; }
+    body.light-mode .dash-hashtag-input { color: #181D27; }
+    .dash-hashtag-input:focus { border-color: var(--accent-pink); }
+    .dash-hashtag-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .dash-hashtag-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 7px; background: rgba(30,120,255,.12); color: var(--accent-blue, #1e78ff); font-size: 12px; font-weight: 500; line-height: 18px; }
+    .dash-hashtag-chip button { border: 0; background: transparent; color: var(--accent-blue, #1e78ff); cursor: pointer; padding: 0; line-height: 1; }
 
-                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M5.30396 11.3986C5.30396 14.0077 7.41896 16.1227 10.0281 16.1227C12.6381 16.1227 14.7531 14.0077 14.7531 11.3986" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M14.7529 8.68575V6.80742C14.7529 4.19825 12.6379 2.08325 10.0279 2.08325C7.41871 2.08325 5.30371 4.19825 5.30371 6.80742V8.68575" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M10.028 17.9164V16.123" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M4.08325 11.3986H15.9733" stroke="#252B37" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </button>
+    /* ─── Feed Post Cards Typography & Colors (Figma node 14-77939 / 14-78151 / 14-78152) ─── */
+    .dash-center-col .feed-post-card .author-name {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        color: var(--text-primary, #F7F7F7);
+        margin: 0;
+    }
+    body.light-mode .dash-center-col .feed-post-card .author-name {
+        color: #181D27;
+    }
+    .dash-center-col .feed-post-card .post-author-info a {
+        color: inherit;
+        text-decoration: none;
+    }
 
+    .dash-center-col .feed-post-card .post-date {
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 19px;
+        color: rgba(255, 255, 255, 0.43);
+    }
+    body.light-mode .dash-center-col .feed-post-card .post-date {
+        color: #6b7280;
+    }
+
+    .dash-center-col .feed-post-card .post-view-count {
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 14px;
+        color: rgba(255, 255, 255, 0.7);
+    }
+    body.light-mode .dash-center-col .feed-post-card .post-view-count {
+        color: #535862;
+    }
+
+    .dash-center-col .feed-post-card .post-menu-toggle {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 1px;
+        color: rgba(255, 255, 255, 0.43);
+    }
+    body.light-mode .dash-center-col .feed-post-card .post-menu-toggle {
+        color: #535862;
+    }
+
+    .dash-center-col .feed-post-card .repost-by-label {
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 19px;
+        color: #CECFD2;
+    }
+    body.light-mode .dash-center-col .feed-post-card .repost-by-label {
+        color: #535862;
+    }
+
+    .dash-center-col .feed-post-card .feed-post-title,
+    .dash-center-col .feed-post-card .feed-post-title a {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 24px;
+        color: var(--text-primary, #F7F7F7);
+        text-decoration: none;
+        margin-bottom: 10px;
+    }
+    body.light-mode .dash-center-col .feed-post-card .feed-post-title,
+    body.light-mode .dash-center-col .feed-post-card .feed-post-title a {
+        color: #181D27;
+    }
+
+    .dash-center-col .feed-post-card .feed-post-text {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 24px;
+        color: #CECFD2;
+        margin-bottom: 14px;
+    }
+    body.light-mode .dash-center-col .feed-post-card .feed-post-text {
+        color: #414651;
+    }
+
+    .dash-center-col .feed-post-card .stat-item {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 20px;
+        color: #9CA3AF;
+    }
+    body.light-mode .dash-center-col .feed-post-card .stat-item {
+        color: #535862;
+    }
+    .dash-center-col .feed-post-card .stat-item a {
+        color: inherit;
+        text-decoration: none;
+    }
+    .dash-center-col .feed-post-card .stat-item.active,
+    .dash-center-col .feed-post-card .stat-item.toggleLikeEvent.active {
+        color: var(--accent-pink, #F10039);
+    }
+
+    .dash-center-col .feed-post-card .action-btn {
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 1;
+        color: #9CA3AF;
+    }
+    body.light-mode .dash-center-col .feed-post-card .action-btn {
+        color: #535862;
+    }
+    .dash-center-col .feed-post-card .action-btn:hover {
+        color: var(--text-primary, #F7F7F7);
+    }
+    body.light-mode .dash-center-col .feed-post-card .action-btn:hover {
+        color: #181D27;
+    }
+
+    .dash-center-col .feed-post-card .action-btn.active,
+    .dash-center-col .feed-post-card .savePostBtn.active,
+    .dash-center-col .feed-post-card .savePostBtn.active .icon-bookmark {
+        color: var(--accent-pink, #F10039);
+    }
+
+    .dash-center-col .feed-post-card .post-dropdown-menu {
+        background: #161B26;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    body.light-mode .dash-center-col .feed-post-card .post-dropdown-menu {
+        background: #ffffff;
+        border-color: rgba(0, 0, 0, 0.1);
+    }
+    .dash-center-col .feed-post-card .post-dropdown-item {
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 20px;
+        color: #CECFD2;
+    }
+    body.light-mode .dash-center-col .feed-post-card .post-dropdown-item {
+        color: #414651;
+    }
+    .dash-center-col .feed-post-card .post-dropdown-item:hover {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-primary, #F7F7F7);
+    }
+    body.light-mode .dash-center-col .feed-post-card .post-dropdown-item:hover {
+        background: rgba(0, 0, 0, 0.04);
+        color: #181D27;
+    }
+    .dash-center-col .feed-post-card .post-dropdown-item.text-danger {
+        color: var(--accent-pink, #F10039) !important;
+    }
+
+    /* ─── Empty State Text ─── */
+    .dash-center-col .empty-body__main-text {
+        font-size: 15px;
+        font-weight: 500;
+        line-height: 24px;
+        color: #CECFD2;
+    }
+    body.light-mode .dash-center-col .empty-body__main-text {
+        color: #535862;
+    }
+
+    /* ─── Load More (Figma node 14-77939) ─── */
+    .dash-load-more__btn {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+        color: #CECFD2;
+    }
+    body.light-mode .dash-load-more__btn {
+        color: #181D27;
+    }
+    .dash-load-more__btn:hover {
+        color: var(--color-primary, #DD293F);
+    }
+</style>
+
+<div class="dash-layout">
+
+    {{-- ============ CENTER COLUMN ============ --}}
+    <main class="dash-center-col">
+
+        {{-- Competition Stories --}}
+{{--        @if($suggestions->count() > 0)--}}
+{{--        <div class="dash-stories">--}}
+{{--            <div class="dash-stories__header">--}}
+{{--                <span class="dash-stories__title">تورنمنت‌ها</span>--}}
+{{--                <a href="{{ route('competitions') }}" class="dash-side-card__more">مشاهده بیشتر</a>--}}
+{{--            </div>--}}
+{{--            <div class="dash-stories__list">--}}
+{{--                @foreach($suggestions as $s)--}}
+{{--                    <a href="{{ $s->url() }}" class="dash-story-item">--}}
+{{--                        <div class="dash-story-item__thumb">--}}
+{{--                            <img src="{{ $s->thumbnail('xs-thumb') }}" alt="{{ $s->title }}" onerror="this.src='/assets/img/default.jpg'">--}}
+{{--                        </div>--}}
+{{--                        <span class="dash-story-item__name">{{ \Illuminate\Support\Str::limit($s->title, 20) }}</span>--}}
+{{--                    </a>--}}
+{{--                @endforeach--}}
+{{--            </div>--}}
+{{--        </div>--}}
+{{--        @endif--}}
+
+        {{-- Create Post --}}
+        <div class="create-post-card" id="create-post-box">
+            <div class="card-title">ایجاد پست</div>
+            <form id="postForm" onsubmit="submitPost(event)" action="{{ route('users.profile.action', $user->username) }}" method="POST" enctype="multipart/form-data">
+                @csrf
+                <input type="text" name="title" id="postTitle" class="post-title-input" placeholder="عنوان پست">
+                <textarea name="text" id="postText" class="post-textarea" placeholder="چیزی بنویسید..."></textarea>
+
+                <div class="dash-tag-section" id="postTagSection">
+                    <input type="text" class="dash-tag-input" id="postTagInput" placeholder="تگ کردن کاربران" autocomplete="off">
+                    <div id="postTagSuggestions"></div>
+                    <div class="dash-tagged-users" id="postTaggedUsers"></div>
                 </div>
-                <button type="submit" class="btn-submit-post">انتشار</button>
 
-            </div>
-        </form>
-    </div>
-
-    <!-- لیست فید پست‌های دوستان -->
-    <div class="posts-feed-wrapper mt-4">
-        @if(count($posts) > 0)
-            @foreach($posts as $post)
-                <article class="feed-post-card">
-                    <div class="post-header">
-                        <div class="post-author-info">
-                            <img src="{{$post->user->avatar() ?? '/assets/img/default.jpg'}}" onerror='this.src="/assets/img/default.jpg"' alt="avatar" class="author-avatar">
-                            <div>
-                                <h3 class="author-name">{{$post->user->UserRealName()}}</h3>
-                                <span class="post-date">{{verta($post->created_at)->format('j F Y ساعت H:i')}}</span>
-                            </div>
-                        </div>
-                        <div class="post-more-options">
-                            <small style="color: rgba(255, 255, 255, 0.70);
-
-/* Text xxs/Regular */
-font-family: var(--Font-family-font-family-body, "Yekan Bakh FaNum VF");
-                            font-size: 11px;
-                            font-style: normal;
-                            font-weight: 325;
-                            line-height: 14px; /* 127.273% */">
-
-                                بازدید
-
-                                ۱۸k
-                            </small>
-                            <span class="icon-dots">•••</span>
-                        </div>
-                    </div>
-
-                    {{-- اصلاح بخش نمایش پست در فید اصلی (کد اول شما) --}}
-
-                    <div class="post-main-body">
-                        <h2 class="feed-post-title">
-                            <a href="{{ route('dashboard.tweets.show', $post->id) }}" style="color: #fff; text-decoration: none; hover: underline;">
-                                {{$post->title}}
-                            </a>
-                        </h2>
-
-                        <p class="feed-post-text">{{$post->excerpt ?? 'متن یا کپشن پست در این قسمت قرار می‌گیرد.'}}</p>
-
-                        @if($post->image)
-                            <a href="{{ route('dashboard.tweets.show', $post->id) }}" class="post-media-container d-block">
-                                <img src="{{$post->image}}" alt="{{$post->title}}" class="post-main-img">
-                            </a>
-                        @endif
-                    </div>
-
-                    <div class="post-interaction-footer">
-                        <div class="left-actions">
-                            <span class="stat-item toggleLikeEvent {{has_like($post,'active','like')}}" data-type="{{$post->getMorphClass()}}" data-id="{{$post->id}}">
-
-                                <span class="icon-like">
-                                </span>
-                                <span>                             {{$post->likes()->where(['action' => 'like'])->count()}}
-
-                                 نفر پسندیدن </span>
-                            </span>
-                            <span class="stat-item toggleDislikeEvent {{has_like($post,'active','dislike')}}" data-type="{{$post->getMorphClass()}}" data-id="{{$post->id}}">
-                                <span class="icon-dislike"></span>
-                            {{$post->likes()->where(['action' => 'dislike'])->count()}}
-                                دیس‌لایک </span>
-                            <span class="stat-item">
-
-                                <span class="icon-message">
-
-                                </span>
-                                <a href="{{route('dashboard.tweets.show',$post->id)}}">
-
-                                    {{$post->replies->count()}}
-                                    کامنت
-
-                                </a>
-                                </span>
-                            <span class="stat-item">
-                                <span class="icon-reload"></span>
-                                ۶ بازنشر </span>
-                        </div>
-                        <div class="right-actions">
-                            <button class="action-btn share-btn">
-                                <span class="icon-share"></span>
-                            </button>
-                        </div>
-
-                    </div>
-                </article>
-            @endforeach
-        @else
-            <div class="empty-body">
-                <div class="empty-section__main">
-                    <span class="empty-body__main-icon icon-trash"></span>
-                    <span class="empty-body__main-text">پستی یافت نشد.</span>
+                <div class="dash-hashtag-section" id="postHashtagSection">
+                    <input type="text" class="dash-hashtag-input" id="postHashtagInput" placeholder="افزودن هشتگ (Enter یا ویرگول برای تایید)" autocomplete="off">
+                    <div class="dash-hashtag-chips" id="postHashtagChips"></div>
                 </div>
-            </div>
-        @endif
-    </div>
+
+                <div id="mediaPreview" class="post-media-preview" style="display:none;">
+                    <div id="mediaPreviewInner"></div>
+                    <button type="button" class="media-remove-btn" onclick="removeMedia()">✕ حذف</button>
+                </div>
+
+                <div class="post-actions-footer">
+                    <div class="media-attachments">
+                        <button type="button" class="attach-btn" title="عکس" onclick="triggerFileInput('photo')">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.059 13.716s.676-1.364 1.661-1.364 1.5 1.146 2.592 1.146c1.09 0 2.315-2.874 3.551-2.874 1.235 0 2.124 1.993 2.124 1.993" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path fill-rule="evenodd" clip-rule="evenodd" d="M8.449 7.587a1.3 1.3 0 1 1-2.596.001 1.3 1.3 0 0 1 2.596-.001Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2.292 10C2.292 15.781 4.219 17.708 10 17.708S17.708 15.781 17.708 10 15.781 2.292 10 2.292 2.292 4.219 2.292 10Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button type="button" class="attach-btn" title="ویدیو" onclick="triggerFileInput('video')">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M13.46 8.06c1.531-1.214 3.587-2.389 3.976-1.968.643.69.587 7.262 0 7.889-.357.389-2.429-.786-3.976-1.992" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path fill-rule="evenodd" clip-rule="evenodd" d="M2.095 10.031c0-4.327 1.438-5.769 5.751-5.769 4.313 0 5.75 1.442 5.75 5.769 0 4.326-1.437 5.769-5.75 5.769-4.313 0-5.75-1.443-5.75-5.769Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <button type="button" class="attach-btn" title="صدا" onclick="triggerFileInput('audio')">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5.304 11.399A4.724 4.724 0 0 0 10.028 16.123a4.724 4.724 0 0 0 4.725-4.724" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.753 8.686V6.807A4.725 4.725 0 0 0 10.028 2.083a4.725 4.725 0 0 0-4.724 4.724v1.879M10.028 17.917V16.123" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.083 11.399h11.89" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <input type="file" id="fileInputPhoto" accept="image/*" style="display:none" onchange="handleFileSelect(this,'photo')">
+                        <input type="file" id="fileInputVideo" accept="video/*" style="display:none" onchange="handleFileSelect(this,'video')">
+                        <input type="file" id="fileInputAudio" accept="audio/*,.m4a" style="display:none" onchange="handleFileSelect(this,'audio')">
+                        <input type="hidden" name="media_id" id="mediaIdInput">
+                        <input type="hidden" name="type" id="postTypeInput" value="text">
+                    </div>
+                    <button type="submit" class="btn-submit-post" id="postSubmitBtn">انتشار</button>
+                </div>
+            </form>
+        </div>
+
+        {{-- Posts Feed --}}
+        @include('frontend.dashboard.partials.posts-feed')
+
+        {{-- Load More --}}
+        <div class="dash-load-more" id="loadMoreWrap">
+            <button type="button" class="dash-load-more__btn" id="loadMoreBtn" onclick="loadMorePosts()">
+                <span class="dash-load-more__text">مشاهده بیشتر</span>
+                <span class="dash-load-more__icon">↓</span>
+            </button>
+        </div>
+
+    </main>
+
+</div>
 
 @endsection
-    @section('script')
 
-        <script>
-            const token = $('meta[name=csrf-token]').attr('content');
+@section('script')
+<script>
+const token = $('meta[name=csrf-token]').attr('content');
+const profileActionUrl = '{{ route('users.profile.action', $user->username) }}';
+let postPage = 1;
+const POSTS_PER_PAGE = {{ \App\Http\Controllers\Dashboard\HomeController::FEED_PER_PAGE }};
 
-            $(document).on('click','.reply-to-tweet',function(){
-                if($('.profile__login').length){
-                    Toast.fire({
-                        'icon': 'error',
-                        'title': 'لطفا ابتدا وارد حساب کاربری خود شوید'
-                    });
-                    return false;
-                }
-                cancelCommentReply();
-                const tweet = $(this).parents('.profile__twits');
+let tagTimer;
+$(document).on('input', '#postTagInput', function () {
+    clearTimeout(tagTimer);
+    const value = $(this).val().trim();
+    if (value.length < 3) { $('#postTagSuggestions').empty(); return; }
+    tagTimer = setTimeout(() => $.get('{{ route('api.users.search') }}', { username: value }, function (response) {
+        const users = response.users || [];
+        if (!users.length) { $('#postTagSuggestions').empty(); return; }
+        const html = users.map(user => `<li data-user="${encodeURIComponent(JSON.stringify(user))}">
+            <img src="${user.avatar}" alt="${user.displayName}" onerror="this.src='/assets/img/default.jpg'">
+            <span class="dash-tag-user"><span class="dash-tag-name">${user.displayName}</span><span class="dash-tag-username">@${user.username}</span></span>
+        </li>`).join('');
+        $('#postTagSuggestions').html(`<ul class="dash-tag-list">${html}</ul>`);
+    }), 350);
+});
 
-                const displayName = tweet.attr('data-displayName');
-                const parent_id = tweet.attr('data-id');
+$(document).on('click', '#postTagSuggestions li', function () {
+    const user = JSON.parse(decodeURIComponent($(this).attr('data-user')));
+    if (!$(`#postTaggedUsers input[value="${user.username}"]`).length) {
+        $('#postTaggedUsers').append(`<span class="dash-tag-chip"><span>${user.displayName}</span><button type="button" aria-label="حذف تگ">×</button><input type="hidden" name="user_tags[]" value="${user.username}"></span>`);
+    }
+    $('#postTagInput').val('').focus();
+    $('#postTagSuggestions').empty();
+});
 
-                $('#tweet b.tweet-details').html(`<i class="icon-close-circle-border" onclick="cancelCommentReply()"></i>در پاسخ به <em>${displayName}</em>`);
-                $('.profile__content-items div[data-parent=media_types] form').append(`<input type="hidden" name="parent_id" value="${parent_id}">`);
-                $([document.documentElement, document.body]).animate({
-                    scrollTop: $('#tweet').offset().top
-                },500)
-            });
+$(document).on('click', '#postTaggedUsers .dash-tag-chip button', function () { $(this).closest('.dash-tag-chip').remove(); });
 
-            audioPlayer();
-            videoPlayer();
+/* ── Hashtag input ── */
+function addHashtag(raw) {
+    const tag = raw.replace(/^#+/, '').replace(/\s+/g, '').toLowerCase();
+    if (!tag) return;
+    if ($(`#postHashtagChips input[value="${tag}"]`).length) return; // duplicate
+    $('#postHashtagChips').append(
+        `<span class="dash-hashtag-chip">#<span>${tag}</span>` +
+        `<button type="button" aria-label="حذف هشتگ">×</button>` +
+        `<input type="hidden" name="hashtags[]" value="${tag}"></span>`
+    );
+}
+$('#postHashtagInput').on('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ',' || e.key === ' ') {
+        e.preventDefault();
+        addHashtag($(this).val().trim());
+        $(this).val('');
+    }
+}).on('blur', function () {
+    const v = $(this).val().trim();
+    if (v) { addHashtag(v); $(this).val(''); }
+});
+$(document).on('click', '#postHashtagChips .dash-hashtag-chip button', function () { $(this).closest('.dash-hashtag-chip').remove(); });
 
-            function cancelCommentReply(){
-                $('#tweet b.tweet-details').empty();
-                $('.profile__content-items div[data-parent=media_types] form input[name=parent_id]').remove();
+/* Turn a failed XHR into something the user can act on: a bare
+   "خطا در ارتباط با سرور" hid validation (422), expired sessions (419)
+   and payloads rejected by the web server (413). */
+function ajaxErrorMessage(xhr) {
+    const body = xhr.responseJSON;
+    if (body && (body.msg || body.message)) return body.msg || body.message;
+    if (xhr.status === 419) return 'نشست شما منقضی شده است؛ صفحه را تازه کنید';
+    if (xhr.status === 413) return 'حجم فایل ارسالی بیش از حد مجاز سرور است';
+    if (xhr.status === 401 || xhr.status === 403) return 'برای این کار باید وارد حساب کاربری شوید';
+    return 'خطا در ارتباط با سرور (کد ' + xhr.status + ')';
+}
+
+/* ── Media upload ── */
+function triggerFileInput(type) {
+    const map = { photo:'fileInputPhoto', video:'fileInputVideo', audio:'fileInputAudio' };
+    document.getElementById(map[type]).click();
+}
+
+/* PHP silently discards uploads above these limits, so check before sending. */
+@php
+    $iniBytes = function (string $value): int {
+        $unit  = strtolower(substr(trim($value), -1));
+        $bytes = (int) $value;
+        return match ($unit) {
+            'g'     => $bytes * 1024 * 1024 * 1024,
+            'm'     => $bytes * 1024 * 1024,
+            'k'     => $bytes * 1024,
+            default => $bytes,
+        };
+    };
+@endphp
+const MAX_UPLOAD_BYTES = {{ min($iniBytes(ini_get('upload_max_filesize')), $iniBytes(ini_get('post_max_size'))) }};
+
+function handleFileSelect(input, type) {
+    const file = input.files[0];
+    if (!file) return;
+    if (MAX_UPLOAD_BYTES && file.size > MAX_UPLOAD_BYTES) {
+        showDashToast('error', 'حجم فایل ' + (file.size/1048576).toFixed(1) + ' مگابایت است؛ حداکثر مجاز ' + (MAX_UPLOAD_BYTES/1048576).toFixed(0) + ' مگابایت');
+        input.value = '';
+        return;
+    }
+    const fd = new FormData();
+    fd.append('_token', token);
+    fd.append('action', 'upload-tweet-media');
+    fd.append('type', type);
+    fd.append(type, file);
+    showLoader();
+    $.ajax({
+        url: profileActionUrl, type: 'POST', data: fd, processData: false, contentType: false,
+        success(res) {
+            if (res.success || res.ok) {
+                $('#mediaIdInput').val(res.media_id ?? res.id ?? '');
+                $('#postTypeInput').val(type);
+                const url = URL.createObjectURL(file);
+                const html = type==='photo' ? `<img src="${url}" style="max-height:180px;border-radius:8px;max-width:100%">`
+                           : type==='video' ? `<video src="${url}" controls style="max-height:180px;max-width:100%;border-radius:8px"></video>`
+                           : `<audio src="${url}" controls style="width:100%"></audio>`;
+                $('#mediaPreviewInner').html(html);
+                $('#mediaPreview').show();
+                showDashToast('success', 'فایل آپلود شد');
+            } else {
+                showDashToast('error', res.msg ?? 'خطا در آپلود');
             }
-            function videoPlayer() {
-                $(document).on('click', '.profile__twits[data-type=video] .profile__video-play i', function () {
-                    $(this).parents('.profile__video-single').addClass('playing');
-                    $(this).parents('.profile__video-single').find('video').get(0).play();
-                    $(this).parents('.profile__video-single').find('video').attr('controls', 'controls');
-                });
+        },
+        error(xhr) { showDashToast('error', ajaxErrorMessage(xhr)); },
+        complete: closeLoader
+    });
+    input.value = '';
+}
+
+function removeMedia() {
+    $('#mediaIdInput').val('');
+    $('#postTypeInput').val('text');
+    $('#mediaPreviewInner').html('');
+    $('#mediaPreview').hide();
+}
+
+/* ── Submit post ── */
+function submitPost(e) {
+    e.preventDefault();
+    const title = $('#postTitle').val().trim();
+    const text  = $('#postText').val().trim();
+    if (!title && !text) { showDashToast('error', 'لطفاً متن پست را وارد کنید'); return; }
+    const fd = new FormData(document.getElementById('postForm'));
+    fd.set('action', 'new-tweet');
+    $('#postSubmitBtn').prop('disabled', true);
+    showLoader();
+    $.ajax({
+        url: profileActionUrl, type: 'POST', data: fd, processData: false, contentType: false,
+        success(res) {
+            if (res.ok) {
+                showDashToast('success', 'پست با موفقیت ارسال شد');
+                document.getElementById('postForm').reset();
+                removeMedia();
+                $('#postTaggedUsers').empty();
+                $('#postTagSuggestions').empty();
+                $('#postHashtagChips').empty();
+                setTimeout(() => location.reload(), 1200);
+            } else {
+                showDashToast('error', res.msg ?? 'خطا در ارسال پست');
             }
-            function audioPlayer() {
-                $(`.profile__twits[data-type=audio] .profile__audio > audio`).each(function (index, item) {
-                    const player = new Plyr(item, {
-                        invertTime: true,
-                    });
-                    if ($(item).parents('.profile__twits').find('.plyr--full-ui input[type="range"]').length) {
-                        setTimeout(function () {
-                            const player = $(item).parents('.profile__twits');
-                            let time_d = player.find('.plyr--full-ui input[type="range"]').attr('aria-valuetext');
-                            let index = time_d.indexOf("of");
-                            let dd_time = time_d.substring(index + 3, time_d.length);
-                            player.find('.profile__remind-au').text(dd_time);
-                        }, 500);
-                    }
-                });
+        },
+        error(xhr) { showDashToast('error', ajaxErrorMessage(xhr)); },
+        complete() { $('#postSubmitBtn').prop('disabled', false); closeLoader(); }
+    });
+}
+
+/* ── Load more ── */
+function loadMorePosts() {
+    postPage++;
+    $('#loadMoreBtn').text('در حال بارگذاری...').prop('disabled', true);
+    $.ajax({
+        url: '{{ route('dashboard') }}',
+        data: { page: postPage },
+        success(html) {
+            const $html = $('<div>').html(html);
+            const posts = $html.find('.feed-post-card');
+            if (posts.length) {
+                $('#postsFeedWrapper').append(posts);
+                initAudioPlayers();
+            } else {
+                postPage--;                                  /* nothing came back */
             }
-            //actions to need confirm
-            const confirmables = {
-                "delete-tweet": {
-                    icon : 'info',
-                    title:'  آیا از حذف مطمئن هستید؟ '
-                }
-            };
-            //Ajax Callback's
-            const callbacks = {
-                'upload-avatar': function (elem, data, response) {
-                    if (response.ok) {
-                        $('#avat-img img').attr('src', response.url);
-                    }
-                },
-                'upload-banner': function (elem, data, response) {
-                    if (response.ok) {
-                        $(`.profile__baner img`).attr('src', response.url);
-                    }
-                },
-                'new-tweet': function (elem, data, response) {
+            if (posts.length < POSTS_PER_PAGE) $('#loadMoreWrap').hide();
+        },
+        error() { $('#loadMoreWrap').hide(); },
+        complete() { $('#loadMoreBtn').text('مشاهده بیشتر').prop('disabled', false); }
+    });
+}
 
-                    if (response.ok) {
-                        cmid = response.cmid;
-                        setTimeout(function () {
-                            window.location.href = `?did=${cmid}#wall`;
-                        }, 1000);
-                    }
-                },
-                'accept-tweet': function (elem, data, response) {
-                    if (response.ok) {
-                        setTimeout(function () {
-                            location = "#wall";
-                            location.reload(true);
-                        }, 1000);
-                    }
-                },
-                'tweets': function (elem, data, response) {
+/* showDashToast / showDashPrompt / showDashConfirm come from the dashboard layout. */
+</script>
 
-                    if (typeof response.renderedData !== 'undefined') {
-                        response.renderedData.forEach(function (tweetData) {
-                            // شروع ایجاد ساختار
-                            let parentHtml = `<div class="isParent" data-cmid="${tweetData.tweetID}">`;
+@include('frontend.dashboard.partials.post-interactions-script')
 
-                            // اضافه کردن HTML پست اصلی
-                            parentHtml += tweetData.html;
-
-                            // ایجاد و اضافه کردن HTML پاسخ‌ها
-                            if (tweetData.replies && tweetData.replies.length > 0) {
-                                parentHtml += `<div class="replies-container">`;
-                                parentHtml += renderReplies(tweetData.replies); // تولید HTML برای پاسخ‌ها
-                                parentHtml += `</div>`;
-                            }
-
-                            // بستن ساختار
-                            parentHtml += `</div>`;
-
-                            // تبدیل به jQuery object و اضافه کردن به صفحه
-                            $(parentHtml).insertBefore(".loding-cat-tournament:last");
-                        });
-                    }
-
-
-
-                    if (response.hasMore) {
-                        $(elem).attr('data-page', response.page + 1);
-                    } else {
-                        $('.cat-tournament__content-see-more').hide(200);
-                    }
-                    audioPlayer();
-
-                },
-                'delete-tweet': function (elem,data,response){
-                    if(response.ok){
-                        $(elem).parents('.profile__twits').hide(200);
-                    }
-                },
-                'add-report': function (elem, data, response) {
-                    if (response.ok) {
-                        setTimeout(function () {
-                            location.reload(true);
-                        }, 1000);
-                    }
-
-                },
-            };
-
-
-            function renderReplies(replies) {
-                let html = '';
-
-                replies.forEach(function (reply) {
-                    // HTML برای پاسخ فعلی
-                    html += `<div class="reply isReply show">${reply.html}`;
-
-                    // بررسی وجود پاسخ‌های تو در تو
-                    if (reply.replies && reply.replies.length > 0) {
-                        html += `<div class="nested-replies">${renderReplies(reply.replies)}</div>`;
-                    }
-
-                    html += `</div>`; // بستن پاسخ فعلی
-                });
-
-                return html;
-            }
-
-
-
-
-            //Action buttons
-            function actions(elem) {
-                let action = $(elem).attr('data-action');
-
-                if (action in confirmables) {
-                    Swal.fire({
-                        ...confirmables[action],
-                        showCancelButton: true,
-                        confirmButtonText: `تایید`,
-                        cancelButtonText: `لغو`,
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            actionRequest(elem)
-                        }
-                    });
-                } else {
-                    actionRequest(elem);
-                }
-            }
-
-            function actionRequest(elem) {
-                let data = {
-                    ...getDataAttributes(elem),
-                    _token: token,
-                    did :  urlParams.get('did')
-
-                };
-                $.ajax({
-                    url: `{{route('users.profile.action',$user->username)}}`,
-                    type: "POST",
-                    data: data,
-                    beforeSend: function () {
-                        showLoader();
-                    },
-                    success: function (response) {
-                        if(typeof response.msg !== 'undefined'){
-                            if (response.ok) {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: response.msg
-                                });
-                            } else {
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: response.msg
-                                });
-                            }
-                        }
-                        if(typeof response.action_for_wall !== 'undefined' && response.action_for_wall ==1 ){
-                            $('[data-tab="wall"]').trigger("click");
-                        }
-
-                        if (data.action in callbacks) {
-                            callbacks[data.action](elem, data, response);
-
-                        }
-
-                    },
-                    error: function (xhr) {
-                        showError(xhr.status);
-                    },
-                    complete: function () {
-                        closeLoader();
-                    }
-                });
-            }
-
-            // Action Forms
-            function ajaxForm(form) {
-                event.preventDefault();
-                let action = $(form).attr('data-action');
-                if (action in confirmables) {
-                    Swal.fire({
-                        ...confirmables[action],
-                        showCancelButton: true,
-                        confirmButtonText: `تایید`,
-                        cancelButtonText: `لغو`,
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            formRequest(form, action);
-                        }
-                    });
-                } else {
-                    formRequest(form, action);
-                }
-            }
-
-            function formRequest(form, action) {
-                let fd = new FormData(form);
-                fd.append('_token', token);
-                fd.append('action', action);
-                $.ajax({
-                    url: $(form).attr('action'),
-                    type: $(form).attr('method'),
-                    processData: false,
-                    contentType: false,
-                    data: fd,
-                    beforeSend: function () {
-                        showLoader();
-                    },
-                    success: function (response) {
-                        $('#add-participant').removeClass('active');
-                        Swal.fire({
-                            icon: response.ok ? 'success' : 'error',
-                            title: response.msg,
-                        });
-                        if (action in callbacks) {
-                            callbacks[action](form, fd, response);
-                        }
-                    },
-                    error: function (xhr) {
-                        showError(xhr.status);
-                    },
-                    complete: function () {
-                        closeLoader();
-                    }
-                });
-            }
-
-            function getDataAttributes(elem, dataAttributes = ['id','action', 'page']) {
-                let results = {};
-                dataAttributes.forEach(function (attribute) {
-                    let dataValue = $(elem).attr(`data-${attribute}`);
-                    if (typeof dataValue !== 'undefined')
-                        results[attribute] = $(elem).attr(`data-${attribute}`);
-                });
-                return results;
-            }
-
-            $(document).on("click",".attachedComment",function (e){
-                let commentID = $(this).parents('div.isParent').attr('data-cmid');
-                reloadWithQueryStringVars({"did": commentID});
-            })
-
-
-
-
-        </script>
+{{-- Audio player: waveform fill + seek. Defines window.initAudioPlayers(),
+     which loadMorePosts() calls for newly appended cards. --}}
+@include('frontend.dashboard.partials.audio-player-script')
 @endsection

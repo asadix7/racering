@@ -1,7 +1,7 @@
 <?php
 
 ?>
-<div data-type="{{$tweet->type}}" class="profile__twits">
+<div data-type="{{$tweet->type->value}}" class="profile__twits">
     <div class="comments__date-avatar comments__date-avatar--profile">
         <figure>
             <a href="{{$user->url()}}">

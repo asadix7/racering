@@ -1,0 +1,556 @@
+/* ==========================================================================
+   Notification Menu Styles (Desktop Popover & Mobile Drawer)
+   Matching Figma design nodes 7175-10457 (Dark) & 7210-75382 (Light)
+   ========================================================================== */
+
+.notification-dropdown-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* ── Desktop Notification Popover ─────────────────────────────────── */
+.notification-dropdown-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    width: 490px;
+    max-height: calc(100vh - 100px);
+    background: #0A0B0D;
+    border: 0;
+    border-radius: 28px;
+    padding: 16px;
+    z-index: 210;
+    box-shadow: inset 0 0 0 1px #22262F, 0 6px 17.8px rgba(0, 0, 0, 0.25);
+    direction: rtl;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    /* Closed state */
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+}
+
+.notification-dropdown-wrapper.open .notification-dropdown-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+/* Light mode for desktop popover */
+body.light-mode .notification-dropdown-panel {
+    background: #FFFFFF;
+    box-shadow: inset 0 0 0 1px #E9EAEB, 0 6px 17.8px rgba(0, 0, 0, 0.25);
+}
+
+/* ── Tab Switch / Segmented Controls ──────────────────────────────── */
+.notif-menu-switch {
+    display: flex;
+    align-items: center;
+    background: rgba(28, 26, 26, 0.56);
+    border-radius: 12px;
+    padding: 4.5px;
+    gap: 4.5px;
+    flex-shrink: 0;
+    width: 100%;
+}
+
+body.light-mode .notif-menu-switch {
+    background: #F5F5F5;
+}
+
+.notif-switch-btn {
+    flex: 1;
+    height: 33px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: #F7F7F7;
+    font-size: 14px;
+    font-weight: 450;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
+    padding: 0 8px;
+}
+
+body.light-mode .notif-switch-btn {
+    color: #181D27;
+}
+
+.notif-switch-btn.active {
+    background: #F0F0F1;
+    color: #13161B;
+}
+
+body.light-mode .notif-switch-btn.active {
+    background: #181D27;
+    color: #FAFAFA;
+}
+
+.notif-tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 18px;
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: 200px;
+    background: rgba(241, 0, 57, 0.15);
+    color: #F10039;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 1;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+}
+
+/* ── Notification List ────────────────────────────────────────────── */
+.notif-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-height: 360px;
+    overflow-y: auto;
+    padding-left: 4px;
+    margin: 0;
+    list-style: none;
+    direction: rtl;
+}
+
+.notif-menu-list::-webkit-scrollbar {
+    width: 5px;
+}
+.notif-menu-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+.notif-menu-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+}
+body.light-mode .notif-menu-list::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+/* Notification Item */
+.notif-menu-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    border-radius: 16px;
+    padding: 8px 10px;
+    transition: background 0.15s ease;
+    text-decoration: none;
+    cursor: default;
+}
+.notif-menu-item:hover {
+    background: rgba(255, 255, 255, 0.04);
+}
+body.light-mode .notif-menu-item:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+.notif-item-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notif-item-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.notif-unread-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #F10039;
+    flex-shrink: 0;
+}
+
+.notif-item-title {
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 20px;
+    color: #F7F7F7;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    margin: 0;
+    word-break: break-word;
+}
+body.light-mode .notif-item-title {
+    color: #181D27;
+}
+
+.notif-item-desc {
+    font-size: 12px;
+    font-weight: 325;
+    line-height: 19px;
+    color: #CECFD2;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    margin: 0;
+    word-break: break-word;
+}
+body.light-mode .notif-item-desc {
+    color: #535862;
+}
+
+.notif-item-time {
+    font-size: 12px;
+    font-weight: 325;
+    color: #94979C;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    line-height: 18px;
+}
+body.light-mode .notif-item-time {
+    color: #717680;
+}
+
+/* Action Button inside notification (e.g. Accept Invite) */
+.notif-item-action {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+.notif-action-btn {
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #22262F;
+    color: #F7F7F7;
+    font-size: 12px;
+    font-weight: 450;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease, background 0.2s ease;
+    white-space: nowrap;
+}
+.notif-action-btn:hover {
+    opacity: 0.85;
+}
+body.light-mode .notif-action-btn {
+    background: #181D27;
+    border: none;
+    color: #FFFFFF;
+}
+.notif-action-status {
+    font-size: 12px;
+    font-weight: 450;
+    color: #94979C;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    padding: 4px 8px;
+}
+body.light-mode .notif-action-status {
+    color: #717680;
+}
+
+/* Divider */
+.notif-menu-divider {
+    height: 1px;
+    background: #22262F;
+    margin: 4px 0;
+    flex-shrink: 0;
+}
+body.light-mode .notif-menu-divider {
+    background: #E9EAEB;
+}
+
+/* Empty State */
+.notif-menu-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 36px 16px;
+    text-align: center;
+}
+.notif-empty-icon {
+    width: 100px;
+    height: 100px;
+    opacity: 0.6;
+}
+.notif-empty-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: #94979C;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+}
+body.light-mode .notif-empty-text {
+    color: #717680;
+}
+
+/* ── Footer Action Buttons ────────────────────────────────────────── */
+.notif-menu-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #22262F;
+    flex-shrink: 0;
+}
+body.light-mode .notif-menu-footer {
+    border-top-color: #E9EAEB;
+}
+
+.notif-footer-btn {
+    flex: 1;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.05);
+    color: #F7F7F7;
+    font-size: 12px;
+    font-weight: 450;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+}
+.notif-footer-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+}
+body.light-mode .notif-footer-btn {
+    background: #F8F9FA;
+    border-color: #E9EAEB;
+    color: #181D27;
+}
+body.light-mode .notif-footer-btn:hover {
+    background: #EEF0F2;
+    border-color: #D5D7DA;
+    color: #181D27;
+}
+
+/* Desktop panel geometry mirrors the two Figma variants. The list grows from
+   the 356px personal state up to the 506px announcements state. */
+#desktopNotifPanel .notif-tab-badge {
+    width: 16px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0;
+    line-height: 18px;
+}
+
+#desktopNotifPanel .notif-menu-list {
+    gap: 16px;
+    width: 100%;
+    max-height: 506px;
+    padding-left: 0;
+}
+
+#desktopNotifPanel .notif-menu-item {
+    width: 100%;
+    gap: 8px;
+    padding: 0;
+    border-radius: 18px;
+}
+
+#desktopNotifPanel .notif-item-title {
+    flex: 1;
+    font-weight: 325;
+}
+
+#desktopNotifPanel .notif-item-link {
+    color: #F10039;
+    text-decoration: none;
+}
+
+#desktopNotifPanel .notif-item-desc {
+    width: 100%;
+}
+
+body.light-mode #desktopNotifPanel .notif-item-desc {
+    color: #414651;
+}
+
+#desktopNotifPanel .notif-item-time {
+    line-height: 19px;
+}
+
+#desktopNotifPanel .notif-action-btn {
+    width: 71px;
+    padding: 0 12px;
+    border: 0;
+    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+    box-shadow: 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
+    color: #FFFFFF;
+}
+
+body.light-mode #desktopNotifPanel .notif-action-btn {
+    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+    color: #FFFFFF;
+}
+
+#desktopNotifPanel .notif-menu-divider {
+    width: 100%;
+    margin: 0;
+    opacity: 0.32;
+    background: radial-gradient(ellipse at center, #CC8B8B 0%, rgba(184, 99, 99, 0.5) 50%, rgba(163, 59, 59, 0) 100%);
+}
+
+#desktopNotifPanel .notif-menu-footer {
+    width: 100%;
+    padding-top: 4px;
+    border-top: 0;
+    box-shadow: inset 0 1px #22262F;
+}
+
+body.light-mode #desktopNotifPanel .notif-menu-footer {
+    border-top: 0;
+    box-shadow: inset 0 1px #E9EAEB;
+}
+
+#desktopNotifPanel .notif-footer-btn,
+body.light-mode #desktopNotifPanel .notif-footer-btn {
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    background: transparent;
+}
+
+#desktopNotifPanel .notif-footer-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+body.light-mode #desktopNotifPanel .notif-footer-btn:hover {
+    background: rgba(0, 0, 0, 0.03);
+}
+
+/* Loading state */
+.notif-menu-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+    color: #94979C;
+    font-size: 13px;
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+}
+
+/* ── Mobile Notification Drawer ───────────────────────────────────── */
+.mobile-notification-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 1060;
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0.3s ease;
+}
+.mobile-notification-drawer.open {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.mnd-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.mobile-notification-drawer.open .mnd-backdrop {
+    opacity: 1;
+}
+
+.mnd-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 100%;
+    max-width: 400px;
+    background: #0A0B0D;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    direction: rtl;
+    box-shadow: -6px 0 30px rgba(0, 0, 0, 0.5);
+}
+.mobile-notification-drawer.open .mnd-panel {
+    transform: translateX(0);
+}
+
+body.light-mode .mnd-panel {
+    background: #FFFFFF;
+    box-shadow: -6px 0 30px rgba(0, 0, 0, 0.15);
+}
+
+.mnd-header {
+    height: 56px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+body.light-mode .mnd-header {
+    border-bottom-color: #E9EAEB;
+}
+
+.mnd-close-btn {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: #94979C;
+    transition: background 0.15s ease;
+}
+body.light-mode .mnd-close-btn {
+    background: rgba(0, 0, 0, 0.06);
+    color: #535862;
+}
+
+.mnd-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+}
+
+.mnd-body .notif-menu-list {
+    flex: 1;
+    max-height: none;
+}
+
+.mnd-footer {
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-top: 1px solid #22262F;
+    flex-shrink: 0;
+}
+body.light-mode .mnd-footer {
+    border-top-color: #E9EAEB;
+}

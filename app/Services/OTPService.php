@@ -273,28 +273,35 @@ private string $sessionName = "opt_token";
      */
     private function handel_user_with_email()
     {
-        if (is_numeric(request()->get('email_phone'))) {
-            $user = User::firstWhere('phone', request()->get('email_phone'));
-        } else {
-            $user = User::firstWhere('email', request()->get('email_phone'));
+        $email = $this->receiver_address;
+        $user  = User::firstWhere('email', $email);
+
+        Session::put($this->sessionName, [
+            'create_for' => $this->request_for,
+            'user_phone' => $email,  // this can be email too
+            'token'      => $this->token,
+        ]);
+
+        if ($this->request_for === self::request_for_forget) {
+            if (!$user) {
+                $this->set_error(__('passwords.user'));
+            }
+
+            $user->resetToken()->create(['token' => $this->token]);
+            $shortLink = ShortLink::firstOrCreate(['link' => route('password.reset', $this->token) . "?id={$user->id}"], ['code' => null]);
+            $link      = route('short.link', $shortLink->code);
+
+            Mail::send('mail.reset_password', ['name' => $user->displayName(), 'link' => $link], function ($message) use ($email) {
+                $message->to($email);
+                $message->subject(config('app.name') . ' - ' . __('passwords.resetEmailSubject'));
+            });
+
+            return back()->with('status', __('passwords.sent'));
         }
 
-
-        $user->resetToken()->create(['token' => $this->token]);
-        $shortLink = ShortLink::firstOrCreate(['link' => route('password.reset', $this->token) . "?id={$user->id}"], ['code' => null]);
-        $link      = route('short.link', $shortLink->code);
-        $email     = request()->get('username');
-        $data      = [
-            'name' => $user->displayName(),
-            'link' => $link,
-        ];
-        Session::put(OTPService::OTP_TOKEN_SESSION_NAME, [
-            'user_phone' => $email,  // this can be email too
-            'token'      =>  $this->token
-        ]);
-        Mail::send('mail.reset_password', $data, function ($message) use ($email) {
+        Mail::send('mail.verify_code', ['code' => $this->token], function ($message) use ($email) {
             $message->to($email);
-            $message->subject(config('app.name') . ' - ' . __('passwords.resetEmailSubject'));
+            $message->subject(config('app.name') . ' - ' . __('passwords.otpEmailSubject'));
         });
 
         return back()->with('status', __('passwords.sent'));
@@ -318,7 +325,7 @@ private string $sessionName = "opt_token";
 
     private function handel_get_message()
     {
-        throw new \Illuminate\Http\Exceptions\HttpResponseException(redirect('SendToken'));
+        throw new \Illuminate\Http\Exceptions\HttpResponseException(redirect()->route('register.verify.token'));
     }
 
 

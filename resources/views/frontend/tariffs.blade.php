@@ -21,7 +21,7 @@
         </div>
 
         <!-- Upper Showcase Section -->
-        <div class="row align-items-center justify-content-between g-5 py-4">
+        <div class="row align-items-center justify-content-between g-5 py-4 tariff-showcase">
 
             <div class="col-lg-4 vip-benefits-card-wrapper">
                 <div class="vip-benefits-card p-4 p-lg-5 text-center">
@@ -102,9 +102,9 @@
 
         </div>
 
-        <!-- WHOLE SECTION COLLAPSIBLE POLICY (Matched perfectly with your images) -->
-        <div class="row g-4 mt-5">
-            <!-- Right Column: Costs & Fees (Collapsible) -->
+        <div class="row g-4 mt-5 position-relative">
+            <img class="tariff-showcase-glow" src="{{ asset('assets/img/tariff-green-vector.svg') }}" alt="" aria-hidden="true">
+
             <div class="col-lg-6">
                 <div class="info-card">
                     <!-- Entire Header triggers collapse, including custom image-like toggle buttons -->

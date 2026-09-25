@@ -1,0 +1,12 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Part 1: lower-right arrow (after scaleX-1 flip + rotate(-45) around img center 7.787,11.213) -->
+  <g transform="matrix(-1,0,0,1,20,0) rotate(-45,7.787,11.213) translate(1.98,5.406)">
+    <path d="M4.63 2.87L1.69 5.81L4.63 8.74" stroke="#CECFD2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7.52 5.81L1.78 5.81" stroke="#CECFD2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <!-- Part 2: upper-left arrow (after scaleX-1 flip + rotate(135) around img center 11.787,7.213) -->
+  <g transform="matrix(-1,0,0,1,20,0) rotate(135,11.787,7.213) translate(5.98,1.406)">
+    <path d="M4.63 2.87L1.69 5.81L4.63 8.74" stroke="#CECFD2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M7.52 5.81L1.78 5.81" stroke="#CECFD2" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

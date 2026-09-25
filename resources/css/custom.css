@@ -573,7 +573,7 @@ input.input-text {
 }
 
 .panel-main { /* edit backgrand; */
-    box-shadow: -1000px 0 0 0 #f9fafb, 1000px 0 0 0 #f9fafb !important;
+    box-shadow: -1000px 0 0 0 var(--bg-all), 1000px 0 0 0 var(--bg-all) !important;
 }
 
 .create-match-body__form #input-address { /* edit textarea */
@@ -879,88 +879,206 @@ input.input-text {
     overflow-y: auto;
 }
 
-/* Hamburger Icon */
+/* ==========================================================================
+   Dashboard Mobile Sidebar Toggle & Drawer Redesign
+   ========================================================================== */
+
 .hamburger-menu {
-    max-width: 335px;
+    max-width: 256px;
     width: 100%;
 }
-.hamburger-toggle {
+
+.dashboard-sidebar-toggle {
     display: none;
     position: fixed;
-    bottom: 50px;
-    right: 10px;
-
-    z-index: 1000;
-    background: none;
-    border: none;
+    bottom: 84px;
+    right: 16px;
+    z-index: 995;
+    background: rgba(20, 24, 33, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 50px;
+    padding: 0 16px 0 14px;
+    height: 42px;
+    color: #ffffff;
     cursor: pointer;
-    padding: 5px 10px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 14px rgba(241, 0, 57, 0.2);
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, background 0.2s ease, box-shadow 0.2s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.hamburger-toggle span {
+body.light-mode .dashboard-sidebar-toggle {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 0 10px rgba(241, 0, 57, 0.1);
+    color: #121212;
+}
+
+.dashboard-sidebar-toggle:hover {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 18px rgba(241, 0, 57, 0.35);
+    border-color: rgba(241, 0, 57, 0.4);
+}
+
+.dashboard-sidebar-toggle:active {
+    transform: scale(0.95);
+}
+
+.dashboard-sidebar-toggle .dst-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.dashboard-sidebar-toggle .dst-icon {
     display: block;
-    width: 20px;
-    height: 3px;
-    background: white;
-    margin: 5px 0;
-    transition: all 0.3s ease;
-}
-.hamburger-toggle{
-    background: #dd293f;
-    border-radius: 5px;
-
-}
-.hamburger-toggle.is-active{
-    top: 10px;
-    bottom: unset;
-}
-.hamburger-toggle.is-active span:nth-child(1) {
-    transform: rotate(45deg) translate(5px, 5px);
+    width: 18px;
+    height: 18px;
 }
 
-.hamburger-toggle.is-active span:nth-child(2) {
+.dashboard-sidebar-toggle .dst-label {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    font-family: inherit;
+    white-space: nowrap;
+}
+
+.dashboard-sidebar-toggle .dst-badge {
+    background: #F10039;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    box-shadow: 0 2px 6px rgba(241, 0, 57, 0.4);
+    line-height: 1;
+    margin-right: 2px;
+}
+
+/* Hide toggle when sidebar is open */
+.dashboard-sidebar-toggle.is-active,
+.hamburger-menu.is-open .dashboard-sidebar-toggle {
     opacity: 0;
+    pointer-events: none;
+    transform: scale(0.85);
 }
 
-.hamburger-toggle.is-active span:nth-child(3) {
-    transform: rotate(-45deg) translate(7px, -7px);
+.sidebar-mobile-header {
+    display: none;
 }
 
-
-/* Mobile: Sidebar hidden off-screen */
+/* Mobile: Sidebar Drawer */
 @media (max-width: 992px) {
-    #draggable{
+    #draggable {
         position: unset !important;
     }
-    .right-sidebar__profile .profile-top{
-        margin-top: 45px !important;
-    }
-    .hamburger-toggle {
-        display: block;
+
+    .dashboard-sidebar-toggle {
+        display: inline-flex;
     }
 
-    .panel-main .panel-body{
-        margin-top: 40px !important;
+    .sidebar-mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        margin-bottom: 8px;
     }
+
+    body.light-mode .sidebar-mobile-header {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .sidebar-mobile-header .smh-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sidebar-mobile-header .smh-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #F10039;
+        box-shadow: 0 0 8px rgba(241, 0, 57, 0.8);
+    }
+
+    .sidebar-mobile-header .smh-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #ffffff;
+    }
+
+    body.light-mode .sidebar-mobile-header .smh-title {
+        color: #121212;
+    }
+
+    .sidebar-mobile-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.06);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        transition: all 0.2s ease;
+    }
+
+    body.light-mode .sidebar-mobile-close {
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        background: rgba(0, 0, 0, 0.04);
+        color: #121212;
+    }
+
+    .sidebar-mobile-close:hover {
+        background: rgba(241, 0, 57, 0.2);
+        border-color: #F10039;
+        color: #F10039;
+    }
+
     .right-sidebar {
         height: 100%;
         position: fixed;
         top: 0;
         right: 0;
-        transform: translateX(100%); /* Hidden to the right */
-        transition: transform 0.3s ease;
-        width: 80%;
-        /*max-width: 300px;*/
-        z-index: 999;
-        box-shadow: -2px 0 5px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%);
+        transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        width: 84%;
+        max-width: 340px;
+        z-index: 1050;
+        box-shadow: -8px 0 32px rgba(0, 0, 0, 0.5);
         border-radius: 0 !important;
         overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        background: #0f121a;
+        padding: 0 0 40px 0;
+    }
 
+    body.light-mode .right-sidebar {
+        background: #ffffff;
+        box-shadow: -8px 0 32px rgba(0, 0, 0, 0.15);
     }
+
     .right-sidebar.is-open {
-        transform: translateX(0); /* Slide in */
+        transform: translateX(0);
     }
-    /* Optional: Dim background when menu is open */
+
+    /* Dim backdrop when menu is open */
     .hamburger-menu::after {
         content: '';
         position: fixed;
@@ -968,12 +1086,15 @@ input.input-text {
         left: 0;
         width: 100%;
         height: 100%;
-        background: rgba(0, 0, 0, 0.5);
+        background: rgba(0, 0, 0, 0.65);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
         opacity: 0;
         visibility: hidden;
-        transition: opacity 0.3s ease;
-        z-index: 998;
+        transition: opacity 0.3s ease, visibility 0.3s ease;
+        z-index: 1040;
     }
+
     .hamburger-menu.is-open::after {
         opacity: 1;
         visibility: visible;

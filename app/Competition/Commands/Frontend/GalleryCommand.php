@@ -13,7 +13,7 @@ class GalleryCommand implements Command
 {
     use CompetitionMatchesTrait;
 
-    public const GALLERY_PER_PAGE = 6;
+    public const GALLERY_PER_PAGE = 7;
 
 
     protected $user;
@@ -43,8 +43,12 @@ class GalleryCommand implements Command
         $results         = ['ok' => true];
         $results['data'] = $competition->gallery()->skip($skip)->take($perPage)->get()
             ->map(function ($meta) {
+                $isVid = $meta->media->type() === 'video';
                 return [
+                    'id'       => $meta->media->id,
                     'original' => $meta->media->url(),
+                    'type'     => $meta->media->type(),
+                    'isVideo'  => $isVid,
                     'typeIcon' => $meta->media->typeIcon(),
                     'htmlTag'  => $meta->media->htmlTag('gallery-preview'),
                 ];

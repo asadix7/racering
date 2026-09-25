@@ -67,8 +67,9 @@ class AddNewCommentCommand implements Command
         }
 
         if ($this->request->ajax()) {
-            $result['ok']  = true;
-            $result['msg'] = 'نظر شما ثبت شد';
+            $result['ok']   = true;
+            $result['msg']  = 'نظر شما ثبت شد';
+            $result['cmid'] = $comment->id;
             return $result;
         }
         return Redirect::back()->with('message', 'نظر شما ثبت شد');

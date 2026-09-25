@@ -1,173 +1,163 @@
 @extends('frontend.layouts.master')
 @section('title','قوانین')
+
 @section('content')
-    <div class="faq-list-menu-container">
+    @include('frontend.partials.faq-directory-styles')
+    <style>
+        .rules-directory { margin-top: 7rem; }
+        .rules-directory summary { list-style: none; }
+        .rules-directory summary::-webkit-details-marker { display: none; }
+        .rules-directory details[open] .faq-directory__card-toggle { transform: rotate(-90deg); }
+        .rules-directory .faq-directory__answer { overflow-wrap: anywhere; }
+        .rules-directory .faq-directory__answer img { max-width: 100%; height: auto; }
+        .rules-directory .faq-directory__answer a { color: #f10039; }
+        .rules-directory .faq-directory__show-more button {
+            background: transparent; border: 0; color: inherit; cursor: pointer;
+        }
+        .rules-directory .faq-directory__mobile-toggle { display: none; }
+        @media (max-width: 991px) {
+            .rules-directory > .container { padding: 0 16px; }
+            .rules-directory .faq-directory__breadcrumb { display: none; }
+            .rules-directory .faq-directory__hero { justify-content: center; margin-bottom: 20px; }
+            .rules-directory .faq-directory__title { font-size: 16px; line-height: 24px; text-align: center; }
+            .rules-directory .faq-directory__hero .faq-directory__ask { display: none; }
+            .rules-directory .faq-directory__layout { flex-direction: column-reverse; gap: 20px; }
+            .rules-directory .faq-directory__main { padding: 0; width: 100%; }
+            .rules-directory .faq-directory__sidebar { flex: auto; max-width: none; width: 100%; }
+            .rules-directory .faq-directory__surface { padding: 0; border: 0; background: transparent; }
+            .rules-directory .faq-directory__search { margin-bottom: 20px; }
+            .rules-directory .faq-directory__mobile-toggle { display: flex; }
+            .rules-directory .faq-directory__sidebar-list { display: none; margin-top: 12px; }
+            .rules-directory .faq-directory__sidebar-list.is-open { display: flex; }
+        }
+    </style>
+    <section class="faq-directory rules-directory">
         <div class="container container--1500">
-            <div class="row">
-                <div class="col-24">
-                    <div class="faq-list-menu">
-                        <div class="faq-list-menu__right">
-                            <span style="margin-bottom: 34px;margin-top: 14px;">شرایط و قوانین استفاده از سرویس‌ها و خدمات آتوریت</span>
-                        </div>
-                    </div>
+            <nav class="breadcrumb faq-directory__breadcrumb" aria-label="مسیر صفحه">
+                <i class="icon-home2" aria-hidden="true"></i>
+                <ul>
+                    <li><a href="{{route('home')}}">آتوریت</a></li>
+                    <li class="breadcrumb__last" aria-current="page">قوانین و مقررات</li>
+                </ul>
+            </nav>
+            <div class="faq-directory__hero">
+                <h1 class="faq-directory__title">شرایط و قوانین استفاده از خدمات آتوریت</h1>
+                <div class="faq-directory__ask">
+                    <span>درباره قوانین پرسش دارید؟</span>
+                    <a class="faq-directory__ask-link" href="{{route('faq.create')}}">پرسیدن سوال <i class="icon-question-mark-border"></i></a>
                 </div>
             </div>
-        </div>
-    </div>
-    <div class="faq-list">
-        <div class="container container--1500">
-            <div class="row p30">
-                <div class="col-xl-6 col-lg-7 col-md-8 col-24">
-                    <div class="faq-list-right">
-                        <div class="faq-list-right__content">
-                            <form onsubmit="searchRule(this)">
-                                <input name="query" type="search" maxlength="255" placeholder="جستجو در قوانین">
-                                <button><i class="icon-search"></i></button>
-                            </form>
-                            <ul>
-                                @foreach($allRules as $rule)
-                                    <li><a href="{{$rule->url()}}">{{$rule->title}}</a></li>
-                                @endforeach
-                            </ul>
+            <div class="faq-directory__layout">
+                <main class="faq-directory__main">
+                    <div class="faq-directory__items" id="rules-items" aria-live="polite">
+                        @forelse($rules as $rule)
+                            <details class="faq-directory__card" name="rules">
+                                <summary class="faq-directory__card-head">
+                                    <span class="faq-directory__card-toggle" aria-hidden="true"><img src="{{asset('assets/img/faq-arrow-left-circle.svg')}}" alt=""></span>
+                                    <h2 class="faq-directory__card-title">{{$rule->title}}</h2>
+                                    <span class="faq-directory__tag">قوانین</span>
+                                </summary>
+                                <div class="faq-directory__card-body-inner">
+                                    <div class="faq-directory__divider"></div>
+                                    <div class="faq-directory__answer">{!! $rule->content !!}</div>
+                                    <a class="faq-directory__action" href="{{$rule->url()}}">مشاهده مطلب</a>
+                                </div>
+                            </details>
+                        @empty
+                            <p class="faq-directory__status">مطلبی یافت نشد</p>
+                        @endforelse
+                    </div>
+                    <div class="faq-directory__show-more" id="rules-more" @if($countAll <= $page * $limit) hidden @endif>
+                        <button type="button" onclick="loadRules(false)">مشاهده بیشتر</button>
+                        <div><span id="rules-remaining">{{max(0, $countAll - $page * $limit)}}</span><span>مطلب دیگر</span></div>
+                    </div>
+                </main>
+                <aside class="faq-directory__sidebar" aria-label="دسترسی سریع به قوانین">
+                    <div class="faq-directory__surface">
+                        <form class="faq-directory__search" onsubmit="event.preventDefault(); loadRules(true)">
+                            <button type="submit" aria-label="جستجو"><i class="icon-search"></i></button>
+                            <input name="query" type="search" maxlength="255" placeholder="جستجو در قوانین" value="{{request('s')}}" aria-label="جستجو در قوانین">
+                        </form>
+                        <button type="button" class="faq-directory__mobile-toggle" aria-expanded="false" aria-controls="rules-links">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 9 6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>همه قوانین</span>
+                        </button>
+                        <div class="faq-directory__sidebar-list" id="rules-links">
+                            <a class="faq-directory__sidebar-link--active" href="{{route('rules')}}"><span>همه قوانین</span></a>
+                            @foreach($allRules as $rule)
+                                <a href="{{$rule->url()}}"><span>{{$rule->title}}</span></a>
+                            @endforeach
                         </div>
                     </div>
-                </div>
-                <div class="col-xl-18 col-lg-17 col-md-16 col-24">
-                    <div class="faq-list-left">
-                        <div class="faq-list-left__breadcrumb"></div>
-                        <div class="faq-list-left__items">
-                            @isset($search)
-                                <div class="faq-list-left-items">
-                                    <div><p>{{count($list) > 0?"نتیجه های یافت شده برای \"{$search}\" : ":"نتیجه ای برای \"{$search}\" یافت نشد"}}</p></div>
-                                </div>
-                            @endisset
-                            @if(count($rules) > 0)
-                                @foreach($rules as $rule)
-                                    <div class="faq-list-left-items">
-                                        <a href="{{$rule->url()}}"><h2>{{$rule->title}}</h2></a>
-                                        <div>
-                                            <p>{{$rule->excerpt()}}</p>
-                                            <a href="{{$rule->url()}}">مشاهده مطلب</a>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @elseif(!isset($search))
-                                <div class="faq-list-left__show-items">
-                                    <div>
-                                        <span>مطلبی یافت نشد</span>
-                                    </div>
-                                </div>
-                            @endif
-                            @if($countAll > ($page * $limit))
-                                <div class="faq-list-left__show-items">
-                                    <a {{isset($search)?"data-search=".urlencode($search):""}} onclick="showMore(this)">مشاهده بیشتر</a>
-                                    <div>
-                                        <span class="countRemain">{{$countAll - ($page * $limit)}}</span>
-                                        <span>مطلب دیگر</span>
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
+                </aside>
             </div>
         </div>
-    </div>
+    </section>
 @endsection
+
 @section('script')
     <script>
-        let page = {{$page+1}};
-        let limit = {{$limit}};
-        function showMore(element){
-            $(element).addClass('active');
-            let data = {
-                _token: $('meta[name="csrf-token"]').attr('content'),
-                page: page
-            };
-            if($(element).data('search')){
-                data.search = decodeURIComponent($(element).data('search'));
-            }
-            if($(element).data('category')){
-                data.category_id = $(element).data('category');
-            }
+        let rulesPage = {{$page}};
+        let rulesSearch = @json(request('s', ''));
+        let rulesLoading = false;
+        const rulesLimit = {{$limit}};
+        const rulesArrow = @json(asset('assets/img/faq-arrow-left-circle.svg'));
 
-            $.ajax({
-                url: `{{route('rules.ajax')}}`,
-                type: "POST",
-                data: data,
-                success: function(response){
-                    let html = ``;
-                    response.items.map(function(item){
-                        html += `<div class="faq-list-left-items">
-                                    <a href="${item.url}"><h2>${item.title}</h2></a>
-                                    <div>
-                                        <p>${item.excerpt}</p>
-                                        <a href="${item.url}">مشاهده مطلب</a>
-                                    </div>
-                                </div>`;
-                    });
-                    $(html).insertBefore($(element).parent());
-                    const countRemain = response.countAll - (limit * page);
-                    if(countRemain > 0){
-                        $('.countRemain').text(countRemain);
-                    }else {
-                        $(element).parent().remove();
-                    }
-                    $(element).removeClass('active');
-                    page++;
-                },
-                error: function(){
-                    Toast.fire({
-                        'title': 'مشکلی در دریافت اطلاعات پیش آمد',
-                        'icon': 'error'
-                    });
-                }
-            });
+        $('.rules-directory .faq-directory__mobile-toggle').on('click', function () {
+            const open = $(this).attr('aria-expanded') !== 'true';
+            $(this).attr('aria-expanded', String(open)).toggleClass('is-open', open);
+            $('#rules-links').toggleClass('is-open', open);
+        });
+
+        function escapeRule(value) {
+            return $('<div>').text(value || '').html();
         }
-        function searchRule(form){
-            event.preventDefault();
-            page = 1;
-            let data = {
-                _token: $('meta[name="csrf-token"]').attr('content'),
-                page: page,
-                search: $(form).children('[name=query]').val()
-            };
+
+        function renderRule(item) {
+            const $card = $('<details class="faq-directory__card" name="rules">');
+            $card.html(`<summary class="faq-directory__card-head">
+                <span class="faq-directory__card-toggle" aria-hidden="true"><img src="${rulesArrow}" alt=""></span>
+                <h2 class="faq-directory__card-title">${escapeRule(item.title)}</h2>
+                <span class="faq-directory__tag">قوانین</span>
+                </summary><div class="faq-directory__card-body-inner">
+                <div class="faq-directory__divider"></div>
+                <div class="faq-directory__answer"></div>
+                <a class="faq-directory__action">مشاهده مطلب</a></div>`);
+            $card.find('.faq-directory__answer').html(item.content);
+            $card.find('.faq-directory__action').attr('href', item.url);
+            return $card;
+        }
+
+        function loadRules(reset) {
+            if (rulesLoading) return;
+            const nextPage = reset ? 1 : rulesPage + 1;
+            const search = reset ? $('.rules-directory input[name=query]').val() : rulesSearch;
+            rulesLoading = true;
+            $('.rules-directory button[type=submit], #rules-more button').prop('disabled', true);
             $.ajax({
-                url: `{{route('rules.ajax')}}`,
-                type: "POST",
-                data: data,
-                success: function(response){
-                    let html = ``;
-                    html += `<div class="faq-list-left-items">
-                                <div><p>${response.items.length === 0?`نتیجه ای برای "${$(form).children('[name=query]').val()}" یافت نشد`:`نتیجه های یافت شده برای "${$(form).children('[name=query]').val()}" :`}</p></div>
-                            </div>`;
-                    response.items.map(function(item){
-                        html += `<div class="faq-list-left-items">
-                                    <a href="${item.url}"><h2>${item.title}</h2></a>
-                                    <div>
-                                        <p>${item.excerpt}</p>
-                                        <a href="${item.url}">مشاهده مطلب</a>
-                                    </div>
-                                </div>`;
-                    });
-                    const countRemain = response.countAll - (limit * page);
-                    if(countRemain > 0){
-                        html += `<div class="faq-list-left__show-items">
-                                    <a data-search="${encodeURIComponent($(form).children('[name=query]').val())}" onclick="showMore(this)">مشاهده بیشتر</a>
-                                    <div>
-                                        <span class="countRemain">${countRemain}</span>
-                                        <span>مطلب دیگر</span>
-                                    </div>
-                                </div>`;
+                url: @json(route('rules.ajax')),
+                type: 'POST',
+                data: {_token: $('meta[name="csrf-token"]').attr('content'), page: nextPage, search: search},
+                success: function (response) {
+                    const $items = $('#rules-items');
+                    if (reset) {
+                        $items.empty();
+                        if (search || !response.items.length) $('<p class="faq-directory__status">').text(response.items.length
+                            ? `نتیجه های یافت شده برای "${search}" :`
+                            : `نتیجه ای برای "${search}" یافت نشد`).appendTo($items);
                     }
-                    $('.faq-list-left__items').html(html);
-                    page++;
+                    response.items.forEach(function (item) { $items.append(renderRule(item)); });
+                    rulesPage = nextPage;
+                    rulesSearch = search;
+                    const remaining = Math.max(0, response.countAll - rulesLimit * rulesPage);
+                    $('#rules-remaining').text(remaining);
+                    $('#rules-more').prop('hidden', remaining === 0);
                 },
-                error: function(){
-                    Toast.fire({
-                        'title': 'مشکلی در دریافت اطلاعات پیش آمد',
-                        'icon': 'error'
-                    });
+                error: function () {
+                    showDashToast('error', 'مشکلی در دریافت اطلاعات پیش آمد');
+                },
+                complete: function () {
+                    rulesLoading = false;
+                    $('.rules-directory button[type=submit], #rules-more button').prop('disabled', false);
                 }
             });
         }

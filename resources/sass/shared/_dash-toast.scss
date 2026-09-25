@@ -1,0 +1,43 @@
+.dash-toast {
+    position: fixed;
+    bottom: 70px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 12px 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.12);
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all .3s;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary, #181d27);
+    max-width: 320px;
+
+    &.show { transform: translateY(0); opacity: 1; }
+
+    &__icon {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 11px;
+        flex-shrink: 0;
+    }
+}
+
+@media (prefers-color-scheme: dark) {
+    .dash-toast { background: #1f2937; border-color: rgba(255,255,255,.1); color: #e5e7eb; }
+}
+
+[data-theme="dark"] {
+    .dash-toast { background: #1f2937; border-color: rgba(255,255,255,.1); color: #e5e7eb; }
+}

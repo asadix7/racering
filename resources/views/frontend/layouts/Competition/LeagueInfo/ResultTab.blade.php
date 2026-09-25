@@ -1,27 +1,66 @@
 <div data-tabc="apps-b2" data-parent="popular">
+    @php
+        $resultSeasons = collect($matches)->sortBy(function ($season) {
+            $isThirdPlaceSeason = $season->contains(
+                fn ($match) => (bool) data_get($match, 'is_third_place', false)
+            );
+
+            if ($isThirdPlaceSeason) {
+                return PHP_INT_MAX;
+            }
+
+            return (int) data_get(
+                $season->first(),
+                'step',
+                data_get($season->first(), 'leagueWeeks.week', 0)
+            );
+        })->values();
+
+        $resultFinalSeasonIndex = $resultSeasons->keys()
+            ->filter(fn ($index) => !$resultSeasons->get($index)->contains(
+                fn ($match) => (bool) data_get($match, 'is_third_place', false)
+            ))
+            ->last();
+    @endphp
+
     @if(count($matches) > 0)
 
-        @foreach($matches as $season)
+        @foreach($resultSeasons as $seasonIndex => $season)
             @php
-                $weekName     = $season->first()->leagueWeeks->week;
-                $weekDeadLine = $season->first()->leagueWeeks->end_at;
+                $firstMatch = $season->first();
+                $weekName = data_get($firstMatch, 'leagueWeeks.week');
+                $weekDeadLine = data_get($firstMatch, 'leagueWeeks.end_at');
+                $isThirdPlaceSeason = $season->contains(
+                    fn ($match) => (bool) data_get($match, 'is_third_place', false)
+                );
+                $hasExplicitFinal = method_exists($firstMatch, 'isFinal')
+                    ? $firstMatch->isFinal()
+                    : (bool) data_get($firstMatch, 'is_final', false);
+                $isStepBasedSeason = !is_null(data_get($firstMatch, 'step'));
+                $isFinalSeason = !$isThirdPlaceSeason
+                    && $isStepBasedSeason
+                    && $season->count() === 1
+                    && ($hasExplicitFinal || $seasonIndex === $resultFinalSeasonIndex);
 
-                $DeadLineDate = is_null($weekDeadLine) ? "-" : verta($season->first()->leagueWeeks->end_at)->format('l n %B Y');
-                $DeadLineTime = is_null($weekDeadLine) ? "-" : verta($season->first()->leagueWeeks->end_at)->format('H:i');
-
-                $matchCount = $season->count();
-                $gridClass  = $matchCount === 1 ? 'single' : ($matchCount === 5 ? 'five' : '');
+                $DeadLineDate = is_null($weekDeadLine) ? "-" : verta($weekDeadLine)->format('l n %B Y');
+                $DeadLineTime = is_null($weekDeadLine) ? "-" : verta($weekDeadLine)->format('H:i');
             @endphp
 
             <section class="round-block">
                 <header class="round-heading">
                     <h2 class="round-title">
-                        هفته {{ $weekName }}
+                        @if($isFinalSeason)
+                            مرحله فینال
+                        @elseif($isThirdPlaceSeason)
+                            مرحله رده‌بندی
+                        @else
+                            هفته {{ $weekName }}
+                        @endif
                     </h2>
                     <p class="round-period">{{ $DeadLineDate }} - {{ $DeadLineTime }}</p>
                 </header>
 
-                <div class="match-grid {{ $gridClass }}">
+                <div class="match-grid">
                     <x-tournament.resualt-tab.show-matches-of-season :season="$season" />
                 </div>
             </section>

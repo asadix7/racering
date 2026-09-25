@@ -33,6 +33,8 @@
             --inverse: #FFFFFF;
             --token-color-text: #F7F7F7; /* titles dark color */
             --text-desc: rgba(255, 255, 255, 0.45);
+            --chat-border: rgba(233, 234, 235, 0.08);
+            --chat-3d-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
         }
         body.light-mode {
             background-color: #FFFFFF;
@@ -40,11 +42,14 @@
             --inverse: #0A0B0D;
             --token-color-text: #181D27; /* titles light color */
             --text-desc: rgba(24, 29, 39, 0.65);
+            --chat-border: rgba(0, 0, 0, 0.08);
+            --chat-3d-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
         }
 
         .features-section {
             width: 100%;
-            padding: 60px 0;
+            padding-top: 60px;
+            padding-bottom: 60px;
         }
 
         /* استایل عنوان اصلی کاملاً مطابق مشخصات داده شده */
@@ -80,7 +85,10 @@
             flex-direction: column;
             justify-content: flex-start;
             align-items: flex-start;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--chat-border, rgba(255, 255, 255, 0.05));
+            box-shadow: var(--chat-3d-shadow, none);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
             transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .feature-card:hover {
@@ -187,7 +195,8 @@
         }
     </style>
 </head>
-<body class="dark-mode">
+<body class="">
+<script>(function(){var t=localStorage.getItem('site_theme')||'dark';if(t==='light')document.body.classList.add('light-mode');else document.body.classList.add('dark-mode');}());</script>
 
 <!-- دکمه جابجایی تم لوکال -->
 <div class="position-absolute top-0 start-0 p-3 z-50">
@@ -249,11 +258,9 @@
 <script>
     const bodyElement = document.body;
     const themeToggleBtn = document.getElementById('theme-toggle');
-    let isDarkMode = true;
 
-    themeToggleBtn.addEventListener('click', () => {
-        isDarkMode = !isDarkMode;
-        if (isDarkMode) {
+    function applyTheme(isDark) {
+        if (isDark) {
             bodyElement.className = "dark-mode";
             themeToggleBtn.className = "btn btn-light btn-sm rounded-pill fw-bold shadow-sm";
             themeToggleBtn.innerText = "Switch to Light Mode";
@@ -262,6 +269,14 @@
             themeToggleBtn.className = "btn btn-dark btn-sm rounded-pill fw-bold shadow-sm";
             themeToggleBtn.innerText = "Switch to Dark Mode";
         }
+        localStorage.setItem('rankings_theme', isDark ? 'dark' : 'light');
+    }
+
+    const savedTheme = localStorage.getItem('rankings_theme') || 'dark';
+    applyTheme(savedTheme === 'dark');
+
+    themeToggleBtn.addEventListener('click', () => {
+        applyTheme(bodyElement.classList.contains('light-mode'));
     });
 </script>
 </body>

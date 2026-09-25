@@ -56,6 +56,7 @@ class HomeController extends Controller
         $competitions = Competition::where('is_public', '1')
                 ->where('publish', '1')
                 ->where('status', '<>', '4')
+                ->with(['participants.user'])
                 ->latest()
                 ->take(7)
                 ->get();

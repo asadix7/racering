@@ -171,25 +171,15 @@
                         </div>
                     @endif
                     @if(auth()->check() && (auth()->user()->id != $user->id))
-                        <div class="profile__profile-fav  "
-                             data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
-
-                            @if(auth()->user()->isOnYourBlockList($user->id))
-
-                                <a href="{{ route('unblock.user',$user->id) }}">
-                                    <i class="icon-remove-circle d-block"></i>
-
-                                    <span>آنبلاک</span>
-                                </a>
-                            @else
+                        @if(!auth()->user()->isOnYourBlockList($user->id))
+                            <div class="profile__profile-fav"
+                                 data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
                                 <a href="{{ route('block.user',$user->id) }}">
                                     <i class="icon-remove-circle d-block"></i>
-
                                     <span>بلاک</span>
                                 </a>
-
-                            @endif
-                        </div>
+                            </div>
+                        @endif
                     @endif
 
                     @if(auth()->check() && (auth()->user()->id != $user->id))
@@ -197,16 +187,16 @@
                     @endif
 
                     @if(auth()->user()->id ?? 0  != ($user->id))
-                        <div class="profile__profile-fav toggleFollowEvent {{has_like($user,'active')}}"
-                             data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
-                            @if(has_like($user,'active'))
-                                <i class="icon-heart"></i>
-                                <span id="follow_text" > دنبال شده</span>
-                            @else
-                                <i class="icon-heart1"></i>
-                                <span id="follow_text" > دنبال کن</span>
-                            @endif
-                        </div>
+                        @if(auth()->check() && auth()->user()->isOnYourBlockList($user->id))
+                            <a href="{{ route('unblock.user', $user->id) }}" class="profile__profile-fav" style="text-decoration:none;">
+                                <span id="follow_text">آنبلاک</span>
+                            </a>
+                        @else
+                            <div class="profile__profile-fav toggleFollowEvent {{has_like($user,'active')}}"
+                                 data-type="{{$user->getMorphClass()}}" data-id="{{$user->id}}">
+                                <span id="follow_text">@if(has_like($user,'active')) دنبال شده @else دنبال کردن @endif</span>
+                            </div>
+                        @endif
                         <a href="{{$user->chatUrl()}}" class="profile__profile-info-msg">
                             <i class="icon-message2"></i>
                             <span>ارسال پیام</span>
@@ -802,10 +792,7 @@
 
         $(document).on('click','.reply-to-tweet',function(){
             if($('.profile__login').length){
-                Toast.fire({
-                    'icon': 'error',
-                    'title': 'لطفا ابتدا وارد حساب کاربری خود شوید'
-                });
+                showDashToast('error', 'لطفا ابتدا وارد حساب کاربری خود شوید');
                 return false;
             }
             cancelCommentReply();
@@ -964,14 +951,14 @@
             let action = $(elem).attr('data-action');
 
             if (action in confirmables) {
-                Swal.fire({
-                    ...confirmables[action],
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        actionRequest(elem)
+                showDashConfirm({
+                    title: confirmables[action].title || '',
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
+                        actionRequest(elem);
                     }
                 });
             } else {
@@ -995,17 +982,7 @@
                 },
                 success: function (response) {
                     if(typeof response.msg !== 'undefined'){
-                        if (response.ok) {
-                            Swal.fire({
-                                icon: 'success',
-                                title: response.msg
-                            });
-                        } else {
-                            Swal.fire({
-                                icon: 'error',
-                                title: response.msg
-                            });
-                        }
+                        showDashToast(response.ok ? 'success' : 'error', response.msg);
                     }
                     if(typeof response.action_for_wall !== 'undefined' && response.action_for_wall ==1 ){
                         $('[data-tab="wall"]').trigger("click");
@@ -1031,13 +1008,13 @@
             event.preventDefault();
             let action = $(form).attr('data-action');
             if (action in confirmables) {
-                Swal.fire({
-                    ...confirmables[action],
-                    showCancelButton: true,
-                    confirmButtonText: `تایید`,
-                    cancelButtonText: `لغو`,
-                }).then((result) => {
-                    if (result.isConfirmed) {
+                showDashConfirm({
+                    title: confirmables[action].title || '',
+                    confirmText: 'تایید',
+                    cancelText: 'لغو',
+                    danger: true,
+                }).then((confirmed) => {
+                    if (confirmed) {
                         formRequest(form, action);
                     }
                 });
@@ -1061,10 +1038,7 @@
                 },
                 success: function (response) {
                     $('#add-participant').removeClass('active');
-                    Swal.fire({
-                        icon: response.ok ? 'success' : 'error',
-                        title: response.msg,
-                    });
+                    showDashToast(response.ok ? 'success' : 'error', response.msg);
                     if (action in callbacks) {
                         callbacks[action](form, fd, response);
                     }

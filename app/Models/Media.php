@@ -45,10 +45,11 @@ class Media extends Model
         $type = $this->type();
         $html = '';
         if ($type == 'image') {
-            $html = '<img alt="' . $this->description . '" src="' . $this->url($size) . '">';
+            $html = '<img alt="' . htmlspecialchars($this->description ?? '') . '" src="' . $this->url($size) . '">';
         }
         if ($type == 'video') {
-            $html = '<video src="' . $this->url($size) . '"></video>';
+            $poster = isset($this->path['thumbnail']) ? ' poster="' . asset('uploads/' . $this->path['thumbnail']) . '"' : '';
+            $html = '<video src="' . $this->url($size) . '#t=0.5" preload="metadata" muted playsinline' . $poster . '></video>';
         }
         return $html;
     }

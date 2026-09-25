@@ -196,10 +196,115 @@ class NotificationController extends Controller
         return $result;
     }
 
-    //
+    // Mark all notifications as read
     public function readAll(Request $request)
     {
         $this->user->unreadNotifications->markAsRead();
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['ok' => true]);
+        }
         return redirect()->route('dashboard.notifications');
+    }
+
+    // Get notifications structured for header dropdown/drawer menu
+    public function menuNotifications(Request $request)
+    {
+        $allNotifications = $this->user->morphMany(DatabaseNotification::class, 'notifiable')
+            ->orderBy('created_at', 'DESC')
+            ->whereIn('type', config('app.dashboard.notificationTypes', []))
+            ->take(30)
+            ->get();
+
+        $announcementTypes = [
+            \App\Notifications\NewAnnouncement::class,
+            \App\Notifications\CompetitionAnnouncements::class,
+        ];
+
+        $formatItem = function ($notification) {
+            $v = verta($notification->created_at);
+
+            if ($v->isToday()) {
+                $timeFormatted = 'امروز';
+            } elseif ($v->isYesterday()) {
+                $timeFormatted = 'دیروز';
+            } else {
+                $timeFormatted = $v->format('j F، H:i');
+            }
+
+            $title = @$notification->data['title'] ?? @$notification->data['type'] ?? 'اعلان جدید';
+            $text  = @$notification->data['text'] ?? @$notification->data['message'] ?? '';
+            $url   = @$notification->data['url'] ?? @$notification->data['link'] ?? null;
+
+            $item = [
+                'id'           => $notification->id,
+                'title'        => $title,
+                'text'         => $text,
+                'url'          => $url,
+                'type'         => $notification->type,
+                'markedAsRead' => !is_null($notification->read_at),
+                'createdAt'    => [
+                    'date'     => $v->format('Y/m/d'),
+                    'time'     => $v->format('H:i'),
+                    'friendly' => $timeFormatted,
+                ],
+            ];
+
+            if ($notification->type == InvitedNotifications::class) {
+                $invite = Invite::find(@$notification->data['invite_id']);
+                if ($invite) {
+                    $item['invite'] = [
+                        'id'         => $invite->id,
+                        'status'     => $invite->status,
+                        'statusText' => $invite->status(),
+                        'isPending'  => $invite->status === 1,
+                    ];
+                }
+            }
+
+            return $item;
+        };
+
+        $myNotifications = [];
+        $announcements   = [];
+        $unreadPersonalCount     = 0;
+        $unreadAnnouncementCount = 0;
+
+        foreach ($allNotifications as $notification) {
+            $isAnnouncement = in_array($notification->type, $announcementTypes)
+                || (@$notification->data['type'] === 'اطلاعیه')
+                || (@$notification->data['type'] === 'اطلاعیه‌ها')
+                || !empty($notification->data['is_announcement']);
+
+            $formatted = $formatItem($notification);
+
+            if ($isAnnouncement) {
+                if (!$formatted['markedAsRead']) {
+                    $unreadAnnouncementCount++;
+                }
+                if (count($announcements) < 12) {
+                    $announcements[] = $formatted;
+                }
+            } else {
+                if (!$formatted['markedAsRead']) {
+                    $unreadPersonalCount++;
+                }
+                if (count($myNotifications) < 12) {
+                    $myNotifications[] = $formatted;
+                }
+            }
+        }
+
+        $totalUnread = $this->user->unreadNotifications()
+            ->whereIn('type', config('app.dashboard.notificationTypes', []))
+            ->count();
+
+        return response()->json([
+            'ok'                      => true,
+            'unreadCount'             => $totalUnread,
+            'unreadPersonalCount'     => $unreadPersonalCount,
+            'unreadAnnouncementCount' => $unreadAnnouncementCount,
+            'personal'                => $myNotifications,
+            'announcements'           => $announcements,
+        ]);
     }
 }

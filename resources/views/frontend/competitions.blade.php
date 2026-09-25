@@ -131,128 +131,7 @@
                                 */
                             @endphp
                             <div class="col-xl-6 col-lg-8 col-md-12 col-24">
-                                <div class="position-relative competitions-item competitions-item--@@games-modifier">
-                                    <a href="{{$competition->url()}}">
-                                        <img class="competitions-item__img"
-                                             src="{{$competition->thumbnail()}}"
-                                             alt="{{$competition->title}}">
-
-                                    </a>
-                                    <div class="competitions-item__des ">
-                                        <div class="competitions-item__shadow">
-                                            <div class="competitions-item__title">
-                                                <a href="{{$competition->creator()->url()}}">
-                                                    <img src="{{$competition->creator()->avatar()}}"
-                                                         alt="{{$competition->creator()->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'">
-                                                </a>
-                                                <div>
-                                                    <h3><a href="{{$competition->url()}}">{{$competition->title}}</a></h3>
-                                                    <a href="{{$competition->creator()->url()}}" class="creator">{{$competition->creator()->displayName(true)}}</a>
-                                                </div>
-                                                @if(!$competition->registrationDeadlinePassed() and $competition->status == 1)
-                                                <div class="countdown" data-deadline="{{ $competition->registration_deadline ?? '' }}">
-                                                    <div class="time-box">
-                                                        <span id="days" data-part="days">0</span>
-                                                        <div class="time-label">روز</div>
-                                                    </div>
-                                                    <div class="time-box">
-                                                        <span id="hours" data-part="hours">0</span>
-                                                        <div class="time-label">ساعت</div>
-                                                    </div>
-                                                    <div class="time-box">
-                                                        <span id="minutes" data-part="minutes">0</span>
-                                                        <div class="time-label">دقیقه</div>
-                                                    </div>
-                                                    <div class="time-box">
-                                                        <span id="seconds" data-part="seconds">0</span>
-                                                        <div class="time-label">ثانیه</div>
-                                                    </div>
-                                                </div>
-                                                    @endif
-                                            </div>
-                                            <ul class="competitions-item__specifications">
-                                                <li>
-                                                    <span>بازی</span>
-                                                    <a href="{{$competition->game()->url()}}">{{$competition->game()->name()}}</a>
-                                                </li>
-                                                <li>
-                                                    <span>سطح</span>
-                                                    <span>{{$competition->level()}}</span>
-                                                </li>
-                                                <li>
-                                                    <span>نوع بازی</span>
-                                                    <span>{{$competition->type()->get('name')}}</span>
-                                                </li>
-                                                <li>
-                                                    <span>تاریخ شروع</span>
-                                                    <span>{{verta($competition->start_at)->format('Y.n.j')}}</span>
-                                                </li>
-                                            </ul>
-                                            <div class="competitions-item__capacity">
-                                                <div>
-                                                    <span>ظرفیت کلی   :</span>
-                                                    <span>{{$competition->capacity}} نفر</span>
-                                                </div>
-                                                <div>
-                                                    <span>باقی مانده   :</span>
-                                                    <span>{{$competition->remainingCapacity()}} نفر</span>
-                                                </div>
-                                            </div>
-                                            @if($competition->is_online)
-                                                <div class="competitions-item__address-custom">
-                                                    <span class="competitions-item__address-custom__status">آنلاین</span>
-                                                    <div>
-                                                        <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                        <span>{{ $competition->city() != null ? $competition->city()->name : '' }} </span>
-                                                    </div>
-                                                </div>
-                                            @else
-                                                <div class="competitions-item__address">
-                                                    <div style="white-space: nowrap;  overflow: hidden;text-overflow: ellipsis;">
-                                                        <span>{{ $competition->province() != null ? $competition->province()->name : '' }} </span>
-                                                        <span>{{$competition->address}}</span>
-                                                    </div>
-                                                    <i class="icon-map-mark"></i>
-                                                </div>
-                                            @endif
-                                        </div>
-                                        <div class="competitions-item__award">
-                                            <div>
-                                                <span>جایزه :</span>
-                                                @if(($prize = $competition->allPrizes()) > 0)
-                                                    <ins>{{$prize}}</ins>
-                                                    <span>تومان</span>
-                                                @else
-                                                    <span>ندارد</span>
-                                                @endif
-                                            </div>
-                                            <div>
-                                                <span>ورودی :</span>
-                                                @if(($price = $competition->entry_price) == 0)
-                                                    <span>رایگان</span>
-                                                @else
-                                                    <ins>{{number_format($price)}}</ins>
-                                                    <span>تومان</span>
-                                                @endif
-                                            </div>
-                                        </div>
-                                        <div class="competitions-item__notify">
-                                            @if(has_like($competition,'active'))
-                                                <a class="heart-active toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال شده</a>
-                                            @else
-                                                <a class="heart toggleFollowEvent" data-type="{{$competition->getMorphClass()}}" data-id="{{$competition->id}}">دنبال کردن</a>
-
-                                            @endif
-                                            <a href="{{$competition->url()}}">
-                                                @if($competition->status==1 and $competition->remainingCapacity() > 0 and $competition->registrationDeadlinePassed())
-                                                    در انتظار شروع
-                                                    @else
-                                                {{$competition->status()['name']}}
-                                                @endif
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
+                                <x-competition-card :competition="$competition" />
                             </div>
                         @endforeach
                     </div>
@@ -374,10 +253,7 @@
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 },
                 error: function(){
-                    Toast.fire({
-                        'title': 'مشکلی در دریافت اطلاعات پیش آمد',
-                        'icon': 'error'
-                    });
+                    showDashToast('error', 'مشکلی در دریافت اطلاعات پیش آمد');
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 },
                 complete: function (){
@@ -397,10 +273,7 @@
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 },
                 error: function(){
-                    Toast.fire({
-                        'title': 'مشکلی در دریافت اطلاعات پیش آمد',
-                        'icon': 'error'
-                    });
+                    showDashToast('error', 'مشکلی در دریافت اطلاعات پیش آمد');
                     $('.loding-cat-tournament').css({'opacity':'0'});
                 }
             });
@@ -426,85 +299,68 @@
             let html = ``;
             if(response.items.length > 0) {
                 response.items.forEach(function (item) {
-                    html += `<div class="col-xl-6 col-lg-8 col-md-12 col-24">
-                            <div class="competitions-item competitions-item--@@games-modifier">
-                                <a href="${item.url}"><img class="competitions-item__img" src="${item.thumbnail}" alt="${item.title}"></a>
-                                <div class="competitions-item__des">
-                                    <div class="competitions-item__shadow">
-                                        <div class="competitions-item__title">
-                                            <a href="${item.creator.url}">
-                                                <img src="${item.creator.avatar}" alt="${item.creator.displayName}" onerror="this.src='/assets/img/default.jpg'">
-                                            </a>
-                                            <div>
-                                                <h3><a href="${item.url}">${item.title}</a></h3>
-                                                <a href="${item.creator.url}" class="creator">
-                                                ${item.creator.proIcon}
-                                                ${item.creator.displayName}
-                                                </a>
-                                            </div>
-                                        </div>
-                                        <ul class="competitions-item__specifications">
-                                            <li>
-                                                <span>بازی</span>
-                                                <a href="${item.game.url}">${item.game.name}</a>
-                                            </li>
-                                            <li>
-                                                <span>سطح</span>
-                                                <span>${item.level}</span>
-                                            </li>
-                                            <li>
-                                                <span>نوع بازی</span>
-                                                <span>${item.type}</span>
-                                            </li>
-                                            <li>
-                                                <span>تاریخ شروع</span>
-                                                <span>${item.startAt}</span>
-                                            </li>
-                                        </ul>
-                                        <div class="competitions-item__capacity">
-                                            <div>
-                                                <span>ظرفیت کلی   :</span>
-                                                <span>${item.capacity} نفر</span>
-                                            </div>
-                                            <div>
-                                                <span>باقی مانده   :</span>
-                                                <span>${item.remainingCapacity} نفر</span>
-                                            </div>
-                                        </div>`;
-                    if (item.is_online) {
-                        html += `<div class="competitions-item__address-custom">
-                            <span class="competitions-item__address-custom__status">آنلاین</span>
-                            <div><span>${item.province}</span><span>${item.city}</span></div>
-                            </div>`;
-                    } else {
-                        html += `<div class="competitions-item__address"><div style="white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;">
-                                <span>${item.province}</span>
-                                            <span>${item.address}</span></div>
-                                        <i class="icon-map-mark"></i>
-                                   </div>`;
-                    }
-                    html += `</div><div class="competitions-item__award"><div><span>جایزه :</span>`;
-                    if (item.prize === 0) {
-                        html += `<span>ندارد</span>`;
-                    } else {
-                        html += `<ins>${item.prize}</ins><span>تومان</span>`;
-                    }
-                    html += `</div><div><span>ورودی :</span>`;
-                    if (item.entry_price === 0) {
-                        html += `<span>رایگان</span>`;
-                    } else {
-                        html += `<ins>${item.entry_price}</ins><span>تومان</span>`;
-                    }
-                    html += `</div></div><div class="competitions-item__notify">
-                        <a class="heart toggleFollowEvent ${item.follow?'active':''}" data-type="${response.type}" data-id="${item.id}">به من اطلاع بده</a>
-                        <a href="${item.url}">${item.status}</a>
+                    const badgeHtml = item.is_online
+                        ? `<span>آنلاین</span><i class="icon-wifi"></i>`
+                        : `<span>${item.province || ''}</span><i class="icon-map-mark"></i>`;
 
+                    let footerBtn = '';
+                    if (item.statusCode === 0) {
+                        footerBtn = `<div class="competition-card__status status--cancelled"><span>لغو شده</span><i class="icon-close-circle"></i></div>`;
+                    } else if (item.canRegister) {
+                        footerBtn = `<a href="${item.url}" class="competition-card__btn">ثبت نام</a>`;
+                    } else {
+                        footerBtn = `<a href="${item.url}" class="competition-card__btn competition-card__btn--outline">${item.status}</a>`;
+                    }
+
+                    const priceHtml = item.entry_price === 0
+                        ? `<span class="free">رایگان</span>`
+                        : `<span class="amount">${item.entry_price}</span><span class="currency">تومان</span>`;
+
+                    html += `<div class="col-xl-6 col-lg-8 col-md-12 col-24">
+                        <div class="competition-card">
+                            <div class="competition-card__media">
+                                <a href="${item.url}"><img src="${item.thumbnail}" alt="${item.title}"></a>
+                                <div class="competition-card__badge">${badgeHtml}</div>
+                            </div>
+                            <div class="competition-card__body">
+                                <div class="competition-card__title-row">
+                                    <h3 class="competition-card__title"><a href="${item.url}">${item.title}</a></h3>
+                                    <button class="toggleFollowEvent ${item.follow ? 'is-liked' : ''}" data-type="${response.type}" data-id="${item.id}" aria-label="favorite">
+                                        <i class="${item.follow ? 'icon-heart' : 'icon-heart1'}"></i>
+                                    </button>
+                                </div>
+                                <div class="competition-card__meta">
+                                    <div class="competition-card__game">
+                                        <svg class="card-meta-icon" width="14" height="14" viewBox="0 0 13.7307 13.7287" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path d="M4.8591 7.06424V9.44771" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M6.07547 8.25572H3.64363" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M9.00748 7.13667H8.93938" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M10.1613 9.41143H10.0932" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M4.36529 0.5C4.36974 0.976057 4.75988 1.35792 5.23594 1.35347H5.90802C6.64311 1.34774 7.24454 1.93708 7.25472 2.67217V3.34361" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path fill-rule="evenodd" clip-rule="evenodd" d="M13.2307 8.28614C13.2307 4.57951 11.6396 3.34355 6.86567 3.34355C2.0911 3.34355 0.5 4.57951 0.5 8.28614C0.5 11.9934 2.0911 13.2287 6.86567 13.2287C11.6396 13.2287 13.2307 11.9934 13.2307 8.28614Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
+                                        <span>${item.game.name}</span>
+                                    </div>
+                                    <div class="competition-card__capacity">
+                                        <span style="direction:ltr">${item.remainingCapacity}/${item.capacity}</span>
+                                        <svg class="card-meta-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                            <path d="M12 4.77334C11.96 4.76667 11.9133 4.76667 11.8733 4.77334C10.9533 4.74 10.22 3.98667 10.22 3.05333C10.22 2.1 10.9867 1.33333 11.94 1.33333C12.8933 1.33333 13.66 2.10667 13.66 3.05333C13.6533 3.98667 12.92 4.74 12 4.77334Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M11.3133 9.62667C12.2267 9.78001 13.2333 9.62001 13.94 9.14667C14.88 8.52001 14.88 7.49334 13.94 6.86667C13.2267 6.39334 12.2067 6.23334 11.2933 6.39334" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M3.98 4.77334C4.02 4.76667 4.06667 4.76667 4.10667 4.77334C5.02667 4.74 5.76 3.98667 5.76 3.05333C5.76 2.1 4.99333 1.33333 4.04 1.33333C3.08667 1.33333 2.32 2.10667 2.32 3.05333C2.32667 3.98667 3.06 4.74 3.98 4.77334Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M4.66667 9.62667C3.75333 9.78001 2.74667 9.62001 2.04 9.14667C1.1 8.52001 1.1 7.49334 2.04 6.86667C2.75334 6.39334 3.77333 6.23334 4.68667 6.39334" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M8 9.75334C7.96 9.74667 7.91333 9.74667 7.87333 9.75334C6.95333 9.72 6.22 8.96667 6.22 8.03334C6.22 7.08 6.98667 6.31333 7.94 6.31333C8.89333 6.31333 9.66 7.08667 9.66 8.03334C9.65333 8.96667 8.92 9.72667 8 9.75334Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                            <path d="M6.06 11.8533C5.12 12.48 5.12 13.5067 6.06 14.1333C7.12667 14.8467 8.87333 14.8467 9.94 14.1333C10.88 13.5067 10.88 12.48 9.94 11.8533C8.88 11.1467 7.12667 11.1467 6.06 11.8533Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+                                        </svg>
                                     </div>
                                 </div>
+                                <div class="competition-card__info-row">
+                                    <div class="competition-card__price">${priceHtml}</div>
+                                    <div class="competition-card__date">${item.startAt}</div>
+                                </div>
+                                <div class="competition-card__footer">${footerBtn}</div>
                             </div>
-                        </div>`;
+                        </div>
+                    </div>`;
                 });
                 if(!response.hasMore){
                     $('.cat-tournament__content-see-more').hide(200);
