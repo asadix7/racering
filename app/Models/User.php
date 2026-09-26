@@ -6,6 +6,7 @@ use App\Enums\FrozenAssetTypes;
 use App\Enums\UserTypes;
 use App\Models\Competition\Competition;
 use App\Models\Enums\FrozenAssetStatus;
+use App\Enums\PaymentStatuses;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -274,8 +275,12 @@ class User extends Authenticatable implements JWTSubject
         $user_age = 0;
 
         if (!is_null($this->birthday)) {
-            $jalaliDate = Jalalian::fromDateTime($this->birthday);
-            $user_year = $jalaliDate->getYear();
+            // Birthdays are stored in both calendars (profile form saves Jalali, admin saves
+            // Gregorian); a year below 1700 is already Jalali and must not be converted again.
+            $year = (int) substr(convert2english((string) $this->getRawOriginal('birthday')), 0, 4);
+            $user_year = $year > 0 && $year < 1700
+                ? $year
+                : Jalalian::fromDateTime($this->birthday)->getYear();
             $currentYearShamsi = Jalalian::now()->getYear();
             $user_age = $currentYearShamsi - $user_year;
         }
@@ -1041,6 +1046,10 @@ class User extends Authenticatable implements JWTSubject
         $wallet = $this->orders()->where('driver','wallet')
             ->whereBetween('created_at', [Carbon::now()->subDays(7), Carbon::now()])
             ->sum('payed');
+        // wallet part of combined (wallet + gateway) orders
+        $wallet += $this->orders()->where('status', PaymentStatuses::CONFIRMED->value)
+            ->whereBetween('created_at', [Carbon::now()->subDays(7), Carbon::now()])
+            ->sum('wallet_share');
         return $max - ($wallet - $gift);
 
 

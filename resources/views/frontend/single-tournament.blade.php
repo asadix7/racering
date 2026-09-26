@@ -1604,6 +1604,7 @@
                         <span class="join-wallet-balance-currency">تومان</span>
                     </div>
                 </div>
+                <div id="joinWalletSplit" class="join-wallet-split" style="display:none;"></div>
 
                 {{-- Discount Code --}}
                 <div class="join-discount-area">
@@ -1758,6 +1759,7 @@ body.light-mode .btn-join-competition:hover {
     align-items: center;
     justify-content: center;
     padding: 16px;
+    overflow-y: auto; /* tall modal (quota variant) on short viewports */
     background: rgba(10, 11, 13, 0.65);
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
@@ -1965,6 +1967,12 @@ body.light-mode .join-checkbox-box { border-color: rgba(0,0,0,0.3); }
 .join-wallet-balance--low .join-wallet-balance-amount,
 .join-wallet-balance--low .join-wallet-balance-currency { color: #ef4444; font-weight: 700; }
 .join-wallet-balance-label { color: var(--text-color-primary); }
+.join-wallet-split {
+    font-size: 12px;
+    line-height: 19px;
+    color: var(--text-color-primary);
+    padding-right: 25px; /* RTL: aligned with the wallet balance */
+}
 
 /* Discount area */
 .join-discount-area {
@@ -2075,7 +2083,9 @@ body.light-mode .join-discount-cancel { background: rgba(0,0,0,0.07); }
 }
 
 /* ===== Quota (جایگاه) variant — Figma 4361:203980 (desktop) / 4361:204529 (mobile) ===== */
-.join-modal-card--quota { max-width: min(1061.5px, calc(100vw - 32px)); }
+.join-modal-card--quota { max-width: min(1061.5px, calc(100vw - 32px)); margin: auto 0; }
+/* flex-start + margin:auto centres the card when it fits and keeps its top reachable when it doesn't */
+.join-modal-overlay:has(.join-modal-card--quota) { align-items: flex-start; }
 .join-modal-card--quota .join-modal-header { padding: 8px; border-bottom: 0; }
 .join-modal-card--quota .join-modal-title { padding-right: 8px; font-size: 16px; line-height: 24px; }
 .join-modal-card--quota .join-modal-close,
@@ -2084,6 +2094,7 @@ body.light-mode .join-modal-card--quota .join-modal-close { width: 44px; height:
 body.light-mode .join-modal-card--quota .join-modal-close:hover { background: rgba(0,0,0,0.06); }
 
 .join-modal-main { display: flex; }
+.join-modal-main > .join-modal-body { flex: 1 1 auto; min-width: 0; } /* single-ticket modal: full width */
 .join-modal-card--quota .join-modal-main { align-items: flex-start; padding: 0 0 24px 24px; }
 .join-modal-card--quota .join-modal-body {
     flex: 0 0 455px;
@@ -2262,7 +2273,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
         overflow: hidden;
     }
     body.light-mode .join-quota-help-inner { background: var(--join-modal-bg); }
-    .join-quota-help-header { padding: 4px 8px 4px 4px; }
+    .join-quota-help-header { padding: 4px 16px 4px 4px; }
     .join-quota-help-title { font-size: 14px; line-height: 20px; }
     .join-quota-help-close { display: flex; width: 44px; height: 44px; background: transparent; }
     /* mobile order: image, then text */
@@ -2277,7 +2288,6 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     .join-modal-card--quota .join-modal-desc { font-size: 14px; line-height: 20px; }
     .join-modal-card--quota .join-quota-summary { gap: 16px; }
     .join-modal-card--quota .join-modal-info { font-size: 11px; line-height: 14px; }
-    .join-modal-card--quota .join-modal-body { max-height: calc(100vh - 100px); overflow-y: auto; }
 }
 
 @media (max-width: 576px) {
@@ -2294,6 +2304,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     const quotaPrices   = @json($quotaPrices);     // price of each extra جایگاه, in order
     const ownedTickets  = {{ (int) $competition->checkRetries() }};
     const walletBalance = {{ (int) $walletBalance }};
+    const userWallet    = {{ (int) $userWallet }};      // main wallet only (gift wallet isn't used in combined payment)
     const hasQuota      = quotaPrices.length > 0;
     const exhaustedMsg  = 'سهمیه شما برای این مسابقه به پایان رسیده است';
 
@@ -2315,8 +2326,9 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
         document.getElementById('joinFinalPrice').textContent = fmt(total);
 
         if (hasQuota) {
-            document.getElementById('joinQuotaCount').textContent = quotaCount.toLocaleString('fa-IR');
-            document.getElementById('joinSummaryCount').textContent = quotaCount.toLocaleString('fa-IR');
+            const shownCount = unitPrices.length ? quotaCount : 0;
+            document.getElementById('joinQuotaCount').textContent = shownCount.toLocaleString('fa-IR');
+            document.getElementById('joinSummaryCount').textContent = shownCount.toLocaleString('fa-IR');
             document.getElementById('joinQuotaDec').disabled = quotaCount <= 1;
             document.getElementById('joinQuotaInc').disabled = quotaCount >= unitPrices.length;
 
@@ -2327,16 +2339,32 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
             document.getElementById('joinSummaryUnit').textContent = fmt(shown[shown.length - 1] || 0);
         }
 
-        // Wallet can only be used when it covers the selected total
-        const canUseWallet = walletBalance >= total;
+        // A wallet that covers the total pays it all; otherwise the main wallet pays what it can
+        // and the rest goes through the gateway (combined payment)
+        const coversTotal = walletBalance >= total;
+        const canUseWallet = coversTotal || userWallet > 0;
         const check = document.getElementById('walletPayCheck');
         if (canUseWallet && check.disabled) check.checked = true;
         if (!canUseWallet) check.checked = false;
         check.disabled = !canUseWallet;
         const balance = document.getElementById('joinWalletBalance');
-        balance.classList.toggle('join-wallet-balance--ok', canUseWallet);
-        balance.classList.toggle('join-wallet-balance--low', !canUseWallet);
+        balance.classList.toggle('join-wallet-balance--ok', coversTotal);
+        balance.classList.toggle('join-wallet-balance--low', !coversTotal);
+        renderWalletSplit();
     }
+
+    function renderWalletSplit() {
+        const total = currentTotal();
+        const split = document.getElementById('joinWalletSplit');
+        const combined = document.getElementById('walletPayCheck').checked && walletBalance < total && total > 0;
+        split.style.display = combined ? '' : 'none';
+        if (combined) {
+            const fromWallet = Math.min(userWallet, total);
+            split.textContent = fmt(fromWallet) + ' تومان از کیف پول کسر و ' + fmt(total - fromWallet) + ' تومان (به‌علاوه کارمزد درگاه) آنلاین پرداخت می‌شود.';
+        }
+    }
+
+    document.getElementById('walletPayCheck').addEventListener('change', renderWalletSplit);
 
     window.changeQuota = function (delta) {
         quotaCount = Math.min(Math.max(quotaCount + delta, 1), Math.max(unitPrices.length, 1));
