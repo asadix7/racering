@@ -1,6 +1,12 @@
 <div data-tabc="apps-b2" data-parent="popular">
     @php
-        $resultSeasons = collect($matches)->sortBy(function ($season) {
+        // Read the `step` column directly: LeagueMatch has no such column but defines a step()
+        // method, so data_get()/magic access would try to resolve it as a relationship and throw.
+        $matchStep = fn ($match) => $match instanceof \Illuminate\Database\Eloquent\Model
+            ? ($match->getAttributes()['step'] ?? null)
+            : data_get($match, 'step');
+
+        $resultSeasons = collect($matches)->sortBy(function ($season) use ($matchStep) {
             $isThirdPlaceSeason = $season->contains(
                 fn ($match) => (bool) data_get($match, 'is_third_place', false)
             );
@@ -9,11 +15,7 @@
                 return PHP_INT_MAX;
             }
 
-            return (int) data_get(
-                $season->first(),
-                'step',
-                data_get($season->first(), 'leagueWeeks.week', 0)
-            );
+            return (int) ($matchStep($season->first()) ?? data_get($season->first(), 'leagueWeeks.week', 0));
         })->values();
 
         $resultFinalSeasonIndex = $resultSeasons->keys()
@@ -36,7 +38,7 @@
                 $hasExplicitFinal = method_exists($firstMatch, 'isFinal')
                     ? $firstMatch->isFinal()
                     : (bool) data_get($firstMatch, 'is_final', false);
-                $isStepBasedSeason = !is_null(data_get($firstMatch, 'step'));
+                $isStepBasedSeason = !is_null($matchStep($firstMatch));
                 $isFinalSeason = !$isThirdPlaceSeason
                     && $isStepBasedSeason
                     && $season->count() === 1

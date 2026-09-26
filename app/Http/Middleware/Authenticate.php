@@ -15,7 +15,7 @@ class Authenticate extends Middleware
     protected function redirectTo($request)
     {
         if (!$request->expectsJson()) {
-            return route('login', ['redirect' => $request->url()]);
+            return route('login', ['redirect' => $request->fullUrl()]); // keep the query (e.g. chats?chat_id=User_5)
         }
     }
 }

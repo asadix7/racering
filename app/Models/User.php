@@ -785,7 +785,8 @@ class User extends Authenticatable implements JWTSubject
 
     public function chatUrl()
     {
-        return route('chats', ['user' => $this->id]);
+        // chats.js opens a conversation from ?chat_id=<MorphType>_<id>
+        return route('chats', ['chat_id' => "User_{$this->id}"]);
     }
 
     public function isOnYourBlockList($user_id)

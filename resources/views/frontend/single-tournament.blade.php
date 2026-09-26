@@ -269,7 +269,7 @@
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
             grid-area: actionbar;
             width: 73px;
-            height: 240px;
+            min-height: 240px;
             padding: 14px 0;
             display: flex;
             flex-direction: column;
@@ -1457,6 +1457,16 @@
                         <img class="action-icon--dark" src="{{ asset('assets/img/share-icons/code-dark.svg') }}" alt="" aria-hidden="true">
                         <img class="action-icon--light" src="{{ asset('assets/img/share-icons/code-light.svg') }}" alt="" aria-hidden="true">
                     </a>
+                    <a href="javascript:void(0)" class="action-btn" onclick="takeScreenshot()" title="اسکرین‌شات">
+                        <img class="action-icon--dark" src="{{ asset('assets/img/share-icons/camera-dark.svg') }}" alt="" aria-hidden="true">
+                        <img class="action-icon--light" src="{{ asset('assets/img/share-icons/camera-light.svg') }}" alt="" aria-hidden="true">
+                    </a>
+                    @if($matches->count() > 0)
+                        <a href="javascript:void(0)" class="action-btn" onclick="printBracket()" title="چاپ براکت">
+                            <img class="action-icon--dark" src="{{ asset('assets/img/share-icons/printer-dark.svg') }}" alt="" aria-hidden="true">
+                            <img class="action-icon--light" src="{{ asset('assets/img/share-icons/printer-light.svg') }}" alt="" aria-hidden="true">
+                        </a>
+                    @endif
                     <a href="{{ route('dashboard.tickets.create', ['type' => 'report', 'competition_id' => "AT{$competition->id}"]) }}" title="گزارش" class="action-btn action-btn--danger">
                         <img class="action-icon--dark" src="{{ asset('assets/img/share-icons/warning-dark.svg') }}" alt="" aria-hidden="true">
                         <img class="action-icon--light" src="{{ asset('assets/img/share-icons/warning-light.svg') }}" alt="" aria-hidden="true">
@@ -1543,8 +1553,13 @@
 
 {{-- =================== COMPETITION JOIN MODAL =================== --}}
 @auth
+@php
+    $quotaMeta   = $competition->retryChances();
+    $quotaPrices = $quotaMeta ? array_values(array_map('intval', (array) json_decode($quotaMeta->value, true))) : [];
+    $hasQuota    = !empty($quotaPrices);
+@endphp
 <div id="joinCompetitionModal" class="join-modal-overlay" style="display:none;" onclick="handleOverlayClick(event)">
-    <div class="join-modal-card" dir="rtl">
+    <div class="join-modal-card {{ $hasQuota ? 'join-modal-card--quota' : '' }}" dir="rtl">
         {{-- Header --}}
         <div class="join-modal-header">
             <span class="join-modal-title">شرکت در مسابقه</span>
@@ -1555,10 +1570,12 @@
             </button>
         </div>
 
+        <div class="join-modal-main">
         {{-- Body --}}
         <div class="join-modal-body">
             <p class="join-modal-desc">برای شرکت در مسابقه باید بلیط تهیه کنید.</p>
 
+            @unless($hasQuota)
             {{-- Price Box --}}
             <div class="join-price-box">
                 <span class="join-price-label">مبلغ نهایی</span>
@@ -1567,6 +1584,7 @@
                     <span class="join-price-currency">تومان</span>
                 </div>
             </div>
+            @endunless
 
             {{-- Wallet Payment --}}
             <div class="join-wallet-section">
@@ -1580,7 +1598,7 @@
                         </div>
                         <label class="join-wallet-label" for="walletPayCheck">پرداخت از کیف پول</label>
                     </div>
-                    <div class="join-wallet-balance {{ $canPayedWithWallet ? 'join-wallet-balance--ok' : 'join-wallet-balance--low' }}">
+                    <div id="joinWalletBalance" class="join-wallet-balance {{ $canPayedWithWallet ? 'join-wallet-balance--ok' : 'join-wallet-balance--low' }}">
                         <span class="join-wallet-balance-label">موجودی:</span>
                         <span class="join-wallet-balance-amount">{{ number_format($walletBalance) }}</span>
                         <span class="join-wallet-balance-currency">تومان</span>
@@ -1610,6 +1628,46 @@
                 </div>
             </div>
 
+            @if($hasQuota)
+            <hr class="join-quota-divider">
+
+            {{-- Quota (جایگاه) stepper --}}
+            <div class="join-quota">
+                <div class="join-quota-title">
+                    <span>تعداد جایگاه‌ها</span>
+                    <button type="button" class="join-quota-help" onclick="toggleQuotaHelp(true)" aria-label="جایگاه چیست؟">
+                        <img src="{{ asset('assets/img/icons/info-square-blue.svg') }}" width="19.5" height="19.5" alt="">
+                    </button>
+                </div>
+                <div class="join-quota-stepper">
+                    <button type="button" id="joinQuotaInc" class="join-quota-btn" onclick="changeQuota(1)" aria-label="افزایش">
+                        <img class="icon-dark" src="{{ asset('assets/img/icons/plus.svg') }}" width="20" height="20" alt="">
+                        <img class="icon-light" src="{{ asset('assets/img/icons/plus-light.svg') }}" width="20" height="20" alt="">
+                    </button>
+                    <div class="join-quota-value"><span id="joinQuotaCount">1</span></div>
+                    <button type="button" id="joinQuotaDec" class="join-quota-btn" onclick="changeQuota(-1)" aria-label="کاهش">
+                        <img class="icon-dark" src="{{ asset('assets/img/icons/minus.svg') }}" width="20" height="20" alt="">
+                        <img class="icon-light" src="{{ asset('assets/img/icons/minus-light.svg') }}" width="20" height="20" alt="">
+                    </button>
+                </div>
+            </div>
+
+            <div class="join-quota-summary">
+                <div class="join-quota-summary-row">
+                    <span class="join-quota-summary-label">تعداد</span>
+                    <span id="joinSummaryCount" class="join-quota-summary-value">1</span>
+                </div>
+                <div class="join-quota-summary-row">
+                    <span id="joinSummaryUnitLabel" class="join-quota-summary-label">هزینه هر جایگاه</span>
+                    <span class="join-quota-summary-value"><span id="joinSummaryUnit"></span> تومان</span>
+                </div>
+                <div class="join-quota-summary-row">
+                    <span class="join-quota-summary-label">هزینه نهایی</span>
+                    <span class="join-quota-summary-value"><span id="joinFinalPrice"></span> تومان</span>
+                </div>
+            </div>
+            @endif
+
             {{-- Submit --}}
             <button type="button" id="joinSubmitBtn" class="join-submit-btn" onclick="submitJoinCompetition()">
                 پرداخت و ثبت نام
@@ -1617,11 +1675,36 @@
 
             {{-- Info --}}
             <div class="join-modal-info">
+                @if($hasQuota)
+                    <img src="{{ asset('assets/img/icons/info-square-green.svg') }}" width="19.5" height="19.5" alt="">
+                @else
                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <path d="M10 10.833V10M10 7.5H10.008M17.5 10C17.5 14.142 14.142 17.5 10 17.5C5.858 17.5 2.5 14.142 2.5 10C2.5 5.858 5.858 2.5 10 2.5C14.142 2.5 17.5 5.858 17.5 10Z" stroke="#00b442" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
+                @endif
                 <span>بعد از خرید، بلافاصله به لیست شرکت کنندگان اضافه خواهید شد</span>
             </div>
+        </div>
+
+        @if($hasQuota)
+        {{-- جایگاه چیست؟ — side card on desktop, popup (via info icon) on mobile --}}
+        <div id="joinQuotaHelp" class="join-quota-help-card" onclick="if (event.target === this) toggleQuotaHelp(false)">
+            <div class="join-quota-help-inner">
+                <div class="join-quota-help-header">
+                    <span class="join-quota-help-title">جایگاه چیست؟</span>
+                    <button type="button" class="join-modal-close join-quota-help-close" onclick="toggleQuotaHelp(false)" aria-label="بستن">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="join-quota-help-text">هر سهم یک ثبت‌نام مستقل در مسابقه است. با خرید ۲ سهم، نام شما دو بار در براکت مسابقه قرار می‌گیرد و هر کدام به‌صورت جداگانه رقابت می‌کنند.</p>
+                <div class="join-quota-help-img">
+                    <img src="{{ asset('assets/img/quota-bracket.png') }}" alt="نمونه براکت با دو جایگاه">
+                </div>
+            </div>
+        </div>
+        @endif
         </div>
     </div>
 </div>
@@ -1831,23 +1914,31 @@ body.light-mode .join-price-box { background: rgba(65,70,81,0.08); }
 
 .join-checkbox-wrapper {
     position: relative;
-    width: 18px;
-    height: 18px;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
 }
-.join-checkbox {
+/* Qualified selector: the global `input[type=checkbox]` theme rule (style.css) would otherwise
+   make the input position:relative + 21px wide and push the visual box onto the next line. */
+.join-checkbox-wrapper input.join-checkbox {
     position: absolute;
+    inset: 0;
+    z-index: 1;
     opacity: 0;
     width: 100%;
     height: 100%;
     cursor: pointer;
     margin: 0;
+    border: 0;
+    background: none;
 }
+.join-checkbox-wrapper input.join-checkbox::after { display: none; }
 .join-checkbox-box {
     display: block;
-    width: 18px;
-    height: 18px;
-    border: 1.5px solid rgba(255,255,255,0.3);
-    border-radius: 3px;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #a4a7ae;
+    border-radius: 2px;
     background: transparent;
     transition: background 0.15s, border-color 0.15s;
 }
@@ -1866,7 +1957,8 @@ body.light-mode .join-checkbox-box { border-color: rgba(0,0,0,0.3); }
     align-items: center;
     gap: 4px;
     font-size: 12px;
-    padding-left: 26px; /* RTL: indent from the logical end (physical left = checkbox side) */
+    line-height: 19px;
+    padding-right: 25px; /* RTL: indent past the checkbox so the balance lines up under the label */
 }
 .join-wallet-balance--ok .join-wallet-balance-amount,
 .join-wallet-balance--ok .join-wallet-balance-currency { color: #00b442; font-weight: 700; }
@@ -1982,9 +2074,215 @@ body.light-mode .join-discount-cancel { background: rgba(0,0,0,0.07); }
     text-align: right;
 }
 
+/* ===== Quota (جایگاه) variant — Figma 4361:203980 (desktop) / 4361:204529 (mobile) ===== */
+.join-modal-card--quota { max-width: min(1061.5px, calc(100vw - 32px)); }
+.join-modal-card--quota .join-modal-header { padding: 8px; border-bottom: 0; }
+.join-modal-card--quota .join-modal-title { padding-right: 8px; font-size: 16px; line-height: 24px; }
+.join-modal-card--quota .join-modal-close,
+body.light-mode .join-modal-card--quota .join-modal-close { width: 44px; height: 44px; background: transparent; }
+.join-modal-card--quota .join-modal-close:hover { background: rgba(255,255,255,0.08); }
+body.light-mode .join-modal-card--quota .join-modal-close:hover { background: rgba(0,0,0,0.06); }
+
+.join-modal-main { display: flex; }
+.join-modal-card--quota .join-modal-main { align-items: flex-start; padding: 0 0 24px 24px; }
+.join-modal-card--quota .join-modal-body {
+    flex: 0 0 455px;
+    padding: 24px 24px 0;
+    gap: 24px;
+}
+.join-modal-card--quota .join-modal-desc { font-size: 16px; line-height: 24px; }
+.join-modal-card--quota .join-wallet-section { gap: 8px; }
+.join-modal-card--quota .join-wallet-row { gap: 2px; }
+.join-modal-card--quota .join-wallet-label { font-size: 14px; line-height: 20px; }
+.join-modal-card--quota .join-discount-trigger {
+    align-items: center;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+    line-height: 18px;
+}
+.join-modal-card--quota .join-wallet-balance-amount { font-weight: 700; line-height: 18px; }
+.join-modal-card--quota .join-wallet-balance-currency { font-weight: 400; }
+.join-modal-card--quota .join-modal-info { font-size: 14px; line-height: 20px; color: var(--text-color-primary); }
+.join-modal-card--quota .join-modal-info img { flex-shrink: 0; margin: 2.25px; }
+
+.join-quota-divider {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    opacity: 1;
+}
+body.light-mode .join-quota-divider { border-top-color: rgba(0,0,0,0.07); }
+
+.join-quota { display: flex; flex-direction: column; gap: 8px; }
+.join-quota-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--text-color-muted);
+}
+.join-quota-help {
+    display: none; /* mobile only — desktop shows the explanation card beside the form */
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.join-quota-stepper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.join-quota-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    background: rgba(65,70,81,0.15);
+    cursor: pointer;
+    transition: background 0.15s, opacity 0.15s;
+}
+.join-quota-btn:hover:not(:disabled) { background: rgba(65,70,81,0.3); }
+.join-quota-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+body.light-mode .join-quota-btn { border-color: transparent; background: rgba(65,70,81,0.1); }
+body.light-mode .join-quota-btn:hover:not(:disabled) { background: rgba(65,70,81,0.18); }
+.join-quota-btn .icon-light,
+body.light-mode .join-quota-btn .icon-dark { display: none; }
+body.light-mode .join-quota-btn .icon-light { display: block; }
+
+.join-quota-value {
+    width: 166px;
+    padding: 8px 20px 0;
+    display: flex;
+    justify-content: center;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 38px;
+    color: var(--text-color-primary);
+    text-shadow: 0 0 16px #fff;
+}
+
+.join-quota-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px 24px 20px;
+    border-radius: 12px;
+    background: rgba(65,70,81,0.15);
+    font-size: 14px;
+    line-height: 20px;
+    white-space: nowrap;
+}
+body.light-mode .join-quota-summary { background: rgba(65,70,81,0.1); }
+.join-quota-summary-row { display: flex; align-items: center; justify-content: space-between; }
+.join-quota-summary-label { color: var(--text-color-muted); }
+.join-quota-summary-value { font-weight: 600; color: var(--text-color-primary); }
+
+.join-quota-help-card {
+    order: 1; /* RTL row: after the form = physical left */
+    flex: 0 0 582.5px;
+    min-width: 0;
+}
+.join-quota-help-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 24px;
+    border: 1px solid var(--join-modal-border, rgba(255,255,255,0.1));
+    border-radius: 18px;
+}
+body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
+.join-quota-help-header { display: flex; align-items: center; justify-content: space-between; }
+.join-quota-help-title {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--text-color-primary);
+}
+.join-quota-help-close { display: none; }
+.join-quota-help-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text-color-primary);
+    text-align: right;
+}
+/* Figma crops the source image: 104.54% × 112.71%, offset -2.3% / -5.34% */
+.join-quota-help-img {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 534.5 / 247.88;
+    overflow: hidden;
+}
+.join-quota-help-img img {
+    position: absolute;
+    left: -2.3%;
+    top: -5.34%;
+    width: 104.54%;
+    height: 112.71%;
+    max-width: none;
+}
+
+@media (max-width: 1100px) {
+    .join-modal-card--quota { max-width: min(455px, calc(100vw - 32px)); }
+    .join-modal-card--quota .join-modal-main { padding: 0; }
+    .join-modal-card--quota .join-modal-body { flex: 1 1 auto; min-width: 0; padding: 8px 24px 24px; gap: 16px; }
+    .join-quota-help { display: inline-flex; }
+    .join-quota-help-card {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 9001;
+        align-items: center;
+        justify-content: center;
+        padding: 16px 28px;
+        background: rgba(10, 11, 13, 0.65);
+    }
+    .join-quota-help-card.show { display: flex; }
+    .join-quota-help-inner {
+        width: 100%;
+        max-width: 334px;
+        gap: 16px;
+        padding: 0 0 24px;
+        border: 0;
+        border-radius: 20px;
+        background: var(--join-modal-bg, rgba(22, 25, 34, 0.92));
+        overflow: hidden;
+    }
+    body.light-mode .join-quota-help-inner { background: var(--join-modal-bg); }
+    .join-quota-help-header { padding: 4px 8px 4px 4px; }
+    .join-quota-help-title { font-size: 14px; line-height: 20px; }
+    .join-quota-help-close { display: flex; width: 44px; height: 44px; background: transparent; }
+    /* mobile order: image, then text */
+    .join-quota-help-img { order: 1; width: 320px; max-width: calc(100% - 14px); margin: 0 auto; border-radius: 8px; }
+    .join-quota-help-text { order: 2; padding: 0 16px; font-size: 12px; line-height: 19px; }
+}
+
 @media (max-width: 576px) {
-    .join-modal-card { border-radius: 20px 20px 0 0; }
-    .join-modal-overlay { align-items: flex-end; padding: 0; }
+    .join-modal-card--quota { max-width: 334px; border-radius: 20px; }
+    .join-modal-card--quota .join-modal-header { padding: 4px; }
+    .join-modal-card--quota .join-modal-title { font-size: 14px; line-height: 20px; }
+    .join-modal-card--quota .join-modal-desc { font-size: 14px; line-height: 20px; }
+    .join-modal-card--quota .join-quota-summary { gap: 16px; }
+    .join-modal-card--quota .join-modal-info { font-size: 11px; line-height: 14px; }
+    .join-modal-card--quota .join-modal-body { max-height: calc(100vh - 100px); overflow-y: auto; }
+}
+
+@media (max-width: 576px) {
+    .join-modal-card:not(.join-modal-card--quota) { border-radius: 20px 20px 0 0; }
+    .join-modal-overlay:not(:has(.join-modal-card--quota)) { align-items: flex-end; padding: 0; }
     .join-price-number { font-size: 22px; }
 }
 </style>
@@ -1992,8 +2290,63 @@ body.light-mode .join-discount-cancel { background: rgba(0,0,0,0.07); }
 @auth
 <script>
 (function () {
-    const competitionId    = {{ $competition->id }};
-    const competitionPrice = {{ $competition->price() }};
+    const basePrice     = {{ (int) $competition->price() }};
+    const quotaPrices   = @json($quotaPrices);     // price of each extra جایگاه, in order
+    const ownedTickets  = {{ (int) $competition->checkRetries() }};
+    const walletBalance = {{ (int) $walletBalance }};
+    const hasQuota      = quotaPrices.length > 0;
+    const exhaustedMsg  = 'سهمیه شما برای این مسابقه به پایان رسیده است';
+
+    // Price of each purchasable جایگاه. A first-time buyer pays the entry price for the first one
+    // and quotaPrices[i] for each extra; someone already registered can only buy their next one.
+    const unitPrices = ownedTickets === 0
+        ? [basePrice].concat(quotaPrices)
+        : (quotaPrices[ownedTickets - 1] !== undefined ? [quotaPrices[ownedTickets - 1]] : []);
+    let quotaCount = 1;
+
+    const fmt = n => Number(n).toLocaleString('en-US');
+
+    function currentTotal() {
+        return unitPrices.slice(0, quotaCount).reduce((a, b) => a + b, 0);
+    }
+
+    function renderPrice() {
+        const total = currentTotal();
+        document.getElementById('joinFinalPrice').textContent = fmt(total);
+
+        if (hasQuota) {
+            document.getElementById('joinQuotaCount').textContent = quotaCount.toLocaleString('fa-IR');
+            document.getElementById('joinSummaryCount').textContent = quotaCount.toLocaleString('fa-IR');
+            document.getElementById('joinQuotaDec').disabled = quotaCount <= 1;
+            document.getElementById('joinQuotaInc').disabled = quotaCount >= unitPrices.length;
+
+            const shown = unitPrices.slice(0, quotaCount);
+            const uniform = shown.every(p => p === shown[0]);
+            document.getElementById('joinSummaryUnitLabel').textContent =
+                uniform ? 'هزینه هر جایگاه' : 'هزینه جایگاه ' + quotaCount.toLocaleString('fa-IR');
+            document.getElementById('joinSummaryUnit').textContent = fmt(shown[shown.length - 1] || 0);
+        }
+
+        // Wallet can only be used when it covers the selected total
+        const canUseWallet = walletBalance >= total;
+        const check = document.getElementById('walletPayCheck');
+        if (canUseWallet && check.disabled) check.checked = true;
+        if (!canUseWallet) check.checked = false;
+        check.disabled = !canUseWallet;
+        const balance = document.getElementById('joinWalletBalance');
+        balance.classList.toggle('join-wallet-balance--ok', canUseWallet);
+        balance.classList.toggle('join-wallet-balance--low', !canUseWallet);
+    }
+
+    window.changeQuota = function (delta) {
+        quotaCount = Math.min(Math.max(quotaCount + delta, 1), Math.max(unitPrices.length, 1));
+        renderPrice();
+    };
+
+    window.toggleQuotaHelp = function (show) {
+        const help = document.getElementById('joinQuotaHelp');
+        if (help) help.classList.toggle('show', show);
+    };
 
     window.openJoinModal = function () {
         document.getElementById('joinCompetitionModal').style.display = 'flex';
@@ -2026,7 +2379,7 @@ body.light-mode .join-discount-cancel { background: rgba(0,0,0,0.07); }
         const code = document.getElementById('joinDiscountInput').value.trim();
         if (!code) return;
 
-        const params = new URLSearchParams({ name: code, amount: competitionPrice });
+        const params = new URLSearchParams({ name: code, amount: currentTotal() });
         fetch('/checkoff?' + params.toString(), {
             method: 'GET',
             headers: {
@@ -2062,15 +2415,16 @@ body.light-mode .join-discount-cancel { background: rgba(0,0,0,0.07); }
         const discountInput = document.getElementById('joinDiscountInput');
         const couponCode = discountInput.value.trim();
 
+        // Goes through the competition "ticket" action (BuyTicketCommand), which validates the
+        // quota and computes the amount server-side. retries = extra جایگاه on top of the first.
         const payload = {
-            amount: competitionPrice,
-            orderable_type: 'Competitions',
-            orderable_id: competitionId,
+            action: 'ticket',
             wallet: useWallet ? 1 : 0,
+            retries: ownedTickets === 0 ? quotaCount - 1 : 0,
         };
         if (couponCode) payload.coupon = couponCode;
 
-        fetch('/api/pay', {
+        fetch('{{ route('competitions.single.action', $competition->id) }}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -2082,7 +2436,9 @@ body.light-mode .join-discount-cancel { background: rgba(0,0,0,0.07); }
         .then(r => r.json())
         .then(data => {
             if (data.ok) {
-                if (data.result && data.result.action) {
+                // Only a gateway RedirectionForm carries method/inputs; wallet and free orders
+                // also return an `action` (a GET page), which must not be POSTed to.
+                if (data.result && data.result.action && data.result.inputs) {
                     // redirect to payment gateway
                     const form = data.result;
                     const f = document.createElement('form');
@@ -2114,16 +2470,16 @@ body.light-mode .join-discount-cancel { background: rgba(0,0,0,0.07); }
     };
 
     function resetModal() {
-        appliedDiscount = null;
-        discountId = null;
-        document.getElementById('joinFinalPrice').textContent = '{{ number_format($competition->price()) }}';
+        quotaCount = 1;
+        toggleQuotaHelp(false);
+        renderPrice();
         document.getElementById('joinDiscountInput').value = '';
         document.getElementById('joinDiscountToggle').style.display = 'none';
         document.getElementById('joinDiscountBtn').style.display = 'inline-flex';
         document.getElementById('joinDiscountApplied').style.display = 'none';
         const btn = document.getElementById('joinSubmitBtn');
-        btn.disabled = false;
-        btn.textContent = 'پرداخت و ثبت نام';
+        btn.disabled = unitPrices.length === 0;
+        btn.textContent = unitPrices.length === 0 ? exhaustedMsg : 'پرداخت و ثبت نام';
     }
 
     document.addEventListener('keydown', function (e) {

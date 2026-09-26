@@ -4216,7 +4216,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
 
         function takeScreenshot() {
             showLoader();
-            const div1 = document.getElementById('tournament-information');
+            const div1 = document.querySelector('.hero-tournament-section');
 
 
             const elements = [...document.querySelectorAll('[data-tabc^="apps-"]')]
@@ -4233,18 +4233,14 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
             // temp.style.direction = 'rtl';
             // temp.style.fontFamily = 'Vazirmatn, Tahoma, sans-serif';
 
-// Clone divs
-            const clone1 = div1.cloneNode(true)
-            const el = clone1.querySelector('#map');
-            el?.remove();
-            const clone2 = div2.cloneNode(true);
-
-// ✅ Add margin BETWEEN divs
-            clone1.style.marginBottom = '20px';          // vertical spacing
-// OR: clone1.style.marginLeft = '20px';     // horizontal spacing
-
-            temp.appendChild(clone1);
-            temp.appendChild(clone2);
+// Clone divs (hero without its action rail, then the active tab)
+            if (div1) {
+                const clone1 = div1.cloneNode(true);
+                clone1.querySelector('.floating-action-bar')?.remove();
+                clone1.style.marginBottom = '20px';
+                temp.appendChild(clone1);
+            }
+            if (div2) temp.appendChild(div2.cloneNode(true));
 
 // must be in DOM
             document.body.appendChild(temp);
@@ -4257,6 +4253,9 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                 link.click();
 
                 document.body.removeChild(temp); // cleanup
+                closeLoader();
+            }).catch(() => {
+                document.body.removeChild(temp);
                 closeLoader();
             });
 

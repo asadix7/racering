@@ -107,7 +107,7 @@ class LoginController extends Controller
         $request->request->add([$credentials['dataType'] => $login]);
         $validator = Validator::make($request->all(), $validations);
         if ($validator->fails()) {
-            return view('auth.login', ['errors' => $validator->messages()]);
+            return back()->withErrors($validator)->withInput();
         } else {
             $request->session()->put('credentials', $credentials);
             $redirectUrl = request()->query('redirect'); // Get the value of the 'redirect' query parameter

@@ -60,7 +60,7 @@
             display: flex;
             flex-direction: row;
             align-items: center;
-            justify-content: flex-end;
+            justify-content: flex-start;
             gap: 8px;
             min-width: 0;
         }
@@ -69,10 +69,13 @@
             display: flex;
             flex-direction: column;
             gap: 4px;
-            align-items: flex-end;
+            align-items: flex-start;
         }
 
         .competition-ranking-skin .ranking-mobile-player-name {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
             font-size: 12px;
             font-weight: 600;
             line-height: 18px;
@@ -89,6 +92,12 @@
             white-space: nowrap;
             text-align: right;
             direction: ltr;
+        }
+
+        .competition-ranking-skin .ranking-mobile-player-name .icon-blue-tick {
+            color: #1570ef;
+            font-size: 14px;
+            flex-shrink: 0;
         }
 
         .competition-ranking-skin .ranking-mobile-avatar {
@@ -252,11 +261,14 @@
                             <img class="ranking-mobile-rank-arrow" src="{{ asset('assets/img/arrow-rank-up.svg') }}" alt="">
                         </div>
                         <div class="ranking-mobile-player">
+                            <img class="ranking-mobile-avatar" src="{{ $participantUser->avatar() }}" alt="{{ $participant['participant']->displayName() }}" onerror="this.src='/assets/img/default.jpg'">
                             <div class="ranking-mobile-player-info">
-                                <span class="ranking-mobile-player-name">{{ $participant['participant']->displayName() }}</span>
+                                <span class="ranking-mobile-player-name">
+                                    @if($participantUser && method_exists($participantUser, 'blueTick') && $participantUser->blueTick())<i class="icon-blue-tick"></i>@endif
+                                    <bdi>{{ $participant['participant']->displayName() }}</bdi>
+                                </span>
                                 <span class="ranking-mobile-player-username">{{ '@' . ($participantUser->username ?? '') }}</span>
                             </div>
-                            <img class="ranking-mobile-avatar" src="{{ $participantUser->avatar() }}" alt="{{ $participant['participant']->displayName() }}" onerror="this.src='/assets/img/default.jpg'">
                         </div>
                     </div>
                     <div class="ranking-mobile-points">
@@ -363,11 +375,14 @@
                                 <img class="ranking-mobile-rank-arrow" src="{{ asset('assets/img/arrow-rank-up.svg') }}" alt="">
                             </div>
                             <div class="ranking-mobile-player">
+                                <img class="ranking-mobile-avatar" src="{{ $participantUser->avatar() }}" alt="{{ $participant->displayName() }}" onerror="this.src='/assets/img/default.jpg'">
                                 <div class="ranking-mobile-player-info">
-                                    <span class="ranking-mobile-player-name">{{ $participant->displayName() }}</span>
+                                    <span class="ranking-mobile-player-name">
+                                        @if($participantUser && method_exists($participantUser, 'blueTick') && $participantUser->blueTick())<i class="icon-blue-tick"></i>@endif
+                                        <bdi>{{ $participant->displayName() }}</bdi>
+                                    </span>
                                     <span class="ranking-mobile-player-username">{{ '@' . ($participantUser->username ?? '') }}</span>
                                 </div>
-                                <img class="ranking-mobile-avatar" src="{{ $participantUser->avatar() }}" alt="{{ $participant->displayName() }}" onerror="this.src='/assets/img/default.jpg'">
                             </div>
                         </div>
                         <div class="ranking-mobile-points">

@@ -23,11 +23,11 @@
         ->withCount(['likes as likes_count' => function ($query) {
             $query->where('action', 'like');
         }])
-        ->orderByDesc('likes_count')
         ->latest()
         ->get();
 
     $totalComments = $model->comments()->where('publish', '1')->count();
+    $commentsPerPage = 10;
     $currentUser = auth()->user();
     $myAvatar = $currentUser ? ($currentUser->avatar() ?? '/assets/img/default.jpg') : '/assets/img/default.jpg';
     $myName = $currentUser ? $currentUser->displayName() : '';
@@ -498,6 +498,15 @@
         body.light-mode .user-comments-component .cm-nested {
             border-right-color: rgba(0, 0, 0, 0.06);
         }
+        .user-comments-component .dash-load-more__btn {
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 20px;
+            color: #CECFD2;
+        }
+        body.light-mode .user-comments-component .dash-load-more__btn { color: #181D27; }
+        .user-comments-component .dash-load-more__btn:hover { color: var(--color-primary, #DD293F); }
+
         .user-comments-component .cm-divider {
             height: 1px;
             background: radial-gradient(ellipse 100% 100% at 50% 50%, #cc8b8b 0%, rgba(184, 99, 99, 0.5) 50%, rgba(163, 59, 59, 0) 100%);
@@ -703,8 +712,8 @@
         <div class="user-comments-component__filter">
             <img src="{{ asset('assets/img/icons/comments-sort-down.svg') }}" alt="" class="user-comments-component__filter-icon">
             <select id="commentsSortSelect" aria-label="مرتب‌سازی دیدگاه‌ها">
-                <option value="popular" selected>محبوب‌ترین</option>
-                <option value="latest">جدیدترین</option>
+                <option value="latest" selected>جدیدترین</option>
+                <option value="popular">محبوب‌ترین</option>
                 <option value="oldest">قدیمی‌ترین</option>
             </select>
         </div>
@@ -720,6 +729,14 @@
                 <span>هنوز دیدگاهی برای این مسابقه ثبت نشده است. اولین نفری باشید که دیدگاه می‌گذارید!</span>
             </div>
         @endforelse
+    </div>
+
+    {{-- Load More (same control as the dashboard feed) --}}
+    <div class="dash-load-more" id="commentsLoadMoreWrap" @if($comments->count() <= $commentsPerPage) style="display:none;" @endif>
+        <button type="button" class="dash-load-more__btn" id="commentsLoadMoreBtn">
+            <span class="dash-load-more__text">مشاهده بیشتر</span>
+            <span class="dash-load-more__icon">↓</span>
+        </button>
     </div>
 </div>
 
@@ -902,10 +919,9 @@
                     }
                 } else {
                     $('#noCommentsMsg').remove();
-                    if ($('#commentsListWrapper .cm-card').length > 0) {
-                        $('#commentsListWrapper').prepend('<div class="cm-divider"></div>');
-                    }
                     $('#commentsListWrapper').prepend(card);
+                    visibleCount++;
+                    layoutComments();
                 }
 
                 const $total = $('#commentsTotalCounter');
@@ -1104,28 +1120,42 @@
         sendVote($(this), 'dislike');
     });
 
-    /* Filter comments */
+    /* Pagination + sorting: re-lay the top-level cards in order with one divider between
+       each pair, showing only the first `visibleCount` (load more reveals the next page). */
+    const PER_PAGE = {{ $commentsPerPage }};
+    let visibleCount = PER_PAGE;
+
+    function layoutComments(order) {
+        const $list = $('#commentsListWrapper');
+        const cards = order || $list.children('.cm-card').get();
+        $list.children('.cm-divider').remove();
+        cards.forEach(function (card, i) {
+            const hidden = i >= visibleCount;
+            if (i > 0) $('<div class="cm-divider"></div>').toggle(!hidden).appendTo($list);
+            $(card).toggle(!hidden).appendTo($list);
+        });
+        $('#commentsLoadMoreWrap').toggle(cards.length > visibleCount);
+    }
+
+    layoutComments();
+
+    $('#commentsLoadMoreBtn').on('click', function () {
+        visibleCount += PER_PAGE;
+        layoutComments();
+    });
+
     $('#commentsSortSelect').on('change', function () {
         const sort = $(this).val();
-        const $cards = $('#commentsListWrapper .cm-card:not(.cm-card--nested)');
-        if (!$cards.length) return;
+        const byId = (a, b) => (parseInt($(a).data('id')) || 0) - (parseInt($(b).data('id')) || 0);
+        const likes = el => parseInt($(el).find('.like-count').first().text()) || 0;
+        const cards = $('#commentsListWrapper').children('.cm-card').get();
+        if (!cards.length) return;
 
-        if (sort === 'oldest') {
-            $('#commentsListWrapper').append($cards.get().reverse());
-        } else if (sort === 'popular') {
-            const sorted = $cards.get().sort(function (a, b) {
-                const countA = parseInt($(a).find('.like-count').first().text()) || 0;
-                const countB = parseInt($(b).find('.like-count').first().text()) || 0;
-                return countB - countA;
-            });
-            $('#commentsListWrapper').append(sorted);
-        } else {
-            // latest
-            const sorted = $cards.get().sort(function (a, b) {
-                return (parseInt($(b).data('id')) || 0) - (parseInt($(a).data('id')) || 0);
-            });
-            $('#commentsListWrapper').append(sorted);
-        }
+        if (sort === 'oldest') cards.sort(byId);
+        else if (sort === 'popular') cards.sort((a, b) => likes(b) - likes(a) || byId(b, a));
+        else cards.sort((a, b) => byId(b, a));
+
+        layoutComments(cards);
     });
 })();
 </script>
