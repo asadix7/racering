@@ -216,6 +216,19 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
 
 
+    /**
+     * Returns [participant_id => rank_position (1-based)] for the podium.
+     * Strategies that have a proper dynamic ranking override this.
+     */
+    public function getRankedParticipantIds(Competition $competition): array
+    {
+        return $competition->participants()
+            ->whereNotNull('placement')
+            ->orderBy('placement', 'asc')
+            ->pluck('placement', 'id')
+            ->toArray();
+    }
+
     public function renderBaseRankingTabView(Competition $competition, Collection $matches, $params = []){
 
         $participants = $competition->participants()

@@ -70,7 +70,9 @@ body.light-mode .up-center {
     gap: 8px; margin-bottom: 20px;
     font-size: 16px; font-weight: 500; color: var(--txt, #f5f5f5);
 }
-.up-breadcrumb img { width: 20px; height: 20px; opacity: .6; }
+.up-breadcrumb__back { color: var(--txt-sub, #9aa0ac); text-decoration: none; display: flex; align-items: center; opacity: .7; }
+.up-breadcrumb__back:hover { opacity: 1; }
+.up-breadcrumb__back svg { width: 20px; height: 20px; }
 .up-breadcrumb a { color: var(--txt-sub, #9aa0ac); text-decoration: none; }
 
 /* Header */
@@ -296,9 +298,8 @@ body.light-mode .up-tab-btn.active {
 body.light-mode .up-breadcrumb {
     color: #181d27;
 }
-body.light-mode .up-breadcrumb a {
-    color: #414651;
-}
+body.light-mode .up-breadcrumb a { color: #414651; }
+body.light-mode .up-breadcrumb__back { color: #414651; }
 body.light-mode .up-user-name {
     color: #181d27;
 }
@@ -790,6 +791,9 @@ body.light-mode .up-empty-text {
     /* Competitions */
     .up-comp-grid { padding: 0 16px; }
 
+    /* Posts feed — same side gutter as the honors/competitions tabs */
+    .posts-feed-wrapper { padding: 0 16px; }
+
     /* ── Mobile more button ── */
     .up-mobile-more {
         width: 32px; height: 32px; border-radius: 8px;
@@ -1185,11 +1189,13 @@ body.light-mode .up-block-modal p { color: #2d3748; }
 
     {{-- Breadcrumb --}}
     <div class="up-breadcrumb">
-        <a href="{{ url()->previous() }}">
-            <img src="{{ asset('assets/img/profile-icons/icon-arrow-right.svg') }}" alt="">
+        <a href="{{ route('dashboard') }}" class="up-breadcrumb__back">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14.43 5.93L20.5 12L14.43 18.07" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M3.5 12H20.33" stroke="currentColor" stroke-width="1.5" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
         </a>
-      {{ $user->displayName(false) }}
-
+        {{ $user->displayName(false) }}
     </div>
 
     {{-- Header --}}
@@ -1707,6 +1713,12 @@ $(function () {
         $('.up-tab-pane').removeClass('active');
         $('.up-tab-btn[data-tab="' + urlTab + '"]').addClass('active');
         $('#up-tab-' + urlTab).addClass('active');
+        // Audio players inside a pane that was hidden (display:none) measured
+        // 0 width when the waveform script ran on load, so their bars never
+        // got drawn — the script's own resize handler redraws them correctly.
+        // Deferred because the waveform script (included further down the
+        // page) hasn't registered its resize listener yet at this point.
+        setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 0);
     }
 
     // ── Tab switch ──
@@ -1720,6 +1732,7 @@ $(function () {
         var url = new URL(window.location.href);
         url.searchParams.set('tab', tab);
         window.history.replaceState({}, '', url.toString());
+        window.dispatchEvent(new Event('resize'));
     });
 
     // ── More dropdown ──

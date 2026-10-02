@@ -123,6 +123,7 @@ class OrderService
             'payed' => $mustPaid,
             'real_amount' => $request->get("real_amount"),
             'isPro' => isset($request->tariffId) && isset($request->isPro),
+            'wallet_used' => (int) $request->get("wallet_used", 0),
         ];
         if ($request->filled('data')) {
             $orderData['invoice_details'] = $request->get('data');

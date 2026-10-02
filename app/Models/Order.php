@@ -36,6 +36,7 @@ class Order extends Model implements FinancialableInterface
         'created_at',
         'updated_at',
         'isPro',
+        'wallet_used',
     ];
 
 

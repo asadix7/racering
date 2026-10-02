@@ -1262,7 +1262,7 @@ body.light-mode .dashboard-sidebar-toggle {
     color: #e60077 !important;
 }
 .countdown {
-    direction: ltr;
+    /*direction: ltr;*/
     position: absolute;
     top: 0;
     left: 0;

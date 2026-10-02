@@ -83,7 +83,7 @@ class SetResultCompetitionCommand implements Command
                 'match_id'   => $match->id,
                 'statusText' => $match->status,
                             'result' => $match->result(),
-                'winner' => $match->winner()->displayName(),
+                'winner' => ($match->winner() === 'tie') ? 'مساوی' : $match->winner()->displayName(),
 
                 'is_end'     => $isEnd,
                 // اگر دکمه‌ها تغییر میکنند، HTML جدید دکمه را هم بفرستید
@@ -263,8 +263,8 @@ class SetResultCompetitionCommand implements Command
             case 1:
                 $type =  'h2h';
                 break;
-            case 2:
-                $type =  'ffa';
+            case 2: // league — each match is 1v1, treat as h2h
+                $type =  'h2h';
                 break;
             case 3:
                 $type =  'team';

@@ -12,25 +12,37 @@
             : json_decode($prizesMeta->value, true)
     )->values();
 
-    // Medals are the final, placement-specific award records. This matters when
-    // the same user enters with multiple quotas and owns more than one rank.
-    $medalParticipantsByPlacement = $competition->medals()
-        ->with('participant.participant')
-        ->latest('id')
-        ->get()
-        ->filter(fn ($medal) => !is_null($medal->participant) && !is_null($medal->placement))
-        ->unique(fn ($medal) => (int) $medal->placement)
-        ->mapWithKeys(fn ($medal) => [(int) $medal->placement => $medal->participant]);
-
-    // Keep legacy competitions without medal rows renderable.
-    $rankedParticipantsByPlacement = $medalParticipantsByPlacement->isNotEmpty()
-        ? $medalParticipantsByPlacement
-        : $competition->participants()
-            ->with('participant')
-            ->whereNotNull('placement')
-            ->orderBy('placement', 'asc')
+    // Build rankedParticipantsByPlacement from the dynamically computed ranking
+    // ($rankedParticipantIds comes from the controller via the strategy, same algo as leaderboard tab).
+    if (!empty($rankedParticipantIds ?? [])) {
+        $allParticipants = $competition->participants()->with('participant')->get()->keyBy('id');
+        $rankedParticipantsByPlacement = collect($rankedParticipantIds)
+            ->map(fn ($placement, $participantId) => [
+                'placement'   => $placement,
+                'participant' => $allParticipants->get($participantId),
+            ])
+            ->filter(fn ($row) => !is_null($row['participant']))
+            ->sortBy('placement')
+            ->mapWithKeys(fn ($row) => [(int) $row['placement'] => $row['participant']]);
+    } else {
+        // Fallback: medals table placement (legacy / elimination competitions)
+        $medalParticipantsByPlacement = $competition->medals()
+            ->with('participant.participant')
+            ->latest('id')
             ->get()
-            ->keyBy(fn ($participant) => (int) $participant->placement);
+            ->filter(fn ($medal) => !is_null($medal->participant) && !is_null($medal->placement))
+            ->unique(fn ($medal) => (int) $medal->placement)
+            ->mapWithKeys(fn ($medal) => [(int) $medal->placement => $medal->participant]);
+
+        $rankedParticipantsByPlacement = $medalParticipantsByPlacement->isNotEmpty()
+            ? $medalParticipantsByPlacement
+            : $competition->participants()
+                ->with('participant')
+                ->whereNotNull('placement')
+                ->orderBy('placement', 'asc')
+                ->get()
+                ->keyBy(fn ($participant) => (int) $participant->placement);
+    }
 
     $podiumOrder = [3, 1, 2];
     $podiumCards = collect($podiumOrder)->map(function ($placement) use ($rankedParticipantsByPlacement, $awardAmounts) {
@@ -2160,6 +2172,10 @@
         padding: 16px 18px;
     }
 
+    .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-stages__header::before {
+        display: none;
+    }
+
     .tournament-ranking-wrapper.tournament-leaderboard-figma .competition-stages__header + .ranking-tables {
         margin-bottom: 22px;
     }
@@ -3645,7 +3661,9 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
             };
 
             function openTournamentHashTab(shouldScroll) {
-                const tabName = tournamentHashTabs[window.location.hash];
+                const hash = window.location.hash;
+                const isCommentLink = hash.indexOf('#comment-') === 0;
+                const tabName = isCommentLink ? 'apps-b7' : tournamentHashTabs[hash];
                 const $tab = tabName ? $('[data-tab="' + tabName + '"]') : $();
 
                 if (!$tab.length) {
@@ -3653,6 +3671,18 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                 }
 
                 $tab.trigger('click');
+
+                if (isCommentLink) {
+                    setTimeout(function () {
+                        const $comment = $(hash);
+                        if ($comment.length) {
+                            $comment[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        } else if (shouldScroll) {
+                            document.getElementById('tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }, 300);
+                    return;
+                }
 
                 if (shouldScroll) {
                     document.getElementById('tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });

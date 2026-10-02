@@ -43,7 +43,7 @@
                 <span>{{ $competition->game()->name() }}</span>
             </div>
             <div class="competition-card__capacity">
-                <span style="direction: ltr">{{ $competition->remainingCapacity() }} / {{ $competition->capacity }}</span>
+                <span style="direction: ltr">{{ $competition->filledCapacity() }} / {{ $competition->capacity }}</span>
                 <svg class="card-meta-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                     <path d="M12 4.77334C11.96 4.76667 11.9133 4.76667 11.8733 4.77334C10.9533 4.74 10.22 3.98667 10.22 3.05333C10.22 2.1 10.9867 1.33333 11.94 1.33333C12.8933 1.33333 13.66 2.10667 13.66 3.05333C13.6533 3.98667 12.92 4.74 12 4.77334Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
                     <path d="M11.3133 9.62667C12.2267 9.78001 13.2333 9.62001 13.94 9.14667C14.88 8.52001 14.88 7.49334 13.94 6.86667C13.2267 6.39334 12.2067 6.23334 11.2933 6.39334" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>

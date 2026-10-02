@@ -61,6 +61,14 @@
             padding-left: 0;
         }
 
+        /* .panel-main's own side padding (panel.scss) would double up with the
+           40px/16px gutter this page already applies internally above, leaving
+           a stray margin around the hero image instead of a flush edge. */
+        .tournament-dashboard-layout .panel-main {
+            padding-left: 0;
+            padding-right: 0;
+        }
+
         @media (min-width: 992px) {
             .tournament-dashboard-layout.container {
                 padding-right: 40px;
@@ -845,6 +853,7 @@
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 8px;
+                min-width: 0;
             }
 
             .hero-info-header > * {
@@ -863,6 +872,7 @@
                 align-items: center;
                 gap: 0;
                 width: 100%;
+                min-width: 0;
             }
 
             /* Figma 390:50967 puts the wifi glyph after the label, not before */
@@ -878,9 +888,12 @@
                 padding: 2px 8px;
                 gap: 4px;
                 border-radius: 8px;
+                min-width: 0;
+                max-width: 100%;
             }
             .inperson-location-text {
                 max-width: 190px;
+                min-width: 0;
             }
 
             /* Title row (Figma 390:50972): title flex-1 right, follow button left */
@@ -1598,7 +1611,7 @@
                         </div>
                         <label class="join-wallet-label" for="walletPayCheck">پرداخت از کیف پول</label>
                     </div>
-                    <div id="joinWalletBalance" class="join-wallet-balance {{ $canPayedWithWallet ? 'join-wallet-balance--ok' : 'join-wallet-balance--low' }}">
+                    <div id="joinWalletBalance" class="join-wallet-balance {{ ($walletBalance >= $competition->price()) ? 'join-wallet-balance--ok' : 'join-wallet-balance--low' }}">
                         <span class="join-wallet-balance-label">موجودی:</span>
                         <span class="join-wallet-balance-amount">{{ number_format($walletBalance) }}</span>
                         <span class="join-wallet-balance-currency">تومان</span>

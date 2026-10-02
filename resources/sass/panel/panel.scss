@@ -3,11 +3,11 @@
 	justify-content: flex-start;
 	align-items: flex-start;
 	background: var(--bg-all);
-	padding: 38px 0;
+	padding: 38px 40px;
+	gap: 24px;
 	.panel-body{
 		flex-grow: 1;
-		margin-right: 30px;
-		margin-left: 0;
+		margin: 0;
 		overflow: hidden;
 		position: relative;
 	}
@@ -193,6 +193,10 @@
 
 @media (max-width: 1200px) {
 	.dashboard-sidebar-left { display: none; }
+	.panel-main { padding: 38px 24px; }
+}
+@media (max-width: 768px) {
+	.panel-main { padding: 24px 16px; gap: 16px; }
 }
 
 @import "right-sidebar";

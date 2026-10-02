@@ -172,6 +172,8 @@
         line-height: 24px;
         color: #CECFD2;
         margin-bottom: 14px;
+        white-space: pre-line;
+        word-break: break-word;
     }
     body.light-mode .dash-center-col .feed-post-card .feed-post-text {
         color: #414651;
@@ -366,6 +368,14 @@ const token = $('meta[name=csrf-token]').attr('content');
 const profileActionUrl = '{{ route('users.profile.action', $user->username) }}';
 let postPage = 1;
 const POSTS_PER_PAGE = {{ \App\Http\Controllers\Dashboard\HomeController::FEED_PER_PAGE }};
+
+/* ── Auto-grow textarea while typing (still drag-resizable via CSS resize:vertical) ── */
+function autoGrowTextarea(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 480) + 'px';
+}
+$(document).on('input', '.post-textarea', function () { autoGrowTextarea(this); });
+$('.post-textarea').each(function () { autoGrowTextarea(this); });
 
 let tagTimer;
 $(document).on('input', '#postTagInput', function () {

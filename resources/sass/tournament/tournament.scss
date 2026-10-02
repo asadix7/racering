@@ -2735,6 +2735,11 @@ body.light-mode {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
+	margin-bottom: 24px;
+
+	&:last-child {
+		margin-bottom: 0;
+	}
 }
 
 .round-heading {
@@ -2826,13 +2831,16 @@ body.light-mode {
 
 .score {
 	direction: ltr;
-	width: 36px;
-	flex: 0 0 36px;
+	width: auto;
+	min-width: 36px;
+	flex: 0 0 auto;
+	padding: 0 4px;
 	color: var(--subtle) !important;
 	font-size: 18px;
 	font-weight: 700;
 	line-height: 28px;
 	text-align: center;
+	white-space: nowrap;
 }
 
 .match-date {

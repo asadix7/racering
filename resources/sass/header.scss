@@ -2159,6 +2159,65 @@ body.light-mode .udp-wallet__label { color: #535862; }
     transform: rotate(180deg);
 }
 
+/* Trigger arrow (icon next to name in header) */
+.header-panel__name-login-panel {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    i {
+        font-size: 7px;
+        color: #F10039;
+        transition: transform 0.2s ease;
+    }
+}
+.header-panel__menu-login-panel.open ~ .header-panel__name-login-panel i,
+.header-panel__name-login-panel.open i {
+    transform: rotate(180deg);
+}
+
+/* Sidebar wallet accordion */
+.sidebar-wallet-toggle {
+    cursor: pointer;
+    user-select: none;
+}
+.sidebar-wallet-chevron {
+    font-size: 7px;
+    margin-right: 6px;
+    color: rgba(255, 255, 255, 0.45);
+    transition: transform 0.2s ease;
+    display: inline-block;
+}
+body.light-mode .sidebar-wallet-chevron { color: rgba(0, 0, 0, 0.35); }
+.sidebar-wallet-toggle.open .sidebar-wallet-chevron {
+    transform: rotate(-90deg);
+}
+.sidebar-wallet-dropdown {
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 6px;
+    padding: 0 4px;
+}
+.sidebar-wallet-dropdown__item {
+    display: block;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 450;
+    color: rgba(255, 255, 255, 0.75);
+    font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    text-decoration: none;
+    transition: background 0.15s ease;
+    background: rgba(255, 255, 255, 0.04);
+    &:hover { background: rgba(255, 255, 255, 0.09); }
+}
+body.light-mode .sidebar-wallet-dropdown__item {
+    color: #344054;
+    background: rgba(0, 0, 0, 0.02);
+    &:hover { background: rgba(0, 0, 0, 0.05); }
+}
+
 /* ---------- Mobile top-bar: authenticated user block ---------- */
 .mobile-topbar-auth {
     display: flex;
@@ -3157,6 +3216,7 @@ body.light-mode .post-title-input::placeholder {
 .post-textarea {
     width: 100%;
     min-height: 100px;
+    max-height: 480px;
     background: var(--input-bg);
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -3166,7 +3226,9 @@ body.light-mode .post-title-input::placeholder {
     line-height: 22px;
     font-family: inherit;
     color: var(--text-primary);
-    resize: none;
+    resize: vertical;
+    overflow-y: auto;
+    white-space: pre-wrap;
 
     &::placeholder {
         font-size: 14px;
@@ -3353,6 +3415,8 @@ body.light-mode .post-menu-toggle {
     line-height: 24px;
     color: #CECFD2;
     margin-bottom: 14px;
+    white-space: pre-line;
+    word-break: break-word;
 }
 body.light-mode .feed-post-text {
     color: #414651;
@@ -3433,6 +3497,103 @@ body.light-mode .action-btn {
     }
 }
 
+/* Figma 6702-37245 / 6702-37964 — competition-announcement post card */
+.competition-announce__lead {
+    font-weight: 400;
+    color: var(--text-subtle, #CECFD2);
+}
+body.light-mode .competition-announce__lead {
+    color: #414651;
+}
+a.competition-announce__title-link {
+    color: #1868DB;
+    text-decoration: none;
+}
+.competition-announce__countdown {
+    /* Overrides the generic .countdown badge rule (position:absolute etc.) from custom.css — this is an inline pill, not an overlay badge. */
+    position: static;
+    top: auto;
+    left: auto;
+    z-index: auto;
+    opacity: 1;
+    box-shadow: none;
+    font-size: initial;
+    font-weight: initial;
+    color: initial;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 0;
+    margin-bottom: 14px;
+    border-radius: 90px;
+    background: var(--menu-item-bg, rgba(255, 255, 255, 0.03));
+    text-align: center;
+}
+body.light-mode .competition-announce__countdown {
+    background: rgba(0, 0, 0, 0.03);
+}
+.competition-announce__countdown-main {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--text-primary);
+}
+.competition-announce__countdown-sub {
+    margin: 0;
+    font-size: 12px;
+    line-height: 19px;
+    color: var(--text-subtle, #CECFD2);
+}
+body.light-mode .competition-announce__countdown-sub {
+    color: #414651;
+}
+.competition-announce__banner {
+    display: block;
+    margin-bottom: 14px;
+}
+.competition-announce__banner .post-main-img {
+    height: 195px;
+    max-height: 195px;
+    object-fit: cover;
+    border-radius: 22px;
+}
+.competition-announce__actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.competition-announce__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 18px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.competition-announce__btn--ghost {
+    background: #ffffff;
+    color: #181D27;
+}
+body.light-mode .competition-announce__btn--ghost {
+    border: 1px solid var(--border-color-hard);
+}
+.competition-announce__btn--primary {
+    background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
+    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.16), 0 0 1px 0 #b7b7b7, 0 4px 12px 0 rgba(116, 116, 116, 0.24);
+    color: #ffffff;
+}
+
 /* ==========================================================================
    8. COMPONENTS — PROFILE / SIDEBAR NAV / UPGRADE BANNER
    ========================================================================== */
@@ -3485,15 +3646,44 @@ body.light-mode .action-btn {
 }
 .profile-dropdown-toggle {
     color: var(--text-secondary);
-    font-size: 16px;
     padding: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.2s;
+    background: none;
+    border: none;
+    cursor: pointer;
 }
-.profile-dropdown-toggle:hover {
-    color: var(--text-primary);
+
+/* Stats toggle button */
+.profile-stats-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #aaaaaa;
+}
+body.light-mode .profile-stats-toggle {
+    color: #555555;
+}
+.pst-caret {
+    display: block;
+    width: 24px;
+    height: 24px;
+    /* default: open state → points down ↓ */
+    transition: transform 0.2s ease;
+}
+/* closed state → points left ← */
+.profile-stats-toggle:not(.is-open) .pst-caret {
+    //transform: rotate(-90deg);
+}
+/* open state → points down ↓ (no rotation needed, default) */
+.profile-stats-toggle.is-open .pst-caret {
+    transform: rotate(90deg);
 }
 
 .divider {
@@ -3513,6 +3703,27 @@ body.light-mode .action-btn {
     justify-content: space-between;
     align-items: center;
     width: 100%;
+    text-decoration: none;
+}
+.stat-row--link {
+    cursor: pointer;
+    border-radius: 10px;
+    padding: 4px 6px;
+    margin: 0 -6px;
+    transition: background 0.15s ease;
+    &:hover { background: rgba(255, 255, 255, 0.05); }
+    &:hover .stat-chevron { opacity: 1; }
+}
+body.light-mode .stat-row--link:hover { background: rgba(0, 0, 0, 0.04); }
+.stat-row__left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.stat-chevron {
+    color: var(--text-secondary);
+    opacity: 0.5;
+    flex-shrink: 0;
 }
 .stat-label-group {
     display: flex;
@@ -3583,7 +3794,18 @@ body.light-mode .action-btn {
     border-radius: 12px;
 }
 .nav-item.active a {
-    border-right: 3px solid var(--accent-pink);
+    position: relative;
+    overflow: hidden;
+}
+.nav-item.active a::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--accent-pink);
+    border-radius: 0 12px 12px 0;
 }
 
 .badge-unread {
@@ -3601,6 +3823,20 @@ body.light-mode .action-btn {
     justify-content: center;
     line-height: 1;
     box-shadow: 0 2px 6px rgba(241, 0, 57, 0.35);
+}
+
+.header-panel__pic-login-panel {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    img {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        display: block;
+    }
 }
 
 .header-panel__number-pic-login {

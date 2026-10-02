@@ -23,7 +23,7 @@
                 <div class="repost-top-header">
                     <div class="repost-top-header__right">
                         <img src="{{ asset('assets/img/icons/repost.svg') }}" alt="بازنشر" class="repost-header-icon" width="20" height="20">
-                        <a href="{{ $tweet->user->url() }}" class="repost-by-label">بازنشر توسط {{ $tweet->user->UserRealName() }}</a>
+                        <a href="{{ $tweet->user->url() }}" class="repost-by-label">بازنشر توسط {{ $tweet->user->displayName() }}</a>
                     </div>
                     <div class="repost-top-header__left">
                         <div class="post-more-options" style="position:relative;z-index:9999;">
@@ -62,7 +62,7 @@
                         </a>
                         <div>
                             <a href="{{ $tweet->user->url() }}" style="color:inherit;text-decoration:none;">
-                                <h3 class="author-name theme-text-main">{{ $tweet->user->UserRealName() }}</h3>
+                                <h3 class="author-name theme-text-main">{{ $tweet->user->displayName() }}</h3>
                             </a>
                             <span class="post-date theme-text-muted">{{ verta($tweet->created_at)->format('j F، H:i') }}</span>
                         </div>
@@ -100,10 +100,6 @@
                     <h2 class="feed-post-title theme-text-main">{{ $tweet->title }}</h2>
                 @endif
                 @php $postText = @$tweet->content['text'] ?? ''; @endphp
-                @if($postText)
-                    <p class="feed-post-text theme-text-sub">{{ $postText }}</p>
-                @endif
-                @include('frontend.layouts.tweets.showUserTags', ['tweet' => $tweet])
                 @if($tweet->type->value === 'photo' && $tweet->media())
                     <div class="post-media-container">
                         <img src="{{ $tweet->media()->url() }}" alt="{{ $tweet->title }}" class="post-main-img" onerror="this.style.display='none'">
@@ -122,7 +118,15 @@
                         <div class="audio-waveform" aria-hidden="true"></div>
                         <audio preload="metadata" src="{{ $tweet->media()->url() }}"></audio>
                     </div>
-                @elseif($tweet->type->value === 'repost' && $tweet->repostOf)
+                @endif
+                @if($postText)
+                    <div class="feed-post-text-wrapper" data-post-text>
+                        <p class="feed-post-text theme-text-sub">{{ $postText }}</p>
+                        <button type="button" class="post-text-toggle-btn" style="display:none;">مشاهده بیشتر</button>
+                    </div>
+                @endif
+                @include('frontend.layouts.tweets.showUserTags', ['tweet' => $tweet])
+                @if($tweet->type->value === 'repost' && $tweet->repostOf)
                     @php $original = $tweet->repostOf; @endphp
                     <div class="repost-inner-card">
                         <div class="post-header">
@@ -133,7 +137,7 @@
                                 </a>
                                 <div>
                                     <a href="{{ $original->user->url() }}" style="color:inherit;text-decoration:none;">
-                                        <h3 class="author-name theme-text-main">{{ $original->user->UserRealName() }}</h3>
+                                        <h3 class="author-name theme-text-main">{{ $original->user->displayName() }}</h3>
                                     </a>
                                     <span class="post-date theme-text-muted">{{ verta($original->created_at)->format('j F، H:i') }}</span>
                                 </div>
@@ -142,9 +146,6 @@
                         <div class="post-main-body">
                             <h2 class="feed-post-title theme-text-main">{{ $original->title }}</h2>
                             @php $origText = @$original->content['text'] ?? ''; @endphp
-                            @if($origText)
-                                <p class="feed-post-text theme-text-sub">{{ $origText }}</p>
-                            @endif
                             @if($original->type->value === 'photo' && $original->media())
                                 <div class="post-media-container">
                                     <img src="{{ $original->media()->url() }}" alt="{{ $original->title }}" class="post-main-img" onerror="this.style.display='none'">
@@ -162,6 +163,9 @@
                                     <div class="audio-waveform" aria-hidden="true"></div>
                                     <audio preload="metadata" src="{{ $original->media()->url() }}"></audio>
                                 </div>
+                            @endif
+                            @if($origText)
+                                <p class="feed-post-text theme-text-sub">{{ $origText }}</p>
                             @endif
                         </div>
                     </div>
@@ -246,6 +250,7 @@
                         <div id="commentError" class="cm-error" style="display:none;"></div>
                     </div>
 
+                    <div class="cm-scroll">
                     {{-- Comments list --}}
                     <div class="cm-list" id="commentsListWrapper">
                         @forelse($replies as $reply)
@@ -262,6 +267,7 @@
                             <span class="dash-load-more__text">مشاهده بیشتر</span>
                             <span class="dash-load-more__icon">↓</span>
                         </button>
+                    </div>
                     </div>
                 </div>
             </div>
@@ -283,6 +289,25 @@ const authorUrl= '{{ route('users.profile.action', $tweet->user->username ?? '')
 const myAvatar = '{{ auth()->user()->avatar() ?? '/assets/img/default.jpg' }}';
 const myName   = '{{ auth()->user()->displayName() }}';
 const myUrl    = '{{ auth()->user()->url() }}';
+
+/* ── Long post "show more" toggle ── */
+$('.feed-post-text-wrapper[data-post-text]').each(function() {
+    const $wrap = $(this).addClass('is-clamped');
+    const $text = $wrap.find('.feed-post-text');
+    const $btn  = $wrap.find('.post-text-toggle-btn');
+    requestAnimationFrame(function() {
+        if ($text[0].scrollHeight > $text[0].clientHeight + 2) {
+            $btn.show();
+        } else {
+            $wrap.removeClass('is-clamped');
+        }
+    });
+    $btn.on('click', function() {
+        const collapsed = $wrap.hasClass('is-clamped');
+        $wrap.toggleClass('is-clamped');
+        $btn.text(collapsed ? 'نمایش کمتر' : 'مشاهده بیشتر');
+    });
+});
 
 /* ── Build comment card HTML ── */
 function buildCommentCard(id, text, isNested, rootId, mention) {
@@ -336,14 +361,6 @@ function buildCommentCard(id, text, isNested, rootId, mention) {
                 <span>پاسخ</span>
             </button>
             <div class="cm-reactions">
-                <span class="cm-reaction-btn toggleDislikeEvent" data-type="${morphClass}" data-id="${id}" title="دیسلایک">
-                    <svg class="cm-action-icon cm-action-icon--dislike" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M13.7666 4.70801L11.1833 2.70801C10.85 2.37467 10.1 2.20801 9.59998 2.20801H6.43331C5.43331 2.20801 4.34998 2.95801 4.09998 3.95801L2.09998 10.0413C1.68331 11.208 2.43331 12.208 3.68331 12.208H7.01665C7.51665 12.208 7.93331 12.6247 7.84998 13.208L7.43331 15.8747C7.26665 16.6247 7.76665 17.458 8.51665 17.708C9.18331 17.958 10.0166 17.6247 10.35 17.1247L13.7666 12.0413" stroke="currentColor" stroke-width="1.25" stroke-miterlimit="10"/>
-                        <path d="M18.0166 4.70833V12.875C18.0166 14.0417 17.5166 14.4583 16.35 14.4583H15.5166C14.35 14.4583 13.85 14.0417 13.85 12.875V4.70833C13.85 3.54167 14.35 3.125 15.5166 3.125H16.35C17.5166 3.125 18.0166 3.54167 18.0166 4.70833Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                    <span class="dislike-count" style="display:none;">0</span>
-                    <span class="cm-desktop-label">دیسلایک</span>
-                </span>
                 <span class="cm-reaction-btn toggleLikeEvent" data-type="${morphClass}" data-id="${id}" title="پسندیدن">
                     <svg class="cm-action-icon cm-action-icon--like" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <path d="M6.23328 15.292L8.81661 17.292C9.14994 17.6254 9.89994 17.792 10.3999 17.792H13.5666C14.5666 17.792 15.6499 17.042 15.8999 16.042L17.8999 9.95871C18.3166 8.79205 17.5666 7.79205 16.3166 7.79205H12.9833C12.4833 7.79205 12.0666 7.37538 12.1499 6.79205L12.5666 4.12538C12.7333 3.37538 12.2333 2.54205 11.4833 2.29205C10.8166 2.04205 9.98328 2.37538 9.64994 2.87538L6.23328 7.95871" stroke="currentColor" stroke-width="1.25" stroke-miterlimit="10"/>
@@ -351,6 +368,14 @@ function buildCommentCard(id, text, isNested, rootId, mention) {
                     </svg>
                     <span class="like-count">0</span>
                     <span class="cm-desktop-label">نفر پسندیدن</span>
+                </span>
+                <span class="cm-reaction-btn toggleDislikeEvent" data-type="${morphClass}" data-id="${id}" title="دیسلایک">
+                    <svg class="cm-action-icon cm-action-icon--dislike" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M13.7666 4.70801L11.1833 2.70801C10.85 2.37467 10.1 2.20801 9.59998 2.20801H6.43331C5.43331 2.20801 4.34998 2.95801 4.09998 3.95801L2.09998 10.0413C1.68331 11.208 2.43331 12.208 3.68331 12.208H7.01665C7.51665 12.208 7.93331 12.6247 7.84998 13.208L7.43331 15.8747C7.26665 16.6247 7.76665 17.458 8.51665 17.708C9.18331 17.958 10.0166 17.6247 10.35 17.1247L13.7666 12.0413" stroke="currentColor" stroke-width="1.25" stroke-miterlimit="10"/>
+                        <path d="M18.0166 4.70833V12.875C18.0166 14.0417 17.5166 14.4583 16.35 14.4583H15.5166C14.35 14.4583 13.85 14.0417 13.85 12.875V4.70833C13.85 3.54167 14.35 3.125 15.5166 3.125H16.35C17.5166 3.125 18.0166 3.54167 18.0166 4.70833Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="dislike-count" style="display:none;">0</span>
+                    <span class="cm-desktop-label">دیسلایک</span>
                 </span>
             </div>
         </div>
@@ -365,11 +390,28 @@ let replyMention = null;
 function profileUrl(username) {
     return '{{ route('dashboard.user.profile', '__USERNAME__') }}'.replace('__USERNAME__', encodeURIComponent(username));
 }
-let previousBodyOverflow = '';
+let bodyScrollLockY = 0;
+function lockBodyScroll() {
+    bodyScrollLockY = window.scrollY || window.pageYOffset || 0;
+    document.body.style.position = 'fixed';
+    document.body.style.top = -bodyScrollLockY + 'px';
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
+}
+function unlockBodyScroll() {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.left = '';
+    document.body.style.right = '';
+    document.body.style.width = '';
+    window.scrollTo(0, bodyScrollLockY);
+}
 function positionCommentComposer($card) {
     replyCard = $card && $card.length ? $card : null;
     const $composer = $('.cm-input-area');
-    if (replyCard) {
+    // On mobile the composer stays pinned above the scrolling list
+    if (replyCard && !mobileComments.matches) {
         replyCard.children('.cm-footer').after($composer);
     } else {
         $('#cmComposerHome').after($composer);
@@ -385,21 +427,20 @@ function syncCommentSheetHeight() {
     if (!mobileComments.matches || !$('#commentsSheetWrapper').hasClass('cm-sheet-active')) return;
     sheet.style.setProperty(
         '--cm-sheet-height',
-        $('#commentInputField').val().length ? 'calc(100dvh - 149px)' : 'calc(100dvh - 84px)'
+        $('#commentInputField').val().length ? 'calc(100dvh - 149px)' : 'calc(100dvh - 350px)'
     );
 }
 function openCommentSheet() {
     if (!mobileComments.matches) return;
     const $wrapper = $('#commentsSheetWrapper');
-    if (!$wrapper.hasClass('cm-sheet-active')) previousBodyOverflow = document.body.style.overflow;
+    if (!$wrapper.hasClass('cm-sheet-active')) lockBodyScroll();
     $wrapper.addClass('cm-sheet-active');
-    document.body.style.overflow = 'hidden';
     resizeCommentInput();
     syncCommentSheetHeight();
 }
 function closeCommentSheet() {
+    if ($('#commentsSheetWrapper').hasClass('cm-sheet-active')) unlockBodyScroll();
     $('#commentsSheetWrapper').removeClass('cm-sheet-active');
-    document.body.style.overflow = previousBodyOverflow;
     sheet.style.removeProperty('--cm-sheet-height');
 }
 $('.cm-open-sheet-btn').attr({role: 'button', tabindex: 0, 'aria-label': 'نمایش کامنت‌ها'}).on('click keydown', function(e) {
@@ -433,7 +474,7 @@ handle.addEventListener('pointerup', function(e) {
     const distance = e.clientY - sheetDrag.y;
     if (Math.abs(distance) < 5) {
         const expanded = sheet.getBoundingClientRect().height > window.innerHeight * 0.8;
-        sheet.style.setProperty('--cm-sheet-height', expanded ? '62dvh' : 'calc(100dvh - 56px)');
+        sheet.style.setProperty('--cm-sheet-height', expanded ? '62dvh' : 'calc(100dvh - 356px)');
     } else if (sheet.getBoundingClientRect().height <= 190 && distance > 80) closeCommentSheet();
     sheetDrag = null;
 });
@@ -528,20 +569,38 @@ function copyCommentLink(id) {
         .catch(() => showDashToast('error', 'کپی لینک انجام نشد'));
 }
 
-/* ── Scroll to linked comment on page load ── */
+/* ── Scroll to linked comment on page load ──
+   The target may be a reply whose parent top-level comment hasn't been
+   loaded yet (comments are paginated). Keep loading more pages until the
+   comment shows up or there's nothing left to load. */
 $(function() {
     const hash = window.location.hash;
     if (!hash || !hash.startsWith('#comment-')) return;
-    const $target = $(hash);
-    if (!$target.length) return;
-    /* expand any parent nested containers */
-    $target.parents('.cm-nested').show();
-    $target.parents('.cm-sheet-wrapper').addClass('cm-sheet-active');
-    setTimeout(function() {
-        $('html,body').animate({ scrollTop: $target.offset().top - 80 }, 400);
-        $target.addClass('cm-highlight');
-        setTimeout(() => $target.removeClass('cm-highlight'), 2000);
-    }, 300);
+
+    function tryFind() {
+        const $target = $(hash);
+        if ($target.length) {
+            /* expand any parent nested containers and sync their toggle button */
+            $target.parents('.cm-nested').each(function() {
+                $(this).show();
+                const rootId = String(this.id).replace('replies-of-', '');
+                const $toggles = $('.cm-toggle-replies-btn[data-target="nested-' + rootId + '"]');
+                $toggles.addClass('active').attr('aria-expanded', 'true').data('open', 1);
+                $toggles.find('.toggle-label').text('بستن');
+            });
+            $target.parents('.cm-sheet-wrapper').addClass('cm-sheet-active');
+            setTimeout(function() {
+                $('html,body').animate({ scrollTop: $target.offset().top - 80 }, 400);
+                $target.addClass('cm-highlight');
+                setTimeout(() => $target.removeClass('cm-highlight'), 2000);
+            }, 300);
+            return;
+        }
+        if ($('#cmLoadMore').is(':visible')) {
+            loadMoreComments(tryFind);
+        }
+    }
+    tryFind();
 });
 
 async function deletePost(id, ownerUsername) {
@@ -759,7 +818,7 @@ $('#submitCommentBtn').on('click', function() {
                 if ($desktopThread.length) {
                     $desktopThread.data('count', newCount).show().find('.replies-count').text(newCount);
                 } else {
-                    $rootCard.children('.cm-footer').find('.cm-reactions').prepend(`
+                    $rootCard.children('.cm-footer').find('.cm-reactions').append(`
                         <button type="button" class="cm-reaction-btn cm-desktop-label cm-thread-count cm-toggle-replies-btn"
                                 data-count="${newCount}" data-target="nested-${rootId}" data-open="1" title="مشاهده پاسخ‌ها">
                             <svg class="cm-action-icon cm-thread-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -801,7 +860,7 @@ let commentPage = 1;
 const COMMENTS_PER_PAGE = {{ \App\Http\Controllers\Dashboard\HomeController::COMMENTS_PER_PAGE }};
 const tweetShowUrl = '{{ route('dashboard.tweets.show', $tweet->id) }}';
 
-function loadMoreComments() {
+function loadMoreComments(onDone) {
     commentPage++;
     $('#cmLoadMoreBtn').text('در حال بارگذاری...').prop('disabled', true);
     $.ajax({
@@ -813,7 +872,11 @@ function loadMoreComments() {
                 if ($('#commentsListWrapper .cm-card').length > 0) {
                     $('#commentsListWrapper').append('<div class="cm-divider"></div>');
                 }
+                $cards.css({ opacity: 0, transform: 'translateY(12px)' });
                 $('#commentsListWrapper').append($cards);
+                $cards.each(function(i) {
+                    $(this).delay(i * 60).animate({ opacity: 1 }, { duration: 250, step(now) { this.style.transform = 'translateY(' + (12 * (1 - now)) + 'px)'; } });
+                });
                 $('#noCommentsMsg').remove();
             } else {
                 commentPage--;
@@ -824,7 +887,10 @@ function loadMoreComments() {
             if (loaded >= total) $('#cmLoadMore').hide();
         },
         error() { $('#cmLoadMore').hide(); },
-        complete() { $('#cmLoadMoreBtn').text('مشاهده بیشتر').prop('disabled', false); }
+        complete() {
+            $('#cmLoadMoreBtn').text('مشاهده بیشتر').prop('disabled', false);
+            if (onDone) onDone();
+        }
     });
 }
 

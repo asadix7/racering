@@ -23,6 +23,7 @@ class CompetitionObserver
             'to_id'   => $user->id,
             'title'   => 'مسابقه جدید ایجاد شد',
             'type'    => 'competition',
+            'publish' => 1,
             'content' => [
                 'competition_id' => $competition->id,
             ],

@@ -212,6 +212,16 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
         })->toArray();
     }
 
+    public function getRankedParticipantIds(Competition $competition): array
+    {
+        [$overallRank] = $this->getGroupMatchesDetails($competition);
+        $result = [];
+        foreach ($overallRank as $position => $entry) {
+            $result[$entry['participant_id']] = $position + 1;
+        }
+        return $result;
+    }
+
     public function renderRankingTabView(Competition $competition, Collection $matches, $params = [])
     {
         // دریافت جزئیات گروه‌ها

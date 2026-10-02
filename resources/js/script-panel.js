@@ -479,6 +479,12 @@ $('.header-panel__name-login-panel').on('click', function (e) {
     else
         $('.header-panel__menu-login-panel').removeClass("open").slideUp();
 });
+
+$(document).on('click', '#udpWalletToggle', function (e) {
+    e.stopPropagation();
+    $(this).closest('.udp-wallet-wrap').toggleClass('open');
+    $('#udpWalletDropdown').slideToggle(180);
+});
 $('input[name="otp[3]"]').on('keyup', function (e) {
     $(".form-login").submit();
 });

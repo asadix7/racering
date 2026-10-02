@@ -710,10 +710,15 @@ class Competition extends Model {
 
     public function excerpt()
     {
-        return (is_null($this->excerpt) ? Str::limit(
-            strip_tags($this->content),
-            self::EXCERPT_LENGTH
-        ) : $this->excerpt);
+        if (! is_null($this->excerpt)) {
+            return $this->excerpt;
+        }
+
+        // Decode entities such as &zwnj; / &nbsp; so they don't show up literally after Blade escaping.
+        $text = html_entity_decode(strip_tags($this->content), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = trim(preg_replace('/\x{00A0}|\s+/u', ' ', $text));
+
+        return Str::limit($text, self::EXCERPT_LENGTH);
     }
 
 

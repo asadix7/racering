@@ -1,5 +1,7 @@
 .right-sidebar {
-	max-width: 335px;
+	width: 256px;
+	max-width: 256px;
+	flex-shrink: 0;
 	//width: 75%;
 	//padding: 0px 24px 1px;
 	//box-shadow: 0 1px 1px rgba(140, 160, 180, 0.23);

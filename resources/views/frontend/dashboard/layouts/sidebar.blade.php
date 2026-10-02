@@ -50,8 +50,11 @@
 
 
                 </div>
-{{--                <button class="profile-dropdown-toggle" aria-label="Toggle Profile Menu">--}}
-{{--                    <span class="icon-arr-l-no-l"></span> </button>--}}
+                <button class="profile-stats-toggle" id="profileStatsToggle" aria-label="Toggle Stats">
+                    <svg class="pst-caret" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M16 10L12 14L8 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </button>
             </div>
 
             <hr class="divider">
@@ -111,14 +114,14 @@
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.competitions.plays') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.competitions.plays*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.competitions.plays')}}">
                         <span class="icon icon-chart"></span>
                         <span class="text">لیست تورنومنت ها</span>
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.competitions') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.competitions', 'dashboard.competitions.create', 'dashboard.competitions.edit', 'dashboard.competitions.show') ? 'active' : ''}}">
                     <a href="{{route('dashboard.competitions')}}">
                         <span class="icon icon-back-to-prev-head"></span>
                         <span class="text">مسابقات ایجاد شده توسط من</span>
@@ -126,7 +129,7 @@
                 </li>
 
                 @if(auth()?->user()?->isVIP())
-                    <li class="nav-item">
+                    <li class="nav-item {{request()->routeIs('dashboard.competitionCoupon.*') ? 'active' : ''}}">
                         <a href="{{route('dashboard.competitionCoupon.list')}}">
                             <span class="icon icon-paper"></span>
                             <span class="text">کد تخفیف شرکت‌کنندگان</span>
@@ -134,21 +137,21 @@
                     </li>
                 @endif
 
-                <li class="nav-item">
+                <li class="nav-item {{request()->routeIs('dashboard.banUsers*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.banUsers')}}">
                         <span class="icon icon-heart1"></span>
                         <span class="text">لیست محروم ها</span>
                     </a>
                 </li>
 
-                <li class="nav-item">
+                <li class="nav-item {{request()->routeIs('dashboard.matches*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.matches')}}">
                         <span class="icon icon-back-to-prev-head"></span>
                         <span class="text">برنامه بازی های من</span>
                     </a>
                 </li>
 
-                <li class="nav-item">
+                <li class="nav-item {{request()->routeIs('dashboard.complaints*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.complaints')}}">
                         <span class="icon icon-alert-tiangle"></span>
                         <span class="text">اعتراضات</span>
@@ -158,42 +161,42 @@
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.awards') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.awards*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.awards')}}">
                         <span class="icon icon-cup"></span>
                         <span class="text">جوایز من</span>
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.competitions.followings') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.competitions.followings*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.competitions.followings')}}">
                         <span class="icon icon-chart"></span>
                         <span class="text">مسابقات دنبال شده</span>
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.blogs.followings') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.blogs.followings*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.blogs.followings')}}">
                         <span class="icon icon-paper"></span>
                         <span class="text">پست های ذخیره شده</span>
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.followings') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.followings*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.followings')}}">
                         <span class="icon icon-user1"></span>
                         <span class="text">دوستان من</span>
                     </a>
                 </li>
 
-                <li class="nav-item">
+                <li class="nav-item {{request()->routeIs('dashboard.payments*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.payments')}}">
                         <span class="icon icon-paper"></span>
                         <span class="text">سوابق مالی من</span>
                     </a>
                 </li>
 
-                <li class="nav-item">
+                <li class="nav-item {{request()->routeIs('dashboard.notifications*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.notifications')}}">
                         <span class="icon icon-notification"></span>
                         <span class="text">اعلانات</span>
@@ -203,7 +206,7 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
+                <li class="nav-item {{request()->routeIs('chats*') ? 'active' : ''}}">
                     <a href="{{route('chats')}}">
                         <span class="icon icon-message2"></span>
                         <span class="text">چت</span>
@@ -220,14 +223,14 @@
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.settings') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.settings*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.settings')}}">
                         <span class="icon icon-windows"></span>
                         <span class="text">تنظیمات حساب کاربری</span>
                     </a>
                 </li>
 
-                <li class="nav-item {{request()->routeIs('dashboard.block.list') ? 'active' : ''}}">
+                <li class="nav-item {{request()->routeIs('dashboard.block.list*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.block.list')}}">
                         <span class="icon icon-heart1"></span>
                         <span class="text">بلاک لیست</span>
@@ -305,6 +308,12 @@
             if (e.key === 'Escape' && $sidebar.hasClass('is-open')) {
                 closeSidebar();
             }
+        });
+
+        $('#profileStatsToggle').on('click', function() {
+            var isOpen = $(this).hasClass('is-open');
+            $(this).toggleClass('is-open');
+            $('.profile-stats-container').slideToggle(200);
         });
     });
 </script>

@@ -803,18 +803,18 @@
                     <span>پاسخ</span>
                 </button>
                 <div class="cm-reactions">
-                    <span class="cm-reaction-btn toggleDislikeEvent" data-type="${morphClass}" data-id="${id}" title="دیسلایک">
-                        <span class="cm-reaction-copy" dir="rtl"><span class="dislike-count is-zero">0</span><span class="cm-desktop-label"> دیسلایک</span></span>
-                        <svg class="cm-action-icon cm-action-icon--dislike" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M13.7666 4.70801L11.1833 2.70801C10.85 2.37467 10.1 2.20801 9.59998 2.20801H6.43331C5.43331 2.20801 4.34998 2.95801 4.09998 3.95801L2.09998 10.0413C1.68331 11.208 2.43331 12.208 3.68331 12.208H7.01665C7.51665 12.208 7.93331 12.6247 7.84998 13.208L7.43331 15.8747C7.26665 16.6247 7.76665 17.458 8.51665 17.708C9.18331 17.958 10.0166 17.6247 10.35 17.1247L13.7666 12.0413" stroke="currentColor" stroke-width="1.25" stroke-miterlimit="10"/>
-                            <path d="M18.0166 4.70833V12.875C18.0166 14.0417 17.5166 14.4583 16.35 14.4583H15.5166C14.35 14.4583 13.85 14.0417 13.85 12.875V4.70833C13.85 3.54167 14.35 3.125 15.5166 3.125H16.35C17.5166 3.125 18.0166 3.54167 18.0166 4.70833Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </span>
                     <span class="cm-reaction-btn toggleLikeEvent" data-type="${morphClass}" data-id="${id}" title="پسندیدن">
                         <span class="cm-reaction-copy" dir="rtl"><span class="like-count">0</span><span class="cm-desktop-label"> نفر پسندیدن</span></span>
                         <svg class="cm-action-icon cm-action-icon--like" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M6.23328 15.292L8.81661 17.292C9.14994 17.6254 9.89994 17.792 10.3999 17.792H13.5666C14.5666 17.792 15.6499 17.042 15.8999 16.042L17.8999 9.95871C18.3166 8.79205 17.5666 7.79205 16.3166 7.79205H12.9833C12.4833 7.79205 12.0666 7.37538 12.1499 6.79205L12.5666 4.12538C12.7333 3.37538 12.2333 2.54205 11.4833 2.29205C10.8166 2.04205 9.98328 2.37538 9.64994 2.87538L6.23328 7.95871" stroke="currentColor" stroke-width="1.25" stroke-miterlimit="10"/>
                             <path d="M1.98328 15.292V7.12533C1.98328 5.95866 2.48328 5.54199 3.64994 5.54199H4.48328C5.64994 5.54199 6.14994 5.95866 6.14994 7.12533V15.292C6.14994 16.4587 5.64994 16.8753 4.48328 16.8753H3.64994C2.48328 16.8753 1.98328 16.4587 1.98328 15.292Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span class="cm-reaction-btn toggleDislikeEvent" data-type="${morphClass}" data-id="${id}" title="دیسلایک">
+                        <span class="cm-reaction-copy" dir="rtl"><span class="dislike-count is-zero">0</span><span class="cm-desktop-label"> دیسلایک</span></span>
+                        <svg class="cm-action-icon cm-action-icon--dislike" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M13.7666 4.70801L11.1833 2.70801C10.85 2.37467 10.1 2.20801 9.59998 2.20801H6.43331C5.43331 2.20801 4.34998 2.95801 4.09998 3.95801L2.09998 10.0413C1.68331 11.208 2.43331 12.208 3.68331 12.208H7.01665C7.51665 12.208 7.93331 12.6247 7.84998 13.208L7.43331 15.8747C7.26665 16.6247 7.76665 17.458 8.51665 17.708C9.18331 17.958 10.0166 17.6247 10.35 17.1247L13.7666 12.0413" stroke="currentColor" stroke-width="1.25" stroke-miterlimit="10"/>
+                            <path d="M18.0166 4.70833V12.875C18.0166 14.0417 17.5166 14.4583 16.35 14.4583H15.5166C14.35 14.4583 13.85 14.0417 13.85 12.875V4.70833C13.85 3.54167 14.35 3.125 15.5166 3.125H16.35C17.5166 3.125 18.0166 3.54167 18.0166 4.70833Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                     </span>
                 </div>
@@ -1136,6 +1136,36 @@
         });
         $('#commentsLoadMoreWrap').toggle(cards.length > visibleCount);
     }
+
+    /* ── Reveal a linked comment/reply before the initial layout ──
+       All comments are already in the DOM (no server pagination), but a
+       linked comment can still be invisible because its top-level thread
+       is past `visibleCount`, or it's a reply sitting inside a collapsed
+       .cm-nested. Make sure both are open before the first layout/scroll. */
+    (function revealLinkedComment() {
+        const hash = window.location.hash;
+        if (!hash || hash.indexOf('#comment-') !== 0) return;
+        const $target = $(hash);
+        if (!$target.length) return;
+
+        const rootId = $target.attr('data-root-id') || $target.attr('data-id');
+        const $rootCard = $('#comment-' + rootId);
+        if ($rootCard.length) {
+            const idx = $('#commentsListWrapper').children('.cm-card').index($rootCard);
+            if (idx > -1) visibleCount = Math.max(visibleCount, idx + 1);
+        }
+
+        $target.parents('.cm-nested').each(function () {
+            $(this).show();
+            const nestedId = String(this.id).replace('replies-of-', '');
+            $('.cm-toggle-replies-btn[data-target="nested-' + nestedId + '"]')
+                .addClass('active').attr('aria-expanded', 'true')
+                .find('.toggle-label').text('بستن');
+        });
+
+        $target.addClass('cm-highlight');
+        setTimeout(() => $target.removeClass('cm-highlight'), 2000);
+    })();
 
     layoutComments();
 

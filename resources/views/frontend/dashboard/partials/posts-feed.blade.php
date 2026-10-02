@@ -17,7 +17,7 @@
                         <div class="repost-top-header__right">
                             {{-- Icon first in DOM = visually rightmost in RTL flex --}}
                             <img src="{{ asset('assets/img/icons/repost.svg') }}" alt="بازنشر" class="repost-header-icon" width="20" height="20">
-                            <a href="{{ $post->user->url() }}" class="repost-by-label">بازنشر توسط {{ $post->user->UserRealName() }}</a>
+                            <a href="{{ $post->user->url() }}" class="repost-by-label">بازنشر توسط {{ $post->user->displayName() }}</a>
                         </div>
                         {{-- Left side second in DOM = visually left in RTL --}}
                         <div class="repost-top-header__left">
@@ -56,7 +56,7 @@
                                 <img src="{{ $post->user->avatar() ?? '/assets/img/default.jpg' }}" onerror='this.src="/assets/img/default.jpg"' alt="avatar" class="author-avatar">
                             </a>
                             <div>
-                                <a href="{{ $post->user->url() }}"><h3 class="author-name">{{ $post->user->UserRealName() }}</h3></a>
+                                <a href="{{ $post->user->url() }}"><h3 class="author-name">{{ $post->user->displayName() }}</h3></a>
                                 <a href="{{ route('dashboard.tweets.show', $post->id) }}" class="post-date-link">
                                     <span class="post-date">{{ verta($post->created_at)->format('j F Y ساعت H:i') }}</span>
                                 </a>
@@ -91,21 +91,60 @@
                 @endif
 
                 <div class="post-main-body">
-                    @if($post->type->value !== 'repost')
+                    @if($post->type->value !== 'repost' && $post->type->value !== 'competition')
                     <h2 class="feed-post-title">
                         <a href="{{ route('dashboard.tweets.show', $post->id) }}" style="color:inherit;text-decoration:none;">{{ $post->title }}</a>
                     </h2>
                     @endif
-                    @php $postText = @$post->content['text'] ?? ''; @endphp
-                    @if($postText)
-                        <a href="{{ route('dashboard.tweets.show', $post->id) }}" class="feed-post-text-link">
-                            <p class="feed-post-text">{{ \Illuminate\Support\Str::limit($postText, 200) }}</p>
-                        </a>
+                    @if($post->type->value !== 'competition')
+                        @php $postText = @$post->content['text'] ?? ''; @endphp
+                        @if($postText)
+                            <a href="{{ route('dashboard.tweets.show', $post->id) }}" class="feed-post-text-link">
+                                <p class="feed-post-text">{{ \Illuminate\Support\Str::limit($postText, 200) }}</p>
+                            </a>
+                        @endif
+                        @include('frontend.layouts.tweets.showUserTags', ['tweet' => $post])
+                        @include('frontend.layouts.tweets.showHashtags', ['tweet' => $post])
                     @endif
-                    @include('frontend.layouts.tweets.showUserTags', ['tweet' => $post])
-                    @include('frontend.layouts.tweets.showHashtags', ['tweet' => $post])
 
-                    @if($post->type->value === 'photo' && $post->media())
+                    @if($post->type->value === 'competition' && $post->competition())
+                        @php $competition = $post->competition(); @endphp
+                        <p class="feed-post-title competition-announce__lead">
+                            {{ $post->user->displayName() }} تورنمنت
+                            <a href="{{ $competition->url() }}" class="competition-announce__title-link">{{ $competition->title }}</a>
+                            را ایجاد کرد
+                        </p>
+                        <p class="feed-post-text">{{ $competition->excerpt() }}</p>
+
+                        @if(!$competition->isStarted())
+                            <div class="competition-announce__countdown countdown"
+                                 data-deadline="{{ \Carbon\Carbon::parse($competition->start_at)->toIso8601String() }}"
+                                 data-expired-text="تورنمنت شروع شد">
+                                <p class="competition-announce__countdown-main">
+                                    <span data-part="days">0</span> روز
+                                    <span data-part="hours">0</span> ساعت و
+                                    <span data-part="minutes">0</span> دقیقه
+                                </p>
+                                <p class="competition-announce__countdown-sub">تا شروع تورنمنت</p>
+                            </div>
+                        @endif
+
+                        <a href="{{ $competition->url() }}" title="{{ $competition->title }}" class="post-media-container competition-announce__banner d-block">
+                            <img src="{{ $competition->thumbnail('sm-thumb') }}" alt="{{ $competition->title }}" class="post-main-img" onerror="this.style.display='none'">
+                        </a>
+
+                        <div class="competition-announce__actions">
+
+                            <a href="{{ $competition->url() }}" class="competition-announce__btn competition-announce__btn--primary">
+                                <img src="{{ asset('assets/img/icons/chequered-flag.png') }}" alt="" width="16" height="16">
+                                شرکت در تورنمنت
+                            </a>
+                            <a href="{{ route('chats') }}?chat_id=User_{{ $competition->creator()->id }}" class="competition-announce__btn competition-announce__btn--ghost">
+                                <img src="{{ asset('assets/img/icons/icon-home-outline.svg') }}" alt="" width="16" height="16">
+                                پیام به برگزارکننده
+                            </a>
+                        </div>
+                    @elseif($post->type->value === 'photo' && $post->media())
                         <a href="{{ route('dashboard.tweets.show', $post->id) }}" class="post-media-container d-block">
                             <img src="{{ $post->media()->url() }}" alt="{{ $post->title }}" class="post-main-img" onerror="this.style.display='none'">
                         </a>
@@ -135,7 +174,7 @@
                                     </a>
                                     <div>
                                         <a href="{{ $original->user->url() }}">
-                                            <h3 class="author-name">{{ $original->user->UserRealName() }}</h3>
+                                            <h3 class="author-name">{{ $original->user->displayName() }}</h3>
                                         </a>
                                         <span class="post-date">{{ verta($original->created_at)->format('j F، H:i') }}</span>
                                     </div>

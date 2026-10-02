@@ -299,12 +299,15 @@ document.addEventListener("DOMContentLoaded", function () {
             try {
                 const avatars = JSON.parse(avatarsJson || '[]');
                 avatars.forEach(function(av) {
+                    const wrap = document.createElement('span');
+                    wrap.className = 'avatar-item-wrap';
                     const img = document.createElement('img');
                     img.className = 'avatar-item';
                     img.src = av.src;
                     img.alt = av.name;
                     img.onerror = function() { this.src = '/assets/img/default.jpg'; };
-                    avatarStackContainer.appendChild(img);
+                    wrap.appendChild(img);
+                    avatarStackContainer.appendChild(wrap);
                 });
             } catch(e) {}
         }
@@ -417,9 +420,9 @@ document.addEventListener("DOMContentLoaded", function () {
         && document.querySelector('.mobileThumbSwiper')) {
 
         const heroSwiper = new Swiper('.mobileHeroSwiper', {
-            slidesPerView: 1,
+            slidesPerView: 'auto',
             centeredSlides: true,
-            spaceBetween: 16,
+            spaceBetween: 12,
             grabCursor: true,
         });
 

@@ -31,6 +31,11 @@ class PaymentService
     public function getPaymentStrategy(Request $request): PaymentStrategy
     {
         if ($this->isWalletPayment($request)) {
+            $user   = auth()->user();
+            $amount = (int) $request->get('amount');
+            if ($user && $user->wallet > 0 && $user->wallet < $amount) {
+                return resolve(CombinedPayment::class);
+            }
             return resolve(WalletPayment::class);
         }
         return resolve(GatewayPayment::class);

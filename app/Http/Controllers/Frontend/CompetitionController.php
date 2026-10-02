@@ -216,10 +216,12 @@ class CompetitionController extends Controller
     public function iframe($id)
     {
         $competition  = $this->getCompetition(['id' => $id]);
+        $iframeStrategy = $this->competitionService->getStrategy($competition->type);
         $participants = $competition->participants()->orderBy('placement', 'ASC')->get();
         $matches      = $competition->matches()->orderBy('step', 'asc')->orderBy('created_at', 'asc')->with(['host', 'guest'])->get();
         return view('frontend.iframe-tournament', [
             'competition'   => $competition,
+            'rankedParticipantIds' => $iframeStrategy->getRankedParticipantIds($competition),
             'creator'       => $competition->creator(),
             'game'          => $competition->game(),
             'matches'       => $matches,
@@ -229,7 +231,7 @@ class CompetitionController extends Controller
             'supportEmails' => $competition->supportEmails()->get(),
             'rules'         => $competition->rules(),
             'participants'  => $participants,
-            'medals'        => $competition->medals()->with('participant.participant')->get(),
+            'medals'        => $competition->medals()->with('participant.participant')->get()->sortBy(fn($m) => $m->participant->placement ?? PHP_INT_MAX)->values(),
             'gallery'       => array_merge(
                 $this->galleryHandler($competition),
                 [
@@ -303,15 +305,18 @@ class CompetitionController extends Controller
         }
         $walletBalance =    $giftWallet +$userWallet ;
 
+        $rankedParticipantIds = $strategy->getRankedParticipantIds($competition);
+
         return view('frontend.single-tournament', [
             'competition'     => $competition,
+            'rankedParticipantIds' => $rankedParticipantIds,
             'banner'          => $competition->banner(),
             'creator'         => $competition->creator(),
             'game'            => $competition->game(),
             'userWallet'   => $userWallet,
             'walletBalance'   => $walletBalance,
             'giftWallet'   => $giftWallet,
-            'canPayedWithWallet'   => $this->canPayedWithWallet($competition,$walletBalance),
+            'canPayedWithWallet'   => $this->canPayedWithWallet($competition, $walletBalance, $userWallet),
             'edit_route'      => $edit_route,
             'likes'           => $likes,
             'matches'         => $matches,
@@ -412,8 +417,9 @@ class CompetitionController extends Controller
         return  [$userWallet ,$GiftWallet ] ;
 
     }
-    private function canPayedWithWallet(Competition $competition ,$walletBalance) :bool
+    private function canPayedWithWallet(Competition $competition, $walletBalance, int $userWallet = 0): bool
     {
-        return  $walletBalance >= $competition->price();
+        // Full wallet payment OR combined (user has some main wallet balance)
+        return $walletBalance >= $competition->price() || $userWallet > 0;
     }
 }

@@ -67,6 +67,7 @@ class HandleCompetitionUpdateNotification
                 $this->processChange($competition, [CompetitionLogStatus::CANCELING_KEY_ACTION => $status]);
             } elseif ($competition->isEnd($status)) {
                 $this->processNotification($competition, [CompetitionLogStatus::ENDING_KEY_ACTION => $status]);
+                $this->createEndTweet($competition);
             } elseif (in_array($status, [CompetitionStatus::BREAK_TIME, CompetitionStatus::IN_PROGRESS])) {
                 $this->processChange($competition, ['StartGame' => $status]);
             }
@@ -122,5 +123,23 @@ class HandleCompetitionUpdateNotification
     protected function setCompetitionLogChanges(Competition $competition, $changes)
     {
         $this->competitionLogger->setCompetitionLogChanges($competition, $changes, $this->event->oldData);
+    }
+
+    private function createEndTweet(Competition $competition): void
+    {
+        $creator = $competition->creator();
+        if (!$creator) return;
+
+        $creator->tweets()->create([
+            'from_id' => $creator->id,
+            'to_id'   => $creator->id,
+            'title'   => 'مسابقه به پایان رسید',
+            'type'    => 'competition',
+            'publish' => 1,
+            'content' => [
+                'competition_id' => $competition->id,
+                'is_ended'       => true,
+            ],
+        ]);
     }
 }

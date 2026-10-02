@@ -8,7 +8,7 @@
         }
 
         .tab-title .active {
-            border-bottom: 2px solid #dd293f;
+            /*border-bottom: 2px solid #dd293f;*/
             color: #dd293f;
         }
 

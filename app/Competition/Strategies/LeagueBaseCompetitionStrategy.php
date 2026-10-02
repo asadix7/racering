@@ -60,7 +60,7 @@ class LeagueBaseCompetitionStrategy extends BaseCompetitionStrategy
         $this->getDependencies()->getWinnerRulesManager()->addWinnerRulesToCompetition($competition, $data);
     }
 
-    private function getParticipantsRanks($competition)
+    public function getParticipantsRanks($competition)
     {
         $winnerRulesJson = $this->getDependencies()->getWinnerRulesManager()->getWinnerRulesFromCompetition($competition);
 
@@ -77,6 +77,16 @@ class LeagueBaseCompetitionStrategy extends BaseCompetitionStrategy
             Participant::where(["id" => $participant["participant_id"]])->update(["placement" => $key + 1]);
         }
     }
+    public function getRankedParticipantIds(Competition $competition): array
+    {
+        $ranked = $this->getParticipantsRanks($competition);
+        $result = [];
+        foreach ($ranked as $position => $entry) {
+            $result[$entry['participant_id']] = $position + 1;
+        }
+        return $result;
+    }
+
     public function renderResultTabView(Competition $competition, Collection $matches, $params = [])
     {
         // Returning the HTML content for the elimination matches view.

@@ -24,6 +24,35 @@ body.tweet-detail-page {
 
     .panel-body { min-width: 0; }
     .page-header-title { height: 36px; margin: 0 0 16px; }
+
+    /* Media sits above the text now — give the text room to breathe below it */
+    .post-media-container + .feed-post-text-wrapper,
+    .post-audio-player + .feed-post-text-wrapper,
+    .post-media-container + .feed-post-text,
+    .post-audio-player + .feed-post-text {
+        margin-top: 14px;
+    }
+
+    /* Long-post "show more" toggle — collapsed to 6 lines until expanded */
+    .feed-post-text-wrapper.is-clamped .feed-post-text {
+        display: -webkit-box;
+        -webkit-line-clamp: 6;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .post-text-toggle-btn {
+        display: block;
+        background: none;
+        border: none;
+        padding: 2px 0 0;
+        margin-bottom: 14px;
+        font-family: 'Yekan Bakh FaNum VF', sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        color: #f10039;
+        cursor: pointer;
+    }
+    .post-text-toggle-btn:hover { opacity: .85; }
     .post-card-figma {
         padding: 16px 20px;
         -webkit-backdrop-filter: blur(80px);
@@ -332,12 +361,21 @@ body.tweet-detail-page {
             max-height: calc(100dvh - 56px);
             border-radius: 20px 20px 0 0;
             background: var(--tweet-sheet-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0 16px;
+        }
+        .cm-sheet > * { flex-shrink: 0; }
+        .cm-sheet > .cm-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
             overflow-y: auto;
             overscroll-behavior: contain;
-            padding: 0 16px max(16px, env(safe-area-inset-bottom));
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
             scrollbar-width: none;
         }
-        .cm-sheet::-webkit-scrollbar { display: none; }
+        .cm-scroll::-webkit-scrollbar { display: none; }
         .cm-drag-handle {
             display: flex;
             width: 100%;

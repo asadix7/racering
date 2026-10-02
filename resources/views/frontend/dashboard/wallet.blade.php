@@ -310,7 +310,7 @@
                     <div class="pro-card__bottom">
                         <div class="pro-card__bottom-right">
                             {{--                                        <span class="user__username">{{is_english($user->displayName())?config("app.genders.{$user->gender}.prefix").' '.\Illuminate\Support\Str::title($user->displayName()):''}}</span>--}}
-                            <span class="user__username">{{$user->UserRealName()}}</span>
+                            <span class="user__username">{{$user->displayName()}}</span>
                             <span class="user__id">USERID : <span class="user__id id">{{$user->id}}</span></span>
                         </div>
                         <div class="pro-card__bottom-left">

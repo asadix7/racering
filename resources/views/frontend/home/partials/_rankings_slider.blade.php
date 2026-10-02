@@ -19,9 +19,7 @@
                 <div class="swiper-wrapper">
                     @foreach($competitions->take(7) as $competition)
                         <div class="swiper-slide mobile-hero-card"
-                             style="background-image:url('{{ $competition->thumbnail('md-thumb') ?? '/assets/img/default-hero.jpg' }}')">
-
-                            <div class="mhc-overlay"></div>
+                             style="--mhc-img:url('{{ $competition->thumbnail('md-thumb') ?? '/assets/img/default-hero.jpg' }}')">
 
                             <div class="mhc-content">
 
@@ -45,7 +43,7 @@
                                          alt="" class="mhc-trophy-float"
                                          onerror="this.style.display='none'">
                                     <div class="mhc-prize-pill">
-                                        <span class="mhc-prize-label">جایزه قهرمان:</span>
+                                        <span class="mhc-prize-label">جایزه:</span>
                                         <div class="mhc-prize-amount-row">
                                             <div class="mhc-toman"><span>تومان</span></div>
                                             <span class="mhc-amount">
@@ -59,27 +57,27 @@
                                 <div class="mhc-bottom-group">
                                     <div class="mhc-participants">
                                         <a href="{{ $competition->url() }}#participants" class="mhc-avatars text-decoration-none">
-                                            <span class="mhc-count">
-
-                                                {{ $competition->participants->count() }}
-                                                شرکت کننده
-                                            </span>
                                             @foreach($competition->participants->filter(fn($p) => $p->isRegistered() && $p->user !== null)->take(3) as $p)
-                                                <img class="mhc-avatar"
-                                                     src="{{ $p->user->avatar() }}"
-                                                     alt="{{ $p->user->name }}"
-                                                     onerror="this.src='/assets/img/default.jpg'">
+                                                <span class="mhc-avatar-wrap">
+                                                    <img class="mhc-avatar"
+                                                         src="{{ $p->user->avatar() }}"
+                                                         alt="{{ $p->user->name }}"
+                                                         onerror="this.src='/assets/img/default.jpg'">
+                                                </span>
                                             @endforeach
+                                            <span class="mhc-count">
+                                                {{ $competition->participants->count() }} شرکت کننده
+                                            </span>
                                         </a>
                                     </div>
                                     <div class="mhc-buttons">
-                                        <a href="{{ $competition->url() }}#rules" class="mhc-btn-rules">قوانین؟</a>
                                         <a href="{{ $competition->url() }}"
                                            class="mhc-btn-enter">
                                             <img src="{{ asset('assets/img/home/enter-tournament-icon.png') }}" alt="" class="figma-trophy-icon" aria-hidden="true">
 
                                             ورود به تورنومنت
                                         </a>
+                                        <a href="{{ $competition->url() }}#rules" class="mhc-btn-rules">قوانین؟</a>
                                     </div>
                                 </div>
 
@@ -195,10 +193,12 @@
                             </span>
                             <div class="avatar-stack" id="avatar-stack-container">
                                 @foreach(($competitions->first()?->participants->filter(fn($p) => $p->isRegistered() && $p->user !== null)->take(6) ?? collect()) as $participant)
-                                    <img class="avatar-item"
-                                         src="{{ $participant->user->avatar() }}"
-                                         alt="{{ $participant->user->name }}"
-                                         onerror="this.src='/assets/img/default.jpg'">
+                                    <span class="avatar-item-wrap">
+                                        <img class="avatar-item"
+                                             src="{{ $participant->user->avatar() }}"
+                                             alt="{{ $participant->user->name }}"
+                                             onerror="this.src='/assets/img/default.jpg'">
+                                    </span>
                                 @endforeach
                             </div>
                         </a>

@@ -24,6 +24,7 @@
         @include('frontend.layouts.tweets.PublishTweet')
 
 
+        @php $isEnded = !empty($tweet->content['is_ended']); @endphp
         <div class="profile__twits-text-ttl">{{$tweet->title}}</div>
         <div class="row">
             <div class="col-xl-15 mx-auto">
@@ -39,10 +40,17 @@
                         <a href="{{$competition->url()}}" title="{{$competition->title}}">{{$competition->title}}</a>
                     </h2>
                     <p>{{$competition->excerpt()}}</p>
-                    <a href="{{$competition->url()}}" title="{{$competition->title}}" class="profile__twits-txt-more">
-                        <i style="font-size: 16px;margin-left: 10px;" class="icon-arr-down-border"></i>
-                        توضیحات بیشتر
-                    </a>
+                    @if($isEnded)
+                        <a href="{{$competition->url()}}" title="{{$competition->title}}" class="profile__twits-txt-more">
+                            <i style="font-size: 16px;margin-left: 10px;" class="icon-arr-down-border"></i>
+                            مشاهده نتایج
+                        </a>
+                    @else
+                        <a href="{{$competition->url()}}" title="{{$competition->title}}" class="profile__twits-txt-more">
+                            <i style="font-size: 16px;margin-left: 10px;" class="icon-arr-down-border"></i>
+                            توضیحات بیشتر
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>

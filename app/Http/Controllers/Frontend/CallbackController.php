@@ -45,6 +45,10 @@ class CallbackController extends Controller
 
         $result =  $this->isValidOrder($order);
         if( isset($result["ok"]) and $result["ok"]==false){
+            // Safety net: if order failed and wallet was deducted but not refunded, refund now
+            if ($order && $order->status == \App\Enums\PaymentStatuses::FAILED->value) {
+                $this->refundWalletUsed($order);
+            }
             return view('frontend.dashboard.callback', [
                 'user'   => Auth::user(),
                 'result' => $result,
@@ -63,6 +67,11 @@ class CallbackController extends Controller
 
         } catch (InvalidPaymentException $e) {
             $result = $this->handel_catch_error($e);
+        } catch (\Exception $e) {
+            $order->status = 0;
+            $order->save();
+            $this->refundWalletUsed($order);
+            $result = ['ok' => false, 'msg' => 'مشکلی در پردازش پرداخت پیش آمد'];
         }
 
         return view('frontend.dashboard.callback', [
@@ -353,19 +362,51 @@ class CallbackController extends Controller
     {
         $order        = $this->target_order;
         $result['ok'] = false;
-        if ($e->getCode() == 0) {
-            //دریافت خطا در بررسی
-            $order->status             = 0;
-            $order->transaction_result = [
-                'msg'  => $e->getMessage(),
-                'code' => $e->getCode(),
-            ];
-            $order->save();
-            $result['msg'] = 'پرداخت ناموفق';
-        } else {
-            $result['msg'] = 'مشکلی در پرداخت پیش آمد';
-        }
+
+        $order->status             = 0;
+        $order->transaction_result = [
+            'msg'  => $e->getMessage(),
+            'code' => $e->getCode(),
+        ];
+        $order->save();
+
+        $this->refundWalletUsed($order);
+
+        $result['msg'] = $e->getCode() == 0 ? 'پرداخت ناموفق' : 'مشکلی در پرداخت پیش آمد';
+
         return $result;
+    }
+
+    private function refundWalletUsed($order): void
+    {
+        $walletUsed = (int) ($order->wallet_used ?? 0);
+        if ($walletUsed <= 0) {
+            return;
+        }
+
+        // Prevent double-refund: check no credit transaction already exists for this order
+        $alreadyRefunded = WalletTransaction::where('transactionable_type', morphName($order))
+            ->where('transactionable_id', $order->id)
+            ->where('type', WalletTransaction::CREDIT)
+            ->exists();
+
+        if ($alreadyRefunded) {
+            return;
+        }
+
+        $user = $order->user();
+        $user->wallet += $walletUsed;
+        $user->save();
+
+        WalletTransaction::create([
+            'data'                 => json_encode(['walletBalance' => $user->wallet]),
+            'user_id'              => $user->id,
+            'amount'               => $walletUsed,
+            'description'          => 'برگشت مبلغ کیف پول (پرداخت ترکیبی ناموفق)',
+            'type'                 => WalletTransaction::CREDIT,
+            'transactionable_id'   => $order->id,
+            'transactionable_type' => morphName($order),
+        ]);
     }
 
 

@@ -197,6 +197,7 @@
                 <th>برد</th>
                 <th>باخت</th>
                 <th>تساوی</th>
+                <th>تفاضل گل</th>
                 <th>جایزه</th>
                 <th> امتیاز</th>
             </tr>
@@ -205,15 +206,8 @@
                 $participantUser = $participant['participant']->user;
                 $followersCount = method_exists($participantUser, 'countFollowers') ? $participantUser->countFollowers() : 0;
                 $overallPrize = method_exists($participant['participant'], 'prize') ? $participant['participant']->prize() : 0;
+                $goalDiff = $participant['goalDifference'] ?? 0;
             @endphp
-            <!--                --><?php
-                //
-                //                $countOfGame     = $rank_data_by_participant_id[$participant['id']]["countOfGame"]    ?? "";
-                //                $goalDifference  = $rank_data_by_participant_id[$participant['id']]["goalDifference"] ?? "";
-                //                $points          = $rank_data_by_participant_id[$participant['id']]["points"]         ?? "";
-                //
-                //                ?>
-
                 <tr class="the-first-winners-tbl">
                     <td class="rank-number-tbl">
                         <span class="rank-number-tbl__inner">
@@ -238,6 +232,7 @@
                     <td class="num-of-wins-tbl">{{$participant['participant']->countWins()}}</td>
                     <td class="num-oflosses-tbl">{{$participant['participant']->countLoses()}}</td>
                     <td class="num-of-draws-tbl">{{$participant['participant']->countDraws()}}</td>
+                    <td class="goal-diff-tbl">{{ $goalDiff > 0 ? '+' . $goalDiff : $goalDiff }}</td>
                     <td><span class="prize-money-tbl">{!! $overallPrize !== 0 ? $overallPrize." <em>تومان</em>" : "<em>ندارد</em>" !!}</span></td>
                     <td class="earn-points-tbl">
                         <div class="points-badge">
@@ -313,6 +308,7 @@
                     <th>برد</th>
                     <th>باخت</th>
                     <th>تساوی</th>
+                    <th>تفاضل گل</th>
                     <th>جایزه</th>
                     <th> امتیاز</th>
                 </tr>
@@ -320,7 +316,7 @@
                     <?php
 
                     $countOfGame     = $rank_data_by_participant_id[$participant->id]["countOfGame"]    ?? "";
-                    $goalDifference  = $rank_data_by_participant_id[$participant->id]["goalDifference"] ?? "";
+                    $goalDifference  = $rank_data_by_participant_id[$participant->id]["goalDifference"] ?? 0;
                     $points          = $rank_data_by_participant_id[$participant->id]["points"]         ?? "";
                     $participantUser = $participant->participant;
                     $followersCount = method_exists($participantUser, 'countFollowers') ? $participantUser->countFollowers() : 0;
@@ -351,6 +347,7 @@
                         <td class="num-of-wins-tbl">{{$participant->countGroupingWins()}}</td>
                         <td class="num-oflosses-tbl">{{$participant->countGroupingLoses()}}</td>
                         <td class="num-of-draws-tbl">{{$participant->countGroupingDraws()}}</td>
+                        <td class="goal-diff-tbl">{{ $goalDifference > 0 ? '+' . $goalDifference : $goalDifference }}</td>
                         <td><span class="prize-money-tbl">{!! ($prize = $participant->prize()) !== 0 ? $prize." <em>تومان</em>" : "<em>ندارد</em>" !!}</span></td>
                         <td class="earn-points-tbl">
                             <div class="points-badge">

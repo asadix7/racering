@@ -2542,35 +2542,46 @@
         flex-direction: row-reverse;
     }
 
-    .avatar-item {
+    .avatar-item-wrap {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-self: center;
         width: 38px;
         height: 38px;
+        min-width: 38px;
+        min-height: 38px;
         border-radius: 50%;
+        overflow: hidden;
         border: 2px solid rgba(255, 255, 255, 0.88);
-        object-fit: cover;
-        margin-left: -14px;
-        position: relative;
         background: #0a0b0d;
         box-shadow:
             0 0 0 1px rgba(255, 255, 255, 0.12),
             0 6px 16px rgba(0, 0, 0, 0.28),
             0 2px 6px rgba(0, 0, 0, 0.16);
-        transition: transform 0.2s ease, z-index 0.2s ease;
+        margin-left: -14px;
+        position: relative;
+        transition: transform 0.2s ease;
     }
-
-    .avatar-item:hover {
+    .avatar-item-wrap:hover {
         transform: translateY(-3px) scale(1.1);
         z-index: 10 !important;
     }
+    .avatar-stack .avatar-item-wrap:nth-child(1) { z-index: 6; opacity: 1.0; }
+    .avatar-stack .avatar-item-wrap:nth-child(2) { z-index: 5; opacity: 0.85; }
+    .avatar-stack .avatar-item-wrap:nth-child(3) { z-index: 4; opacity: 0.70; }
+    .avatar-stack .avatar-item-wrap:nth-child(4) { z-index: 3; opacity: 0.55; }
+    .avatar-stack .avatar-item-wrap:nth-child(5) { z-index: 2; opacity: 0.40; }
+    .avatar-stack .avatar-item-wrap:nth-child(6) { z-index: 1; opacity: 0.25; }
 
-    .avatar-stack .avatar-item:nth-child(1) { z-index: 6; opacity: 1.0; }
-    .avatar-stack .avatar-item:nth-child(2) { z-index: 5; opacity: 0.85; }
-    .avatar-stack .avatar-item:nth-child(3) { z-index: 4; opacity: 0.70; }
-    .avatar-stack .avatar-item:nth-child(4) { z-index: 3; opacity: 0.55; }
-    .avatar-stack .avatar-item:nth-child(5) { z-index: 2; opacity: 0.40; }
-    .avatar-stack .avatar-item:nth-child(6) { z-index: 1; opacity: 0.25; }
+    .avatar-item {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border-radius: 0;
+    }
 
-    body.light-mode .avatar-item {
+    body.light-mode .avatar-item-wrap {
         border-color: rgba(255, 255, 255, 0.96);
         background: #ffffff;
         box-shadow:
@@ -3464,30 +3475,31 @@
         overflow-x: hidden;
     }
 
+    /* Bleed to the screen edges so the prev/next cards peek in */
     .mobile-hero-swiper-wrapper {
         overflow: hidden;
+        margin-left: -27.5px;
+        margin-right: -27.5px;
+    }
+    .mobileHeroSwiper .mobile-hero-card {
+        width: calc(100% - 55px);
+        transition: opacity .3s;
+    }
+    .mobileHeroSwiper .mobile-hero-card:not(.swiper-slide-active) {
+        opacity: .6;
     }
 
-    /* Both modes: 335×590 card with rounded corners */
+    /* Both modes: 335×590 card; overlay gradient + image combined in one background */
     .mobile-hero-card {
         position: relative;
         height: 590px;
         border-radius: 23px;
         overflow: hidden;
-        background: center / cover no-repeat #0a0b0d;
+        background: linear-gradient(180deg, rgba(10,11,13,0.7) 0%, #0a0b0d 100%), var(--mhc-img) #0a0b0d 50% / cover no-repeat;
     }
 
-    /* Both modes: overlay with matching radius */
-    .mhc-overlay {
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        border-radius: 23px;
-        background: linear-gradient(180deg, rgba(10,11,13,0.7) 0%, #0a0b0d 100%);
-    }
-
-    body.light-mode .mhc-overlay {
-        /*background: linear-gradient(180deg, rgba(0,0,0,0.5) 0%, var(--bg-all, #fff) 100%);*/
+    body.light-mode .mobile-hero-card {
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.50) 0%, #FFF 100%), var(--mhc-img) lightgray 50% / cover no-repeat;
     }
 
     /* Content: top-aligned, three flex groups with 44px gaps */
@@ -3544,30 +3556,23 @@
         font-family: "Yekan Bakh FaNum VF", var(--font-family);
     }
 
-    /* Description: matches desktop .small-desc */
+    /* Description: Figma Text xs/Regular, max 3 lines at card width */
     .mhc-desc {
-        font-size: 14px;
-        line-height: 24px;
-        color: #DEDEDE;
-        text-align: center;
         margin: 0;
+        width: 100%;
         display: -webkit-box;
-        -webkit-line-clamp: 2;
+        -webkit-line-clamp: 3;
         -webkit-box-orient: vertical;
         overflow: hidden;
-        color: rgba(222, 222, 222, 0.75);
+        color: #fff;
         text-align: center;
-
-        /* Text sm/Regular */
         font-family: var(--Font-family-font-family-body, "Yekan Bakh FaNum VF");
-        font-size: 14px;
+        font-size: 12px;
         font-style: normal;
         font-weight: 325;
-        line-height: 20px; /* 142.857% */
-    }
-
-    body.light-mode .mhc-desc {
-        color: rgba(24, 29, 39, 0.75);
+        line-height: 19px;
+        word-break: break-word;
+        text-wrap: wrap;
     }
 
     /* — Prize wrapper — */
@@ -3602,8 +3607,8 @@
         flex-direction: column;
         align-items: center;
         gap: 10px;
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
         box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
     }
 
@@ -3617,6 +3622,15 @@
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         white-space: nowrap;
+    }
+
+    body.light-mode .mhc-prize-pill {
+        background: rgba(65, 70, 81, 0.10);
+    }
+
+    body.light-mode .mhc-prize-label,
+    body.light-mode .mhc-toman span {
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
     }
 
     .mhc-prize-amount-row {
@@ -3688,21 +3702,34 @@
         flex-direction: row-reverse;
     }
 
-    .mhc-avatar {
+    .mhc-avatar-wrap {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-self: center;
         width: 20px;
         height: 20px;
+        min-width: 20px;
+        min-height: 20px;
         border-radius: 50%;
+        overflow: hidden;
         border: 1.5px solid rgba(255,255,255,0.88);
-        object-fit: cover;
-        margin-left: -6.667px;
         background: #0a0b0d;
         box-shadow:
             0 0 0 1px rgba(255, 255, 255, 0.12),
             0 4px 10px rgba(0, 0, 0, 0.24);
+        margin-left: -6.667px;
     }
-    .mhc-avatar:last-child { margin-left: 0; }
+    .mhc-avatar-wrap:last-child { margin-left: 0; }
 
-    body.light-mode .mhc-avatar {
+    .mhc-avatar {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border-radius: 0;
+    }
+
+    body.light-mode .mhc-avatar-wrap {
         border-color: rgba(255, 255, 255, 0.96);
         background: #ffffff;
         box-shadow:
@@ -3712,10 +3739,12 @@
 
     /* Count badge: matches desktop .participant-text */
     .mhc-count {
+        direction: rtl;
+        unicode-bidi: isolate;
         display: inline-flex;
         align-items: center;
         height: 24px;
-        padding: 0 6px 0 4px;
+        padding: 0 10px 0 4px;
         font-size: 14px;
         line-height: 14px;
         color: rgba(255, 255, 255, 0.85);
