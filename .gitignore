@@ -11,3 +11,9 @@ yarn-error.log
 /.idea/
 /public/sitemaps/*
 /deploy/
+.DS_Store
+._*
+/.claude/settings.local.json
+/storage/logs/*.log
+/public/hot
+/public/storage
