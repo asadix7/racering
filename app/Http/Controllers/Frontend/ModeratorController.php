@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Enums\CompetitionStatus;
+use App\Models\Competition\Competition;
 use App\Models\Country;
 use App\Models\Game;
 use App\Models\User;
@@ -23,19 +25,20 @@ class ModeratorController extends Controller
     public function index()
     {
         $games     = Game::where(['publish' => '1'])->get();
-        $users     = User::select('username', 'status', 'type', 'displayName', 'email', 'id')->whereHas('competitions')->withCount('competitions')->orderBy('competitions_count', 'desc');
+        $users     = User::select('username', 'status', 'type', 'displayName', 'email', 'id', 'rank')->whereHas('competitions')->withCount('competitions');
         $countAll  = $users->count();
+        $this->orderByRating($users);
         $hasMore   = ($countAll > self::PLAYER_PER_PAGE);
         $provinces = Country::find(1)->provinces()->get();
 
-
-
         return view('frontend.moderators', [
-            'players'   => $users->take(self::PLAYER_PER_PAGE)->get(),
-            'games'     => $games,
-            'countAll'  => $countAll,
-            'hasMore'   => $hasMore,
-            'provinces' => $provinces,
+            'players'               => $users->take(self::PLAYER_PER_PAGE)->get(),
+            'games'                 => $games,
+            'countAll'              => $countAll,
+            'hasMore'               => $hasMore,
+            'lastPage'              => (int) ceil($countAll / self::PLAYER_PER_PAGE),
+            'provinces'             => $provinces,
+            'suggestedCompetitions' => $this->suggestedCompetitions(),
         ]);
     }
 
@@ -62,7 +65,8 @@ class ModeratorController extends Controller
             $offset      = ($page * self::PLAYER_PER_PAGE) - self::PLAYER_PER_PAGE;
             $showedItems = $page * self::PLAYER_PER_PAGE;
 
-            $presentable = User::where('type', '<>', '0');
+            // Same set and default order as index(), so page 1 matches the server-rendered list
+            $presentable = User::where('type', '<>', '0')->whereHas('competitions');
 
             if ($request->filled('s')) {
                 $search = $request->get('s');
@@ -77,10 +81,9 @@ class ModeratorController extends Controller
                 $presentable->join('meta', function ($join) use ($game_id) {
                     $join->on('users.id', '=', 'meta.metable_id')
                         ->where('key', '=', "Game_Rank_{$game_id}");
-                })->orderBy('meta.value', 'desc')->select('users.*');
-            } else {
-                $presentable->orderBy('rank', 'desc');
+                });
             }
+            $presentable->select('users.*')->withCount('competitions');
 
             if ($request->filled('country_id')) {
                 $presentable->where(['country_id' => $request->get('country_id')]);
@@ -99,31 +102,39 @@ class ModeratorController extends Controller
             }
 
             $countAll            = $presentable->count();
+            $this->orderByRating($presentable);
+            if ($request->filled('game_id')) {
+                $presentable->orderBy('meta.value', 'desc'); // game rank breaks ties
+            }
             $results['ok']       = true;
             $results['countAll'] = $countAll;
             $results['hasMore']  = ($countAll > $showedItems);
-            $results['items']    = $presentable->skip($offset)
-                ->take(self::PLAYER_PER_PAGE)->get()->map(function ($item) {
-                    /** @var User $item */
-                    return [
-                    'id'          => $item->id,
-                    'displayName' => $item->displayName(),
-                    'username'    => $item->username(),
-                    'url'         => $item->url(),
-                    'proIcon'         => $item->addProIcon(),
-                    'placement'   => $item->placement(),
-                    'avatar'      => $item->avatar('xs'),
-                    'status'      => $item->status(),
-                    'followed'    => has_like($item, true),
-                    'skills'      => $item->gameSkills(6)->map(function ($game) {
-                        return [
-                            'name' => $game->name('en'),
-                            'url'  => $game->url(),
-                        ];
-                    })->toArray(),
-                ];
-            })->toArray();
+            $results['lastPage'] = (int) ceil($countAll / self::PLAYER_PER_PAGE);
+            $results['html']     = view('frontend.partials.moderator-cards', [
+                'players'               => $presentable->skip($offset)->take(self::PLAYER_PER_PAGE)->get(),
+                'suggestedCompetitions' => $this->suggestedCompetitions(),
+            ])->render();
         }
         return $results;
+    }
+
+    // Best average rating first, then most votes, then most competitions hosted
+    private function orderByRating($query)
+    {
+        $subQuery = fn ($aggregate) => "(select {$aggregate} from likeables l join competitions c on c.id = l.likeable_id
+            where l.likeable_type = ? and l.action = 'rate' and c.user_id = users.id)";
+        $type     = (new Competition())->getMorphClass();
+
+        $query->orderByRaw($subQuery('coalesce(avg(l.value), 0)') . ' desc', [$type])
+            ->orderByRaw($subQuery('count(*)') . ' desc', [$type])
+            ->orderBy('competitions_count', 'desc');
+    }
+
+    private function suggestedCompetitions()
+    {
+        return Competition::where(['publish' => '1', 'is_public' => '1', 'status' => CompetitionStatus::SIGNING_UP])
+            ->latest()
+            ->take(8)
+            ->get();
     }
 }

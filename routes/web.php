@@ -581,6 +581,8 @@ Route::group(['middleware' => ['auth']], function () {
         Route::any('/save', [App\Http\Controllers\api\LikeController::class, 'save'])->name('api.save'); // لایک
         Route::any('/vote', [App\Http\Controllers\api\LikeController::class, 'vote'])->name('api.vote'); // نظردهی
         Route::any('/rate', [App\Http\Controllers\api\LikeController::class, 'rate'])->name('api.rate'); // امتیازدهی
+        Route::get('/competition-rating/pending', [App\Http\Controllers\api\CompetitionRatingController::class, 'pending'])->name('api.competition-rating.pending'); // مسابقه در انتظار امتیاز
+        Route::post('/competition-rating', [App\Http\Controllers\api\CompetitionRatingController::class, 'store'])->name('api.competition-rating.store'); // ثبت امتیاز مسابقه
         Route::any('/toggleLike', [App\Http\Controllers\api\LikeController::class, 'toggleLike'])->name('api.toggleLike'); // لایک
         Route::any('/toggleDislike', [App\Http\Controllers\api\LikeController::class, 'toggleDislike'])->name('api.toggleDislike'); // دیسلایک
         Route::any('/toggleFollow', [App\Http\Controllers\api\LikeController::class, 'toggleFollow'])->name('api.toggleFollow'); // فالو ، آنفالو

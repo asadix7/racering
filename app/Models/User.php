@@ -311,6 +311,23 @@ class User extends Authenticatable implements JWTSubject
         return $this->morphMany(Like::class, 'likeable');
     }
 
+    // Participants' 0.5-5 ratings of the competitions this user hosted
+    private function hostedCompetitionRatings()
+    {
+        return Like::where(['action' => 'rate', 'likeable_type' => (new Competition())->getMorphClass()])
+            ->whereIn('likeable_id', $this->competitions()->select('id'));
+    }
+
+    public function rateCount()
+    {
+        return $this->hostedCompetitionRatings()->count();
+    }
+
+    public function rateAverage()
+    {
+        return round($this->hostedCompetitionRatings()->avg('value') ?? 0, 1);
+    }
+
     public function liked()
     { //Followings
         return $this->hasMany(Like::class, 'user_id', 'id');

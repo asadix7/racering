@@ -1,130 +1,92 @@
 @extends('frontend.layouts.master')
 @section('title',"مجریان مسابقات")
 @section('content')
-    <div class="cat-tournament moderators-page">
-        <div class="cat-tournament__head">
-            <div class="container">
-                <div class="cat-tournament__header">
-                    <div class="cat-tournament__header-top">
-                        <div class="cat-tournament__header-right">
-                            <!--		breadcrumb-->
-                            <div class="breadcrumb breadcrumb_cat-tournament">
-                                <i class="icon-home2"></i>
-                                <ul>
-                                    <li>
-                                        <a href="{{route('home')}}" title="{{config('app.name')}}">{{config('app.name')}}</a>
-                                    </li>
-                                    <li class="breadcrumb__last">
-                                        مجریان مسابقات
-                                    </li>
-                                </ul>
-                            </div>
-                            <!--		end-breadcrumb-->
-                            <h2>مجریان مسابقات</h2>
-                        </div>
+    <div class="mods-page">
+        <div class="mods-container">
+            <div class="breadcrumb breadcrumb_cat-tournament mods-breadcrumb">
+                <i class="icon-home2"></i>
+                <ul>
+                    <li>
+                        <a href="{{route('home')}}" title="{{config('app.name')}}">{{config('app.name')}}</a>
+                    </li>
+                    <li class="breadcrumb__last">
+                        مجریان مسابقات
+                    </li>
+                </ul>
+            </div>
+
+            <div class="mods-head">
+                <h1 class="mods-head__title">مجریان مسابقات</h1>
+                <p class="mods-head__count"><span id="modsCount">{{ $countAll }}</span> مجری یافت شد</p>
+            </div>
+
+            <div class="mods-filters">
+                <label class="mods-search">
+                    <input id="search" name="s" type="text" placeholder="جستجو ..." autocomplete="off">
+                    <img src="{{ asset('assets/img/icons/filter-search.svg') }}" width="20" height="20" alt="">
+                </label>
+                <button type="button" class="mods-filter-toggle" aria-label="فیلترها" aria-expanded="false">
+                    <i class="icon-filter"></i>
+                </button>
+                <div class="mods-selects">
+                    <div class="mods-select">
+                        <select name="game_id">
+                            <option value="-1">بازی</option>
+                            @foreach($games as $game)
+                                <option value="{{$game->id}}">{{$game->name()}}</option>
+                            @endforeach
+                        </select>
                     </div>
-                    <div class="cat-tournament__header-bottom">
-                        <div class="cat-tournament__header-bottom-right moderators-filters">
-                            <div class="select select--select-cat-tournament">
-                                <select name="game_id">
-                                    <option value="-1">همه بازی ها</option>
-                                    @foreach($games as $game)
-                                        <option value="{{$game->id}}">{{$game->name()}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="select select--select-cat-tournament">
-                                <select name="province_id">
-                                    <option value="-1">استان</option>
-                                    @foreach($provinces as $province)
-                                        <option value="{{$province->id}}">{{$province->name}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                            <div class="select select--select-cat-tournament">
-                                <select name="city_id">
-                                    <option value="-1" selected>شهر</option>
-                                </select>
-                            </div>
-                            <div class="select select--select-cat-tournament">
-                                <select name="gender">
-                                    <option value="-1">جنسیت</option>
-                                    <option value="1">مرد</option>
-                                    <option value="2">زن</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="cat-tournament__header-bottom-left">
-                            <div class="moderators-search">
-                                <i class="icon-search"></i>
-                                <input id="search" name="s" type="text" placeholder="جستجو مجری...">
-                            </div>
-                        </div>
+                    <div class="mods-select">
+                        <select name="province_id">
+                            <option value="-1">استان</option>
+                            @foreach($provinces as $province)
+                                <option value="{{$province->id}}">{{$province->name}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="mods-select">
+                        <select name="city_id">
+                            <option value="-1" selected>شهر</option>
+                        </select>
+                    </div>
+                    <div class="mods-select">
+                        <select name="gender">
+                            <option value="-1">جنسیت</option>
+                            <option value="1">مرد</option>
+                            <option value="2">زن</option>
+                        </select>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="cat-tournament__content">
-            @if(count($players) > 0)
-                <div class="container">
-                    <p class="moderators-count">نمایش <strong>{{$countAll}}</strong> مجری</p>
-                    <div class="rankings-games">
-                        @foreach($players as $player)
-                            <div class="rankings-game-item">
-                                <span class="rankings-game-item__like toggleFollowEvent {{has_like($player,'active')}}" data-type="{{$player->getMorphClass()}}" data-id="{{$player->id}}"><i class="icon-heart1"></i></span>
-                                <div class="rankings-game-item__pic">
-                                    <a href="{{$player->url()}}"><img src="{{$player->avatar('xs')}}" alt="{{$player->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'"></a>
-                                </div>
-                                <div class="rankings-game-item__title">
-                                    <a href="{{$player->url()}}">{!! $player->blueTick()?'<i class="icon-blue-tick"></i>':'' !!} {{$player->displayName(true)}}</a>
-                                    <a href="{{$player->url()}}">{{$player->username()}}</a>
-                                </div>
-                                <p>{{$player->status()}}<p>
-                                @if(count($skills = $player->gameSkills(6)))
-                                    <div class="rankings-game-item__professional">
-                                        <span>حرفه ایی در </span>
-                                        <div class="swiper rankings-game-item-professional-cat">
-                                            <div class="swiper-wrapper">
-                                                @foreach($skills as $skill)
-                                                    <div class="swiper-slide"><a href="{{$skill->url()}}">{{$skill->name('en')}}</a></div>
-                                                @endforeach
-                                            </div>
-                                            <div class="swiper-next-games"><i class="icon-arrow-side"></i></div>
-                                            <div class="swiper-prev-games"></div>
-                                        </div>
-                                        <div class="swiper-pagination"></div>
-                                    </div>
-                                @endif
-                                <div class="rankings-game-item__more">
-                                    <span>{{($player->competitions_count)}}</span>
-                                    <a href="{{$player->url()}}">مشاهده پروفایل</a>
-                                </div>
-                            </div>
-                        @endforeach
+
+            <div class="mods-grid" id="modsGrid">
+                @include('frontend.partials.moderator-cards', ['players' => $players, 'suggestedCompetitions' => $suggestedCompetitions])
+            </div>
+
+            <nav class="mods-pagination" id="modsPagination" aria-label="صفحه‌بندی"></nav>
+
+            @php $adBanner = getBanner('games.second'); @endphp
+            <div class="mods-ad">
+                @if(!empty(trim(strip_tags($adBanner))))
+                    {!! $adBanner !!}
+                @else
+                    <div class="mods-ad__inner">
+                        <img src="{{ asset('assets/img/icons/ad-placeholder.svg') }}" width="40" height="40" alt="">
+                        <span>تبلیغات</span>
                     </div>
-                </div>
-                <div class="loding-cat-tournament">
-                    <div class="circle circle-1"></div>
-                    <div class="circle circle-2"></div>
-                    <div class="circle circle-3"></div>
-                </div>
-                @if($hasMore)
-                    <span onclick="showMore();" class="cat-tournament__content-see-more">مشاهده بیشتر</span>
                 @endif
-            @else
-                <div class="post-not-found">
-                    <span>مجری ای یافت نشد</span>
-                </div>
-            @endif
+            </div>
         </div>
     </div>
 @endsection
 @section('script')
     <script>
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
+        const lastPage = {{ $lastPage }};
 
         // Init selectize on filter dropdowns
-        $('.moderators-filters select').each(function(){
+        $('.mods-selects select').each(function(){
             $(this).selectize({ placeholder: $(this).find('option:first').text() });
         });
 
@@ -133,36 +95,25 @@
             _token: csrfToken
         };
 
-        $('select[name=game_id]').on('change',function(){
-            if($(this).val() >= 0){
-                filters['game_id'] = $(this).val();
-            }else {
-                delete filters['game_id'];
-            }
-            doFilterAction();
-        });
+        function bindSelectFilter(name, after){
+            $('select[name=' + name + ']').on('change', function(){
+                if($(this).val() >= 0){
+                    filters[name] = $(this).val();
+                }else {
+                    delete filters[name];
+                }
+                loadPage(1);
+                if(after) after();
+            });
+        }
+
+        bindSelectFilter('game_id');
+        bindSelectFilter('province_id', getCities);
+        bindSelectFilter('city_id');
+        bindSelectFilter('gender');
 
         let provinceElement = $('select[name=province_id]');
         let cityElement = $('select[name=city_id]');
-
-        provinceElement.on('change',function(){
-            if($(this).val() >= 0){
-                filters['province_id'] = $(this).val();
-            }else {
-                delete filters['province_id'];
-            }
-            doFilterAction();
-            getCities();
-        });
-
-        cityElement.on('change',function(){
-            if($(this).val() >= 0){
-                filters['city_id'] = $(this).val();
-            }else {
-                delete filters['city_id'];
-            }
-            doFilterAction();
-        });
 
         function getCities(){
             $.ajax({
@@ -186,32 +137,26 @@
             });
         }
 
-        $('select[name=gender]').on('change',function(){
-            if($(this).val() >= 0){
-                filters['gender'] = $(this).val();
-            }else {
-                delete filters['gender'];
-            }
-            doFilterAction();
-        });
-
         let typingTimer;
-        let doneTypingInterval = 500;
         $('input#search').on('keyup', function(){
-            $('.loding-cat-tournament').css({'opacity':'1'});
             clearTimeout(typingTimer);
             typingTimer = setTimeout(function(){
                 filters['s'] = $('input#search').val();
                 if (!filters['s']) delete filters['s'];
-                doFilterAction();
-            }, doneTypingInterval);
+                loadPage(1);
+            }, 500);
         }).on('keydown', function (){
             clearTimeout(typingTimer);
         });
 
-        function doFilterAction(){
-            $('.loding-cat-tournament').css({'opacity':'1'});
-            filters['page'] = 1;
+        // Mobile: the filter button toggles the dropdown row
+        $('.mods-filter-toggle').on('click', function(){
+            const open = $('.mods-filters').toggleClass('is-open').hasClass('is-open');
+            $(this).attr('aria-expanded', open);
+        });
+
+        function loadPage(page){
+            filters['page'] = page;
             $.ajax({
                 url: `{{route('moderators.ajax')}}`,
                 type: "POST",
@@ -220,12 +165,20 @@
                     showLoader();
                 },
                 success: function(response){
-                    addPosts(response,true);
-                    $('.loding-cat-tournament').css({'opacity':'0'});
+                    if(!response.ok){
+                        showDashToast('error', response.msg || 'مشکلی در دریافت اطلاعات پیش آمد');
+                        return;
+                    }
+                    $('#modsGrid').html(response.html);
+                    $('#modsCount').text(response.countAll);
+                    initSuggested();
+                    renderPagination(page, response.lastPage);
+                    if(page > 1 || $(window).scrollTop() > $('.mods-head').offset().top){
+                        $('html, body').animate({scrollTop: $('.mods-head').offset().top - 100}, 250);
+                    }
                 },
                 error: function(){
                     showDashToast('error', 'مشکلی در دریافت اطلاعات پیش آمد');
-                    $('.loding-cat-tournament').css({'opacity':'0'});
                 },
                 complete: function (){
                     closeLoader();
@@ -233,65 +186,82 @@
             });
         }
 
-        function showMore(){
-            $('.loding-cat-tournament').css({'opacity':'1'});
-            filters.page += 1;
-            $.ajax({
-                url: `{{route('moderators.ajax',request()->except('page'))}}`,
-                type: "POST",
-                data: filters,
-                success: function(response){
-                    addPosts(response);
-                    $('.loding-cat-tournament').css({'opacity':'0'});
-                },
-                error: function(){
-                    showDashToast('error', 'مشکلی در دریافت اطلاعات پیش آمد');
-                    $('.loding-cat-tournament').css({'opacity':'0'});
+        // Pagination (RTL: page 1 sits on the right, "previous" arrow on the right)
+        function renderPagination(current, last){
+            const $nav = $('#modsPagination').empty();
+            if(last <= 1) return;
+
+            let pages = [];
+            if(last <= 5){
+                for(let i = 1; i <= last; i++) pages.push(i);
+            }else if(current <= 3){
+                pages = [1, 2, 3, '...', last];
+            }else if(current >= last - 2){
+                pages = [1, '...', last - 2, last - 1, last];
+            }else {
+                pages = [1, '...', current, '...', last];
+            }
+
+            const btn = (label, cls, page) => $('<button type="button" class="mods-pagination__btn ' + cls + '"></button>')
+                .text(label).attr('data-page', page || '').prop('disabled', !page);
+
+            $nav.append(btn('', 'mods-pagination__btn--prev', current > 1 ? current - 1 : 0).attr('aria-label', 'صفحه قبل'));
+            const $list = $('<div class="mods-pagination__pages"></div>');
+            pages.forEach(function(p){
+                if(p === '...'){
+                    $list.append(btn('...', 'is-gap', 0));
+                }else {
+                    $list.append(btn(p, p === current ? 'is-active' : '', p === current ? 0 : p));
                 }
             });
+            $nav.append($list);
+            $nav.append(btn('', 'mods-pagination__btn--next', current < last ? current + 1 : 0).attr('aria-label', 'صفحه بعد'));
         }
-        function addPosts(response,clear = false){
-            if(clear && response.total !== undefined){
-                $('.moderators-count strong').text(response.total);
-            }
-            let html = ``;
-            if(response.items.length > 0) {
-                response.items.forEach(function (item){
-                    html += `<div class="rankings-game-item">
-                                <span class="rankings-game-item__like toggleFollowEvent${item.followed?' active':''}" data-type="User" data-id="${item.id}"><i class="icon-heart1"></i></span>
-                                <div class="rankings-game-item__pic"><a href="${item.url}"><img src="${item.avatar}" alt="${item.displayName}"></a></div>
-                                <div class="rankings-game-item__title"><a href="${item.url}">${item.displayName}</a><a href="${item.url}">${item.proIcon} ${item.username}</a></div>
-                                <p>${item.status}<p>`;
-                    if (item.skills.length > 0){
-                        html += `<div class="rankings-game-item__professional">
-                                    <span>حرفه ایی در </span>
-                                    <div class="swiper rankings-game-item-professional-cat">
-                                        <div class="swiper-wrapper">`;
-                        item.skills.forEach(function(game){
-                            html += `<div class="swiper-slide"><a href="${game.url}">${game.name}</a></div>`;
-                        });
-                        html += `</div><div class="swiper-next-games"><i class="icon-arrow-side"></i></div>
-                                <div class="swiper-prev-games"></div></div>
-                                <div class="swiper-pagination"></div></div>`;
+
+        $('#modsPagination').on('click', '[data-page]', function(){
+            const page = parseInt($(this).attr('data-page'));
+            if(page) loadPage(page);
+        });
+
+        // Suggested competitions slider
+        function initSuggested(){
+            document.querySelectorAll('.mods-suggested__slider').forEach(function(el){
+                new Swiper(el, { slidesPerView: 'auto', spaceBetween: 16, freeMode: true });
+            });
+        }
+        initSuggested();
+        renderPagination(1, lastPage);
+
+        // Follow / unfollow
+        $(document).on('click', '.su-card__follow-btn', function () {
+            const $btn = $(this);
+            $btn.addClass('is-loading');
+            $.ajax({
+                url: '{{ route('api.toggleFollow') }}',
+                type: 'POST',
+                data: {
+                    _token: csrfToken,
+                    type: 'User',
+                    id: $btn.data('user-id'),
+                },
+                success: function (res) {
+                    if (!res.ok) {
+                        showDashToast('error', res.msg || 'خطایی رخ داد');
+                        return;
                     }
-                    html += `<div class="rankings-game-item__more">
-                                <span>${item.placement}</span>
-                                <a href="${item.url}">مشاهده پروفایل</a>
-                            </div></div>`;
-                });
-                if(!response.hasMore){
-                    $('.cat-tournament__content-see-more').hide();
-                }else {
-                    $('.cat-tournament__content-see-more').show();
+                    const nowFollowing = res.status === 'followed';
+                    $btn.data('following', nowFollowing ? 1 : 0);
+                    $btn.text(nowFollowing ? 'دنبال می‌کنید' : 'دنبال کردن');
+                    $btn.toggleClass('is-following', nowFollowing);
+                    showDashToast('success', res.msg || (nowFollowing ? 'دنبال شد' : 'از دنبال شده‌ها حذف شد'));
+                },
+                error: function () {
+                    showDashToast('error', 'مشکلی پیش آمد');
+                },
+                complete: function () {
+                    $btn.removeClass('is-loading');
                 }
-            }else {
-                html += `<div class="post-not-found"><span>کاربری یافت نشد</span></div>`;
-            }
-            if(clear){
-                $('.rankings-games').html(html);
-            }else {
-                $('.rankings-games').append(html);
-            }
-        }
+            });
+        });
     </script>
 @endsection

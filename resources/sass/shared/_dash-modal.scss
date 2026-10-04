@@ -77,6 +77,67 @@
         }
     }
 }
+// ── Competition rating popup ──
+.rating-modal {
+    text-align: center;
+
+    &__thumb {
+        width: 100%;
+        height: 140px;
+        margin-bottom: 14px;
+        border-radius: 12px;
+        object-fit: cover;
+    }
+
+    &__title {
+        margin-bottom: 4px;
+    }
+
+    &__host {
+        margin: 0 0 16px;
+        font-size: 12px;
+        line-height: 18px;
+        color: var(--text-secondary, #aaaaaa);
+    }
+
+    &__stars {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        direction: ltr;
+    }
+
+    &__star {
+        position: relative;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+
+        img {
+            position: absolute;
+            inset: 0;
+            display: block;
+            width: 32px;
+            height: 32px;
+        }
+
+        &.is-empty .rating-modal__star-fill { display: none; }
+        &.is-half .rating-modal__star-fill { clip-path: inset(0 50% 0 0); }
+    }
+
+    &__actions {
+        justify-content: center;
+    }
+
+    .dash-modal__btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+}
+
 body.light-mode {
     .dash-modal {
         background: #ffffff;
