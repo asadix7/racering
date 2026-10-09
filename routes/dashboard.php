@@ -109,6 +109,7 @@ Route::prefix('/tickets')->group(function () {
     Route::get('/create', ['as' => 'dashboard.tickets.create', 'uses' => 'App\Http\Controllers\Dashboard\TicketController@createTickets']); // Create new Ticket
     Route::post('/store', ['as' => 'dashboard.tickets.store', 'uses' => 'App\Http\Controllers\Dashboard\TicketController@storeTickets']); // Store new Ticket
     Route::get('/{ticket_id}', ['as' => 'dashboard.tickets.show', 'uses' => 'App\Http\Controllers\Dashboard\TicketController@showTicket']); // Show Ticket Messages
+    Route::delete('/{ticket_id}', ['as' => 'dashboard.tickets.delete', 'uses' => 'App\Http\Controllers\Dashboard\TicketController@deleteTicket']); // Delete my Ticket
     Route::post('/{ticket_id}', ['as' => 'dashboard.tickets.reply', 'uses' => 'App\Http\Controllers\Dashboard\TicketController@replyTicket']); // Ticket Store Reply Message
 });
 

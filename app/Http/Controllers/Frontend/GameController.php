@@ -18,8 +18,8 @@ class GameController extends Controller
         visits($game)->seconds(60)->increment();
 
         $competitions = $game->competitions()->where(['publish' => '1', 'is_public' => '1'])->latest()->take(4)->get();
-        $players      = $game->players()->take(5)->get();
-        $posts        = $game->relatedPosts()->latest()->take(4)->get();
+        $players      = $game->players()->take(4)->get();
+        $posts        = $game->relatedPosts()->latest()->take(3)->get();
 
         return view('frontend.single-game', [
             'game'         => $game,

@@ -19,7 +19,7 @@
     @if(isset($topHosts) && $topHosts->count() > 0)
         <div class="container container--1500 th-relative-content">
             <div class="d-flex justify-content-between align-items-center mb-5 flex-row-reverse">
-                <a href="#" class="btn th-btn-view-all d-none d-md-block">مشاهده همه</a>
+                <a href="{{ route('moderators') }}" class="btn th-btn-view-all d-none d-md-block">مشاهده همه</a>
                 <h2 class="th-hosts-section-title">برترین برگزارکنندگان</h2>
             </div>
 

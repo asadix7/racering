@@ -611,7 +611,7 @@ protected Options $options;
                         'displayName' => $creator->displayName(false),
                         'url'         => $creator->url(),
                     ],
-                    'createdAt' => verta($competition->created_at)->format('Y.n.j H:i'),
+                    'createdAt' => verta($competition->created_at)->format('Y/n/j - H:i'),
                     'status'    => config("app.competitionStatuses.{$competition->status}"),
                     'myScore'   => "", //$competition->playerData($this->user->id)->get('rank'),
                 ];

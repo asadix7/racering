@@ -21,6 +21,7 @@ use App\Services\Ticket\TicketService;
 use App\Services\Ticket\TicketServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 
@@ -51,9 +52,7 @@ class TicketController extends Controller
     //my Tickets
     public function myTickets()
     {
-        return view('frontend.dashboard.tickets', [
-            'user' => $this->user,
-        ]);
+        return view('frontend.dashboard.tickets', $this->ticketsViewData(false));
     }
 
     //my Tickets Search & Pagination
@@ -103,22 +102,15 @@ class TicketController extends Controller
 
                 $lastMessage = $ticket->messages()->latest()->first();
                 $data        = [
-                    'id'      => $ticket->id,
-                    'subject' => $ticket->subject,
-                    'url'     => $ticket->url(),
+                    'id'          => $ticket->id,
+                    'subject'     => $ticket->subject,
+                    'url'         => $ticket->url(),
+                    'department'  => $ticket->categories->first()->name ?? '-',
+                    'competition' => $ticket->competition_id ? 'AT-' . $ticket->competition_id : '-',
+                    'createdAt'   => verta($ticket->created_at)->format('j F Y'),
+                    'statusId'    => $ticket->status,
+                    'status'      => $lastMessage ? $ticket->getStatusName() : 'بدون پیام',
                 ];
-                if ($lastMessage) {
-                    $user               = $lastMessage->user();
-                    $data['lastUpdate'] = verta($lastMessage->created_at)->format('Y . n . j');
-                    $data['status']     = $ticket->getStatusName();
-                    $data['updateBy']   = [
-                        'displayName' => $user->displayName(),
-                        'avatar'      => $user->avatar(),
-                    ];
-                } else {
-                    $data['lastUpdate'] = verta($ticket->created_at)->format('Y . n . j');
-                    $data['status']     = 'بدون پیام';
-                }
                 return $data;
             });
 
@@ -132,12 +124,21 @@ class TicketController extends Controller
         if (is_null($ticket)) {
             abort(404);
         }
-        $lastMessage = $ticket->messages()->latest()->first();
+        $messages    = $ticket->messages()->oldest()->get();
+        $lastMessage = $messages->last();
+        $counterpart = null;
+        foreach ($messages->reverse() as $message) {
+            if ($message->user_id !== $this->user->id) {
+                $counterpart = $message->user();
+                break;
+            }
+        }
         return view('frontend.dashboard.ticket', [
             'user'        => $this->user,
             'ticket'      => $ticket,
+            'messages'    => $messages,
             'lastMessage' => $lastMessage,
-            'lastUser'    => $lastMessage->user(),
+            'counterpart' => $counterpart,
         ]);
     }
 
@@ -169,6 +170,28 @@ class TicketController extends Controller
         return Redirect::route('dashboard.tickets.show', $ticket->id);
     }
 
+    // Delete one of my tickets together with its messages
+    public function deleteTicket($ticket_id)
+    {
+        $ticket = $this->user->tickets()->firstWhere('id', $ticket_id);
+        if (is_null($ticket)) {
+            abort(404);
+        }
+
+        // Tickets opened for a complaint are part of the complaint's record
+        if ($ticket->complatint()->exists()) {
+            return response()->json(['ok' => false, 'msg' => 'این تیکت مربوط به یک اعتراض است و قابل حذف نیست'], 422);
+        }
+
+        DB::transaction(function () use ($ticket) {
+            $ticket->messages()->delete();
+            $ticket->categories()->detach();
+            $ticket->delete();
+        });
+
+        return response()->json(['ok' => true]);
+    }
+
     // Create new Ticket
     public function createTickets(Request $request)
     {
@@ -183,16 +206,22 @@ class TicketController extends Controller
         }
 
 
+        return view('frontend.dashboard.tickets', $this->ticketsViewData(true, $mty));
+    }
+
+    // Data shared by the tickets list and its "new ticket" modal
+    private function ticketsViewData(bool $openModal, int $mty = 0): array
+    {
         [$departments, $parents] = $this->loadTicketDepartments($mty);
 
         $competitions = $this->user->competitions()->latest()->take(5)->get()->merge($this->user->participatedCompetitions()->latest()->take(5)->get())->unique('id')->pluck('id');
 
-        return view('frontend.dashboard.new-ticket', [
+        return [
             'user'         => $this->user,
-            'departments'  => $departments,
             'parents'      => $parents,
             'competitions' => $competitions,
-        ]);
+            'openModal'    => $openModal,
+        ];
     }
 
     // Store new Ticket

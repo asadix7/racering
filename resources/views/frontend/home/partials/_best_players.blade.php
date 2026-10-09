@@ -124,10 +124,10 @@
                                                     <div class="podium-block-front">
                                                         <img style="width: 178px"
                                                              class="theme-dependent-img"
-                                                             src="{{ asset('assets/img/leaderboard_leader.svg') }}"
-                                                             data-src-dark="{{ asset('assets/img/leaderboard_leader.svg') }}"
-                                                             data-src-light="{{ asset('assets/img/leaderboard_leader_light.svg') }}"
-                                                             alt="">
+                                                             src="{{ asset('assets/img/leaderboard_top_rank.svg') }}"
+                                                             data-src-dark="{{ asset('assets/img/leaderboard_top_rank.svg') }}"
+                                                             data-src-light="{{ asset('assets/img/leaderboard_top_rank_light.svg') }}"
+                                                             alt="رتبه برتر">
                                                         <div class="text-white" style="font-weight: bold">{{ $rank1Stats['wins'] ?? 0 }} برد</div>
                                                         <hr class="d-none d-xl-block" style="width: 90%;margin-left: auto;margin-right: auto;">
                                                         <div class="fw-bold fs-4 score">
@@ -261,11 +261,11 @@
 
         <!-- CTA Button -->
         <div class="best-players-cta">
-            <a href="{{ route('competitions') }}" class="btn-best-players-cta">
+            <a href="{{ route('rankings') }}" class="btn-best-players-cta">
 {{--                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">--}}
 {{--                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>--}}
 {{--                </svg>--}}
-                شما هم شروع کنید
+                مشاهده رنکینگ آتوریت
             </a>
         </div>
     </section>

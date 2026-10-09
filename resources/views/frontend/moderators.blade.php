@@ -3,17 +3,11 @@
 @section('content')
     <div class="mods-page">
         <div class="mods-container">
-            <div class="breadcrumb breadcrumb_cat-tournament mods-breadcrumb">
-                <i class="icon-home2"></i>
-                <ul>
-                    <li>
-                        <a href="{{route('home')}}" title="{{config('app.name')}}">{{config('app.name')}}</a>
-                    </li>
-                    <li class="breadcrumb__last">
-                        مجریان مسابقات
-                    </li>
-                </ul>
-            </div>
+            <nav class="mods-breadcrumb" aria-label="breadcrumb">
+                <a href="{{route('home')}}" class="mods-breadcrumb__crumb mods-breadcrumb__crumb--home" title="{{config('app.name')}}"><i class="mods-breadcrumb__ico mods-breadcrumb__ico--home"></i></a>
+                <i class="mods-breadcrumb__ico mods-breadcrumb__ico--chevron"></i>
+                <span class="mods-breadcrumb__crumb mods-breadcrumb__crumb--current">مجریان مسابقات</span>
+            </nav>
 
             <div class="mods-head">
                 <h1 class="mods-head__title">مجریان مسابقات</h1>
@@ -31,7 +25,7 @@
                 <div class="mods-selects">
                     <div class="mods-select">
                         <select name="game_id">
-                            <option value="-1">بازی</option>
+                            <option value="-1">همه بازی‌ها</option>
                             @foreach($games as $game)
                                 <option value="{{$game->id}}">{{$game->name()}}</option>
                             @endforeach
@@ -39,7 +33,7 @@
                     </div>
                     <div class="mods-select">
                         <select name="province_id">
-                            <option value="-1">استان</option>
+                            <option value="-1">همه استان‌ها</option>
                             @foreach($provinces as $province)
                                 <option value="{{$province->id}}">{{$province->name}}</option>
                             @endforeach
@@ -47,12 +41,12 @@
                     </div>
                     <div class="mods-select">
                         <select name="city_id">
-                            <option value="-1" selected>شهر</option>
+                            <option value="-1" selected>همه شهرها</option>
                         </select>
                     </div>
                     <div class="mods-select">
                         <select name="gender">
-                            <option value="-1">جنسیت</option>
+                            <option value="-1">همه جنسیت‌ها</option>
                             <option value="1">مرد</option>
                             <option value="2">زن</option>
                         </select>
@@ -124,7 +118,7 @@
                 },
                 success: function(response){
                     cityElement[0].selectize.clearOptions();
-                    cityElement[0].selectize.addOption({value:"-1",text:"شهر"});
+                    cityElement[0].selectize.addOption({value:"-1",text:"همه شهرها"});
                     if(response.ok) {
                         response.cities.forEach(function(city){
                             cityElement[0].selectize.addOption({value:city.id,text:city.name});

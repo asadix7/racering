@@ -41,11 +41,11 @@ class TweetTagedSendNotif
             return false;
 
 
-        $customQueryString = "?did=".$tweet->id;
-
         //  $title = $username . ' شما را در پست تگ کرده.';
-        $title =  "شما در پست {$tweet->title} تگ شدید";
-        $text  = 'در پست ' . '<a href="' . $toUser->wallUrl($customQueryString) . '">' . $tweet->title . '</a>';
+        $postTitle = trim((string) $tweet->title);
+        $title =  $postTitle !== '' ? "شما در پست {$postTitle} تگ شدید" : "شما در یک پست تگ شدید";
+        $url   = $toUser->url();
+        $text  = 'در ' . '<a href="' . $url . '">' . ($postTitle !== '' ? "پست {$postTitle}" : 'این پست') . '</a>';
         $type  = 'تگ شدید';
 
         foreach ($user_tags as $username) {
@@ -53,7 +53,7 @@ class TweetTagedSendNotif
 
 
             if (!empty($user)) {
-                $user->notify(new UserHashtag($title, $text, $type));
+                $user->notify(new UserHashtag($title, $text, $type, $url));
             }
         }
     }

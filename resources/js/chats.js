@@ -526,7 +526,7 @@ function changeUserTopData({ displayName, avatar, isOnline, lastSeen, id, userna
     let userInfo = $(".user-info");
     let username = userInfo.find("h2");
     let status = $(userInfo.find("span")[1]);
-    var profileUrl = uname ? "/dashboard/u/" + uname : "#";
+    var profileUrl = uname ? "/@" + uname : "#";
 
     $("#chat-header-avatar").attr("src", avatar);
     $("#chat-header-avatar-link").attr("href", profileUrl);

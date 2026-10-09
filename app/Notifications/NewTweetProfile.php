@@ -13,6 +13,7 @@ class NewTweetProfile extends Notification
     public $text;
     public $title;
     public $type;
+    public $url;
 
     /**
      * Create a new notification instance.
@@ -22,12 +23,13 @@ class NewTweetProfile extends Notification
     public function __construct($tweet, User $from, User $userProfile)
     {
         $this->title = "پست جدید";
-        $this->text  = "<a href='{$from->wallUrl()}'>{$from->displayName()}</a> پست جدیدی ";
-        if (!is_null($tweet->title)) {
+        $this->text  = "<a href='{$from->url()}'>{$from->displayName()}</a> پست جدیدی ";
+        if (!empty(trim((string) $tweet->title))) {
             $this->text .= "با عنوان <em>\"{$tweet->title}\"</em> ";
         }
-        $this->text .= "بر روی <a href='{$userProfile->wallUrl()}'>پروفایل شما</a> قرار داد";
+        $this->text .= "بر روی <a href='{$userProfile->url()}'>پروفایل شما</a> قرار داد";
         $this->type = "پست جدید";
+        $this->url  = $userProfile->url();
     }
 
     /**
@@ -67,6 +69,7 @@ class NewTweetProfile extends Notification
             'title' => $this->title,
             'text'  => $this->text,
             'type'  => $this->type,
+            'url'   => $this->url,
         ];
     }
 }

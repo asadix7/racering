@@ -2774,7 +2774,7 @@
                 width: 487px;
                 height: 219px;
                 object-fit: cover;
-                box-shadow: -4px 23px 25px rgba(0,0,0,.1);
+                /*box-shadow: -4px 23px 25px rgba(0,0,0,.1);*/
             }
 
             .auth-panel {

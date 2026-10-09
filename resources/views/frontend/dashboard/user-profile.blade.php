@@ -188,6 +188,16 @@ body.light-mode .up-social-icon i { color: #f10039; }
     color: #1570ef;
     font-size: 18px;
 }
+.up-rating {
+    position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); z-index: 3;
+    display: flex; align-items: center; gap: 3px; direction: ltr; white-space: nowrap;
+    height: 22px; padding: 0 8px; border-radius: 11px;
+    background: var(--bg-main, #111); border: 1px solid var(--border-color-hard, rgba(255,255,255,.15));
+    font-size: 12px; font-weight: 600; line-height: 1; color: var(--txt, #f5f5f5);
+}
+.up-rating img { width: 14px; height: 14px; display: block; }
+.up-rating span { display: block; line-height: 1; padding-top: 3px; }
+body.light-mode .up-rating { background: #fff; color: #181d27; border-color: rgba(0,0,0,.1); }
 .up-user-handle { font-size: 12px; color: var(--txt-sub, #9aa0ac); direction: ltr; text-align: right; }
 .up-user-since { font-size: 12px; color: var(--txt-sub, #9aa0ac); margin-top: 8px; white-space: nowrap; }
 .up-avatar-wrap { position: relative; width: 94px; height: 94px; flex-shrink: 0; }
@@ -632,6 +642,9 @@ body.light-mode .up-empty-text {
     /* Name / handle */
     .up-user-name { font-size: 14px; font-weight: 400; line-height: 20px; gap: 4px; }
     .up-pro-badge { width: 16px; height: 16px; }
+    .up-rating { height: 18px; padding: 0 6px; font-size: 10px; bottom: -8px; }
+    .up-rating img { width: 11px; height: 11px; }
+    .up-rating span { padding-top: 2px; }
     .up-user-name .icon-blue-tick { font-size: 14px; }
     .up-user-handle { font-size: 11px; line-height: 14px; }
     .up-user-since {
@@ -1205,6 +1218,12 @@ body.light-mode .up-block-modal p { color: #2d3748; }
       <div class="up-header-user">
           <div class="up-avatar-wrap {{ $user->isVIP() ? 'is-pro' : '' }}">
               <img class="avatar-img" src="{{ $user->avatar() }}" onerror="this.src='/assets/img/default.jpg'" alt="{{ $user->displayName(false) }}">
+              @if($user->rateCount() > 0)
+                  <div class="up-rating" title="امتیاز به عنوان برگزارکننده ({{ number_format($user->rateCount()) }} رای)">
+                      <img src="{{ asset('assets/img/icons/rating-star-filled.svg') }}" alt="">
+                      <span>{{ number_format($user->rateAverage(), 1) }}</span>
+                  </div>
+              @endif
 {{--              <img class="avatar-ring-img" src="{{ asset('assets/img/profile-icons/avatar-ring.svg') }}" alt="">--}}
           </div>
           <div class="up-user-info">

@@ -27,7 +27,8 @@ else
     exit 1
   fi
   {
-    git diff --name-only --diff-filter=ACMR "$BASE"      # committed + uncommitted changes vs base
+    # committed + uncommitted content changes vs base (numstat skips mode-only changes, which show 0/0)
+    git diff --no-renames --numstat --diff-filter=ACMR "$BASE" | awk -F'\t' '!($1=="0" && $2=="0") {print $3}'
     git ls-files --others --exclude-standard             # untracked
   } | sort -u > "$LIST"
 fi

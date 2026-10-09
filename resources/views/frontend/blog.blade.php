@@ -26,10 +26,10 @@
                 </nav>
             </div>
             <form action="{{ route('blog') }}" id="search_form" method="GET" class="blog__filter-search">
-                <input type="text" name="s" placeholder="جستجو کنید ..." value="{{ request()->s }}" autocomplete="off">
-                <button type="submit" class="blog__filter-search-btn">
-                    <i class="icon-search"></i>
+                <button type="submit" class="blog__filter-search-btn" aria-label="جستجو">
+                    <img src="{{ asset('assets/img/icons/blog-search.svg') }}" alt="">
                 </button>
+                <input type="text" name="s" placeholder="جستجو ..." value="{{ request()->s }}" autocomplete="off">
                 @foreach(request()->except('s') as $key => $value)
                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                 @endforeach
@@ -50,15 +50,10 @@
                     <a href="{{ route('blog.single', $post->slug) }}"
                        class="blog__featured-card"
                        title="{{ $post->title }}"
-                       style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
+                       style="background-image: url('{{ $post->getImage('md-thumb') }}')">
                         <div class="blog__featured-card-overlay">
-                            <h3>{{ $post->title }}</h3>
-                            <div class="blog__featured-card-meta">
-                                <span>{{ verta($post->created_at)->format('j . n . Y') }}</span>
-                                <span class="blog__featured-card-sep"></span>
-                                <span>{{ $post->readingTime() }} دقیقه</span>
+                                <h3><span>{{ $post->title }}</span></h3>
                             </div>
-                        </div>
                     </a>
                 @endforeach
             </div>
@@ -72,13 +67,8 @@
                        title="{{ $mainPost->title }}"
                        style="background-image: url('{{ $mainPost->getImage('lg-thumb') }}')">
                         <div class="blog__featured-card-overlay">
-                            <h3>{{ $mainPost->title }}</h3>
-                            <div class="blog__featured-card-meta">
-                                <span>{{ verta($mainPost->created_at)->format('j . n . Y') }}</span>
-                                <span class="blog__featured-card-sep"></span>
-                                <span>{{ $mainPost->readingTime() }} دقیقه</span>
+                                <h3><span>{{ $mainPost->title }}</span></h3>
                             </div>
-                        </div>
                     </a>
                 </div>
             @endif
@@ -89,15 +79,10 @@
                     <a href="{{ route('blog.single', $post->slug) }}"
                        class="blog__featured-card"
                        title="{{ $post->title }}"
-                       style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
+                       style="background-image: url('{{ $post->getImage('md-thumb') }}')">
                         <div class="blog__featured-card-overlay">
-                            <h3>{{ $post->title }}</h3>
-                            <div class="blog__featured-card-meta">
-                                <span>{{ verta($post->created_at)->format('j . n . Y') }}</span>
-                                <span class="blog__featured-card-sep"></span>
-                                <span>{{ $post->readingTime() }} دقیقه</span>
+                                <h3><span>{{ $post->title }}</span></h3>
                             </div>
-                        </div>
                     </a>
                 @endforeach
             </div>
@@ -114,9 +99,6 @@
         <div class="container">
             <h2 class="blog__carousel-title">تازه‌ترین‌ها</h2>
             <div class="blog__carousel-wrap">
-                <button class="blog__carousel-nav blog__carousel-nav--prev" type="button" aria-label="قبلی">
-                    <i class="icon-arr-right-bold"></i>
-                </button>
                 <div class="swiper-container blog-carousel-swiper">
                     <div class="swiper-wrapper">
                         @foreach($latestPosts as $post)
@@ -124,21 +106,26 @@
                                 <a href="{{ route('blog.single', $post->slug) }}"
                                    class="blog__carousel-card"
                                    title="{{ $post->title }}"
-                                   style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
-                                    <span class="blog__carousel-card-time">{{ verta($post->created_at)->format('j . n . Y') }}</span>
+                                   style="background-image: url('{{ $post->getImage('md-thumb') }}')">
+                                    <span class="blog__carousel-card-time">{{ verta($post->created_at)->formatDifference() }}</span>
                                     <div class="blog__carousel-card-overlay">
-                                        <h3>{{ $post->title }}</h3>
+                                        <h3><span>{{ $post->title }}</span></h3>
                                     </div>
                                 </a>
                             </div>
                         @endforeach
                     </div>
                 </div>
+            </div>
+            <div class="blog__carousel-controls">
+                <button class="blog__carousel-nav blog__carousel-nav--prev" type="button" aria-label="قبلی">
+                    <img src="{{ asset('assets/img/icons/blog-carousel-arrow-right.svg') }}" alt="">
+                </button>
+                <div class="blog__carousel-pagination"></div>
                 <button class="blog__carousel-nav blog__carousel-nav--next" type="button" aria-label="بعدی">
-                    <i class="icon-arr-left-bold"></i>
+                    <img src="{{ asset('assets/img/icons/blog-carousel-arrow-left.svg') }}" alt="">
                 </button>
             </div>
-            <div class="blog__carousel-pagination"></div>
         </div>
     </div>
     @endif
@@ -162,12 +149,11 @@
                 <div class="blog__cat-column">
                     {{-- Column header --}}
                     <div class="blog__cat-column-header">
-                        <span class="blog__cat-column-name">{{ $category->name }}</span>
+                        <h2 class="blog__cat-column-name">{{ $category->name }}</h2>
                         <a href="{{ route('blog.category', $category->slug) }}"
                            class="blog__cat-column-more"
                            title="{{ $category->name }}">
-                            <i class="icon-arr-right-bold"></i>
-                            مشاهده بیشتر
+                            <img src="{{ asset('assets/img/icons/blog-section-arrow.svg') }}" alt="">
                         </a>
                     </div>
 
@@ -177,15 +163,13 @@
                         <a href="{{ route('blog.single', $firstPost->slug) }}"
                            class="blog__cat-big-card"
                            title="{{ $firstPost->title }}"
-                           style="background-image: url('{{ $firstPost->getImage('sm-thumb') }}')">
-                            <div class="blog__cat-big-card-overlay">
-                                <div class="blog__cat-big-card-meta">
-                                    <span>{{ verta($firstPost->created_at)->format('j . n . Y') }}</span>
-                                    <i class="blog__cat-big-card-sep"></i>
-                                    <span>{{ $firstPost->readingTime() }} دقیقه</span>
-                                </div>
-                                <h3>{{ $firstPost->title }}</h3>
+                           style="background-image: url('{{ $firstPost->getImage('lg-thumb') }}')">
+                            <div class="blog__cat-big-card-meta">
+                                <span>{{ verta($firstPost->created_at)->formatDifference() }}</span>
+                                <i class="blog__cat-big-card-sep"></i>
+                                <span>{{ $firstPost->readingTime() }} دقیقه</span>
                             </div>
+                            <h3><span>{{ $firstPost->title }}</span></h3>
                         </a>
 
                         {{-- List items: remaining posts (uses x-blog.post-list-item component) --}}
@@ -214,25 +198,20 @@
     @if(isset($suggestedCompetitions) && $suggestedCompetitions->count() > 0)
     <div class="blog__suggested">
         <div class="container">
-            <h2 class="blog__suggested-title">مسابقات پیشنهادی</h2>
-            <div class="blog__suggested-wrap">
-                <button class="blog__suggested-nav blog__suggested-nav--prev" type="button" aria-label="قبلی">
-                    <i class="icon-arr-right-bold"></i>
-                </button>
-                <div class="swiper-container blog-suggested-swiper">
-                    <div class="swiper-wrapper">
-                        @foreach($suggestedCompetitions as $competition)
-                            <div class="swiper-slide blog__suggested-slide">
-                                <x-competition-card :competition="$competition" />
-                            </div>
-                        @endforeach
+            <div class="blog__suggested-box">
+                <h2 class="blog__suggested-title">مسابقات پیشنهادی</h2>
+                <div class="blog__suggested-wrap">
+                    <div class="swiper-container blog-suggested-swiper">
+                        <div class="swiper-wrapper">
+                            @foreach($suggestedCompetitions as $competition)
+                                <div class="swiper-slide blog__suggested-slide">
+                                    <x-competition-card :competition="$competition" />
+                                </div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
-                <button class="blog__suggested-nav blog__suggested-nav--next" type="button" aria-label="بعدی">
-                    <i class="icon-arr-left-bold"></i>
-                </button>
             </div>
-            <div class="blog__suggested-pagination"></div>
         </div>
     </div>
     @endif
@@ -249,15 +228,37 @@
                 @foreach($latestPosts as $post)
                     <a href="{{ route('blog.single', $post->slug) }}"
                        class="blog__article-item"
-                       title="{{ $post->title }}"
-                       style="background-image: url('{{ $post->getImage('sm-thumb') }}')">
-                        <span class="blog__article-item-time">
-                            {{ verta($post->created_at)->format('j . n . Y') }}
-                            <span class="blog__article-item-sep"></span>
-                            {{ $post->readingTime() }} دقیقه
-                        </span>
-                        <div class="blog__article-item-overlay">
-                            <h3>{{ $post->title }}</h3>
+                       title="{{ $post->title }}">
+                        <div class="blog__article-thumb">
+                            <img src="{{ $post->getImage('md-thumb') }}" alt="{{ $post->title }}">
+                        </div>
+                        <div class="blog__article-body">
+                            <div class="blog__article-top">
+                                <div class="blog__article-label">
+                                    <span class="blog__article-read">
+                                        {{ $post->readingTime() }} دقیقه
+                                        <img src="{{ asset('assets/img/icons/blog-glass.svg') }}" alt="">
+                                    </span>
+                                    @if($post->categories->isNotEmpty())
+                                        <span class="blog__article-cat">{{ $post->categories->first()->name }}</span>
+                                    @endif
+                                </div>
+                                <h3 class="blog__article-title">{{ $post->title }}</h3>
+                                <p class="blog__article-excerpt">{{ $post->excerpt() }}</p>
+                            </div>
+                            <div class="blog__article-foot">
+                                <span>{{ verta($post->created_at)->formatDifference() }}</span>
+                                <div class="blog__article-stats">
+                                    <span class="blog__article-stat">
+                                        <img src="{{ asset('assets/img/icons/blog-eye.svg') }}" alt="">
+                                        {{ number_format($post->visits()->count()) }}
+                                    </span>
+                                    <span class="blog__article-stat">
+                                        <img src="{{ asset('assets/img/icons/blog-chat-circle-sm.svg') }}" alt="">
+                                        {{ $post->comments_count ?? $post->comments()->count() }}
+                                    </span>
+                                </div>
+                            </div>
                         </div>
                     </a>
                 @endforeach

@@ -1,128 +1,124 @@
 @extends('frontend.dashboard.layouts.master')
-@section('title','تیکت ها')
+@section('title','پشتیبانی')
 @section('content')
-                <div class="tickets-body">
-                    <div data-tabindex="tickets">
-                        <div class="tickets-body__header">
-                            <div class="tickets-body__header-title">تیکت های پشتیبانی</div>
-                            <div class="tickets-body__header-tabs">
-                                <div class="tab-title ">
-                                    <div class="tab-title__item active"
-                                         data-tab="all"
-                                         data-parent="tickets">همه
-                                    </div>
-                                    <div class="tab-title__item"
-                                         data-tab="waiting"
-                                         data-parent="tickets"
-                                        data-status="1">درانتظار پاسخ
-                                    </div>
-                                    <div class="tab-title__item"
-                                         data-tab="answered"
-                                         data-parent="tickets"
-                                         data-status="2">پاسخ داده شده
-                                    </div>
-                                    <div class="tab-title__item"
-                                         data-tab="closed"
-                                         data-parent="tickets"
-                                         data-status="4">بسته شده
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="tickets-body__header-left">
-                                <a href="{{route('dashboard.tickets.create')}}">ایجاد تیکت <span class="icon-plus"></span></a>
-                                <span class="separator"></span>
-                                <form method="GET" action="{{route('dashboard.tickets')}}">
-                                    <input type="text" name="s" id="search-tickets" placeholder="جستجو">
-                                    <button type="submit"><i class="icon-search"></i></button>
-                                </form>
-                            </div>
-                        </div>
-                        <div class="tab-content">
-                            <div data-tabc="all" data-parent="tickets"></div>
-                            <div data-tabc="waiting" data-parent="tickets"></div>
-                            <div data-tabc="answered" data-parent="tickets"></div>
-                            <div data-tabc="closed" data-parent="tickets"></div>
-                        </div>
+    <div class="support-card" id="support-card" data-ajax-url="{{ route('dashboard.tickets.ajax') }}" data-ticket-url="{{ route('dashboard.tickets') }}" data-open-modal="{{ $openModal ? 1 : 0 }}">
+        <div class="support-card__head">
+            <h1 class="support-card__title">پشتیبانی</h1>
+            <div class="support-card__tools">
+                <button type="button" class="support-card__create" id="support-create-btn">
+                    <span class="support-card__create-label">ایجاد تیکت</span>
+                    <span class="support-card__create-icon" aria-hidden="true"></span>
+                </button>
+                <form class="support-search" id="support-search-form" action="{{ route('dashboard.tickets') }}" method="GET">
+                    <input type="text" name="s" class="support-search__input" id="support-search-input" placeholder="جستجو" autocomplete="off" value="{{ request('s') }}">
+                    <button type="submit" class="support-search__btn" aria-label="جستجو"></button>
+                </form>
+            </div>
+        </div>
+        <div class="support-table" id="support-table">
+            <div class="support-table__header">
+                <div class="support-table__cell support-table__cell--subject">موضوع</div>
+                <div class="support-table__cell support-table__cell--department">دپارتمان</div>
+                <div class="support-table__cell support-table__cell--competition">مسابقه</div>
+                <div class="support-table__cell support-table__cell--date">تاریخ ثبت</div>
+                <div class="support-table__cell support-table__cell--status">وضعیت</div>
+                <div class="support-table__cell support-table__cell--actions">عملیات</div>
+            </div>
+            <div class="support-table__body" id="support-table-body"></div>
+        </div>
+        <div class="support-pagination" id="support-pagination"></div>
+    </div>
+
+    {{-- New ticket: modal on desktop, bottom sheet on mobile --}}
+    <div class="support-modal-overlay" id="support-modal" aria-hidden="true">
+        <div class="support-modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
+            <span class="support-modal__handle" aria-hidden="true"></span>
+            <div class="support-modal__header">
+                <h2 class="support-modal__title" id="support-modal-title">ایجاد تیکت جدید</h2>
+                <button type="button" class="support-modal__close" id="support-modal-close" aria-label="بستن"></button>
+            </div>
+            <form class="support-modal__body" id="support-form" method="POST" action="{{ route('dashboard.tickets.store') }}" enctype="multipart/form-data">
+                @csrf
+                <input type="hidden" name="mid" value="{{ request('mid') ?? 0 }}">
+                <input type="hidden" name="mty" value="{{ request('mty') ?? 0 }}">
+                <input type="hidden" name="subject" id="support-subject" value="{{ old('subject') }}">
+
+                @if($errors->any())
+                    <div class="support-modal__errors">
+                        @foreach($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
                     </div>
-                    <div class="tickets-body__pagination"></div>
+                @endif
+
+                <div class="support-form__row">
+                    <label class="support-field">
+                        <span class="support-field__label">دپارتمان</span>
+                        <span class="support-field__control">
+                            <select id="support-parent" class="support-field__select">
+                                <option value="" disabled selected>انتخاب دپارتمان</option>
+                                @foreach($parents as $parent)
+                                    <option value="{{ $parent->id }}">{{ $parent->name }}</option>
+                                @endforeach
+                            </select>
+                        </span>
+                    </label>
+                    <label class="support-field">
+                        <span class="support-field__label">موضوع</span>
+                        <span class="support-field__control">
+                            <select name="department_id" id="support-topic" class="support-field__select" required>
+                                <option value="" disabled selected>انتخاب موضوع</option>
+                                @foreach($parents as $parent)
+                                    @foreach($parent->children as $child)
+                                        <option value="{{ $child->id }}" data-parent="{{ $parent->id }}" {{ old('department_id') == $child->id ? 'selected' : '' }}>{{ $child->name }}</option>
+                                    @endforeach
+                                @endforeach
+                            </select>
+                        </span>
+                    </label>
                 </div>
+
+                <div class="support-form__row support-form__row--single">
+                    <label class="support-field">
+                        <span class="support-field__label">مسابقه</span>
+                        <span class="support-field__control">
+                            <select name="competition_id" id="support-competition" class="support-field__select">
+                                <option value="" selected>در صورت نیاز کد مسابقه را وارد نمایید</option>
+                                @php $selectedCompetition = request('cid') ?? old('competition_id') ?? 0; @endphp
+                                @foreach($competitions as $competition_id)
+                                    <option value="{{ $competition_id }}" {{ $selectedCompetition == $competition_id ? 'selected' : '' }}>AT{{ $competition_id }}</option>
+                                @endforeach
+                            </select>
+                        </span>
+                    </label>
+                </div>
+
+                <textarea name="message" class="support-form__message" placeholder="پیام خود را اینجا وارد کنید" required>{{ old('message') }}</textarea>
+
+                <hr class="support-form__divider">
+
+                <div class="support-attach">
+                    <p class="support-attach__title">اگر فایل خاصی دارید جهت راهنمایی بیشتر ضمیمه کنید</p>
+                    <button type="button" class="support-attach__drop" id="support-attach-drop">
+                        <span class="support-attach__drop-label">انتخاب فایل ضمیمه</span>
+                        <span class="support-attach__drop-types">png . jpg . pdf . doc . docx . zip . rar . 7z . mp3</span>
+                        <span class="support-attach__drop-limit">(حداکثر 10 مگابایت)</span>
+                    </button>
+                    <input type="file" name="attachments[]" id="support-attach-input" class="support-attach__input" multiple accept=".png,.jpg,.jpeg,.pdf,.doc,.docx,.zip,.rar,.7z,.mp3">
+                    <ul class="support-attach__files" id="support-attach-files"></ul>
+                </div>
+
+                <button type="submit" class="support-form__submit">ایجاد تیکت</button>
+            </form>
+        </div>
+    </div>
 @endsection
 @section('script')
     <script>
-        let ticketsData = {'page': 1}
-        $(document).ready(function(){
-            const urlParams = new URLSearchParams(window.location.search);
-            if(urlParams.has('s')){
-                ticketsData.s = urlParams.get('s');
-                $('input#search-tickets').val(urlParams.get('s'));
-            }
-            ajaxTickets();
-        });
-
-        $(document).on('click','.tickets-body__pagination li[data-page]',function(){
-            //Paginate Tickets
-            $('.tickets-body').addClass('loading');
-            ticketsData.page = $(this).data('page');
-            ajaxTickets($('.tab-title__item.active').data('tab'));
-        }).on('click','.tab-title__item',function (){
-            $('.tickets-body').addClass('loading');
-            ticketsData.page = 1;
-            //Filter Tickets
-            let status = $(this).data('status');
-            if(status !== null){
-                ticketsData.status = status;
-            }else {
-                delete ticketsData['status'];
-            }
-            ajaxTickets($(this).data('tab'));
-        });
-
-        function ajaxTickets(tab = 'all'){
-            ajaxLoadingTab(`div[data-tabc=${tab}]`);
-            $.ajax({
-                url: `{{route('dashboard.tickets.ajax')}}`,
-                type: "GET",
-                data:ticketsData,
-                success: function (response){
-                    let html = '';
-                    if (response.tickets.length > 0){
-                        html += `<ul class="tickets-body__title">
-                                    <li class="item__code item">شماره</li>
-                                    <li class="item__title item">عنوان</li>
-                                    <li class="item__update-date item">آخرین بروزرسانی</li>
-                                    <li class="item__expert item">آخرین پیام توسط</li>
-                                    <li class="item__status item">وضعیت</li>
-                                    <li class="item__action item">عملیات</li>
-                                </ul>`;
-                        response.tickets.forEach(function(ticket){
-                            html += `<ul class="content-list">
-                                        <li class="item__code content-item">${ticket.id}</li>
-                                        <li class="item__title content-item"><a href="${ticket.url}">${ticket.subject}</a></li>
-                                        <li class="item__update-date content-item">${ticket.lastUpdate}</li>
-                                        <li class="item__expert content-item">
-                                            ${typeof ticket.updateBy !== 'undefined'?`<img src="${ticket.updateBy.avatar}" alt="${ticket.updateBy.displayName}"><span>${ticket.updateBy.displayName}</span>`:``}
-                                        </li>
-                                        <li class="item__status content-item">${ticket.status}</li>
-                                        <li class="item__action content-item">
-                                            <a href="${ticket.url}"><span>مشاهده</span>
-                                            <span class="action-icon icon-message"></span>
-                                            </a>
-                                        </li>
-                                    </ul>`;
-                        });
-                        generatePagination('.tickets-body__pagination',response.currentPage,response.perPage,response.countAll);
-                        $(`div[data-tabc=${tab}]`).html(html);
-                    }else {
-                        $(`div[data-tabc=${tab}]`).html($('.empty-container').html());
-                        $(`.tickets-body__pagination`).html('');
-                    }
-                    $('.tickets-body').removeClass('loading');
-                },
-                error: function (xhr){
-                    showError(xhr.status);
-                    $('.tickets-body').removeClass('loading');
-                }
-            });
-        }
+        window.supportTickets = {
+            competitionParam: @json(request('competition_id')),
+            reportType: @json(request('type') === 'report'),
+            hasErrors: @json($errors->any())
+        };
     </script>
 @endsection

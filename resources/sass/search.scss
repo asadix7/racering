@@ -612,3 +612,227 @@ body.light-mode {
     .search-hero { min-height: unset; }
     .search-results { padding-top: 0; }
 }
+
+/* ── Single game page (/g/{slug}) — Figma 2423:152295 dark / 2439:153686 light ──
+   Same layout as the search page; the hero carries the game artwork. */
+.search-page--game {
+    .search-hero__bg {
+        height: 801px;
+        background-size: cover;
+        background-position: center;
+        opacity: 0.7;
+    }
+
+    /* image → page colour fade: rgba(10,11,13,0) → #0a0b0d over the 801px hero */
+    .search-hero__gradient {
+        inset: 0 0 auto 0;
+        height: 801px;
+        background: linear-gradient(180deg, rgba(10, 11, 13, 0) 0%, #0a0b0d 100%);
+    }
+
+    .search-hero {
+        min-height: 0;
+        padding-top: 155px;
+        padding-bottom: 61.5px;
+    }
+
+    .search-hero__title {
+        font-size: 64px;
+        line-height: 1.55;
+        margin-bottom: 17px;
+    }
+
+    .search-filter-tabs {
+        height: 42px;
+        padding: 4.482px;
+        gap: 4.482px;
+        border-radius: 12px;
+
+        .tab {
+            padding: 4.482px 8.965px;
+            line-height: 20px;
+        }
+    }
+
+    .search-section {
+        padding-top: 24px;
+        padding-bottom: 18px;
+        margin-bottom: 0;
+    }
+
+    .search-section + .search-section {
+        margin-top: 24px;
+    }
+
+    .search-section__header {
+        padding-bottom: 0;
+        margin-bottom: 24px;
+    }
+
+    .search-section__title {
+        font-size: 32px;
+        line-height: 38px;
+    }
+
+    .search-section__see-all {
+        line-height: 1.22;
+    }
+
+    /* Competition card: fixed 311px tall, artwork absorbs the remaining height (Figma 2423:152330) */
+    .search-swiper--tournaments .search-swiper__slide {
+        height: 311px;
+    }
+
+    .competition-card__media {
+        flex: 1 1 0;
+        height: auto;
+        min-height: 0;
+
+        img {
+            position: absolute;
+            inset: 0;
+        }
+    }
+
+    .competition-card__body > * {
+        margin-bottom: 0;
+    }
+
+    /* Ranking cards keep their flex layout; the avatar overlaps the header gap (Figma 2423:152359) */
+    .sc-user-card.su-card {
+        display: flex;
+        box-sizing: border-box;
+        height: 252px;
+    }
+
+    .search-swiper--users {
+        padding-top: 0;
+    }
+
+    /* Article card: 403px = 195 thumbnail + 200 content + 8 bottom (Figma 2423:152376) */
+    .bp-custom-card {
+        box-sizing: border-box;
+        height: 403px;
+        padding-bottom: 8px;
+    }
+
+    .search-swiper__slide .bp-custom-card {
+        flex: none;
+    }
+
+    .bp-card-img-wrapper {
+        flex-shrink: 0;
+    }
+
+    .bp-card-content {
+        padding: 16px 16px 8px;
+    }
+
+    .bp-card-title {
+        font-size: 16px;
+        line-height: 24px;
+        margin-bottom: 12px;
+    }
+
+    /* Ad frame — Figma "Sidebar / Big" 2423:152363: 322px, r28, 0.5px border, 16px padding */
+    .search-section--ad {
+        margin-top: 24px;
+        padding: 16px;
+        border: 0.5px solid var(--su-card-border);
+        border-radius: 28px;
+    }
+
+    .search-section--ad .search-ad-placeholder {
+        background: var(--menu-item-bg);
+        border-radius: 12px;
+    }
+}
+
+/* Breadcrumb: right-aligned directly under the fixed site header (101px here, 80px in the
+   Figma mock — see .mods-container), Figma x=1061 w=291 */
+.game-breadcrumb-wrap {
+    position: absolute;
+    top: 101px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 1264px;
+    z-index: 3;
+    direction: rtl;
+}
+
+.game-breadcrumb {
+    margin-bottom: 0;
+    padding: 0 16px;
+}
+
+body.light-mode .search-page--game {
+    .search-hero__bg { opacity: 0.7; }
+
+    /* The title sits on the game artwork, so it stays white → grey in light mode too */
+    .search-hero__title {
+        background: linear-gradient(90deg, #ffffff 0%, #868686 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .search-hero__gradient {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
+    }
+}
+
+/* Desktop: articles are 3 columns (3 × 396px + 2 × 26px = 1240px) */
+@media (min-width: 992px) {
+    /* content column is 1240px (Figma x=100…1340) */
+    .search-page--game .search-results.container {
+        max-width: 1240px;
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .search-page--game .search-swiper--news .swiper-wrapper {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 26px;
+    }
+}
+
+@media (max-width: 991px) {
+    .search-page--game .search-hero {
+        padding-top: 73px;
+    }
+}
+
+@media (max-width: 768px) {
+    .search-page--game .search-hero__title {
+        font-size: 28px;
+        line-height: 38px;
+        margin-bottom: 31px;
+    }
+
+    /* Figma mobile: search bar 44px, switch 42px, 16px gap, content spans the 16px gutters */
+    .search-page--game .search-hero {
+        padding-bottom: 15px;
+    }
+
+    .search-page--game .search-hero__form {
+        gap: 16px;
+        width: 100%;
+    }
+
+    .search-page--game .header-search-form {
+        box-sizing: border-box;
+        height: 44px;
+    }
+
+    .search-page--game .search-hero__bar {
+        box-sizing: border-box;
+        height: 100%;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .search-page--game .search-section__title {
+        font-size: 24px;
+        line-height: 32px;
+    }
+}

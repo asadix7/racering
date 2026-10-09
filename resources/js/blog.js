@@ -33,48 +33,26 @@ $(function () {
         });
     }
 
-    // New latest-posts carousel
+    // Latest-posts carousel (slides have a fixed Figma width, see blog.scss)
     if ($('.blog-carousel-swiper').length) {
         new Swiper('.blog-carousel-swiper', {
-            slidesPerView: 1.2,
-            spaceBetween: 16,
-            centeredSlides: false,
+            slidesPerView: 'auto',
+            spaceBetween: 24,
             navigation: {
                 nextEl: '.blog__carousel-nav--next',
                 prevEl: '.blog__carousel-nav--prev',
             },
             pagination: {
                 el: '.blog__carousel-pagination',
-                clickable: true,
+                type: 'progressbar',
             },
-            breakpoints: {
-                576: { slidesPerView: 2, spaceBetween: 16 },
-                768: { slidesPerView: 3, spaceBetween: 16 },
-                992: { slidesPerView: 4, spaceBetween: 16 },
-                1200: { slidesPerView: 4.3, spaceBetween: 16 },
-            }
         });
     }
 
     if ($('.blog-suggested-swiper').length) {
         new Swiper('.blog-suggested-swiper', {
-            slidesPerView: 1.2,
+            slidesPerView: 'auto',
             spaceBetween: 16,
-            centeredSlides: false,
-            navigation: {
-                nextEl: '.blog__suggested-nav--next',
-                prevEl: '.blog__suggested-nav--prev',
-            },
-            pagination: {
-                el: '.blog__suggested-pagination',
-                clickable: true,
-            },
-            breakpoints: {
-                576: { slidesPerView: 2, spaceBetween: 16 },
-                768: { slidesPerView: 3, spaceBetween: 16 },
-                992: { slidesPerView: 4, spaceBetween: 16 },
-                1200: { slidesPerView: 4.3, spaceBetween: 16 },
-            }
         });
     }
 });

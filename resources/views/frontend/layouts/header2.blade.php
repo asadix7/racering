@@ -542,7 +542,7 @@
         <span class="gcta-label">پیام ها</span>
     </a>
     <a href="{{ route('dashboard.user.profile', auth()->user()->username) }}"
-       class="glass-cta-item {{ request()->routeIs('users.profile*') ? 'active' : '' }}">
+       class="glass-cta-item {{ request()->routeIs('dashboard.user.profile') ? 'active' : '' }}">
         <span class="gcta-icon-wrap">
             <img src="{{ asset('assets/img/icons/user-linear.svg') }}" class="gcta-icon" width="16" height="16" alt="" aria-hidden="true">
         </span>
@@ -1035,7 +1035,6 @@
 
         const loginTriggers = [
             document.getElementById('desktopLoginBtn'),
-            document.getElementById('sidebarLoginLink'),
             document.getElementById('joinTournamentBtn'),
             document.getElementById('createTournamentBtn')
         ];

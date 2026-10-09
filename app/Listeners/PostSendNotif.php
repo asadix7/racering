@@ -41,7 +41,7 @@ class PostSendNotif
         foreach ($blog->user_tags as $username) {
             $user = User::where('username', $username)->first();
             if (!empty($user)) {
-                $user->notify(new UserHashtag($title, $text, $type));
+                $user->notify(new UserHashtag($title, $text, $type, url('/blog/' . $blog->slug)));
             }
         }
     }

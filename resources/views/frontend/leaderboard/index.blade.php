@@ -1031,7 +1031,7 @@
                 width: 24px !important;
             }
 
-            .platform-rank-1 .podium-block-front img[src*="leaderboard_leader"] {
+            .platform-rank-1 .podium-block-front img[src*="leaderboard_top_rank"] {
                 width: 80px !important;
                 transform: none !important;
             }

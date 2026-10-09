@@ -32,7 +32,9 @@ class CompetitionRatingController extends Controller
                 'id'        => $competition->id,
                 'title'     => $competition->title,
                 'thumbnail' => $competition->thumbnail('sm-thumb'),
+                'url'       => $competition->url(),
                 'host'      => optional($competition->user)->displayName(false),
+                'host_url'  => optional($competition->user)->url(),
             ],
         ];
     }

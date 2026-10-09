@@ -34,7 +34,6 @@ class SendTicketSavedNotification
         $adminUsers = getAdminUsers();
         $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
         $adminUsersCollection->push($ticket->user);
-        dd($adminUsersCollection->unique());
         try {
             Notification::send($adminUsersCollection, new TicketSavedAnnouncement($announcement,$ticket, true));
         }

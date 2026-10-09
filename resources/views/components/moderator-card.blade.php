@@ -18,6 +18,9 @@
              alt="{{ $user->displayName(false) }}"
              class="su-card__avatar-img">
     </a>
+    @if($user->isVIP())
+        <img class="mod-card__pro" src="{{ asset('assets/img/profile-icons/icon-pro.svg') }}" width="28" height="28" alt="PRO" title="کاربر ویژه">
+    @endif
 
     <div class="su-card__info">
         <div class="mod-card__name-row">

@@ -1,8 +1,15 @@
 // ── Moderators page (Figma: Atorit-Website 2419:140903 dark / 2420:147709 light) ──
 .mods-page {
-    --mods-field-bg: rgba(255, 255, 255, 0.1);
-    --mods-field-text: rgba(255, 255, 255, 0.65);
-    --mods-search-bg: var(--glass-bg);
+    // Glass fields — same recipe as the leaderboard search/select triggers
+    --mods-field-bg: rgba(255, 255, 255, 0.08);
+    --mods-field-bg-hover: rgba(255, 255, 255, 0.14);
+    --mods-glass-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), 0 4px 16px rgba(0, 0, 0, 0.2);
+    --mods-glass-shadow-hover: inset 0 1px 1px 0 rgba(255, 255, 255, 0.3), 0 6px 20px rgba(0, 0, 0, 0.3);
+    --mods-glass-border-hover: rgba(255, 255, 255, 0.32);
+    --mods-menu-bg: rgba(18, 20, 26, 0.98);
+    --mods-field-text: rgba(255, 255, 255, 0.85);
+    --mods-search-bg: rgba(255, 255, 255, 0.08);
+    --mods-glass-border: rgba(255, 255, 255, 0.16);
     --mods-pager-text: #ffffff;
     --mods-muted: #A4A7AE;
     --mods-panel-border: var(--border-color-hard);
@@ -32,9 +39,15 @@
     }
 
     body.light-mode & {
-        --mods-field-bg: rgba(65, 70, 81, 0.1);
-        --mods-field-text: #414651;
-        --mods-search-bg: rgba(65, 70, 81, 0.1);
+        --mods-field-bg: rgba(255, 255, 255, 0.70);
+        --mods-field-bg-hover: rgba(255, 255, 255, 0.90);
+        --mods-glass-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.95), 0 4px 16px rgba(0, 0, 0, 0.05);
+        --mods-glass-shadow-hover: inset 0 1px 1px 0 rgba(255, 255, 255, 1), 0 6px 20px rgba(0, 0, 0, 0.08);
+        --mods-glass-border-hover: rgba(0, 0, 0, 0.25);
+        --mods-menu-bg: rgba(255, 255, 255, 0.99);
+        --mods-glass-border: rgba(0, 0, 0, 0.12);
+        --mods-field-text: #1a1a2e;
+        --mods-search-bg: rgba(255, 255, 255, 0.70);
         --mods-pager-text: #414651;
         --mods-muted: #535862;
     }
@@ -50,8 +63,56 @@
     direction: rtl;
 }
 
+// ── Breadcrumb (Figma 2419:141441 dark / 2420:147824 light): home icon › current page ──
 .mods-breadcrumb {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
     margin-bottom: 24px;
+    font-size: 14px;
+    font-weight: 325;
+    line-height: 20px;
+    white-space: nowrap;
+
+    &__ico {
+        display: inline-block;
+        flex: 0 0 auto;
+        width: 20px;
+        height: 20px;
+        background-color: currentColor;
+        -webkit-mask: var(--mods-ico) center / contain no-repeat;
+        mask: var(--mods-ico) center / contain no-repeat;
+
+        &--home {
+            --mods-ico: url('/assets/img/icons/home-2.svg');
+            width: 16px;
+            height: 16px;
+            margin: 6px 4px;
+            color: #f10039;
+        }
+
+        &--chevron {
+            --mods-ico: url('/assets/img/icons/chevron-left-md.svg');
+            color: #A4A7AE;
+        }
+    }
+
+    &__crumb {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: 2px;
+        color: #f7f7f7;
+        text-decoration: none;
+
+        body.light-mode & {
+            color: #181d27;
+        }
+
+        &--current {
+            opacity: 0.6;
+        }
+    }
 }
 
 // ── Title row ──
@@ -101,8 +162,20 @@
     margin: 0;
     padding: 8px 16px 8px 8px;
     background: var(--mods-search-bg);
-    border-radius: 8px;
+    border: 1px solid var(--mods-glass-border);
+    box-shadow: var(--mods-glass-shadow);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    border-radius: 12px;
     cursor: text;
+    transition: all 0.2s ease;
+
+    &:hover,
+    &:focus-within {
+        background: var(--mods-field-bg-hover);
+        border-color: var(--mods-glass-border-hover);
+        box-shadow: var(--mods-glass-shadow-hover);
+    }
 
     input {
         flex: 1 1 auto;
@@ -140,9 +213,12 @@
     height: 36px;
     margin-top: 4px;
     padding: 8px;
-    border: 0;
+    border: 1px solid var(--mods-glass-border);
     border-radius: 12px;
     background: var(--mods-field-bg);
+    box-shadow: var(--mods-glass-shadow);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
     color: var(--text-primary);
     cursor: pointer;
 
@@ -170,24 +246,46 @@
         align-items: center;
         height: 44px;
         padding: 8px 16px 8px 40px;
-        border: 0;
+        border: 1px solid var(--mods-glass-border);
         border-radius: 12px;
         background: var(--mods-field-bg);
-        box-shadow: none;
-        font-size: 16px;
+        -webkit-backdrop-filter: blur(12px) saturate(180%);
+        backdrop-filter: blur(12px) saturate(180%);
+        box-shadow: var(--mods-glass-shadow);
+        font-size: 14px;
         font-weight: 325;
-        line-height: 24px;
+        line-height: 20px;
         color: var(--mods-field-text);
         cursor: pointer;
-        transition: background 0.2s ease;
+        transition: all 0.2s ease;
 
         &:hover {
-            background: var(--mods-field-bg);
-            filter: brightness(1.15);
+            background: var(--mods-field-bg-hover);
+            border-color: var(--mods-glass-border-hover);
+            box-shadow: var(--mods-glass-shadow-hover);
+        }
+
+        // selectize's default theme paints the open/focused/filled field white
+        &.full,
+        &.focus,
+        &.input-active,
+        &.dropdown-active,
+        &.input-active:hover {
+            background-color: var(--mods-field-bg);
+            border-radius: 12px;
+        }
+        &.focus,
+        &.input-active,
+        &.dropdown-active {
+            display: flex;
+            background-color: var(--mods-field-bg-hover);
+            border-color: var(--mods-glass-border-hover);
+            box-shadow: var(--mods-glass-shadow-hover);
         }
 
         > .item {
             width: 100%;
+            white-space: nowrap;
             color: inherit;
             text-align: right;
         }
@@ -195,10 +293,15 @@
         > input {
             width: 100% !important;
             color: inherit;
-            font-size: 16px;
-            line-height: 24px;
+            font-size: 14px;
+            line-height: 20px;
             text-align: right;
         }
+    }
+
+    .selectize-control.single .selectize-input.input-active {
+        display: flex;
+        background: var(--mods-field-bg-hover);
     }
 
     .selectize-control.single .selectize-input::after {
@@ -225,9 +328,12 @@
 
     .selectize-dropdown {
         margin-top: 4px;
-        border: 1px solid var(--mods-panel-border);
-        border-radius: 12px;
-        background: var(--bg-all);
+        border: 1px solid var(--mods-glass-border);
+        border-radius: 14px;
+        background: var(--mods-menu-bg);
+        box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.6), var(--mods-glass-shadow);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        backdrop-filter: blur(20px) saturate(180%);
         color: var(--text-primary);
         overflow: hidden;
 
@@ -238,7 +344,7 @@
         }
 
         .active {
-            background: var(--mods-field-bg);
+            background: rgba(128, 128, 128, 0.18);
             color: var(--text-primary);
         }
     }
@@ -285,8 +391,20 @@
 }
 
 .mod-card__tick {
+    color: #1570ef;
     font-size: 16px;
     line-height: 1;
+}
+
+// Gold PRO diamond pinned to the bottom-right of the avatar (the avatar itself clips overflow, so it lives on the card)
+.mod-card__pro {
+    position: absolute;
+    top: 62px;
+    left: calc(50% + 28px);
+    z-index: 2;
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
 }
 
 .mod-card__rating {

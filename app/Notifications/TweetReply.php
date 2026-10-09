@@ -13,6 +13,7 @@ class TweetReply extends Notification
     public $text = "";
     public $title;
     public $type;
+    public $url;
     /**
      * Create a new notification instance.
      *
@@ -21,17 +22,20 @@ class TweetReply extends Notification
     public function __construct($tweet, $parentTweet, $userProfile)
     {
         $this->title = "{$tweet->user->displayName()} به پست شما پاسخ داد";
-        if (!is_null($tweet->title)) {
-            $this->text .= "<em>\"{$tweet->title}\"</em> ";
+        $parts = [];
+        if (!empty(trim((string) $tweet->title))) {
+            $parts[] = "<em>\"{$tweet->title}\"</em>";
         }
-        if (!is_null($parentTweet->title)) {
-            $this->text .= "در پاسخ به <em>\"{$parentTweet->title}\"</em>";
+        if (!empty(trim((string) $parentTweet->title))) {
+            $parts[] = "در پاسخ به <em>\"{$parentTweet->title}\"</em>";
         }
         if ($parentTweet->to_id == $userProfile->id) {
-            $this->text .= " | قابل مشاهده در <a href=\"{$userProfile->url()}\">پروفایل شما</a>";
+            $parts[] = "قابل مشاهده در <a href=\"{$userProfile->url()}\">پروفایل شما</a>";
         } else {
-            $this->text .= " | قابل مشاهده در پروفایل <a href=\"{$userProfile->url()}\">{$userProfile->displayName()}</a>";
+            $parts[] = "قابل مشاهده در پروفایل <a href=\"{$userProfile->url()}\">{$userProfile->displayName()}</a>";
         }
+        $this->text = implode(' | ', $parts);
+        $this->url  = $userProfile->url();
         $this->type = "پست جدید";
     }
 
@@ -72,6 +76,7 @@ class TweetReply extends Notification
             'title' => $this->title,
             'text'  => $this->text,
             'type'  => $this->type,
+            'url'   => $this->url,
         ];
     }
 }

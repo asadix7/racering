@@ -13,24 +13,27 @@ class TagController extends Controller
     public function index(Request $request, $slug)
     {
         // دریافت تگ بر اساس `slug`
-        $tagData = Tag::query()->with([
-            "blogPosts"=>function($query){
-                $query->where('publish', 1);
-            }
-        ])
-            ->where('slug', $slug)->first();
+        $tagData = Tag::query()->where('slug', $slug)->first();
+        if (is_null($tagData)) {
+            abort(404);
+        }
 
         $postsPerPage = config('app.theme.blog.postsPerPage', 11);
      //   $posts = $tag->blogPosts()->where('publish', 1);
 
 
         // صفحه‌بندی پست‌ها
-        $posts = $tagData->blogPosts()->paginate($postsPerPage);
+        $posts = $tagData->blogPosts()->where('publish', 1)->latest()->paginate($postsPerPage);
+
+        $selectedCategories = Category::where('type', morphName(BlogPost::class))
+            ->whereIn('id', config('app.theme.blog.selectedCategories', []))
+            ->get();
 
 
         return view('frontend.blog-tags', [
             'posts'              => $posts,
-            'slug'              => $slug,
+            'slug'              => $tagData->name,
+            'selectedCategories' => $selectedCategories,
         ]);
 
     }

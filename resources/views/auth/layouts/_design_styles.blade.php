@@ -627,6 +627,10 @@
         position: absolute;
     }
 
+    .auth-stage__password-wrap:has(.auth-stage__feedback) .auth-stage__password-toggle {
+        bottom: 23px;
+    }
+
     .auth-stage__password-toggle.is-active .icon-eye-off::before {
         content: "\e98a";
     }

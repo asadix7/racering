@@ -810,7 +810,7 @@
         </span>
         <span class="cbn-label">پیام ها</span>
     </a>
-    <a href="{{ route('users.profile', auth()->user()->username) }}"
+    <a href="{{ route('dashboard.user.profile', auth()->user()->username) }}"
        class="cbn-item">
         <span class="cbn-icon">
             <img src="{{ asset('assets/img/icons/user-linear.svg') }}" width="16" height="16" alt="" aria-hidden="true">

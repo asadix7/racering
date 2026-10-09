@@ -12,6 +12,7 @@ class NewTweetProfileFlowers extends Notification
     public $text;
     public $title;
     public $type;
+    public $url;
 
     /**
      * Create a new notification instance.
@@ -22,13 +23,14 @@ class NewTweetProfileFlowers extends Notification
     {
         $this->title = "پست جدید";
         $this->text  = "<a href='{$from->url()}'>{$from->displayName()}</a> پست جدیدی ";
-        if (!is_null($tweet->title)) {
+        if (!empty(trim((string) $tweet->title))) {
             $this->text .= "با عنوان <em>\"{$tweet->title}\"</em> ";
         }
-        $link = $from->url() . "#wall";
+        $link = $from->url();
 
         $this->text .= "بر روی <a href='{$link}'>پروفایل خود</a> قرار داد";
         $this->type = "پست جدید";
+        $this->url  = $from->url();
     }
 
     /**
@@ -68,6 +70,7 @@ class NewTweetProfileFlowers extends Notification
             'title' => $this->title,
             'text'  => $this->text,
             'type'  => $this->type,
+            'url'   => $this->url,
         ];
     }
 }

@@ -127,7 +127,8 @@ class ModeratorController extends Controller
 
         $query->orderByRaw($subQuery('coalesce(avg(l.value), 0)') . ' desc', [$type])
             ->orderByRaw($subQuery('count(*)') . ' desc', [$type])
-            ->orderBy('competitions_count', 'desc');
+            ->orderBy('competitions_count', 'desc')
+            ->orderBy('users.id'); // final tie-breaker: without it equal rows come back in arbitrary order on each refresh
     }
 
     private function suggestedCompetitions()

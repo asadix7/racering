@@ -13,16 +13,18 @@ class UserHashtag extends Notification
     public $text = "";
     public $title;
     public $type;
+    public $url;
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct($title, $text, $type)
+    public function __construct($title, $text, $type, $url = null)
     {
         $this->title = $title;
         $this->text  = $text;
         $this->type  = $type;
+        $this->url   = $url;
     }
 
     /**
@@ -62,6 +64,7 @@ class UserHashtag extends Notification
             'title' => $this->title,
             'text'  => $this->text,
             'type'  => $this->type,
+            'url'   => $this->url,
         ];
     }
 }

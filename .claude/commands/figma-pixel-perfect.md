@@ -99,6 +99,25 @@ Then check in browser:
 
 ---
 
+## Step 5 — Visual comparison & browser test (MANDATORY after finishing)
+
+Do this once the implementation is complete and compiled. Do not mark the task done without it.
+
+### 5a. Screenshot comparison
+1. Take a screenshot of the Figma design node (Figma MCP `get_screenshot`, or the design reference provided).
+2. Open the implemented page in the browser (built-in browser / `preview_start`) at the same viewport width as the design, and take a screenshot of it.
+3. Compare the two side by side: layout, spacing, typography, colors, icons/images, alignment, RTL direction.
+4. List every visible difference. Fix each one, recompile, and re-screenshot. Repeat until no differences remain.
+5. Repeat for every responsive breakpoint that has a design (resize the browser to the design's width).
+
+### 5b. Browser test
+1. Load the page and confirm there are no console errors (`read_console_messages`) and no failed/404 requests (`read_network_requests`) for CSS, JS, fonts, icons, or images.
+2. Exercise every interaction in the design: hover, focus, click, open/close (modals, dropdowns, tabs, accordions), form inputs, and validation.
+3. Confirm the page works at each breakpoint with no horizontal overflow or broken layout.
+4. Report to the user: what was compared, what differences were found and fixed, and the result of the browser test. Include the final screenshot. If anything could not be verified, say so explicitly.
+
+---
+
 ## Checklist before marking done
 
 - [ ] All font values match exactly
@@ -113,3 +132,5 @@ Then check in browser:
 - [ ] Responsive breakpoints applied
 - [ ] `npm run dev` passes with no errors
 - [ ] No 404s in browser Network tab
+- [ ] Screenshot of the page compared against the design screenshot; all differences fixed
+- [ ] Browser test run (console clean, interactions work, breakpoints checked)

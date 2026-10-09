@@ -1,137 +1,89 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title',"تیکت {$ticket->subject}")
+@section('body-class','ticket-chat-page')
 @section('content')
-                <div class="reply-ticket-body">
-                    <div class="reply-ticket-body__header">
-                        <div class="reply-ticket-body__header-title">تیکت</div>
-                        <div class="reply-ticket-body__header-main">
-                            <span class="ticket__code">{{$ticket->id}}</span>
-                            <span class="ticket__title">{{$ticket->subject}}</span>
-                        </div>
-                        <div class="reply-ticket-body__header-left">
-                            <div class="ticket__date">
-                                <span class="ticket__date-title">آخرین بروزرسانی  :</span>
-                                <span class="ticket__date-value"> {{verta($lastMessage->created_at)->format('Y . n . j')}}</span>
-                            </div>
-                            <div class="ticket__status">
-                                <span class="ticket__status-title">وضعیت  :</span>
-                                <span class="ticket__status-value">{{config("app.ticketStatuses.{$ticket->status}")}}</span>
-                            </div>
-                            <div class="ticket__user">
-                                <span class="ticket__user-name">{{$lastUser->displayName()}}</span>
-                                <img class="ticket__user-profile"
-                                     src="{{$lastUser->avatar()}}"
-                                     alt="{{$lastUser->displayName()}}"
-                                     onerror="this.src='/assets/img/default.jpg'">
-                            </div>
-                        </div>
-                    </div>
-                    @if($ticket->status === 4)
-                        <div class="reply-ticket-body__alert">
-                            <span class="ticket-alert__icon icon-alert-tiangle"></span>
-                            <span class="ticket-alert__text">این تیکت بسته است و با <em>ارسال پاسخ</em> جدید مجدد باز خواهد شد</span>
+    @php
+        $isClosed = $ticket->status === 4;
+        $statusClass = [1 => 'waiting', 2 => 'answered', 3 => 'waiting', 4 => 'closed'][$ticket->status] ?? 'waiting';
+        $counterpartName = $counterpart ? $counterpart->displayName() : 'پشتیبانی آتوریت';
+        $counterpartAvatar = $counterpart ? $counterpart->avatar() : asset('assets/img/default.jpg');
+        // Messages may hold legacy HTML (TinyMCE) — flatten to escaped plain text with line breaks
+        $plainText = function ($html) {
+            $text = str_ireplace(['</p>', '<br>', '<br/>', '<br />'], "\n", (string) $html);
+            return nl2br(e(trim(preg_replace('/\s*\n\s*/', "\n", html_entity_decode(strip_tags($text))))));
+        };
+        $lastDay = null;
+    @endphp
+    <div class="ticket-chat {{ $isClosed ? 'is-closed' : '' }}" id="ticket-chat">
+        <div class="ticket-chat__header">
+            <a class="ticket-chat__back" href="{{ route('dashboard.tickets') }}" aria-label="بازگشت به تیکت ها"></a>
+            <img class="ticket-chat__avatar" src="{{ $counterpartAvatar }}" alt="{{ $counterpartName }}" onerror="this.src='/assets/img/default.jpg'">
+            <div class="ticket-chat__info">
+                <h1 class="ticket-chat__name">{{ $counterpartName }}</h1>
+                <span class="ticket-chat__updated">آخرین بروزرسانی: {{ verta($lastMessage ? $lastMessage->created_at : $ticket->created_at)->format('Y/m/d') }}</span>
+            </div>
+            <span class="support-badge support-badge--{{ $statusClass }}">{{ config("app.ticketStatuses.{$ticket->status}") }}</span>
+        </div>
+
+        <div class="ticket-chat__messages" id="ticket-chat-messages">
+            @foreach($messages as $message)
+                @php
+                    $mine = $message->user_id === $user->id;
+                    $day = verta($message->created_at);
+                    $attachments = $message->content['attachments'] ?? [];
+                    $text = $plainText($message->content['text'] ?? '');
+                @endphp
+                @if($lastDay !== $day->format('Y-m-d'))
+                    @php $lastDay = $day->format('Y-m-d'); @endphp
+                    <div class="ticket-chat__day"><span>{{ $day->format('l، d F') }}</span></div>
+                @endif
+                <div class="chat-msg {{ $mine ? 'chat-msg--mine' : 'chat-msg--theirs' }}">
+                    @foreach($attachments as $attach)
+                        @php $isImage = in_array(strtolower(pathinfo($attach['name'], PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg']); @endphp
+                        @if($isImage)
+                            <a class="chat-bubble chat-bubble--image" href="{{ getUploadDir().$attach['path'] }}" target="_blank" rel="noopener">
+                                <img src="{{ getUploadDir().$attach['path'] }}" alt="{{ $attach['name'] }}">
+                                <span class="chat-bubble__time chat-bubble__time--overlay">{{ $day->format('H:i') }}</span>
+                            </a>
+                        @else
+                            <a class="chat-bubble chat-bubble--file" href="{{ getUploadDir().$attach['path'] }}" target="_blank" rel="noopener">
+                                <span class="chat-bubble__file-icon" aria-hidden="true"></span>
+                                <span class="chat-bubble__text">{{ $attach['name'] }}</span>
+                            </a>
+                        @endif
+                    @endforeach
+                    @if($text !== '')
+                        <div class="chat-bubble">
+                            <p class="chat-bubble__text">{!! $text !!}</p>
+                            <span class="chat-bubble__time">
+                                {{ $day->format('H:i') }}
+                                @if($mine)<i class="chat-bubble__check" aria-hidden="true"></i>@endif
+                            </span>
                         </div>
                     @endif
-                    <div class="reply-ticket-body__main">
-                        <button type="submit" class="btn-show-reply-form col-24"><span class="icon-pen"></span> ارسال پاسخ</button>
-                        <div class="reply-form col-24">
-                            <form method="POST" action="{{route('dashboard.tickets.reply',$ticket->id)}}" enctype="multipart/form-data">
-                                @CSRF
-                                <h4>پیام جدید خود را اینجا وارد کنید</h4>
-                                <textarea name="message" class="reply-ticket-tinymce"></textarea>
-                                <div class="attach-container">
-                                    <div class="attach-container__header">
-                                        <span class="attach-container__header-title">فایل ضمیمه دارید ؟</span>
-                                        <span class="attach-container__header-desc">اگر فایل خاصی دارید جهت راهنمایی بیشتر ضمیمه
-                        کنید</span>
-                                    </div>
-                                    <div class="attach-container__main col-24">
-                                        <div class="attach-container__main-right col-10">
-                                            <div class="attach-card">
-                                                <button type="button" class="attach-card__btn"><span class="icon-folder"></span> انتخاب
-                                                    فایل
-                                                </button>
-                                                <input name="attachments[]" type="file"
-                                                       class="input-file-attach">
-                                                <span class="attach-card__filename">لطفا فایلی را انتخاب کنید</span>
-                                            </div>
-                                            <div class="attach-desc">
-                                                <span>حداکثر حجم فایل 10 مگابایت</span>
-                                                <span>png . jpg . pdf . doc . docx . zip . rar . 7z . mp3</span>
-                                            </div>
-                                        </div>
-                                        <div class="attach-container__main-left">
-                                            <button type="button" class="attach-plus-btn"><span class="icon-plus"></span></button>
-                                            <button type="submit">ارسال پاسخ</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        <div class="tickets-history col-24">
-                            @foreach($ticket->messages()->latest()->get() as $message)
-                                @if($message->user_id === $user->id)
-                                    <div class="ticket-card me">
-                                        <div class="ticket-card__header">
-                                            <img class="profile"
-                                                 src="{{$message->user()->avatar()}}"
-                                                 alt="{{$message->user()->displayName()}}"
-                                                 onerror="this.src='/assets/img/default.jpg'">
-                                            <span class="username">خودم</span>
-                                            <span class="date">{{verta($message->created_at)->format('Y . n . j')}}</span>
-                                        </div>
-                                        <div class="ticket-card__body">
-                                            <p>{!! $message->content['text'] !!}</p>
-                                        </div>
-                                        <div class="ticket-card__footer">
-                                            <div class="ticket-card__footer-right">
-                                            @isset($message->content['attachments'])
-                                                <span class="ticket-card__footer-right-titel">فایل های ضمیمه</span>
-                                                @foreach($message->content['attachments'] as $attach)
-                                                <a href="{{getUploadDir().$attach['path']}}" class="ticket-card__footer-right-attach"><span class="icon-blank-file"></span>
-                                                    {{$attach['name']}}</a>
-                                                @endforeach
-                                            @endisset
-                                            </div>
-                                        </div>
-                                    </div>
-                                @else
-                                    <div class="ticket-card">
-                                        <div class="ticket-card__header">
-                                            <img class="profile"
-                                                 src="{{$message->user()->avatar()}}"
-                                                 alt="{{$message->user()->displayName()}}"
-                                                 onerror="this.src='/assets/img/default.jpg'">
-                                            <span class="username">{{$message->user()->displayName()}}</span>
-                                            <span class="date">{{verta($lastMessage->created_at)->format('Y . n . j')}}</span>
-                                        </div>
-                                        <div class="ticket-card__body">
-                                            <p>{!! $message->content['text'] !!}</p>
-                                        </div>
-                                        <div class="ticket-card__footer col-24">
-                                            <div class="ticket-card__footer-right">
-                                                @isset($message->content['attachments'])
-                                                <span class="ticket-card__footer-right-titel">فایل های ضمیمه</span>
-                                                    @foreach($message->content['attachments'] as $attach)
-                                                        <a href="{{getUploadDir().$attach['path']}}" class="ticket-card__footer-right-attach"><span class="icon-blank-file"></span>{{$attach['name']}}</a>
-                                                    @endforeach
-                                                @endisset
-                                            </div>
-                                            <div class="ticket-card__footer-left">
-                                                <span class="ticket-card__footer-left-title">میزان رضایت از پاسخگویی <i class="icon-question-mark-border"></i></span>
-                                                <div class="rating">
-                                                    <span class="icon-star-fill" val="1"></span>
-                                                    <span class="icon-star-fill" val="2"></span>
-                                                    <span class="icon-star-fill" val="3"></span>
-                                                    <span class="icon-star-fill" val="4"></span>
-                                                    <span class="icon-star-fill" val="5"></span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endif
-                            @endforeach
-                        </div>
-                    </div>
                 </div>
+            @endforeach
+        </div>
+
+        @if($isClosed)
+            <div class="ticket-chat__closed">
+                <span class="ticket-chat__closed-icon" aria-hidden="true"></span>
+                <span>چت توسط پشتیبانی بسته شد.</span>
+            </div>
+        @else
+            <form class="ticket-chat__composer" method="POST" action="{{ route('dashboard.tickets.reply', $ticket->id) }}" enctype="multipart/form-data">
+                @csrf
+                @if($errors->any())
+                    <p class="ticket-chat__error">{{ $errors->first() }}</p>
+                @endif
+                <ul class="support-attach__files ticket-chat__files" id="ticket-chat-files"></ul>
+                <div class="ticket-chat__bar">
+                    <button type="button" class="ticket-chat__attach" id="ticket-chat-attach" aria-label="پیوست فایل"></button>
+                    <input type="file" name="attachments[]" id="ticket-chat-file" class="support-attach__input" multiple accept=".png,.jpg,.jpeg,.pdf,.doc,.docx,.zip,.rar,.7z,.mp3">
+                    <input type="text" name="message" class="ticket-chat__input" placeholder="چیزی بنویسید..." autocomplete="off" required>
+                    <button type="submit" class="ticket-chat__send" aria-label="ارسال"></button>
+                </div>
+            </form>
+        @endif
+    </div>
 @endsection

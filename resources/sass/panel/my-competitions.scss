@@ -244,6 +244,16 @@
 	&__cell--prize   { width: 91.83px; flex: 0 0 91.83px; color: var(--text-subtle); }
 	&__cell--date    { width: 125px; flex: 0 0 125px; color: var(--text-subtle); }
 	&__cell--members { width: 61px; flex: 0 0 61px; padding: 10px 16px; color: var(--text-subtle); }
+	/* Figma lets the host name run 16px past the cell box (into its own left
+	   padding and the date cell's right padding); longer names still ellipsis. */
+	&__cell--creator {
+		flex: 1 0 62px;
+		min-width: 62px;
+		overflow: visible;
+
+		> * { max-width: calc(100% + 16px); }
+	}
+	&__cell--rank    { width: 61px; flex: 0 0 61px; padding: 10px 16px; }
 	&__cell--status  { width: 107px; flex: 0 0 107px; padding: 0 10px; }
 	/* min-width keeps the action button intact; the squeeze falls on --type,
 	   which is ellipsis-truncated in the design too. */
@@ -275,6 +285,27 @@
 		&--amber  { background: #F59E0B; }
 		&--pink   { background: #EC4899; }
 		&--grey   { background: var(--su-badge-bg); color: var(--more-color); }
+	}
+
+	/* --- Player rank (my tournaments) ------------------------------------ */
+	&__rank {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 20px;
+		height: 20px;
+		border-radius: 200px;
+		background: #00B442;
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 18px;
+		color: #FAFAFA;
+
+		&--low {
+			border: 1px solid #F10039;
+			background: #F10039;
+		}
 	}
 
 	/* --- Participants ---------------------------------------------------- */
@@ -330,6 +361,13 @@
    Selectors are deliberately over-qualified: custom.css ships a shared
    `.matches-body__pagination ul li` rule that would otherwise win.
    ------------------------------------------------------------------------ */
+/* custom.css turns `.matches-body__pagination` into a centred flex row with a
+   42px top margin — the Figma pagination is a full-width block under the table. */
+.mycomp .mycomp__pagination {
+	display: block;
+	margin-top: 0;
+}
+
 .mycomp .mycomp__pagination ul {
 	display: flex;
 	align-items: center;
@@ -337,7 +375,7 @@
 	gap: 8px;
 	list-style: none;
 	margin: 0;
-	padding: 16px 0 0;
+	padding: 15px 0 0;
 	border-top: 1px solid var(--border-color-hard);
 }
 
@@ -371,6 +409,15 @@
 .mycomp .mycomp__pagination ul li:first-child,
 .mycomp .mycomp__pagination ul li:last-child {
 	background: var(--glass-bg);
+	color: #F10039;
+}
+
+/* arrow with nowhere to go (first / last page) */
+.mycomp .mycomp__pagination ul li:first-child:has(+ li.active),
+.mycomp .mycomp__pagination ul li.active + li:last-child {
+	color: var(--more-color);
+	opacity: 0.4;
+	cursor: default;
 }
 
 .mycomp .mycomp__pagination ul li:first-child span,
@@ -446,6 +493,8 @@ body.light-mode .mycomp__toggle.is-active {
 
 		&__cell--game,
 		&__cell--type,
+		&__cell--creator,
+		&__cell--rank,
 		&__cell--members,
 		&__cell--date,
 		&__cell--prize {
@@ -470,5 +519,75 @@ body.light-mode .mycomp__toggle.is-active {
 @media (max-width: 767.98px) {
 	.mycomp__filter-toggle {
 		display: flex;
+	}
+}
+
+/* --- My tournaments (plays) variant -----------------------------------------
+   Figma: Atorit Website / Dashboard tournaments table — 40px rows, hairline
+   dividers that do not add height, and a status-first mobile layout.
+   ------------------------------------------------------------------------ */
+.mycomp--plays {
+	.mycomp__row {
+		min-height: 40px;
+		padding-top: 0;
+		padding-bottom: 0;
+	}
+
+	.mycomp__divider {
+		margin-top: -1px;
+	}
+
+	/* The table is RTL, so `flex-start` is the right edge — the side Figma aligns to */
+	.mycomp__cell {
+		justify-content: flex-start;
+	}
+
+	/* Rows: type / host / action share the leftover width equally (72px each).
+	   Header: the host column is a fixed 91.83px and the other two split the rest. */
+	.mycomp__row {
+		.mycomp__cell--type,
+		.mycomp__cell--creator,
+		.mycomp__cell--action {
+			flex: 1 1 0;
+			min-width: 62px;
+		}
+	}
+
+	.mycomp__head {
+		.mycomp__cell--type,
+		.mycomp__cell--action {
+			flex: 1 1 0;
+			min-width: 62px;
+		}
+
+		.mycomp__cell--creator {
+			flex: 0 0 91.83px;
+			width: 91.83px;
+		}
+	}
+}
+
+@media (max-width: 767.98px) {
+	.mycomp--plays {
+		.mycomp__head .mycomp__cell {
+			flex: 1 1 0;
+			width: auto;
+			min-width: 0;
+		}
+
+		/* Header: three equal 114px columns, the action label sits on the left */
+		.mycomp__head .mycomp__cell--action {
+			padding: 10px;
+			justify-content: flex-end;
+		}
+
+		.mycomp__title {
+			margin: 0;
+			padding: 0 16px 0 8px;
+		}
+
+		.mycomp__row .mycomp__cell--name   { flex: 0 0 106px; width: 106px; }
+		.mycomp__row .mycomp__cell--status { flex: 1 1 0; width: auto; min-width: 0; }
+		.mycomp__row .mycomp__cell--action { flex: 0 0 auto; width: auto; min-width: 0; }
 	}
 }

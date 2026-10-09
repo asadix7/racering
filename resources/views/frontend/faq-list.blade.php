@@ -317,10 +317,6 @@
                                 <div class="faq-directory__divider"></div>
                                 <p class="faq-directory__excerpt">${item.excerpt}</p>
                                 <div class="faq-directory__answer">${item.answer}</div>
-                                // <div class="faq-directory__card-foot">
-                                //     <span class="faq-directory__action">برای باز کردن پاسخ روی این بخش بزنید</span>
-                                //     <span class="faq-directory__meta">پرسش راهنما</span>
-                                // </div>
                             </div>
                         </div>
                     </article>`;

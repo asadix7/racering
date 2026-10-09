@@ -40,7 +40,46 @@ if (typeof showDashPrompt === 'undefined') {
     }
 }
 if (typeof showDashConfirm === 'undefined') {
+    // variant: 'card' renders the Figma confirm card (info icon, title, description, optional note)
+    function showDashConfirmCard(o) {
+        return new Promise(function(resolve) {
+            const $overlay = $(`<div class="dash-modal-overlay dash-modal-overlay--card">
+              <div class="dash-modal dash-modal--card" role="dialog" aria-modal="true">
+                <div class="dash-modal__header">
+                  <button type="button" class="dash-modal__close" aria-label="بستن"></button>
+                </div>
+                <div class="dash-modal__body">
+                  <span class="dash-modal__icon" aria-hidden="true"></span>
+                  <div class="dash-modal__texts">
+                    <h4 class="dash-modal__title"></h4>
+                    <div class="dash-modal__desc"></div>
+                  </div>
+                  <div class="dash-modal__actions">
+                    <button type="button" class="dash-modal__btn dash-modal__btn--ghost"></button>
+                    <button type="button" class="dash-modal__btn ${o.danger ? 'dash-modal__btn--danger' : 'dash-modal__btn--primary'}"></button>
+                  </div>
+                </div>
+              </div></div>`).appendTo('body');
+            $overlay.find('.dash-modal__title').text(o.title);
+            const $desc = $overlay.find('.dash-modal__desc');
+            if (o.description) $('<p class="dash-modal__text"></p>').text(o.description).appendTo($desc);
+            if (o.note) $('<p class="dash-modal__text dash-modal__text--note"></p>').text(o.note).appendTo($desc);
+            if (!$desc.children().length) $desc.remove();
+            const $cancel  = $overlay.find('.dash-modal__btn--ghost').text(o.cancelText);
+            const $confirm = $overlay.find('.dash-modal__btn').not($cancel).text(o.confirmText);
+            function close(v) { $overlay.removeClass('show'); $(document).off('keydown.dashModal'); setTimeout(() => $overlay.remove(), 200); resolve(v); }
+            $confirm.on('click', () => close(true));
+            $cancel.on('click', () => close(null));
+            $overlay.find('.dash-modal__close').on('click', () => close(null));
+            $overlay.on('click', e => { if (e.target === $overlay[0]) close(null); });
+            $(document).on('keydown.dashModal', e => { if (e.key === 'Escape') close(null); });
+            setTimeout(() => { $overlay.addClass('show'); $confirm.trigger('focus'); }, 10);
+        });
+    }
     function showDashConfirm(opts) {
+        if (opts && opts.variant === 'card') {
+            return showDashConfirmCard(Object.assign({ title:'', confirmText:'تایید', cancelText:'لغو', danger:true }, opts));
+        }
         return new Promise(function(resolve) {
             const o = Object.assign({ title:'', confirmText:'تایید', cancelText:'انصراف', danger:true }, opts);
             const $overlay = $(`<div class="dash-modal-overlay">
@@ -479,6 +518,7 @@ $(function () {
             <div class="dash-modal rating-modal" role="dialog" aria-modal="true">
                 <img class="rating-modal__thumb" alt="">
                 <h4 class="dash-modal__title rating-modal__title"></h4>
+                <a class="rating-modal__competition" target="_blank" rel="noopener"></a>
                 <p class="rating-modal__host"></p>
                 <div class="rating-modal__stars"></div>
                 <div class="dash-modal__actions rating-modal__actions">
@@ -488,8 +528,12 @@ $(function () {
             </div></div>`).appendTo('body');
 
         $overlay.find('.rating-modal__thumb').attr('src', c.thumbnail);
-        $overlay.find('.rating-modal__title').text('مسابقه «' + c.title + '» به پایان رسید؛ امتیاز شما چیست؟');
-        $overlay.find('.rating-modal__host').text(c.host ? 'برگزارکننده: ' + c.host : '');
+        $overlay.find('.rating-modal__title').text('امتیاز شما به نحوه برگزاری و برگزار کننده این تورنمنت چیست؟');
+        $overlay.find('.rating-modal__competition').attr('href', c.url).text(c.title);
+        if (c.host) {
+            $overlay.find('.rating-modal__host').append('برگزارکننده: ')
+                .append($('<a target="_blank" rel="noopener"></a>').attr('href', c.host_url).text(c.host));
+        }
 
         const $stars = $overlay.find('.rating-modal__stars');
         for (let i = 1; i <= 5; i++) {

@@ -74,6 +74,7 @@ mix
             "resources/js/script-games.js",
             "resources/js/responsive.js",
             "resources/js/chats.js",
+            "resources/js/support.js",
         ],
         "public/assets/js/app.js"
     )

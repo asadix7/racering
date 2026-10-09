@@ -349,14 +349,21 @@ protected UserReportCommandInterface $userReportCommandService;
 
             DB::beginTransaction();
             try {
+                $parentTweet = null;
                 if ($request->get('parent_id')) {
                     $parentTweet = Tweet::find($request->get('parent_id'));
                     if (!is_null($parentTweet)) {
                         $tweet->parent_id = $parentTweet->id;
                         $tweet->to_id     = $parentTweet->to_id ?? $user->id;
-                        if ($parentTweet->from_id != $tweet->from_id && $parentTweet->user) {
-                            $parentTweet->user->notify(new TweetReply($tweet, $parentTweet, $user));
-                        }
+                    }
+                }
+
+                $tweet->save();
+
+                // اعلان‌ها بعد از ذخیره ارسال می‌شوند تا شناسه پست برای ساخت لینک موجود باشد
+                if (!is_null($parentTweet)) {
+                    if ($parentTweet->from_id != $tweet->from_id && $parentTweet->user) {
+                        $parentTweet->user->notify(new TweetReply($tweet, $parentTweet, $user));
                     }
                 }
                 if (is_null($tweet->parent_id) && $tweet->from_id != $user->id) {
@@ -364,8 +371,6 @@ protected UserReportCommandInterface $userReportCommandService;
                 }
 
                 $this->send_notif_for_all_followers($tweet, $user);
-
-                $tweet->save();
 
                 DB::commit();
 
