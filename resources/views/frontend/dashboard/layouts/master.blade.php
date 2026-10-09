@@ -21,6 +21,15 @@
                     </div>
                 </div>
 
+                {{-- Empty Message (notification-menu style) --}}
+                <div class="empty-container-notif" style="display:none;">
+                    <div class="notif-menu-empty">
+                        <img class="notif-empty-icon notif-empty-icon--dark" src="{{ asset('assets/img/empty-state-dark.svg') }}" alt="">
+                        <img class="notif-empty-icon notif-empty-icon--light" src="{{ asset('assets/img/empty-state-light.svg') }}" alt="">
+                        <span class="notif-empty-text">موردی یافت نشد</span>
+                    </div>
+                </div>
+
                 {{-- Request Loader Screen --}}
                 <div class="request-loader">
                     <div class="loader-screen">
@@ -1031,40 +1040,6 @@ function showDashPrompt(opts) {
         $(document).on('keydown.dashModal', e => { if (e.key === 'Escape') close(null); });
 
         setTimeout(() => { $overlay.addClass('show'); $overlay.find('.dash-modal__input').focus(); }, 10);
-    });
-}
-
-/* Styled confirm (replaces window.confirm) — resolves true/false. */
-function showDashConfirm(opts) {
-    return new Promise(function(resolve) {
-        const o = Object.assign({ title:'', confirmText:'تایید', cancelText:'انصراف', danger:true }, opts);
-        const $overlay = $(`
-            <div class="dash-modal-overlay">
-              <div class="dash-modal" role="dialog" aria-modal="true">
-                <h4 class="dash-modal__title"></h4>
-                <div class="dash-modal__actions">
-                  <button type="button" class="dash-modal__btn dash-modal__btn--ghost"></button>
-                  <button type="button" class="dash-modal__btn ${o.danger ? 'dash-modal__btn--danger' : 'dash-modal__btn--primary'}"></button>
-                </div>
-              </div>
-            </div>`).appendTo('body');
-
-        $overlay.find('.dash-modal__title').text(o.title);
-        const $cancel  = $overlay.find('.dash-modal__btn--ghost').text(o.cancelText);
-        const $confirm = $overlay.find('.dash-modal__btn').not($cancel).text(o.confirmText);
-
-        function close(value) {
-            $overlay.removeClass('show');
-            $(document).off('keydown.dashModal');
-            setTimeout(() => $overlay.remove(), 200);
-            resolve(value);
-        }
-        $confirm.on('click', () => close(true));
-        $cancel.on('click', () => close(false));
-        $overlay.on('click', e => { if (e.target === $overlay[0]) close(false); });
-        $(document).on('keydown.dashModal', e => { if (e.key === 'Escape') close(false); });
-
-        setTimeout(() => { $overlay.addClass('show'); $confirm.focus(); }, 10);
     });
 }
 </script>

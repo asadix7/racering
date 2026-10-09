@@ -302,7 +302,7 @@ body.light-mode {
         width: 100%;
         margin: 0;
         font-size: 14px;
-        font-weight: 400;
+        font-weight: 325;
         line-height: 20px;
         color: var(--dmc-text);
     }
@@ -323,6 +323,9 @@ body.light-mode {
 
     .dash-modal__btn {
         direction: rtl;
+        display: flex;
+        align-items: center;
+        justify-content: center;
         min-width: 0;
         box-sizing: border-box;
         height: 44px;
@@ -351,6 +354,15 @@ body.light-mode {
         background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
         box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
         color: var(--dmc-confirm-text);
+    }
+}
+
+// Figma light frame: the page behind stays light, so the card reads as white
+body.light-mode .dash-modal-overlay--card {
+    background: rgba(10, 11, 13, 0.12);
+
+    &::before {
+        opacity: 0.25;
     }
 }
 
@@ -390,5 +402,15 @@ body.light-mode .dash-modal.dash-modal--card {
             font-size: 12px;
             line-height: 19px;
         }
+    }
+}
+
+// Figma desktop breaks both paragraphs after "هزینه" ("ثبت نام برگشت…" on line 2);
+// a narrower text column reproduces that wrapping with the project font.
+@media (min-width: 768px) {
+    .dash-modal.dash-modal--card .dash-modal__text {
+        max-width: 400px;
+        margin-right: auto;
+        margin-left: auto;
     }
 }

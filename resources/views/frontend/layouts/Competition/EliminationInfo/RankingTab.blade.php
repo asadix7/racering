@@ -546,18 +546,8 @@
                 </div>
             @endforeach
             @if($participants instanceof \Illuminate\Pagination\LengthAwarePaginator && $participants->lastPage() > 1)
-                <div class="ranking-mobile-pagination">
-                    <button class="ranking-mobile-pagination-btn" onclick="window.location='{{ $participants->previousPageUrl() }}'">
-                        <img src="{{ asset('assets/img/arrow-right.svg') }}" alt="قبلی">
-                    </button>
-                    <div class="ranking-mobile-pagination-pages">
-                        @for($p = 1; $p <= min($participants->lastPage(), 5); $p++)
-                            <button class="ranking-mobile-pagination-page {{ $participants->currentPage() === $p ? 'active' : '' }}" onclick="window.location='{{ $participants->url($p) }}'">{{ $p }}</button>
-                        @endfor
-                        @if($participants->lastPage() > 5)
-                            <button class="ranking-mobile-pagination-page">...</button>
-                            <button class="ranking-mobile-pagination-page" onclick="window.location='{{ $participants->url($participants->lastPage()) }}'">{{ $participants->lastPage() }}</button>
-                        @endif
+                <x-pagination :paginator="$participants" :compact="true" />
+            @endif
                     </div>
                     <button class="ranking-mobile-pagination-btn" onclick="window.location='{{ $participants->nextPageUrl() }}'">
                         <img src="{{ asset('assets/img/arrow-rank-down.svg') }}" alt="بعدی">

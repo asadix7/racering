@@ -6,16 +6,16 @@
         <div class="mycomp__card">
 
             <div class="mycomp__title">
-                <button type="button" class="mycomp__icon-btn mycomp__search-toggle" aria-label="جستجو" aria-expanded="false">
-                    <span class="mycomp__icon mycomp__icon--search"></span>
-                </button>
-
                 <div class="mycomp__title-right">
-                    <h4 class="mycomp__title-text">تورنمنت ها</h4>
                     <button type="button" class="mycomp__icon-btn mycomp__filter-toggle" aria-label="فیلترها" aria-expanded="false">
                         <span class="mycomp__icon mycomp__icon--menu"></span>
                     </button>
+                    <h4 class="mycomp__title-text">تورنمنت ها</h4>
                 </div>
+
+                <button type="button" class="mycomp__icon-btn mycomp__search-toggle" aria-label="جستجو" aria-expanded="false">
+                    <span class="mycomp__icon mycomp__icon--search"></span>
+                </button>
             </div>
 
             <form class="mycomp__search{{ $requestData->get('s') ? ' is-open' : '' }}" action="">
@@ -136,7 +136,7 @@
                         generatePagination('.matches-body__pagination',response.currentPage,response.perPage,response.countAll);
                         $(`.matches-body__table`).html(html);
                     }else {
-                        $(`.matches-body__table`).html($('.empty-container').html());
+                        $(`.matches-body__table`).html($('.empty-container-notif').html());
                         $(`.matches-body__pagination`).html('');
                     }
                     $('.matches-body').removeClass('loading');

@@ -853,6 +853,70 @@ body:not(.light-mode) .blog {
     }
   }
 
+  // ── Pagination (shared <x-pagination>, Figma: 44px rounded buttons) ─────
+  // `body` prefix outranks the shared body.light-mode pagination rules
+  @at-root body .blog__pagination {
+    .app-pager { margin-top: 0 !important; }
+
+    .app-pagination {
+      gap: 0;
+      padding: 0;
+      min-width: 292px; // fixed width: layout stays identical on every page
+    }
+
+    .app-page-item { margin: 0; }
+    .app-page-nav:first-child { margin-left: 8px; }
+    .app-page-nav:last-child { margin-right: 8px; }
+
+    .app-page-link,
+    .app-page-nav .app-page-link {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.22;
+      color: var(--blog-text);
+      transform: none;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.75;
+        background: transparent;
+        box-shadow: none;
+        transform: none;
+        color: var(--blog-text);
+      }
+    }
+
+    .app-page-item.active .app-page-link,
+    .app-page-nav .app-page-link {
+      background: var(--blog-btn-bg);
+      border: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      color: var(--blog-text);
+    }
+
+    .app-page-nav .app-page-link {
+      color: var(--blog-text-muted);
+    }
+
+    .app-page-dots .app-page-link {
+      background: transparent;
+      min-width: 44px;
+    }
+
+    .app-page-item.disabled .app-page-link { opacity: 0.4; }
+  }
+
   .post-not-found {
     padding: 40px 0;
     text-align: center;

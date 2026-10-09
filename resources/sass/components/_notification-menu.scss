@@ -554,3 +554,14 @@ body.light-mode .mnd-close-btn {
 body.light-mode .mnd-footer {
     border-top-color: #E9EAEB;
 }
+
+/* Theme-aware empty icon (dashboard tables reuse the notification empty state) */
+.notif-empty-icon--light { display: none; }
+body.light-mode .notif-empty-icon--dark { display: none; }
+body.light-mode .notif-empty-icon--light { display: block; }
+
+/* Larger empty icon inside dashboard tables (the header dropdown keeps 100px) */
+.matches-body__table .notif-empty-icon {
+    width: 140px;
+    height: 140px;
+}

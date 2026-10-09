@@ -169,9 +169,9 @@
 	}
 
 	/* --- Table ----------------------------------------------------------- */
+	/* The table fits its card: columns shrink (ellipsis) instead of scrolling */
 	.matches-body__table {
-		overflow-x: auto;
-		scrollbar-width: thin;
+		overflow-x: hidden;
 	}
 
 	&__table-list {
@@ -206,6 +206,7 @@
 	}
 
 	&__cell {
+		min-width: 0;
 		display: flex;
 		align-items: center;
 		justify-content: flex-end;
@@ -238,26 +239,26 @@
 
 	/* Column widths — desktop, right-to-left reading order.
 	   Slots and widths are taken verbatim from the Figma table. */
-	&__cell--name    { width: 105px; flex: 0 0 105px; }
-	&__cell--game    { width: 114px; flex: 0 0 114px; padding-right: 0; }
-	&__cell--type    { flex: 1 0 62px; min-width: 62px; color: var(--text-subtle); }
-	&__cell--prize   { width: 91.83px; flex: 0 0 91.83px; color: var(--text-subtle); }
-	&__cell--date    { width: 125px; flex: 0 0 125px; color: var(--text-subtle); }
-	&__cell--members { width: 61px; flex: 0 0 61px; padding: 10px 16px; color: var(--text-subtle); }
+	&__cell--name    { width: 105px; flex: 0 1 105px; }
+	&__cell--game    { width: 114px; flex: 0 1 114px; padding-right: 0; }
+	&__cell--type    { flex: 1 1 62px; min-width: 0; color: var(--text-subtle); }
+	&__cell--prize   { width: 91.83px; flex: 0 1 91.83px; color: var(--text-subtle); }
+	&__cell--date    { width: 125px; flex: 0 1 125px; color: var(--text-subtle); }
+	&__cell--members { width: 61px; flex: 0 1 61px; padding: 10px 16px; color: var(--text-subtle); }
 	/* Figma lets the host name run 16px past the cell box (into its own left
 	   padding and the date cell's right padding); longer names still ellipsis. */
 	&__cell--creator {
-		flex: 1 0 62px;
-		min-width: 62px;
+		flex: 1 1 62px;
+		min-width: 0;
 		overflow: visible;
 
 		> * { max-width: calc(100% + 16px); }
 	}
-	&__cell--rank    { width: 61px; flex: 0 0 61px; padding: 10px 16px; }
-	&__cell--status  { width: 107px; flex: 0 0 107px; padding: 0 10px; }
+	&__cell--rank    { width: 61px; flex: 0 1 61px; padding: 10px 16px; }
+	&__cell--status  { width: 107px; flex: 0 1 107px; padding: 0 10px; }
 	/* min-width keeps the action button intact; the squeeze falls on --type,
 	   which is ellipsis-truncated in the design too. */
-	&__cell--action  { flex: 1 0 0; min-width: 62px; justify-content: flex-end; padding: 0; }
+	&__cell--action  { flex: 1 1 0; min-width: 62px; justify-content: flex-end; padding: 0; }
 
 	/* Links inside cells inherit the cell colour (global `a { color: inherit }`) */
 	&__cell a:hover {
@@ -561,7 +562,7 @@ body.light-mode .mycomp__toggle.is-active {
 		}
 
 		.mycomp__cell--creator {
-			flex: 0 0 91.83px;
+			flex: 0 1 91.83px;
 			width: 91.83px;
 		}
 	}
@@ -589,5 +590,53 @@ body.light-mode .mycomp__toggle.is-active {
 		.mycomp__row .mycomp__cell--name   { flex: 0 0 106px; width: 106px; }
 		.mycomp__row .mycomp__cell--status { flex: 1 1 0; width: auto; min-width: 0; }
 		.mycomp__row .mycomp__cell--action { flex: 0 0 auto; width: auto; min-width: 0; }
+	}
+}
+
+/* --- Created tournaments table: compact columns, name column flexes --------
+   The dashboard centre column is ~570px wide, narrower than the 728px the
+   Figma column widths add up to, so cells use tighter padding/widths and the
+   name column takes the leftover space instead of every column being squeezed.
+   ------------------------------------------------------------------------ */
+@media (min-width: 768px) {
+	.mycomp:not(.mycomp--plays) {
+		/* RTL: flex-start is the right edge, so headers and data share the same start line */
+		.mycomp__cell {
+			justify-content: center;
+			padding-right: 6px;
+			padding-left: 6px;
+		}
+
+		.mycomp__cell--name    { flex: 1 1 105px; width: auto; min-width: 0; }
+		.mycomp__cell--game    { flex: 0 1 66px; width: 66px; }
+		.mycomp__cell--type    { flex: 0 1 62px; width: 62px; min-width: 0; }
+		.mycomp__cell--prize   { flex: 0 1 60px; width: 60px; }
+		.mycomp__cell--date    { flex: 0 1 92px; width: 92px; }
+		.mycomp__cell--members { flex: 0 1 78px; width: 78px; }
+		.mycomp__cell--status  { flex: 0 1 68px; width: 68px; padding: 0 6px; }
+		.mycomp__cell--action  { flex: 0 1 56px; width: 56px; min-width: 56px; padding: 0; justify-content: center; }
+	}
+}
+
+/* --- My tournaments (plays) table: compact columns, name column flexes ------
+   Same reason as above — the centre column is ~600px, the date alone needs
+   ~120px, so every column gets a content-sized width and the name absorbs
+   the rest. Rank and action are centred under their headers.
+   ------------------------------------------------------------------------ */
+@media (min-width: 768px) {
+	.mycomp.mycomp--plays {
+		.mycomp__cell {
+			padding-right: 6px;
+			padding-left: 6px;
+		}
+
+		.mycomp__cell--name    { flex: 1 1 105px; width: auto; min-width: 0; }
+		.mycomp__cell--game    { flex: 0 1 66px; width: 66px; padding-right: 6px; }
+		.mycomp__cell--type    { flex: 0 1 64px; width: 64px; min-width: 0; }
+		.mycomp__cell--creator { flex: 0 1 64px; width: 64px; min-width: 0; }
+		.mycomp__cell--date    { flex: 0 1 126px; width: 126px; }
+		.mycomp__cell--rank    { flex: 0 1 50px; width: 50px; padding: 0 6px; justify-content: center; }
+		.mycomp__cell--status  { flex: 0 1 70px; width: 70px; padding: 0 6px; }
+		.mycomp__cell--action  { flex: 0 1 56px; width: 56px; min-width: 56px; padding: 0; justify-content: center; }
 	}
 }

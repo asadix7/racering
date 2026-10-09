@@ -23,7 +23,7 @@
      @if(isset($posts->links))
 
          <!-- Pagination -->
-         {{ $posts->links('frontend.layouts.blog_pagination') }}
+         <x-pagination :paginator="$posts" />
 
      @endif
 

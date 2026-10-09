@@ -82,7 +82,7 @@
                     </div>
                 @endforeach
             </div>
-            {{ $players->links('frontend.layouts.blog_pagination') }}
+            <x-pagination :paginator="$players" />
         </div>
     </div>
 @endsection

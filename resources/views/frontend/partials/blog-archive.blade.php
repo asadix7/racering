@@ -77,7 +77,7 @@
                 </div>
                 @if($posts->hasPages())
                     <div class="blog__pagination">
-                        {{ $posts->links() }}
+                        <x-pagination :paginator="$posts" :compact="true" />
                     </div>
                 @endif
             @else

@@ -263,7 +263,9 @@
                     </a>
                 @endforeach
             </div>
-            <x-pagination :paginator="$latestPosts" />
+            <div class="blog__pagination">
+                <x-pagination :paginator="$latestPosts" :compact="true" />
+            </div>
         </div>
     </div>
     @endif

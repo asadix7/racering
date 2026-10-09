@@ -146,7 +146,7 @@
                                         <span class="mycomp__cell mycomp__cell--game"><a href="${competition.game.url}">${competition.game.name}</a></span>
                                         <span class="mycomp__cell mycomp__cell--type">${competition.type}</span>
                                         <span class="mycomp__cell mycomp__cell--creator"><a href="${competition.creator.url}">${competition.creator.displayName}</a></span>
-                                        <span class="mycomp__cell mycomp__cell--date">${competition.createdAt}</span>
+                                        <span class="mycomp__cell mycomp__cell--date"><span dir="ltr">${competition.createdAt}</span></span>
                                         <span class="mycomp__cell mycomp__cell--rank">${playRank(competition.game.placement)}</span>
                                         <span class="mycomp__cell mycomp__cell--status">
                                             <span class="mycomp__badge ${badge}">${competition.status.name}</span>
@@ -158,7 +158,7 @@
                         generatePagination('.matches-body__pagination',response.currentPage,response.perPage,response.countAll);
                         $(`.matches-body__table`).html(html);
                     }else {
-                        $(`.matches-body__table`).html($('.empty-container').html());
+                        $(`.matches-body__table`).html($('.empty-container-notif').html());
                         $(`.matches-body__pagination`).html('');
                     }
                     $('.mycomp').removeClass('loading');
