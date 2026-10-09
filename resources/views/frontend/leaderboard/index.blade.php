@@ -751,93 +751,6 @@
             display: inline-block;
         }
 
-        /* ---- Glassmorphism Pagination (Figma 438-79995) ---- */
-        .pagination-wrapper {
-            position: relative;
-            z-index: 2;
-        }
-        .lb-pagination {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            padding: 24px 0 0 0;
-            list-style: none;
-            margin: 0 auto;
-            background: transparent;
-            border: none;
-            box-shadow: none;
-            direction: rtl;
-        }
-        .lb-page-item {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .lb-page-link {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            min-width: 40px;
-            padding: 0;
-            border-radius: 12px;
-            background: transparent;
-            border: 1px solid transparent;
-            color: rgba(255, 255, 255, 0.75);
-            font-family: var(--lb-font-family);
-            font-size: 16px;
-            font-weight: 500;
-            text-decoration: none;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-            cursor: pointer;
-        }
-        .lb-page-link:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.16);
-            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15);
-            color: #FFFFFF;
-            transform: translateY(-1px);
-        }
-        .lb-page-item.active .lb-page-link {
-            background: rgba(255, 255, 255, 0.10);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px rgba(0, 0, 0, 0.2);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: #FFFFFF;
-            font-weight: 700;
-        }
-        .lb-page-nav .lb-page-link {
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.2);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: rgba(255, 255, 255, 0.85);
-        }
-        .lb-page-nav .lb-page-link:hover {
-            background: rgba(255, 255, 255, 0.14);
-            border-color: rgba(255, 255, 255, 0.28);
-            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.32), 0 6px 16px rgba(0, 0, 0, 0.25);
-            color: #FFFFFF;
-        }
-        .lb-page-item.disabled .lb-page-link {
-            opacity: 0.35;
-            cursor: not-allowed;
-            pointer-events: none;
-            box-shadow: none;
-        }
-        .lb-page-dots .lb-page-link {
-            background: transparent;
-            border-color: transparent;
-            box-shadow: none;
-            cursor: default;
-            min-width: 24px;
-            color: rgba(255, 255, 255, 0.5);
-        }
-
         /* ---- CTA Section (Active Homepage CTA Styles) ---- */
         .cta-section-wrapper {
             position: relative;
@@ -1212,54 +1125,6 @@
         body.light-mode .coin-value {
             color: #1a1a2e;
         }
-        body.light-mode .lb-pagination {
-            background: transparent;
-            border: none;
-            box-shadow: none;
-        }
-        body.light-mode .lb-page-link {
-            background: transparent;
-            border: 1px solid transparent;
-            color: #4b5563;
-        }
-        body.light-mode .lb-page-link:hover {
-            background: rgba(0, 0, 0, 0.06);
-            border-color: rgba(0, 0, 0, 0.12);
-            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.90), 0 2px 6px rgba(0, 0, 0, 0.04);
-            color: #111827;
-        }
-        body.light-mode .lb-page-item.active .lb-page-link {
-            background: rgba(0, 0, 0, 0.08);
-            border: 1px solid rgba(0, 0, 0, 0.18);
-            color: #111827;
-            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.90), 0 4px 12px rgba(0, 0, 0, 0.06);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-        body.light-mode .lb-page-item.disabled .lb-page-link {
-            background: transparent;
-            border-color: transparent;
-            color: rgba(0, 0, 0, 0.25);
-            opacity: 0.4;
-        }
-        body.light-mode .lb-page-dots .lb-page-link {
-            background: transparent;
-            border-color: transparent;
-            cursor: default;
-        }
-        body.light-mode .lb-page-nav .lb-page-link {
-            background: rgba(0, 0, 0, 0.04);
-            border: 1px solid rgba(0, 0, 0, 0.10);
-            box-shadow: inset 0 1px 1px 0 rgba(255, 255, 255, 0.90), 0 2px 6px rgba(0, 0, 0, 0.04);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: #4b5563;
-        }
-        body.light-mode .lb-page-nav .lb-page-link:hover {
-            background: rgba(0, 0, 0, 0.08);
-            border-color: rgba(0, 0, 0, 0.18);
-            color: #111827;
-        }
     </style>
 
     <section class="best-players"  style="padding-top: 5rem;">
@@ -1624,9 +1489,7 @@
                 </div>{{-- /best-players-list-glow --}}
 
                 <!-- Glassmorphic Pagination -->
-                <div class="pagination-wrapper mt-4">
-                    {{ $players->appends(request()->query())->links('frontend.leaderboard.partials.pagination') }}
-                </div>
+                <x-pagination :paginator="$players->appends(request()->query())" />
             </div>
 
         </div>{{-- /container --}}

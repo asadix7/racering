@@ -9,6 +9,7 @@ use App\Models\Country;
 use App\Models\Game;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Validator;
 
 class ModeratorController extends Controller
@@ -36,7 +37,7 @@ class ModeratorController extends Controller
             'games'                 => $games,
             'countAll'              => $countAll,
             'hasMore'               => $hasMore,
-            'lastPage'              => (int) ceil($countAll / self::PLAYER_PER_PAGE),
+            'paginator'             => $this->paginator($countAll, 1),
             'provinces'             => $provinces,
             'suggestedCompetitions' => $this->suggestedCompetitions(),
         ]);
@@ -109,13 +110,18 @@ class ModeratorController extends Controller
             $results['ok']       = true;
             $results['countAll'] = $countAll;
             $results['hasMore']  = ($countAll > $showedItems);
-            $results['lastPage'] = (int) ceil($countAll / self::PLAYER_PER_PAGE);
+            $results['pagination'] = view('components.pagination', ['paginator' => $this->paginator($countAll, (int) $page)])->render();
             $results['html']     = view('frontend.partials.moderator-cards', [
                 'players'               => $presentable->skip($offset)->take(self::PLAYER_PER_PAGE)->get(),
                 'suggestedCompetitions' => $this->suggestedCompetitions(),
             ])->render();
         }
         return $results;
+    }
+
+    private function paginator(int $total, int $page): LengthAwarePaginator
+    {
+        return new LengthAwarePaginator([], $total, self::PLAYER_PER_PAGE, $page, ['path' => route('moderators')]);
     }
 
     // Best average rating first, then most votes, then most competitions hosted

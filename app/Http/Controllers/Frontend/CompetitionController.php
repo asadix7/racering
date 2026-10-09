@@ -18,7 +18,9 @@ use App\Services\CompetitionService;
 use App\Traits\RegistersViews;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Validator;
 
 class CompetitionController extends Controller
@@ -44,42 +46,24 @@ class CompetitionController extends Controller
         $this->commandHandler = App::make('FrontendCommands');
     }
 
+    public const LIST_PER_PAGE = 16;
+
     public function index(Request $request)
     {
-        $presentable = Competition::where(['publish' => '1', 'is_public' => '1'])
-            ->orderBy('created_at', 'DESC');
+        $page         = max(1, (int) $request->get('page', 1));
+        $presentable  = $this->listQuery($request);
+        $countAll     = (clone $presentable)->count();
+        $competitions = $presentable->skip(($page - 1) * self::LIST_PER_PAGE)->take(self::LIST_PER_PAGE)->get();
+        $baseQuery    = Competition::where(['publish' => '1', 'is_public' => '1']);
 
-        //Search Query
-        if ($request->filled('s')) {
-            $search = $request->get('s');
-            $presentable->where(function ($query) use ($search) {
-                $query->where('title', 'LIKE', "%$search%")
-                    ->orWhere('slug', 'LIKE', "%$search%")
-                    ->orWhere('content', 'LIKE', "%$search%");
-            });
-        }
-
-        //Game ID
-        if ($request->filled('game_id')) {
-            $game_id = $request->get('game_id');
-            $presentable->where(['game_id' => $game_id]);
-        }
-
-        $competitions = $presentable->take($this->postPerPage)->get();
-        $countAll     = $presentable->count();
-        $hasMore      = ($countAll > $this->postPerPage);
-        $games        = Game::where(['publish' => '1'])->get();
-        $categories   = Category::where(['type' => morphName(Game::class)])->get();
-        $priceRange   = collect(['min' => $presentable->min('entry_price'), 'max' => $presentable->max('entry_price')]);
-        $consoles     = Console::all();
         return view('frontend.competitions', [
             'countAll'     => $countAll,
-            'hasMore'      => $hasMore,
-            'priceRange'   => $priceRange,
-            'consoles'     => $consoles,
+            'paginator'    => $this->listPaginator($countAll, $page),
+            'priceRange'   => collect(['min' => $baseQuery->min('entry_price'), 'max' => $baseQuery->max('entry_price')]),
+            'consoles'     => Console::all(),
             'competitions' => $competitions,
-            'games'        => $games,
-            'categories'   => $categories,
+            'games'        => Game::where(['publish' => '1'])->get(),
+            'categories'   => Category::where(['type' => morphName(Game::class)])->get(),
         ]);
     }
 
@@ -97,114 +81,70 @@ class CompetitionController extends Controller
             'status'       => ['nullable', 'integer'],
             's'            => ['nullable', 'string'],
         ]);
-        $results = [];
         if ($validator->fails()) {
-            $results['ok']  = false;
-            $results['err'] = $validator->messages()->first();
+            return ['ok' => false, 'err' => $validator->messages()->first()];
+        }
+
+        $page        = max(1, (int) $request->get('page', 1));
+        $presentable = $this->listQuery($request);
+        $countAll    = (clone $presentable)->count();
+
+        return [
+            'ok'         => true,
+            'countAll'   => $countAll,
+            'html'       => view('frontend.partials.tournament-cards', [
+                'competitions' => $presentable->skip(($page - 1) * self::LIST_PER_PAGE)->take(self::LIST_PER_PAGE)->get(),
+            ])->render(),
+            'pagination' => Blade::render('<x-pagination :paginator="$paginator" compact />', ['paginator' => $this->listPaginator($countAll, $page)]),
+        ];
+    }
+
+    private function listPaginator(int $total, int $page): LengthAwarePaginator
+    {
+        return new LengthAwarePaginator([], $total, self::LIST_PER_PAGE, $page, ['path' => route('competitions')]);
+    }
+
+    // Shared by the page load and the ajax filter so a reloaded URL shows the same list
+    private function listQuery(Request $request)
+    {
+        //Console ID
+        if ($request->get('console_id', 0) > 0) {
+            $presentable = Console::find($request->get('console_id'))->competitions();
         } else {
-            // Get Data And Paginate
-            $page        = $request->filled('page') ? $request->get('page') : 1;
-            $offset      = ($page * $this->postPerPage) - $this->postPerPage;
-            $showedItems = $page * $this->postPerPage;
+            $presentable = Competition::where(['publish' => '1', 'is_public' => '1'])->orderBy('created_at', 'DESC');
+        }
 
-            //Console ID
-            if ($request->get('console_id', 0 ) > 0 ) {
-                $presentable = Console::find($request->get('console_id'))->competitions();
-            } else {
-                $presentable = Competition::where(['publish' => '1', 'is_public' => '1'])->orderBy('created_at', 'DESC');
-            }
+        if ($request->get('game_id', 0) > 0) {
+            $presentable->where(['game_id' => $request->get('game_id')]);
+        }
 
-            //Game ID
-            if ($request->get('game_id', 0 ) > 0 ) {
-                $presentable->where(['game_id' => $request->get('game_id')]);
-            }
+        if ($request->get('type', 0) > 0) {
+            $presentable->where(['type' => $request->get('type')]);
+        }
 
-            //Competitions Type
-            if ($request->get('type', 0 ) > 0 ) {
-                $presentable->where(['type' => $request->get('type')]);
-            }
+        if ($request->get('category_id', 0) > 0) {
+            $games       = Category::find($request->get('category_id'))->games()->get()->pluck('id');
+            $presentable = $presentable->whereIn('game_id', $games);
+        }
 
-            //Category ID
-            if ($request->get('category_id', 0 ) > 0 ) {
-                $games       = Category::find($request->get('category_id'))->games()->get()->pluck('id');
-                $presentable = $presentable->whereIn('game_id', $games);
-            }
+        if (is_array($request->get('priceRange')) && count($request->get('priceRange')) === 2) {
+            $presentable->whereBetween('entry_price', $request->get('priceRange'));
+        }
 
-            //Price Range
-            if ($request->filled('priceRange')) {
-                $presentable->whereBetween('entry_price', $request->get('priceRange'));
-            }
+        if ($request->get('status', -1) > 0) {
+            $presentable->where(['status' => $request->get('status')]);
+        }
 
-            //Console ID
-            if ($request->filled('console_id')) {
-                $presentable->with('consoles');
-            }
-
-            //Status ID
-            if ($request->filled('status')) {
-                $presentable->where(['status' => $request->get('status')]);
-            }
-
-            //Search Query
-            if ($request->filled('s')) {
-                $search = $request->get('s');
-                $presentable->where(function ($query) use ($search) {
-                    $query->where('title', 'LIKE', "%$search%")
-                        ->orWhere('slug', 'LIKE', "%$search%")
-                        ->orWhere('content', 'LIKE', "%$search%");
-                });
-            }
-
-            $countAll = $presentable->count();
-
-            $results['ok']       = true;
-            $results['countAll'] = $countAll;
-            $results['hasMore']  = ($countAll > $showedItems);
-            $results['page']     = $page;
-            $results['type']     = morphName(Competition::class);
-            $results['items']    = $presentable->skip($offset)->take($this->postPerPage)->get()->map(function ($item) {
-                /** @var Competition $item */
-                $thumbnail =$item->thumbnail('sm-thumb');
-
-                $data = [
-                    'id'        => $item->id,
-                    'title'     => $item->title,
-                    'url'       => $item->url(),
-                    'thumbnail' => $thumbnail,
-                    'creator'   => array(
-                        'displayName' => $item->creator()->displayName(),
-                        'avatar'      => $item->creator()->avatar(),
-                        'url'         => $item->creator()->url(),
-                        'proIcon'         => $item->creator()->addProIcon(),
-                    ),
-                    'game' => [
-                        'name' => $item->game()->name(),
-                        'url'  => $item->game()->url(),
-                    ],
-                    'level'             => $item->level(),
-                    'type'              => $item->type()->get('name'),
-                    'startAt'           => verta($item->start_at)->format('Y.n.j'),
-                    'capacity'          => $item->capacity,
-                    'remainingCapacity' => $item->remainingCapacity(),
-                    'status'     => $item->status()['name'],
-                    'statusCode' => (int)$item->status,
-                    'canRegister' => ($item->status == 1 && !$item->registrationDeadlinePassed() && $item->remainingCapacity() > 0),
-                    'prize'             => $item->allPrizes(),
-                    'entry_price'       => (int)$item->entry_price,
-                    'follow'            => (auth()->check() && !is_null($item->likes()->firstWhere(['user_id' => auth()->id(), 'action' => 'follow']))),
-                    'is_online'         => $item->is_online,
-                ];
-                if ($item->is_online) {
-                    $data['province'] = $item->province()->name ?? '';
-                    $data['city']     = $item->city()->name     ?? '';
-                } else {
-                    $data['province'] = $item->province()->name;
-                    $data['address']  = $item->address;
-                }
-                return $data;
+        if ($request->filled('s')) {
+            $search = $request->get('s');
+            $presentable->where(function ($query) use ($search) {
+                $query->where('title', 'LIKE', "%$search%")
+                    ->orWhere('slug', 'LIKE', "%$search%")
+                    ->orWhere('content', 'LIKE', "%$search%");
             });
         }
-        return $results;
+
+        return $presentable;
     }
 
     private function getCompetition($whereQuery)

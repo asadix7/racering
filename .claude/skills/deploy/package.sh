@@ -4,7 +4,8 @@
 #   deploy/public_html.zip  -> extract into  ~/public_html  (contents of public/)
 #
 # Usage: package.sh [--full] [BASE_REF]
-#   default: only files changed since the `deployed` git tag (+ uncommitted + untracked)
+#   default: only uncommitted changes (modified/staged + untracked) vs HEAD
+#   BASE_REF: e.g. `deployed` to include everything committed since that tag
 #   --full : every tracked + untracked (non-ignored) file
 set -euo pipefail
 
@@ -13,7 +14,7 @@ cd "$ROOT"
 
 FULL=0
 if [[ "${1:-}" == "--full" ]]; then FULL=1; shift; fi
-BASE="${1:-deployed}"
+BASE="${1:-HEAD}"
 
 OUT="$ROOT/deploy"
 rm -rf "$OUT" && mkdir -p "$OUT"

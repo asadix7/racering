@@ -58,7 +58,9 @@
                 @include('frontend.partials.moderator-cards', ['players' => $players, 'suggestedCompetitions' => $suggestedCompetitions])
             </div>
 
-            <nav class="mods-pagination" id="modsPagination" aria-label="صفحه‌بندی"></nav>
+            <div id="modsPagination">
+                <x-pagination :paginator="$paginator" />
+            </div>
 
             @php $adBanner = getBanner('games.second'); @endphp
             <div class="mods-ad">
@@ -77,7 +79,6 @@
 @section('script')
     <script>
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
-        const lastPage = {{ $lastPage }};
 
         // Init selectize on filter dropdowns
         $('.mods-selects select').each(function(){
@@ -166,7 +167,7 @@
                     $('#modsGrid').html(response.html);
                     $('#modsCount').text(response.countAll);
                     initSuggested();
-                    renderPagination(page, response.lastPage);
+                    $('#modsPagination').html(response.pagination);
                     if(page > 1 || $(window).scrollTop() > $('.mods-head').offset().top){
                         $('html, body').animate({scrollTop: $('.mods-head').offset().top - 100}, 250);
                     }
@@ -180,40 +181,10 @@
             });
         }
 
-        // Pagination (RTL: page 1 sits on the right, "previous" arrow on the right)
-        function renderPagination(current, last){
-            const $nav = $('#modsPagination').empty();
-            if(last <= 1) return;
-
-            let pages = [];
-            if(last <= 5){
-                for(let i = 1; i <= last; i++) pages.push(i);
-            }else if(current <= 3){
-                pages = [1, 2, 3, '...', last];
-            }else if(current >= last - 2){
-                pages = [1, '...', last - 2, last - 1, last];
-            }else {
-                pages = [1, '...', current, '...', last];
-            }
-
-            const btn = (label, cls, page) => $('<button type="button" class="mods-pagination__btn ' + cls + '"></button>')
-                .text(label).attr('data-page', page || '').prop('disabled', !page);
-
-            $nav.append(btn('', 'mods-pagination__btn--prev', current > 1 ? current - 1 : 0).attr('aria-label', 'صفحه قبل'));
-            const $list = $('<div class="mods-pagination__pages"></div>');
-            pages.forEach(function(p){
-                if(p === '...'){
-                    $list.append(btn('...', 'is-gap', 0));
-                }else {
-                    $list.append(btn(p, p === current ? 'is-active' : '', p === current ? 0 : p));
-                }
-            });
-            $nav.append($list);
-            $nav.append(btn('', 'mods-pagination__btn--next', current < last ? current + 1 : 0).attr('aria-label', 'صفحه بعد'));
-        }
-
-        $('#modsPagination').on('click', '[data-page]', function(){
-            const page = parseInt($(this).attr('data-page'));
+        // Pagination links come from the pagination component; swap the page over ajax
+        $('#modsPagination').on('click', 'a.app-page-link', function(e){
+            e.preventDefault();
+            const page = parseInt(new URL(this.href).searchParams.get('page'));
             if(page) loadPage(page);
         });
 
@@ -224,7 +195,6 @@
             });
         }
         initSuggested();
-        renderPagination(1, lastPage);
 
         // Follow / unfollow
         $(document).on('click', '.su-card__follow-btn', function () {

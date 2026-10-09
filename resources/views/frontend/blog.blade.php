@@ -263,11 +263,7 @@
                     </a>
                 @endforeach
             </div>
-            @if($latestPosts->hasPages())
-                <div class="blog__pagination">
-                    {{ $latestPosts->links() }}
-                </div>
-            @endif
+            <x-pagination :paginator="$latestPosts" />
         </div>
     </div>
     @endif

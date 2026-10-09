@@ -26,10 +26,10 @@ Do **not** store, type, or ask for the panel password. The user signs in themsel
 
 2. **Package**
    ```bash
-   bash .claude/skills/deploy/package.sh          # changes since tag `deployed`
+   bash .claude/skills/deploy/package.sh          # default: ONLY uncommitted changes (vs HEAD)
    bash .claude/skills/deploy/package.sh --full   # everything (first deploy / unsure)
    ```
-   If the `deployed` tag doesn't exist, ask the user which commit is live (or use `--full`).
+   The user wants only uncommitted changes shipped, always. Use `package.sh deployed` only if they explicitly ask for everything since the last deploy.
    Show the user `deploy/app.txt` and `deploy/public.txt` and confirm before uploading. Mention any NOTE lines (composer / migrations).
 
 3. **Upload** (ask for confirmation first — this changes the live site)

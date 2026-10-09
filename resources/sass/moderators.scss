@@ -518,84 +518,6 @@
     }
 }
 
-// ── Pagination ──
-.mods-pagination {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 43px;
-
-    &:empty {
-        display: none;
-    }
-
-    &__pages {
-        display: flex;
-        align-items: center;
-    }
-
-    &__btn {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 44px;
-        height: 44px;
-        padding: 0;
-        border: 0;
-        border-radius: 12px;
-        background: transparent;
-        font-family: inherit;
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 1.22;
-        color: var(--mods-pager-text);
-        cursor: pointer;
-        transition: background 0.2s ease, opacity 0.2s ease;
-
-        &:hover:not(:disabled),
-        &.is-active,
-        &--prev,
-        &--next {
-            background: rgba(244, 244, 244, 0.1);
-        }
-
-        &:disabled {
-            cursor: default;
-        }
-
-        &.is-gap,
-        &.is-active {
-            cursor: default;
-        }
-
-        &--prev:disabled,
-        &--next:disabled {
-            opacity: 0.4;
-        }
-
-        &--prev::before,
-        &--next::before {
-            content: '';
-            width: 24px;
-            height: 24px;
-            background-color: currentColor;
-            -webkit-mask: center / contain no-repeat;
-            mask: center / contain no-repeat;
-        }
-
-        &--prev::before {
-            -webkit-mask-image: url('/assets/img/icons/chevron-right-md.svg');
-            mask-image: url('/assets/img/icons/chevron-right-md.svg');
-        }
-
-        &--next::before {
-            -webkit-mask-image: url('/assets/img/icons/chevron-left-md.svg');
-            mask-image: url('/assets/img/icons/chevron-left-md.svg');
-        }
-    }
-}
-
 // ── Ad slot ──
 .mods-ad {
     margin-top: 43px;
@@ -712,10 +634,6 @@
             font-size: 24px;
             line-height: 32px;
         }
-    }
-
-    .mods-pagination {
-        margin-top: 24px;
     }
 
     .mods-ad {
