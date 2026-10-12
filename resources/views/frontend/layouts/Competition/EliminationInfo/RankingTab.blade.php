@@ -548,12 +548,6 @@
             @if($participants instanceof \Illuminate\Pagination\LengthAwarePaginator && $participants->lastPage() > 1)
                 <x-pagination :paginator="$participants" :compact="true" />
             @endif
-                    </div>
-                    <button class="ranking-mobile-pagination-btn" onclick="window.location='{{ $participants->nextPageUrl() }}'">
-                        <img src="{{ asset('assets/img/arrow-rank-down.svg') }}" alt="بعدی">
-                    </button>
-                </div>
-            @endif
         </div>
 
     @else

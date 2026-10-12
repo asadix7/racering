@@ -705,8 +705,17 @@ body.light-mode {
         height: 252px;
     }
 
+    /* Avatar sticks out 18px above the card: Swiper's overflow:hidden must not clip it */
     .search-swiper--users {
+        overflow: visible;
         padding-top: 0;
+    }
+
+    @media (max-width: 991px) {
+        .search-swiper--users {
+            overflow: hidden;
+            padding-top: 18px;
+        }
     }
 
     /* Article card: 403px = 195 thumbnail + 200 content + 8 bottom (Figma 2423:152376) */

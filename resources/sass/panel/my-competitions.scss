@@ -473,6 +473,12 @@ body.light-mode .mycomp__toggle.is-active {
 			margin: 0 16px;
 		}
 
+		/* width:100% + the 16px side margins would overflow the card by 32px, and
+		   focusing the input then scrolls the overflow:hidden .panel-body sideways */
+		&__search {
+			width: auto;
+		}
+
 		&__title-text {
 			font-size: 16px;
 			line-height: 24px;
@@ -570,13 +576,7 @@ body.light-mode .mycomp__toggle.is-active {
 
 @media (max-width: 767.98px) {
 	.mycomp--plays {
-		.mycomp__head .mycomp__cell {
-			flex: 1 1 0;
-			width: auto;
-			min-width: 0;
-		}
-
-		/* Header: three equal 114px columns, the action label sits on the left */
+		/* The action label sits on the left */
 		.mycomp__head .mycomp__cell--action {
 			padding: 10px;
 			justify-content: flex-end;
@@ -587,9 +587,16 @@ body.light-mode .mycomp__toggle.is-active {
 			padding: 0 16px 0 8px;
 		}
 
-		.mycomp__row .mycomp__cell--name   { flex: 0 0 106px; width: 106px; }
-		.mycomp__row .mycomp__cell--status { flex: 1 1 0; width: auto; min-width: 0; }
-		.mycomp__row .mycomp__cell--action { flex: 0 0 auto; width: auto; min-width: 0; }
+		/* Header and rows share one column structure, so "وضعیت" stays above the
+		   badges at any card width (equal header columns drift apart from the rows) */
+		/* The name takes all the leftover width; status and action are fixed so the
+		   columns line up across rows (not every row has the cancel button) */
+		.mycomp__head .mycomp__cell--name,
+		.mycomp__row .mycomp__cell--name   { flex: 1 1 0; width: auto; min-width: 0; }
+		.mycomp__head .mycomp__cell--status,
+		.mycomp__row .mycomp__cell--status { flex: 0 0 96px; width: 96px; min-width: 0; }
+		.mycomp__head .mycomp__cell--action,
+		.mycomp__row .mycomp__cell--action { flex: 0 0 72px; width: 72px; min-width: 0; }
 	}
 }
 

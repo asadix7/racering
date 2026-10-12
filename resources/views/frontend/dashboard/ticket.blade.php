@@ -13,6 +13,8 @@
             return nl2br(e(trim(preg_replace('/\s*\n\s*/', "\n", html_entity_decode(strip_tags($text))))));
         };
         $lastDay = null;
+        $lastSender = null;
+        $senders = [];
     @endphp
     <div class="ticket-chat {{ $isClosed ? 'is-closed' : '' }}" id="ticket-chat">
         <div class="ticket-chat__header">
@@ -32,12 +34,27 @@
                     $day = verta($message->created_at);
                     $attachments = $message->content['attachments'] ?? [];
                     $text = $plainText($message->content['text'] ?? '');
+                    if (!isset($senders[$message->user_id])) {
+                        $sender = $mine ? $user : $message->user();
+                        $senders[$message->user_id] = [
+                            'name' => $sender ? $sender->displayName() : $counterpartName,
+                            'avatar' => $sender ? $sender->avatar() : $counterpartAvatar,
+                        ];
+                    }
+                    $sender = $senders[$message->user_id];
+                    $newDay = $lastDay !== $day->format('Y-m-d');
+                    // consecutive messages from one sender share a single avatar and name
+                    $continued = !$newDay && $lastSender === $message->user_id;
+                    $lastSender = $message->user_id;
                 @endphp
-                @if($lastDay !== $day->format('Y-m-d'))
+                @if($newDay)
                     @php $lastDay = $day->format('Y-m-d'); @endphp
                     <div class="ticket-chat__day"><span>{{ $day->format('l، d F') }}</span></div>
                 @endif
-                <div class="chat-msg {{ $mine ? 'chat-msg--mine' : 'chat-msg--theirs' }}">
+                <div class="chat-msg {{ $mine ? 'chat-msg--mine' : 'chat-msg--theirs' }} {{ $continued ? 'chat-msg--continued' : '' }}">
+                    <img class="chat-msg__avatar" src="{{ $sender['avatar'] }}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                    <div class="chat-msg__body">
+                        <span class="chat-msg__name">{{ $sender['name'] }}</span>
                     @foreach($attachments as $attach)
                         @php $isImage = in_array(strtolower(pathinfo($attach['name'], PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg']); @endphp
                         @if($isImage)
@@ -61,6 +78,7 @@
                             </span>
                         </div>
                     @endif
+                    </div>
                 </div>
             @endforeach
         </div>

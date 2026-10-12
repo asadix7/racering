@@ -766,7 +766,7 @@ body.support-modal-open { overflow: hidden; }
         display: flex;
         flex: 1 1 0;
         flex-direction: column;
-        gap: 8px;
+        gap: 2px;
         min-height: 0;
         padding: 8px 20px;
         overflow-y: auto;
@@ -891,18 +891,61 @@ body.support-modal-open { overflow: hidden; }
 
 .chat-msg {
     display: flex;
-    flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
 
-    &--mine { align-items: flex-start; }
-    &--theirs { align-items: flex-end; }
+    // consecutive messages of one sender: 10px apart (2px list gap + 8px), avatar and name only once
+    &--continued {
+        margin-top: 8px;
+
+        .chat-msg__avatar { visibility: hidden; }
+        .chat-msg__name { display: none; }
+    }
+
+    // the avatar is first in the markup: it sits on the right for my messages, on the left for theirs
+    &--mine { justify-content: flex-start; }
+    &--theirs {
+        flex-direction: row-reverse;
+        gap: 10px;
+    }
+
+    &__avatar {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__body {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+        max-width: calc(100% - 52px);
+    }
+
+    &__name {
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        color: var(--st-text);
+        white-space: nowrap;
+    }
+
+    &--mine &__body { align-items: flex-start; }
+
+    &--theirs &__body {
+        align-items: flex-end;
+        gap: 10px;
+    }
 }
 
 .chat-bubble {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    max-width: min(559px, 85%);
+    max-width: min(559px, 100%);
     padding: 8px 12px;
     font-size: 14px;
     font-weight: 325;
@@ -977,7 +1020,7 @@ body.support-modal-open { overflow: hidden; }
 }
 
 .chat-msg--mine .chat-bubble {
-    border-radius: 20px 20px 4px 20px;
+    border-radius: 20px 4px 20px 20px;
     background: #00B442;
     color: var(--st-on-brand);
 
@@ -985,7 +1028,7 @@ body.support-modal-open { overflow: hidden; }
 }
 
 .chat-msg--theirs .chat-bubble {
-    border-radius: 20px 20px 20px 4px;
+    border-radius: 4px 20px 20px 20px;
     background: var(--glass-bg);
     color: var(--st-text);
 
@@ -1110,5 +1153,14 @@ body.support-modal-open { overflow: hidden; }
     .chat-bubble--image {
         width: 243px;
         height: 210px;
+    }
+
+    .chat-msg {
+        &__avatar {
+            width: 32px;
+            height: 32px;
+        }
+
+        &__body { max-width: calc(100% - 40px); }
     }
 }

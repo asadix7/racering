@@ -18,7 +18,7 @@ class TagController extends Controller
             abort(404);
         }
 
-        $postsPerPage = config('app.theme.blog.postsPerPage', 11);
+        $postsPerPage = config('app.theme.blog.postsPerPage', 12);
      //   $posts = $tag->blogPosts()->where('publish', 1);
 
 

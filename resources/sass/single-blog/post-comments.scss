@@ -1,0 +1,57 @@
+// Blog post comment thread: the tweet detail comment thread (panel/_tweet-comments.scss).
+// Imported after panel/tweet-detail so these rules win ties against the global dashboard
+// `body:not(.light-mode) .cm-*` rules, exactly like the tweet page does.
+@import '../panel/tweet-comments';
+
+body .post-page {
+    @include tweet-comments;
+
+    .cm-input-row {
+        position: relative;
+        overflow: visible; // keeps the @mention suggestion list from being clipped
+    }
+
+    // suggestion list injected by hashtag.suggest
+    .suggestions {
+        top: 100%;
+        right: 0;
+        margin: 0;
+        z-index: 5;
+        color: #181d27;
+    }
+
+    .hatshtag_section {
+        display: none !important;
+    }
+
+    &__login {
+        flex: 1;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--pp-text-tertiary);
+
+        a {
+            color: var(--pp-text);
+            font-weight: 450;
+        }
+    }
+
+    // the dashboard "load more" button is themed with dashboard variables the blog does not define
+    .dash-load-more__btn {
+        color: var(--pp-text);
+        border-color: var(--pp-border-primary);
+
+        &:hover {
+            color: var(--pp-primary);
+            border-color: var(--pp-primary);
+        }
+    }
+}
+
+@media (max-width: 991.98px) {
+    body .post-page__login {
+        font-size: 12px;
+        line-height: 19px;
+    }
+}

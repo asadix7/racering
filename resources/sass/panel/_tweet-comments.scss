@@ -1,0 +1,379 @@
+// Comment thread of the tweet detail page (Figma 14:78139 / 14:78889 and the mobile comment states),
+// shared with the blog post page. Include `tweet-comment-tokens` on the scope element, then
+// `tweet-comments` inside it; light mode is handled by the tokens, not by per-rule overrides.
+@mixin tweet-comment-tokens {
+    --tweet-sheet-bg: #0a0b0d;
+    --tweet-input-bg: #1c1f23;
+    --tweet-handle: #333741;
+    --tweet-text: #e5e7eb;
+    --tweet-sub: #cecfd2;
+    --tweet-muted: #a4a7ae;
+    --tweet-comment-bg: #0a0b0d;
+    --tweet-reply-bg: #111215;
+    --tweet-reply-border: rgba(255, 255, 255, 0.05);
+    --tweet-reply-nested-bg: rgba(255, 255, 255, 0.02);
+    --tweet-more-filter: invert(1) brightness(1.85);
+}
+
+@mixin tweet-comment-tokens-light {
+    --tweet-sheet-bg: #ffffff;
+    --tweet-input-bg: #e9eaeb;
+    --tweet-handle: #e9eaeb;
+    --tweet-text: #181d27;
+    --tweet-sub: #414651;
+    --tweet-muted: #535862;
+    --tweet-comment-bg: #ffffff;
+    --tweet-reply-bg: #fafafa;
+    --tweet-reply-border: rgba(0, 0, 0, 0.06);
+    --tweet-reply-nested-bg: rgba(0, 0, 0, 0.02);
+    --tweet-more-filter: brightness(0) opacity(.6);
+}
+
+@mixin tweet-comments {
+    .cm-sheet-wrapper { margin-top: 8px; }
+    .cm-sheet { border-radius: 0; background: transparent; }
+    .cm-list { overflow: visible; padding: 0; position: relative; z-index: 1; }
+    .cm-card {
+        padding: 0;
+        margin: 12px 0 0;
+        background: transparent;
+    }
+    .cm-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        min-height: 36px;
+        margin: 0;
+        gap: 8px;
+        background: transparent;
+    }
+    .cm-meta {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .cm-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+        flex-shrink: 0;
+    }
+    .cm-avatar--sm {
+        width: 28px;
+        height: 28px;
+    }
+    .cm-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tweet-text);
+        text-decoration: none;
+        &:hover { color: var(--tweet-text); }
+    }
+    .cm-date {
+        font-size: 11px;
+        font-weight: 400;
+        color: var(--tweet-muted);
+        margin-right: 4px;
+    }
+    .cm-more {
+        background: none;
+        border: none;
+        padding: 4px;
+        cursor: pointer;
+        color: var(--tweet-muted);
+        line-height: 0;
+    }
+    .cm-text {
+        margin: 6px 0 8px 0;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        font-size: 12px;
+        line-height: 20px;
+        color: var(--tweet-sub);
+    }
+    .cm-reply-mention {
+        color: #f10039;
+        font-weight: 600;
+        text-decoration: none;
+        &:hover { text-decoration: underline; }
+    }
+    .cm-header-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .cm-footer {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin: 4px 0 0;
+        padding: 0;
+        min-height: 24px;
+    }
+    .cm-reply-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: none;
+        border: none;
+        padding: 0;
+        font-size: 12px;
+        font-weight: 500;
+        font-family: 'Yekan Bakh FaNum VF', sans-serif;
+        line-height: 18px;
+        color: var(--tweet-text);
+        cursor: pointer;
+        transition: opacity .15s ease;
+        &:hover { opacity: .8; }
+    }
+    .cm-reply-btn--header {
+        display: inline-flex;
+    }
+    .cm-reply-btn--footer {
+        display: none;
+    }
+    .cm-reply-icon {
+        display: block;
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+    }
+    .cm-reactions {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        flex-direction: row;
+    }
+    .cm-reaction-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0;
+        background: none;
+        border: none;
+        font-size: 11px;
+        line-height: 14px;
+        font-family: 'Yekan Bakh FaNum VF', sans-serif;
+        color: var(--tweet-sub);
+        cursor: pointer;
+        transition: color .15s ease;
+        &:hover { color: var(--tweet-text); }
+    }
+    .cm-action-icon {
+        display: block;
+        flex: 0 0 20px;
+        width: 20px;
+        height: 20px;
+    }
+    .cm-reaction-btn .like-count,
+    .cm-reaction-btn .dislike-count,
+    .cm-reaction-btn .replies-count {
+        font-size: 11px;
+        line-height: 14px;
+        font-family: 'Yekan Bakh FaNum VF', sans-serif;
+    }
+    .cm-reaction-btn.active {
+        color: #ed1c24 !important;
+    }
+    .cm-more-icon {
+        display: block;
+        width: 18px;
+        height: 18px;
+        filter: var(--tweet-more-filter);
+    }
+
+    .cm-replies-toggle-row {
+        display: none;
+    }
+    .cm-replies-stat {
+        font-size: 12px;
+        font-weight: 500;
+        font-family: 'Yekan Bakh FaNum VF', sans-serif;
+        line-height: 18px;
+        color: var(--tweet-sub);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        user-select: none;
+        transition: color .15s ease;
+        padding: 2px 0;
+        background: none;
+        border: none;
+        &:hover { color: var(--tweet-text); }
+    }
+
+    .cm-nested {
+        margin-top: 8px;
+        padding-right: 24px;
+        background: transparent;
+
+        .cm-nested {
+            padding-right: 16px;
+        }
+    }
+    .cm-card--nested {
+        margin-top: 8px !important;
+        padding: 12px 16px !important;
+        border-radius: 8px !important;
+        background: var(--tweet-reply-bg) !important;
+        border: 1px solid var(--tweet-reply-border) !important;
+    }
+    .cm-card--nested .cm-card--nested {
+        background: var(--tweet-reply-nested-bg) !important;
+    }
+
+    .cm-divider { margin: 16px 0; }
+    .cm-input-row { background: var(--tweet-input-bg); }
+    .cm-input {
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 20px;
+        max-height: 160px;
+        height: 20px;
+        resize: none;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        color: var(--tweet-text);
+        background: transparent;
+        overflow-y: auto;
+        font: inherit;
+        font-size: 14px;
+        line-height: 20px;
+    }
+    .cm-input::placeholder { color: var(--tweet-muted); }
+    .cm-send-btn { color: var(--tweet-text); }
+    .cm-reply-banner {
+        border: 0;
+        padding: 0;
+        margin: 0 0 4px;
+        background: transparent;
+        color: #f10039;
+        justify-content: flex-start;
+        gap: 4px;
+        font-size: 12px;
+    }
+    .cm-cancel-reply { color: inherit; }
+    .cm-v-divider { display: none; }
+
+    @media (max-width: 768px) {
+        .cm-sheet-wrapper {
+            position: fixed;
+            inset: 0;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            margin: 0;
+            pointer-events: none;
+        }
+        .cm-sheet-wrapper.cm-sheet-active { pointer-events: auto; }
+        .cm-sheet {
+            flex: 0 0 auto;
+            width: 100%;
+            height: var(--cm-sheet-height, calc(100dvh - 84px));
+            max-height: calc(100dvh - 56px);
+            border-radius: 20px 20px 0 0;
+            background: var(--tweet-sheet-bg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0 16px;
+        }
+        .cm-sheet > * { flex-shrink: 0; }
+        .cm-sheet > .cm-scroll {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
+            scrollbar-width: none;
+        }
+        .cm-scroll::-webkit-scrollbar { display: none; }
+        .cm-drag-handle {
+            display: flex;
+            width: 100%;
+            height: 25px;
+            padding: 10px 0;
+            border: 0;
+            background: transparent;
+            touch-action: none;
+            user-select: none;
+            cursor: ns-resize;
+        }
+        .cm-drag-bar { background: var(--tweet-handle); flex-shrink: 0; }
+        .cm-input-area { width: 100%; min-width: 0; margin: 0; }
+        .cm-card > .cm-input-area { margin: 4px 0 8px; }
+        .cm-input-row { padding: 12px 16px; min-height: 43px; gap: 8px; }
+        .cm-input { font-size: 12px; line-height: 19px; min-height: 19px; }
+        .cm-send-btn { width: 20px; height: 20px; min-width: 20px; }
+        .cm-input-row:not(.cm-input-row--active) .cm-send-btn { display: none; }
+        .cm-card { margin: 4px 0 0; }
+        .cm-header { min-height: 44px; }
+        .cm-text {
+            font-size: 12px;
+            line-height: 19px;
+            margin-left: 12px;
+        }
+        .cm-footer {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            margin: 0;
+            min-height: 40px;
+        }
+        .cm-reactions { gap: 12px; }
+        .cm-reaction-btn { gap: 4px; }
+        .cm-reply-btn { gap: 4px; padding: 0; }
+        .cm-reply-btn--header { display: none !important; }
+        .cm-reply-btn--footer { display: inline-flex !important; }
+        .cm-desktop-label { display: none !important; }
+        .cm-thread-icon { display: none !important; }
+        .cm-card--nested .cm-reply-btn--header { display: none !important; }
+        .cm-divider { margin: 4px 0; }
+        .cm-reply-banner { line-height: 19px; }
+        .cm-nested {
+            margin-top: 8px;
+            padding-right: 18px;
+            background: transparent;
+        }
+        .cm-nested .cm-nested {
+            padding-right: 12px;
+        }
+        .cm-sheet .cm-card {
+            background: transparent;
+        }
+        .cm-card--nested {
+            margin-top: 8px !important;
+            padding: 10px 14px !important;
+            border-radius: 8px !important;
+            background: var(--tweet-reply-bg) !important;
+            border: 1px solid var(--tweet-reply-border) !important;
+        }
+        .cm-card--nested .cm-text { margin-left: 0; }
+        .cm-replies-toggle-row {
+            display: flex !important;
+            padding: 4px 0;
+            margin: 4px 0;
+        }
+        .cm-replies-stat {
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--tweet-sub);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .cm-more { padding: 6px 12px; line-height: 0; }
+        .cm-more-icon { width: 20px; height: 20px; }
+        .cm-sheet-active .cm-card, .cm-sheet-active .cm-header { background-color: transparent; }
+    }
+}

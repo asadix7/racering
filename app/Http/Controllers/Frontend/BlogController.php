@@ -31,7 +31,7 @@ class BlogController extends Controller
             'page'  => ['nullable', 'string'],
         ]);
 
-        $postsPerPage = config()->has('app.theme.blog.postsPerPage') ? config('app.theme.blog.postsPerPage') : 11;
+        $postsPerPage = config()->has('app.theme.blog.postsPerPage') ? config('app.theme.blog.postsPerPage') : 12;
         $categories   = Category::where('type', morphName(BlogPost::class))
             ->withCount('blogPosts')
             ->orderByDesc('blog_posts_count')
@@ -86,7 +86,7 @@ class BlogController extends Controller
         }
 
         // Blog Main Page
-        $latestPosts             = BlogPost::where('publish', '1')->latest()->paginate($postsPerPage);
+        $latestPosts             = BlogPost::where('publish', '1')->latest()->paginate(12);
         $showPostsFrom           = $categories->whereIn('id', config('app.theme')['blog']['showPostsFrom']);
         $popularPosts            = BlogPost::where('publish', '1')->withCount('comments')->orderByDesc('comments_count')->take(4)->get();
         $suggestedCompetitions   = Competition::isPublish()->latest()->take(8)->get();
@@ -392,7 +392,7 @@ class BlogController extends Controller
             abort(404);
         }
 
-        $postsPerPage = config()->has('app.theme.blog.postsPerPage') ? config('app.theme.blog.postsPerPage') : 11;
+        $postsPerPage = config()->has('app.theme.blog.postsPerPage') ? config('app.theme.blog.postsPerPage') : 12;
         $categories   = Category::where('type', morphName(BlogPost::class))
             ->withCount('blogPosts')
             ->orderByDesc('blog_posts_count')

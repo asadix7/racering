@@ -86,8 +86,8 @@
         @if(count($players) > 0)
         <div class="search-section" id="section-users">
             <div class="search-section__header">
-                <span class="search-section__title">رنکینگ ها</span>
-                <a href="{{ route('games.single.players', $game->slug) }}" class="search-section__see-all">مشاهده بیشتر</a>
+                <span class="search-section__title">رنکینگ</span>
+                <a href="{{ route('rankings', ['game_id' => $game->id]) }}" class="search-section__see-all">مشاهده بیشتر</a>
             </div>
             <div class="swiper search-swiper search-swiper--users">
                 <div class="swiper-wrapper">

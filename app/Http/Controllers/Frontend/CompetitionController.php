@@ -54,12 +54,15 @@ class CompetitionController extends Controller
         $presentable  = $this->listQuery($request);
         $countAll     = (clone $presentable)->count();
         $competitions = $presentable->skip(($page - 1) * self::LIST_PER_PAGE)->take(self::LIST_PER_PAGE)->get();
-        $baseQuery    = Competition::where(['publish' => '1', 'is_public' => '1']);
+        // entry_price is a string column, so min/max and the range filter must compare it numerically
+        $baseQuery    = Competition::where(['publish' => '1', 'is_public' => '1'])
+            ->selectRaw('MIN(CAST(entry_price AS UNSIGNED)) AS min_price, MAX(CAST(entry_price AS UNSIGNED)) AS max_price')
+            ->first();
 
         return view('frontend.competitions', [
             'countAll'     => $countAll,
             'paginator'    => $this->listPaginator($countAll, $page),
-            'priceRange'   => collect(['min' => $baseQuery->min('entry_price'), 'max' => $baseQuery->max('entry_price')]),
+            'priceRange'   => collect(['min' => $baseQuery->min_price, 'max' => $baseQuery->max_price]),
             'consoles'     => Console::all(),
             'competitions' => $competitions,
             'games'        => Game::where(['publish' => '1'])->get(),
@@ -128,7 +131,7 @@ class CompetitionController extends Controller
         }
 
         if (is_array($request->get('priceRange')) && count($request->get('priceRange')) === 2) {
-            $presentable->whereBetween('entry_price', $request->get('priceRange'));
+            $presentable->whereRaw('CAST(entry_price AS UNSIGNED) BETWEEN ? AND ?', array_map('intval', array_values($request->get('priceRange'))));
         }
 
         if ($request->get('status', -1) > 0) {

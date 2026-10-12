@@ -99,7 +99,36 @@
         const csrfToken = $('meta[name="csrf-token"]').attr('content');
 
         $('.trn-select select').each(function () {
-            $(this).selectize({ placeholder: $(this).find('option:first').text() });
+            $(this).selectize({
+                // a single select is "full" once a value is chosen and selectize then cancels every keydown,
+                // so the field could not be typed in with a hardware keyboard
+                onInitialize: function () {
+                    this.isFull = function () { return false; };
+                    // selectize also blurs the field when a search has no match: keep it focused while typing
+                    const close = this.close;
+                    this.close = function () {
+                        if (this.$control_input.val() && !this.isBlurring) {
+                            const wasOpen = this.isOpen;
+                            this.isOpen = false;
+                            this.$dropdown.hide();
+                            this.setActiveOption(null);
+                            this.refreshState();
+                            if (wasOpen) { this.trigger('dropdown_close', this.$dropdown); }
+                            return;
+                        }
+                        return close.apply(this, arguments);
+                    };
+                },
+                placeholder: $(this).find('option:first').text(),
+                onItemAdd: function () {
+                    // an option was picked: drop the search text and close normally
+                    this.setTextboxValue('');
+                    this.$control.removeClass('is-typing');
+                    this.close();
+                },
+                onType: function (str) { this.$control.toggleClass('is-typing', !!str); },
+                onDropdownClose: function () { this.$control.removeClass('is-typing'); }
+            });
         });
 
         let filters = { page: 1, _token: csrfToken };

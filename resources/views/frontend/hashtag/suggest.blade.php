@@ -17,7 +17,7 @@
     }
 </style>
 <div id="suggestions" class="suggestions"></div>
-<textarea name="{{$txtName}}" id="{{$txtId}}" placeholder="متن دیدگاه خود را اینجا وارد نمایید ....">{{old('content')}}</textarea>
+<textarea name="{{$txtName}}" id="{{$txtId}}" class="{{ $txtClass ?? '' }}" rows="1" placeholder="متن دیدگاه خود را اینجا وارد نمایید ....">{{old('content')}}</textarea>
 <div class="hatshtag_section" style="display: none">
     <b>تگ شده: </b>
     <ul style="direction: ltr;display: inline-flex;list-style-type: none;"></ul>

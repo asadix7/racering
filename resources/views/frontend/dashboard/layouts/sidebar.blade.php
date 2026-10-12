@@ -216,8 +216,8 @@
                     </a>
                 </li>
 
-                <li class="nav-item">
-                    <a href="#">
+                <li class="nav-item {{request()->routeIs('dashboard.tickets*') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.tickets')}}">
                         <span class="icon icon-message2"></span>
                         <span class="text">پشتیبانی</span>
                     </a>
