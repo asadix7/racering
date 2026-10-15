@@ -420,6 +420,15 @@ Route::get('/dashboard/suggested-users/', function (){
         'primaryGames'    => $primaryGames,
     ]);})->middleware('auth')->name('dashboard.suggested-users');
 
+// Onboarding after register: favorite games → players to follow → done
+Route::middleware('auth')->prefix('onboarding')->name('onboarding.')->group(function () {
+    Route::get('/', [App\Http\Controllers\OnboardingController::class, 'start'])->name('start');
+    Route::get('/games', [App\Http\Controllers\OnboardingController::class, 'games'])->name('games');
+    Route::post('/games', [App\Http\Controllers\OnboardingController::class, 'storeGames'])->name('games.store');
+    Route::get('/players', [App\Http\Controllers\OnboardingController::class, 'players'])->name('players');
+    Route::get('/done', [App\Http\Controllers\OnboardingController::class, 'done'])->name('done');
+});
+
 
 // FAQ Pages
 Route::prefix('/faq')->group(function () {

@@ -18,7 +18,7 @@ class TagController extends Controller
             abort(404);
         }
 
-        $postsPerPage = config('app.theme.blog.postsPerPage', 12);
+        $postsPerPage = (int) ceil((int) config('app.theme.blog.postsPerPage', 12) / 3) * 3; // 3-column grid: avoid a gap in the last row
      //   $posts = $tag->blogPosts()->where('publish', 1);
 
 
@@ -34,6 +34,7 @@ class TagController extends Controller
             'posts'              => $posts,
             'slug'              => $tagData->name,
             'selectedCategories' => $selectedCategories,
+            'suggestedCompetitions' => \App\Models\Competition\Competition::isPublish()->latest()->take(8)->get(),
         ]);
 
     }

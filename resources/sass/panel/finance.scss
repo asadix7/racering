@@ -1,0 +1,240 @@
+// ── Finance tables: records / settlements / wallet transactions ──
+// Figma: Atorit-Website 3971:102620 + 5612:302625 (records), 4832:276694 + 5612:303610
+// (settlements), 3998:110965 + 5612:309041 (wallet transactions).
+// Built on the shared dashboard card from notifications.scss (.ntf-card / .ntf-switch).
+
+.fin-card {
+    --fn-amount: #F0DC7A;
+    --fn-head-bg: rgba(241, 0, 57, 0.15);
+    --fn-badge-bg: rgba(255, 255, 255, 0.07);
+    --fn-success: #00B442;
+    --fn-pending: #F79009;
+}
+
+body.light-mode .fin-card {
+    --fn-badge-bg: rgba(65, 70, 81, 0.07);
+}
+
+.fin-card {
+    &__tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    // Back arrow before the title (settlement list)
+    &__back {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        color: var(--nt-text-subtle);
+        transition: background 0.2s;
+
+        &::before {
+            content: '';
+            @include ntf-icon('chevron-left-md.svg', 20px);
+        }
+
+        &:hover { background: var(--glass-bg); color: var(--nt-text-subtle); }
+    }
+}
+
+.fin-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    color: var(--nt-text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s, opacity 0.2s;
+
+    &:hover { background: var(--glass-bg); color: var(--nt-text); }
+
+    &::after {
+        content: '';
+        @include ntf-icon('fin-receipt-item.svg', 16px);
+        order: -1;
+    }
+
+    &--wallet::after { -webkit-mask-image: url('/assets/img/icons/fin-chart-square.svg'); mask-image: url('/assets/img/icons/fin-chart-square.svg'); }
+    &--add::after { -webkit-mask-image: url('/assets/img/icons/fin-plus.svg'); mask-image: url('/assets/img/icons/fin-plus.svg'); }
+    &--settle::after { -webkit-mask-image: url('/assets/img/icons/fin-card-send.svg'); mask-image: url('/assets/img/icons/fin-card-send.svg'); }
+
+    &--filled {
+        background: var(--nt-switch-active-bg);
+        color: var(--nt-switch-active-text);
+
+        &:hover { background: var(--nt-switch-active-bg); color: var(--nt-switch-active-text); opacity: 0.9; }
+    }
+}
+
+// ── Table ──
+// The dashboard column can be narrower than the 1048px Figma table, so the table keeps a
+// minimum width and scrolls horizontally inside the card instead of squeezing its cells.
+.fin-table-wrap {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+}
+
+.fin-table {
+    --fn-cols: 43px minmax(0, 1.6fr) repeat(6, minmax(0, 1fr));
+    --fn-min: 900px;
+    min-width: var(--fn-min);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    &__head,
+    &__row {
+        display: grid;
+        grid-template-columns: var(--fn-cols);
+        align-items: center;
+        padding: 0 8px;
+    }
+
+    &__head {
+        height: 40px;
+        border-radius: 12px;
+        background: var(--fn-head-bg);
+
+        .fin-cell {
+            font-weight: 450;
+            color: var(--nt-muted);
+        }
+    }
+
+    &__row {
+        position: relative;
+        min-height: 84px;
+        padding-block: 10px;
+
+        & + & { margin-top: 17px; }
+
+        & + &::before {
+            content: '';
+            position: absolute;
+            top: -9px;
+            right: 0;
+            left: 0;
+            border-top: 1px solid var(--nt-line);
+        }
+    }
+
+    &--records { --fn-cols: 43px minmax(0, 1.6fr) repeat(6, minmax(0, 1fr)); }
+    &--checkouts { --fn-cols: 43px minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(0, 2fr); --fn-min: 820px; }
+    &--checkouts &__row { min-height: 60px; }
+    &--wallet { --fn-cols: 43px minmax(0, 2fr) repeat(3, minmax(0, 1fr)); --fn-min: 640px; }
+
+    &__empty {
+        padding: 40px 0;
+        font-size: 14px;
+        font-weight: 325;
+        text-align: center;
+        color: var(--nt-muted);
+    }
+}
+
+.fin-cell {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px;
+    font-size: 14px;
+    font-weight: 325;
+    line-height: 20px;
+    color: var(--nt-text);
+    text-align: right;
+
+    > span, > a, > p {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        margin: 0;
+    }
+
+    a { color: var(--nt-primary); }
+
+    &--amount { color: var(--fn-amount); }
+    &--gain { color: var(--fn-success); }
+    &--loss { color: var(--nt-primary); }
+
+    &__sub { color: var(--nt-text-subtle); }
+
+    // copyable tracking code
+    &--copy {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        cursor: pointer;
+
+        &::before { content: ''; @include ntf-icon('fin-copy.svg', 16px, var(--nt-muted)); }
+        span { flex: 1 1 0; min-width: 0; direction: ltr; text-align: left; }
+    }
+
+    // date + time with calendar icon
+    &--date {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 4px;
+        padding-block: 0;
+        color: var(--nt-text-subtle);
+
+        &::before { content: ''; margin-top: 2px; @include ntf-icon('fin-calendar.svg', 16px, var(--nt-muted)); }
+        div { display: flex; flex-direction: column; gap: 4px; }
+    }
+}
+
+.fin-badge {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--fn-badge-bg);
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    white-space: nowrap;
+    color: var(--fn-success);
+
+    &--rejected { color: var(--nt-primary); }
+    &--pending { color: var(--fn-pending); }
+}
+
+// ── Mobile: keep row number, title(+code) and amount (Figma 5612:302837) ──
+@media (max-width: 767px) {
+    .fin-card {
+        .fin-card__tools { flex-wrap: wrap; justify-content: flex-end; }
+        .fin-btn { padding: 0 8px; }
+        .fin-btn span { display: none; }
+    }
+
+    .fin-table {
+        --fn-cols: 43px minmax(0, 1fr) 84px;
+        --fn-min: 0px;
+
+        .fin-optional { display: none; }
+
+        &__row { min-height: 80px; padding-inline: 0; }
+        &__head { padding-inline: 0; }
+        &--checkouts &__row { min-height: 56px; }
+    }
+}

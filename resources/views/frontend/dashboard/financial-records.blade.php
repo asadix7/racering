@@ -1,168 +1,131 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title','سوابق مالی')
 @section('content')
-    <style>
-        ul.green-row li.content-item , li.green-row  {
-            color: #3DAA4F !important;
-        }
-        ul.red-row li.content-item , li.red-row  {
-            color: #DD293F !important;
-        }
-        ul li.content-item > a {
-            color: #DD293F !important;
-        }
-
-    </style>
-    <div class="financial-records-body">
-        <div data-tabindex="financial-records">
-
-            <div class="financial-records-body__header">
-                <div class="financial-records-body__header-title">سوابق مالی</div>
-                <div class="financial-records-body__header-tabs">
-                    <div class="tab-title">
-                        <div class="tab-title__item active"
-                             data-tab="all"
-                             data-parent="financial-records">همه
-                        </div>
-                        <div class="tab-title__item"
-                             data-tab="successful-operation"
-                             data-parent="financial-records"
-                             data-status="2">عملیات موفق
-                        </div>
-                        <div class="tab-title__item"
-                             data-tab="failed-operation"
-                             data-parent="financial-records"
-                             data-status="0">عملیات ناموفق
-                        </div>
-                    </div>
-
-                </div>
-                <div class="financial-records-body__header-left">
-                    <a href="{{route('dashboard.checkouts')}}"> لیست تسویه ها </a>
-
-                    <span class="separator"></span>
-
-                    <a href="{{route('dashboard.wallet')}}">  درخواست تسویه جدید</a>
-
-                    <span class="separator"></span>
-                    <a href="{{route('dashboard.WalletTransactions')}}">گزارشات کیف پول</a>
-                    <span class="separator"></span>
-                    <a href="{{route('dashboard.wallet')}}">افزایش کیف پول<span class="icon-plus"></span></a>
-
-
-                </div>
-            </div>
-            <div class="tab-content">
-                <div data-tabc="all" data-parent="financial-records"></div>
-                <div data-tabc="successful-operation" data-parent="financial-records"></div>
-                <div data-tabc="failed-operation" data-parent="financial-records"></div>
+    <div class="ntf-card fin-card" id="fin-card">
+        <div class="ntf-card__head">
+            <h1 class="ntf-card__title">سوابق مالی</h1>
+            <div class="fin-card__tools">
+                <a class="fin-btn" href="{{ route('dashboard.checkouts') }}"><span>لیست تسویه ها</span></a>
+                <a class="fin-btn fin-btn--wallet" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
+                <a class="fin-btn fin-btn--filled fin-btn--settle" href="{{ route('dashboard.wallet') }}"><span>درخواست تسویه جدید</span></a>
+                <a class="fin-btn fin-btn--filled fin-btn--add" href="{{ route('dashboard.wallet') }}"><span>افزایش کیف پول</span></a>
             </div>
         </div>
-        <div class="financial-records-body__pagination"></div>
-    </div>
 
+        <div class="ntf-switch" role="tablist">
+            <button type="button" class="ntf-switch__item is-active" role="tab">همه</button>
+            <button type="button" class="ntf-switch__item" data-status="2" role="tab">عملیات موفق</button>
+            <button type="button" class="ntf-switch__item" data-status="0" role="tab">عملیات ناموفق</button>
+        </div>
+
+        <div class="fin-table-wrap"><div class="fin-table fin-table--records" id="fin-table"></div></div>
+        <div class="support-pagination" id="fin-pagination"></div>
+    </div>
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.fin-table-scripts')
     <script>
-        let paymentsData = {'page': 1}
-        $(document).ready(function(){
-            ajaxPayments();
-        });
+        $(function () {
+            var $card = $('#fin-card');
+            var $table = $('#fin-table');
+            var $pagination = $('#fin-pagination');
+            var data = {page: 1};
 
-        $(document).on('click','.financial-records-body__pagination li[data-page]',function(){
-            //Paginate Tickets
-            $('.financial-records-body').addClass('loading');
-            paymentsData.page = $(this).data('page');
-            ajaxPayments($('.tab-title__item.active').data('tab'));
-        }).on('click','.financial-records-body .tab-title__item',function(){
-            $('.financial-records-body').addClass('loading');
-            //Filter Tickets
-            let status = $(this).data('status');
-            paymentsData.page = 1;
-            if(status !== null){
-                paymentsData.status = status;
-            }else {
-                delete paymentsData['status'];
+            function head() {
+                return '<div class="fin-table__head">' +
+                    '<div class="fin-cell">ردیف</div>' +
+                    '<div class="fin-cell">عنوان و بابت</div>' +
+                    '<div class="fin-cell fin-optional">نوع</div>' +
+                    '<div class="fin-cell fin-optional">تاریخ ایجاد</div>' +
+                    '<div class="fin-cell fin-optional">تاریخ پرداخت</div>' +
+                    '<div class="fin-cell">مبلغ (تومان)</div>' +
+                    '<div class="fin-cell fin-optional">کد تخفیف</div>' +
+                    '<div class="fin-cell fin-optional">کد رهگیری</div>' +
+                    '</div>';
             }
-            ajaxPayments($(this).data('tab'));
+
+            function row(payment, number) {
+                var link = payment.titleLink ? payment.titleLink : '';
+                var discount = payment.discount && payment.discount[0] !== undefined ? payment.discount[0] : '-';
+                return '<div class="fin-table__row">' +
+                    Fin.cell(number) +
+                    '<div class="fin-cell"><span>' + payment.title + (link ? ' - ' + link : '') + '</span><span class="fin-cell__sub">' + payment.id + '</span></div>' +
+                    Fin.cell(payment.type, 'fin-optional') +
+                    Fin.date(payment.createdAt, 'fin-optional') +
+                    Fin.date(payment.payedAt ? payment.payedAt : 'پرداخت نشده', 'fin-optional') +
+                    Fin.cell(payment.amount, 'fin-cell--amount') +
+                    Fin.cell(discount, 'fin-optional') +
+                    '<button type="button" class="fin-cell fin-cell--copy fin-optional"><span>' + (payment.payment_id ?? payment.competition_id ?? '-') + '</span></button>' +
+                    '</div>';
+            }
+
+            function load() {
+                $card.addClass('is-loading');
+                $.ajax({
+                    url: `{{ route('dashboard.payments.ajax') }}`,
+                    type: 'GET',
+                    data: data,
+                    success: function (response) {
+                        if (response.payments.length) {
+                            var counter = (response.currentPage * response.perPage) + 1 - response.perPage;
+                            var html = head();
+                            response.payments.forEach(function (payment) {
+                                if (payment.hasOwnProperty('id')) {
+                                    html += row(payment, counter++);
+                                }
+                            });
+                            $table.html(html);
+                            $pagination.html(Fin.pager(+response.currentPage, response.perPage, response.countAll));
+                        } else {
+                            $table.html(Fin.empty());
+                            $pagination.empty();
+                        }
+                    },
+                    error: function (xhr) {
+                        showError(xhr.status);
+                    },
+                    complete: function () {
+                        $card.removeClass('is-loading');
+                    }
+                });
+            }
+
+            load();
+
+            $('.ntf-switch').on('click', '.ntf-switch__item', function () {
+                var $btn = $(this);
+                $btn.addClass('is-active').siblings().removeClass('is-active');
+                data.page = 1;
+                if ($btn.data('status') !== undefined) {
+                    data.status = $btn.data('status');
+                } else {
+                    delete data.status;
+                }
+                load();
+            });
+
+            $pagination.on('click', '[data-page]:not([disabled])', function () {
+                data.page = $(this).data('page');
+                load();
+            });
         });
 
-        function ajaxPayments(tab = 'all'){
-            ajaxLoadingTab(`div[data-tabc=${tab}]`);
-            $.ajax({
-                url: `{{route('dashboard.payments.ajax')}}`,
-                type: "GET",
-                data: paymentsData,
-                success: function (response){
-                    let html = '';
-                    if (response.payments.length > 0){
-                        html += `<ul class="financial-records-body__title">
-                                    <li class="item__row item">ردیف</li>
-                                    <li class="item__code item">شماره</li>
-                                    <li class="item__title item">عنوان و بابت</li>
-                                    <li class="item__type item">نوع</li>
-                                    <li class="item__type item" >کد رهگیری</li>
-
-                                    <li class="item__create-date ">تاریخ ایجاد</li>
-                                    <li class="item__pay-date ">تاریخ پرداخت</li>
-                                    <li class="item__price item">مبلغ <span>تومان</span></li>
-                                    <li class="item__price item">کد تخفیف</li>
-                                </ul>`;
-                        let rowCounter = (response.currentPage * response.perPage) + 1 - response.perPage;
-                        response.payments.forEach(function(payment){
-                            if(payment.hasOwnProperty("id")){
-                                let DiscountData = payment.discount[0];
-                                let titleLink = (payment.hasOwnProperty("titleLink") && payment.titleLink != null )  ?  payment.titleLink : "" ;
-                                let colorClass = payment.color =="green" ? "green-row" : "red-row" ;
-                                html += `<ul class="content-list ">
-                                        <li data-value="ردیف" class="item__row content-item overflow-auto">${rowCounter}</li>
-                                        <li data-value="شماره" class="item__code content-item overflow-auto">${payment.id}</li>
-                                        <li data-value="عنوان و بابت" class="item__title content-item overflow-auto">
-                                                ${payment.title} - ${titleLink}
-                                        </li>
-                                        <li data-value="نوع" class="item__type content-item overflow-auto">${payment.type}</li>
-                                        <li data-value="کد رهگیری" class="item__type content-item overflow-auto">${payment.payment_id ?? payment.competition_id}</li>
-
-                                        <li data-value="تاریخ ایجاد" class="item__create-date  ${colorClass}  content-item overflow-auto">${payment.createdAt}</li>
-                                        <li data-value="تاریخ پرداخت" class="item__create-date content-item overflow-auto  mr-xl-3">${payment.payedAt?payment.payedAt:'پرداخت نشده'}</li>
-                                        <li data-value="مبلغ" class="item__price content-item ${colorClass} overflow-auto">${payment.amount}</li>
-                                        <li data-value="کد تخفیف" class="item__price content-item overflow-auto">${DiscountData}</li>
-
-                                    </ul>`;
-                                rowCounter++;
-                            }
-
-                        });
-                        generatePagination('.financial-records-body__pagination',response.currentPage,response.perPage,response.countAll);
-                        $(`div[data-tabc=${tab}]`).html(html);
-                    }else {
-                        $(`div[data-tabc=${tab}]`).html($('.empty-container').html());
-                        $(`.financial-records-body__pagination`).html('');
-                    }
-                    $('.financial-records-body').removeClass('loading');
-                },
-                error: function (xhr){
-                    showError(xhr.status);
-                    $('.financial-records-body').removeClass('loading');
-                }
-            });
-        }
-        $(document).on('click','.completeOrder',function(){
+        $(document).on('click', '.completeOrder', function () {
             $.ajax({
                 url: $(this).data('url'),
-                type: "POST",
-                beforeSend: function(){
+                type: 'POST',
+                beforeSend: function () {
                     showDashToast('info', 'انتقال به درگاه پرداخت ...');
                 },
-                success: function(response){
-                    if(response.ok){
+                success: function (response) {
+                    if (response.ok) {
                         showDashToast('success', 'در حال انتقال ...');
                         window.location.href = response.result.action;
-                    }else {
+                    } else {
                         showDashToast('error', response.error);
                     }
                 },
-                error: function(){
+                error: function () {
                     showDashToast('error', 'مشکلی در انتقال به درگاه رخ داد');
                 }
             });

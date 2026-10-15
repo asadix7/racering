@@ -2647,14 +2647,14 @@
 
 @font-face {
 	font-family: "IRANYekan";
-	src: url("assets/iranyekan-regular.woff2") format("woff2");
+	src: url("../img/iranyekan-regular.woff2") format("woff2");
 	font-weight: 400;
 	font-display: swap;
 }
 
 @font-face {
 	font-family: "IRANYekan";
-	src: url("assets/iranyekan-bold.woff2") format("woff2");
+	src: url("../img/iranyekan-bold.woff2") format("woff2");
 	font-weight: 600 800;
 	font-display: swap;
 }
@@ -2672,7 +2672,8 @@
 
 * { box-sizing: border-box; }
 
-body {
+// scoped: a bare `body` rule here leaked IRANYekan/background into every page (e.g. login)
+body:has(.round-heading) {
 	min-width: 320px;
 	margin: 0;
 	background: var(--board-bg);

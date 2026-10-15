@@ -1,0 +1,516 @@
+// ── Wallet (Figma: Atorit-Website 3981:109493 dark / 5612:30xxxx light,
+//    withdraw 4660:251974, SMS + gift modals 3875:100894 / 3979:106262) ──
+
+.wlt {
+    --wl-icon-bg: #22262F;
+    --wl-gold: #F0DC7A;
+    --wl-green: #00B442;
+    --wl-chip-active-bg: rgba(31, 142, 57, 0.2);
+}
+
+body.light-mode .wlt {
+    --wl-icon-bg: #F5F5F5;
+}
+
+@mixin wl-icon($file, $size, $color: currentColor) {
+    display: block;
+    flex: 0 0 auto;
+    width: $size;
+    height: $size;
+    background-color: $color;
+    -webkit-mask: url('/assets/img/icons/#{$file}') center / contain no-repeat;
+    mask: url('/assets/img/icons/#{$file}') center / contain no-repeat;
+}
+
+.wlt {
+    gap: 16px;
+
+    .fin-btn--wallet::after { -webkit-mask-image: url('/assets/img/icons/fin-chart-square.svg'); mask-image: url('/assets/img/icons/fin-chart-square.svg'); }
+
+    .wlt-gift-btn::after {
+        -webkit-mask-image: url('/assets/img/icons/wallet-gift.svg');
+        mask-image: url('/assets/img/icons/wallet-gift.svg');
+    }
+}
+
+// Stat cards
+.wlt-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.wlt-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--nt-item-border);
+    border-radius: 18px;
+
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--wl-icon-bg);
+
+        &::before { content: ''; background: no-repeat center / contain; width: 24px; height: 24px; }
+
+        &--balance::before { background-image: url('/assets/img/icons/wallet-balance.svg'); width: 22px; height: 22px; }
+        &--deposit::before { background-image: url('/assets/img/icons/wallet-download.svg'); }
+        &--withdraw::before { background-image: url('/assets/img/icons/wallet-upload.svg'); }
+        &--gift::before { background-image: url('/assets/img/icons/wallet-stat-gift.svg'); width: 22px; height: 22px; }
+    }
+
+    &__body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+
+    &__title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+        color: var(--nt-text-subtle);
+    }
+
+    &__value {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        white-space: nowrap;
+
+        span { font-size: 20px; font-weight: 450; line-height: 30px; color: var(--nt-text); }
+        em { font-style: normal; font-size: 12px; font-weight: 325; line-height: 19px; color: var(--nt-muted); }
+
+        &--success span { color: var(--wl-green); }
+    }
+}
+
+// Operations panel
+.wlt-panel {
+    display: flex;
+    gap: 24px;
+    padding: 32px;
+    border: 1px solid var(--nt-item-border);
+    border-radius: 18px;
+}
+
+.wlt-ops {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+
+    &__head { display: flex; flex-direction: column; gap: 6px; }
+
+    &__title { margin: 0; font-size: 16px; font-weight: 600; line-height: 24px; color: var(--nt-text); }
+
+    &__hint { margin: 0; font-size: 12px; font-weight: 325; line-height: 19px; color: var(--nt-text-subtle); }
+}
+
+.wlt-switch {
+    height: 40px;
+
+    .ntf-switch__item { flex: 1 1 0; }
+}
+
+.wlt-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &__group { display: flex; flex-direction: column; gap: 8px; }
+
+    &__label { margin: 0; font-size: 12px; font-weight: 325; line-height: 19px; color: var(--nt-text-subtle); }
+}
+
+.wlt-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+.wlt-chip {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px 20px;
+    border: 1px solid var(--nt-item-border);
+    border-radius: 12px;
+    background: transparent;
+    font-family: inherit;
+    color: var(--nt-text);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+
+    strong { font-size: 16px; font-weight: 600; line-height: 24px; }
+    em { font-style: normal; font-size: 12px; font-weight: 325; line-height: 19px; color: var(--nt-text-subtle); }
+
+    &:hover { background: var(--glass-bg); }
+
+    &.is-active {
+        padding: 11.5px 19.5px;
+        border: 1.5px solid var(--wl-green);
+        background: var(--wl-chip-active-bg);
+    }
+
+    &--all { display: none; }
+}
+
+.wlt-stepper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    &__btn {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: var(--glass-bg);
+        cursor: pointer;
+        transition: opacity 0.2s;
+
+        &::before { content: ''; display: block; width: 20px; height: 20px; margin: auto; background: no-repeat center / contain; }
+        &--plus::before { background-image: url('/assets/img/icons/wallet-plus.svg'); }
+        &--minus::before { background-image: url('/assets/img/icons/wallet-minus.svg'); }
+
+        &:hover { opacity: 0.8; }
+    }
+
+    &__value {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 166px;
+        margin: 0;
+        padding: 8px 20px 0;
+
+        em { font-style: normal; font-size: 12px; font-weight: 325; line-height: 19px; color: var(--nt-text-subtle); }
+    }
+
+    &__input {
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 38px;
+        color: var(--nt-text);
+        text-align: center;
+        outline: none;
+    }
+}
+
+.wlt[data-mode='withdraw'] .wlt-stepper__input,
+.wlt-form[data-mode='withdraw'] .wlt-stepper__input { font-size: 24px; line-height: 32px; }
+
+// Discount code
+.wlt-discount {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+
+    &__toggle::after { -webkit-mask-image: url('/assets/img/icons/wallet-ticket.svg'); mask-image: url('/assets/img/icons/wallet-ticket.svg'); }
+
+    &__row { display: flex; align-items: center; gap: 8px; width: 100%; }
+
+    &__row[hidden] { display: none; }
+
+    &__apply,
+    &__remove {
+        height: 44px;
+        padding: 0 20px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--wl-green);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 44px;
+        color: #FFFFFF;
+        cursor: pointer;
+
+        &:hover { color: #FFFFFF; opacity: 0.9; }
+    }
+
+    &__remove { background: var(--nt-primary); }
+
+    &__info { font-size: 14px; font-weight: 450; line-height: 20px; color: var(--nt-text); }
+}
+
+.wlt-input {
+    flex: 1 1 0;
+    width: 100%;
+    height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--st-field-bg, var(--glass-bg));
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 325;
+    color: var(--st-text, var(--nt-text));
+    text-align: right;
+    outline: none;
+
+    &:focus { box-shadow: 0 0 0 1px var(--st-primary, var(--nt-primary)); }
+}
+
+.wlt-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px 0 24px;
+    border: 2px solid #B86E9F;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+    box-shadow: 0 0 1px 0 #B7B7B7, 0 4px 12px 0 rgba(116, 116, 116, 0.24);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 450;
+    line-height: 1.22;
+    color: #FFFFFF;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &::after { content: ''; order: -1; @include wl-icon('wallet-send.svg', 20px); }
+
+    &:hover { opacity: 0.9; }
+    &:active { opacity: 0.8; }
+}
+
+.wlt-cashback {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    color: var(--nt-text);
+
+    strong { font-size: 16px; font-weight: 600; line-height: 24px; color: var(--wl-green); }
+
+    &__icon { width: 24px; height: 24px; background: url('/assets/img/icons/wallet-rocket.svg') center / contain no-repeat; }
+}
+
+// Card column
+.wlt-side {
+    display: flex;
+    flex: 0 0 334px;
+    flex-direction: column;
+    gap: 16px;
+    width: 334px;
+}
+
+.wlt-card {
+    position: relative;
+    height: 206.76px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 20px;
+    background:
+        url('/assets/img/wallet-card-texture.jpg') center / cover,
+        linear-gradient(124.32deg, rgba(255, 255, 255, 0.47) 0%, rgba(255, 255, 255, 0) 110.84%);
+    background-blend-mode: soft-light, normal;
+    -webkit-backdrop-filter: blur(21px);
+    backdrop-filter: blur(21px);
+    color: var(--nt-text);
+    direction: ltr;
+
+    small { display: block; font-size: 11px; font-weight: 325; line-height: 14px; color: var(--nt-text-subtle); }
+
+    &__brand {
+        position: absolute;
+        top: 22px;
+        left: 26px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 18px;
+        small { font-size: 12px; line-height: 19px; }
+    }
+
+    &__logo {
+        position: absolute;
+        top: 22px;
+        right: 26px;
+        width: 61px;
+        height: 22px;
+        background: url('/assets/img/icons/wallet-card-logo.svg') center / contain no-repeat;
+    }
+
+    &__name {
+        position: absolute;
+        top: 98px;
+        right: 21px;
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 32px;
+        direction: rtl;
+    }
+
+    &__balance {
+        position: absolute;
+        top: 143px;
+        right: 21px;
+        text-align: right;
+        direction: rtl;
+
+        strong { display: block; font-size: 20px; font-weight: 600; line-height: 30px; }
+    }
+
+    &__id {
+        position: absolute;
+        bottom: 22px;
+        left: 26px;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 14px;
+    }
+}
+
+.wlt-giftcard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid var(--nt-item-border);
+    border-radius: 18px;
+    background: var(--glass-bg);
+
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--wl-icon-bg);
+
+        &::before { content: ''; width: 20px; height: 20px; background: url('/assets/img/icons/wallet-gift-wallet.svg') center / contain no-repeat; }
+    }
+
+    &__title { margin: 0 0 6px; font-size: 16px; font-weight: 450; line-height: 24px; color: var(--nt-text-subtle); }
+
+    &__value {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+
+        strong { font-size: 20px; font-weight: 600; line-height: 30px; color: var(--nt-text); }
+        em { font-style: normal; font-size: 12px; font-weight: 325; line-height: 19px; color: var(--nt-muted); }
+    }
+}
+
+// ── Modals (withdraw SMS + gift) ──
+.wlt-modal {
+    .support-modal__body { align-items: stretch; }
+}
+
+.wlt-infobox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 24px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+
+    &__label { margin: 0; font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-text-subtle); }
+
+    &__value {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin: 0;
+
+        strong { font-size: 24px; font-weight: 600; line-height: 32px; color: #F0DC7A; }
+        em { font-style: normal; font-size: 11px; font-weight: 325; line-height: 14px; color: var(--st-text); }
+    }
+}
+
+.wlt-modal__success { margin: 0; font-size: 16px; font-weight: 450; line-height: 24px; color: #00B442; text-align: right; }
+
+.wlt-modal__error { margin: 0; font-size: 12px; line-height: 19px; color: var(--st-primary); text-align: right; }
+
+.wlt-modal__timer { margin: 0; font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-muted); text-align: center; }
+
+.wlt-modal__submit { width: 100%; }
+
+.wlt-modal__cancel { font-size: 14px; font-weight: 450; line-height: 20px; color: var(--st-primary); text-align: center; }
+
+.wlt-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+
+    &__label { font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-text); text-align: right; }
+}
+
+.wlt-otp {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    direction: ltr;
+
+    &__box {
+        width: 82px;
+        height: 54px;
+        padding: 0;
+        border: 0.614px solid var(--st-line);
+        border-radius: 12px;
+        background: var(--st-textarea-bg);
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 325;
+        color: var(--st-text);
+        text-align: center;
+        outline: none;
+
+        &:focus { border-color: var(--st-primary); }
+    }
+}
+
+.wlt-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--st-line);
+    border-radius: 12px;
+
+    div { display: flex; justify-content: space-between; gap: 12px; }
+    dt { font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-muted); }
+    dd { margin: 0; font-size: 14px; font-weight: 450; line-height: 20px; color: var(--st-text); }
+}
+
+// ── Responsive ──
+// The dashboard column is narrower than the 1048px Figma frame, so layout follows the card's
+// own width rather than the viewport.
+.wlt { container-type: inline-size; }
+
+@container (max-width: 960px) {
+    .wlt-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .wlt-panel { flex-direction: column-reverse; padding: 20px; }
+    .wlt-side { flex: 0 0 auto; width: 100%; }
+    .wlt-card { width: 100%; max-width: 334px; margin-inline: auto; }
+}
+
+@media (max-width: 767px) {
+    .wlt-stats { gap: 8px; }
+    .wlt-stat { padding: 16px; }
+    .wlt-panel { padding: 16px; }
+    .wlt-presets { gap: 8px; }
+    .wlt-chip { padding-inline: 14px; }
+    .wlt-otp { gap: 8px; &__box { width: 100%; max-width: 82px; } }
+}

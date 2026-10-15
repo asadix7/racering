@@ -2694,14 +2694,14 @@
         <style>
             @font-face {
                 font-family: "IRANYekan";
-                src: url("../fonts/iranyekan-regular.woff2") format("woff2");
+                src: url("{{ asset('assets/img/iranyekan-regular.woff2') }}") format("woff2");
                 font-weight: 400;
                 font-display: swap;
             }
 
             @font-face {
                 font-family: "IRANYekan";
-                src: url("../fonts/iranyekan-bold.woff2") format("woff2");
+                src: url("{{ asset('assets/img/iranyekan-bold.woff2') }}") format("woff2");
                 font-weight: 600 800;
                 font-display: swap;
             }
@@ -3007,7 +3007,6 @@
                 body.light-mode .auth-panel {
                     min-height: 585px;
                     padding-top: 24px;
-                    box-shadow: 0 6px 6.55px rgba(0,0,0,.25);
                 }
 
                 body.light-mode .login-page--confirm .auth-panel {

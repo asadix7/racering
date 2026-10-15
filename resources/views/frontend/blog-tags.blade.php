@@ -3,5 +3,6 @@
 @section('content')
     @include('frontend.partials.blog-archive', [
         'pageTitle' => $slug,
+        'pageLabel' => 'برچسب',
     ])
 @endsection

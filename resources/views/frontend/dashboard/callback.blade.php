@@ -1,45 +1,27 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title', 'نتیجه پرداخت')
 @section('content')
-    <div class="financial-records-body">
-        <div data-tabindex="financial-records">
-            <div class="financial-records-body__header">
-                <div class="financial-records-body__header-title">نتیجه پرداخت</div>
-{{--                <div class="financial-records-body__header-left">--}}
-{{--                </div>--}}
-            </div>
-            <div class="font-weight-bolder">
-                <div class="text-center">
-                    <i class="{{$result['ok'] ? 'icon-check text-success' : 'icon-close text-danger'}}" style="font-size:200px;"></i>
-                </div>
+    @php($success = (bool) $result['ok'])
+    <div class="ntf-card pay-result {{ $success ? 'pay-result--success' : 'pay-result--failed' }}">
+        <img class="pay-result__image" src="{{ asset($success ? 'assets/img/payment-success.png' : 'assets/img/payment-failed.png') }}" alt="" width="323" height="323">
+        <h1 class="pay-result__title">{{ $success ? 'پرداخت با موفقیت انجام شد.' : 'پرداخت ناموفق بود.' }}</h1>
 
-                وضعیت پرداخت :
-                @if($result['ok'] == false)
-                    <span class="font-weight-bold text-danger">{{$result['msg']}}</span>
+        @if(!$success && !empty($result['msg']))
+            <p class="pay-result__line">{{ $result['msg'] }}</p>
+        @endif
 
-
-                @else
-
-
-                    <span class="font-weight-bold text-danger">{{$result['msg']}}</span>
-
-                    <br>
-                    کد پیگیری  :
-                    <span class="font-weight-bold text-danger">{{$result['order']->transaction_id}}</span>
-                    <br>
-                    شماره مرجع  :
-                    <span class="font-weight-bold text-danger">{{$result['reference_id']}}</span>
-                    <br>
-                    <span class="font-weight-bold text-danger">{{$result['payedForMessage'][0]}}</span>
-
-                    <span class="font-weight-bold text-success">{{$result['msg']}}</span>
-
-                @endif
-
-
-
-                <a href="{{route('dashboard')}}"><button class="btn btn-success float-left" style="background-color: #3eb151; color: white; font-weight: 600">بازگشت به داشبورد</button></a>
-            </div>
-        </div>
+        @if($success)
+            <p class="pay-result__line"><span>کد پیگیری:</span><strong>{{ $result['order']->transaction_id }}</strong></p>
+            <p class="pay-result__line"><span>شماره مرجع:</span><strong>{{ $result['reference_id'] }}</strong></p>
+            @if(!empty($result['payedForMessage'][0]))
+                <p class="pay-result__line">{{ $result['payedForMessage'][0] }}</p>
+            @endif
+            <a class="wlt-submit pay-result__button" href="{{ route('dashboard.wallet') }}">انتقال به کیف پول</a>
+        @else
+            @if(!empty($result['order']->transaction_id))
+                <p class="pay-result__line"><span>کد پیگیری:</span><strong>{{ $result['order']->transaction_id }}</strong></p>
+            @endif
+            <a class="fin-btn fin-btn--filled pay-result__button pay-result__button--back" href="{{ route('dashboard.wallet') }}">برگشت به صفحه پرداخت</a>
+        @endif
     </div>
 @endsection

@@ -115,6 +115,9 @@ body:not(.light-mode) .blog {
 }
 
 .blog {
+  position: relative;
+  isolation: isolate; // keeps the z-index:-1 glow above the page background
+  overflow-x: clip;
 
   // Figma content width is 1240px (container adds 12px gutters)
   > .container,
@@ -229,6 +232,73 @@ body:not(.light-mode) .blog {
     }
   }
 
+
+  // ── 1b. Archive header (category / tag pages) ─────────────────────────────
+  &__archive-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; // RTL: start = right
+    gap: 0;
+    padding-top: 141px; // fixed site header (101px) + 40px gap
+    padding-bottom: 32px;
+    margin-bottom: 32px;
+    border-bottom: 1px solid;
+    border-image: linear-gradient(270deg, rgba(241, 0, 57, 0.4), rgba(241, 0, 57, 0)) 1;
+  }
+
+  &__breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+
+    img {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &__breadcrumb-link {
+    color: var(--blog-text);
+    text-decoration: none;
+  }
+
+  &__breadcrumb-current {
+    color: var(--blog-text-subtle);
+  }
+
+  &__archive-label {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--blog-text-subtle);
+  }
+
+  &__archive-title {
+    margin: 0 0 16px;
+    font-size: 40px;
+    font-weight: 700;
+    line-height: 56px;
+    color: var(--blog-text);
+  }
+
+  &__archive-desc {
+    max-width: 520px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+    color: var(--blog-switch-color);
+  }
+
+  &__archive-search {
+    margin-bottom: 24px;
+  }
 
   // ── 2. Featured 3-column grid ─────────────────────────────────────────────
   &__featured {
@@ -398,6 +468,25 @@ body:not(.light-mode) .blog {
 
 
   // ── 4. Category columns (big-post card + post list items) ─────────────────
+  // Green radial glow behind the category columns (Figma "Desktop - 244":
+  // frame sits 25.5px above the section; the svg paint box has a 794.2px top offset)
+  &__cat-section {
+    position: relative;
+  }
+
+  &__green-glow {
+    position: absolute;
+    top: -819.7px;
+    left: 50%;
+    z-index: -1;
+    width: 3095.25px;
+    height: 2736.08px;
+    margin-left: -1369.2px;
+    background: url('../img/search-green-glow.svg') no-repeat;
+    background-size: 100% 100%;
+    pointer-events: none;
+  }
+
   &__cat-columns {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -938,6 +1027,21 @@ body:not(.light-mode) .blog {
       padding: 0 17px;
     }
 
+    &__archive-head {
+      padding-top: 100px;
+      padding-bottom: 24px;
+      margin-bottom: 24px;
+    }
+
+    &__archive-title {
+      font-size: 32px;
+      line-height: 44px;
+    }
+
+    &__archive-search {
+      width: 100%;
+    }
+
     &__filters {
       flex-direction: column-reverse;
       align-items: stretch;
@@ -1018,5 +1122,24 @@ body:not(.light-mode) .blog {
 @media (max-width: 575px) {
   .blog__cat-big-card {
     height: 320px;
+  }
+}
+
+body.light-mode .blog__green-glow {
+  background-image: url('../img/search-green-glow-light.svg');
+}
+
+@media (max-width: 991px) {
+  .blog__green-glow {
+    top: 50%;
+    width: 1310px;
+    height: 1466px;
+    margin-left: -655px;
+    transform: translateY(-50%);
+    background-image: url('../img/search-green-glow-mobile.svg');
+  }
+
+  body.light-mode .blog__green-glow {
+    background-image: url('../img/search-green-glow-mobile-light.svg');
   }
 }

@@ -31,7 +31,7 @@ class BlogController extends Controller
             'page'  => ['nullable', 'string'],
         ]);
 
-        $postsPerPage = config()->has('app.theme.blog.postsPerPage') ? config('app.theme.blog.postsPerPage') : 12;
+        $postsPerPage = (int) ceil((config()->has('app.theme.blog.postsPerPage') ? (int) config('app.theme.blog.postsPerPage') : 12) / 3) * 3; // 3-column grid: avoid a gap in the last row
         $categories   = Category::where('type', morphName(BlogPost::class))
             ->withCount('blogPosts')
             ->orderByDesc('blog_posts_count')
@@ -81,6 +81,7 @@ class BlogController extends Controller
                 $viewArgs +
                  [
                   'posts'              => $posts,
+                  'suggestedCompetitions' => Competition::isPublish()->latest()->take(8)->get(),
                  ]
             );
         }
@@ -392,7 +393,7 @@ class BlogController extends Controller
             abort(404);
         }
 
-        $postsPerPage = config()->has('app.theme.blog.postsPerPage') ? config('app.theme.blog.postsPerPage') : 12;
+        $postsPerPage = (int) ceil((config()->has('app.theme.blog.postsPerPage') ? (int) config('app.theme.blog.postsPerPage') : 12) / 3) * 3; // 3-column grid: avoid a gap in the last row
         $categories   = Category::where('type', morphName(BlogPost::class))
             ->withCount('blogPosts')
             ->orderByDesc('blog_posts_count')
@@ -423,6 +424,7 @@ class BlogController extends Controller
             'categories'         => $categories,
             'selectedCategories' => $selectedCategories,
             'searchSorts'        => $searchSorts,
+            'suggestedCompetitions' => Competition::isPublish()->latest()->take(8)->get(),
         ]);
     }
 

@@ -155,7 +155,7 @@
 
                             <div class="pp-row">
                                 <span class="pp-row__label">نویسنده</span>
-                                <a class="pp-row__value" href="{{ route('users.profile', $author->username) }}">{{ $author->displayName(true) }}</a>
+                                <a class="pp-row__value" href="{{ $author->url() }}">{{ $author->displayName(true) }}</a>
                             </div>
                             <div class="pp-sep"></div>
 

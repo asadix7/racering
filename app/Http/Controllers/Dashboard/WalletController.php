@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Discount;
 use App\Models\Options;
+use App\Models\WalletTransaction;
 use App\Rules\ValidateAdminDiscounts;
 use App\Services\OTPService;
 use Illuminate\Http\Request;
@@ -70,6 +71,11 @@ class WalletController extends Controller
             'sendGiftModalRoute'     => $sendGiftModalRoute ?? [] ,
             'minutesLeft'     => $minutesLeft ?? 0 ,
             'cashBack' => $cashBack > 0 ? $cashBack : false,
+            'giftWallet' => $this->user->getGiftWallet(),
+            'totalDeposits' => WalletTransaction::where('user_id', $this->user->id)
+                ->where('type', WalletTransaction::CREDIT)->sum('amount'),
+            'totalWithdrawals' => WalletTransaction::where('user_id', $this->user->id)
+                ->where('type', WalletTransaction::DEBIT)->sum('amount'),
         ]);
     }
 

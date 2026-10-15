@@ -2,7 +2,7 @@
 @section('title','وبلاگ')
 @section('content')
     @include('frontend.partials.blog-archive', [
-        'pageTitle'  => request()->filled('s') ? 'نتایج جستجو' : 'آخرین مطالب',
-        'activeAll'  => true,
+        'pageTitle' => request()->filled('s') ? 'نتایج جستجو' : 'مقالات',
+        'pageLabel' => request()->filled('s') ? null : 'دسته بندی',
     ])
 @endsection

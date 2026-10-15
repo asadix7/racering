@@ -274,12 +274,11 @@ class RegisterController extends Controller
                 return $this->redirectToPasswordResetForm($user_collection);
             }
             $redirectUrl = request()->redirect; // Get the value of the 'redirect' query parameter
-            $parameters = ['register'=>true];
             if ($redirectUrl){
                 return redirect()->route($redirectUrl)->with(['success' => $message]);
 
             }
-            return redirect()->route('competitions',$parameters)->with(['success' => $message]);
+            return redirect()->route('onboarding.games')->with(['success' => $message]);
         }
     }
 

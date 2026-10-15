@@ -2,228 +2,232 @@
 @inject('requestData', 'Illuminate\Http\Request')
 @section('title','اعلانات دریافتی')
 @section('content')
-                <div class="message-body">
-                    <div data-tabindex="messages">
-                        <div class="message-body__header">
-                            <div class="message-body__header-title">اعلانات دریافت شده</div>
+    <div class="ntf-card" id="ntf-card">
+        <div class="ntf-card__head">
+            <div class="ntf-card__title-wrap">
+                <span class="ntf-card__title-icon" aria-hidden="true"></span>
+                <h1 class="ntf-card__title">اعلانات</h1>
+            </div>
+            <div class="ntf-card__tools">
+                <a class="ntf-markall" href="{{ route('dashboard.notifications.readAll') }}">
+                    <span class="ntf-markall__label">علامت گذاری همه بعنوان خوانده شده</span>
+                    <span class="ntf-markall__icon" aria-hidden="true"></span>
+                </a>
+                <label class="ntf-select">
+                    <select id="filterNotifications" name="notificationType">
+                        <option value="-1" @if($requestData->get("notificationType", -1) == -1) selected @endif>نمایش همه</option>
+                        @foreach($notificationsTypes as $key => $notificationsType)
+                            <option @if($requestData->get("notificationType", -1) == $key) selected @endif value="{{ $key }}">{{ $notificationsType }}</option>
+                        @endforeach
+                    </select>
+                </label>
+                <form class="ntf-search" id="FitlerForm" action="">
+                    <input type="hidden" id="notificationType" name="notificationType" value="{{ $requestData->get('notificationType', -1) }}">
+                    <input class="ntf-search__input" name="s" type="search" placeholder="جستجو" autocomplete="off" value="{{ $requestData->get('s') }}">
+                    <button class="ntf-search__btn" type="button" aria-label="جستجو"></button>
+                </form>
+            </div>
+        </div>
 
+        <div class="ntf-switch" role="tablist">
+            <button type="button" class="ntf-switch__item is-active" data-tab="all" role="tab">همه</button>
+            <button type="button" class="ntf-switch__item" data-tab="read" data-status="1" role="tab">خوانده شده</button>
+            <button type="button" class="ntf-switch__item" data-tab="unread" data-status="0" role="tab">خوانده نشده</button>
+        </div>
 
-                            <div class="message-body__header-tabs">
-                                <div class="tab-title">
-                                    <div class="tab-title__item active" data-tab="all" data-parent="messages">همه</div>
-                                    <div class="tab-title__item" data-status="1" data-tab="read" data-parent="messages">خوانده شده</div>
-                                    <div class="tab-title__item" data-status="0" data-tab="unread" data-parent="messages">خوانده نشده</div>
-                                    <div class="tab-title__item"  >
-                                        <a href="{{route('dashboard.notifications.readAll')}}">خواندن همه </a>
-                                    </div>
-                                </div>
-                            </div>
-
-
-                            <div class="message-body__header-search">
-
-                                <form action="" id="FitlerForm">
-                                    <input type="hidden" id="notificationType" name="notificationType" value="-1">
-                                    <label>
-                                        <input class="message-search__input" name="s" type="search" placeholder="جستجو">
-                                    </label>
-                                    <button class="message-search__button" type="submit"><span class="icon-search"></span></button>
-                                </form>
-                            </div>
-                        </div>
-                        <div class="user-comments-tournoment__header-left justify-content-start mb-1">
-                            <span>مرتبط با</span>
-                            <div class="comments__select">
-                                <select id="filterNotifications" name="notificationType">
-                                    <option value="-1" @if($requestData->get("notificationType", -1) == -1  ) selected @endif   >نمایش همه</option>
-                                    @foreach($notificationsTypes as $key => $notificationsType)
-                                        <option @if($requestData->get("notificationType",-1) ==$key ) selected @endif    value="{{$key}}">{{$notificationsType}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="tab-content">
-                            <div data-tabc="all" data-parent="messages"></div>
-                            <div data-tabc="read" data-parent="messages"></div>
-                            <div data-tabc="unread" data-parent="messages"></div>
-                        </div>
-                    </div>
-                    <div class="message-body__pagination"></div>
-                </div>
+        <div class="ntf-list" id="ntf-list"></div>
+        <div class="ntf-pagination support-pagination" id="ntf-pagination"></div>
+    </div>
 @endsection
 @section('script')
     <script>
-        let notificationsData = {'page': 1}
+        $(function () {
+            var $card = $('#ntf-card');
+            var $list = $('#ntf-list');
+            var $pagination = $('#ntf-pagination');
+            var $search = $('#FitlerForm');
+            var data = {page: 1};
+            var tab = 'all';
 
-        $(document).ready(function(){
-            const urlParams = new URLSearchParams(window.location.search);
-            if(urlParams.has('s')){
-                notificationsData.s = urlParams.get('s');
-                $('.message-search__input').val(urlParams.get('s'));
+            var urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('s')) {
+                data.s = urlParams.get('s');
+                $search.addClass('is-open');
             }
-            if(urlParams.has('s')){
-                notificationsData.notificationType = urlParams.get('notificationType');
+            if (urlParams.has('notificationType')) {
+                data.notificationType = urlParams.get('notificationType');
             }
 
-            ajaxNotifications();
+            var months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
 
-            $(document).on('change','#filterNotifications',function(){
-                const form = document.getElementById('FitlerForm');
-                const input = document.getElementById('notificationType');
-
-                input.value = $(this).val();
-                form.submit();
-            });
-
-
-        });
-        $(document).on('click','.message-body__pagination li[data-page]',function(){
-            //Paginate Tickets
-            $('.message-body').addClass('loading');
-            notificationsData.page = $(this).data('page');
-            ajaxNotifications($('.tab-title__item.active').data('tab'));
-        }).on('click','.tab-title__item',function (){
-            $('.message-body').addClass('loading');
-            notificationsData.page = 1;
-            //Filter Notifications
-            let status = $(this).data('status');
-            if(status !== null){
-                notificationsData.status = status;
-            }else {
-                delete notificationsData['status'];
+            function formatDate(date, time) {
+                var parts = String(date).split(/[.\/-]/);
+                var month = months[parseInt(parts[1], 10) - 1];
+                return (month ? parseInt(parts[2], 10) + ' ' + month : date) + '، ' + time;
             }
-            ajaxNotifications($(this).data('tab'));
-        });
 
-        function ajaxNotifications(tab = 'all'){
-            ajaxLoadingTab(`div[data-tabc=${tab}]`);
-            $.ajax({
-                url: `{{route('dashboard.notifications.ajax')}}`,
-                type: "GET",
-                data: notificationsData,
-                success: function (response){
-                    if (response.notifications.length > 0){
-                        let html = `<ul class="content-list notification-list">`;
-                        response.notifications.forEach(function(notification){
-                            html += notificationTypeHandler(notification);
-                        });
-                        html += `</ul>`;
-                        generatePagination('.message-body__pagination',response.currentPage,response.perPage,response.countAll);
-                        $(`div[data-tabc=${tab}]`).html(html);
-                    }else {
-                        $(`div[data-tabc=${tab}]`).html($('.empty-container').html());
-                        $(`.message-body__pagination`).html('');
+            function item(n) {
+                var read = n.markedAsRead;
+                var isInvite = n.type === 'App\\Notifications\\InvitedNotifications';
+                var html = '<div class="ntf-item' + (read ? ' is-read' : '') + '" data-marked="' + read + '" data-id="' + n.id + '"' + (isInvite ? ' data-invite-id="' + n.data.invite_id + '"' : '') + '>';
+                html += '<div class="ntf-item__row">';
+                html += '<div class="ntf-item__main"><span class="ntf-item__dot"></span><div class="ntf-item__title">' + n.data.title + '</div></div>';
+                html += '<div class="ntf-item__side">';
+                if (isInvite && typeof n.status !== 'undefined') {
+                    var code = parseInt(n.status.code, 10);
+                    html += '<div class="invite-actions">';
+                    if (code === 1) {
+                        html += '<button type="button" data-value="0" class="invite-btn ntf-btn ntf-btn--deny">رد کردن</button>' +
+                            '<button type="button" data-value="1" class="invite-btn ntf-btn ntf-btn--accept">تایید</button>';
+                    } else {
+                        html += '<span class="ntf-item__status">' + n.status.text + '</span>';
                     }
-                    $('.message-body').removeClass('loading');
-                },
-                error: function (xhr){
-                    // showError(xhr.status);
-                    $('.message-body').removeClass('loading');
+                    html += '</div>';
                 }
-            });
-        }
-        function notificationTypeHandler(notification){
-
-            switch(notification.type) {
-                case "App\\Notifications\\InvitedNotifications":
-                    return inviteNotification(notification);
-                default:
-                    return noticeNotification(notification);
+                html += '<span class="ntf-item__date">' + formatDate(n.createdAt.date, n.createdAt.time) + '</span>';
+                html += '</div></div>';
+                if (n.data.text) {
+                    html += '<div class="ntf-item__text">' + n.data.text + '</div>';
+                }
+                return html + '</div>';
             }
-        }
 
-        function inviteNotification(notification){
-            let html = `<li class="content-list__item ${notification.markedAsRead?'active':''}" data-marked="${notification.markedAsRead}" data-id="${notification.id}" data-invite-id="${notification.data.invite_id}">
-                <div class="content-list__item-title">
-                    <h4 class="content-list__item-title-text">${notification.data.title}</h4>
-                    <span class="content-list__item-title-type">${notification.data.type}</span>
-                    <span class="content-list__item-title-date">${notification.createdAt.date}</span>
-                    <span class="content-list__item-title-time">${notification.createdAt.time}</span>
-                </div>
-                <p class="content-list__item-text">
-                    ${notification.data.text}
-                </p>`;
-
-
-
-            if(typeof notification.status !== 'undefined'){
-                const code = parseInt(notification.status.code, 10);
-                html += `<div class="invite-actions">`;
-                if ([1].includes(code)) {
-                    html += `<button type="button" data-value="1" name="confirm" class="invite-btn accept-button">تایید</button>
-                            <button type="button" data-value="0" name="confirm" class="invite-btn deny-button">رد</button>`;
-                }else {
-                    html += `<p>وضعیت دعوتنامه «${notification.status.text}» می باشد</p>`;
-                }
-                html += `</div>`;
+            function group(title, items) {
+                if (!items.length) return '';
+                return '<div class="ntf-group"><div class="ntf-group__title">' + title + '</div>' + items.map(item).join('') + '</div>';
             }
-                `</li>`;
-                return html;
-        }
-        function noticeNotification(notification){
-            return `<li class="content-list__item ${notification.markedAsRead?'active':''}" data-marked="${notification.markedAsRead}" data-id="${notification.id}">
-                    <div class="content-list__item-title">
-                    <h4 class="content-list__item-title-text">${notification.data.title}</h4>
-                    <span class="content-list__item-title-type">${notification.data.type}</span>
-                    <span class="content-list__item-title-date">${notification.createdAt.date}</span>
-                    <span class="content-list__item-title-time">${notification.createdAt.time}</span>
-                    </div>
-                    <p class="content-list__item-text">
-                        ${notification.data.text}
-                    </p>
-                    </li>`;
-        }
 
-        $(document).on('click','.invite-btn',function(){
-            let button = $(this);
-            let container = button.parents('.invite-actions');
-            const status = button.data('value');
-            const invite_id = button.parents('.content-list__item').data('invite-id');
-            $.ajax({
-                url: `{{route('dashboard.notifications.inviteResponse')}}`,
-                type: "POST",
-                data: {
-                    id: invite_id,
-                    confirm: status,
-                    _token: $('meta[name="csrf-token"]').attr('content')
-                },
-                success: function (response){
-                    if (response.ok){
-                        showDashToast('success', response.msg);
-                        container.find(`button`).hide(200);
-                        container.append(`<p>${response.status}</p>`);
-                    }else {
-                        showDashToast('error', response.msg);
-                    }
-                },
-                error: function (xhr){
-                    showError(xhr.status);
-                }
-            });
-        });
+            function pageList(current, total) {
+                if (total <= 5) return Array.from({length: total}, function (_, i) { return i + 1; });
+                if (current <= 3) return [1, 2, 3, '…', total];
+                if (current >= total - 2) return [1, '…', total - 2, total - 1, total];
+                return [1, '…', current, '…', total];
+            }
 
-        //Mark Notification As Read
-        $(document).on('click','.notification-list .content-list__item[data-marked=false]',function(){
-            let item = $(this);
-            item.addClass('active');
+            function renderPagination(current, perPage, count) {
+                var total = Math.ceil(count / perPage);
+                if (total <= 1) return '';
+                var html = '<button type="button" class="support-pagination__btn support-pagination__btn--prev" data-page="' + (current - 1) + '"' + (current <= 1 ? ' disabled' : '') + ' aria-label="قبلی"></button>';
+                pageList(current, total).forEach(function (p) {
+                    html += p === '…'
+                        ? '<span class="support-pagination__page support-pagination__page--gap">...</span>'
+                        : '<button type="button" class="support-pagination__page' + (p === current ? ' is-active' : '') + '" data-page="' + p + '">' + p + '</button>';
+                });
+                return html + '<button type="button" class="support-pagination__btn support-pagination__btn--next" data-page="' + (current + 1) + '"' + (current >= total ? ' disabled' : '') + ' aria-label="بعدی"></button>';
+            }
+
+            function load() {
+                $card.addClass('is-loading');
                 $.ajax({
-                    url: `{{route('dashboard.notifications.mark')}}`,
-                    type: "PATCH",
+                    url: `{{ route('dashboard.notifications.ajax') }}`,
+                    type: 'GET',
+                    data: data,
+                    success: function (response) {
+                        var list = response.notifications;
+                        if (list.length) {
+                            if (tab === 'all') {
+                                $list.html(
+                                    group('جدید', list.filter(function (n) { return !n.markedAsRead; })) +
+                                    group('خوانده شده', list.filter(function (n) { return n.markedAsRead; }))
+                                );
+                            } else {
+                                $list.html('<div class="ntf-group">' + list.map(item).join('') + '</div>');
+                            }
+                            $pagination.html(renderPagination(+response.currentPage, response.perPage, response.countAll));
+                        } else {
+                            $list.html($('.empty-container').html());
+                            $pagination.empty();
+                        }
+                    },
+                    complete: function () {
+                        $card.removeClass('is-loading');
+                    }
+                });
+            }
+
+            load();
+
+            $('.ntf-switch').on('click', '.ntf-switch__item', function () {
+                var $btn = $(this);
+                $btn.addClass('is-active').siblings().removeClass('is-active');
+                tab = $btn.data('tab');
+                data.page = 1;
+                if ($btn.data('status') !== undefined) {
+                    data.status = $btn.data('status');
+                } else {
+                    delete data.status;
+                }
+                load();
+            });
+
+            $pagination.on('click', '[data-page]:not([disabled])', function () {
+                data.page = $(this).data('page');
+                load();
+            });
+
+            $('#filterNotifications').on('change', function () {
+                $('#notificationType').val($(this).val());
+                $search.trigger('submit');
+            });
+
+            $search.on('click', '.ntf-search__btn', function () {
+                if (!$search.hasClass('is-open')) {
+                    $search.addClass('is-open').find('.ntf-search__input').trigger('focus');
+                } else {
+                    $search.trigger('submit');
+                }
+            });
+
+            // Invite response
+            $list.on('click', '.invite-btn', function () {
+                var $button = $(this);
+                var $container = $button.closest('.invite-actions');
+                $.ajax({
+                    url: `{{ route('dashboard.notifications.inviteResponse') }}`,
+                    type: 'POST',
                     data: {
-                        id: item.data('id'),
+                        id: $button.closest('.ntf-item').data('invite-id'),
+                        confirm: $button.data('value'),
                         _token: $('meta[name="csrf-token"]').attr('content')
                     },
-                    success: function (response){
-                        if(response.ok){
-                            item.attr('data-marked','true');
-                        }else {
+                    success: function (response) {
+                        if (response.ok) {
+                            showDashToast('success', response.msg);
+                            $container.html('<span class="ntf-item__status">' + response.status + '</span>');
+                        } else {
                             showDashToast('error', response.msg);
                         }
                     },
-                    error: function (xhr){
+                    error: function (xhr) {
                         showError(xhr.status);
                     }
                 });
+            });
+
+            // Expand details and mark as read
+            $list.on('click', '.ntf-item', function (e) {
+                if ($(e.target).closest('.invite-actions, a').length) return;
+                var $item = $(this);
+                $item.toggleClass('is-open');
+                if ($item.attr('data-marked') !== 'false') return;
+                $item.addClass('is-read').attr('data-marked', 'true');
+                $.ajax({
+                    url: `{{ route('dashboard.notifications.mark') }}`,
+                    type: 'PATCH',
+                    data: {
+                        id: $item.data('id'),
+                        _token: $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (response) {
+                        if (!response.ok) {
+                            showDashToast('error', response.msg);
+                        }
+                    },
+                    error: function (xhr) {
+                        showError(xhr.status);
+                    }
+                });
+            });
         });
     </script>
 @endsection
