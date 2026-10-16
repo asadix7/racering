@@ -154,6 +154,7 @@ Route::prefix('/tournaments')
             Route::get('/blogs', [FollowingController::class, 'followingBlogs'])->name('dashboard.blogs.followings');
             Route::get('/ajax', [FollowingController::class, 'ajaxFollowingCompetitions'])->name('dashboard.competitions.followings.ajax');
             Route::get('/ajax/blogs', [FollowingController::class, 'ajaxFollowingBlogs'])->name('dashboard.blogs.followings.ajax');
+            Route::get('/ajax/posts', [FollowingController::class, 'ajaxSavedPosts'])->name('dashboard.posts.saved.ajax');
         });
         Route::get('/create', [CompetitionController::class, 'createCompetitions'])->name('dashboard.competitions.create');
         Route::get('/create/{type}', [CompetitionController::class, 'createCustomCompetitions'])->name('dashboard.competitions.create.custom');

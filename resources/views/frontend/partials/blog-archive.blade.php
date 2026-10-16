@@ -1,7 +1,14 @@
 {{-- Shared listing layout for blog archive / category / tag pages.
-     Expects: $pageTitle, $posts, $selectedCategories, optional $activeCategoryId, $activeAll --}}
+     Expects: $pageTitle, $posts, $selectedCategories, optional $activeCategoryId, $activeAll, $pageDescription --}}
 <section class="blog">
-    <div class="container">
+    <div class="container blog__archive-head">
+        <h1 class="blog__latest-articles-title">{{ $pageTitle }}</h1>
+        @if(!empty($pageDescription))
+            <p class="blog__archive-desc">{{ $pageDescription }}</p>
+        @endif
+    </div>
+
+    <div class="container blog__archive-filters">
         <div class="blog__filters">
             <div class="blog__filter-tabs">
                 <nav>
@@ -34,7 +41,6 @@
 
     <div class="blog__latest-articles">
         <div class="container">
-            <h1 class="blog__latest-articles-title">{{ $pageTitle }}</h1>
             @if($posts->count() > 0)
                 <div class="blog__articles-grid">
                     @foreach($posts as $post)

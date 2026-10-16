@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
 use App\Models\Competition\Competition;
+use App\Models\Tweet;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -228,6 +229,40 @@ class FollowingController extends Controller
             });
         }
         return $result;
+    }
+
+    //Ajax Saved User Posts (tweets bookmarked by the current user)
+    public function ajaxSavedPosts(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'page' => ['nullable', 'integer', 'min:1'],
+            's'    => ['nullable', 'string', 'max:100'],
+        ]);
+        if ($validator->fails()) {
+            return ['ok' => false, 'msg' => $validator->messages()->first()];
+        }
+        $page   = max(1, (int)$request->get('page', 1));
+        $search = $request->get('s');
+        $blockedRelationIds = $this->user->getBlockedRelationIds();
+
+        $query = Tweet::whereHas('likes', function ($q) {
+            $q->where(['user_id' => $this->user->id, 'action' => 'save']);
+        })
+            ->whereNotIn('from_id', $blockedRelationIds)
+            ->when($search, function ($q, $search) {
+                return $q->where('title', 'LIKE', "%$search%");
+            });
+
+        $countAll = $query->count();
+        $posts    = $query->withCount('views')->latest('id')
+            ->forPage($page, self::FOLLOWING_PER_PAGE)->get();
+
+        return [
+            'currentPage' => $page,
+            'perPage'     => self::FOLLOWING_PER_PAGE,
+            'countAll'    => $countAll,
+            'html'        => $posts->isEmpty() ? '' : view('frontend.dashboard.partials.posts-feed', ['posts' => $posts])->render(),
+        ];
     }
 
     //Following Users

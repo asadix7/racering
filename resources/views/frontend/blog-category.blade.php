@@ -3,6 +3,7 @@
 @section('content')
     @include('frontend.partials.blog-archive', [
         'pageTitle'        => $currentCategory->name,
+        'pageDescription'  => \Illuminate\Support\Str::limit(trim(strip_tags((string) $currentCategory->description)), 300),
         'activeCategoryId' => $currentCategory->id,
     ])
 @endsection

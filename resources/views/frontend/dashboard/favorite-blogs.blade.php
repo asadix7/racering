@@ -3,6 +3,7 @@
 @section('title','پست های ذخیره شده')
 @section('body-class','dl-layout')
 @section('content')
+    @include('frontend.dashboard.partials.feed-card-styles')
     @php($savedType = (int) $requestData->get('type', 0))
     <div class="dl-page dl-saved">
         <div class="dl-title">
@@ -24,7 +25,11 @@
             <a class="dl-switch__item {{ $savedType === 1 ? 'active' : '' }}" role="tab" href="{{ route('dashboard.blogs.followings', ['type' => 1]) }}">پست های ذخیره شده کاربران</a>
         </div>
 
-        <div class="dl-grid dl-grid--articles" id="dlSavedGrid"></div>
+        @if($savedType === 1)
+            <div class="dl-feed dash-center-col" id="dlSavedGrid"></div>
+        @else
+            <div class="dl-grid dl-grid--articles" id="dlSavedGrid"></div>
+        @endif
         <div class="dl-pager" id="dlSavedPager"></div>
     </div>
 
@@ -32,6 +37,10 @@
 @endsection
 @section('script')
     @include('frontend.dashboard.partials.dl-pager-script')
+    @if($savedType === 1)
+        @include('frontend.dashboard.partials.post-interactions-script')
+        @include('frontend.dashboard.partials.audio-player-script')
+    @endif
     <script>
         var savedData = {page: 1, type: {{ $savedType }}, s: @json((string) $requestData->get('s', ''))};
         var savedType = '{{ morphName(\App\Models\BlogPost::class) }}';
@@ -64,10 +73,23 @@
         function loadSaved() {
             $('.dl-saved').addClass('loading');
             $.ajax({
-                url: `{{ route('dashboard.blogs.followings.ajax') }}`,
+                url: savedData.type === 1 ? `{{ route('dashboard.posts.saved.ajax') }}` : `{{ route('dashboard.blogs.followings.ajax') }}`,
                 type: 'GET',
                 data: savedData,
                 success: function (response) {
+                    if (savedData.type === 1) {
+                        if (!response.html) {
+                            if (savedData.page > 1) { savedData.page = 1; return loadSaved(); }
+                            $('#dlSavedGrid').html('<div class="dl-table__empty">پستی یافت نشد</div>');
+                            $('#dlSavedPager').html('');
+                        } else {
+                            $('#dlSavedGrid').html(response.html);
+                            if (window.initAudioPlayers) { window.initAudioPlayers(); }
+                            dlPagination('#dlSavedPager', response.currentPage, response.perPage, response.countAll);
+                        }
+                        $('.dl-saved').removeClass('loading');
+                        return;
+                    }
                     var list = response.blogs ? Object.values(response.blogs) : [];
                     if (!list.length) {
                         if (savedData.page > 1) { savedData.page = 1; return loadSaved(); }
@@ -110,6 +132,13 @@
                     });
                 }
             });
+        });
+
+        // unsaving a post from the feed drops it from this list
+        $(document).ajaxSuccess(function (e, xhr, opts) {
+            if (savedData.type === 1 && opts.url === `{{ route('api.save') }}` && xhr.responseJSON && xhr.responseJSON.ok) {
+                setTimeout(loadSaved, 400);
+            }
         });
 
         $('#dlSavedSearchBtn').on('click', function () {

@@ -1087,6 +1087,17 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
 }
 
 // ---------- Responsive ----------
+// Saved user posts tab: posts-feed partial in a centred 776px column (358px on mobile)
+.dl-feed {
+    width: 100%;
+    max-width: 776px;
+    margin: 0 auto;
+    flex: none;
+
+    .posts-feed-wrapper { margin-top: 0 !important; padding: 0; }
+    .feed-post-card { margin: 0 auto 16px; }
+}
+
 @media (max-width: 767.98px) {
     .dl-surface { border-radius: 24px; }
 
@@ -1095,6 +1106,8 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
     .dl-table__cell--date { display: none; }
 
     .dl-switch { display: flex; width: 100%; &__item { flex: 1 1 0; white-space: normal; text-align: center; height: auto; min-height: 33px; } }
+
+    .dl-feed { max-width: 358px; }
 
     .dl-modal { max-width: 326px; &__actions .dl-btn { padding: 0 12px; } }
 }
