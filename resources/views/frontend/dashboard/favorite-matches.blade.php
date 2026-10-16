@@ -1,159 +1,141 @@
 @inject('requestData', 'Illuminate\Http\Request')
 @extends('frontend.dashboard.layouts.master')
 @section('title','مسابقات دنبال شده')
+@section('body-class','dl-layout')
 @section('content')
-    <style>
-        .tab-title__item {
-            margin-left: 29px;
-        }
-
-        .tab-title .active {
-            /*border-bottom: 2px solid #dd293f;*/
-            color: #dd293f;
-        }
-
-        .message-body__header {
-            flex-wrap:wrap;
-            font-size: 14px;
-            font-weight: 700;
-            margin-left: 29px;
-            padding-bottom: 32px;
-            transition: all .3s ease-in;
-            color: #959ea6;
-            font-weight: 700;
-        }
-    </style>
-
-    <div class="favorite-matches-body">
-        <div class="message-body__header">
-            <div class="message-body__header-title">مسابقات مورد علاقه</div>
-            <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
-                <div class="tab-title"
-                     style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('status')==0  ?  "active" : "" }}  ">
-                        <a href="{{route('dashboard.competitions.followings', ['status' => 0])}}">همه </a>
-                    </div>
-                    @foreach(config('app.competitionStatuses') as $type)
-                        @if($type['status_id'] <6 )
-                            <div class="tab-title__item {{ $requestData->get('status')==$type['status_id']  ?  "active" : "" }}  ">
-                                <a href="{{route('dashboard.competitions.followings', ['status' => $type['status_id']])}}">{{@$type['name']}} </a>
-                            </div>
-                        @endif
-                    @endforeach
+    <div class="dl-page dl-follow">
+        <div class="dl-surface">
+            <div class="dl-title">
+                <h4 class="dl-title__text dl-title__text--lg">
+                    <span class="dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-heart-tick.svg') }}')"></span>
+                    مسابقات دنبال شده
+                </h4>
+                <div class="dl-title__tools">
+                    <button type="button" class="dl-text-btn" id="dlFollowRemoveAll" hidden>
+                        <span class="dl-ico" style="--s:16px;--ico:url('{{ asset('assets/img/icons/dl-delete.svg') }}')"></span>
+                        حذف همه
+                    </button>
+                    <form action="" method="GET" class="dl-search">
+                        <button type="button" class="dl-icon-btn" aria-label="جستجو" id="dlFollowSearchBtn">
+                            <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
+                        </button>
+                        <input type="search" name="s" class="dl-search__input" id="dlFollowSearch" value="{{ $requestData->get('s') }}" placeholder="جستجو" aria-label="جستجو در مسابقات دنبال شده">
+                    </form>
                 </div>
             </div>
-            <div class="message-body__header-search">
-                <form action="">
-                    <label>
-                        <input class="message-search__input" value="{{$requestData->get('s') ?? "" }}" name="s"
-                               type="search" placeholder="جستجو">
-                    </label>
-                    <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
-                </form>
-            </div>
-        </div>
 
-        <div class="favorite-matches-body__header">
-            <div class="favorite-header__right">
-                <span>مسابقات مورد علاقه</span>
-            </div>
-            <div class="favorite-header__left unfollowEvent"
-                 data-type="{{morphName(\App\Models\Competition\Competition::class)}}"></div>
+            <div class="dl-grid" id="dlFollowGrid"></div>
+            <div class="dl-pager" id="dlFollowPager"></div>
         </div>
-        <div class="favorite-matches-body__main"></div>
-        <div class="favorite-matches-body__pagination"></div>
     </div>
+
+    @include('frontend.dashboard.partials.dl-confirm-modal')
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.dl-pager-script')
     <script>
-        let followingData = {'page': 1}
-        $(document).ready(function () {
-            ajaxFollowings();
-        });
+        var followData = {page: 1, status: {{ (int) $requestData->get('status', 0) }}, s: @json((string) $requestData->get('s', ''))};
+        var followType = '{{ morphName(\App\Models\Competition\Competition::class) }}';
+        var ICON = {
+            wifi: `{{ asset('assets/img/icons/dl-wifi.svg') }}`,
+            people: `{{ asset('assets/img/icons/dl-people.svg') }}`,
+            game: `{{ asset('assets/img/icons/dl-game.svg') }}`,
+            del: `{{ asset('assets/img/icons/dl-delete.svg') }}`
+        };
 
-        $(document).on('click', '.favorite-matches-body__pagination li[data-page]', function () {
-            //Paginate Followings
-            $('.favorite-matches-body').addClass('loading');
-            followingData.page = $(this).data('page');
-            ajaxFollowings();
-        }).on('click', '.unfollowEvent', function () {
-            $('.favorite-matches-body').addClass('loading');
-            ajaxFollowings();
-        });
+        function esc(v) { return $('<div>').text(v == null ? '' : v).html(); }
+        function ico(url, size) { return '<span class="dl-ico" style="--s:' + size + 'px;--ico:url(\'' + url + '\')"></span>'; }
 
-        function ajaxFollowings() {
-            followingData.status = {{$requestData->get('status') ?? 0 }};
-            followingData.s = "{{$requestData->get('s') ?? 0 }} ";
+        function cardHtml(c) {
+            var price = c.price > 0 ? Number(c.price).toLocaleString('en-US') : 'رایگان';
+            return '<article class="dl-game">' +
+                '<a class="dl-game__cover" href="' + esc(c.url) + '">' +
+                '<img src="' + esc(c.thumbnail) + '" alt="' + esc(c.title) + '" loading="lazy" onerror="this.style.display=\'none\'">' +
+                '<span class="dl-game__tag">' + (c.isOnline ? ico(ICON.wifi, 12) : '') + (c.isOnline ? 'آنلاین' : 'حضوری') + '</span>' +
+                '</a>' +
+                '<a class="dl-game__title" href="' + esc(c.url) + '">' + esc(c.title) + '</a>' +
+                '<div class="dl-game__info">' +
+                '<span class="dl-game__meta dl-game__meta--game">' + ico(ICON.game, 16) + '<span>' + esc(c.game.name) + '</span></span>' +
+                '<span class="dl-game__meta dl-game__meta--people"><span>' + c.filledCapacity + '/' + c.capacity + '</span>' + ico(ICON.people, 16) + '</span>' +
+                '</div>' +
+                '<div class="dl-game__foot">' +
+                '<div class="dl-game__row">' +
+                '<span class="dl-game__price"><span>' + price + '</span>' + (c.price > 0 ? '<small>تومان</small>' : '') + '</span>' +
+                '<span class="dl-game__date">' + esc(c.startAt) + '</span>' +
+                '</div>' +
+                '<div class="dl-game__divider"></div>' +
+                '<div class="dl-game__actions">' +
+                '<a class="dl-game__more" href="' + esc(c.url) + '">مشاهده جزئیات</a>' +
+                '<button type="button" class="dl-text-btn dl-text-btn--danger dl-follow-remove" data-id="' + c.id + '" data-title="' + esc(c.title) + '">' + ico(ICON.del, 16) + 'حذف</button>' +
+                '</div></div></article>';
+        }
 
-            ajaxLoadingTab(`.favorite-matches-body__main`);
+        function loadFollowings() {
+            $('.dl-follow .dl-surface').addClass('loading');
             $.ajax({
-                url: `{{route('dashboard.competitions.followings.ajax')}}`,
-                type: "GET",
-                data: followingData,
+                url: `{{ route('dashboard.competitions.followings.ajax') }}`,
+                type: 'GET',
+                data: followData,
                 success: function (response) {
-                    let html = '';
-                    if (response.competitions.length > 0) {
-                        response.competitions.forEach(function (competition) {
-                            html += `<div class="favorite-matches__item">
-                                        <a href="${competition.url}"><img src="${competition.thumbnail}" alt="${competition.title}" class="favorite-matches__item-img"></a>
-                                        <div class="favorite-matches__item-publisher">
-                                            <a href="${competition.creator.url}">
-                                                <img src="${competition.creator.avatar}" alt="${competition.creator.displayName}" class="publisher__match-icon">
-                                            </a>
-                                            <div class="publisher__match-info">
-                                                <a href="${competition.url}" class="publisher__match-name">${competition.title}</a>
-                                                <a href="${competition.creator.url}" class="publisher__match-id">${competition.creator.displayName}</a>
-                                            </div>
-                                        </div>
-                                        <div class="favorite-matches__item-info">
-                                            <ul class="info__list">
-                                                <li class="info__list-item">
-                                                    <span class="info__list-item-right">بازی</span>
-                                                    <a href="${competition.game.url}" class="info__list-item-left">${competition.game.name}</a>
-                                                </li>
-                                                <li class="info__list-item">
-                                                    <span class="info__list-item-right">تاریخ شروع</span>
-                                                    <span class="info__list-item-left">${competition.startAt}</span>
-                                                </li>
-                                                <li class="info__list-item">
-                                                    <span class="info__list-item-right">
-                                                        ظرفیت کلی : <b>${competition.capacity}</b> نفر
-                                                    </span>
-                                                        <span class="info__list-item-left">
-                                                        ${competition.remainingCapacity !== 0 ? competition.remainingCapacity < competition.capacity ? `باقی مانده : <b>${competition.remainingCapacity}</b> نفر` : `ظرفیت تکمیل` : `ظرفیت خالی`}
-                                                    </span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <div class="favorite-matches__item-footer">
-                                            <hr>
-                                            <div class="favorite-matches__item-footer-links">
-                                                <a data-type="${response.type}" data-id="${competition.id}" class="trash-link unfollowEvent"><span class="icon-trash"></span></a>
-                                                <a href="${competition.url}" class="more-link"><span>مشاهده توضیحات</span></a>
-                                            </div>
-                                        </div>
-                                    </div>`;
-                        });
-                        generatePagination('.favorite-matches-body__pagination', response.currentPage, response.perPage, response.countAll);
-                        $(`.favorite-matches-body__main`).html(html);
-                        $(`.favorite-header__left`).html(`<span>حذف همه</span><span class="icon icon-trash"></span>`);
+                    var list = response.competitions || [];
+                    if (!list.length) {
+                        if (followData.page > 1) { followData.page = 1; return loadFollowings(); }
+                        $('#dlFollowGrid').html('<div class="dl-table__empty" style="grid-column:1/-1">مسابقه‌ای دنبال نشده است</div>');
+                        $('#dlFollowPager').html('');
+                        $('#dlFollowRemoveAll').prop('hidden', true);
                     } else {
-                        if (followingData.page > 1) {
-                            followingData.page = 1;
-                            ajaxFollowings();
-                        } else {
-                            $(`.favorite-matches-body__main`).html($('.empty-container').html());
-                            $(`.favorite-header__left`).html('');
-                            $(`.favorite-matches-body__pagination`).html('');
-                        }
+                        $('#dlFollowGrid').html(list.map(cardHtml).join(''));
+                        dlPagination('#dlFollowPager', response.currentPage, response.perPage, response.countAll);
+                        $('#dlFollowRemoveAll').prop('hidden', false);
                     }
-                    $('.favorite-matches-body').removeClass('loading');
+                    $('.dl-follow .dl-surface').removeClass('loading');
                 },
                 error: function (xhr) {
                     showError(xhr.status);
-                    $('.favorite-matches-body').removeClass('loading');
+                    $('.dl-follow .dl-surface').removeClass('loading');
                 }
             });
         }
+
+        function unfollow(payload) {
+            $('.dl-follow .dl-surface').addClass('loading');
+            $.ajax({
+                url: `{{ route('api.unfollow') }}`,
+                type: 'POST',
+                data: payload,
+                success: function (response) { showDashToast(response.ok ? 'success' : 'error', response.msg); },
+                error: function (xhr) { showError(xhr.status); },
+                complete: loadFollowings
+            });
+        }
+
+        $(document).ready(loadFollowings);
+
+        $(document).on('click', '#dlFollowPager li[data-page]:not(.disabled)', function () {
+            followData.page = $(this).data('page');
+            loadFollowings();
+        });
+
+        $(document).on('click', '.dl-follow-remove', function () {
+            var id = $(this).data('id');
+            window.dlConfirm({
+                text: 'آیا از حذف «' + $(this).data('title') + '» از لیست مسابقات دنبال شده مطمئنید؟',
+                icon: `{{ asset('assets/img/icons/dl-delete.svg') }}`,
+                onConfirm: function () { unfollow({type: followType, id: id}); }
+            });
+        });
+
+        $('#dlFollowRemoveAll').on('click', function () {
+            window.dlConfirm({
+                text: 'آیا از حذف همه مسابقات از لیست مسابقات دنبال شده مطمئنید؟',
+                icon: `{{ asset('assets/img/icons/dl-delete.svg') }}`,
+                onConfirm: function () { unfollow({type: followType}); }
+            });
+        });
+
+        $('#dlFollowSearchBtn').on('click', function () {
+            var $i = $('#dlFollowSearch');
+            if ($i.is(':focus') || !$i.val()) { $i.focus(); } else { $i.closest('form').trigger('submit'); }
+        });
     </script>
 @endsection

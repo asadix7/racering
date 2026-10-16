@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Validator;
 
 class AwardsController extends Controller
 {
-    private const AWARDS_PER_PAGE = 4;
+    private const AWARDS_PER_PAGE = 9;
 
     //Get Authenticated User
     private User $user;
@@ -29,8 +29,25 @@ class AwardsController extends Controller
     // My Awards
     public function myAwards()
     {
+        $medals = Medal::whereHas('participant', function ($query) {
+            $query->where('participant_type', 'user')
+                ->where('participant_id', auth()->id());
+        })
+            ->where('has_prize', 1)
+            ->with('competition.gameAw')
+            ->get();
+
+        $games = $medals->pluck('competition.gameAw')->filter()->unique('id')
+            ->map(fn ($game) => ['id' => $game->id, 'name' => $game->name('fa')])
+            ->values();
+
+        $years = $medals->map(fn ($medal) => (int) verta($medal->created_at)->year)
+            ->unique()->sortDesc()->values();
+
         return view('frontend.dashboard.awards', [
-            'user' => auth()->user(),
+            'user'  => auth()->user(),
+            'games' => $games,
+            'years' => $years,
         ]);
     }
 
@@ -42,13 +59,16 @@ class AwardsController extends Controller
             'type' => ['integer'],
         ]);
         $result = [];
+        $res    = [];
         if ($validator->fails()) {
             $result['ok']  = false;
             $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
         } else {
             $result['currentPage'] = $page = $request->has('page') ? (int)$request->get('page') : 1;
             $rank                  = (int)$request->get('type', 0 );
-            $game_name             = $request->get('s', null);
+            $game_id               = (int)$request->get('game', 0);
+            $year                  = (int)$request->get('year', 0);
+            $search                = trim((string)$request->get('q', ''));
 
             $result['perPage'] = self::AWARDS_PER_PAGE;
             $skip              = ($page * self::AWARDS_PER_PAGE) - self::AWARDS_PER_PAGE;
@@ -68,11 +88,21 @@ class AwardsController extends Controller
                 ->when($placement > 0, function ($query) use ($placement) {
                     $query->where('placement', $placement);
                 })
-                ->when($game_name, function ($query) use ($game_name) {
-
-                    $query->whereHas('participant.competition.gameRelation', function ($query) use ($game_name) {
-                        $query->where('title', 'LIKE', "%$game_name%");
+                ->when($game_id > 0, function ($query) use ($game_id) {
+                    $query->whereHas('competition', function ($query) use ($game_id) {
+                        $query->where('game_id', $game_id);
                     });
+                })
+                ->when($search !== '', function ($query) use ($search) {
+                    $query->whereHas('competition', function ($query) use ($search) {
+                        $query->where('title', 'LIKE', "%$search%");
+                    });
+                })
+                ->when($year > 0, function ($query) use ($year) {
+                    $from = \Hekmatinasser\Verta\Verta::getGregorian($year, 1, 1);
+                    $to   = \Hekmatinasser\Verta\Verta::getGregorian($year + 1, 1, 1);
+                    $query->where('created_at', '>=', sprintf('%04d-%02d-%02d', ...$from))
+                        ->where('created_at', '<', sprintf('%04d-%02d-%02d', ...$to));
                 })
                 ->with(['participant','competition'])
                 ->latest();
@@ -81,65 +111,29 @@ class AwardsController extends Controller
 
             $result['countAll'] = (clone $awardsQuery)->count();
 
-            $aw = $awardsQuery->skip($skip)->take(self::AWARDS_PER_PAGE)->get()->reject(function ($award) {
-                return is_null($award->participant);
-            });
+            $awards = $awardsQuery->with('competition.gameAw')->skip($skip)->take(self::AWARDS_PER_PAGE)->get()
+                ->reject(fn ($award) => is_null($award->competition));
 
-
-            // $sql = $awards->toSql();
-
-
-            $res = [];
-            foreach ($aw as $award) {
-                /** @var MatchModelTrait $match */
-                $match = $award->participant->matches()->latest()->first();
-                $host  = $match->host;
-                $guest   = $match->guest;
-                $competition = $match->competition;
-                $creator     = $competition->creatorAw;
-                $game        = $competition->gameAw;
-
-                $res[]       = [
-                    'host' => [
-                        'id'              => $host->id,
-                        'displayName'     => $host->displayName(),
-                        'avatar'          => $host->user->avatar('xs'),
-                        'username'        => $host->user->username,
-                        'url'             => $host->user->url(),
-                        'score'           => $match->host_score + 1,
-                        'competitionRank' => '', //$competition->playerData($host)->get('rank'),
-                        'hasTick'         => $host->user->blueTick(),
-                        'placement'       => $host->placement,
-                    ],
-                    'guest' => [
-                        'id'              => $guest->id,
-                        'displayName'     => $guest->displayName(),
-                        'avatar'          => $guest->user->avatar('xs'),
-                        'username'        => $guest->user->username,
-                        'url'             => $guest->user->url(),
-                        'score'           => $match->guest_score + 1,
-                        'competitionRank' => '', //$competition->playerData($guest)->get('rank'),
-                        'hasTick'         => $guest->user->blueTick(),
-                        'placement'       => $guest->placement,
-                    ],
+            foreach ($awards as $award) {
+                $competition = $award->competition;
+                $res[] = [
+                    'id'        => $award->id,
+                    'placement' => (int) $award->placement,
                     'competition' => [
-                        'id'      => $competition->id,
-                        'title'   => $competition->title,
-                        'creator' => [
-                            'displayName' => $creator->displayName(false),
-                            'avatar'      => $creator->avatar('xs'),
-                            'url'         => $creator->url(),
-                        ],
-                        'url'  => $competition->url(),
-                        'game' => $game->name('fa'),
-                        'type' => $competition->type(),
+                        'id'           => $competition->id,
+                        'title'        => $competition->title,
+                        'url'          => $competition->url(),
+                        'thumbnail'    => $competition->thumbnail(),
+                        'game'         => optional($competition->gameAw)->name('fa'),
+                        'participants' => $competition->filledCapacity(),
                     ],
-                    'startAt' => \verta($match->start_at)->format('Y.n.j H:i'),
+                    'user' => [
+                        'displayName' => $this->user->displayName(),
+                        'avatar'      => $this->user->avatar('sm'),
+                    ],
                 ];
             }
         }
-
-
 
         $result['awards'] = $res;
         return json_encode($result);

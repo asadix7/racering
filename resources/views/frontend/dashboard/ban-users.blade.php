@@ -1,138 +1,113 @@
 @inject('requestData', 'Illuminate\Http\Request')
 @extends('frontend.dashboard.layouts.master')
 @section('title','محرومیت ها')
+@section('body-class','dl-layout dl-wide')
 @section('content')
-    <style>
-        .tab-title__item{
-
-            margin-left: 29px;
-
-        }
-        .tab-title .active{
-            /*border-bottom: 2px solid #dd293f;*/
-            color: #dd293f;
-        }
-        .message-body__header{
-            font-size: 14px;
-            font-weight: 700;
-            margin-left: 29px;
-            padding-bottom: 32px;
-            transition: all .3s ease-in;
-            color: #959ea6;
-            font-weight: 700;
-        }
-
-
-    </style>
-    <div class="favorite-matches-body">
-
-        <div class="message-body__header">
-            <div class="message-body__header-title">محرومیت ها </div>
-            <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
-                <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('type')==0  ?  "active" : "" }}  "  >
-                        <a href="{{route('dashboard.banUsers', ['type' => 0])}}">محروم کردید  </a>
-                    </div>
-                    <div class="tab-title__item {{ $requestData->get('type')==1  ?  "active" : "" }}"   >
-                        <a href="{{route('dashboard.banUsers', ['type' => 1])}}">محروم شدید توسط  </a>
-                    </div>
-                </div>
-            </div>
-            <div class="message-body__header-search">
-
-                <form action="">
-                    <input type="hidden" value="{{ $requestData->get('type') ?? 0 }}" name="type">
-                    <label>
-                        <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
-                    </label>
-                    <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
+    @php($banType = (int) $requestData->get('type', 0))
+    <div class="dl-page dl-bans">
+        <div class="dl-surface">
+            <div class="dl-title">
+                <h4 class="dl-title__text">لیست محرومان</h4>
+                <form action="" method="GET" class="dl-title__tools dl-search">
+                    <input type="hidden" name="type" value="{{ $banType }}">
+                    <button type="button" class="dl-icon-btn" aria-label="جستجو" id="dlBanSearchBtn">
+                        <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
+                    </button>
+                    <input type="search" name="s" class="dl-search__input" id="dlBanSearch" value="{{ $requestData->get('s') }}" placeholder="جستجو" aria-label="جستجو در لیست محرومان">
                 </form>
-
             </div>
 
+            <div class="dl-switch" role="tablist">
+                <a class="dl-switch__item {{ $banType === 0 ? 'active' : '' }}" role="tab" href="{{ route('dashboard.banUsers', ['type' => 0]) }}">محروم کردید</a>
+                <a class="dl-switch__item {{ $banType === 1 ? 'active' : '' }}" role="tab" href="{{ route('dashboard.banUsers', ['type' => 1]) }}">محروم شدید توسط</a>
+            </div>
+
+            <div class="dl-table">
+                <div class="dl-table__head">
+                    <div class="dl-table__cell dl-table__cell--grow">نام کاربر</div>
+                    <div class="dl-table__cell dl-table__cell--date">تاریخ محرومیت</div>
+                    @if($banType === 0)
+                        <div class="dl-table__cell">عملیات</div>
+                    @endif
+                </div>
+                <div class="dl-table__body" id="dlBanRows"></div>
+            </div>
+
+            <div class="dl-pager" id="dlBanPager"></div>
         </div>
-
-
-        <div class="favorite-matches-body__main following-users-body__main"></div>
-        <div class="favorite-matches-body__pagination"></div>
     </div>
+
+    @include('frontend.dashboard.partials.dl-confirm-modal')
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.dl-pager-script')
     <script>
-        let followingData = {'page': 1}
-        $(document).ready(function(){
-            ajaxFollowings();
-        });
+        var banData = {page: 1, type: {{ $banType }}, s: @json((string) $requestData->get('s', ''))};
+        var banHasActions = {{ $banType === 0 ? 'true' : 'false' }};
 
-        $(document).on('click','.favorite-matches-body__pagination li[data-page]',function(){
-            //Paginate Followings
-            $('.favorite-matches-body').addClass('loading');
-            followingData.page = $(this).data('page');
-            ajaxFollowings();
-        }).on('click','.unfollowEvent, .toggleFollowEvent',function (){
-            $('.favorite-matches-body').addClass('loading');
-            ajaxFollowings();
-        });
+        function dlEsc(v) {
+            return $('<div>').text(v == null ? '' : v).html();
+        }
 
-        function ajaxFollowings(){
-
-            followingData.type = {{$requestData->get('type',0 ) }}
-            followingData.s = "{{$requestData->get('s',"") }}"
-
-
-            ajaxLoadingTab(`.favorite-matches-body__main`);
+        function loadBans() {
+            $('.dl-bans .dl-surface').addClass('loading');
             $.ajax({
-                url: `{{route('dashboard.banUsers.ajax')}}`,
-                type: "GET",
-                data: followingData,
-                success: function (response){
-                    let html = '';
-                    if (response.users.length > 0){
-                        response.users.forEach(function(user){
+                url: `{{ route('dashboard.banUsers.ajax') }}`,
+                type: 'GET',
+                data: banData,
+                success: function (response) {
+                    var html = '';
+                    (response.users || []).forEach(function (user, i) {
+                        var tip = [user.reason ? 'دلیل: ' + user.reason : ''].filter(Boolean).join(' - ');
+                        if (i) html += '<div class="dl-table__line"></div>';
+                        html += '<div class="dl-table__row" title="' + dlEsc(tip) + '">' +
+                            '<div class="dl-table__cell dl-table__cell--grow">' +
+                            '<a class="dl-table__user" href="' + dlEsc(user.url) + '">' +
+                            '<img src="' + dlEsc(user.avatar) + '" alt="' + dlEsc(user.displayName) + '" onerror="this.src=\'/assets/img/default.jpg\'">' +
+                            '<span>' + dlEsc(user.displayName) + '</span></a></div>' +
+                            '<div class="dl-table__cell dl-table__cell--date">' + dlEsc(user.date) + '</div>' +
+                            (banHasActions ?
+                                '<div class="dl-table__cell">' + (user.removeLink ?
+                                    '<button type="button" class="dl-btn dl-btn--primary dl-unban" data-href="' + dlEsc(user.removeLink) + '" data-name="' + dlEsc(user.displayName) + '">حذف از لیست</button>' : '') +
+                                '</div>' : '') +
+                            '</div>';
+                    });
 
-                            removeBtn = user.removeLink ? `<a href="${user.removeLink}">لغو محرومیت</a>` : "" ;
-
-                            html += `<div class="rankings-game-item">
-                                        <span class="rankings-game-item__like toggleFollowEvent active" data-type="${response.type}" data-id="${user.id}"><i class="icon-heart1"></i></span>
-                                        <div class="rankings-game-item__pic">
-                                            <a href="${user.url}"><img src="${user.avatar}" alt="${user.displayName}" onerror="this.src='/assets/img/default.jpg'"></a>
-                                        </div>
-                                        <div class="rankings-game-item__title">
-                                            <a href="${user.url}">${user.displayName}</a>
-                                            <a href="${user.url}">${user.username}@</a>
-                                        </div>
-                                        <div class="rankings-game-item__more">
-                                            <label style="color: #545b62;" class="font-weight-bold"> تورنومنت  : ${user.competition}<p>
-                                            <label>   زمان : ${user.date}<p>
-                                        </div>
-                                        <p> دلیل  : ${user.reason}<p>
-
-                                        <div class="rankings-game-item__more">
-                                            ${removeBtn}
-                                            <a href="${user.url}">مشاهده پروفایل</a>
-                                        </div>
-                                </div>`;
-                        });
-                        generatePagination('.favorite-matches-body__pagination',response.currentPage,response.perPage,response.countAll);
-                        $(`.favorite-matches-body__main`).html(html);
-                        $(`.favorite-header__left`).html(`<span>حذف همه</span><span class="icon icon-trash"></span>`);
-                    }else {
-                        if(followingData.page > 1){
-                            followingData.page = 1;
-                            ajaxFollowings();
-                        }else {
-                            $(`.favorite-matches-body__main`).html($('.empty-container').html());
-                            $(`.favorite-header__left`).html('');
-                            $(`.favorite-matches-body__pagination`).html('');
-                        }
+                    if (!html) {
+                        if (banData.page > 1) { banData.page = 1; return loadBans(); }
+                        html = '<div class="dl-table__empty">موردی یافت نشد</div>';
+                        $('#dlBanPager').html('');
+                    } else {
+                        dlPagination('#dlBanPager', response.currentPage, response.perPage, response.countAll);
                     }
-                    $('.favorite-matches-body').removeClass('loading');
+                    $('#dlBanRows').html(html);
+                    $('.dl-bans .dl-surface').removeClass('loading');
                 },
-                error: function (xhr){
+                error: function (xhr) {
                     showError(xhr.status);
-                    $('.favorite-matches-body').removeClass('loading');
+                    $('.dl-bans .dl-surface').removeClass('loading');
                 }
             });
         }
+
+        $(document).ready(loadBans);
+
+        $(document).on('click', '#dlBanPager li[data-page]:not(.disabled)', function () {
+            banData.page = $(this).data('page');
+            loadBans();
+        });
+
+        $(document).on('click', '.dl-unban', function () {
+            var href = $(this).data('href');
+            window.dlConfirm({
+                text: 'آیا از خارج کردن ' + $(this).data('name') + ' از لیست محروم‌ها مطمئنید؟',
+                onConfirm: function () { window.location.href = href; }
+            });
+        });
+
+        $('#dlBanSearchBtn').on('click', function () {
+            var $i = $('#dlBanSearch');
+            if ($i.is(':focus') || !$i.val()) { $i.focus(); } else { $i.closest('form').trigger('submit'); }
+        });
     </script>
 @endsection

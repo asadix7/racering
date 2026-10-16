@@ -106,6 +106,7 @@ class UserBansController extends Controller
 
 
             $result['type'] = $type;
+            $result['countAll'] = (clone $users)->get()->count();
             $result['users'] = $users->skip($skip)->take(self::FOLLOWING_PER_PAGE)
                 ->get()->map(function ($row) use($type_show) {
                     /**  @var Competition $competition

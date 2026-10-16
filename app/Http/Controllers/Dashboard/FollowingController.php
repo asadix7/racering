@@ -112,6 +112,9 @@ class FollowingController extends Controller
                     'startAt'           => verta($competition->start_at)->format('Y/n/j'),
                     'capacity'          => $competition->capacity,
                     'remainingCapacity' => $competition->remainingCapacity(),
+                    'filledCapacity'    => $competition->filledCapacity(),
+                    'isOnline'          => (bool) $competition->is_online,
+                    'price'             => (int) $competition->entry_price,
                 ];
             });
         }
@@ -217,6 +220,10 @@ class FollowingController extends Controller
                         'url'         => $creator->url(),
                     ],
                     'created_at' => verta($blog->created_at)->format('Y/n/j'),
+                    'ago'        => verta($blog->created_at)->formatDifference(),
+                    'category'   => optional($blog->categories()->first())->name,
+                    'readingTime' => $blog->readingTime(),
+                    'views'      => visits($blog)->count(),
                 ];
             });
         }

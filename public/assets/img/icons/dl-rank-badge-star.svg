@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20.4444" height="20.4444" viewBox="0 0 20.4444 20.4444" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 5">
+<path id="Mask Copy 24" d="M9.17727 0.759202C9.80036 0.306502 10.6441 0.306501 11.2672 0.759202L18.8992 6.30418C19.5223 6.75688 19.783 7.55931 19.545 8.2918L16.6298 17.2638C16.3918 17.9962 15.7092 18.4922 14.9391 18.4922H5.50538C4.7352 18.4922 4.05261 17.9962 3.81461 17.2638L0.899447 8.2918C0.661448 7.55931 0.922174 6.75688 1.54526 6.30418L9.17727 0.759202Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_285)" stroke-width="0.444444" stroke="#FEFFFF" stroke-opacity="0.2"/>
+<mask id="mask0_0_285" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="20" height="19">
+<path id="Mask Copy 24_2" d="M9.17727 0.759202C9.80036 0.306502 10.6441 0.306501 11.2672 0.759202L18.8992 6.30418C19.5223 6.75688 19.783 7.55931 19.545 8.2918L16.6298 17.2638C16.3918 17.9962 15.7092 18.4922 14.9391 18.4922H5.50538C4.7352 18.4922 4.05261 17.9962 3.81461 17.2638L0.899447 8.2918C0.661448 7.55931 0.922174 6.75688 1.54526 6.30418L9.17727 0.759202Z" fill-rule="evenodd" clip-rule="evenodd" fill="white" stroke-width="0.444444" stroke="white"/>
+</mask>
+<g mask="url(#mask0_0_285)">
+<path id="Mask Copy 4" d="M11.1366 0.938985C10.5914 0.542872 9.8531 0.542872 9.3079 0.938985L1.67589 6.48396C1.13069 6.88008 0.902555 7.5822 1.1108 8.22313L4.02597 17.1951C4.23422 17.836 4.83149 18.27 5.50539 18.27H14.9391C15.613 18.27 16.2102 17.836 16.4185 17.1951L19.3337 8.22313C19.5419 7.5822 19.3138 6.88008 18.7686 6.48396L11.1366 0.938985Z" stroke-width="0.444444" stroke-linecap="round" stroke="#94B4BD"/>
+<path id="Path" d="M16.4185 17.1951L19.3336 8.22313" stroke-width="0.444444" stroke-linecap="round" stroke="#B1CDD0"/>
+<path id="Path_2" d="M1.11079 8.22313L4.02596 17.1951" stroke-width="0.444444" stroke-linecap="round" stroke="#B1CDD0"/>
+<path id="Mask Copy 11" d="M19.3337 8.22313C19.5419 7.5822 19.3138 6.88008 18.7686 6.48396L11.1366 0.938985C10.5914 0.542872 9.8531 0.542872 9.3079 0.938985L1.67589 6.48396C1.13069 6.88008 0.902555 7.5822 1.1108 8.22313" stroke-width="0.444444" stroke-linecap="round" stroke="#C3E6E7"/>
+<path id="Mask Copy 12" opacity="0.4" d="M11.1366 0.938985C10.5914 0.542872 9.8531 0.542872 9.3079 0.938985L1.67589 6.48396" stroke-width="0.444444" stroke-linecap="round" stroke="#E5FEFF"/>
+<path id="Mask Copy 13" d="M9.30789 0.938978L7.39989 2.32522" stroke-width="0.444444" stroke-linecap="round" stroke="white"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_285" x1="0" y1="0" x2="0" y2="20.4444" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C4ECEB"/>
+<stop offset="1" stop-color="#A7BCC1"/>
+</linearGradient>
+</defs>
+</svg>

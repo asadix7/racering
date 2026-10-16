@@ -1,141 +1,120 @@
 @inject('requestData', 'Illuminate\Http\Request')
 @extends('frontend.dashboard.layouts.master')
 @section('title','پست های ذخیره شده')
+@section('body-class','dl-layout')
 @section('content')
-    <style>
-        .tab-title__item{
+    @php($savedType = (int) $requestData->get('type', 0))
+    <div class="dl-page dl-saved">
+        <div class="dl-title">
+            <h4 class="dl-title__text dl-title__text--lg">
+                <span class="dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-save-2.svg') }}')"></span>
+                پست های ذخیره شده
+            </h4>
+            <form action="" method="GET" class="dl-title__tools dl-search">
+                <input type="hidden" name="type" value="{{ $savedType }}">
+                <button type="button" class="dl-icon-btn" aria-label="جستجو" id="dlSavedSearchBtn">
+                    <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
+                </button>
+                <input type="search" name="s" class="dl-search__input" id="dlSavedSearch" value="{{ $requestData->get('s') }}" placeholder="جستجو" aria-label="جستجو در پست‌های ذخیره شده">
+            </form>
+        </div>
 
-            margin-left: 29px;
+        <div class="dl-switch" role="tablist">
+            <a class="dl-switch__item {{ $savedType === 0 ? 'active' : '' }}" role="tab" href="{{ route('dashboard.blogs.followings', ['type' => 0]) }}">پستهای ذخیره شده بلاگ</a>
+            <a class="dl-switch__item {{ $savedType === 1 ? 'active' : '' }}" role="tab" href="{{ route('dashboard.blogs.followings', ['type' => 1]) }}">پست های ذخیره شده کاربران</a>
+        </div>
 
-        }
-        .tab-title .active{
-            /*border-bottom: 2px solid #dd293f;*/
-            color: #dd293f;
-        }
-        .message-body__header{
-            font-size: 14px;
-            font-weight: 700;
-            margin-left: 29px;
-            padding-bottom: 32px;
-            transition: all .3s ease-in;
-            color: #959ea6;
-            font-weight: 700;
-        }
+        <div class="dl-grid dl-grid--articles" id="dlSavedGrid"></div>
+        <div class="dl-pager" id="dlSavedPager"></div>
+    </div>
 
-
-    </style>
-
-    <div class="favorite-matches-body">
-
-                <div class="message-body__header row">
-                    <div class="message-body__header-title">پست های ذخیره شده</div>
-                    <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
-                        <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                            <div class="tab-title__item {{ $requestData->get('type')==0  ?  "active" : "" }}  "  >
-                                <a href="{{route('dashboard.blogs.followings', ['type' => 0])}}">پست های خودم  </a>
-                            </div>
-                            <div class="tab-title__item {{ $requestData->get('type')==1  ?  "active" : "" }}"   >
-                                <a href="{{route('dashboard.blogs.followings', ['type' => 1])}}">پست های دنبال شوندگان </a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="message-body__header-search col-24 col-lg-6">
-                        <form action="">
-                            <input type="hidden" value="{{ $requestData->get('type') ?? 0 }}" name="type">
-                            <label>
-                                <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
-                            </label>
-                            <button class="message-search__button bg-transparent"  type="submit"><span class="icon-search"></span></button>
-                        </form>
-                    </div>
-
-                </div>
-
-                    <div class="favorite-matches-body__main"></div>
-                    <div class="favorite-matches-body__pagination"></div>
-            </div>
+    @include('frontend.dashboard.partials.dl-confirm-modal')
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.dl-pager-script')
     <script>
-        let followingData = {'page': 1}
-        $(document).ready(function(){
-            ajaxFollowings();
-        });
+        var savedData = {page: 1, type: {{ $savedType }}, s: @json((string) $requestData->get('s', ''))};
+        var savedType = '{{ morphName(\App\Models\BlogPost::class) }}';
+        var ICON = {
+            glass: `{{ asset('assets/img/icons/dl-glass.svg') }}`,
+            eye: `{{ asset('assets/img/icons/dl-eye.svg') }}`,
+            bookmark: `{{ asset('assets/img/icons/dl-bookmark.svg') }}`
+        };
 
-        $(document).on('click','.favorite-matches-body__pagination li[data-page]',function(){
-            //Paginate Followings
-            $('.favorite-matches-body').addClass('loading');
-            followingData.page = $(this).data('page');
-            ajaxFollowings();
-        }).on('click','.unfollowEvent',function (){
-            $('.favorite-matches-body').addClass('loading');
-            ajaxFollowings();
-        });
+        function esc(v) { return $('<div>').text(v == null ? '' : v).html(); }
+        function ico(url, size) { return '<span class="dl-ico" style="--s:' + size + 'px;--ico:url(\'' + url + '\')"></span>'; }
 
-        function ajaxFollowings(){
+        function cardHtml(b) {
+            return '<article class="dl-article">' +
+                '<a class="dl-article__thumb" href="' + esc(b.url) + '"><img src="' + esc(b.thumbnail) + '" alt="' + esc(b.title) + '" loading="lazy"></a>' +
+                (savedData.type === 0 ? '<button type="button" class="dl-article__save dl-saved-remove" aria-label="حذف از ذخیره شده‌ها" data-id="' + b.id + '" data-title="' + esc(b.title) + '">' + ico(ICON.bookmark, 24) + '</button>' : '') +
+                '<div class="dl-article__body"><div class="dl-article__content">' +
+                '<div class="dl-article__label">' +
+                '<span class="dl-article__cat">' + esc(b.category || 'بدون دسته‌بندی') + '</span>' +
+                '<span class="dl-article__read">' + ico(ICON.glass, 16) + '<span>' + esc(b.readingTime) + ' دقیقه</span></span>' +
+                '</div>' +
+                '<h5 class="dl-article__title"><a href="' + esc(b.url) + '">' + esc(b.title) + '</a></h5>' +
+                '</div>' +
+                '<div class="dl-article__meta">' +
+                '<span class="dl-article__stat">' + esc(b.ago) + '</span>' +
+                '<span class="dl-article__stat"><span>' + Number(b.views || 0).toLocaleString('en-US') + '</span>' + ico(ICON.eye, 16) + '</span>' +
+                '</div></div></article>';
+        }
 
-            followingData.type = {{$requestData->get('type') ?? 0 }} ;
-            followingData.s = "{{$requestData->get('s') ?? 0 }}" ;
-
-
-            ajaxLoadingTab(`.favorite-matches-body__main`);
+        function loadSaved() {
+            $('.dl-saved').addClass('loading');
             $.ajax({
-                url: `{{route('dashboard.blogs.followings.ajax')}}`,
-                type: "GET",
-                data: followingData,
-                success: function (response){
-                    let html = '';
-                    if (response.blogs.length > 0){
-                        response.blogs.forEach(function(blog){
-                            html += `<div class="favorite-matches__item">
-                                        <a style="height:110px;display: block" href="${blog.url}"><img src="${blog.thumbnail}" alt="${blog.title}" class="favorite-matches__item-img"></a>
-                                        <div class="favorite-matches__item-publisher">
-                                            <a href="${blog.creator.url}">
-                                                <img src="${blog.creator.avatar}" alt="${blog.creator.displayName}" class="publisher__match-icon">
-                                            </a>
-                                            <div class="publisher__match-info">
-                                                <a href="${blog.url}" class="publisher__match-name">${blog.title}</a>
-                                                <a href="${blog.creator.url}" class="publisher__match-id">${blog.creator.displayName}</a>
-                                            </div>
-                                        </div>
-                                        <div class="favorite-matches__item-info">
-                                            <ul class="info__list">
-
-                                                <li class="info__list-item">
-                                                    <span class="info__list-item-right">تاریخ ایجاد</span>
-                                                    <span class="info__list-item-left">${blog.created_at}</span>
-                                                </li>
-                                            </ul>
-                                        </div>
-                                        <div class="favorite-matches__item-footer">
-                                            <hr>
-                                            <div class="favorite-matches__item-footer-links">
-                                                <a data-type="${response.type}" data-id="${blog.id}" class="trash-link unfollowEvent"><span class="icon-trash"></span></a>
-                                                <a href="${blog.url}" class="more-link"><span>مشاهده توضیحات</span></a>
-                                            </div>
-                                        </div>
-                                    </div>`;
-                        });
-                        generatePagination('.favorite-matches-body__pagination',response.currentPage,response.perPage,response.countAll);
-                        $(`.favorite-matches-body__main`).html(html);
-                        $(`.favorite-header__left`).html(`<span>حذف همه</span><span class="icon icon-trash"></span>`);
-                    }else {
-                        if(followingData.page > 1){
-                            followingData.page = 1;
-                            ajaxFollowings();
-                        }else {
-                            $(`.favorite-matches-body__main`).html($('.empty-container').html());
-                            $(`.favorite-header__left`).html('');
-                            $(`.favorite-matches-body__pagination`).html('');
-                        }
+                url: `{{ route('dashboard.blogs.followings.ajax') }}`,
+                type: 'GET',
+                data: savedData,
+                success: function (response) {
+                    var list = response.blogs ? Object.values(response.blogs) : [];
+                    if (!list.length) {
+                        if (savedData.page > 1) { savedData.page = 1; return loadSaved(); }
+                        $('#dlSavedGrid').html('<div class="dl-table__empty" style="grid-column:1/-1">پستی یافت نشد</div>');
+                        $('#dlSavedPager').html('');
+                    } else {
+                        $('#dlSavedGrid').html(list.map(cardHtml).join(''));
+                        dlPagination('#dlSavedPager', response.currentPage, response.perPage, response.countAll);
                     }
-                    $('.favorite-matches-body').removeClass('loading');
+                    $('.dl-saved').removeClass('loading');
                 },
-                error: function (xhr){
+                error: function (xhr) {
                     showError(xhr.status);
-                    $('.favorite-matches-body').removeClass('loading');
+                    $('.dl-saved').removeClass('loading');
                 }
             });
         }
+
+        $(document).ready(loadSaved);
+
+        $(document).on('click', '#dlSavedPager li[data-page]:not(.disabled)', function () {
+            savedData.page = $(this).data('page');
+            loadSaved();
+        });
+
+        $(document).on('click', '.dl-saved-remove', function () {
+            var id = $(this).data('id');
+            window.dlConfirm({
+                text: 'آیا از حذف «' + $(this).data('title') + '» از پست‌های ذخیره شده مطمئنید؟',
+                icon: `{{ asset('assets/img/icons/dl-delete.svg') }}`,
+                onConfirm: function () {
+                    $('.dl-saved').addClass('loading');
+                    $.ajax({
+                        url: `{{ route('api.unfollow') }}`,
+                        type: 'POST',
+                        data: {type: savedType, id: id},
+                        success: function (response) { showDashToast(response.ok ? 'success' : 'error', response.msg); },
+                        error: function (xhr) { showError(xhr.status); },
+                        complete: loadSaved
+                    });
+                }
+            });
+        });
+
+        $('#dlSavedSearchBtn').on('click', function () {
+            var $i = $('#dlSavedSearch');
+            if ($i.is(':focus') || !$i.val()) { $i.focus(); } else { $i.closest('form').trigger('submit'); }
+        });
     </script>
 @endsection
