@@ -393,6 +393,11 @@ body:not(.light-mode) .blog {
 
     &-overlay h3 {
       @include blog-highlight(20px, 50px, 10px);
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
     }
   }
 

@@ -333,15 +333,20 @@
         background: #F10039;
     }
 
-    .noUi-handle {
+    // Specificity must beat the global .noUi-horizontal / .noUi-txt-dir-rtl handle rules
+    // (cat-tournament.scss), which otherwise turn the handle into a borderless 7×16 bar.
+    .noUi-horizontal .noUi-handle,
+    .noUi-txt-dir-rtl.noUi-horizontal .noUi-handle {
         top: -7px;
-        right: -9px;
+        right: auto;
+        left: -9px;
         width: 18px;
         height: 18px;
         border: 2px solid #F10039;
         border-radius: 50%;
         background: #fff;
         box-shadow: none;
+        cursor: pointer;
 
         &::before,
         &::after {

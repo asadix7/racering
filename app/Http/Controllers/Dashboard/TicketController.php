@@ -101,11 +101,12 @@ class TicketController extends Controller
                 /** @var Ticket $ticket */
 
                 $lastMessage = $ticket->messages()->latest()->first();
+                $category    = $ticket->categories->first();
                 $data        = [
                     'id'          => $ticket->id,
                     'subject'     => $ticket->subject,
                     'url'         => $ticket->url(),
-                    'department'  => $ticket->categories->first()->name ?? '-',
+                    'department'  => $category ? ($category->parent->name ?? $category->name) : '-',
                     'competition' => $ticket->competition_id ? 'AT-' . $ticket->competition_id : '-',
                     'createdAt'   => verta($ticket->created_at)->format('j F Y'),
                     'statusId'    => $ticket->status,
@@ -230,7 +231,7 @@ class TicketController extends Controller
         $ticket = $this->ticketService->createNewTicket(
             $this->user,
             collect([
-                'subject'        => $request->get('subject'),
+                'subject'        => Category::find($request->get('department_id'))->name ?? $request->get('subject'),
                 'competition_id' => $request->get('competition_id'),
                 'department_id'  => $request->get('department_id'),
             ])
@@ -250,7 +251,7 @@ class TicketController extends Controller
             return Redirect::back()->withErrors(['مشکلی در ایجاد تیکت رخ داد']);
         }
         $announcement                 = new Announcement();
-        $announcement->title          = $request->get('subject');
+        $announcement->title          = $ticket->subject;
         $announcement->description    = $request->get('message');
         $announcement->save();
 
