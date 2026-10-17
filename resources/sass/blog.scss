@@ -230,6 +230,130 @@ body:not(.light-mode) .blog {
   }
 
 
+  // ── Category page: breadcrumb + header ────────────────────────────────────
+  &--category &__filters--category {
+    padding-top: 0;
+  }
+
+  // Figma "Desktop - 244": blurred green glow (svg 214.94% x 2736px, frame starts 396px above its top)
+  &--category {
+    overflow-x: clip;
+  }
+
+  &__glow-zone {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: -396px;
+      left: -45.08%;
+      width: 214.94%;
+      height: 2736px;
+      background: url('/assets/img/bg/blog-green-glow.svg') center / 100% 100% no-repeat;
+      // the exported blur is clipped at the asset box, so fade the top/bottom edges
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 86%, transparent 100%);
+      pointer-events: none;
+    }
+
+    body.light-mode &::before {
+      display: none;
+    }
+
+    > * {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  &__breadcrumb {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    margin-top: 101px; // fixed site header
+    margin-bottom: 24px;
+    padding: 0 16px;
+  }
+
+  &__breadcrumb-item {
+    display: flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 2px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--blog-text);
+    text-decoration: none;
+    white-space: nowrap;
+
+    img {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    &--current {
+      opacity: 0.6;
+    }
+  }
+
+  &__breadcrumb-sep {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  &__cat-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; // RTL: start = right
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  &__cat-head-label {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    background: linear-gradient(to right, var(--blog-title-to), var(--blog-title-from));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+
+  &__cat-head-title {
+    margin: 0;
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 60px;
+    letter-spacing: -0.96px;
+    color: var(--blog-text);
+  }
+
+  &__cat-head-desc {
+    width: 430px;
+    max-width: 100%;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    color: var(--blog-text-subtle);
+  }
+
+  &__cat-head-line {
+    display: block;
+    width: 100%;
+    height: 1px;
+    opacity: 0.32;
+    background: radial-gradient(ellipse 62px 10px at 50% 50%, rgba(204, 139, 139, 1) 0%, rgba(184, 99, 99, 0.5) 50%, rgba(163, 59, 59, 0) 100%);
+  }
+
+
   // ── 2. Featured 3-column grid ─────────────────────────────────────────────
   &__featured {
     display: grid;
@@ -564,6 +688,146 @@ body:not(.light-mode) .blog {
       display: block;
     }
   }
+
+  // ── 4b. Latest videos (آخرین ویدئوها) ─────────────────────────────────────
+  &__videos {
+    padding: 24px 0;
+    margin-bottom: 43px;
+  }
+
+  &__videos-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  &__videos-title {
+    @include blog-section-title;
+  }
+
+  &__videos-more {
+    display: flex;
+    align-items: flex-start;
+    padding: 14px;
+    border: 1px solid var(--blog-ctrl-border);
+    border-radius: 12px;
+    background-color: var(--blog-ctrl-bg);
+    transition: opacity 0.2s;
+
+    &:hover { opacity: 0.75; }
+
+    img {
+      display: block;
+      width: 28px;
+      height: 28px;
+      filter: var(--blog-icon-filter);
+    }
+  }
+
+  &__videos-grid {
+    display: grid;
+    grid-template-columns: 604px 1fr 1fr;
+    grid-template-rows: 276px 276px;
+    grid-auto-flow: column;
+    gap: 16px;
+  }
+
+  &__video-card {
+    position: relative;
+    display: block;
+    border-radius: 18px;
+    background-size: cover;
+    background-position: center;
+    background-color: rgba(255, 255, 255, 0.04);
+    overflow: hidden;
+    text-decoration: none;
+
+    // bottom fade: rgba(0,0,0,0) → #000
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0), #000000);
+    }
+
+    &--big {
+      grid-row: 1 / span 2;
+      height: 567px;
+    }
+  }
+
+  &__video-card-play {
+    position: absolute;
+    top: calc(50% - 24px);
+    left: 50%;
+    width: 84.5px;
+    height: 84.5px;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 6.282px 3.141px rgba(0, 0, 0, 0.25));
+    transition: transform 0.2s;
+  }
+
+  &__video-card--big &__video-card-play {
+    top: 50%;
+    width: 98.3px;
+    height: 98.3px;
+    filter: drop-shadow(0 7.309px 3.654px rgba(0, 0, 0, 0.25));
+  }
+
+  &__video-card:hover &__video-card-play {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  &__video-card-title {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    width: 239px;
+    margin: 0;
+    transform: translateX(-50%);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 28px;
+    text-align: center;
+    color: #ffffff;
+  }
+
+  &__video-card--big &__video-card-title {
+    bottom: 53px;
+    width: 389px;
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  // Play badge shown on post thumbnails (video posts / video category)
+  &__video-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    &--sm { width: 40px; height: 40px; }
+    &--xs { width: 28px; height: 28px; }
+  }
+
+  &__article-thumb,
+  &__post-list-thumb {
+    position: relative;
+  }
+
 
   // ── 5. Suggested competitions carousel (مسابقات پیشنهادی) ────────────────
   &__suggested {
@@ -963,6 +1227,26 @@ body:not(.light-mode) .blog {
       width: 100%;
     }
 
+    &__breadcrumb {
+      margin-top: 60px;
+      margin-bottom: 24px;
+      padding: 0;
+    }
+
+    &__cat-head-title {
+      font-size: 32px;
+      line-height: 40px;
+    }
+
+    &--category &__filters--category {
+      padding-top: 0;
+    }
+
+    &__glow-zone::before {
+      display: none;
+    }
+
+
     &__featured {
       grid-template-columns: 1fr;
       margin-bottom: 32px;
@@ -993,9 +1277,56 @@ body:not(.light-mode) .blog {
     &__carousel-title,
     &__suggested-title,
     &__latest-articles-title,
+    &__videos-title,
     &__cat-column-name {
       font-size: 24px;
       line-height: 32px;
+    }
+
+    &__videos {
+      padding: 0 0 16px;
+      margin-bottom: 32px;
+    }
+
+    &__videos-header { margin-bottom: 16px; }
+
+    &__videos-more { display: none; }
+
+    // mobile: horizontal scroller of 331×352 cards
+    &__videos-grid {
+      display: flex;
+      gap: 16px;
+      margin: 0 -17px;
+      padding: 0 17px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding: 0 17px;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar { display: none; }
+    }
+
+    &__video-card,
+    &__video-card--big {
+      flex: 0 0 331px;
+      height: 352px;
+      scroll-snap-align: start;
+    }
+
+    &__video-card-play,
+    &__video-card--big &__video-card-play {
+      top: calc(50% + 0.5px);
+      width: 86px;
+      height: 86px;
+      filter: drop-shadow(0 6.403px 3.201px rgba(0, 0, 0, 0.25));
+    }
+
+    &__video-card-title,
+    &__video-card--big &__video-card-title {
+      bottom: 25.5px;
+      width: 267px;
+      font-size: 18px;
+      line-height: 28px;
     }
 
     &__cat-columns {

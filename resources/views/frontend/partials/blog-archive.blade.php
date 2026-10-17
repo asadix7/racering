@@ -6,10 +6,11 @@
             <div class="blog__filter-tabs">
                 <nav>
                     <ul>
-                        <li class="{{ !empty($activeAll) ? 'active' : '' }}">
+                        @php $isLatestTab = request('sort') === 'latest' && empty($activeCategoryId); @endphp
+                        <li class="{{ !empty($activeAll) && !$isLatestTab ? 'active' : '' }}">
                             <a href="{{ route('blog') }}" title="{{ config('app.name') }}">همه پست ها</a>
                         </li>
-                        <li>
+                        <li class="{{ $isLatestTab ? 'active' : '' }}">
                             <a href="{{ route('blog', ['sort' => 'latest']) }}">تازه‌ترین ها</a>
                         </li>
                         @foreach($selectedCategories as $category)
@@ -43,6 +44,7 @@
                            title="{{ $post->title }}">
                             <div class="blog__article-thumb">
                                 <img src="{{ $post->getImage('md-thumb') }}" alt="{{ $post->title }}">
+                                <x-blog.video-badge :post="$post" size="sm" />
                             </div>
                             <div class="blog__article-body">
                                 <div class="blog__article-top">

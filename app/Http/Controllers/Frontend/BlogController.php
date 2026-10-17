@@ -86,10 +86,12 @@ class BlogController extends Controller
         }
 
         // Blog Main Page
-        $latestPosts             = BlogPost::where('publish', '1')->latest()->paginate(12);
+        $latestPosts             = BlogPost::notVideos()->where('publish', '1')->latest()->paginate(12);
         $showPostsFrom           = $categories->whereIn('id', config('app.theme')['blog']['showPostsFrom']);
         $popularPosts            = BlogPost::where('publish', '1')->withCount('comments')->orderByDesc('comments_count')->take(4)->get();
         $suggestedCompetitions   = Competition::isPublish()->latest()->take(8)->get();
+        $videoPosts              = BlogPost::videos()->where('publish', '1')->with('categories')->latest()->take(5)->get();
+        $videoCategory           = $categories->firstWhere('id', config('app.theme.blog.videoCategory'));
 
 
         return view('frontend.blog',
@@ -99,6 +101,8 @@ class BlogController extends Controller
                 'latestPosts'            => $latestPosts,
                 'popularPosts'           => $popularPosts,
                 'suggestedCompetitions'  => $suggestedCompetitions,
+                'videoPosts'             => $videoPosts,
+                'videoCategory'          => $videoCategory,
             ]
         );
 
@@ -423,6 +427,7 @@ class BlogController extends Controller
             'categories'         => $categories,
             'selectedCategories' => $selectedCategories,
             'searchSorts'        => $searchSorts,
+            'suggestedCompetitions' => Competition::isPublish()->latest()->take(8)->get(),
         ]);
     }
 

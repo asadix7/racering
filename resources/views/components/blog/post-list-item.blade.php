@@ -20,5 +20,6 @@
     </div>
     <div class="blog__post-list-thumb">
         <img src="{{ $post->getImage('sm-thumb') }}" alt="{{ $post->title }}">
+        <x-blog.video-badge :post="$post" size="xs" />
     </div>
 </a>

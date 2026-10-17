@@ -101,6 +101,16 @@
                                                 <small class="form-text text-muted">نمایش 4 پست آخر دسته مورد نظر در پایین صفحه اصلی بلاگ</small>
                                             </div>
                                             <div class="form-group">
+                                                <label for="videoCategory" class="form-label">دسته ویدیو</label>
+                                                <select id="videoCategory" name="videoCategory" class="form-control">
+                                                    <option value="">بدون دسته ویدیو</option>
+                                                    @foreach($categories as $category)
+                                                        <option value="{{$category->id}}" {{($options['blog']['videoCategory'] ?? null) == $category->id ? 'selected' : ''}}>{{$category->name}}</option>
+                                                    @endforeach
+                                                </select>
+                                                <small class="form-text text-muted">پست‌های این دسته آیکون ویدیو می‌گیرند و در بخش «آخرین ویدئوها» صفحه بلاگ نمایش داده می‌شوند</small>
+                                            </div>
+                                            <div class="form-group">
                                                 <label class="form-label">بنر ها</label>
                                                 <div class="row">
                                                     <!-- banners -->
