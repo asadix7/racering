@@ -602,6 +602,7 @@ protected Options $options;
                     'game'  => [
                         'name'         => $game->name(),
                         'url'          => $game->url(),
+                        'image'        => getImage($game->gamePictures, 0, 'thumb') ?: asset('/assets/img/default.jpg'),
                         'cansel_route' => $cansel_route,
                         'placement'    => $participants->placement ?? 0,
 
@@ -610,10 +611,11 @@ protected Options $options;
                     'creator' => [
                         'displayName' => $creator->displayName(false),
                         'url'         => $creator->url(),
+                        'avatar'      => $creator->avatar('xs'),
                     ],
                     'createdAt' => verta($competition->created_at)->format('Y/n/j - H:i'),
                     'status'    => config("app.competitionStatuses.{$competition->status}"),
-                    'myScore'   => "", //$competition->playerData($this->user->id)->get('rank'),
+                    'myScore'   => "",//$competition->playerData($this->user->id)->get('rank'),
                 ];
                 if (!is_null($notification = $competition->notifications()->first())) {
                     $data['notification'] = [
