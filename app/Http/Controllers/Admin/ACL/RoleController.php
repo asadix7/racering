@@ -149,7 +149,23 @@ class RoleController extends Controller
     public function syncUserToRole(Request $request)
     {
         try {
-            $res =  $this->ACLService->syncRolesToUsers( [$request->roleId], $request->items);
+            $items = $request->items ?? [];
+            $newUserId = trim((string) convert2english((string) $request->new_user_id));
+            if ($newUserId !== '') {
+                $newUser = User::find($newUserId);
+                if (is_null($newUser)) {
+                    return back()->withErrors(['error' => 'کاربری با این شناسه یافت نشد']);
+                }
+                if ($newUser->type == UserTypes::BANED->value) {
+                    return back()->withErrors(['error' => 'کاربر بن شده را نمی‌توان ادمین کرد']);
+                }
+                if ($newUser->type == UserTypes::USER->value) {
+                    $newUser->type = UserTypes::ADMIN->value;
+                    $newUser->save();
+                }
+                $items[] = $newUser->id;
+            }
+            $res =  $this->ACLService->syncRolesToUsers( [$request->roleId], $items);
             return back()->with('statusType', 'success')->with('statusMessage', 'با موفقیت ویرایش شد');
         } catch (\Exception $e) {
 

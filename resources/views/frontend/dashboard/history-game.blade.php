@@ -145,7 +145,7 @@
                                                 <img src="${competition.game.image}" alt="${competition.game.name}">
                                             </a>
                                             <span class="mycomp__name-text">
-                                                <a class="mycomp__name-title" href="${competition.url}">${competition.title}</a>
+                                                <a class="mycomp__name-title" href="${competition.url}" title="${competition.title}">${competition.title}</a>
                                                 <a class="mycomp__name-game" href="${competition.game.url}">${competition.game.name}</a>
                                                 <span class="mycomp__name-type">${competition.type}</span>
                                             </span>

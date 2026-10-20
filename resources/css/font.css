@@ -49,9 +49,19 @@
 @font-face {
     font-family: YekanBakh;
     font-style: normal;
-    font-weight: normal;
+    font-weight: 100;
     src: url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.eot');
     src: url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.eot') format('embedded-opentype'), /* IE6-8 */ url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.woff') format('woff'), /* FF3.6+, IE9, Chrome6+, Saf5.1+*/ url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.ttf') format('truetype');
+}
+
+@font-face {
+    font-family: YekanBakh;
+    font-style: normal;
+    font-weight: 400;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.eot');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.eot') format('embedded-opentype'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.woff') format('woff'),
+         url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf') format('truetype');
 }
 
 @font-face {

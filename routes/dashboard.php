@@ -36,6 +36,7 @@ Route::prefix('/notifications')->group(function () {
     Route::get('/menu', [NotificationController::class, 'menuNotifications'])->name('dashboard.notifications.menu');
 
     Route::patch('/mark', ['as' => 'dashboard.notifications.mark', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@markAsRead']); // Mark Notifications as Read
+    Route::post('/followRequestResponse', [NotificationController::class, 'followRequestResponse'])->name('dashboard.notifications.followRequestResponse'); // Accept or Deny Follow Request
     Route::post('/inviteResponse', ['as' => 'dashboard.notifications.inviteResponse', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@inviteResponse']); // Accept or Deny Invite Request
 });
 

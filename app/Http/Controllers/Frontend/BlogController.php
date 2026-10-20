@@ -86,7 +86,8 @@ class BlogController extends Controller
         }
 
         // Blog Main Page
-        $latestPosts             = BlogPost::notVideos()->where('publish', '1')->latest()->paginate(12);
+        $latestPosts             = BlogPost::where('publish', '1')->latest()->paginate(12);
+        $featuredPosts           = BlogPost::where('publish', '1')->where('active_slider', '1')->latest()->take(5)->get();
         $showPostsFrom           = $categories->whereIn('id', config('app.theme')['blog']['showPostsFrom']);
         $popularPosts            = BlogPost::where('publish', '1')->withCount('comments')->orderByDesc('comments_count')->take(4)->get();
         $suggestedCompetitions   = Competition::isPublish()->latest()->take(8)->get();
@@ -99,6 +100,7 @@ class BlogController extends Controller
             [
                 'showPostsFrom'          => $showPostsFrom,
                 'latestPosts'            => $latestPosts,
+                'featuredPosts'          => $featuredPosts,
                 'popularPosts'           => $popularPosts,
                 'suggestedCompetitions'  => $suggestedCompetitions,
                 'videoPosts'             => $videoPosts,
@@ -424,6 +426,42 @@ class BlogController extends Controller
         return view('frontend.blog-category', [
             'posts'              => $posts,
             'currentCategory'    => $category,
+            'categories'         => $categories,
+            'selectedCategories' => $selectedCategories,
+            'searchSorts'        => $searchSorts,
+            'suggestedCompetitions' => Competition::isPublish()->latest()->take(8)->get(),
+        ]);
+    }
+
+    public function videos(Request $request)
+    {
+        $postsPerPage = config()->has('app.theme.blog.postsPerPage') ? config('app.theme.blog.postsPerPage') : 12;
+        $categories   = Category::where('type', morphName(BlogPost::class))
+            ->withCount('blogPosts')
+            ->orderByDesc('blog_posts_count')
+            ->get();
+        $selectedCategories = $categories->whereIn('id', config('app.theme')['blog']['selectedCategories']);
+        $searchSorts        = [
+            'latest'  => 'جدیدترین ها',
+            'popular' => 'محبوب ترین ها',
+            'oldest'  => 'قدیمی ترین ها',
+        ];
+
+        $posts = BlogPost::videos()->where('publish', '1');
+
+        if ($request->get('sort') == 'oldest') {
+            $posts->oldest();
+        } elseif ($request->get('sort') == 'popular') {
+            $posts->withCount('comments')->orderByDesc('comments_count');
+        } else {
+            $posts->latest();
+        }
+
+        $posts = $posts->paginate($postsPerPage)->appends(request()->only('sort'));
+
+        return view('frontend.blog-category', [
+            'posts'              => $posts,
+            'currentCategory'    => new Category(['name' => 'ویدئوها']),
             'categories'         => $categories,
             'selectedCategories' => $selectedCategories,
             'searchSorts'        => $searchSorts,

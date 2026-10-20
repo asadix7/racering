@@ -347,6 +347,7 @@ return [
             \App\Notifications\Match\MatchTimeSet::class, // مشخص شدن زمان نهایی  بازی
             \App\Notifications\User\AuthNotifications::class, //لاگین و لاگ آت کاربر
             \App\Notifications\User\FollowNotifications::class, //لا
+            \App\Notifications\User\FollowRequestNotification::class, // درخواست دنبال کردن پروفایل خصوصی
             \App\Notifications\User\LikeDislikeNotifications::class, //لا
             App\Events\UserTaged::class, //لا
             App\Events\PostUserTaged::class, //لا
@@ -395,6 +396,7 @@ return [
                 NewTweetProfileFlowers::class,
                 TweetReply::class,
                 FollowNotifications::class,
+                \App\Notifications\User\FollowRequestNotification::class,
                 LikeDislikeNotifications::class,
             ],
             'تگ شدید' => [

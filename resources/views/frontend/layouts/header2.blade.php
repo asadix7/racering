@@ -649,7 +649,7 @@
             align-items: center !important;
             gap: 4px !important;
             font-size: 12px !important;
-            font-weight: 450 !important;
+            font-weight: 500 !important;
             line-height: 18px !important;
             white-space: nowrap;
             text-decoration: none;
@@ -675,7 +675,7 @@
             align-items: center !important;
             gap: 4px !important;
             font-size: 12px !important;
-            font-weight: 450 !important;
+            font-weight: 500 !important;
             line-height: 18px !important;
             white-space: nowrap;
             text-decoration: none;
@@ -747,7 +747,7 @@
         }
         .user-name {
             font-size: 12px !important;
-            font-weight: 450 !important;
+            font-weight: 500 !important;
             line-height: 18px !important;
             color: var(--text-primary) !important;
         }

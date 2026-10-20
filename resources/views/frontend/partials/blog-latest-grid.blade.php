@@ -8,7 +8,7 @@
                    class="blog__article-item"
                    title="{{ $post->title }}">
                     <div class="blog__article-thumb">
-                        <img src="{{ $post->getImage('md-thumb') }}" alt="{{ $post->title }}">
+                        <img src="{{ $post->getImage('md-thumb') }}" alt="{{ $post->title }}" loading="lazy" decoding="async">
                         <x-blog.video-badge :post="$post" size="sm" />
                     </div>
                     <div class="blog__article-body">

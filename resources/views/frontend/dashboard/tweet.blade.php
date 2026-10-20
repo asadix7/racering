@@ -126,6 +126,9 @@
                     </div>
                 @endif
                 @include('frontend.layouts.tweets.showUserTags', ['tweet' => $tweet])
+                @if($tweet->type->value === 'repost' && !$tweet->repostOf)
+                    <div class="repost-inner-card repost-deleted"><p class="repost-inner-text">پست اصلی حذف شده است.</p></div>
+                @endif
                 @if($tweet->type->value === 'repost' && $tweet->repostOf)
                     @php $original = $tweet->repostOf; @endphp
                     <div class="repost-inner-card">

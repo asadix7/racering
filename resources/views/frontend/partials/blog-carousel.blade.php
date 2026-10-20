@@ -8,9 +8,9 @@
                     @foreach($latestPosts as $post)
                         <div class="swiper-slide">
                             <a href="{{ route('blog.single', $post->slug) }}"
-                               class="blog__carousel-card"
+                               class="blog__carousel-card js-lazy-bg"
                                title="{{ $post->title }}"
-                               style="background-image: url('{{ $post->getImage('md-thumb') }}')">
+                               data-bg="{{ $post->getImage('md-thumb') }}">
                                 <x-blog.video-badge :post="$post" />
                                 <span class="blog__carousel-card-time">{{ verta($post->created_at)->formatDifference() }}</span>
                                 <div class="blog__carousel-card-overlay">

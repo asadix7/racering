@@ -419,6 +419,7 @@ body:not(.light-mode) .blog {
 
     .swiper-slide {
       width: 320.5px;
+      white-space: normal; // games.scss sets nowrap on every .swiper-slide
     }
   }
 
@@ -706,22 +707,17 @@ body:not(.light-mode) .blog {
     @include blog-section-title;
   }
 
+  // Same chevron link as the category column headers
   &__videos-more {
-    display: flex;
-    align-items: flex-start;
-    padding: 14px;
-    border: 1px solid var(--blog-ctrl-border);
-    border-radius: 12px;
-    background-color: var(--blog-ctrl-bg);
-    transition: opacity 0.2s;
-
-    &:hover { opacity: 0.75; }
+    display: block;
+    width: 24px;
+    height: 24px;
+    filter: var(--blog-icon-filter);
 
     img {
       display: block;
-      width: 28px;
-      height: 28px;
-      filter: var(--blog-icon-filter);
+      width: 24px;
+      height: 24px;
     }
   }
 
@@ -1289,8 +1285,6 @@ body:not(.light-mode) .blog {
     }
 
     &__videos-header { margin-bottom: 16px; }
-
-    &__videos-more { display: none; }
 
     // mobile: horizontal scroller of 331×352 cards
     &__videos-grid {

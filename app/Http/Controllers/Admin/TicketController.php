@@ -125,6 +125,7 @@ class TicketController extends Controller
             $ticket->subject = strip_tags($request->subject);
             $ticket->status  = 2;
             $ticket->save();
+            $ticket->categories()->attach($request->category_id);
             $announcement                 = new Announcement();
             $announcement->title          = $request->get('subject');
             $announcement->description    = $request->get('text');

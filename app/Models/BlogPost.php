@@ -98,13 +98,6 @@ class BlogPost extends Model
             }
         });
     }
-    public function scopeNotVideos($query)
-    {
-        $videoCategoryId = config('app.theme.blog.videoCategory');
-
-        return $query->where('has_video', 0)
-            ->when($videoCategoryId, fn ($q) => $q->whereDoesntHave('categories', fn ($c) => $c->where('categories.id', $videoCategoryId)));
-    }
     public function readingTime()
     {
         return estimatedReadingTime($this->content, false, true);

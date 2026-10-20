@@ -531,7 +531,7 @@
     color: var(--text-primary);
     transition: color 0.2s;
     font-style: normal;
-    font-weight: 325;
+    font-weight: 450;
     line-height: 20px; /* 142.857% */
 
 }
@@ -999,7 +999,7 @@ button { cursor: pointer; border: none; background: none; font-family: inherit; 
     font-size: 14px;
     color: var(--text-primary);
     font-style: normal;
-    font-weight: 325;
+    font-weight: 450;
     line-height: 20px;
     white-space: nowrap;
     transition: color 0.2s;
@@ -1359,7 +1359,7 @@ body.guest-mode .auth-bottom {
     font-size: 14px;
     color: var(--text-primary);
     font-style: normal;
-    font-weight: 325;
+    font-weight: 450;
     line-height: 20px;
     white-space: nowrap;
     transition: color 0.2s;
@@ -1906,7 +1906,7 @@ body.guest-mode .auth-bottom {
 }
 .udp-name {
     font-size: 14px;
-    font-weight: 450;
+    font-weight: 500;
     line-height: 20px;
     color: #ffffff;
     font-family: 'Yekan Bakh FaNum VF', sans-serif;
@@ -1916,7 +1916,7 @@ body.guest-mode .auth-bottom {
 }
 .udp-username {
     font-size: 12px;
-    font-weight: 325;
+    font-weight: 450;
     line-height: 18px;
     color: rgba(255, 255, 255, 0.4);
     font-family: 'Yekan Bakh FaNum VF', sans-serif;
@@ -4063,6 +4063,7 @@ body.light-mode .pro-logo-container {
 }
 .suggested-user-card .username {
     font-size: 12px;
+    font-weight: 450;
     color: var(--text-primary);
     flex-grow: 1;
     white-space: nowrap;
@@ -4388,6 +4389,14 @@ body.light-mode .pro-logo-container {
         color: var(--text-primary);
         text-align: right;
         margin: 0 0 8px;
+    }
+
+    .repost-inner-card.repost-deleted .repost-inner-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 20px;
+        text-align: right;
+        color: var(--text-secondary, #94979C);
     }
 
     /* ── Inner original post — snapshot inside the repost card ── */

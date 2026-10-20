@@ -12,6 +12,7 @@ class Like extends Model
     public $timestamps = true;
 
     public const FOLLOW = "follow";
+    public const FOLLOW_REQUEST = "follow_request";
 
 
     protected $fillable = [

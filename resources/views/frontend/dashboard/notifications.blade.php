@@ -127,6 +127,8 @@
             switch(notification.type) {
                 case "App\\Notifications\\InvitedNotifications":
                     return inviteNotification(notification);
+                case "App\\Notifications\\User\\FollowRequestNotification":
+                    return followRequestNotification(notification);
                 default:
                     return noticeNotification(notification);
             }
@@ -160,6 +162,24 @@
                 `</li>`;
                 return html;
         }
+        function followRequestNotification(notification){
+            let html = `<li class="content-list__item ${notification.markedAsRead?'active':''}" data-marked="${notification.markedAsRead}" data-id="${notification.id}" data-requester-id="${notification.requesterId}">
+                <div class="content-list__item-title">
+                    <h4 class="content-list__item-title-text">${notification.data.title}</h4>
+                    <span class="content-list__item-title-type">${notification.data.type}</span>
+                    <span class="content-list__item-title-date">${notification.createdAt.date}</span>
+                    <span class="content-list__item-title-time">${notification.createdAt.time}</span>
+                </div>
+                <p class="content-list__item-text">${notification.data.text}</p>
+                <div class="invite-actions">`;
+            if (notification.pending) {
+                html += `<button type="button" data-value="1" class="follow-request-btn invite-btn accept-button">تایید</button>
+                         <button type="button" data-value="0" class="follow-request-btn invite-btn deny-button">رد</button>`;
+            } else {
+                html += `<p>این درخواست قبلا بررسی شده است</p>`;
+            }
+            return html + `</div></li>`;
+        }
         function noticeNotification(notification){
             return `<li class="content-list__item ${notification.markedAsRead?'active':''}" data-marked="${notification.markedAsRead}" data-id="${notification.id}">
                     <div class="content-list__item-title">
@@ -174,7 +194,30 @@
                     </li>`;
         }
 
-        $(document).on('click','.invite-btn',function(){
+        $(document).on('click','.follow-request-btn',function(e){
+            e.stopPropagation();
+            let button = $(this);
+            let container = button.parents('.invite-actions');
+            $.ajax({
+                url: `{{route('dashboard.notifications.followRequestResponse')}}`,
+                type: "POST",
+                data: {
+                    id: button.parents('.content-list__item').data('requester-id'),
+                    confirm: button.data('value'),
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (response){
+                    showDashToast(response.ok ? 'success' : 'error', response.msg);
+                    if (response.ok){
+                        container.find('button').hide(200);
+                        container.append(`<p>${response.status}</p>`);
+                    }
+                },
+                error: function (xhr){ showError(xhr.status); }
+            });
+        });
+
+        $(document).on('click','.invite-btn:not(.follow-request-btn)',function(){
             let button = $(this);
             let container = button.parents('.invite-actions');
             const status = button.data('value');

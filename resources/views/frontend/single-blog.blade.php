@@ -96,7 +96,7 @@
                                             <div id="commentError" class="cm-error" style="display:none;"></div>
                                         @else
                                             <div class="cm-input-row">
-                                                <p class="post-page__login"><a href="{{ route('login') }}">لطفا ابتدا وارد حساب کاربری خود شوید</a></p>
+                                                <p class="post-page__login"><a href="{{ route('login', ['redirect' => url()->current() . '#comments']) }}">لطفا ابتدا وارد حساب کاربری خود شوید</a></p>
                                             </div>
                                         @endif
                                     </div>
