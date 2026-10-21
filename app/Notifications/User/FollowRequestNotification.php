@@ -18,8 +18,8 @@ class FollowRequestNotification extends Notification
     {
         $this->requesterId = $requester->id;
         $this->type        = "درخواست دنبال کردن";
-        $this->title       = "{$requester->displayNameWithlink()} می‌خواهد شما را دنبال کند";
-        $this->text        = "پروفایل شما خصوصی است. با تایید این درخواست، کاربر می‌تواند محتوای شما را مشاهده کند.";
+        $this->title       = "درخواست دنبال کردن";
+        $this->text        = "{$requester->displayNameWithlink()} می‌خواهد شما را دنبال کند";
     }
 
     public function via($notifiable)

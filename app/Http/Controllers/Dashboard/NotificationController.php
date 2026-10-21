@@ -298,6 +298,14 @@ class NotificationController extends Controller
                 }
             }
 
+            if ($notification->type == FollowRequestNotification::class) {
+                $requesterId = (int) @$notification->data['requester_id'];
+                $item['followRequest'] = [
+                    'requesterId' => $requesterId,
+                    'isPending'   => $requesterId && $this->user->hasPendingFollowRequestFrom($requesterId),
+                ];
+            }
+
             return $item;
         };
 

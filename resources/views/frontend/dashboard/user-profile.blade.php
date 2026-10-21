@@ -517,7 +517,7 @@ body.light-mode .up-empty-text {
 
 /* Follow-button dropdown (unfollow) */
 .up-follow-dropdown-wrap {
-    position: absolute; top: 44px; right: 0; z-index: 200;
+    position: absolute; top: 44px; left: 0; right: auto; z-index: 200;
     display: none; min-width: 200px;
 }
 .up-follow-dropdown-wrap.open { display: block; }

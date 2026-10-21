@@ -157,8 +157,8 @@ Route::prefix('/users')->group(function () {
 
 });
 Route::prefix('/games')->group(function () {
-    Route::post('/add', [GameController::class, 'store'])->name('admin.users.store');
-    Route::post('/{id}/edit', [GameController::class, 'update'])->name('admin.users.update');
+    Route::post('/add', [GameController::class, 'store'])->name('admin.games.store');
+    Route::post('/{id}/edit', [GameController::class, 'update'])->name('admin.games.update');
 
 
     Route::get('/', [GameController::class, 'index'])->name('admin.games.all')

@@ -20,6 +20,13 @@
                 </div>
                 <!-- End Page Header -->
 
+                @if(session('statusMessage'))
+                    <div class="alert alert-{{ session('statusType') == 'success' ? 'success' : 'warning' }}" role="alert">{{ session('statusMessage') }}</div>
+                @endif
+                @foreach($errors->all() as $err)
+                    <div class="alert alert-warning" role="alert">{{ $err }}</div>
+                @endforeach
+
                 <!--Row-->
                 <div class="row row-sm">
                     <div class="col-xl-12 col-lg-12 col-md-12">

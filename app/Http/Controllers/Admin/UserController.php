@@ -117,16 +117,21 @@ class UserController extends Controller
             });
         }
         if (!empty($createFrom)) {
-            $from      = convert2english($createFrom); // فرمت: "1402-7-20-07-04"
-            $fromParts = explode('-', $from);
-
-            if (count($fromParts) == 5) {
-                [$fromYear, $fromMonth, $fromDay, $fromHour, $fromMinute] = $fromParts;
-                $fromDate                                                 = (new Jalalian($fromYear, $fromMonth, $fromDay, $fromHour, $fromMinute))->toCarbon();
-                $users->whereDate('created_at', '>=', $fromDate);
+            $from = convert2english($createFrom); // "1402-7-20-07-04" or datepicker "23:58 2026/10/20"
+            if (preg_match('/^(\d{1,2}):(\d{1,2})\s+(\d{4})\/(\d{1,2})\/(\d{1,2})$/', trim($from), $m)) {
+                [, $hour, $minute, $year, $month, $day] = array_map('intval', $m);
             } else {
-                throw new Exception("Invalid 'from' date format: {$from}");
+                $fromParts = explode('-', $from);
+                if (count($fromParts) != 5) {
+                    throw new Exception("Invalid 'from' date format: {$from}");
+                }
+                [$year, $month, $day, $hour, $minute] = array_map('intval', $fromParts);
             }
+            // Years above 1700 are already Gregorian
+            $fromDate = $year > 1700
+                ? Carbon::create($year, $month, $day, $hour, $minute)
+                : (new Jalalian($year, $month, $day, $hour, $minute))->toCarbon();
+            $users->whereDate('created_at', '>=', $fromDate);
         }
         if (!empty($province_id)) {
             $province_id = convert2english($province_id);
@@ -480,7 +485,7 @@ class UserController extends Controller
             $validations['gameRankings.*'] = ['required', 'integer'];
 
             if (auth()->user()->id != $user->id) {
-                $user->type          = $request->get('type');
+                $user->type          = $request->input('type'); // input(), not get(): get() prefers ?type=posts from the edit page query string
                 $validations['type'] = ['required', 'integer',"not_in:1", 'min:0'];
             }
 
