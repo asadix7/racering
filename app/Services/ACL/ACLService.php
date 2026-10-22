@@ -3,6 +3,7 @@
 namespace App\Services\ACL;
 
 
+use App\Enums\UserTypes;
 use App\Models\ACL\Permission;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -101,6 +102,11 @@ class ACLService
             $currentUsers = $role->users;
             foreach ($currentUsers as $user) {
                 $user->removeRole($role);
+                if (!in_array($user->id, $userIds ?? []) && $user->fresh()->roles()->count() === 0
+                    && $user->type == UserTypes::ADMIN->value) {
+                    $user->type = UserTypes::USER->value;
+                    $user->save();
+                }
             }
             if (!empty($userIds)) {
                 $newUsers = User::whereIn('id', $userIds)->get();
@@ -127,4 +133,4 @@ class ACLService
 
 
 
-}
+}

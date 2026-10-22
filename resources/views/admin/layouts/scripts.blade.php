@@ -138,6 +138,7 @@
         $(".hasDatepicker2").each(function () {
             let allowPast = $(this).hasClass('allow-past-dates');
             $(this).pDatepicker({
+            initialValue: !$(this).hasClass('allow-past-dates') || $(this).val() !== '',
             format: 'YYYY-M-D',
             calendarType: 'gregorian',
             format: "HH:mm YYYY/MM/DD",

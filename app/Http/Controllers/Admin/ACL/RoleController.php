@@ -166,6 +166,12 @@ class RoleController extends Controller
                 $items[] = $newUser->id;
             }
             $res =  $this->ACLService->syncRolesToUsers( [$request->roleId], $items);
+            User::query()
+                ->where('type', UserTypes::ADMIN->value)
+                ->whereNotIn('id', $items)
+                ->where('id', '!=', auth()->id())
+                ->doesntHave('roles')
+                ->update(['type' => UserTypes::USER->value]);
             return back()->with('statusType', 'success')->with('statusMessage', 'با موفقیت ویرایش شد');
         } catch (\Exception $e) {
 
