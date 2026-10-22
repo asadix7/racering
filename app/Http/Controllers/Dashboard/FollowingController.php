@@ -212,7 +212,7 @@ class FollowingController extends Controller
                 $creator = $blog->creator();
                 return [
                     'id'        => $blog->id,
-                    'thumbnail' => $blog->thumbnail()->url('sm-thumb'),
+                    'thumbnail' => $blog->getImage('md-thumb'),
                     'title'     => $blog->title,
                     'url'       => $blog->url(),
                     'creator'   => [

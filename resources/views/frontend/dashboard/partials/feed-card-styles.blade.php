@@ -214,6 +214,10 @@
     .dash-center-col .feed-post-card .savePostBtn.active .icon-bookmark {
         color: var(--accent-pink, #F10039);
     }
+    body.light-mode .dash-center-col .feed-post-card .action-btn.active,
+    body.light-mode .dash-center-col .feed-post-card .savePostBtn.active {
+        color: #F10039;
+    }
 
     .dash-center-col .feed-post-card .post-dropdown-menu {
         background: #161B26;

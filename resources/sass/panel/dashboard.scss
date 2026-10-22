@@ -1015,6 +1015,13 @@
     cursor: pointer;
     &.active .icon-bookmark { color: #ba0328; }
 }
+/* Saved state: filled red bookmark */
+.action-btn.savePostBtn.active,
+body.light-mode .action-btn.savePostBtn.active {
+    color: #F10039;
+
+    .post-action-icon path:nth-of-type(2) { fill: currentColor; }
+}
 
 /* Right side of post footer: share + bookmark */
 .right-actions {

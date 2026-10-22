@@ -91,6 +91,19 @@ window.deletePost = async function (postId, ownerUsername) {
 /* ── Save ── */
 $(document).on('click', '.savePostBtn', function () {
     var $btn = $(this);
+    // inside the saved-posts list, removing needs a confirmation
+    if ($btn.hasClass('active') && $btn.closest('.dl-feed').length && typeof window.dlConfirm === 'function') {
+        window.dlConfirm({
+            text: 'آیا از حذف این پست از پست‌های ذخیره شده مطمئنید؟',
+            icon: '{{ asset('assets/img/icons/dl-delete.svg') }}',
+            onConfirm: function () { toggleSave($btn); }
+        });
+        return;
+    }
+    toggleSave($btn);
+});
+
+function toggleSave($btn) {
     $.ajax({
         url: '{{ route('api.save') }}',
         type: 'POST',
@@ -104,7 +117,7 @@ $(document).on('click', '.savePostBtn', function () {
             }
         }
     });
-});
+}
 
 /* ── Like / Dislike ──
    Counts come from the server — never local arithmetic. A pending flag

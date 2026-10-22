@@ -12,7 +12,7 @@
                 </h4>
                 <div class="dl-title__tools">
                     <button type="button" class="dl-text-btn" id="dlFollowRemoveAll" hidden>
-                        <span class="dl-ico" style="--s:16px;--ico:url('{{ asset('assets/img/icons/dl-delete.svg') }}')"></span>
+                        <span class="dl-ico" style="color:var(--dl-primary);--s:16px;--ico:url('{{ asset('assets/img/icons/dl-delete.svg') }}')"></span>
                         حذف همه
                     </button>
                     <form action="" method="GET" class="dl-search">
