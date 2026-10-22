@@ -52,7 +52,11 @@ class BlockController extends Controller
     public function myBlockList(Request $request)
     {
         $user  = $request->user();
-        $lists = $user->blockedUsers;
+        $lists = $user->blockedUsers()
+            ->withPivot('created_at')
+            ->orderByDesc('blocks.created_at')
+            ->paginate(10)
+            ->withQueryString();
 
         return view('frontend.dashboard.blockLists', compact('lists', 'user'));
     }

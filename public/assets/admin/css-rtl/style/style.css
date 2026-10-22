@@ -409,10 +409,15 @@ textarea[name=text]{
 .ticketAttachments .pond-container {
     position:absolute;
     width: 38vw;
-    bottom: 150%;
+    min-width: 280px;
+    max-width: 90vw;
+    bottom: 100%;
+    margin-bottom: 12px;
     padding:10px;
     border-radius:10px;
-    z-index: 11;
+    background: #fff;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, .18);
+    z-index: 1050;
 }
 /* Mentions */
 ul.mention-list {

@@ -1,0 +1,26 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="15.8809" height="15.3209" viewBox="0 0 15.8809 15.3209" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Mask" filter="url(#filter0_d_0_294)">
+<use xlink:href="#stroke0_0_294" fill="url(#paint0_linear_0_294)"/>
+<mask id="stroke1_0_294" maskUnits="userSpaceOnUse" x="0.829319" y="-0.320949" width="15" height="15" fill="black">
+<rect fill="white" x="0.829319" y="-0.320949" width="15" height="15"/>
+<use xlink:href="#stroke0_0_294"/>
+</mask>
+<path d="M1.37693 6.20691L3.56106 12.929C3.68006 13.2952 4.02135 13.5432 4.40644 13.5432H11.4744C11.8595 13.5432 12.2008 13.2952 12.3198 12.929L14.5039 6.20691C14.6229 5.84067 14.4926 5.43946 14.181 5.21311L8.46291 1.05865C8.15136 0.832301 7.7295 0.832301 7.41795 1.05865L1.69984 5.21311C1.38829 5.43946 1.25793 5.84067 1.37693 6.20691Z" stroke-width="0.888889" stroke="#94A0A4" stroke-opacity="0.06" mask="url(#stroke1_0_294)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_294" x="-3.72529e-09" y="-1.49012e-08" width="15.8809" height="15.3209" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="0.444444"/>
+<feGaussianBlur stdDeviation="0.444444"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0196078 0 0 0 0 0.443137 0 0 0 0 0.643137 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_294"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_294" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_294" x1="0.829319" y1="0.679051" x2="0.829319" y2="14.9013" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F0FBFE"/>
+<stop offset="1" stop-color="#C0DCDC"/>
+</linearGradient>
+<path id="stroke0_0_294" d="M7.41795 1.05865C7.7295 0.832301 8.15136 0.832301 8.46291 1.05865L14.181 5.21311C14.4926 5.43946 14.6229 5.84067 14.5039 6.20691L12.3198 12.929C12.2008 13.2952 11.8595 13.5432 11.4744 13.5432H4.40644C4.02135 13.5432 3.68006 13.2952 3.56106 12.929L1.37693 6.20691C1.25793 5.84067 1.38829 5.43946 1.69984 5.21311L7.41795 1.05865Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</defs>
+</svg>

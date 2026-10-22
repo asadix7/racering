@@ -395,9 +395,13 @@
                 fileValidateTypeDetectType: (source, type) =>
                     new Promise((resolve, reject) => {
                         // Do custom type detection here and return with promise
-                        let extension = source.name.split('.').pop();
+                        let extension = source.name.split('.').pop().toLowerCase();
                         if(extension === "rar" && type === ""){
                             type='application/x-zip-compressed';
+                        } else if(type === "" && ['jpg','jpeg'].includes(extension)){
+                            type='image/jpeg';
+                        } else if(type === "" && extension === 'png'){
+                            type='image/png';
                         }
                         resolve(type);
                     }),
@@ -489,13 +493,41 @@
             let formData = new FormData($("#sendMessage")[0]);
             formData.append('_token',$('meta[name="csrf-token"]').attr('content'));
             formData.append('ticket_id',ticket_id);
+            let sendBtn = $('#sendMessage .main-msg-send');
+            let sendBtnHtml = sendBtn.html();
+            let hasFiles = formData.getAll('attachments[]').some(f => f instanceof File && f.size > 0);
+            sendBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i>');
+            const showSending = () => Swal.fire({
+                position: 'top-start',
+                title: hasFiles ? 'در حال آپلود ... <span id="uploadPercent">0</span>٪' : 'در حال ارسال ...',
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+            showSending();
+            const endSending = () => {
+                sendBtn.prop('disabled', false).html(sendBtnHtml);
+                sendMessageQueue = false;
+            };
             $.ajax({
                 url: `{{route('admin.tickets.sendMessage')}}`,
                 type: "POST",
                 data: formData,
                 processData: false,
                 contentType: false,
+                xhr: function () {
+                    let xhr = $.ajaxSettings.xhr();
+                    if (xhr.upload) {
+                        xhr.upload.addEventListener('progress', function (e) {
+                            if (e.lengthComputable) {
+                                $('#uploadPercent').text(Math.round(e.loaded / e.total * 100));
+                            }
+                        });
+                    }
+                    return xhr;
+                },
                 success: function (response) {
+                    endSending();
                     if (response.ok) {
                         $("#sendMessage")[0].reset();
                         pushMessage(response.result);
@@ -517,9 +549,9 @@
                             timer: 1500
                         });
                     }
-                    sendMessageQueue = false;
                 },
                 error: function () {
+                    endSending();
                     Swal.fire({
                         position: 'top-start',
                         icon: 'error',
@@ -527,7 +559,6 @@
                         showConfirmButton: false,
                         timer: 1500
                     });
-                    sendMessageQueue = false;
                 }
             });
         }

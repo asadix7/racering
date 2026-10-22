@@ -1,180 +1,157 @@
 @inject('requestData', 'Illuminate\Http\Request')
 @extends('frontend.dashboard.layouts.master')
 @section('title','جوایز من')
+@section('body-class','dl-layout dl-wide')
 @section('content')
-    <style>
-        .tab-title__item{
-
-            margin-left: 29px;
-
-        }
-        .tab-title .active{
-            /*border-bottom: 2px solid #dd293f;*/
-            color: #dd293f;
-        }
-        .message-body__header{
-            font-size: 14px;
-            font-weight: 700;
-            margin-left: 29px;
-            padding-bottom: 32px;
-            transition: all .3s ease-in;
-            color: #959ea6;
-            font-weight: 700;
-        }
-
-
-    </style>
-    <div class="awards-body">
-
-        <div class="message-body__header">
-            <div class="message-body__header-title">سوابق جوایز من</div>
-            <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
-                <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('rank')==0  ?  "active" : "" }}  "  >
-                        <a href="{{route('dashboard.awards', ['rank' => 0])}}">همه </a>
+    @php
+        $rank = (int) $requestData->get('rank', 0);
+        $rankNames = [0 => 'افتخارات من', 1 => 'مقام اول', 2 => 'مقام دوم', 3 => 'مقام سوم'];
+        $selectedYear = (int) $requestData->get('year', 0);
+        $selectedGame = (int) $requestData->get('game', 0);
+    @endphp
+    <div class="dl-page dl-awards">
+        <div class="dl-surface">
+            <div class="dl-title">
+                <h4 class="dl-title__text">
+                    @if($rank > 0)
+                        <a class="dl-title__back" href="{{ route('dashboard.awards') }}" aria-label="بازگشت به همه مقام‌ها">
+                            <span class="dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-right.svg') }}')"></span>
+                        </a>
+                    @endif
+                    {{ $rankNames[$rank] ?? $rankNames[0] }}
+                </h4>
+                <div class="dl-title__tools" style="gap:8px">
+                    <div class="dl-field">
+                        <select id="dlAwardRank" aria-label="مقام">
+                            @foreach($rankNames as $value => $name)
+                                <option value="{{ $value }}" {{ $rank === $value ? 'selected' : '' }}>{{ $value === 0 ? 'همه مقام ها' : $name }}</option>
+                            @endforeach
+                        </select>
+                        <span class="dl-field__arrow dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-down.svg') }}')"></span>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('rank')==1  ?  "active" : "" }}"   >
-                        <a href="{{route('dashboard.awards', ['rank' => 1])}}">رتبه اول </a>
+                    <div class="dl-field">
+                        <select id="dlAwardYear" aria-label="سال">
+                            <option value="0">همه سال ها</option>
+                            @foreach($years as $year)
+                                <option value="{{ $year }}" {{ $selectedYear === $year ? 'selected' : '' }}>سال {{ $year }}</option>
+                            @endforeach
+                        </select>
+                        <span class="dl-field__arrow dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-down.svg') }}')"></span>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('rank')==2  ?  "active" : "" }}"  >
-                        <a href="{{route('dashboard.awards', ['rank' => 2])}}">رتبه دوم </a>
+                    <div class="dl-field">
+                        <select id="dlAwardGame" aria-label="بازی">
+                            <option value="0">همه بازی ها</option>
+                            @foreach($games as $game)
+                                <option value="{{ $game['id'] }}" {{ $selectedGame === $game['id'] ? 'selected' : '' }}>{{ $game['name'] }}</option>
+                            @endforeach
+                        </select>
+                        <span class="dl-field__arrow dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-down.svg') }}')"></span>
                     </div>
-                    <div class="tab-title__item {{ $requestData->get('rank')==3  ?  "active" : "" }}"  >
-                        <a href="{{route('dashboard.awards', ['rank' => 3])}}">رتبه سوم</a>
+                    <div class="dl-search">
+                        <button type="button" class="dl-icon-btn" aria-label="جستجو" id="dlAwardSearchBtn">
+                            <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
+                        </button>
+                        <input type="search" class="dl-search__input" id="dlAwardSearch" placeholder="نام مسابقه" aria-label="جستجو در مسابقات">
                     </div>
                 </div>
             </div>
-            <div class="message-body__header-search">
-                <form action="">
-                    <label>
-                        <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
-                    </label>
-                    <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
-                </form>
-            </div>
-        </div>
+            <p class="dl-subtitle">افتخارات و مقام‌های کسب شده در مسابقات</p>
 
-        <div class="awards-body__main"></div>
-        <div class="awards-body__pagination"></div>
+            <div class="dl-champion-grid" id="dlAwardGrid"></div>
+            <div class="dl-pager" id="dlAwardPager"></div>
+        </div>
     </div>
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.dl-pager-script')
     <script>
-        let awardsData = {'page': 1}
+        var awardData = {page: 1, type: {{ $rank }}, game: {{ $selectedGame }}, year: {{ $selectedYear }}, q: ''};
+        var RANK_NAMES = {1: 'مقام اول', 2: 'مقام دوم', 3: 'مقام سوم'};
+        var IMG = '{{ asset('assets/img/icons') }}/';
+        var DEFAULT_AVATAR = '{{ asset('assets/img/default.jpg') }}';
 
-        $(document).ready(function(){
-            ajaxAwards();
-        });
+        function esc(v) { return $('<div>').text(v == null ? '' : v).html(); }
+        function ico(name, size) { return '<span class="dl-ico" style="--s:' + size + 'px;--ico:url(\'' + IMG + name + '\')"></span>'; }
+        function layer(cls, file) { return '<span class="l ' + cls + '"><img src="' + IMG + file + '" alt=""></span>'; }
 
-        $(document).on('click','.awards-body__pagination li[data-page]',function(){
-            //Paginate Play History
-            $('.awards-body').addClass('loading');
-            awardsData.page = $(this).data('page');
-            ajaxAwards();
-        });
+        function badgeHtml() {
+            return '<span class="dl-champion__badge" aria-hidden="true">' +
+                '<img class="l-bg" src="' + IMG + 'dl-rank-badge-bg.svg" alt="">' +
+                layer('l-ribbon', 'dl-rank-badge-ribbon.svg') +
+                layer('l-shade', 'dl-rank-badge-shade.svg') +
+                layer('l-star', 'dl-rank-badge-star.svg') +
+                layer('l-mask', 'dl-rank-badge-mask.svg') +
+                layer('l-dot', 'dl-rank-badge-dot.svg') +
+                layer('l-line', 'dl-rank-badge-line.svg') +
+                '</span>';
+        }
 
-        function ajaxAwards(){
-            awardsData.type = {{$requestData->get('rank') ?? 0 }} ;
-            awardsData.s = "{{$requestData->get('s') ?? 0 }}" ;
+        function cardHtml(a) {
+            var c = a.competition, place = a.placement;
+            var faDigits = {1: '۱', 2: '۲', 3: '۳'};
+            return '<article class="dl-champion dl-champion--' + place + '">' +
+                '<div class="dl-champion__cover"><img src="' + esc(c.thumbnail) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"></div>' +
+                '<div class="dl-champion__hex"><div class="dl-champion__hex-frame"><img src="' + esc(a.user.avatar) + '" alt="' + esc(a.user.displayName) + '" onerror="this.src=\'' + DEFAULT_AVATAR + '\'"></div>' +
+                '<img class="dl-champion__hex-reflect" src="' + IMG + 'dl-rank-reflect.svg" alt=""></div>' +
+                '<div class="dl-champion__body">' +
+                '<div class="dl-champion__head">' + badgeHtml() + '<h5 class="dl-champion__title">' + esc(RANK_NAMES[place] || 'مقام ' + place) + '</h5></div>' +
+                '<p class="dl-champion__game">' + esc(c.game) + '</p>' +
+                '<div class="dl-champion__divider"></div>' +
+                '<a class="dl-champion__name" href="' + esc(c.url) + '">' + esc(c.title) + '</a>' +
+                '</div>' +
+                '<div class="dl-champion__rank"><span>رتبه</span><strong>' + (faDigits[place] || place) + '</strong><span>از ' + Number(c.participants).toLocaleString('en-US') + ' شرکت کننده</span></div>' +
+                '<div class="dl-champion__actions">' +
+                '<a class="dl-champion__results" href="' + esc(c.url) + '">مشاهده نتایج</a>' +
+                '<a class="dl-champion__share" href="' + esc(c.url) + '" aria-label="صفحه مسابقه">' + ico('dl-home.svg', 16) + '</a>' +
+                '</div></article>';
+        }
 
-            ajaxLoadingTab(`.awards-body__main`);
+        function loadAwards() {
+            $('.dl-awards .dl-surface').addClass('loading');
             $.ajax({
-                url: `{{route('dashboard.awards.ajax')}}`,
-                type: "GET",
-                data: awardsData,
-                success: function (response){
-                    var result = $.parseJSON(response);
-                    result.awards = Object.values(result.awards);
-                    if (result.awards.length > 0){
-                        console.log(result.awards.length);
-                        let html = '<ul class="awards-body__main-list">';
-                        result.awards.forEach(function(award){
-                            html += `<li class="awards-body__main-item">
-                                        <div class="awards-item__main">
-                                            <div class="awards-item__main-me">
-                                                <div class="awards-item__main-profile">
-                                                    <div class="profile__id">
-                                                        <a href="${award.host.url}" class="profile__id-name">${award.host.hasTick?'<span class="icon-blue-tick"></span>':''} ${award.host.displayName}</a>
-                                                        <a href="${award.host.url}" class="profile__id-id">${award.host.username}@</a>
-                                                    </div>
-                                                    <a href="${award.host.url}" class="profile__img">
-                                                        <img src="${award.host.avatar}" alt="${award.host.displayName}">
-                                                        <span class="profile__img-rate icon-rank-back2 rate-${award.host.placement}">
-                                                                <span class="rate__icon icon-rank-front">
-                                                                    <span class="rate__number">${award.host.placement}</span>
-                                                           </span>
-                                                        </span>
-                                                    </a>
-                                                </div>
-                                                <span class="awards-item__main-score">${award.host.competitionRank}</span>
-                                            </div>
-                                            <div class="awards-item__main-match">
-                                                <a href="${award.competition.creator.url}">
-                                                    <img src="${award.competition.creator.avatar}" alt="${award.competition.creator.displayName}">
-                                                </a>
-                                                <div class="match__info">
-                                                    <a href="${award.competition.url}" class="match__info-title">${award.competition.title}</a>
-                                                    <a href="${award.competition.creator.url}" class="match__info-publisher">${award.competition.creator.displayName}</a>
-                                                </div>
-                                            </div>
-                                            <div class="awards-item__main-rival">
-                                                <div class="awards-item__main-profile">
-                                                    <a href="${award.guest.url}" class="profile__img">
-                                                        <img src="${award.guest.avatar}" alt="${award.guest.displayName}">
-                                                        <span class="profile__img-rate rate-left icon-rank-back rate-${award.guest.placement}">
-                                                           <span class="rate__icon icon-rank-front">
-                                                               <span class="rate__number">${award.guest.placement}</span>
-                                                           </span>
-                                                        </span>
-                                                    </a>
-                                                    <div class="profile__id">
-                                                        <a href="${award.guest.url}" class="profile__id-name">${award.guest.hasTick?'<span class="icon-blue-tick"></span>':''} ${award.guest.displayName}</a>
-                                                            <a href="${award.guest.url}" class="profile__id-id">${award.guest.username}@</a>
-                                                    </div>
-                                                </div>
-                                                <span class="awards-item__main-score rate-score-left">${award.guest.competitionRank}</span>
-                                            </div>
-                                        </div>
-                                        <div class="awards-item__footer">
-                                            <a href="${award.competition.url}" class="awards-item__footer-right">
-                                                <span class="footer-right__icon icon-target"></span>
-                                                <span class="footer-right__text">مشاهده براکت بازی</span>
-                                            </a>
-                                            <div class="awards-item__footer-left">
-                                                <div class="footer-left__info">
-                                                    <ul class="footer-left__info-list">
-                                                        <li class="footer-left__info-list-item">
-                                                            <span class="list-item__text">${award.competition.game}</span>
-                                                            <span class="list-item__icon icon-target"></span>
-                                                        </li>
-                                                        <li class="footer-left__info-list-item">
-                                                            <span class="list-item__text">${award.competition.type.name}</span>
-                                                            <span class="list-item__icon icon-fork2"></span>
-                                                        </li>
-                                                        <li class="footer-left__info-list-item">
-                                                            <span class="list-item__text">${award.startAt}</span>
-                                                            <span class="list-item__icon icon-clock"></span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </li>`;
-                        });
-                        html += '</ul>';
-                        generatePagination('.awards-body__pagination',response.currentPage,response.perPage,response.countAll);
-                        $(`.awards-body__main`).html(html);
-                    }else {
-                        $(`.awards-body__main`).html($('.empty-container').html());
-                        $(`.awards-body__pagination`).html('');
+                url: `{{ route('dashboard.awards.ajax') }}`,
+                type: 'GET',
+                data: awardData,
+                success: function (response) {
+                    var result = typeof response === 'string' ? $.parseJSON(response) : response;
+                    var list = Object.values(result.awards || {});
+                    if (!list.length) {
+                        if (awardData.page > 1) { awardData.page = 1; return loadAwards(); }
+                        $('#dlAwardGrid').html('<div class="dl-table__empty" style="grid-column:1/-1">مقامی یافت نشد</div>');
+                        $('#dlAwardPager').html('');
+                    } else {
+                        $('#dlAwardGrid').html(list.map(cardHtml).join(''));
+                        dlPagination('#dlAwardPager', result.currentPage, result.perPage, result.countAll);
                     }
-                    $('.awards-body').removeClass('loading');
+                    $('.dl-awards .dl-surface').removeClass('loading');
                 },
-                error: function (xhr){
+                error: function (xhr) {
                     showError(xhr.status);
-                    $('.awards-body').removeClass('loading');
+                    $('.dl-awards .dl-surface').removeClass('loading');
                 }
             });
         }
+
+        $(document).ready(loadAwards);
+
+        $(document).on('click', '#dlAwardPager li[data-page]:not(.disabled)', function () {
+            awardData.page = $(this).data('page');
+            loadAwards();
+        });
+
+        $('#dlAwardRank').on('change', function () {
+            var rank = parseInt(this.value, 10);
+            window.location.href = '{{ route('dashboard.awards') }}' + (rank ? '?rank=' + rank : '');
+        });
+        $('#dlAwardGame').on('change', function () { awardData.game = this.value; awardData.page = 1; loadAwards(); });
+        $('#dlAwardYear').on('change', function () { awardData.year = this.value; awardData.page = 1; loadAwards(); });
+
+        var awardSearchTimer;
+        $('#dlAwardSearch').on('input', function () {
+            var v = this.value;
+            clearTimeout(awardSearchTimer);
+            awardSearchTimer = setTimeout(function () { awardData.q = v; awardData.page = 1; loadAwards(); }, 350);
+        });
+        $('#dlAwardSearchBtn').on('click', function () { $('#dlAwardSearch').focus(); });
     </script>
 @endsection

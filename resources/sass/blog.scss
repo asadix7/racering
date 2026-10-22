@@ -133,7 +133,29 @@ body:not(.light-mode) .blog {
     justify-content: space-between;
     gap: 24px;
     margin-bottom: 24px;
-    padding-top: 161px; // fixed site header (101px) + 60px gap from Figma
+    padding-top: calc(var(--navbar-h, 101px) + 60px); // real fixed header height + 60px gap from Figma
+  }
+
+  // Archive pages: title (+ description) on top, filters + search below it
+  &__archive-head {
+    padding-top: calc(var(--navbar-h, 101px) + 60px);
+    margin-bottom: 24px;
+
+    .blog__latest-articles-title {
+      margin-bottom: 0;
+    }
+  }
+
+  &__archive-desc {
+    margin: 12px 0 0;
+    color: var(--blog-text-subtle);
+    font-size: 14px;
+    line-height: 24px;
+    text-align: right;
+  }
+
+  &__archive-filters .blog__filters {
+    padding-top: 0;
   }
 
   &__filter-tabs {
@@ -463,6 +485,14 @@ body:not(.light-mode) .blog {
 
     &-overlay h3 {
       @include blog-highlight(20px, 50px, 10px);
+      white-space: normal;
+      text-wrap: wrap;
+      word-break: break-word;
+
+      span {
+        white-space: normal;
+        text-wrap: wrap;
+      }
     }
   }
 
@@ -1046,7 +1076,11 @@ body:not(.light-mode) .blog {
       flex-direction: column-reverse;
       align-items: stretch;
       gap: 16px;
-      padding-top: 120px; // 56px mobile header + 64px gap from Figma
+      padding-top: calc(var(--navbar-h, 56px) + 64px); // real mobile header height + 64px gap from Figma
+    }
+
+    &__archive-head {
+      padding-top: calc(var(--navbar-h, 56px) + 64px);
     }
 
     &__filter-tabs nav {
