@@ -528,6 +528,7 @@ Route::prefix('/u')->group(function () {
 // Blog
 Route::prefix('/blog')->group(function () {
     Route::get('/', ['as' => 'blog', 'uses' => 'App\Http\Controllers\Frontend\BlogController@index']); // Blog Page
+    Route::get('/videos', [BlogController::class, 'videos'])->name('blog.videos'); // All video posts
     Route::get('/{slug}/comments', ['as' => 'blog.single.comments', 'uses' => 'App\Http\Controllers\Frontend\BlogController@comments']); // Post Get Comments
     Route::get('/delete/{commentId}', [BlogController::class, 'deleteComment'])->name('blog.single.comment.delete');
 

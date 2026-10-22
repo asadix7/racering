@@ -124,9 +124,7 @@
                     if (competitions.length > 0){
                         html += `<ul class="mycomp__table-list">
                                     <li class="mycomp__head">
-                                        <span class="mycomp__cell mycomp__cell--name">نام مسابقه</span>
-                                        <span class="mycomp__cell mycomp__cell--game">بازی</span>
-                                        <span class="mycomp__cell mycomp__cell--type">نوع بازی</span>
+                                        <span class="mycomp__cell mycomp__cell--name">مسابقه</span>
                                         <span class="mycomp__cell mycomp__cell--creator">گردآورنده</span>
                                         <span class="mycomp__cell mycomp__cell--date">تاریخ</span>
                                         <span class="mycomp__cell mycomp__cell--rank">رتبه من</span>
@@ -142,10 +140,21 @@
                             if (index > 0) html += `<li class="mycomp__divider"></li>`;
 
                             html += `<li class="mycomp__row">
-                                        <span class="mycomp__cell mycomp__cell--name"><a href="${competition.url}">${competition.title}</a></span>
-                                        <span class="mycomp__cell mycomp__cell--game"><a href="${competition.game.url}">${competition.game.name}</a></span>
-                                        <span class="mycomp__cell mycomp__cell--type">${competition.type}</span>
-                                        <span class="mycomp__cell mycomp__cell--creator"><a href="${competition.creator.url}">${competition.creator.displayName}</a></span>
+                                        <span class="mycomp__cell mycomp__cell--name">
+                                            <a class="mycomp__cover" href="${competition.game.url}">
+                                                <img src="${competition.game.image}" alt="${competition.game.name}">
+                                            </a>
+                                            <span class="mycomp__name-text">
+                                                <a class="mycomp__name-title" href="${competition.url}" title="${competition.title}">${competition.title}</a>
+                                                <a class="mycomp__name-game" href="${competition.game.url}">${competition.game.name}</a>
+                                                <span class="mycomp__name-type">${competition.type}</span>
+                                            </span>
+                                        </span>
+                                        <span class="mycomp__cell mycomp__cell--creator">
+                                            <a class="mycomp__avatar" href="${competition.creator.url}" title="${competition.creator.displayName}">
+                                                <img src="${competition.creator.avatar}" alt="${competition.creator.displayName}">
+                                            </a>
+                                        </span>
                                         <span class="mycomp__cell mycomp__cell--date"><span dir="ltr">${competition.createdAt}</span></span>
                                         <span class="mycomp__cell mycomp__cell--rank">${playRank(competition.game.placement)}</span>
                                         <span class="mycomp__cell mycomp__cell--status">

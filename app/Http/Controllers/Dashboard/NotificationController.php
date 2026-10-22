@@ -6,6 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Models\Competition\Competition;
 use App\Models\Invite;
 use App\Notifications\InvitedNotifications;
+use App\Notifications\User\FollowNotifications;
+use App\Notifications\User\FollowRequestNotification;
+use App\Models\Like;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Auth;
@@ -121,6 +125,13 @@ class NotificationController extends Controller
                         ];
                     }
                 }
+
+                // Pending state for private-profile follow requests
+                if ($notification->type == FollowRequestNotification::class) {
+                    $requesterId = @$notification->data['requester_id'];
+                    $data['requesterId'] = $requesterId;
+                    $data['pending']     = $requesterId && $this->user->hasPendingFollowRequestFrom((int) $requesterId);
+                }
                 return $data;
             });
         }
@@ -196,6 +207,32 @@ class NotificationController extends Controller
         return $result;
     }
 
+    // Accept or deny a follow request on a private profile
+    public function followRequestResponse(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id'      => ['required', 'integer'],
+            'confirm' => ['required', 'boolean'],
+        ]);
+        if ($validator->fails()) {
+            return ['ok' => false, 'msg' => $validator->messages()->first()];
+        }
+        $pending = $this->user->likes()
+            ->where('action', Like::FOLLOW_REQUEST)
+            ->where('user_id', $request->get('id'))
+            ->first();
+        if (is_null($pending)) {
+            return ['ok' => false, 'msg' => 'درخواستی یافت نشد'];
+        }
+        if ((bool) $request->get('confirm')) {
+            $pending->delete();
+            $this->user->likes()->create(['action' => Like::FOLLOW, 'user_id' => (int) $request->get('id')]);
+            return ['ok' => true, 'msg' => 'درخواست دنبال کردن تایید شد', 'status' => 'تایید شد'];
+        }
+        $pending->delete();
+        return ['ok' => true, 'msg' => 'درخواست دنبال کردن رد شد', 'status' => 'رد شد'];
+    }
+
     // Mark all notifications as read
     public function readAll(Request $request)
     {
@@ -259,6 +296,14 @@ class NotificationController extends Controller
                         'isPending'  => $invite->status === 1,
                     ];
                 }
+            }
+
+            if ($notification->type == FollowRequestNotification::class) {
+                $requesterId = (int) @$notification->data['requester_id'];
+                $item['followRequest'] = [
+                    'requesterId' => $requesterId,
+                    'isPending'   => $requesterId && $this->user->hasPendingFollowRequestFrom($requesterId),
+                ];
             }
 
             return $item;

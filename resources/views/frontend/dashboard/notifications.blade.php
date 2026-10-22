@@ -69,7 +69,8 @@
             function item(n) {
                 var read = n.markedAsRead;
                 var isInvite = n.type === 'App\\Notifications\\InvitedNotifications';
-                var html = '<div class="ntf-item' + (read ? ' is-read' : '') + '" data-marked="' + read + '" data-id="' + n.id + '"' + (isInvite ? ' data-invite-id="' + n.data.invite_id + '"' : '') + '>';
+                var isFollow = n.type === 'App\\Notifications\\User\\FollowRequestNotification';
+                var html = '<div class="ntf-item' + (read ? ' is-read' : '') + '" data-marked="' + read + '" data-id="' + n.id + '"' + (isInvite ? ' data-invite-id="' + n.data.invite_id + '"' : '') + (isFollow ? ' data-requester-id="' + n.requesterId + '"' : '') + '>';
                 html += '<div class="ntf-item__row">';
                 html += '<div class="ntf-item__main"><span class="ntf-item__dot"></span><div class="ntf-item__title">' + n.data.title + '</div></div>';
                 html += '<div class="ntf-item__side">';
@@ -81,6 +82,16 @@
                             '<button type="button" data-value="1" class="invite-btn ntf-btn ntf-btn--accept">تایید</button>';
                     } else {
                         html += '<span class="ntf-item__status">' + n.status.text + '</span>';
+                    }
+                    html += '</div>';
+                }
+                if (isFollow) {
+                    html += '<div class="invite-actions">';
+                    if (n.pending) {
+                        html += '<button type="button" data-value="0" class="follow-request-btn invite-btn ntf-btn ntf-btn--deny">رد کردن</button>' +
+                            '<button type="button" data-value="1" class="follow-request-btn invite-btn ntf-btn ntf-btn--accept">تایید</button>';
+                    } else {
+                        html += '<span class="ntf-item__status">این درخواست قبلا بررسی شده است</span>';
                     }
                     html += '</div>';
                 }
@@ -178,8 +189,33 @@
                 }
             });
 
+            // Follow request response
+            $list.on('click', '.follow-request-btn', function (e) {
+                e.stopPropagation();
+                var $button = $(this);
+                var $container = $button.closest('.invite-actions');
+                $.ajax({
+                    url: `{{ route('dashboard.notifications.followRequestResponse') }}`,
+                    type: 'POST',
+                    data: {
+                        id: $button.closest('.ntf-item').data('requester-id'),
+                        confirm: $button.data('value'),
+                        _token: $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (response) {
+                        showDashToast(response.ok ? 'success' : 'error', response.msg);
+                        if (response.ok) {
+                            $container.html('<span class="ntf-item__status">' + response.status + '</span>');
+                        }
+                    },
+                    error: function (xhr) {
+                        showError(xhr.status);
+                    }
+                });
+            });
+
             // Invite response
-            $list.on('click', '.invite-btn', function () {
+            $list.on('click', '.invite-btn:not(.follow-request-btn)', function () {
                 var $button = $(this);
                 var $container = $button.closest('.invite-actions');
                 $.ajax({

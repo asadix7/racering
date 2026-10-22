@@ -135,7 +135,10 @@
             autoClose: true,
             initialValueType: 'persian'
         });
-        $(".hasDatepicker2").pDatepicker({
+        $(".hasDatepicker2").each(function () {
+            let allowPast = $(this).hasClass('allow-past-dates');
+            $(this).pDatepicker({
+            initialValue: !$(this).hasClass('allow-past-dates') || $(this).val() !== '',
             format: 'YYYY-M-D',
             calendarType: 'gregorian',
             format: "HH:mm YYYY/MM/DD",
@@ -161,8 +164,8 @@
                     enabled: false
                 }
             },
-            maxDate: new persianDate().add('month', 3).valueOf(),
-            minDate: new persianDate().add('hour', 1).valueOf(),
+            maxDate: allowPast ? null : new persianDate().add('month', 3).valueOf(),
+            minDate: allowPast ? null : new persianDate().add('hour', 1).valueOf(),
             timePicker: {
                 enabled: true,
                 meridian: {
@@ -172,6 +175,7 @@
                     enabled: false
                 }
             }
+            });
         });
         // $('.pwt-btn-calendar').click();
         // $('.pwt-btn-calendar')[0].click();

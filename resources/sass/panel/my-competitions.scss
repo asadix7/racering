@@ -8,6 +8,7 @@
 	/* Figma `color.text` — the only design token without a project equivalent.
 	   `color.text.subtle` maps to --text-subtle, `text-tertiary-600` to --more-color. */
 	--mc-text: #F0F0F1;
+	--mc-text-tertiary: #94979C;
 
 	/* --- Card ------------------------------------------------------------ */
 	&__card {
@@ -452,6 +453,7 @@
 
 body.light-mode .mycomp {
 	--mc-text: #181D27;
+	--mc-text-tertiary: #535862;
 }
 
 body.light-mode .mycomp__toggle.is-active {
@@ -549,28 +551,107 @@ body.light-mode .mycomp__toggle.is-active {
 		justify-content: flex-start;
 	}
 
-	/* Rows: type / host / action share the leftover width equally (72px each).
-	   Header: the host column is a fixed 91.83px and the other two split the rest. */
-	.mycomp__row {
-		.mycomp__cell--type,
-		.mycomp__cell--creator,
-		.mycomp__cell--action {
-			flex: 1 1 0;
-			min-width: 62px;
+	/* Merged name cell (Figma: Table/row): 68px game cover on the right, then
+	   title / game / type stacked in 14px/20px lines with a 4px gap */
+	.mycomp__cell--name {
+		justify-content: flex-start;
+		gap: 8px;
+		height: auto;
+		padding: 10px;
+	}
+
+	.mycomp__head .mycomp__cell--name {
+		height: 40px;
+	}
+
+	.mycomp__cover {
+		flex: 0 0 68px;
+		width: 68px;
+		height: 68px;
+		border-radius: 13.6px;
+		background: #d9d9d9;
+		overflow: hidden;
+
+		img {
+			display: block;
+			width: 68px;
+			height: 68px;
+			object-fit: cover;
 		}
 	}
 
-	.mycomp__head {
-		.mycomp__cell--type,
-		.mycomp__cell--action {
-			flex: 1 1 0;
-			min-width: 62px;
-		}
+	.mycomp__name-text {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		min-width: 0;
+		font-size: 14px;
+		line-height: 20px;
+	}
 
-		.mycomp__cell--creator {
-			flex: 0 1 91.83px;
-			width: 91.83px;
+	/* Long names are cut with an ellipsis so rows keep the same height */
+	.mycomp__name-title,
+	.mycomp__name-game,
+	.mycomp__name-type {
+		display: block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.mycomp__name-title {
+		color: var(--mc-text);
+	}
+
+	.mycomp__name-game {
+		color: var(--text-subtle);
+	}
+
+	.mycomp__name-type {
+		color: var(--mc-text-tertiary);
+	}
+
+	.mycomp__cell--creator {
+		justify-content: center;
+		overflow: visible;
+	}
+
+	.mycomp__avatar {
+		display: block;
+		width: 48px;
+		height: 48px;
+		overflow: visible;
+
+		img {
+			display: block;
+			width: 48px;
+			height: 48px;
+			border-radius: 9999px;
+			object-fit: cover;
 		}
+	}
+
+	.mycomp__row {
+		min-height: 0;
+		padding: 16px 8px;
+	}
+
+	.mycomp__row .mycomp__cell {
+		height: auto;
+		min-height: 40px;
+	}
+
+	.mycomp__row .mycomp__cell--action {
+		flex: 1 1 0;
+		min-width: 62px;
+	}
+
+	.mycomp__head .mycomp__cell--action {
+		flex: 1 1 0;
+		min-width: 62px;
 	}
 }
 
@@ -637,13 +718,19 @@ body.light-mode .mycomp__toggle.is-active {
 			padding-left: 6px;
 		}
 
-		.mycomp__cell--name    { flex: 1 1 105px; width: auto; min-width: 0; }
-		.mycomp__cell--game    { flex: 0 1 66px; width: 66px; padding-right: 6px; }
-		.mycomp__cell--type    { flex: 0 1 64px; width: 64px; min-width: 0; }
-		.mycomp__cell--creator { flex: 0 1 64px; width: 64px; min-width: 0; }
-		.mycomp__cell--date    { flex: 0 1 126px; width: 126px; }
-		.mycomp__cell--rank    { flex: 0 1 50px; width: 50px; padding: 0 6px; justify-content: center; }
-		.mycomp__cell--status  { flex: 0 1 70px; width: 70px; padding: 0 6px; }
-		.mycomp__cell--action  { flex: 0 1 56px; width: 56px; min-width: 56px; padding: 0; justify-content: center; }
+		/* Columns share the free width by weight (header and rows use the same
+		   rules) so the gaps stay even; everything but the name is centred so
+		   each header sits right above its data */
+		.mycomp__cell--name    { flex: 2.4 1 0; width: auto; min-width: 0; }
+		.mycomp__cell--creator,
+		.mycomp__cell--date,
+		.mycomp__cell--rank,
+		.mycomp__cell--status,
+		.mycomp__cell--action  { justify-content: center; padding: 0 6px; text-align: center; }
+		.mycomp__cell--creator { flex: 1 1 0; width: auto; min-width: 64px; }
+		.mycomp__cell--date    { flex: 1.4 1 0; width: auto; min-width: 126px; }
+		.mycomp__cell--rank    { flex: 0.8 1 0; width: auto; min-width: 56px; }
+		.mycomp__cell--status  { flex: 1 1 0; width: auto; min-width: 80px; }
+		.mycomp__cell--action  { flex: 1 1 0; width: auto; min-width: 64px; }
 	}
 }

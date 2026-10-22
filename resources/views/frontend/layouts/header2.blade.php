@@ -649,7 +649,7 @@
             align-items: center !important;
             gap: 4px !important;
             font-size: 12px !important;
-            font-weight: 450 !important;
+            font-weight: 500 !important;
             line-height: 18px !important;
             white-space: nowrap;
             text-decoration: none;
@@ -675,7 +675,7 @@
             align-items: center !important;
             gap: 4px !important;
             font-size: 12px !important;
-            font-weight: 450 !important;
+            font-weight: 500 !important;
             line-height: 18px !important;
             white-space: nowrap;
             text-decoration: none;
@@ -747,7 +747,7 @@
         }
         .user-name {
             font-size: 12px !important;
-            font-weight: 450 !important;
+            font-weight: 500 !important;
             line-height: 18px !important;
             color: var(--text-primary) !important;
         }
@@ -1388,6 +1388,19 @@
                         }
                     }
 
+                    if (item.followRequest) {
+                        actionHtml = item.followRequest.isPending ? `
+                            <div class="notif-item-action">
+                                <button type="button" class="notif-action-btn notif-follow-request-btn" data-requester-id="${item.followRequest.requesterId}" data-confirm="1">تایید</button>
+                                <button type="button" class="notif-action-btn notif-follow-request-btn" data-requester-id="${item.followRequest.requesterId}" data-confirm="0">رد</button>
+                            </div>
+                        ` : `
+                            <div class="notif-item-action">
+                                <span class="notif-action-status">بررسی شده</span>
+                            </div>
+                        `;
+                    }
+
                     const itemHtml = `
                         <li class="notif-menu-item ${isUnread ? 'unread' : ''}" data-notif-id="${item.id}" ${item.url ? `data-url="${escapeNotifHtml(item.url)}"` : ''} style="${item.url ? 'cursor: pointer;' : ''}">
                             <div class="notif-item-body">
@@ -1413,6 +1426,50 @@
         }
 
         function handleNotifListClick(e) {
+            const followBtn = e.target.closest('.notif-follow-request-btn');
+            if (followBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const requesterId = followBtn.getAttribute('data-requester-id');
+                const confirmValue = followBtn.getAttribute('data-confirm');
+                const notifItem = followBtn.closest('.notif-menu-item');
+                const notifId = notifItem ? notifItem.getAttribute('data-notif-id') : null;
+                const actionContainer = followBtn.closest('.notif-item-action');
+                actionContainer.querySelectorAll('button').forEach(b => b.disabled = true);
+
+                fetch('{{ route('dashboard.notifications.followRequestResponse') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ id: requesterId, confirm: confirmValue, _token: csrfToken })
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if (res && res.ok) {
+                        actionContainer.innerHTML = `<span class="notif-action-status">${escapeNotifHtml(res.status || '')}</span>`;
+                        ['personal', 'announcements'].forEach(tab => {
+                            (notificationsData[tab] || []).forEach(notif => {
+                                if (notif.followRequest && String(notif.followRequest.requesterId) === String(requesterId)) {
+                                    notif.followRequest.isPending = false;
+                                }
+                            });
+                        });
+                        if (notifId) markSingleNotifAsRead(notifId, notifItem);
+                    } else {
+                        alert(res.msg || 'خطایی رخ داده است');
+                        actionContainer.querySelectorAll('button').forEach(b => b.disabled = false);
+                    }
+                })
+                .catch(() => {
+                    actionContainer.querySelectorAll('button').forEach(b => b.disabled = false);
+                });
+                return;
+            }
+
             const inviteBtn = e.target.closest('.notif-invite-accept-btn');
             if (inviteBtn) {
                 e.preventDefault();

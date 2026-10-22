@@ -244,8 +244,19 @@ body.light-mode .notif-item-time {
     opacity: 0.85;
 }
 body.light-mode .notif-action-btn {
-    background: #181D27;
     border: none;
+    color: #FFFFFF;
+}
+.notif-action-btn[data-confirm="1"],
+body.light-mode .notif-action-btn[data-confirm="1"] {
+    border: 0;
+    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+    color: #FFFFFF;
+}
+.notif-action-btn[data-confirm="0"],
+body.light-mode .notif-action-btn[data-confirm="0"] {
+    border: 0;
+    background: linear-gradient(180deg, #E5383B 0%, #7A0C0F 100%);
     color: #FFFFFF;
 }
 .notif-action-status {
@@ -355,7 +366,8 @@ body.light-mode .notif-footer-btn:hover {
     gap: 16px;
     width: 100%;
     max-height: 506px;
-    padding-left: 0;
+    padding-left: 12px;
+    scrollbar-gutter: stable;
 }
 
 #desktopNotifPanel .notif-menu-item {
@@ -385,20 +397,6 @@ body.light-mode #desktopNotifPanel .notif-item-desc {
 
 #desktopNotifPanel .notif-item-time {
     line-height: 19px;
-}
-
-#desktopNotifPanel .notif-action-btn {
-    width: 71px;
-    padding: 0 12px;
-    border: 0;
-    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
-    box-shadow: 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
-    color: #FFFFFF;
-}
-
-body.light-mode #desktopNotifPanel .notif-action-btn {
-    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
-    color: #FFFFFF;
 }
 
 #desktopNotifPanel .notif-menu-divider {

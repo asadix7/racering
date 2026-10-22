@@ -325,6 +325,21 @@
                                                                 </label>
                                                             </div>
 
+                                                            <div class="form-group">
+                                                                <p class="mb-2">حاوی ویدیو</p>
+                                                                <label class="custom-switch">
+                                                                    <input type="checkbox" name="has_video"
+                                                                           @if( ($post->has_video ?? 0) == 1)
+                                                                               checked
+                                                                           @endif
+                                                                           value="1"
+                                                                           class="custom-switch-input">
+                                                                    <span class="custom-switch-indicator"></span>
+                                                                    <span class="custom-switch-description">فعال</span>
+                                                                </label>
+                                                                <small class="form-text text-muted">آیکون ویدیو روی تصویر شاخص پست نمایش داده می‌شود</small>
+                                                            </div>
+
                                                         </div>
                                                     </div>
 

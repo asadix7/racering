@@ -85,4 +85,24 @@ $(function () {
             spaceBetween: 16,
         });
     }
+
+    // Lazy-load background-image cards (native loading="lazy" doesn't cover CSS backgrounds)
+    var lazyBgs = document.querySelectorAll('.js-lazy-bg[data-bg]');
+    var loadBg = function (el) {
+        el.style.backgroundImage = "url('" + el.getAttribute('data-bg') + "')";
+        el.removeAttribute('data-bg');
+    };
+    if ('IntersectionObserver' in window) {
+        var bgObserver = new IntersectionObserver(function (entries, obs) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    loadBg(entry.target);
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '200px 0px' });
+        lazyBgs.forEach(function (el) { bgObserver.observe(el); });
+    } else {
+        lazyBgs.forEach(loadBg);
+    }
 });

@@ -1,4 +1,3 @@
-{{-- Expects: optional $suggestedCompetitions --}}
 @if(isset($suggestedCompetitions) && $suggestedCompetitions->count() > 0)
 <div class="blog__suggested">
     <div class="container">

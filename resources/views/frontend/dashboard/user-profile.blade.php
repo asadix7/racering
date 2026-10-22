@@ -517,7 +517,7 @@ body.light-mode .up-empty-text {
 
 /* Follow-button dropdown (unfollow) */
 .up-follow-dropdown-wrap {
-    position: absolute; top: 44px; right: 0; z-index: 200;
+    position: absolute; top: 44px; left: 0; right: auto; z-index: 200;
     display: none; min-width: 200px;
 }
 .up-follow-dropdown-wrap.open { display: block; }
@@ -1267,6 +1267,8 @@ body.light-mode .up-block-modal p { color: #2d3748; }
                           @if($isFollowing)
                               <img src="{{ asset('assets/img/profile-icons/icon-check.svg') }}" alt="">
                               دنبال شده
+                          @elseif($hasRequested)
+                              درخواست ارسال شد
                           @else
                               دنبال کردن
                           @endif
@@ -1358,6 +1360,8 @@ body.light-mode .up-block-modal p { color: #2d3748; }
               @if($isFollowing)
                 <img src="{{ asset('assets/img/profile-icons/icon-check.svg') }}" alt="">
                 دنبال شده
+              @elseif($hasRequested)
+                درخواست ارسال شد
               @else
                 دنبال کردن
               @endif
@@ -1805,7 +1809,7 @@ $(function () {
     });
 
     // Private-profile follow button (shown in the private-profile placeholder)
-    $('#up-private-follow').on('click', function () {
+    $(document).on('click', '.up-private-follow', function () {
         doFollow($(this).data('user'));
     });
 

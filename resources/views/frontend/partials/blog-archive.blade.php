@@ -1,46 +1,41 @@
+{{-- Shared listing layout for blog archive / category / tag pages.
+     Expects: $pageTitle, $posts, $selectedCategories, optional $activeCategoryId, $activeAll --}}
 <section class="blog">
     <div class="container">
-        <div class="blog__archive-head">
-            <nav class="blog__breadcrumb" aria-label="breadcrumb">
-                <a href="{{ url('/') }}" class="blog__breadcrumb-home" aria-label="خانه">
-                    <img src="{{ asset('assets/img/icons/blog-breadcrumb-home.svg') }}" alt="">
-                </a>
-                <img class="blog__breadcrumb-sep" src="{{ asset('assets/img/icons/blog-breadcrumb-arrow.svg') }}" alt="">
-                <a href="{{ route('blog') }}" class="blog__breadcrumb-link">وبلاگ</a>
-                <img class="blog__breadcrumb-sep" src="{{ asset('assets/img/icons/blog-breadcrumb-arrow.svg') }}" alt="">
-                <span class="blog__breadcrumb-current">{{ $pageTitle }}</span>
-            </nav>
-            @if(!empty($pageLabel))
-                <span class="blog__archive-label">{{ $pageLabel }}</span>
-            @endif
-            <h1 class="blog__archive-title">{{ $pageTitle }}</h1>
-            @if(!empty($pageDescription))
-                <p class="blog__archive-desc">{{ $pageDescription }}</p>
-            @endif
+        <div class="blog__filters">
+            <div class="blog__filter-tabs">
+                <nav>
+                    <ul>
+                        @php $isLatestTab = request('sort') === 'latest' && empty($activeCategoryId); @endphp
+                        <li class="{{ !empty($activeAll) && !$isLatestTab ? 'active' : '' }}">
+                            <a href="{{ route('blog') }}" title="{{ config('app.name') }}">همه پست ها</a>
+                        </li>
+                        <li class="{{ $isLatestTab ? 'active' : '' }}">
+                            <a href="{{ route('blog', ['sort' => 'latest']) }}">تازه‌ترین ها</a>
+                        </li>
+                        @foreach($selectedCategories as $category)
+                            <li class="{{ ($activeCategoryId ?? null) == $category->id ? 'active' : '' }}">
+                                <a href="{{ route('blog.category', $category->slug) }}" title="{{ $category->name }}">{{ $category->name }}</a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </nav>
+            </div>
+            <form action="{{ route('blog') }}" id="search_form" method="GET" class="blog__filter-search">
+                <button type="submit" class="blog__filter-search-btn" aria-label="جستجو">
+                    <img src="{{ asset('assets/img/icons/blog-search.svg') }}" alt="">
+                </button>
+                <input type="text" name="s" placeholder="جستجو ..." value="{{ request()->s }}" autocomplete="off">
+                @foreach(request()->except('s', 'page') as $key => $value)
+                    <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+                @endforeach
+            </form>
         </div>
-        <form action="{{ route('blog') }}" id="search_form" method="GET" class="blog__filter-search blog__archive-search">
-            <button type="submit" class="blog__filter-search-btn" aria-label="جستجو">
-                <img src="{{ asset('assets/img/icons/blog-search.svg') }}" alt="">
-            </button>
-            <input type="text" name="s" placeholder="جستجو ..." value="{{ request()->s }}" autocomplete="off">
-            @foreach(request()->except('s', 'page') as $key => $value)
-                <input type="hidden" name="{{ $key }}" value="{{ $value }}">
-            @endforeach
-        </form>
     </div>
 
-    @if($posts->currentPage() === 1 && !request()->filled('s'))
-        @if($posts->count() >= 5)
-            @include('frontend.partials.blog-featured', ['posts' => $posts])
-        @endif
-        @include('frontend.partials.blog-carousel', ['posts' => $posts])
-    @endif
-
-    <div class="blog__cat-section">
-        <div class="blog__green-glow" aria-hidden="true"></div>
     <div class="blog__latest-articles">
         <div class="container">
-            <h2 class="blog__latest-articles-title">{{ $gridTitle ?? 'آخرین مطالب' }}</h2>
+            <h1 class="blog__latest-articles-title">{{ $pageTitle }}</h1>
             @if($posts->count() > 0)
                 <div class="blog__articles-grid">
                     @foreach($posts as $post)
@@ -49,6 +44,7 @@
                            title="{{ $post->title }}">
                             <div class="blog__article-thumb">
                                 <img src="{{ $post->getImage('md-thumb') }}" alt="{{ $post->title }}">
+                                <x-blog.video-badge :post="$post" size="sm" />
                             </div>
                             <div class="blog__article-body">
                                 <div class="blog__article-top">
@@ -91,7 +87,4 @@
             @endif
         </div>
     </div>
-    </div>
-
-    @include('frontend.partials.blog-suggested')
 </section>

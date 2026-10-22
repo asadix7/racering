@@ -34,6 +34,7 @@ class ThemeOptions extends Controller
             'selectedCategories.*'            => ['required', 'integer'],
             'showPostsFrom'                   => ['nullable', 'array', 'max:3'],
             'showPostsFrom.*'                 => ['required', 'integer'],
+            'videoCategory'                   => ['nullable', 'integer'],
             'weCan'                           => ['nullable', 'array'],
             'weCan.*'                         => ['required', 'string', 'max:255'],
             'blogPostsPerPage'                => ['required', 'integer', 'max:50', 'min:4'],
@@ -115,6 +116,9 @@ class ThemeOptions extends Controller
 
         //show Posts From Categories
         $themeOptions['blog']['showPostsFrom'] = $request->has('showPostsFrom') ? $request->showPostsFrom : [];
+
+        //video category
+        $themeOptions['blog']['videoCategory'] = $request->filled('videoCategory') ? (int) $request->videoCategory : null;
 
         //blog Posts per Page
         $themeOptions['blog']['postsPerPage'] = $request->has('blogPostsPerPage') ? $request->blogPostsPerPage : [];

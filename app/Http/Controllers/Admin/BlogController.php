@@ -89,6 +89,7 @@ class BlogController extends Controller
         $post->user_tags       = $request['user_tags']       ?? null;
         $post->active_comments = $request['active_comments'] ?? 0;
         $post->active_slider = $request['active_slider'] ?? 0;
+        $post->has_video     = $request['has_video'] ?? 0;
 
         //Set Slug
         $post->slug = slugify($request['slug']);
@@ -218,6 +219,7 @@ class BlogController extends Controller
 
         $post->active_comments = $request['active_comments'] ?? 0;
         $post->active_slider = $request['active_slider'] ?? 0;
+        $post->has_video     = $request['has_video'] ?? 0;
 
 
 

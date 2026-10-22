@@ -12,8 +12,8 @@
         یا منتظر تأیید دسترسی باشید.
     </p>
     @auth
-        <button class="up-btn-follow" id="up-private-follow" data-user="{{ $user->id }}">
-            دنبال کردن
+        <button class="up-btn-follow up-private-follow" data-user="{{ $user->id }}">
+            {{ !empty($hasRequested) ? 'درخواست ارسال شد' : 'دنبال کردن' }}
         </button>
     @else
         <a href="{{ route('login') }}" class="up-btn-follow">ورود و دنبال کردن</a>

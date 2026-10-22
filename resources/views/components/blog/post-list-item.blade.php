@@ -19,6 +19,7 @@
         <p class="blog__post-list-title">{{ $post->title }}</p>
     </div>
     <div class="blog__post-list-thumb">
-        <img src="{{ $post->getImage('sm-thumb') }}" alt="{{ $post->title }}">
+        <img src="{{ $post->getImage('sm-thumb') }}" alt="{{ $post->title }}" loading="lazy" decoding="async">
+        <x-blog.video-badge :post="$post" size="xs" />
     </div>
 </a>

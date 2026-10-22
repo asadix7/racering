@@ -23,6 +23,7 @@ class UserProfileController extends Controller
         }
 
         $isFollowing = auth()->check() && $user->isFollower(auth()->id());
+        $hasRequested = auth()->check() && !$isFollowing && $user->hasPendingFollowRequestFrom(auth()->id());
         $isBlocked   = auth()->check() && auth()->user()->isOnYourBlockList($user->id);
 
         // Private profile check
@@ -115,6 +116,7 @@ class UserProfileController extends Controller
         return view('frontend.dashboard.user-profile', [
             'user'             => $user,
             'isFollowing'      => $isFollowing,
+            'hasRequested'     => $hasRequested,
             'isBlocked'        => $isBlocked,
             'isPrivate'        => $isPrivate,
             'awards'           => $awards,

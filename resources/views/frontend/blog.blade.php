@@ -40,13 +40,13 @@
     {{-- ═══════════════════════════════════════════════
          2. Featured posts 3-column grid
     ═══════════════════════════════════════════════ --}}
-    @include('frontend.partials.blog-featured', ['posts' => $latestPosts])
+    @include('frontend.partials.blog-featured')
 
 
     {{-- ═══════════════════════════════════════════════
          3. Latest posts carousel (تازه‌ترین‌ها)
     ═══════════════════════════════════════════════ --}}
-    @include('frontend.partials.blog-carousel', ['posts' => $latestPosts])
+    @include('frontend.partials.blog-carousel')
 
 
     {{-- ═══════════════════════════════════════════════
@@ -54,8 +54,6 @@
          Uses: x-blog.big-post and x-blog.post-list-item
     ═══════════════════════════════════════════════ --}}
     @if($showPostsFrom->count() > 0)
-    <div class="blog__cat-section">
-        <div class="blog__green-glow" aria-hidden="true"></div>
     <div class="container">
         <div class="blog__cat-columns">
             @foreach($showPostsFrom->take(3) as $category)
@@ -81,9 +79,10 @@
                         {{-- Big card: first post --}}
                         @php $firstPost = $catPosts->first(); @endphp
                         <a href="{{ route('blog.single', $firstPost->slug) }}"
-                           class="blog__cat-big-card"
+                           class="blog__cat-big-card js-lazy-bg"
                            title="{{ $firstPost->title }}"
-                           style="background-image: url('{{ $firstPost->getImage('lg-thumb') }}')">
+                           data-bg="{{ $firstPost->getImage('lg-thumb') }}">
+                            <x-blog.video-badge :post="$firstPost" />
                             <div class="blog__cat-big-card-meta">
                                 <span>{{ verta($firstPost->created_at)->formatDifference() }}</span>
                                 <i class="blog__cat-big-card-sep"></i>
@@ -109,6 +108,38 @@
             {!! getBanner('blog.third') !!}
         </div>
     </div>
+    @endif
+
+
+    {{-- ═══════════════════════════════════════════════
+         4b. Latest videos (آخرین ویدئوها)
+    ═══════════════════════════════════════════════ --}}
+    @if($videoPosts->count() > 0)
+    <div class="blog__videos">
+        <div class="container">
+            <div class="blog__videos-header">
+                <h2 class="blog__videos-title">آخرین ویدئوها</h2>
+                <a href="{{ route('blog.videos') }}"
+                   class="blog__videos-more"
+                   title="آخرین ویدئوها"
+                   aria-label="مشاهده همه ویدئوها">
+                    <img src="{{ asset('assets/img/icons/blog-section-arrow.svg') }}" alt="">
+                </a>
+            </div>
+            <div class="blog__videos-grid">
+                @foreach($videoPosts as $post)
+                    <a href="{{ route('blog.single', $post->slug) }}"
+                       class="blog__video-card js-lazy-bg{{ $loop->first ? ' blog__video-card--big' : '' }}"
+                       title="{{ $post->title }}"
+                       data-bg="{{ $post->getImage($loop->first ? 'lg-thumb' : 'md-thumb') }}">
+                        <img class="blog__video-card-play"
+                             src="{{ asset($loop->first ? 'assets/img/icons/blog-video-play.svg' : 'assets/img/icons/blog-video-play-sm.svg') }}"
+                             alt="">
+                        <h3 class="blog__video-card-title">{{ $post->title }}</h3>
+                    </a>
+                @endforeach
+            </div>
+        </div>
     </div>
     @endif
 
@@ -122,55 +153,7 @@
     {{-- ═══════════════════════════════════════════════
          6. Latest articles grid (آخرین مطالب)
     ═══════════════════════════════════════════════ --}}
-    @if($latestPosts->count() > 0)
-    <div class="blog__latest-articles">
-        <div class="container">
-            <h2 class="blog__latest-articles-title">آخرین مطالب</h2>
-            <div class="blog__articles-grid">
-                @foreach($latestPosts as $post)
-                    <a href="{{ route('blog.single', $post->slug) }}"
-                       class="blog__article-item"
-                       title="{{ $post->title }}">
-                        <div class="blog__article-thumb">
-                            <img src="{{ $post->getImage('md-thumb') }}" alt="{{ $post->title }}">
-                        </div>
-                        <div class="blog__article-body">
-                            <div class="blog__article-top">
-                                <div class="blog__article-label">
-                                    <span class="blog__article-read">
-                                        {{ $post->readingTime() }} دقیقه
-                                        <img src="{{ asset('assets/img/icons/blog-glass.svg') }}" alt="">
-                                    </span>
-                                    @if($post->categories->isNotEmpty())
-                                        <span class="blog__article-cat">{{ $post->categories->first()->name }}</span>
-                                    @endif
-                                </div>
-                                <h3 class="blog__article-title">{{ $post->title }}</h3>
-                                <p class="blog__article-excerpt">{{ $post->excerpt() }}</p>
-                            </div>
-                            <div class="blog__article-foot">
-                                <span>{{ verta($post->created_at)->formatDifference() }}</span>
-                                <div class="blog__article-stats">
-                                    <span class="blog__article-stat">
-                                        <img src="{{ asset('assets/img/icons/blog-eye.svg') }}" alt="">
-                                        {{ number_format($post->visits()->count()) }}
-                                    </span>
-                                    <span class="blog__article-stat">
-                                        <img src="{{ asset('assets/img/icons/blog-chat-circle-sm.svg') }}" alt="">
-                                        {{ $post->comments_count ?? $post->comments()->count() }}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    </a>
-                @endforeach
-            </div>
-            <div class="blog__pagination">
-                <x-pagination :paginator="$latestPosts" :compact="true" />
-            </div>
-        </div>
-    </div>
-    @endif
+    @include('frontend.partials.blog-latest-grid')
 
 </section>
 @endsection

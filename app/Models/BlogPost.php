@@ -24,6 +24,7 @@ class BlogPost extends Model
         'publish',
         'active_comments',
         'active_slider',
+        'has_video',
         'created_at',
         'updated_at',
     ];
@@ -69,6 +70,33 @@ class BlogPost extends Model
     public function creator()
     {
         return $this->hasOne(User::class, 'id', 'user_id')->first();
+    }
+    /**
+     * A post counts as a video when it is flagged in the admin panel or
+     * belongs to the video category chosen in the theme options.
+     */
+    public function isVideo(): bool
+    {
+        if ($this->has_video) {
+            return true;
+        }
+        $videoCategoryId = config('app.theme.blog.videoCategory');
+        if (!$videoCategoryId) {
+            return false;
+        }
+
+        return $this->categories->contains('id', (int) $videoCategoryId);
+    }
+    public function scopeVideos($query)
+    {
+        $videoCategoryId = config('app.theme.blog.videoCategory');
+
+        return $query->where(function ($q) use ($videoCategoryId) {
+            $q->where('has_video', 1);
+            if ($videoCategoryId) {
+                $q->orWhereHas('categories', fn ($c) => $c->where('categories.id', $videoCategoryId));
+            }
+        });
     }
     public function readingTime()
     {

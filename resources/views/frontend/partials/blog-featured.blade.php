@@ -1,5 +1,3 @@
-{{-- Expects: $posts --}}
-@php $featuredPosts = $posts->take(5); @endphp
 @if($featuredPosts->count() > 0)
 <div class="container">
     <div class="blog__featured">
@@ -10,6 +8,7 @@
                    class="blog__featured-card"
                    title="{{ $post->title }}"
                    style="background-image: url('{{ $post->getImage('md-thumb') }}')">
+                    <x-blog.video-badge :post="$post" />
                     <div class="blog__featured-card-overlay">
                             <h3><span>{{ $post->title }}</span></h3>
                         </div>
@@ -25,6 +24,7 @@
                    class="blog__featured-card blog__featured-card--tall"
                    title="{{ $mainPost->title }}"
                    style="background-image: url('{{ $mainPost->getImage('lg-thumb') }}')">
+                    <x-blog.video-badge :post="$mainPost" />
                     <div class="blog__featured-card-overlay">
                             <h3><span>{{ $mainPost->title }}</span></h3>
                         </div>
@@ -39,6 +39,7 @@
                    class="blog__featured-card"
                    title="{{ $post->title }}"
                    style="background-image: url('{{ $post->getImage('md-thumb') }}')">
+                    <x-blog.video-badge :post="$post" />
                     <div class="blog__featured-card-overlay">
                             <h3><span>{{ $post->title }}</span></h3>
                         </div>

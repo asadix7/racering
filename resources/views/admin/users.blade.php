@@ -67,7 +67,7 @@
                                             </div>
                                             <div class="form-group ">
                                                 <label>   تاریخ ثبت نام </label>
-                                                <input class="form-control fc-datepicker hasDatepicker2"
+                                                <input class="form-control fc-datepicker hasDatepicker2 allow-past-dates"
                                                        value="{{$requestData->get('createFrom')}}" placeholder="ماه / روز / سال"
                                                        name="createFrom" type="text" id="dp1695380339021">
                                             </div>

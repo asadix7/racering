@@ -450,7 +450,7 @@ body.support-modal-open { overflow: hidden; }
 .support-form {
     &__row {
         display: flex;
-        flex-direction: row-reverse;
+        flex-direction: row;
         gap: 24px;
 
         &--single {

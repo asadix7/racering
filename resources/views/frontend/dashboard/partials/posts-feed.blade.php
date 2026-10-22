@@ -161,6 +161,8 @@
                             <div class="audio-waveform" aria-hidden="true"></div>
                             <audio preload="metadata" src="{{ $post->media()->url() }}"></audio>
                         </div>
+                    @elseif($post->type->value === 'repost' && !$post->repostOf)
+                        <div class="repost-inner-card repost-deleted"><p class="repost-inner-text">پست اصلی حذف شده است.</p></div>
                     @elseif($post->type->value === 'repost' && $post->repostOf)
                         @php $original = $post->repostOf; @endphp
                         <div class="repost-inner-card">

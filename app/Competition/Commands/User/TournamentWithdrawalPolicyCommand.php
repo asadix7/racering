@@ -117,7 +117,7 @@ class TournamentWithdrawalPolicyCommand implements Command
                 default:
                     $ShuffleCompetitionCommand = app()->make(ShuffleCompetitionCommand::class);
                     /** @var ShuffleCompetitionCommand $ShuffleCompetitionCommand */
-                    $ShuffleCompetitionCommand->invokeEliminationShuffle($competition);
+                    $ShuffleCompetitionCommand->invokeShuffleAction($competition);
             }
         }
     }

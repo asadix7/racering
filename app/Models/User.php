@@ -234,6 +234,17 @@ class User extends Authenticatable implements JWTSubject
                 if ($this->isOnYourBlockList($post->id) || $this->iAmInHisBlockList($post->id)) {
                     return ['ok' => false, 'msg' => 'امکان دنبال کردن کاربر مسدود شده وجود ندارد'];
                 }
+                // Private profiles: follow needs the owner's approval
+                if ($post->profile_visibility == self::PRIVATE_PROFILE) {
+                    $pending = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => Like::FOLLOW_REQUEST]);
+                    if (!is_null($pending)) {
+                        $pending->delete();
+                        return ['ok' => true, 'status' => 'unrequested', 'count' => $post->countFollowers(), 'msg' => 'درخواست دنبال کردن لغو شد'];
+                    }
+                    $post->likes()->create(['action' => Like::FOLLOW_REQUEST, 'user_id' => $this->id]);
+                    $post->notify(new \App\Notifications\User\FollowRequestNotification($this));
+                    return ['ok' => true, 'status' => 'requested', 'count' => $post->countFollowers(), 'msg' => 'درخواست دنبال کردن ارسال شد و پس از تایید کاربر دنبال می‌شود'];
+                }
             }
             $post->likes()->create(['action' => 'follow', 'user_id' => $this->id]); // Like
             return ['ok' => true, 'status' => 'followed', 'count' => $post->likes()->where('action', 'follow')->count(), 'msg' => 'به دنبال شده ها اضافه شد'];
@@ -982,6 +993,14 @@ class User extends Authenticatable implements JWTSubject
 
 
 
+
+    public function hasPendingFollowRequestFrom(int $userId)
+    {
+        return $this->likes()
+                ->where('action', Like::FOLLOW_REQUEST)
+                ->where('user_id', $userId)
+                ->exists();
+    }
 
     public function isFollower(int $userId)
     {
