@@ -195,6 +195,12 @@
 @include('frontend.global-scripts')
 {{-- Dashboard Custom Scripts --}}
 <script>
+    // Ajax list pagers swap the list in place; bring the user back to the top after choosing a page
+    $(document).on('click', '[class*="pager"] [data-page], [class*="pagination"] [data-page]', function () {
+        if ($(this).is('.disabled, .active, [disabled]')) return;
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    });
+
     let statusElem = $('.profile-bottom__bio p');
     let statusBtn = $('.profile-bottom__edit');
     statusElem.keypress(function(e){
