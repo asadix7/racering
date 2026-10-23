@@ -61,7 +61,7 @@
                         if (i) html += '<div class="dl-table__line"></div>';
                         html += '<div class="dl-table__row">' +
                             '<div class="dl-table__cell dl-table__cell--grow">' +
-                            '<a class="dl-table__user" href="' + dlEsc(user.url) + '">' +
+                            '<a class="dl-table__user dl-table__user--fixed" href="' + dlEsc(user.url) + '">' +
                             '<img src="' + dlEsc(user.avatar) + '" alt="' + dlEsc(user.displayName) + '" onerror="this.src=\'/assets/img/default.jpg\'">' +
                             '<span>' + dlEsc(user.displayName) + '</span></a>' +
                             (user.reason ? '<span class="dl-table__reason" title="' + dlEsc(user.reason) + '">دلیل محرومیت: ' + dlEsc(user.reason) + '</span>' : '') +

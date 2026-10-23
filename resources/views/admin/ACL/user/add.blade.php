@@ -42,9 +42,9 @@
                                     @csrf
                                     <input type="hidden" value="{{$roleID}}" name="roleId">
                                     <div class="form-group mt-4">
-                                        <label class="form-label">افزودن کاربر جدید با شناسه (ID)</label>
-                                        <input type="text" name="new_user_id" class="form-control" style="max-width:300px"
-                                               inputmode="numeric" placeholder="شناسه کاربر را وارد کنید" value="{{ old('new_user_id') }}">
+                                        <label class="form-label">افزودن کاربر جدید با نام کاربری</label>
+                                        <input type="text" name="new_username" class="form-control" style="max-width:300px"
+                                               placeholder="نام کاربری را وارد کنید" autocomplete="off" value="{{ old('new_username') }}">
                                         <small class="text-muted">کاربر عادی با ثبت، ادمین شده و به این گروه اضافه می‌شود.</small>
                                     </div>
                                     <div class="form-group mt-4" >

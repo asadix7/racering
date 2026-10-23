@@ -9,8 +9,8 @@
         <p class="onb__subtitle">بازی مورد علاقه‌ات رو انتخاب کن تا تجربه‌ی شخصی سازی شده‌تری برات بسازیم.</p>
 
         <div class="onb-switch" role="tablist">
-            <button type="button" class="onb-switch__item" data-mode="offline" role="tab">بازی‌های آفلاین</button>
             <button type="button" class="onb-switch__item is-active" data-mode="online" role="tab">بازی‌های آنلاین</button>
+            <button type="button" class="onb-switch__item" data-mode="offline" role="tab">بازی‌های آفلاین</button>
         </div>
 
         <label class="onb-search">
@@ -19,9 +19,13 @@
 
         <div class="onb-grid onb-grid--games" id="onb-games-grid" data-visible="{{ $visible }}">
             @foreach($games as $game)
-                <label class="onb-game {{ in_array($game->id, $selected) ? 'is-selected' : '' }} {{ $loop->iteration > $visible ? 'is-collapsed' : '' }}" data-name="{{ \Illuminate\Support\Str::lower($game->name . ' ' . $game->faName) }}">
+                @php($cover = getImage($game->gamePictures, 0, 'thumb') ?: getImage($game->gamePictures, 0, 'original'))
+                <label class="onb-game {{ in_array($game->id, $selected) ? 'is-selected' : '' }} {{ $loop->iteration > $visible ? 'is-collapsed' : '' }} {{ $cover ? '' : 'is-empty' }}" data-name="{{ \Illuminate\Support\Str::lower($game->name . ' ' . $game->faName) }}">
                     <input type="checkbox" name="games[]" value="{{ $game->id }}" {{ in_array($game->id, $selected) ? 'checked' : '' }}>
-                    <img class="onb-game__cover" src="{{ getImage($game->gamePictures, 0, 'thumb') ?: asset('assets/img/default.jpg') }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}'" alt="{{ $game->name($lang ?? 'fa') }}" loading="lazy">
+                    @if($cover)
+                        <img class="onb-game__cover" src="{{ $cover }}" onerror="this.parentNode.classList.add('is-empty');this.remove()" alt="{{ $game->name($lang ?? 'fa') }}" loading="lazy">
+                    @endif
+                    <span class="onb-game__name">{{ $game->name($lang ?? 'fa') }}</span>
                     <span class="onb-game__check" aria-hidden="true"></span>
                 </label>
             @endforeach

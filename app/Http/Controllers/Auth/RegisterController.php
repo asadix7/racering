@@ -232,7 +232,7 @@ class RegisterController extends Controller
 
         if (!$active_token_row) {
             // return $this->manage_redirect($request_for);
-            if ($otp != $active_token) {
+            if (!$active_token || $otp != $active_token) {
                 return redirect()->route('dashboard.settings')->with(['error' => "رمز وارد شده صحیح نمیباشد "]);
             }
             $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
@@ -243,6 +243,12 @@ class RegisterController extends Controller
             }
 
             Auth::loginUsingId($user_collection->id);
+
+            $message = " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست ";
+            if ($request->redirect) {
+                return redirect()->route($request->redirect)->with(['success' => $message]);
+            }
+            return redirect()->route('onboarding.games')->with(['success' => $message]);
         }
 
         if ($request->otp) {

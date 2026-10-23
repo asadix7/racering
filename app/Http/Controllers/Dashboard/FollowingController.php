@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Validator;
 class FollowingController extends Controller
 {
     private const FOLLOWING_PER_PAGE = 6;
+    private const FOLLOWING_BLOGS_PER_PAGE = 9;
     //Get Authenticated User
     private $user;
     public function __construct()
@@ -135,8 +136,8 @@ class FollowingController extends Controller
             $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
         } else {
             $result['currentPage'] = $page = $request->has('page') ? (int)$request->get('page') : 1;
-            $result['perPage']     = self::FOLLOWING_PER_PAGE;
-            $skip                  = ($page * self::FOLLOWING_PER_PAGE) - self::FOLLOWING_PER_PAGE;
+            $result['perPage']     = self::FOLLOWING_BLOGS_PER_PAGE;
+            $skip                  = ($page * self::FOLLOWING_BLOGS_PER_PAGE) - self::FOLLOWING_BLOGS_PER_PAGE;
             $type                  = morphName(BlogPost::class);
 
 
@@ -208,7 +209,7 @@ class FollowingController extends Controller
             $result['countAll'] = $blogs->count();
 
             $result['type']  = $type;
-            $result['blogs'] = $blogs->skip($skip)->take(self::FOLLOWING_PER_PAGE)->map(function ($blog) {
+            $result['blogs'] = $blogs->skip($skip)->take(self::FOLLOWING_BLOGS_PER_PAGE)->map(function ($blog) {
                 $creator = $blog->creator();
                 return [
                     'id'        => $blog->id,

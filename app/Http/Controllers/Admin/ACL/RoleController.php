@@ -150,11 +150,11 @@ class RoleController extends Controller
     {
         try {
             $items = $request->items ?? [];
-            $newUserId = trim((string) convert2english((string) $request->new_user_id));
-            if ($newUserId !== '') {
-                $newUser = User::find($newUserId);
+            $newUsername = trim((string) $request->new_username);
+            if ($newUsername !== '') {
+                $newUser = User::where('username', $newUsername)->first();
                 if (is_null($newUser)) {
-                    return back()->withErrors(['error' => 'کاربری با این شناسه یافت نشد']);
+                    return back()->withErrors(['error' => 'کاربری با این نام کاربری یافت نشد'])->withInput();
                 }
                 if ($newUser->type == UserTypes::BANED->value) {
                     return back()->withErrors(['error' => 'کاربر بن شده را نمی‌توان ادمین کرد']);

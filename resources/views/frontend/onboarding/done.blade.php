@@ -8,7 +8,13 @@
             @if($games->isNotEmpty())
                 <div class="onb-recap__games">
                     @foreach($games as $game)
-                        <img src="{{ getImage($game->gamePictures, 0, 'thumb') ?: asset('assets/img/default.jpg') }}" onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}'" alt="{{ $game->name }}">
+                        @php($cover = getImage($game->gamePictures, 0, 'thumb') ?: getImage($game->gamePictures, 0, 'original'))
+                        <span class="onb-recap__game {{ $cover ? '' : 'is-empty' }}">
+                            @if($cover)
+                                <img src="{{ $cover }}" onerror="this.parentNode.classList.add('is-empty');this.remove()" alt="{{ $game->name($lang ?? 'fa') }}">
+                            @endif
+                            <span class="onb-recap__game-name">{{ $game->name($lang ?? 'fa') }}</span>
+                        </span>
                     @endforeach
                 </div>
             @endif
