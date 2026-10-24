@@ -274,13 +274,16 @@ body.light-mode .up-rating { background: #fff; color: #181d27; border-color: rgb
 .up-games-empty:hover { color: var(--txt, #f5f5f5); border-color: #f10039; }
 
 /* Games row */
-.up-games-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+/* Swiper carousel at every width: 3 cards fit on desktop, more scroll */
+.up-games-swiper { overflow: hidden; margin-bottom: 20px; }
+.up-games-row { display: flex; }
 .up-game-card {
     background: var(--menu-item-bg, rgba(255,255,255,.04));
     border: 0.547px solid var(--glass-border, rgba(255,255,255,.1));
     border-radius: 13px;
     padding: 8px;
     display: flex; flex-direction: row-reverse; align-items: center; justify-content: flex-end; gap: 10px;
+    width: calc((100% - 24px) / 3);
     min-width: 242px;
     text-decoration: none;
 }
@@ -594,11 +597,9 @@ body.light-mode .up-empty-text {
     .up-grid { grid-template-columns: 1fr; }
     .up-left { display: none; }
     .up-stats-row { grid-template-columns: repeat(2,1fr); }
-    .up-games-row { grid-template-columns: repeat(2,1fr); }
     .up-comp-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-    .up-games-row { grid-template-columns: 1fr; }
     .up-honors-grid { grid-template-columns: 1fr; }
     .up-btn-row { flex-wrap: wrap; }
 }
@@ -767,7 +768,7 @@ body.light-mode .up-empty-text {
     .up-games-empty { margin: 0 16px 16px; }
 
     /* ── Games row ── */
-    .up-games-swiper { overflow: hidden; }
+    .up-games-swiper { margin-bottom: 0; }
     .up-games-row {
         display: flex;
         gap: 8px;
@@ -1515,7 +1516,7 @@ body.light-mode .up-block-modal p { color: #2d3748; }
 
     {{-- Favorite games --}}
     @php
-      $gamesWithData = $likedGames->take(3);
+      $gamesWithData = $likedGames;
       $isOwnProfile = auth()->id() === $user->id;
     @endphp
     @if($gamesWithData->isNotEmpty() || $isOwnProfile)
@@ -1870,11 +1871,11 @@ $(function () {
     }
 
     // ── Mobile carousels ──
-    if (window.innerWidth <= 768 && $('.up-games-swiper').length) {
+    if ($('.up-games-swiper').length) {
         new Swiper('.up-games-swiper', {
             direction: 'horizontal',
             slidesPerView: 'auto',
-            spaceBetween: 8,
+            spaceBetween: window.innerWidth <= 768 ? 8 : 12,
             freeMode: true,
             rtl: true,
         });
