@@ -2975,7 +2975,7 @@
                     transform: translateY(-50%);
                     backdrop-filter: blur(6px);
                     -webkit-backdrop-filter: blur(6px);
-                    box-shadow: 0 6px 6.55px rgba(0,0,0,.25);
+                    /*box-shadow: 0 6px 6.55px rgba(0,0,0,.25);*/
                 }
 
                 .login-page--confirm .auth-pane { padding-top: 0 !important; }

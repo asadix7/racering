@@ -8,6 +8,7 @@ use App\Models\Options;
 use App\Models\WalletTransaction;
 use App\Rules\ValidateAdminDiscounts;
 use App\Services\OTPService;
+use App\Services\Vip\DiscountCodeVIPService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -90,6 +91,18 @@ class WalletController extends Controller
     {
 
         $amount = price_filter($request->get("amount",0));
+
+        // کد تخفیف برگزارکننده مسابقه
+        if ($request->filled('competition_id')) {
+            try {
+                $organizerCode = app(DiscountCodeVIPService::class)
+                    ->getValueOfDiscount((string) $request->get('name'), (int) $request->get('competition_id'));
+            } catch (\Exception $e) {
+                return ['ok' => false, 'msg' => $e->getMessage()];
+            }
+
+            return ['ok' => true, 'msg' => "کدتخفیف اعمال شد", 'value' => $organizerCode->value];
+        }
 
 
         $Discount = Discount::where('name', $request->get('name'))

@@ -24,6 +24,11 @@ class CompetitionDiscountCode extends Model
         return $this->belongsTo(Competition::class);
     }
 
+    public function getValueAttribute()
+    {
+        return (int) $this->amount;
+    }
+
     public function getDeleteUlr()
     {
         if($this->status== CompetitionDiscountCodeStatus::UN_USED->value){

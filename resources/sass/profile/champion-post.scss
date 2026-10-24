@@ -1,0 +1,197 @@
+.champion-post {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: 776px;
+    min-height: 416px;
+    margin-bottom: 20px;
+    padding: 24px 20px 16px;
+    border-radius: 28px;
+    background-color: rgba(28, 26, 26, 0.56);
+    font-family: var(--font-family-body, "Yekan Bakh FaNum VF");
+    direction: rtl;
+    overflow: hidden;
+    isolation: isolate;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        border-radius: 28px;
+        opacity: 0.8;
+        backdrop-filter: blur(80px);
+        mix-blend-mode: lighten;
+        background: radial-gradient(ellipse 880px 480px at 0 0, #f10039 0%, #ce0934 25%, #ac122f 50%, #891c2a 75%, #662525 100%);
+    }
+
+    &__confetti {
+        position: absolute;
+        top: 117px;
+        left: 246.9px;
+        width: 306.207px;
+        height: 128px;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    &__title {
+        margin: 0;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 28px;
+        text-align: right;
+    }
+
+    &__trophy {
+        position: relative;
+        flex-shrink: 0;
+        width: 194px;
+        height: 227px;
+
+        img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: block;
+            width: 361px;
+            max-width: none;
+            height: 265px;
+            transform: translate(-50%, -50%);
+            filter: drop-shadow(0 6px 15.9px rgba(0, 0, 0, 0.25));
+        }
+    }
+
+    &__btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        gap: 8px;
+        height: 44px;
+        padding: 0 24px;
+        border: 2px solid #b86e9f;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #f10039 0%, #8b0021 100%);
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 1px #b7b7b7, 0 4px 12px rgba(116, 116, 116, 0.24);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.22;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: filter .2s;
+
+        &:hover,
+        &:focus {
+            color: #fff;
+            filter: brightness(1.12);
+        }
+
+        &:active {
+            filter: brightness(0.92);
+        }
+    }
+
+    &__divider {
+        flex-shrink: 0;
+        width: 100%;
+        height: 1px;
+        opacity: 0.32;
+        background: radial-gradient(ellipse 368px 1px at 50% 50%, #cc8b8b 0%, rgba(184, 99, 99, 0.5) 50%, rgba(163, 59, 59, 0) 100%);
+    }
+
+    &__social {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+        width: 100%;
+        padding: 8px 0;
+    }
+
+    &__actions,
+    &__stats {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    &__actions {
+        padding: 4px;
+        border-radius: 4px;
+    }
+
+    &__icon-btn {
+        display: block;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+
+        img {
+            display: block;
+            width: 20px;
+            height: 20px;
+            filter: invert(1) brightness(0.85);
+        }
+    }
+
+    &__stat {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: #d5d7da;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 19px;
+        white-space: nowrap;
+        cursor: pointer;
+
+        img {
+            display: block;
+            width: 20px;
+            height: 20px;
+            filter: invert(1) brightness(0.85);
+        }
+
+        &.active {
+            color: #fff;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .champion-post {
+        min-height: 0;
+        padding: 24px 12px 12px;
+
+        &__confetti {
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        &__social {
+            flex-direction: column-reverse;
+            gap: 8px;
+        }
+
+        &__stats {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        &__title {
+            text-align: center;
+        }
+    }
+}

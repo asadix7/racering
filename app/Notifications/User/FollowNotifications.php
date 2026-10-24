@@ -14,6 +14,7 @@ class FollowNotifications extends Notification
     public $title;
     public $type;
     public $currentTime;
+    public $followerId;
 
     /**
      * Create a new notification instance.
@@ -22,6 +23,7 @@ class FollowNotifications extends Notification
      */
     public function __construct(User $follower)
     {
+        $this->followerId = $follower->id;
         $this->FollowMessage($follower->displayNameWithlink());
     }
 
@@ -62,6 +64,7 @@ class FollowNotifications extends Notification
             'title' => $this->title,
             'text'  => $this->title,
             'type'  => $this->type,
+            'follower_id' => $this->followerId,
         ];
     }
 

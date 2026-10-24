@@ -28,6 +28,8 @@ class OnboardingController extends Controller
             'games'    => Game::query()->where('publish', 1)->orderBy('id')->get(),
             'visible'  => self::GAMES_VISIBLE,
             'selected' => $this->selectedGameIds($request->user()),
+            // Opened from the profile to edit favorites later, outside the onboarding flow
+            'fromProfile' => $request->query('from') === 'profile',
         ]);
     }
 
@@ -39,6 +41,11 @@ class OnboardingController extends Controller
         ]);
 
         $this->saveSelectedGameIds($request->user(), $data['games'] ?? []);
+
+        if ($request->input('from') === 'profile') {
+            return redirect()->route('dashboard.user.profile', $request->user()->username)
+                ->with('success', 'بازی‌های محبوب ذخیره شد.');
+        }
 
         return redirect()->route('onboarding.players');
     }
@@ -110,9 +117,7 @@ class OnboardingController extends Controller
 
     private function selectedGameIds(User $user): array
     {
-        $value = $user->meta()->firstWhere('key', self::META_KEY)->value ?? '[]';
-
-        return array_map('intval', json_decode($value, true) ?: []);
+        return $user->favoriteGameIds();
     }
 
     private function saveSelectedGameIds(User $user, array $ids): void

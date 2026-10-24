@@ -256,6 +256,22 @@ body.light-mode .up-rating { background: #fff; color: #181d27; border-color: rgb
     margin-bottom: 12px;
 }
 .up-section-header img { width: 18px; height: 18px; }
+.up-section-link {
+    margin-right: auto;
+    font-size: 13px; font-weight: 600; color: #f10039;
+    text-decoration: none;
+}
+.up-section-link:hover { color: #f10039; opacity: .8; }
+.up-games-empty {
+    display: block;
+    margin-bottom: 20px;
+    padding: 16px;
+    border: 1px dashed var(--glass-border, rgba(255,255,255,.1));
+    border-radius: 13px;
+    font-size: 13px; color: #9aa0ac; text-align: center;
+    text-decoration: none;
+}
+.up-games-empty:hover { color: var(--txt, #f5f5f5); border-color: #f10039; }
 
 /* Games row */
 .up-games-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
@@ -748,6 +764,7 @@ body.light-mode .up-empty-text {
 
     /* ── Section headers ── */
     .up-section-header { height: 20px; padding: 0 16px; margin-bottom: 8px; line-height: 20px; }
+    .up-games-empty { margin: 0 16px 16px; }
 
     /* ── Games row ── */
     .up-games-swiper { overflow: hidden; }
@@ -1497,25 +1514,35 @@ body.light-mode .up-block-modal p { color: #2d3748; }
     @endif
 
     {{-- Favorite games --}}
-    @php $gamesWithData = $favoriteGames->filter(fn($g) => isset($g->firstGame))->take(3); @endphp
-    @if($gamesWithData->isNotEmpty())
+    @php
+      $gamesWithData = $likedGames->take(3);
+      $isOwnProfile = auth()->id() === $user->id;
+    @endphp
+    @if($gamesWithData->isNotEmpty() || $isOwnProfile)
       <div class="up-section-header">
+        @if($isOwnProfile)
+          <a href="{{ route('onboarding.games', ['from' => 'profile']) }}" class="up-section-link">{{ $gamesWithData->isNotEmpty() ? 'ویرایش' : 'انتخاب' }}</a>
+        @endif
         بازی های محبوب
         <img src="{{ asset('assets/img/profile-icons/icon-heart.svg') }}" alt="">
       </div>
+    @endif
+    @if($gamesWithData->isEmpty() && $isOwnProfile)
+      <a href="{{ route('onboarding.games', ['from' => 'profile']) }}" class="up-games-empty">هنوز بازی محبوبی انتخاب نکرده‌ای. برای انتخاب کلیک کن.</a>
+    @endif
+    @if($gamesWithData->isNotEmpty())
       <div class="swiper-container up-games-swiper">
       <div class="swiper-wrapper up-games-row">
         @foreach($gamesWithData as $game)
-          <a href="{{ !empty($game->firstGame->slug) ? route('games.single', $game->firstGame->slug) : '#' }}" class="swiper-slide up-game-card">
-            <span class="name">{{ optional($game->firstGame)->name ?? optional($game->console)->name('fa') ?? '' }}</span>
+          <a href="{{ $game->slug ? route('games.single', $game->slug) : '#' }}" class="swiper-slide up-game-card">
+            <span class="name">{{ $game->name }}</span>
             <div class="up-game-thumb">
               @php
-                $gameThumb = isset($game->firstGame)
-                    ? (getImage($game->firstGame->gamePictures, 0, 'thumb') ?: getImage($game->firstGame->gamePictures, 0, 'original'))
-                    : null;
+                $gameThumb = getImage($game->gamePictures, 0, 'thumb') ?: getImage($game->gamePictures, 0, 'original');
               @endphp
-              <img src="{{ $gameThumb ?: asset('assets/img/default.jpg') }}"
-                   onerror="this.src='/assets/img/default.jpg'" alt="">
+              @if($gameThumb)
+                <img src="{{ $gameThumb }}" onerror="this.remove()" alt="{{ $game->name }}">
+              @endif
             </div>
           </a>
         @endforeach

@@ -3,7 +3,11 @@
 @section('content')
     <form class="onb" id="onb-games" method="POST" action="{{ route('onboarding.games.store') }}">
         @csrf
-        @include('frontend.onboarding._stepper', ['step' => 1])
+        @if($fromProfile)
+            <input type="hidden" name="from" value="profile">
+        @else
+            @include('frontend.onboarding._stepper', ['step' => 1])
+        @endif
 
         <h1 class="onb__title">بازی مورد علاقه‌ات چیه؟</h1>
         <p class="onb__subtitle">بازی مورد علاقه‌ات رو انتخاب کن تا تجربه‌ی شخصی سازی شده‌تری برات بسازیم.</p>
@@ -41,8 +45,13 @@
         <hr class="onb__divider">
 
         <div class="onb-actions">
-            <a class="onb-btn onb-btn--ghost" href="{{ route('competitions') }}">بعداً انجام می‌دهم</a>
-            <button type="submit" class="onb-btn onb-btn--primary"><span>مرحله بعد</span></button>
+            @if($fromProfile)
+                <a class="onb-btn onb-btn--ghost" href="{{ route('dashboard.user.profile', auth()->user()->username) }}">انصراف</a>
+                <button type="submit" class="onb-btn onb-btn--primary"><span>ذخیره</span></button>
+            @else
+                <a class="onb-btn onb-btn--ghost" href="{{ route('competitions') }}">بعداً انجام می‌دهم</a>
+                <button type="submit" class="onb-btn onb-btn--primary"><span>مرحله بعد</span></button>
+            @endif
         </div>
     </form>
 @endsection

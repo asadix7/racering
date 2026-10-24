@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Validator;
 
 class NotificationController extends Controller
 {
-    public const PER_PAGE = 5;
+    public const PER_PAGE = 15;
 
     //Get Authenticated User
     private $user;
@@ -119,6 +119,7 @@ class NotificationController extends Controller
                 if ($notification->type == InvitedNotifications::class) {
                     $invite = Invite::find(@$notification->data['invite_id']);
                     if (!is_null($invite)) {
+                        $data['avatars'] = $this->avatarsOf([$invite->user_id]);
                         $data['status'] = [
                             'code' => $invite->status,
                             'text' => $invite->status(),
@@ -126,10 +127,16 @@ class NotificationController extends Controller
                     }
                 }
 
+                // Follower avatar(s); `follower_ids` allows grouped follow notifications
+                if ($notification->type == FollowNotifications::class) {
+                    $data['avatars'] = $this->avatarsOf(@$notification->data['follower_ids'] ?: [@$notification->data['follower_id']]);
+                }
+
                 // Pending state for private-profile follow requests
                 if ($notification->type == FollowRequestNotification::class) {
                     $requesterId = @$notification->data['requester_id'];
                     $data['requesterId'] = $requesterId;
+                    $data['avatars']     = $this->avatarsOf([$requesterId]);
                     $data['pending']     = $requesterId && $this->user->hasPendingFollowRequestFrom((int) $requesterId);
                 }
                 return $data;
@@ -137,6 +144,14 @@ class NotificationController extends Controller
         }
         return $result;
     }
+    private function avatarsOf(array $userIds): array
+    {
+        return User::whereIn('id', array_filter($userIds))->get()
+            ->map(fn ($user) => $user->avatar())
+            ->values()
+            ->all();
+    }
+
     public function markAsRead(Request $request)
     {
         $validator = Validator::make($request->all(), [

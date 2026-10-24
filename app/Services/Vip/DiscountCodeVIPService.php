@@ -130,44 +130,18 @@ public function allStatus(): array
 
 public function getValueOfDiscount(string $code ,int $competitionID)
 {
-    $competition = Competition::find($competitionID);
-    $row = Discount::query()
-        ->where('name', $code)
-        ->where('start_at', '<=', date('Y-m-d'))
-        ->where('end_at', '>=', date('Y-m-d'))->first();
-    $user = auth()->user();
-    $age = $user->userAge();
-    if($row->min_age > $age or $row->max_age < $age){
-        throw new Exception("شما در بازه سنی استفاده از این کد قرار ندارید");
-    }
-    if (isset($row->quantity) and $row->quantity < 1){
-        throw new Exception("این کد ظرفیت ندارد ");
-    }
+    $row = CompetitionDiscountCode::query()
+        ->where('code', $code)
+        ->first();
+
     if (is_null($row)){
         throw new Exception("کد فاقد اعتبار است ");
     }
-    if (!is_null($user->city) and !$row->cities->isEmpty()){
-        if (!in_array($user->city->id,$row->cities->pluck('id')->toArray())){
-            throw new Exception("کد وارد شده برای شهر دیگری قابل استفاده است ");
-
-        }
-
+    if ((int) $row->competition_id !== $competitionID){
+        throw new Exception("کد وارد شده برای مسابقه دیگری قابل استفاده است ");
     }
-    if (!is_null($user->province) and !$row->provinces->isEmpty()){
-        if (!in_array($user->province->id,$row->provinces->pluck('id')->toArray())){
-            throw new Exception("کد وارد شده برای استان دیگری قابل استفاده است ");
-
-        }
-
-    }
-
-    if (!$row->competitions->isEmpty()){
-        // dd($row->competitions->pluck('id'));
-        if (!in_array($competition->id,$row->competitions->pluck('id')->toArray())){
-            throw new Exception("کد وارد شده برای مسابقه دیگری قابل استفاده است ");
-
-        }
-
+    if ((int) $row->status === CompetitionDiscountCodeStatus::USED->value){
+        throw new Exception("این کد قبلا استفاده شده است ");
     }
     return  $row ;
 

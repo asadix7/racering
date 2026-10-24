@@ -35,7 +35,7 @@ class DiscountService
             'offValue' => $offValue,
             'real_amount' => $mustPay + $offValue,
         ]);
-        $discount = Discount::find($discountId);
+        $discount = $discountType === (new Discount)->getMorphClass() ? Discount::find($discountId) : null;
 
         if ($discount)
         {

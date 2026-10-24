@@ -130,15 +130,28 @@ class HandleCompetitionUpdateNotification
         $creator = $competition->creator();
         if (!$creator) return;
 
+        $alreadyPublished = $creator->tweets()
+            ->where('type', 'competition')
+            ->where('content->competition_id', $competition->id)
+            ->where('content->is_ended', true)
+            ->exists();
+        if ($alreadyPublished) return;
+
+        $champion     = $competition->participants()->where('placement', 1)->first();
+        $championName = $champion ? $champion->displayName() : null;
+
         $creator->tweets()->create([
             'from_id' => $creator->id,
             'to_id'   => $creator->id,
-            'title'   => 'مسابقه به پایان رسید',
+            'title'   => $championName
+                ? "{$championName} قهرمان {$competition->title} شد."
+                : 'مسابقه به پایان رسید',
             'type'    => 'competition',
             'publish' => 1,
             'content' => [
                 'competition_id' => $competition->id,
                 'is_ended'       => true,
+                'champion_name'  => $championName,
             ],
         ]);
     }

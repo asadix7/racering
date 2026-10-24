@@ -1593,6 +1593,7 @@
             <div class="join-price-box">
                 <span class="join-price-label">مبلغ نهایی</span>
                 <div class="join-price-amount">
+                    <span id="joinOriginalPrice" class="join-price-number strikethrough" style="display:none;"></span>
                     <span id="joinFinalPrice" class="join-price-number">{{ number_format($competition->price()) }}</span>
                     <span class="join-price-currency">تومان</span>
                 </div>
@@ -1674,6 +1675,10 @@
                 <div class="join-quota-summary-row">
                     <span id="joinSummaryUnitLabel" class="join-quota-summary-label">هزینه هر جایگاه</span>
                     <span class="join-quota-summary-value"><span id="joinSummaryUnit"></span> تومان</span>
+                </div>
+                <div id="joinDiscountRow" class="join-quota-summary-row" style="display:none;">
+                    <span class="join-quota-summary-label">تخفیف</span>
+                    <span class="join-quota-summary-value">- <span id="joinDiscountAmount"></span> تومان</span>
                 </div>
                 <div class="join-quota-summary-row">
                     <span class="join-quota-summary-label">هزینه نهایی</span>
@@ -2330,13 +2335,31 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
 
     const fmt = n => Number(n).toLocaleString('en-US');
 
+    let discountValue = 0;
+
     function currentTotal() {
         return unitPrices.slice(0, quotaCount).reduce((a, b) => a + b, 0);
     }
 
+    // What the user actually pays once an applied organizer code is taken off
+    function payableTotal() {
+        return Math.max(currentTotal() - discountValue, 0);
+    }
+
     function renderPrice() {
-        const total = currentTotal();
+        const total = payableTotal();
         document.getElementById('joinFinalPrice').textContent = fmt(total);
+
+        const original = document.getElementById('joinOriginalPrice');
+        if (original) {
+            original.style.display = discountValue > 0 ? '' : 'none';
+            original.textContent = fmt(currentTotal());
+        }
+        const discountRow = document.getElementById('joinDiscountRow');
+        if (discountRow) {
+            discountRow.style.display = discountValue > 0 ? '' : 'none';
+            document.getElementById('joinDiscountAmount').textContent = fmt(Math.min(discountValue, currentTotal()));
+        }
 
         if (hasQuota) {
             const shownCount = unitPrices.length ? quotaCount : 0;
@@ -2367,7 +2390,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     }
 
     function renderWalletSplit() {
-        const total = currentTotal();
+        const total = payableTotal();
         const split = document.getElementById('joinWalletSplit');
         const combined = document.getElementById('walletPayCheck').checked && walletBalance < total && total > 0;
         split.style.display = combined ? '' : 'none';
@@ -2414,14 +2437,16 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
         document.getElementById('joinDiscountToggle').style.display = 'none';
         document.getElementById('joinDiscountBtn').style.display = 'inline-flex';
         document.getElementById('joinDiscountInput').value = '';
+        discountValue = 0;
+        renderPrice();
     };
 
     window.applyDiscount = function () {
         const code = document.getElementById('joinDiscountInput').value.trim();
         if (!code) return;
 
-        const params = new URLSearchParams({ name: code, amount: currentTotal() });
-        fetch('/checkoff?' + params.toString(), {
+        const params = new URLSearchParams({ name: code, amount: currentTotal(), competition_id: {{ $competition->id }} });
+        fetch('{{ route('dashboard.checkoff') }}?' + params.toString(), {
             method: 'GET',
             headers: {
                 'Accept': 'application/json',
@@ -2431,7 +2456,9 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
         .then(r => r.json())
         .then(data => {
             if (data.ok) {
+                discountValue = Number(data.value) || 0;
                 showAppliedDiscount(code);
+                renderPrice();
             } else {
                 showDashToast('error', data.msg || 'کد تخفیف نامعتبر است');
             }
@@ -2512,6 +2539,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
 
     function resetModal() {
         quotaCount = 1;
+        discountValue = 0;
         toggleQuotaHelp(false);
         renderPrice();
         document.getElementById('joinDiscountInput').value = '';

@@ -375,6 +375,14 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(PasswordReset::class, 'user_id', 'id');
     }
 
+    /** Game ids picked in onboarding, stored in meta `favorite_games` as a JSON array. */
+    public function favoriteGameIds(): array
+    {
+        $value = $this->meta()->firstWhere('key', 'favorite_games')->value ?? '[]';
+
+        return array_map('intval', json_decode($value, true) ?: []);
+    }
+
     public function biography()
     {
         return !is_null($biography = $this->meta()->firstWhere(['key' => 'biography'])) ? $biography->value : null;

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
+use App\Models\Game;
 use App\Models\Medal;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -55,29 +56,11 @@ class UserProfileController extends Controller
 
         $favoriteGames = $user->profileGames()->with('console')->get();
 
-        // Attach the first unique game image for each platform
-        $consoleIds = $favoriteGames->pluck('console_id')->filter();
-        if ($consoleIds->isNotEmpty()) {
-            $gamesPerConsole = \App\Models\Game::join('consolables', function ($j) {
-                $j->on('games.id', '=', 'consolables.consolable_id')
-                  ->where('consolables.consolable_type', 'Game');
-            })->whereIn('consolables.console_id', $consoleIds)
-              ->select('games.id', 'games.name', 'games.slug', 'games.gamePictures', 'consolables.console_id as pivot_console_id')
-              ->get()
-              ->groupBy('pivot_console_id')
-              ->map(fn($g) => $g->first());
-
-            $usedGameIds = collect();
-            $favoriteGames->each(function ($fg) use ($gamesPerConsole, &$usedGameIds) {
-                $game = $gamesPerConsole->get($fg->console_id);
-                if ($game && !$usedGameIds->contains($game->id)) {
-                    $fg->firstGame = $game;
-                    $usedGameIds->push($game->id);
-                } else {
-                    $fg->firstGame = null;
-                }
-            });
-        }
+        // Games picked in onboarding, in the order the user selected them
+        $favoriteGameIds = $user->favoriteGameIds();
+        $likedGames = Game::whereIn('id', $favoriteGameIds)->where('publish', 1)->get()
+            ->sortBy(fn ($game) => array_search($game->id, $favoriteGameIds))
+            ->values();
 
         // Competitions the user has participated in
         $userCompetitions = $user->participations()
@@ -121,6 +104,7 @@ class UserProfileController extends Controller
             'isPrivate'        => $isPrivate,
             'awards'           => $awards,
             'favoriteGames'    => $favoriteGames,
+            'likedGames'       => $likedGames,
             'userCompetitions' => $userCompetitions,
             'posts'            => $posts,
             'myCompetitions'   => $myCompetitions,

@@ -143,6 +143,10 @@ class Tweet extends Model
                 }
                 $data['competition'] = $competition;
 
+                if (!empty($this->content['is_ended'])) {
+                    return view('frontend.layouts.tweets.champion', $data)->render();
+                }
+
                 return view('frontend.layouts.tweets.competition', $data)->render();
                 break;
             default:

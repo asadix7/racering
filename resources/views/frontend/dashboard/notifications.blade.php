@@ -6,26 +6,33 @@
         <div class="ntf-card__head">
             <div class="ntf-card__title-wrap">
                 <span class="ntf-card__title-icon" aria-hidden="true"></span>
+                <button type="button" class="ntf-card__menu" aria-label="فیلترها" aria-expanded="false">
+                    <span class="ntf-card__menu-icon"></span>
+                </button>
                 <h1 class="ntf-card__title">اعلانات</h1>
             </div>
             <div class="ntf-card__tools">
-                <a class="ntf-markall" href="{{ route('dashboard.notifications.readAll') }}">
-                    <span class="ntf-markall__label">علامت گذاری همه بعنوان خوانده شده</span>
+                <a class="ntf-markall" href="{{ route('dashboard.notifications.readAll') }}" title="علامت گذاری همه بعنوان خوانده شده">
                     <span class="ntf-markall__icon" aria-hidden="true"></span>
+                    <span class="ntf-markall__label">علامت گذاری همه بعنوان خوانده شده</span>
                 </a>
-                <label class="ntf-select">
-                    <select id="filterNotifications" name="notificationType">
-                        <option value="-1" @if($requestData->get("notificationType", -1) == -1) selected @endif>نمایش همه</option>
-                        @foreach($notificationsTypes as $key => $notificationsType)
-                            <option @if($requestData->get("notificationType", -1) == $key) selected @endif value="{{ $key }}">{{ $notificationsType }}</option>
-                        @endforeach
-                    </select>
-                </label>
-                <form class="ntf-search" id="FitlerForm" action="">
-                    <input type="hidden" id="notificationType" name="notificationType" value="{{ $requestData->get('notificationType', -1) }}">
-                    <input class="ntf-search__input" name="s" type="search" placeholder="جستجو" autocomplete="off" value="{{ $requestData->get('s') }}">
-                    <button class="ntf-search__btn" type="button" aria-label="جستجو"></button>
-                </form>
+                <div class="ntf-card__filters">
+                    <div class="ntf-select" id="ntf-select">
+                        <select class="ntf-select__native" id="filterNotifications" name="notificationType">
+                            <option value="-1" @if($requestData->get("notificationType", -1) == -1) selected @endif>نمایش همه</option>
+                            @foreach($notificationsTypes as $key => $notificationsType)
+                                <option @if($requestData->get("notificationType", -1) == $key) selected @endif value="{{ $key }}">{{ $notificationsType }}</option>
+                            @endforeach
+                        </select>
+                        <button type="button" class="ntf-select__btn" aria-haspopup="listbox" aria-expanded="false"></button>
+                        <ul class="ntf-select__menu" role="listbox"></ul>
+                    </div>
+                    <form class="ntf-search" id="FitlerForm" action="">
+                        <input type="hidden" id="notificationType" name="notificationType" value="{{ $requestData->get('notificationType', -1) }}">
+                        <input class="ntf-search__input" name="s" type="search" placeholder="جستجو" autocomplete="off" value="{{ $requestData->get('s') }}">
+                        <button class="ntf-search__btn" type="button" aria-label="جستجو"></button>
+                    </form>
+                </div>
             </div>
         </div>
 
@@ -50,7 +57,7 @@
             var tab = 'all';
 
             var urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('s')) {
+            if (urlParams.get('s')) {
                 data.s = urlParams.get('s');
                 $search.addClass('is-open');
             }
@@ -70,26 +77,27 @@
                 var read = n.markedAsRead;
                 var isInvite = n.type === 'App\\Notifications\\InvitedNotifications';
                 var isFollow = n.type === 'App\\Notifications\\User\\FollowRequestNotification';
-                var html = '<div class="ntf-item' + (read ? ' is-read' : '') + '" data-marked="' + read + '" data-id="' + n.id + '"' + (isInvite ? ' data-invite-id="' + n.data.invite_id + '"' : '') + (isFollow ? ' data-requester-id="' + n.requesterId + '"' : '') + '>';
+                var avatars = n.avatars || [];
+                var html = '<div class="ntf-item' + (read ? ' is-read' : '') + (avatars.length ? '' : ' ntf-item--plain') + '" data-marked="' + read + '" data-id="' + n.id + '"' + (isInvite ? ' data-invite-id="' + n.data.invite_id + '"' : '') + (isFollow ? ' data-requester-id="' + n.requesterId + '"' : '') + '>';
                 html += '<div class="ntf-item__row">';
-                html += '<div class="ntf-item__main"><span class="ntf-item__dot"></span><div class="ntf-item__title">' + n.data.title + '</div></div>';
+                html += '<div class="ntf-item__main"><span class="ntf-item__dot"></span><div class="ntf-item__who">' + (avatars.length ? '<span class="ntf-item__avatars' + (avatars.length > 1 ? ' is-stack' : '') + '">' + avatars.slice(0, 3).map(function (src) { return '<img class="ntf-item__avatar" src="' + src + '" alt="" onerror="this.onerror=null;this.src=\'/assets/img/default.jpg\'">'; }).join('') + '</span>' : '') + '<div class="ntf-item__title">' + n.data.title + '</div></div></div>';
                 html += '<div class="ntf-item__side">';
                 if (isInvite && typeof n.status !== 'undefined') {
                     var code = parseInt(n.status.code, 10);
-                    html += '<div class="invite-actions">';
+                    html += '<div class="ntf-actions">';
                     if (code === 1) {
-                        html += '<button type="button" data-value="0" class="invite-btn ntf-btn ntf-btn--deny">رد کردن</button>' +
-                            '<button type="button" data-value="1" class="invite-btn ntf-btn ntf-btn--accept">تایید</button>';
+                        html += '<button type="button" data-value="1" class="invite-btn ntf-btn ntf-btn--accept">تایید</button>' +
+                            '<button type="button" data-value="0" class="invite-btn ntf-btn ntf-btn--deny">رد کردن</button>';
                     } else {
                         html += '<span class="ntf-item__status">' + n.status.text + '</span>';
                     }
                     html += '</div>';
                 }
                 if (isFollow) {
-                    html += '<div class="invite-actions">';
+                    html += '<div class="ntf-actions">';
                     if (n.pending) {
-                        html += '<button type="button" data-value="0" class="follow-request-btn invite-btn ntf-btn ntf-btn--deny">رد کردن</button>' +
-                            '<button type="button" data-value="1" class="follow-request-btn invite-btn ntf-btn ntf-btn--accept">تایید</button>';
+                        html += '<button type="button" data-value="1" class="follow-request-btn invite-btn ntf-btn ntf-btn--accept">تایید</button>' +
+                            '<button type="button" data-value="0" class="follow-request-btn invite-btn ntf-btn ntf-btn--deny">رد کردن</button>';
                     } else {
                         html += '<span class="ntf-item__status">این درخواست قبلا بررسی شده است</span>';
                     }
@@ -146,7 +154,7 @@
                             }
                             $pagination.html(renderPagination(+response.currentPage, response.perPage, response.countAll));
                         } else {
-                            $list.html($('.empty-container').html());
+                            $list.html($('.empty-container-notif').html());
                             $pagination.empty();
                         }
                     },
@@ -176,9 +184,55 @@
                 load();
             });
 
-            $('#filterNotifications').on('change', function () {
+            $('.ntf-card__menu').on('click', function () {
+                var isOpen = $('.ntf-switch').toggleClass('is-open').hasClass('is-open');
+                $(this).attr('aria-expanded', isOpen);
+            });
+
+            // glass dropdown mirroring the hidden #filterNotifications select
+            var $select = $('#filterNotifications');
+            var $dd = $('#ntf-select');
+            var $ddBtn = $dd.find('.ntf-select__btn');
+            var $ddMenu = $dd.find('.ntf-select__menu');
+
+            $select.find('option').each(function () {
+                $ddMenu.append($('<li class="ntf-select__option" role="option">').attr('data-value', this.value).text($(this).text()));
+            });
+
+            function syncDropdown() {
+                $ddBtn.text($select.find('option:selected').text());
+                $ddMenu.children().each(function () {
+                    $(this).toggleClass('is-active', $(this).attr('data-value') === $select.val());
+                });
+            }
+            syncDropdown();
+
+            function toggleDropdown(open) {
+                $dd.toggleClass('is-open', open);
+                $ddBtn.attr('aria-expanded', open);
+            }
+
+            $ddBtn.on('click', function () { toggleDropdown(!$dd.hasClass('is-open')); });
+            $ddMenu.on('click', '.ntf-select__option', function () {
+                $select.val($(this).attr('data-value')).trigger('change');
+                toggleDropdown(false);
+            });
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest($dd).length) toggleDropdown(false);
+            }).on('keydown', function (e) {
+                if (e.key === 'Escape') toggleDropdown(false);
+            });
+
+            $select.on('change', function () {
+                syncDropdown();
                 $('#notificationType').val($(this).val());
                 $search.trigger('submit');
+            });
+
+            // keep an empty `s=` out of the URL (it would reopen the search box)
+            $search.on('submit', function () {
+                var $input = $search.find('.ntf-search__input');
+                $input.prop('disabled', !$.trim($input.val()));
             });
 
             $search.on('click', '.ntf-search__btn', function () {
@@ -193,7 +247,7 @@
             $list.on('click', '.follow-request-btn', function (e) {
                 e.stopPropagation();
                 var $button = $(this);
-                var $container = $button.closest('.invite-actions');
+                var $container = $button.closest('.ntf-actions');
                 $.ajax({
                     url: `{{ route('dashboard.notifications.followRequestResponse') }}`,
                     type: 'POST',
@@ -217,7 +271,7 @@
             // Invite response
             $list.on('click', '.invite-btn:not(.follow-request-btn)', function () {
                 var $button = $(this);
-                var $container = $button.closest('.invite-actions');
+                var $container = $button.closest('.ntf-actions');
                 $.ajax({
                     url: `{{ route('dashboard.notifications.inviteResponse') }}`,
                     type: 'POST',
@@ -242,7 +296,7 @@
 
             // Expand details and mark as read
             $list.on('click', '.ntf-item', function (e) {
-                if ($(e.target).closest('.invite-actions, a').length) return;
+                if ($(e.target).closest('.ntf-actions, a').length) return;
                 var $item = $(this);
                 $item.toggleClass('is-open');
                 if ($item.attr('data-marked') !== 'false') return;

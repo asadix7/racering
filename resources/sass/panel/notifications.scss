@@ -20,6 +20,14 @@
     --nt-switch-active-text: #000000;
     --nt-primary: #F10039;
     --nt-on-brand: #FFFFFF;
+    --nt-glass: var(--glass-bg);
+    --nt-menu-bg: rgba(30, 32, 38, 0.55);
+    --nt-menu-hover: rgba(255, 255, 255, 0.1);
+
+    // .support-pagination (shared markup) reads the support page's tokens
+    --st-line: var(--nt-line);
+    --st-muted: var(--nt-muted);
+    --st-primary: var(--nt-primary);
 }
 
 body.light-mode .ntf-card {
@@ -29,6 +37,8 @@ body.light-mode .ntf-card {
     --nt-item-border: #E9EAEB;
     --nt-switch-active-bg: #181D27;
     --nt-switch-active-text: #FFFFFF;
+    --nt-menu-bg: rgba(255, 255, 255, 0.7);
+    --nt-menu-hover: rgba(24, 29, 39, 0.06);
 }
 
 .ntf-card {
@@ -41,6 +51,9 @@ body.light-mode .ntf-card {
     -webkit-backdrop-filter: blur(80px);
     backdrop-filter: blur(80px);
     border-radius: 28px;
+    // tall enough to reach the sidebar's end / footer on desktop
+    min-height: calc(100vh - 120px);
+    flex: 1 1 auto;
     transition: opacity 0.2s;
 
     &.is-loading { opacity: 0.6; }
@@ -63,6 +76,23 @@ body.light-mode .ntf-card {
 
     &__title-icon { @include ntf-icon('notifications-bell.svg', 24px); }
 
+    // Mobile only: toggles the all / read / unread switch
+    &__menu {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--nt-muted);
+        cursor: pointer;
+    }
+
+    &__menu-icon { @include ntf-icon('menu-lines.svg', 20px); }
+
     &__title {
         margin: 0;
         font-size: 18px;
@@ -73,11 +103,19 @@ body.light-mode .ntf-card {
         white-space: nowrap;
     }
 
-    &__tools {
+    &__tools,
+    &__filters {
         display: flex;
         align-items: center;
         gap: 8px;
     }
+}
+
+// stretch the card to the full height of the panel row (sidebar end)
+.panel-body:has(> .ntf-card) {
+    align-self: stretch; // .panel-main aligns to flex-start
+    display: flex;
+    flex-direction: column;
 }
 
 // "Mark all as read"
@@ -95,26 +133,48 @@ body.light-mode .ntf-card {
     white-space: nowrap;
     transition: background 0.2s;
 
-    &:hover { background: var(--glass-bg); color: var(--nt-text); }
+    &:hover { background: var(--nt-glass); color: var(--nt-text); }
 
     &__icon { @include ntf-icon('notifications-tick-circle.svg', 16px); }
 }
 
-// Type filter select
+// With the search box open the head row outgrows narrower cards and the title
+// wraps onto its own line: collapse "mark all" to its icon until there is room
+@media (min-width: 768px) and (max-width: 1199px) {
+    .ntf-card:has(.ntf-search.is-open) .ntf-markall {
+        padding: 0 8px;
+
+        &__label { display: none; }
+    }
+}
+
+// Type filter: glass trigger + glass menu (native <select> kept hidden as the value store)
 .ntf-select {
     position: relative;
     display: block;
     margin: 0;
 
-    select {
-        appearance: none;
-        -webkit-appearance: none;
+    &__native { display: none; }
+
+    &__btn,
+    &__menu {
+        border: 1px solid var(--chat-border);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+    }
+
+    &__btn {
+        position: relative;
+        display: flex;
+        align-items: center;
         height: 40px;
         min-width: 136px;
         padding: 8px 16px 8px 40px;
-        border: 0;
+        box-sizing: border-box;
         border-radius: 12px;
-        background: var(--glass-bg);
+        // fill from Figma `search` (4350:190519 / 5596:298123)
+        background: rgba(255, 255, 255, 0.1);
         font-family: inherit;
         font-size: 16px;
         font-weight: 325;
@@ -123,15 +183,54 @@ body.light-mode .ntf-card {
         text-align: right;
         cursor: pointer;
         outline: none;
+
+        &:focus-visible { border-color: var(--nt-primary); }
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 7px;
+            left: 8px;
+            transition: transform 0.2s;
+            @include ntf-icon('support-arrow-down.svg', 24px, var(--nt-text));
+        }
     }
 
-    &::before {
-        content: '';
+    &.is-open &__btn::before { transform: rotate(180deg); }
+
+    &__menu {
         position: absolute;
-        top: 8px;
-        left: 8px;
-        pointer-events: none;
-        @include ntf-icon('support-arrow-down.svg', 24px, var(--nt-text));
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 20;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 100%;
+        margin: 0;
+        padding: 8px;
+        list-style: none;
+        box-sizing: border-box;
+        border-radius: 16px;
+        background: var(--nt-menu-bg);
+    }
+
+    &.is-open &__menu { display: flex; }
+
+    &__option {
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--nt-text);
+        text-align: right;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover { background: var(--nt-menu-hover); }
+        &.is-active { background: var(--nt-menu-hover); font-weight: 450; }
     }
 }
 
@@ -147,7 +246,7 @@ body.light-mode .ntf-card {
         padding: 0;
         border: 0;
         border-radius: 12px;
-        background: var(--glass-bg);
+        background: var(--nt-glass);
         font-size: 14px;
         font-weight: 325;
         color: var(--nt-text);
@@ -178,7 +277,7 @@ body.light-mode .ntf-card {
 
         &::before { content: ''; @include ntf-icon('support-search.svg', 20px); }
 
-        &:hover { background: var(--glass-bg); }
+        &:hover { background: var(--nt-glass); }
     }
 }
 
@@ -210,7 +309,7 @@ body.light-mode .ntf-card {
         cursor: pointer;
         transition: background 0.2s, color 0.2s;
 
-        &:hover:not(.is-active) { background: var(--glass-bg); }
+        &:hover:not(.is-active) { background: var(--nt-glass); }
 
         &.is-active {
             background: var(--nt-switch-active-bg);
@@ -223,8 +322,13 @@ body.light-mode .ntf-card {
 .ntf-list {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 12px;
     padding-top: 16px;
+}
+
+.ntf-list .notif-empty-icon {
+    width: 140px;
+    height: 140px;
 }
 
 .ntf-group {
@@ -256,7 +360,7 @@ body.light-mode .ntf-card {
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        min-height: 68px;
+        min-height: 66px;
         padding: 14px 20px;
     }
 
@@ -266,6 +370,42 @@ body.light-mode .ntf-card {
         gap: 12px;
         min-width: 0;
     }
+
+    &__who {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    &__avatars {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+
+    &__avatars &__avatar {
+        flex: 0 0 auto;
+        width: 40px;
+        min-width: 40px;
+        max-width: 40px;
+        height: 40px;
+        border-radius: 64px;
+        object-fit: cover;
+    }
+
+    // grouped followers (Figma Feature 14/19): 36.623px avatars overlapping by 10px
+    &__avatars.is-stack &__avatar {
+        width: 36.623px;
+        min-width: 36.623px;
+        max-width: 36.623px;
+        height: 36.623px;
+    }
+
+    &__avatars.is-stack &__avatar + &__avatar { margin-inline-start: -10px; }
+
+    // rows without an avatar are inset 24px (Figma Feature 13/15/16/17)
+    &--plain &__row { padding-inline: 24px; }
 
     &__dot {
         flex: 0 0 auto;
@@ -326,7 +466,7 @@ body.light-mode .ntf-card {
     &.is-read &__title { color: var(--nt-muted); }
 }
 
-.invite-actions {
+.ntf-actions {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -352,7 +492,7 @@ body.light-mode .ntf-card {
         background: transparent;
         color: var(--nt-primary);
 
-        &:hover { background: var(--glass-bg); }
+        &:hover { background: var(--nt-glass); }
     }
 
     &--accept {
@@ -365,30 +505,79 @@ body.light-mode .ntf-card {
     }
 }
 
-.ntf-pagination { margin-top: 8px; }
+.ntf-pagination {
+    margin-top: 8px;
+
+    .support-pagination__btn,
+    .support-pagination__page.is-active { background: var(--nt-glass); }
+    .support-pagination__page:hover:not(.support-pagination__page--gap) { background: var(--nt-glass); }
+}
 
 // ── Mobile (Figma 5595:297683) ──
 @media (max-width: 767px) {
     .ntf-card {
-        padding: 8px;
+        min-height: 0;
+        flex: 0 0 auto;
+        padding: 12px 0 16px;
         border-radius: 20px;
 
-        &__head { height: 40px; }
         &__title-icon { display: none; }
+        &__menu { display: flex; }
         &__title { font-size: 16px; line-height: 24px; }
-        &__tools { gap: 4px; }
+
+        // row 1: title + switch toggle; row 2: type filter + search; row 3: mark all
+        &__head { flex-wrap: wrap; row-gap: 12px; padding: 0 16px; }
+        &__title-wrap { flex: 1 1 100%; justify-content: space-between; flex-direction: row-reverse; }
+        &__tools { display: contents; }
+        &__filters { order: 2; flex: 1 1 100%; gap: 8px; }
     }
 
-    .ntf-markall__label { display: none; }
-    .ntf-markall { padding: 0 8px; }
+    .ntf-select { flex: 1 1 auto; min-width: 0; }
+    .ntf-select__btn { width: 100%; min-width: 0; }
+    .ntf-select__menu { min-width: 100%; }
 
-    .ntf-select select { min-width: 0; font-size: 14px; }
+    .ntf-search { flex: 0 0 auto; }
+    .ntf-search.is-open { flex: 1 1 auto; }
+    .ntf-search.is-open .ntf-search__input { flex: 1 1 auto; width: 100%; min-width: 0; }
+    .ntf-search__btn {
+        border: 1px solid var(--chat-border);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+    }
 
-    .ntf-list { padding-top: 8px; gap: 16px; }
+    .ntf-markall {
+        order: 3;
+        flex: 1 1 100%;
+        justify-content: center;
+        height: 40px;
+        margin: 0;
+        padding: 0 8px;
+        border: 1px solid var(--chat-border);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        font-size: 13px;
+    }
+
+    .ntf-search__input,
+    .ntf-search__btn { height: 40px; }
+    .ntf-search__btn { width: 40px; }
+
+    .ntf-switch {
+        display: none;
+        margin: 0 16px;
+
+        &.is-open { display: flex; }
+    }
+
+    .ntf-list { padding: 0 16px; }
+    .ntf-pagination { margin: 8px 16px 0; }
+
+    .ntf-group__title { padding-top: 8px; }
+    .ntf-group + .ntf-group .ntf-group__title { padding-top: 16px; }
 
     .ntf-item {
-        border-radius: 16px;
-
         &__row {
             flex-direction: column;
             align-items: stretch;
@@ -396,23 +585,34 @@ body.light-mode .ntf-card {
             padding: 16px;
         }
 
-        &__title { font-size: 14px; line-height: 18px; }
+        &--plain &__row { gap: 10px; padding-inline: 16px; }
+
+        &__avatars &__avatar { width: 32px; min-width: 32px; max-width: 32px; height: 32px; }
+        &__avatars.is-stack &__avatar { width: 28px; min-width: 28px; max-width: 28px; height: 28px; }
+
+        &__title { font-size: 12px; line-height: 18px; }
+        &--plain &__title { font-size: 14px; line-height: 20px; }
+
+        &__who { flex: 1 1 auto; }
+        &__title { flex: 1 1 0; min-width: 0; }
 
         &__side {
             flex-direction: column;
             align-items: stretch;
-            gap: 12px;
+            gap: 8px;
         }
 
         &__date {
-            font-size: 12px;
+            font-size: 11px;
+            font-weight: 325;
             line-height: 14px;
-            text-align: left;
+            text-align: right;
         }
 
         &__text { padding: 0 16px 16px; }
     }
 
-    .invite-actions { gap: 8px; }
-    .ntf-btn { flex: 1 1 0; }
+    .ntf-actions { gap: 8px; }
+    .ntf-btn { flex: 1 1 0; min-width: 0; }
+    .ntf-btn--deny, .ntf-btn--accept { min-width: 0; }
 }
