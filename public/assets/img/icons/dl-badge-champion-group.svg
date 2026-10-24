@@ -1,0 +1,43 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="31.3333" height="33.9444" viewBox="0 0 31.3333 33.9444" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group">
+<g id="Rectangle 4 Copy 9" filter="url(#filter0_d_0_182)">
+<path d="M15.6667 3.91667L26.1111 15.6667L15.6667 27.4167L5.22222 15.6667L15.6667 3.91667Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+<mask id="stroke0_0_182" maskUnits="userSpaceOnUse" x="2.22222" y="0.916667" width="27" height="30" fill="black">
+<rect fill="white" x="2.22222" y="0.916667" width="27" height="30"/>
+<path d="M15.6667 3.91667L26.1111 15.6667L15.6667 27.4167L5.22222 15.6667L15.6667 3.91667Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</mask>
+<path d="M15.6667 3.91667L26.1111 15.6667L15.6667 27.4167L5.22222 15.6667L15.6667 3.91667Z" stroke-width="5.22222" stroke-linejoin="round" stroke="white" mask="url(#stroke0_0_182)"/>
+</g>
+<path id="Rectangle 4 Copy 3" d="M15.6667 3.91667L26.1111 15.6667H5.22222L15.6667 3.91667Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_182)"/>
+<path id="Rectangle 4 Copy 8" d="M15.6667 27.4167L26.1111 15.6667H5.22224L15.6667 27.4167Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint1_linear_0_182)"/>
+<path id="Rectangle 4 Copy 4" d="M15.6666 3.91667L10.6309 15.6667H20.7023L15.6666 3.91667Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint2_linear_0_182)"/>
+<path id="Rectangle 4 Copy 7" d="M15.6666 27.4167L10.6309 15.6667H20.7023L15.6666 27.4167Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint3_linear_0_182)"/>
+</g>
+<defs>
+<filter id="filter0_d_0_182" x="0" y="0" width="31.3333" height="33.9444" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.30556"/>
+<feGaussianBlur stdDeviation="1.30556"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.996078 0 0 0 0 0.733333 0 0 0 0 0.105882 0 0 0 1 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_182"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_182" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_182" x1="5.22222" y1="3.91667" x2="5.22222" y2="15.6667" gradientUnits="userSpaceOnUse">
+<stop stop-color="#27DEEB"/>
+<stop offset="1" stop-color="#08C9FF"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_182" x1="5.22224" y1="15.6667" x2="5.22224" y2="27.4167" gradientUnits="userSpaceOnUse">
+<stop stop-color="#009BF6"/>
+<stop offset="1" stop-color="#00B5FF"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_182" x1="10.6309" y1="3.91667" x2="10.6309" y2="15.6667" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8AFFFF"/>
+<stop offset="1" stop-color="#0DF3FF"/>
+</linearGradient>
+<linearGradient id="paint3_linear_0_182" x1="10.6309" y1="15.6667" x2="10.6309" y2="27.4167" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00BAF3"/>
+<stop offset="1" stop-color="#00B5FF"/>
+</linearGradient>
+</defs>
+</svg>

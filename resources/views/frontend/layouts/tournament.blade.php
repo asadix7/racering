@@ -3657,6 +3657,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
             const tournamentHashTabs = {
                 '#comment': 'apps-b7',
                 '#rules': 'apps-b5',
+                '#results': 'apps-b2',
                 '#participants': 'rankingTab'
             };
 

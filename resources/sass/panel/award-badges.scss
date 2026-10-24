@@ -1,0 +1,88 @@
+// Dark/light variants of a layer: both are rendered, CSS shows the one for the active theme
+.th-l { display: none !important; }
+body.light-mode .th-l { display: block !important; }
+body.light-mode .th-d { display: none !important; }
+
+// Generated from Figma badge layers (94px base). Layer positions are percentages of the badge box.
+.dl-bdg { position: relative; display: block; width: 94px; height: 94px; flex: 0 0 94px;
+    .l { position: absolute; display: block; }
+    .l.mul { mix-blend-mode: multiply; }
+    .f, .mk, .i, .fill { position: absolute; display: block; }
+    .f, .mk, .fill { inset: 0; }
+    .f { transform: scaleX(-1); }
+    .i img, .fill, .l > img { display: block; max-width: none; width: 100%; height: 100%; }
+    .mk { -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-size: 6px 19.715px; mask-size: 6px 19.715px; }
+    .l > img { position: absolute; inset: 0; }
+}
+.dl-bdg--champion .l-bg { inset: 0 0 0 0; }
+.dl-bdg--champion .l-g53 { inset: 45.83% 30.56% 2.78% 30.56%; }
+.dl-bdg--champion .l-mk { inset: 21.69% 22.34% 16.14% 22.34%; }
+.dl-bdg--champion .l-rm { inset: 27.78% 18.06% 45.83% 75%; }
+.dl-bdg--champion .l-r38 { inset: 35.42% 15.97% 59.95% 74.69%; }
+.dl-bdg--champion .l-r39 { inset: 43.75% 15.97% 51.62% 74.69%; }
+.dl-bdg--champion .l-r31 { inset: 16.14% 19.87% 16.14% 19.86%; }
+.dl-bdg--champion .l-lm { inset: 27.78% 75% 45.83% 18.06%; }
+.dl-bdg--champion .l-l38 { inset: 35.42% 74.7% 59.95% 15.97%; }
+.dl-bdg--champion .l-l39 { inset: 43.75% 74.69% 51.62% 15.97%; }
+.dl-bdg--champion .l-l31 { inset: 16.14% 19.87% 16.14% 19.86%; }
+.dl-bdg--champion .l-g41 { inset: 22.71% 30.56% 54.17% 30.56%; }
+.dl-bdg--champion .l-c32 { inset: 18.06% 18.06% 18.06% 18.06%; }
+.dl-bdg--champion .l-m2 { inset: 23.06% 24.3% 23.06% 24.3%; }
+.dl-bdg--champion .l-c14 { inset: 19.61% 23.03% 19.61% 23.03%; }
+.dl-bdg--champion .l-c29 { inset: 76.55% 42.04% 20.26% 52.43%; }
+.dl-bdg--champion .l-c15 { inset: 19.61% 23.03% 37.24% 23.03%; }
+.dl-bdg--champion .l-c16 { inset: 19.61% 23.03% 62.76% 23.03%; }
+.dl-bdg--champion .l-c17 { inset: 19.61% 47.57% 73.36% 36.51%; }
+.dl-bdg--champion .l-c18 { inset: 20.26% 52.43% 76.55% 42.04%; }
+.dl-bdg--champion .l-m3 { inset: 27.78% 27.78% 27.78% 27.78%; }
+.dl-bdg--champion .l-rc { inset: 27.78% 27.78% 27.78% 27.78%; }
+.dl-bdg--champion .l-g3 { inset: 28.9% 32.49% 28.95% 32.49%; }
+.dl-bdg--champion .l-gr { inset: 37.5% 38.89% 37.5% 38.89%; }
+.dl-bdg--champion .l-g21 { inset: 36.11% 27.78% 34.72% 27.78%; }
+.dl-bdg--champion .l-g53 .i { inset: 0 -7.14% -9.14% -7.14%; }
+.dl-bdg--champion .l-rm .i { inset: -1.13% -10% -2.63% -10%; }
+.dl-bdg--champion .l-r38 .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); -webkit-mask-position: -0.275px -5.715px; mask-position: -0.275px -5.715px; -webkit-mask-size: 6px 19.715px; mask-size: 6px 19.715px; }
+.dl-bdg--champion .l-r39 .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); -webkit-mask-position: -0.275px -11.715px; mask-position: -0.275px -11.715px; -webkit-mask-size: 6px 19.715px; mask-size: 6px 19.715px; }
+.dl-bdg--champion .l-r31 .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); -webkit-mask-position: 39.2px 8.166px; mask-position: 39.2px 8.166px; -webkit-mask-size: 6px 19.715px; mask-size: 6px 19.715px; }
+.dl-bdg--champion .l-r31 .i { inset: 0.52% 0 0.52% 0; }
+.dl-bdg--champion .l-lm .i { inset: -1.13% -10% -2.63% -10%; }
+.dl-bdg--champion .l-l38 .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); -webkit-mask-position: 1px -5.715px; mask-position: 1px -5.715px; -webkit-mask-size: 6px 19.715px; mask-size: 6px 19.715px; }
+.dl-bdg--champion .l-l39 .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); -webkit-mask-position: 1px -11.715px; mask-position: 1px -11.715px; -webkit-mask-size: 6px 19.715px; mask-size: 6px 19.715px; }
+.dl-bdg--champion .l-l31 .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-mc38.svg'); -webkit-mask-position: -1.8px 8.166px; mask-position: -1.8px 8.166px; -webkit-mask-size: 6px 19.715px; mask-size: 6px 19.715px; }
+.dl-bdg--champion .l-l31 .i { inset: 0.52% 0 0.52% 0; }
+.dl-bdg--champion .l-g41 .i { inset: -3.18% -1.79% -3% -1.79%; }
+.dl-bdg--champion .l-c32 .i { inset: 0.26% 5.61% 0.26% 5.61%; }
+.dl-bdg--champion .l-c14 .i { inset: -1.14% -1.29% -1.14% -1.29%; }
+.dl-bdg--champion .l-c29 .i { inset: -21.77% -12.57% -21.76% -12.57%; }
+.dl-bdg--champion .l-c15 .i { inset: -1.61% -1.29% -1.61% -1.29%; }
+.dl-bdg--champion .l-c16 .i { inset: -3.94% -1.29% -3.94% -1.29%; }
+.dl-bdg--champion .l-c17 .i { inset: -9.87% -4.36% -9.87% -4.36%; }
+.dl-bdg--champion .l-c18 .i { inset: -21.77% -12.57% -21.76% -12.57%; }
+.dl-bdg--champion .l-m3 .i { inset: -5.28% -2.68% -11.53% -2.68%; }
+.dl-bdg--champion .l-rc .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-rect7.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-rect7.svg'); -webkit-mask-position: 2.144px 0.309px; mask-position: 2.144px 0.309px; -webkit-mask-size: 27.713px 31.381px; mask-size: 27.713px 31.381px; }
+.dl-bdg--champion .l-g3 .mk { -webkit-mask-image: url('/assets/img/icons/dl-badge-champion-rect7.svg'); mask-image: url('/assets/img/icons/dl-badge-champion-rect7.svg'); -webkit-mask-position: -1.25px -0.5px; mask-position: -1.25px -0.5px; -webkit-mask-size: 27.713px 31.381px; mask-size: 27.713px 31.381px; }
+.dl-bdg--champion .l-g3 .i { inset: -1.65% -1.98% -1.65% -1.98%; }
+.dl-bdg--champion .l-gr .i { inset: -16.67% -25% -27.78% -25%; }
+.dl-bdg--champion .l-g21 .i { inset: -9.52% -6.25% -9.52% -6.25%; }
+.dl-bdg--third .l-base { inset: 0 0 0 0; }
+.dl-bdg--third .l-g23 { inset: 50% 38.89% 2.78% 38.89%; }
+.dl-bdg--third .l-m25 { inset: 20.83% 18.06% 15.28% 18.06%; }
+.dl-bdg--third .l-g5 { inset: 18.06% 18.06% 18.06% 18.06%; }
+.dl-bdg--third .l-g29 { inset: 27.78% 27.78% 27.78% 27.78%; }
+.dl-bdg--third .l-gr { inset: 41.25% 43.17% 40.32% 42.5%; }
+.dl-bdg--third .l-g23 .i { inset: 0 -12.5% -9.82% -12.5%; }
+.dl-bdg--third .l-m25 .i { inset: 2.05% 3.97% 9.55% 3.97%; }
+.dl-bdg--third .l-g29 .i { inset: -4.77% -5.83% -2.95% -5.83%; }
+.dl-bdg--third .l-gr .i { inset: -20.35% -34.88% -33.92% -34.88%; }
+
+// Total-contests badge: grey blob + transparent shield image (same in dark and light)
+.dl-awards__total-badge {
+    position: relative;
+    display: block;
+    width: 94px;
+    height: 94px;
+    flex: 0 0 94px;
+
+    img { position: absolute; display: block; max-width: none; inset: 0; width: 100%; height: 100%; }
+    .shield { inset: 1.25% -5.65% 2.5% -5.65%; width: 111.3%; height: 96.25%; object-fit: cover; }
+}

@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="53.3152" height="59.7454" viewBox="0 0 53.3152 59.7454" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="Mask Copy 32" d="M24.0465 1.35242C25.6622 0.419563 27.6529 0.419563 29.2687 1.35242L50.0513 13.3513C51.6671 14.2841 52.6624 16.0081 52.6624 17.8738V41.8715C52.6624 43.7372 51.6671 45.4612 50.0513 46.3941L29.2687 58.3929C27.6529 59.3258 25.6622 59.3258 24.0465 58.3929L3.26389 46.3941C1.64813 45.4612 0.652778 43.7372 0.652778 41.8715V17.8738C0.652778 16.0081 1.64813 14.2841 3.26389 13.3513L24.0465 1.35242Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_172)" stroke-width="1.30556" stroke="#FFF04D" stroke-opacity="0.4"/>
+<defs>
+<linearGradient id="paint0_linear_0_172" x1="-3.37018" y1="-0.155103" x2="-3.37018" y2="59.9005" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FDE046"/>
+<stop offset="1" stop-color="#F9B800"/>
+</linearGradient>
+</defs>
+</svg>

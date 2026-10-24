@@ -67,7 +67,7 @@
                 @php
                     $fa = fn ($v) => convert2persian($v);
                     $badgeTiles = [
-                        ['key' => 'competitions', 'label' => 'کل مسابقات', 'img' => 'badge-total.png', 'cls' => 'total'],
+                        ['key' => 'competitions', 'label' => 'کل مسابقات', 'cls' => 'total'],
                         ['key' => 'first', 'label' => 'قهرمانی', 'img' => 'badge-champion.png', 'cls' => 'first'],
                         ['key' => 'second', 'label' => 'مقام دوم', 'img' => 'badge-second.png', 'cls' => 'second'],
                         ['key' => 'third', 'label' => 'مقام سوم', 'img' => 'badge-third.png', 'cls' => 'third'],
@@ -86,7 +86,20 @@
                         <div class="dl-awards__badges">
                             @foreach($badgeTiles as $tile)
                                 <div class="dl-awards__badge dl-awards__badge--{{ $tile['cls'] }}">
-                                    <span class="dl-awards__badge-img"><img src="{{ asset('assets/img/awards/' . $tile['img']) }}" alt=""></span>
+                                    <span class="dl-awards__badge-img">
+                                        @if($tile['cls'] === 'first')
+                                            @include('frontend.dashboard.partials.award-badge-champion')
+                                        @elseif($tile['cls'] === 'second')
+                                            @include('frontend.dashboard.partials.award-badge-second')
+                                        @elseif($tile['cls'] === 'third')
+                                            @include('frontend.dashboard.partials.award-badge-third')
+                                        @else
+                                            <span class="dl-awards__total-badge">
+                                                <img src="{{ asset('assets/img/icons/dl-badge-total-blob.svg') }}" alt="">
+                                                <img class="shield" src="{{ asset('assets/img/awards/badge-total-shield.png') }}" alt="">
+                                            </span>
+                                        @endif
+                                    </span>
                                     <div class="dl-awards__badge-text">
                                         <strong>{{ $fa($stats[$tile['key']]) }}</strong>
                                         <span>{{ $tile['label'] }}</span>
@@ -115,7 +128,7 @@
                     <div class="dl-awards__banner">
                         <div class="dl-awards__banner-in">
                             <a class="dl-btn dl-btn--primary dl-awards__banner-btn" href="{{ route('competitions') }}">
-                                <span class="dl-ico" style="--s:20px;--ico:url('{{ asset('assets/img/icons/dl-rocket.svg') }}')"></span>
+                                <span class="dl-awards__banner-emoji" aria-hidden="true">🚀</span>
                                 <span>مشاهده مسابقات</span>
                             </a>
                             <img class="dl-awards__banner-img" src="{{ asset('assets/img/awards/banner-kirby.png') }}" alt="" loading="lazy">
@@ -161,7 +174,8 @@
 
         function badgeHtml() {
             return '<span class="dl-champion__badge" aria-hidden="true">' +
-                '<img class="l-bg" src="' + IMG + 'dl-rank-badge-bg.svg" alt="">' +
+                '<img class="l-bg th-d" src="' + IMG + 'dl-rank-badge-bg.svg" alt="">' +
+                '<img class="l-bg th-l" src="' + IMG + 'dl-rank-badge-bg-light.svg" alt="">' +
                 layer('l-ribbon', 'dl-rank-badge-ribbon.svg') +
                 layer('l-shade', 'dl-rank-badge-shade.svg') +
                 layer('l-star', 'dl-rank-badge-star.svg') +
@@ -174,20 +188,23 @@
         function cardHtml(a) {
             var c = a.competition, place = a.placement;
             var faDigits = {1: '۱', 2: '۲', 3: '۳'};
+            // 1st place ("latest champions") lists game + title above the divider; 2nd/3rd put the divider between them
+            var name = '<a class="dl-champion__name" href="' + esc(c.url) + '">' + esc(c.title) + '</a>';
+            var game = '<p class="dl-champion__game">' + esc(c.game) + '</p>';
+            var divider = '<div class="dl-champion__divider"></div>';
+            var info = place === 1 ? game + name + divider : game + divider + name;
             return '<article class="dl-champion dl-champion--' + place + '">' +
                 '<div class="dl-champion__cover"><img src="' + esc(c.thumbnail) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"></div>' +
                 '<div class="dl-champion__hex"><div class="dl-champion__hex-frame"><img src="' + esc(a.user.avatar) + '" alt="' + esc(a.user.displayName) + '" onerror="this.src=\'' + DEFAULT_AVATAR + '\'"></div>' +
                 '<img class="dl-champion__hex-reflect" src="' + IMG + 'dl-rank-reflect.svg" alt=""></div>' +
                 '<div class="dl-champion__body">' +
                 '<div class="dl-champion__head">' + badgeHtml() + '<h5 class="dl-champion__title">' + esc(RANK_NAMES[place] || 'مقام ' + place) + '</h5></div>' +
-                '<p class="dl-champion__game">' + esc(c.game) + '</p>' +
-                '<div class="dl-champion__divider"></div>' +
-                '<a class="dl-champion__name" href="' + esc(c.url) + '">' + esc(c.title) + '</a>' +
+                info +
                 '</div>' +
                 '<div class="dl-champion__rank"><span>رتبه</span><strong>' + (faDigits[place] || place) + '</strong><span>از ' + Number(c.participants).toLocaleString('en-US') + ' شرکت کننده</span></div>' +
                 '<div class="dl-champion__actions">' +
-                '<a class="dl-champion__results" href="' + esc(c.url) + '">مشاهده نتایج</a>' +
-                '<a class="dl-champion__share" href="' + esc(c.url) + '" aria-label="صفحه مسابقه">' + ico('dl-home.svg', 16) + '</a>' +
+                '<a class="dl-champion__results" href="' + esc(c.url) + '#results">مشاهده نتایج</a>' +
+                '<a class="dl-champion__share" href="' + esc(c.url) + '" aria-label="صفحه مسابقه">' + ico('dl-share.svg', 16) + '</a>' +
                 '</div></article>';
         }
 
@@ -252,7 +269,7 @@
             if (overview) { loadOverview(); } else { loadAwards(); }
         }
 
-        $(document).ready(function () { renderChips(); refresh(); });
+        $(document).ready(function () { initGlassSelects(); renderChips(); refresh(); });
 
         $(document).on('click', '#dlAwardPager li[data-page]:not(.disabled)', function () {
             awardData.page = $(this).data('page');
@@ -265,6 +282,32 @@
             {key: 'game', select: '#dlAwardGame', label: function (t) { return t; }}
         ];
 
+        // Glass dropdowns (same look as the notifications type filter); the native <select> stays the value store
+        function initGlassSelects() {
+            $('.dl-awards__filters .dl-field').each(function () {
+                var $field = $(this).addClass('dl-gsel'), $select = $field.find('select');
+                var $btn = $('<button type="button" class="dl-gsel__btn" aria-haspopup="listbox" aria-expanded="false"></button>');
+                var $menu = $('<ul class="dl-gsel__menu" role="listbox"></ul>');
+                $select.find('option').each(function () {
+                    $menu.append($('<li class="dl-gsel__option" role="option">').attr('data-value', this.value).text($(this).text()));
+                });
+                $field.append($btn, $menu);
+
+                function sync() {
+                    $btn.text($select.find('option:selected').text());
+                    $menu.children().each(function () { $(this).toggleClass('is-active', $(this).attr('data-value') === String($select.val())); });
+                }
+                function toggle(open) { $field.toggleClass('is-open', open); $btn.attr('aria-expanded', open); }
+
+                $btn.on('click', function () { var open = !$field.hasClass('is-open'); $('.dl-gsel').removeClass('is-open'); toggle(open); });
+                $menu.on('click', '.dl-gsel__option', function () { $select.val($(this).attr('data-value')).trigger('change'); toggle(false); });
+                $select.on('change dl:sync', sync);
+                sync();
+            });
+            $(document).on('click', function (e) { if (!$(e.target).closest('.dl-gsel').length) $('.dl-gsel').removeClass('is-open'); })
+                .on('keydown', function (e) { if (e.key === 'Escape') $('.dl-gsel').removeClass('is-open'); });
+        }
+
         function renderChips() {
             var html = '';
             chipFilters.forEach(function (f) {
@@ -274,6 +317,7 @@
                     ico('dl-chip-close.svg', 24) + '<span>' + esc($sel.find('option:selected').text()) + '</span></button>';
             });
             $('#dlAwardChips').html(html).prop('hidden', !html);
+            $('.dl-gsel select').trigger('dl:sync');
         }
 
         function setFilter(key, value) {
