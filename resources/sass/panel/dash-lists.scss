@@ -1102,6 +1102,273 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
     }
 }
 
+// ---------- Awards header (title + filters + search) ----------
+.dl-awards__head {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    grid-template-areas: "title filters search" "sub sub sub";
+    align-items: center;
+    column-gap: 8px;
+}
+
+.dl-awards__title { grid-area: title; height: 40px; }
+.dl-awards__filters { grid-area: filters; display: flex; align-items: center; gap: 8px; }
+.dl-awards__search { grid-area: search; margin: -2px 0; }
+.dl-awards__sub { grid-area: sub; margin: 8px 0 0; }
+
+.dl-awards__trophy {
+    position: relative;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+
+    img { position: absolute; inset: -2.18% -2.17% -2.17% -2.17%; width: auto; height: auto; max-width: none; display: block; }
+}
+
+.dl-awards .dl-champion-grid { margin-top: 0; }
+.dl-awards__body { margin-top: 24px; }
+.dl-awards__body[hidden] { display: none; }
+
+// ---------- Awards overview (stats, badges, rank sections, banner) ----------
+.dl-awards__stats {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.dl-awards__badges {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 288px;
+    display: grid;
+    grid-template-columns: repeat(2, 289px);
+    justify-content: space-between;
+    align-content: center;
+    padding: 0 30px;
+    border: 1px solid var(--su-card-border);
+    border-radius: 24px;
+    background: var(--menu-item-bg);
+}
+
+.dl-awards__badge {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 142px;
+    padding: 24px;
+
+    &-img {
+        position: relative;
+        flex: 0 0 94px;
+        width: 94px;
+        height: 94px;
+
+        img { position: absolute; top: 50%; left: 50%; max-width: none; transform: translate(-50%, -50%); }
+    }
+
+    &-text {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 64px;
+        white-space: nowrap;
+        text-align: center;
+
+        strong { font-size: 30px; font-weight: 600; line-height: 38px; color: var(--dl-text); }
+        span { font-size: 14px; font-weight: 450; line-height: 20px; color: var(--dl-subtle); }
+    }
+}
+
+.dl-awards__summary {
+    flex: 0 0 295px;
+    width: 295px;
+    height: 288px;
+    padding: 8px;
+    border: 0.5px solid var(--su-card-border);
+    border-radius: 28px;
+
+    &-card {
+        margin: 0;
+        padding: 8px;
+        border-radius: 20px;
+        background: var(--menu-item-bg);
+    }
+
+    &-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 36px;
+        padding: 8px 12px;
+
+        & + & { margin-top: 8px; }
+        & + &::before { content: ''; position: absolute; top: -4px; right: 0; left: 0; height: 1px; background: var(--su-card-border); }
+
+        dt { margin: 0; font-size: 12px; font-weight: 325; line-height: 19px; color: var(--dl-tertiary); }
+        dd { margin: 0; font-size: 14px; font-weight: 325; line-height: 20px; color: var(--dl-text); }
+    }
+}
+
+body.light-mode .dl-awards__summary-row dt { color: #535862; }
+
+.dl-awards__sec {
+    margin-top: 24px;
+
+    &[hidden] { display: none; }
+
+    &-title {
+        display: flex;
+        align-items: center;
+        height: 40px;
+
+        &::before, &::after {
+            content: '';
+            flex: 1 1 0;
+            height: 1px;
+            opacity: 0.32;
+            background: radial-gradient(50% 50% at 50% 50%, rgba(204, 139, 139, 1) 0%, rgba(184, 99, 99, 0.5) 50%, rgba(163, 59, 59, 0) 100%);
+        }
+
+        h3 {
+            margin: 0;
+            font-size: 30px;
+            font-weight: 450;
+            line-height: 38px;
+            white-space: nowrap;
+            background: linear-gradient(90deg, #FFFFFF 0%, #868686 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+
+            body.light-mode & { background-image: linear-gradient(90deg, #181D27 0%, #717680 100%); }
+        }
+    }
+
+    .dl-champion-grid { margin-top: 24px; }
+}
+
+.dl-awards__more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    margin-top: 24px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--dl-glass);
+    box-shadow: inset 0 0 15px rgba(190, 227, 227, 0.25);
+    color: var(--dl-on-glass);
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+
+    &[hidden] { display: none; }
+    body.light-mode & { box-shadow: none; color: var(--dl-text); }
+    &:hover { background: rgba(255, 255, 255, 0.16); color: var(--dl-on-glass); text-decoration: none; }
+    body.light-mode &:hover { background: rgba(65, 70, 81, 0.18); color: var(--dl-text); }
+}
+
+.dl-awards__banner {
+    height: 322px;
+    margin-top: 24px;
+    padding: 16px;
+    border: 0.5px solid var(--su-card-border);
+    border-radius: 28px;
+
+    &-in {
+        position: relative;
+        height: 290px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: linear-gradient(180deg, rgba(75, 66, 100, 0.2) 0.996%, rgba(38, 34, 60, 0.2) 100%);
+    }
+
+    &-btn {
+        position: absolute;
+        z-index: 3;
+        left: 24px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 207px;
+        height: 44px;
+        padding: 0 0 0 12px;
+        border: 2px solid #B86E9F;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 450;
+        line-height: 1.22;
+        &:hover { transform: translateY(-50%); }
+    }
+
+    &-img {
+        position: absolute;
+        z-index: 2;
+        right: 13.7px;
+        top: 24.3px;
+        width: 288.6px;
+        height: 240.4px;
+        object-fit: fill;
+        pointer-events: none;
+    }
+
+    &-text {
+        position: absolute;
+        z-index: 1;
+        right: 290px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 432px;
+    }
+
+    &-title { margin: 0; font-size: 30px; font-weight: 700; line-height: 38px; color: #E2CDA0; }
+    &-sub { margin: 0; font-size: 16px; font-weight: 450; line-height: 24px; color: var(--dl-subtle); }
+}
+
+// ---------- Active filter chips ----------
+.dl-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+
+    &[hidden] { display: none; }
+}
+
+.dl-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: row-reverse;
+    gap: 10px;
+    height: 24px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 4px;
+    background: var(--dl-field-bg);
+    color: var(--dl-subtle);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    .dl-ico { color: var(--dl-primary); }
+    &:hover { background: var(--dl-glass); }
+    &:focus-visible { outline: 2px solid var(--dl-primary); outline-offset: 2px; }
+}
+
+body.light-mode .dl-chip { background: #E9EAEB; }
+
 // ---------- Responsive ----------
 // Saved user posts tab: posts-feed partial in a centred 776px column (358px on mobile)
 .dl-feed {
@@ -1116,6 +1383,54 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
 
 @media (max-width: 767.98px) {
     .dl-surface { border-radius: 24px; }
+
+    // Awards: Figma mobile — no surface, title row + stacked filters, 358px cards
+    .dl-awards {
+        .dl-surface { padding: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+        .dl-champion-grid { gap: 16px; }
+    }
+
+    .dl-awards__head {
+        grid-template-columns: 1fr auto;
+        grid-template-areas: "title search" "sub sub" "filters filters";
+    }
+
+    .dl-awards__title { height: 40px; }
+    .dl-awards__trophy { flex-basis: 32px; width: 32px; height: 32px; }
+    .dl-awards__sub { margin-bottom: 8px; }
+
+    .dl-awards__filters {
+        flex-wrap: wrap;
+
+        .dl-field { flex: 1 1 calc(50% - 4px); min-width: 0; select { width: 100%; } }
+        .dl-field:first-child { flex-basis: 100%; }
+    }
+
+    .dl-chips { margin-top: 16px; }
+
+    .dl-awards__overview { margin-top: 16px; }
+    .dl-awards__stats { flex-direction: column; gap: 16px; align-items: stretch; }
+    .dl-awards__badges { display: flex; flex-direction: column; gap: 8px; height: auto; padding: 0; border: 0; border-radius: 0; background: transparent; }
+    .dl-awards__badge {
+        justify-content: space-between;
+        height: 112px;
+        padding: 16px 24px;
+        border: 1px solid var(--su-card-border);
+        border-radius: 24px;
+        background: var(--menu-item-bg);
+
+        &-img { flex-basis: 80px; width: 80px; height: 80px; img { width: auto; height: 80px; } }
+        &-text { flex-direction: row; justify-content: flex-start; gap: 12px; width: 120px; strong { font-size: 36px; line-height: 44px; } }
+    }
+    .dl-awards__summary { flex-basis: auto; width: 100%; }
+    .dl-awards__sec-title h3 { font-size: 24px; line-height: 32px; }
+    .dl-awards__sec .dl-champion-grid { gap: 24px; margin-top: 24px; }
+    .dl-awards__banner { height: auto; }
+    .dl-awards__banner-in { display: flex; flex-direction: column; align-items: center; height: auto; padding: 24px 8px; }
+    .dl-awards__banner-img { position: static; order: 1; width: 245.5px; height: 223px; }
+    .dl-awards__banner-text { position: static; order: 2; transform: none; width: 100%; margin-top: 0; align-items: center; text-align: center; }
+    .dl-awards__banner-title { font-size: 24px; line-height: 30px; }
+    .dl-awards__banner-btn { position: static; order: 3; transform: none; margin-top: 16px; &:hover { transform: none; } }
 
     .dl-table__cell { flex: 0 0 100px; }
     .dl-table__cell--grow { flex: 1 1 0; }

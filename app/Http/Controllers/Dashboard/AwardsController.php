@@ -48,7 +48,43 @@ class AwardsController extends Controller
             'user'  => auth()->user(),
             'games' => $games,
             'years' => $years,
+            'stats' => $this->summaryStats($medals),
         ]);
+    }
+
+    // Summary numbers for the top of the awards page (win rate card + medal badges)
+    private function summaryStats($medals): array
+    {
+        $participations = auth()->user()->participations()->with('competition.gameAw')->get();
+
+        $wins = $losses = $draws = 0;
+        foreach ($participations as $participant) {
+            if (is_null($participant->competition)) {
+                continue;
+            }
+            $wins   += $participant->countWins();
+            $losses += $participant->countLoses();
+            $draws  += $participant->countDraws();
+        }
+        $played = $wins + $losses + $draws;
+
+        $placements = $participations->pluck('placement')->filter();
+        $topGame    = $participations->pluck('competition.gameAw')->filter()
+            ->groupBy('id')->sortByDesc(fn ($group) => $group->count())->first();
+        $last       = $participations->sortByDesc('created_at')->first();
+
+        return [
+            'winRate'      => $played ? (int) round($wins / $played * 100) : 0,
+            'wins'         => $wins,
+            'losses'       => $losses,
+            'avgRank'      => $placements->isNotEmpty() ? round($placements->avg(), 1) : null,
+            'topGame'      => optional($topGame?->first())->name('fa'),
+            'lastMatch'    => $last ? verta($last->created_at)->formatDifference() : null,
+            'competitions' => $participations->count(),
+            'first'        => $medals->where('placement', 1)->count(),
+            'second'       => $medals->where('placement', 2)->count(),
+            'third'        => $medals->where('placement', 3)->count(),
+        ];
     }
 
     // My Awards Ajax Pagination , Search & ...
@@ -57,6 +93,7 @@ class AwardsController extends Controller
         $validator = Validator::make($request->all(), [
             'page' => ['nullable', 'integer', 'min:1'],
             'type' => ['integer'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:12'],
         ]);
         $result = [];
         $res    = [];
@@ -70,8 +107,9 @@ class AwardsController extends Controller
             $year                  = (int)$request->get('year', 0);
             $search                = trim((string)$request->get('q', ''));
 
-            $result['perPage'] = self::AWARDS_PER_PAGE;
-            $skip              = ($page * self::AWARDS_PER_PAGE) - self::AWARDS_PER_PAGE;
+            $perPage           = (int)$request->get('per_page', self::AWARDS_PER_PAGE);
+            $result['perPage'] = $perPage;
+            $skip              = ($page * $perPage) - $perPage;
 
             $placement      = $rank;
             $selectedUserId = 17;
@@ -111,7 +149,7 @@ class AwardsController extends Controller
 
             $result['countAll'] = (clone $awardsQuery)->count();
 
-            $awards = $awardsQuery->with('competition.gameAw')->skip($skip)->take(self::AWARDS_PER_PAGE)->get()
+            $awards = $awardsQuery->with('competition.gameAw')->skip($skip)->take($perPage)->get()
                 ->reject(fn ($award) => is_null($award->competition));
 
             foreach ($awards as $award) {

@@ -5,30 +5,24 @@
 @section('content')
     @php
         $rank = (int) $requestData->get('rank', 0);
-        $rankNames = [0 => 'افتخارات من', 1 => 'مقام اول', 2 => 'مقام دوم', 3 => 'مقام سوم'];
+        $rankNames = [0 => 'جوایز من', 1 => 'مقام اول', 2 => 'مقام دوم', 3 => 'مقام سوم'];
         $selectedYear = (int) $requestData->get('year', 0);
         $selectedGame = (int) $requestData->get('game', 0);
     @endphp
     <div class="dl-page dl-awards">
         <div class="dl-surface">
-            <div class="dl-title">
-                <h4 class="dl-title__text">
+            <div class="dl-awards__head">
+                <h4 class="dl-title__text dl-awards__title">
                     @if($rank > 0)
                         <a class="dl-title__back" href="{{ route('dashboard.awards') }}" aria-label="بازگشت به همه مقام‌ها">
                             <span class="dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-right.svg') }}')"></span>
                         </a>
+                    @else
+                        <span class="dl-awards__trophy" aria-hidden="true"><img src="{{ asset('assets/img/icons/dl-trophy.svg') }}" alt=""></span>
                     @endif
                     {{ $rankNames[$rank] ?? $rankNames[0] }}
                 </h4>
-                <div class="dl-title__tools" style="gap:8px">
-                    <div class="dl-field">
-                        <select id="dlAwardRank" aria-label="مقام">
-                            @foreach($rankNames as $value => $name)
-                                <option value="{{ $value }}" {{ $rank === $value ? 'selected' : '' }}>{{ $value === 0 ? 'همه مقام ها' : $name }}</option>
-                            @endforeach
-                        </select>
-                        <span class="dl-field__arrow dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-down.svg') }}')"></span>
-                    </div>
+                <div class="dl-awards__filters">
                     <div class="dl-field">
                         <select id="dlAwardYear" aria-label="سال">
                             <option value="0">همه سال ها</option>
@@ -38,6 +32,17 @@
                         </select>
                         <span class="dl-field__arrow dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-down.svg') }}')"></span>
                     </div>
+                    @if($rank === 0)
+                        <div class="dl-field">
+                            <select id="dlAwardRank" aria-label="مقام">
+                                <option value="0">همه افتخارات</option>
+                                @foreach([1, 2, 3] as $value)
+                                    <option value="{{ $value }}">{{ $rankNames[$value] }}</option>
+                                @endforeach
+                            </select>
+                            <span class="dl-field__arrow dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-down.svg') }}')"></span>
+                        </div>
+                    @endif
                     <div class="dl-field">
                         <select id="dlAwardGame" aria-label="بازی">
                             <option value="0">همه بازی ها</option>
@@ -47,18 +52,98 @@
                         </select>
                         <span class="dl-field__arrow dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-arrow-down.svg') }}')"></span>
                     </div>
-                    <div class="dl-search">
-                        <button type="button" class="dl-icon-btn" aria-label="جستجو" id="dlAwardSearchBtn">
-                            <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
-                        </button>
-                        <input type="search" class="dl-search__input" id="dlAwardSearch" placeholder="نام مسابقه" aria-label="جستجو در مسابقات">
-                    </div>
                 </div>
+                <div class="dl-search dl-awards__search">
+                    <button type="button" class="dl-icon-btn" aria-label="جستجو" id="dlAwardSearchBtn">
+                        <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
+                    </button>
+                    <input type="search" class="dl-search__input" id="dlAwardSearch" placeholder="نام مسابقه" aria-label="جستجو در مسابقات">
+                </div>
+                <p class="dl-subtitle dl-awards__sub">افتخارات و مقام‌های کسب شده در مسابقات</p>
             </div>
-            <p class="dl-subtitle">افتخارات و مقام‌های کسب شده در مسابقات</p>
 
-            <div class="dl-champion-grid" id="dlAwardGrid"></div>
-            <div class="dl-pager" id="dlAwardPager"></div>
+            <div class="dl-chips" id="dlAwardChips" hidden></div>
+            @if($rank === 0)
+                @php
+                    $fa = fn ($v) => convert2persian($v);
+                    $badgeTiles = [
+                        ['key' => 'competitions', 'label' => 'کل مسابقات', 'img' => 'badge-total.png', 'cls' => 'total'],
+                        ['key' => 'first', 'label' => 'قهرمانی', 'img' => 'badge-champion.png', 'cls' => 'first'],
+                        ['key' => 'second', 'label' => 'مقام دوم', 'img' => 'badge-second.png', 'cls' => 'second'],
+                        ['key' => 'third', 'label' => 'مقام سوم', 'img' => 'badge-third.png', 'cls' => 'third'],
+                    ];
+                    $summaryRows = [
+                        'نرخ برد'       => $fa($stats['winRate']) . ' درصد',
+                        'کل برد ها'     => $fa($stats['wins']),
+                        'کل باخت'       => $fa($stats['losses']),
+                        'میانگین رتبه'  => $stats['avgRank'] !== null ? $fa($stats['avgRank']) : '—',
+                        'بیشترین بازی'  => $stats['topGame'] ?: '—',
+                        'آخرین مسابقه'  => $stats['lastMatch'] ? $fa($stats['lastMatch']) : '—',
+                    ];
+                @endphp
+                <div class="dl-awards__body dl-awards__overview" id="dlAwardOverview">
+                    <div class="dl-awards__stats">
+                        <div class="dl-awards__badges">
+                            @foreach($badgeTiles as $tile)
+                                <div class="dl-awards__badge dl-awards__badge--{{ $tile['cls'] }}">
+                                    <span class="dl-awards__badge-img"><img src="{{ asset('assets/img/awards/' . $tile['img']) }}" alt=""></span>
+                                    <div class="dl-awards__badge-text">
+                                        <strong>{{ $fa($stats[$tile['key']]) }}</strong>
+                                        <span>{{ $tile['label'] }}</span>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                        <aside class="dl-awards__summary">
+                            <dl class="dl-awards__summary-card">
+                                @foreach($summaryRows as $label => $value)
+                                    <div class="dl-awards__summary-row">
+                                        <dt>{{ $label }}</dt>
+                                        <dd>{{ $value }}</dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        </aside>
+                    </div>
+
+                    <section class="dl-awards__sec" data-type="1" hidden>
+                        <div class="dl-awards__sec-title"><h3>آخرین قهرمانی ها</h3></div>
+                        <div class="dl-champion-grid"></div>
+                        <a class="dl-awards__more" href="{{ route('dashboard.awards', ['rank' => 1]) }}" hidden>مشاهده همه</a>
+                    </section>
+
+                    <div class="dl-awards__banner">
+                        <div class="dl-awards__banner-in">
+                            <a class="dl-btn dl-btn--primary dl-awards__banner-btn" href="{{ route('competitions') }}">
+                                <span class="dl-ico" style="--s:20px;--ico:url('{{ asset('assets/img/icons/dl-rocket.svg') }}')"></span>
+                                <span>مشاهده مسابقات</span>
+                            </a>
+                            <img class="dl-awards__banner-img" src="{{ asset('assets/img/awards/banner-kirby.png') }}" alt="" loading="lazy">
+                            <div class="dl-awards__banner-text">
+                                <p class="dl-awards__banner-title">مسیر افتخار شما ادامه دارد</p>
+                                <p class="dl-awards__banner-sub">هر مسابقه یک قدم به قهرمانی نزدیک‌تر</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <section class="dl-awards__sec" data-type="2" hidden>
+                        <div class="dl-awards__sec-title"><h3>مقام دوم</h3></div>
+                        <div class="dl-champion-grid"></div>
+                        <a class="dl-awards__more" href="{{ route('dashboard.awards', ['rank' => 2]) }}" hidden>مشاهده همه</a>
+                    </section>
+
+                    <section class="dl-awards__sec" data-type="3" hidden>
+                        <div class="dl-awards__sec-title"><h3>مقام سوم</h3></div>
+                        <div class="dl-champion-grid"></div>
+                        <a class="dl-awards__more" href="{{ route('dashboard.awards', ['rank' => 3]) }}" hidden>مشاهده همه</a>
+                    </section>
+                </div>
+            @endif
+
+            <div class="dl-awards__body dl-awards__list" id="dlAwardList"{{ $rank === 0 ? ' hidden' : '' }}>
+                <div class="dl-champion-grid" id="dlAwardGrid"></div>
+                <div class="dl-pager" id="dlAwardPager"></div>
+            </div>
         </div>
     </div>
 @endsection
@@ -132,25 +217,86 @@
             });
         }
 
-        $(document).ready(loadAwards);
+        var overviewMode = {{ $rank === 0 ? 'true' : 'false' }};
+
+        function isFiltered() {
+            return parseInt(awardData.type, 10) > 0 || parseInt(awardData.game, 10) > 0 ||
+                parseInt(awardData.year, 10) > 0 || awardData.q !== '';
+        }
+
+        function loadOverview() {
+            var perSection = window.matchMedia('(max-width: 767.98px)').matches ? 3 : 6;
+            $('#dlAwardOverview .dl-awards__sec').each(function () {
+                var $sec = $(this), type = $sec.data('type'), per = type === 1 ? 3 : perSection;
+                $.ajax({
+                    url: `{{ route('dashboard.awards.ajax') }}`,
+                    type: 'GET',
+                    data: {page: 1, type: type, game: 0, year: 0, q: '', per_page: per},
+                    success: function (response) {
+                        var result = typeof response === 'string' ? $.parseJSON(response) : response;
+                        var list = Object.values(result.awards || {});
+                        $sec.find('.dl-champion-grid').html(list.map(cardHtml).join(''));
+                        $sec.find('.dl-awards__more').prop('hidden', result.countAll <= per);
+                        $sec.prop('hidden', !list.length);
+                    },
+                    error: function (xhr) { showError(xhr.status); }
+                });
+            });
+        }
+
+        // Unfiltered all-awards page is the overview; any filter switches to the flat list
+        function refresh() {
+            var overview = overviewMode && !isFiltered();
+            $('#dlAwardOverview').prop('hidden', !overview);
+            $('#dlAwardList').prop('hidden', overview);
+            if (overview) { loadOverview(); } else { loadAwards(); }
+        }
+
+        $(document).ready(function () { renderChips(); refresh(); });
 
         $(document).on('click', '#dlAwardPager li[data-page]:not(.disabled)', function () {
             awardData.page = $(this).data('page');
             loadAwards();
         });
 
-        $('#dlAwardRank').on('change', function () {
-            var rank = parseInt(this.value, 10);
-            window.location.href = '{{ route('dashboard.awards') }}' + (rank ? '?rank=' + rank : '');
+        var chipFilters = [
+            {key: 'year', select: '#dlAwardYear', label: function (t) { return t; }},
+            {key: 'type', select: '#dlAwardRank', label: function (t) { return t; }},
+            {key: 'game', select: '#dlAwardGame', label: function (t) { return t; }}
+        ];
+
+        function renderChips() {
+            var html = '';
+            chipFilters.forEach(function (f) {
+                var $sel = $(f.select);
+                if (!$sel.length || !parseInt(awardData[f.key], 10)) return;
+                html += '<button type="button" class="dl-chip" data-key="' + f.key + '">' +
+                    ico('dl-chip-close.svg', 24) + '<span>' + esc($sel.find('option:selected').text()) + '</span></button>';
+            });
+            $('#dlAwardChips').html(html).prop('hidden', !html);
+        }
+
+        function setFilter(key, value) {
+            awardData[key] = value;
+            awardData.page = 1;
+            renderChips();
+            refresh();
+        }
+
+        $('#dlAwardRank').on('change', function () { setFilter('type', parseInt(this.value, 10)); });
+        $('#dlAwardGame').on('change', function () { setFilter('game', this.value); });
+        $('#dlAwardYear').on('change', function () { setFilter('year', this.value); });
+        $(document).on('click', '#dlAwardChips .dl-chip', function () {
+            var f = chipFilters.filter(function (x) { return x.key === $(this).data('key'); }.bind(this))[0];
+            $(f.select).val(0);
+            setFilter(f.key, 0);
         });
-        $('#dlAwardGame').on('change', function () { awardData.game = this.value; awardData.page = 1; loadAwards(); });
-        $('#dlAwardYear').on('change', function () { awardData.year = this.value; awardData.page = 1; loadAwards(); });
 
         var awardSearchTimer;
         $('#dlAwardSearch').on('input', function () {
             var v = this.value;
             clearTimeout(awardSearchTimer);
-            awardSearchTimer = setTimeout(function () { awardData.q = v; awardData.page = 1; loadAwards(); }, 350);
+            awardSearchTimer = setTimeout(function () { awardData.q = v; awardData.page = 1; refresh(); }, 350);
         });
         $('#dlAwardSearchBtn').on('click', function () { $('#dlAwardSearch').focus(); });
     </script>
