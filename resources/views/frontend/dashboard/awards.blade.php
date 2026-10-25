@@ -5,7 +5,7 @@
 @section('content')
     @php
         $rank = (int) $requestData->get('rank', 0);
-        $rankNames = [0 => 'جوایز من', 1 => 'مقام اول', 2 => 'مقام دوم', 3 => 'مقام سوم'];
+        $rankNames = [0 => 'جوایز من', 1 => 'قهرمانی', 2 => 'مقام دوم', 3 => 'مقام سوم'];
         $selectedYear = (int) $requestData->get('year', 0);
         $selectedGame = (int) $requestData->get('game', 0);
     @endphp
@@ -170,7 +170,7 @@
     @include('frontend.dashboard.partials.dl-pager-script')
     <script>
         var awardData = {page: 1, type: {{ $rank }}, game: {{ $selectedGame }}, year: {{ $selectedYear }}, q: ''};
-        var RANK_NAMES = {1: 'مقام اول', 2: 'مقام دوم', 3: 'مقام سوم'};
+        var RANK_NAMES = {1: 'قهرمانی', 2: 'مقام دوم', 3: 'مقام سوم'};
         var IMG = '{{ asset('assets/img/icons') }}/';
         var DEFAULT_AVATAR = '{{ asset('assets/img/default.jpg') }}';
 
@@ -220,7 +220,7 @@
                 '<div class="dl-champion__rank"><span>رتبه</span><strong>' + (faDigits[place] || place) + '</strong><span>از ' + Number(c.participants).toLocaleString('en-US') + ' شرکت کننده</span></div>' +
                 '<div class="dl-champion__actions">' +
                 '<a class="dl-champion__results" href="' + esc(c.url) + '#results">مشاهده نتایج</a>' +
-                '<a class="dl-champion__share" href="' + esc(c.url) + '" aria-label="صفحه مسابقه">' + ico('dl-share.svg', 16) + '</a>' +
+                '<button type="button" class="dl-champion__share" data-url="' + esc(c.url) + '" aria-label="کپی لینک مسابقه" title="کپی لینک">' + ico('dl-share.svg', 16) + '</button>' +
                 '</div></article>';
         }
 
@@ -284,6 +284,26 @@
             $('#dlAwardList').prop('hidden', overview);
             if (overview) { loadOverview(); } else { loadAwards(); }
         }
+
+        // Share copies the competition link instead of navigating to it
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) { return navigator.clipboard.writeText(text); }
+            return new Promise(function (resolve, reject) {
+                var $t = $('<textarea readonly>').css({position: 'fixed', top: 0, left: 0, opacity: 0}).val(text).appendTo('body');
+                $t[0].select();
+                var ok = false;
+                try { ok = document.execCommand('copy'); } catch (e) {}
+                $t.remove();
+                ok ? resolve() : reject();
+            });
+        }
+
+        $(document).on('click', '.dl-champion__share', function () {
+            var url = $(this).data('url');
+            copyText(url)
+                .then(function () { showDashToast('success', 'لینک کپی شد'); })
+                .catch(function () { showDashToast('info', url); });
+        });
 
         $(document).ready(function () { initGlassSelects(); renderChips(); refresh(); });
 
