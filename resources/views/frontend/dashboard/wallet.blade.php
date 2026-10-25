@@ -1,9 +1,10 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title','کیف پول')
+@section('body-class','dl-layout dl-wide')
 @section('content')
     @php
-        $smsAmount = $withdrawRequestSessionData['withdraw_value'] ?? false;
         $giftConfirm = !empty($requestGiftWithdrawSessionData);
+        $giftSeconds = $giftConfirm ? max(0, now()->diffInSeconds(\Illuminate\Support\Carbon::parse($requestGiftWithdrawSessionData['exp_time']), false)) : 0;
         $openTab = request('tab') === 'withdraw' ? 'withdraw' : 'charge';
         $defaultAmount = !empty($amount) ? (int) $amount : 100000;
     @endphp
@@ -12,8 +13,8 @@
         <div class="ntf-card__head">
             <h1 class="ntf-card__title">کیف پول</h1>
             <div class="fin-card__tools">
-                <a class="fin-btn fin-btn--wallet" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
-                <button type="button" class="fin-btn fin-btn--filled wlt-gift-btn" id="wlt-gift-open"><span>شارژ هدیه</span></button>
+                <a class="fin-btn fin-btn--wallet fin-btn--mobile" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
+                <button type="button" class="fin-btn fin-btn--filled fin-btn--gift fin-btn--mobile" data-fin-modal="#wlt-gift-modal"><span>شارژ هدیه</span></button>
             </div>
         </div>
 
@@ -63,6 +64,21 @@
                 <form class="wlt-form" id="wlt-form" method="POST" action="{{ route('dashboard.payments.check') }}" data-mode="{{ $openTab }}">
                     @csrf
                     <input type="hidden" name="requestAmount" id="wlt-request-amount" value="{{ $defaultAmount }}">
+
+                    {{-- Withdraw only: destination card --}}
+                    <div class="wlt-cardno" id="wlt-cardno">
+                        <label class="wlt-cardno__label" for="wlt-card-number">انتخاب یا وارد کردن شماره کارت</label>
+                        <div class="wlt-cardno__field">
+                            <input type="text" inputmode="numeric" name="cardNumber" id="wlt-card-number" class="wlt-cardno__input"
+                                   list="wlt-card-list" maxlength="19" autocomplete="off" placeholder="0000-0000-0000-0000"
+                                   value="{{ old('cardNumber', $savedCards->first()) }}">
+                        </div>
+                        <datalist id="wlt-card-list">
+                            @foreach($savedCards as $card)
+                                <option value="{{ implode('-', str_split($card, 4)) }}"></option>
+                            @endforeach
+                        </datalist>
+                    </div>
 
                     <div class="wlt-form__group">
                         <p class="wlt-form__label" id="wlt-presets-label">مبلغ شارژ را انتخاب کنید</p>
@@ -120,6 +136,8 @@
 
             <div class="wlt-side">
                 <div class="wlt-card">
+                    <span class="wlt-card__rings" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                    <span class="wlt-card__texture" aria-hidden="true"></span>
                     <span class="wlt-card__brand">Atorit<small>Credit Card</small></span>
                     <span class="wlt-card__logo" aria-hidden="true"></span>
                     <span class="wlt-card__name">{{ $user->displayName() }}</span>
@@ -137,82 +155,52 @@
         </div>
     </div>
 
-    {{-- Withdraw: SMS confirmation --}}
-    <div class="support-modal-overlay wlt-modal" id="wlt-sms-modal" aria-hidden="true">
-        <div class="support-modal" role="dialog" aria-modal="true">
-            <span class="support-modal__handle" aria-hidden="true"></span>
-            <div class="support-modal__header">
-                <h2 class="support-modal__title">ثبت پیامک دریافتی برای درخواست واریزی</h2>
-                <button type="button" class="support-modal__close" data-close aria-label="بستن"></button>
-            </div>
-            <form class="support-modal__body" method="POST" action="{{ route('dashboard.payments.check.otp') }}">
-                @csrf
-                <div class="wlt-infobox">
-                    <p class="wlt-infobox__label">مبلغ وارد شده</p>
-                    <p class="wlt-infobox__value"><strong>{{ number_format((int) ($smsAmount ?: 0)) }}</strong><em>تومان</em></p>
-                </div>
-                <p class="wlt-modal__success">کد تایید برای شماره {{ $user->phone }} پیامک شد</p>
-                <div class="wlt-otp" data-otp>
-                    <input type="hidden" name="otp" value="">
-                    @for($i = 0; $i < 5; $i++)
-                        <input type="text" inputmode="numeric" maxlength="1" class="wlt-otp__box" autocomplete="one-time-code" aria-label="رقم {{ $i + 1 }}">
-                    @endfor
-                </div>
-                @if($minutesLeft > 0)
-                    <p class="wlt-modal__timer">{{ $minutesLeft }} دقیقه مانده تا انقضای کد</p>
-                @endif
-                <button type="submit" class="support-form__submit wlt-modal__submit">درخواست تسویه</button>
-            </form>
-        </div>
-    </div>
+    @include('frontend.dashboard.partials.fin-withdraw-modals')
 
-    {{-- Gift charge: form, then confirm + code --}}
+    {{-- Gift charge: form, then confirm + code. Figma 3979:106262 --}}
     <div class="support-modal-overlay wlt-modal" id="wlt-gift-modal" aria-hidden="true">
         <div class="support-modal" role="dialog" aria-modal="true">
             <span class="support-modal__handle" aria-hidden="true"></span>
             <div class="support-modal__header">
-                <h2 class="support-modal__title">{{ $giftConfirm ? 'تایید اطلاعات و کد تایید' : 'ارسال شارژ هدیه' }}</h2>
+                <h2 class="support-modal__title">ارسال شارژ هدیه</h2>
                 <button type="button" class="support-modal__close" data-close aria-label="بستن"></button>
             </div>
-            <form class="support-modal__body" method="POST" action="{{ $sendGiftModalRoute }}">
+            <form class="support-modal__body wlt-modal__body--gift" method="POST" action="{{ $sendGiftModalRoute }}" @unless($giftConfirm) data-amount-form @endunless>
                 @csrf
-                <div class="wlt-infobox">
-                    <p class="wlt-infobox__label">{{ $giftConfirm ? 'مبلغ وارد شده' : 'مبلغ قابل برداشت' }}</p>
-                    <p class="wlt-infobox__value"><strong>{{ number_format($giftConfirm ? (int) ($requestGiftWithdrawSessionData['withdraw_value'] ?? 0) : (int) $user->wallet) }}</strong><em>تومان</em></p>
-                </div>
-
-                @if($errors->has('message'))
-                    <p class="wlt-modal__error">{{ $errors->first('message') }}</p>
-                @endif
-
                 @if($giftConfirm)
-                    <input type="hidden" name="receiverID" value="{{ $requestGiftWithdrawSessionData['receiver']->id }}">
+                    @php($giftReceiver = $requestGiftWithdrawSessionData['receiver'])
+                    <p class="wlt-modal__subtitle">اطلاعات زیر را تایید کنید.</p>
+                    <input type="hidden" name="receiverID" value="{{ $giftReceiver->id }}">
                     <dl class="wlt-summary">
-                        <div><dt>نام کاربری</dt><dd>{{ $requestGiftWithdrawSessionData['receiver']->username ?? '' }}</dd></div>
-                        <div><dt>نام نمایشی</dt><dd>{{ $requestGiftWithdrawSessionData['receiver']->displayName }}</dd></div>
-                        <div><dt>مبلغ هدیه</dt><dd>{{ number_format((int) ($requestGiftWithdrawSessionData['withdraw_value'] ?? 0)) }} تومان</dd></div>
+                        <div><dt>نام کاربری</dt><dd dir="ltr">{{ '@' . ($giftReceiver->username ?? '') }}</dd></div>
+                        <div><dt>مبلغ مورد نظر</dt><dd>{{ number_format((int) ($requestGiftWithdrawSessionData['withdraw_value'] ?? 0)) }}</dd></div>
+                        <div><dt>مبلغ قابل برداشت</dt><dd>{{ number_format((int) $user->wallet) }}</dd></div>
+                        <div><dt>نام نمایشی</dt><dd>{{ $giftReceiver->displayName }}</dd></div>
                     </dl>
-                    <p class="wlt-modal__success">کد تایید برای شماره {{ $user->phone }} پیامک شد</p>
-                    <div class="wlt-otp" data-otp>
-                        <input type="hidden" name="otp" value="">
-                        @for($i = 0; $i < 5; $i++)
-                            <input type="text" inputmode="numeric" maxlength="1" class="wlt-otp__box" autocomplete="one-time-code" aria-label="رقم {{ $i + 1 }}">
-                        @endfor
-                    </div>
-                    @if($minutesLeft > 0)
-                        <p class="wlt-modal__timer">{{ $minutesLeft }} دقیقه مانده تا انقضای کد</p>
-                    @endif
-                    <button type="submit" class="support-form__submit wlt-modal__submit">ارسال هدیه</button>
-                    <a class="wlt-modal__cancel" href="{{ route('dashboard.payments.cancelWithdraws') }}">انصراف</a>
+                    <p class="wlt-modal__code">کد تایید برای شماره {{ $user->phone }} پیامک شد</p>
+                    @include('frontend.dashboard.partials.fin-otp', ['seconds' => $giftSeconds])
+                    <button type="submit" class="support-form__submit wlt-modal__submit">تایید و ارسال هدیه</button>
                 @else
-                    <label class="wlt-field">
-                        <span class="wlt-field__label">نام کاربری گیرنده</span>
-                        <input type="text" name="userInfo" class="wlt-input" placeholder="نام کاربری را وارد کنید" autocomplete="off" required>
-                    </label>
-                    <label class="wlt-field">
-                        <span class="wlt-field__label">مبلغ هدیه (تومان)</span>
-                        <input type="number" name="requestAmount" class="wlt-input" placeholder="برحسب تومان وارد کنید" min="1" required>
-                    </label>
+                    <p class="wlt-modal__subtitle">نام کاربری گیرنده و مبلغ موردنظر را وارد کنید.</p>
+                    <div class="wlt-infobox">
+                        <p class="wlt-infobox__label">مبلغ قابل برداشت</p>
+                        <p class="wlt-infobox__value"><strong>{{ number_format((int) $user->wallet) }}</strong><em>تومان</em></p>
+                    </div>
+                    <div class="wlt-modal__group">
+                        <div class="wlt-fields">
+                            <label class="wlt-field">
+                                <span class="wlt-field__label">نام کاربری را وارد کنید</span>
+                                <input type="text" name="userInfo" class="wlt-input" value="{{ old('userInfo') }}" autocomplete="off" required>
+                            </label>
+                            <label class="wlt-field wlt-field--amount">
+                                <span class="wlt-field__label">مبلغ مورد نظر (تومان)</span>
+                                <input type="text" inputmode="numeric" name="requestAmount" class="wlt-input" value="{{ old('requestAmount') }}" autocomplete="off" required>
+                            </label>
+                        </div>
+                        @if($errors->any())
+                            <p class="wlt-modal__note wlt-modal__note--error">{{ $errors->first() }}</p>
+                        @endif
+                    </div>
                     <button type="submit" class="support-form__submit wlt-modal__submit">ادامه</button>
                 @endif
             </form>
@@ -220,12 +208,14 @@
     </div>
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.fin-withdraw-scripts')
     <script>
         $(function () {
             var $form = $('#wlt-form');
             var $amount = $('#wlt-amount');
             var $request = $('#wlt-request-amount');
             var $submit = $('#wlt-submit');
+            var $card = $('#wlt-card-number');
             var balance = {{ (int) $user->wallet }};
             var step = 50000;
 
@@ -252,6 +242,8 @@
                 $('#wlt-presets-label').text(mode === 'charge' ? 'مبلغ شارژ را انتخاب کنید' : 'مبلغ را انتخاب کنید');
                 $('.wlt-chip--all').toggle(mode === 'withdraw');
                 $('#wlt-discount, #wlt-cashback').toggle(mode === 'charge');
+                $('#wlt-cardno').toggle(mode === 'withdraw');
+                $card.prop('required', mode === 'withdraw');
                 $form.attr('action', mode === 'charge' ? '#' : `{{ route('dashboard.payments.check') }}`);
                 setAmount(digits($amount.val()));
             }
@@ -262,6 +254,22 @@
 
             $('#wlt-presets').on('click', '.wlt-chip', function () {
                 setAmount(parseInt($(this).data('amount'), 10));
+            });
+
+            // card number: "6037691511112222" → "6037-6915-1111-2222"
+            function formatCard(value) {
+                return String(value).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; })
+                    .replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1-');
+            }
+            $card.val(formatCard($card.val()));
+            $card.on('input', function () {
+                this.value = formatCard(this.value);
+            });
+            $('.wlt-cardno__field').on('click', function (e) {
+                if (e.target === this && $card[0].showPicker) {
+                    try { $card[0].showPicker(); } catch (err) {}
+                }
+                $card.trigger('focus');
             });
 
             $('#wlt-plus').on('click', function () { setAmount(digits($amount.val()) + step); });
@@ -275,9 +283,15 @@
             // Charge goes to the payment gateway; withdraw posts the form (SMS confirmation modal follows)
             $form.on('submit', function (e) {
                 if ($form.attr('data-mode') !== 'charge') {
+                    var card = String($card.val()).replace(/\D/g, '');
                     if (digits($amount.val()) <= 0) {
                         e.preventDefault();
                         showDashToast('error', 'مبلغ را وارد کنید');
+                    } else if (card.length !== 16) {
+                        e.preventDefault();
+                        showDashToast('error', 'شماره کارت باید ۱۶ رقم باشد');
+                    } else {
+                        $card.val(card);
                     }
                     return;
                 }
@@ -333,61 +347,14 @@
                 if (e.which === 13) applyCode(e);
             });
 
-            // Modals
-            function openModal($modal) {
-                $modal.addClass('is-visible').attr('aria-hidden', 'false');
-                $('body').addClass('support-modal-open');
-                requestAnimationFrame(function () { $modal.addClass('show'); });
-                $modal.find('.wlt-otp__box').first().trigger('focus');
-            }
-
-            function closeModal($modal) {
-                $modal.removeClass('show').attr('aria-hidden', 'true');
-                setTimeout(function () {
-                    $modal.removeClass('is-visible');
-                    $('body').removeClass('support-modal-open');
-                }, 200);
-            }
-
-            $('#wlt-gift-open').on('click', function () { openModal($('#wlt-gift-modal')); });
-            $('.wlt-modal').on('click', '[data-close]', function () { closeModal($(this).closest('.wlt-modal')); })
-                .on('mousedown', function (e) { if (e.target === this) closeModal($(this)); });
-            $(document).on('keydown', function (e) {
-                if (e.key === 'Escape') closeModal($('.wlt-modal.is-visible'));
-            });
-
-            // OTP boxes → single `otp` value
-            $('[data-otp]').each(function () {
-                var $wrap = $(this);
-                var $boxes = $wrap.find('.wlt-otp__box');
-                var $hidden = $wrap.find('input[name=otp]');
-
-                function sync() {
-                    $hidden.val($boxes.map(function () { return this.value; }).get().join(''));
-                }
-
-                $boxes.on('input', function () {
-                    this.value = this.value.replace(/\D/g, '').slice(-1);
-                    sync();
-                    if (this.value) $boxes.eq($boxes.index(this) + 1).trigger('focus');
-                }).on('keydown', function (e) {
-                    if (e.key === 'Backspace' && !this.value) $boxes.eq($boxes.index(this) - 1).trigger('focus');
-                }).on('paste', function (e) {
-                    var text = (e.originalEvent.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
-                    if (!text) return;
-                    e.preventDefault();
-                    $boxes.each(function (i) { this.value = text[i] || ''; });
-                    sync();
-                });
-            });
-
             setMode($form.attr('data-mode'));
             setAmount(digits($amount.val()));
 
-            @if($giftConfirm)
-                openModal($('#wlt-gift-modal'));
-            @elseif($smsAmount)
-                openModal($('#wlt-sms-modal'));
+            // gift / withdraw flows redirect back here: reopen the step they stopped at
+            @if($giftConfirm || ($errors->any() && old('userInfo') !== null))
+                FinModal.open($('#wlt-gift-modal'));
+            @else
+                if ($('#wlt-sms-modal').data('open')) FinModal.open($('#wlt-sms-modal'));
             @endif
 
             @if($errors->any())

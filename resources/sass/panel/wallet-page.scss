@@ -6,10 +6,16 @@
     --wl-gold: #F0DC7A;
     --wl-green: #00B442;
     --wl-chip-active-bg: rgba(31, 142, 57, 0.2);
+    --wl-card-glass: rgba(255, 255, 255, 0.47);
+    --wl-card-ring: rgba(255, 255, 255, 0.06);
+    --wl-field-bg: rgba(255, 255, 255, 0.1);
 }
 
 body.light-mode .wlt {
     --wl-icon-bg: #F5F5F5;
+    --wl-card-glass: rgba(0, 0, 0, 0.23);
+    --wl-card-ring: rgba(0, 0, 0, 0.06);
+    --wl-field-bg: rgba(65, 70, 81, 0.1);
 }
 
 @mixin wl-icon($file, $size, $color: currentColor) {
@@ -26,11 +32,6 @@ body.light-mode .wlt {
     gap: 16px;
 
     .fin-btn--wallet::after { -webkit-mask-image: url('/assets/img/icons/fin-chart-square.svg'); mask-image: url('/assets/img/icons/fin-chart-square.svg'); }
-
-    .wlt-gift-btn::after {
-        -webkit-mask-image: url('/assets/img/icons/wallet-gift.svg');
-        mask-image: url('/assets/img/icons/wallet-gift.svg');
-    }
 }
 
 // Stat cards
@@ -157,6 +158,52 @@ body.light-mode .wlt {
     &--all { display: none; }
 }
 
+// Withdraw: destination card (Figma 4662:252422)
+.wlt-cardno {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 398px;
+    max-width: 100%;
+
+    &__label { margin: 0; font-size: 14px; font-weight: 325; line-height: 20px; color: var(--nt-text); text-align: right; }
+
+    &__field {
+        position: relative;
+
+        // own arrow instead of the browser's datalist indicator
+        &::after {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 8px;
+            pointer-events: none;
+            @include wl-icon('dl-arrow-down.svg', 24px, var(--nt-text));
+        }
+    }
+
+    &__input {
+        width: 100%;
+        height: 44px;
+        padding: 10px 16px 10px 40px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--wl-field-bg);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        color: var(--nt-text);
+        direction: ltr;
+        text-align: right;
+        outline: none;
+
+        &::-webkit-calendar-picker-indicator { display: none !important; }
+        &::placeholder { color: var(--nt-muted); }
+        &:focus { box-shadow: 0 0 0 1px var(--nt-primary); }
+    }
+}
+
 .wlt-stepper {
     display: flex;
     align-items: center;
@@ -172,9 +219,9 @@ body.light-mode .wlt {
         cursor: pointer;
         transition: opacity 0.2s;
 
-        &::before { content: ''; display: block; width: 20px; height: 20px; margin: auto; background: no-repeat center / contain; }
-        &--plus::before { background-image: url('/assets/img/icons/wallet-plus.svg'); }
-        &--minus::before { background-image: url('/assets/img/icons/wallet-minus.svg'); }
+        // masked so the icon follows the theme text colour (the svgs are drawn in #F7F7F7)
+        &::before { content: ''; display: block; margin: auto; @include wl-icon('wallet-plus.svg', 20px, var(--nt-text)); }
+        &--minus::before { -webkit-mask-image: url('/assets/img/icons/wallet-minus.svg'); mask-image: url('/assets/img/icons/wallet-minus.svg'); }
 
         &:hover { opacity: 0.8; }
     }
@@ -311,44 +358,91 @@ body.light-mode .wlt {
 }
 
 .wlt-card {
+    // Figma 4660:252016 (dark) / 5612:306520 (light): 334 × 206.76 glass card
     position: relative;
     height: 206.76px;
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.7);
     border-radius: 20px;
-    background:
-        url('/assets/img/wallet-card-texture.jpg') center / cover,
-        linear-gradient(124.32deg, rgba(255, 255, 255, 0.47) 0%, rgba(255, 255, 255, 0) 110.84%);
-    background-blend-mode: soft-light, normal;
+    background: linear-gradient(124.32deg, var(--wl-card-glass) 0%, transparent 110.84%);
     -webkit-backdrop-filter: blur(21px);
     backdrop-filter: blur(21px);
     color: var(--nt-text);
     direction: ltr;
 
+    // border drawn on top so the content is positioned from the outer edge, as in Figma
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 1px solid rgba(255, 255, 255, 0.7);
+        border-radius: inherit;
+        pointer-events: none;
+    }
+
+    // the texture is masked by the card's 40% → 0 gradient (Rectangle 6)
+    $mask: linear-gradient(123.66deg, rgba(0, 0, 0, 0.4) 0%, transparent 100%);
+
+    // 4 concentric rings centred near the top-left corner
+    &__rings {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+
+        i {
+            position: absolute;
+            top: 0;
+            left: 28px;
+            width: 612.3px;
+            height: 612.3px;
+            border: 2px solid var(--wl-card-ring);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+
+            &:nth-child(2) { width: 453.95px; height: 453.95px; }
+            &:nth-child(3) { width: 292.08px; height: 292.08px; }
+            &:nth-child(4) { width: 137.24px; height: 137.24px; }
+        }
+    }
+
+    &__texture {
+        position: absolute;
+        top: -76.6px;
+        left: -26.49px;
+        width: 386.98px;
+        height: 359.97px;
+        background: url('/assets/img/wallet-card-texture.jpg') center / cover;
+        opacity: 0.2;
+        mix-blend-mode: soft-light;
+        pointer-events: none;
+        -webkit-mask: $mask 26.49px 76.6px / 334px 206px no-repeat;
+        mask: $mask 26.49px 76.6px / 334px 206px no-repeat;
+    }
+
     small { display: block; font-size: 11px; font-weight: 325; line-height: 14px; color: var(--nt-text-subtle); }
 
     &__brand {
         position: absolute;
-        top: 22px;
+        top: 22.24px;
         left: 26px;
         font-size: 12px;
         font-weight: 600;
         line-height: 18px;
-        small { font-size: 12px; line-height: 19px; }
+        text-align: left;
+        small { margin-top: -6px; font-size: 12px; line-height: 19px; }
     }
 
     &__logo {
         position: absolute;
-        top: 22px;
-        right: 26px;
-        width: 61px;
-        height: 22px;
+        top: 27.8px;
+        right: 28.8px;
+        width: 60.94px;
+        height: 21.88px;
         background: url('/assets/img/icons/wallet-card-logo.svg') center / contain no-repeat;
     }
 
     &__name {
         position: absolute;
-        top: 98px;
+        top: 98.38px;
         right: 21px;
         font-size: 24px;
         font-weight: 600;
@@ -358,7 +452,7 @@ body.light-mode .wlt {
 
     &__balance {
         position: absolute;
-        top: 143px;
+        top: 143.38px;
         right: 21px;
         text-align: right;
         direction: rtl;
@@ -368,11 +462,13 @@ body.light-mode .wlt {
 
     &__id {
         position: absolute;
-        bottom: 22px;
+        bottom: 22.52px;
         left: 26px;
         font-size: 11px;
         font-weight: 600;
         line-height: 14px;
+        text-align: left;
+        small { margin-bottom: -1px; font-weight: 325; }
     }
 }
 
@@ -439,21 +535,54 @@ body.light-mode .wlt {
 
 .wlt-modal__success { margin: 0; font-size: 16px; font-weight: 450; line-height: 24px; color: #00B442; text-align: right; }
 
-.wlt-modal__error { margin: 0; font-size: 12px; line-height: 19px; color: var(--st-primary); text-align: right; }
+// gift step 2: centred, plain text colour
+.wlt-modal__code { margin: 0; font-size: 16px; font-weight: 450; line-height: 24px; color: var(--st-text); text-align: center; }
+
+.wlt-modal__subtitle { margin: 0; font-size: 16px; font-weight: 450; line-height: 24px; color: var(--st-text); text-align: right; }
+
+.wlt-modal__group { display: flex; flex-direction: column; gap: 16px; }
+
+// hint / error under the fields, with a 24px info-square icon on the right
+.wlt-modal__note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 325;
+    line-height: 20px;
+    color: var(--st-text);
+    text-align: right;
+
+    &::before { content: ''; flex: 0 0 auto; width: 24px; height: 24px; background: url('/assets/img/icons/fin-info-square-green.svg') center / 19.5px no-repeat; }
+
+    &--error { color: var(--st-primary); }
+    &--error::before { background-image: url('/assets/img/icons/fin-info-square-red.svg'); }
+}
 
 .wlt-modal__timer { margin: 0; font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-muted); text-align: center; }
 
+.wlt-modal__resend { color: var(--st-primary); font-weight: 450; &:hover { color: var(--st-primary); } }
+
 .wlt-modal__submit { width: 100%; }
 
-.wlt-modal__cancel { font-size: 14px; font-weight: 450; line-height: 20px; color: var(--st-primary); text-align: center; }
+// gift modal body starts 8px under the header (Figma 3979:106451)
+.wlt-modal .wlt-modal__body--gift { padding-top: 8px; }
+
+.wlt-fields { display: flex; gap: 16px; }
 
 .wlt-field {
     display: flex;
+    flex: 1 1 0;
     flex-direction: column;
     gap: 8px;
+    min-width: 0;
     margin: 0;
 
     &__label { font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-text); text-align: right; }
+
+    // stacked inside the column: keep the 44px field height
+    .wlt-input { flex: 0 0 auto; background: var(--st-textarea-bg); }
 }
 
 .wlt-otp {
@@ -483,15 +612,18 @@ body.light-mode .wlt {
 .wlt-summary {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    margin: 0;
-    padding: 16px 20px;
-    border: 1px solid var(--st-line);
-    border-radius: 12px;
+    gap: 4px;
+    width: 100%;
+    max-width: 524px;
+    margin: 0 auto;
+    padding: 8px;
+    border-radius: 20px;
+    background: var(--menu-item-bg);
 
-    div { display: flex; justify-content: space-between; gap: 12px; }
-    dt { font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-muted); }
-    dd { margin: 0; font-size: 14px; font-weight: 450; line-height: 20px; color: var(--st-text); }
+    div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; }
+    div + div { border-top: 1px solid var(--st-line); }
+    dt { font-size: 12px; font-weight: 325; line-height: 19px; color: var(--st-muted); }
+    dd { margin: 0; font-size: 14px; font-weight: 325; line-height: 20px; color: var(--st-text); }
 }
 
 // ── Responsive ──
@@ -513,4 +645,8 @@ body.light-mode .wlt {
     .wlt-presets { gap: 8px; }
     .wlt-chip { padding-inline: 14px; }
     .wlt-otp { gap: 8px; &__box { width: 100%; max-width: 82px; } }
+
+    // gift: fields stack, amount first (Figma 5611:300611)
+    .wlt-fields { flex-direction: column; }
+    .wlt-field--amount { order: -1; }
 }

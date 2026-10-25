@@ -151,6 +151,7 @@
                                         <th class="text-center">مبلغ (تومان)</th>
                                         <th class="text-center">شماره شبا</th>
                                         <th class="text-center">شماره حساب</th>
+                                        <th class="text-center">شماره کارت</th>
                                         <th class="text-center">زمان ثبت درخواست</th>
                                         <th class="text-center">زمان بررسی درخواست</th>
                                         <th class="text-center">وضعیت</th>
@@ -180,6 +181,7 @@
                                                     {{$result->card->account_number ?? "-"}}
                                                 @endif
                                             </td>
+                                            <td class="text-center" dir="ltr">{{ optional($checkout->meta->firstWhere('key', 'card_number'))->value ?? '-' }}</td>
 
                                             <td class="text-center">
                                                 {{  \PdateFormat($checkout->created_at) }}

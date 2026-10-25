@@ -2,6 +2,7 @@
 
 namespace App\Services\Payment;
 
+use App\Models\Competition\Competition;
 use App\Models\FrozenAssets;
 use App\Models\Order;
 use App\Models\User;
@@ -11,9 +12,30 @@ use Dflydev\DotAccessData\Data;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class PaymentService
 {
+    // Order::getThePayedForName() titles (payed_for null = wallet charge)
+    private const ORDER_TITLES = [
+        'User'         => 'ارتقاء حساب کاربری',
+        'Competitions' => 'خرید بلیط',
+        'wallet'       => 'شارژ کیف پول',
+    ];
+
+    // gateway labels shown in the "نوع" column (fin-table-scripts Fin.gateways)
+    private const GATEWAY_LABELS = [
+        'wallet'      => 'کیف پول',
+        'zarinpal'    => 'زرین پال',
+        'payping'     => 'پی‌پینگ پی پینگ',
+        'zibal'       => 'زیبال',
+        'idpay'       => 'آیدی پی',
+        'nextpay'     => 'نکست پی',
+        'sadad'       => 'سداد',
+        'saman'       => 'سامان',
+        'behpardakht' => 'به‌پرداخت ملت',
+    ];
+
     public const PAYMENTS_PER_PAGE = 10;
 
     public function __construct(
@@ -153,13 +175,17 @@ class PaymentService
 
                     }
                 }
-                if ($request->filled('s')) {
-                    $search = $request->input('s');
-                    $search = str_replace(['%', '_'], ['\%', '\_'], $search);
-                    $query->where('description', 'LIKE', "%$search%")
-                        ->orWhere('amount', 'LIKE', "%$search%")
-                        ->orWhere('transactionable_id', 'LIKE', "%$search%");
-
+                if ($search = $this->searchTerm($request)) {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('description', 'LIKE', "%$search%")
+                            ->orWhere('amount', 'LIKE', '%' . $this->searchNumber($search) . '%')
+                            ->orWhere('transactionable_id', 'LIKE', "%$search%")
+                            // title link: the competition name
+                            ->orWhere(function ($query) use ($search) {
+                                $query->where('transactionable_type', 'Competitions')
+                                    ->whereIn('transactionable_id', $this->competitionIdsMatching($search));
+                            });
+                    });
                 }
             });
        ;
@@ -177,6 +203,16 @@ class PaymentService
                     $status = $status==3  ? 0 : $status;
                     $query->where('status', '=', $status);
                 }
+                // انتخاب تاریخ: last N days
+                if ((int) $request->get('period') > 0) {
+                    $query->where('created_at', '>=', now()->subDays((int) $request->get('period'))->startOfDay());
+                }
+                if ($search = $this->searchTerm($request)) {
+                    $query->where(function ($query) use ($search) {
+                        $query->where('id', 'LIKE', "%$search%")
+                            ->orWhere('amount', 'LIKE', '%' . $this->searchNumber($search) . '%');
+                    });
+                }
             });
     }
 
@@ -190,7 +226,56 @@ class PaymentService
 
                             $query->where('status', '=', $status);
                         }
+                        if ($search = $this->searchTerm($request)) {
+                            $query->where(function ($query) use ($search) {
+                                $query->where('id', 'LIKE', "%$search%")
+                                    ->orWhere('payed', 'LIKE', '%' . $this->searchNumber($search) . '%')
+                                    ->orWhere('payment_id', 'LIKE', "%$search%")
+                                    ->orWhere('transaction_id', 'LIKE', "%$search%")
+                                    ->orWhere('driver', 'LIKE', "%$search%")
+                                    // competition name shown after "خرید بلیط - "
+                                    ->orWhere(function ($query) use ($search) {
+                                        $query->where('payed_for', 'Competitions')
+                                            ->whereIn('payed_for_id', $this->competitionIdsMatching($search));
+                                    });
+
+                                // row titles and gateway labels as shown in the table
+                                foreach (self::ORDER_TITLES as $payedFor => $label) {
+                                    if (Str::contains($label, $search)) {
+                                        $payedFor === 'wallet'
+                                            ? $query->orWhereNull('payed_for')->orWhere('payed_for', 'wallet')
+                                            : $query->orWhere('payed_for', $payedFor);
+                                    }
+                                }
+                                foreach (self::GATEWAY_LABELS as $driver => $label) {
+                                    if (Str::contains($label, $search)) {
+                                        $query->orWhere('driver', $driver);
+                                    }
+                                }
+                            });
+                        }
                 });
+    }
+
+    // Search box value: trimmed, Persian/Arabic digits → Latin, LIKE wildcards escaped
+    private function searchTerm(Request $request): string
+    {
+        $search = trim((string) $request->input('s', ''));
+        $search = strtr($search, ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9',
+            '٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', 'ي' => 'ی', 'ك' => 'ک']);
+
+        return str_replace(['%', '_'], ['\%', '\_'], $search);
+    }
+
+    // "400,000" → "400000" for amount columns
+    private function searchNumber(string $search): string
+    {
+        return preg_match('/^[\d,.\s]+$/', $search) ? preg_replace('/[,.\s]/', '', $search) : $search;
+    }
+
+    private function competitionIdsMatching(string $search)
+    {
+        return Competition::query()->where('title', 'LIKE', "%$search%")->select('id');
     }
 
 

@@ -72,6 +72,8 @@ class PaymentsController extends Controller
             'ListType'   => ['nullable', 'integer', 'in:0,1,2'],
             'page'   => ['nullable', 'integer', 'min:1'],
             'status' => ['nullable', 'integer', 'in:0,1,2,3'],
+            'period' => ['nullable', 'integer', 'min:1', 'max:365'],
+            's'      => ['nullable', 'string', 'max:100'],
         ]);
         $result = [];
         if ($validator->fails()) {
@@ -119,21 +121,21 @@ class PaymentsController extends Controller
             ->first();
 
         if (!$receiver) {
-            return Redirect::back()->withErrors(['message' => 'کاربری با این اطلاعات یافت نشد.']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'کاربری با این اطلاعات یافت نشد.']);
         }
         if ($identified = $receiver->meta()->where(['key' => 'identified'])->first())
         {
             if ($identified->value!=1){
-                return Redirect::back()->withErrors(['message' => 'ارسال هدیه به کاربران احراز هویت نشده امکان‌پذیر نیست ']);
+                return Redirect::back()->withInput()->withErrors(['message' => 'ارسال هدیه به کاربران احراز هویت نشده امکان‌پذیر نیست ']);
 
             }
         }
         if ($receiver->created_at->gt(Carbon::now()->subHours(48))) {
-            return Redirect::back()->withErrors(['message' => 'امکان ارسال هدیه به کاربرانی که کمتر از ۴۸ ساعت از عضویت آن‌ها گذشته وجود ندارد.']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'امکان ارسال هدیه به کاربرانی که کمتر از ۴۸ ساعت از عضویت آن‌ها گذشته وجود ندارد.']);
 
         }
         if (!$this->haveUserBalance($request->requestAmount)) {
-            return Redirect::back()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
         }
         $todayTransactions = WalletTransaction::where('description', 'کسر مبلغ   برای شارژ هدیه')
             ->where('user_id', $this->user->id)
@@ -147,25 +149,25 @@ class PaymentsController extends Controller
             ->where('user_id', $this->user->id)
             ->whereBetween('created_at', [Carbon::now()->subMonth(), Carbon::now()]);
         if ($last7DaysTransactions->where('transactionable_id',$receiver->id)->exists()){
-            return Redirect::back()->withErrors(['message' => 'به هر نفر در هفته فقط یک بار امکان ارسال هدیه وجود دارد']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'به هر نفر در هفته فقط یک بار امکان ارسال هدیه وجود دارد']);
 
         }
         if ($todayTransactions->groupBy('transactionable_id')->get()->count() >=3){
-            return Redirect::back()->withErrors(['message' => 'سقف تعداد ارسال هدیه در روز ۳ نفر است.']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'سقف تعداد ارسال هدیه در روز ۳ نفر است.']);
 
 
         }
         if ($last7DaysTransactions->groupBy('transactionable_id')->get()->count() >= 10){
-            return Redirect::back()->withErrors(['message' => 'سقف تعداد ارسال هدیه در هفته ۱۰ نفر است.']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'سقف تعداد ارسال هدیه در هفته ۱۰ نفر است.']);
 
 
         }
         if ($last30DaysTransactions->count() >=14){
-            return Redirect::back()->withErrors(['message' => 'سقف تعداد ارسال هدیه در ماه ۱۴ بار است.']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'سقف تعداد ارسال هدیه در ماه ۱۴ بار است.']);
         }
              $last7DaysTransactionsAmount = $last7DaysTransactions->sum('amount') + $request->requestAmount;
         if ($todayTransactionsAmount > 500000 or $last7DaysTransactionsAmount > 2000000){
-            return Redirect::back()->withErrors(['message' => 'سقف انتقال پول برای هر شخص روزانه ۵۰۰ هزار تومان و در هفته ۲ میلیون تومان می باشد']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'سقف انتقال پول برای هر شخص روزانه ۵۰۰ هزار تومان و در هفته ۲ میلیون تومان می باشد']);
 
         }
         $receiver_item = $this->user->phone;
@@ -186,7 +188,7 @@ class PaymentsController extends Controller
             Session::put(OTPService::OTP_TOKEN_SESSION_NAME, $OTP);
             return Redirect::back()->with(['message' => 'پیامک برای شما ارسال شد ']);
         }
-        return Redirect::back()->withErrors(['message' => 'خطا در ارسال پیامک.']);
+        return Redirect::back()->withInput()->withErrors(['message' => 'خطا در ارسال پیامک.']);
     }
 
 
@@ -199,15 +201,17 @@ class PaymentsController extends Controller
 
         $request->validate([
             'requestAmount' => ['required', 'integer', 'min:100000', new isIdentified()],
+            'cardNumber'    => ['nullable', 'digits:16'],
         ], [
             'requestAmount.min' => "مبلغ درخواستی نباید کمتر از صد هزار تومان باشد",
+            'cardNumber.digits' => "شماره کارت باید ۱۶ رقم باشد",
         ]);
 
         if (!$this->haveUserBalance($request->requestAmount)) {
-            return Redirect::back()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
         }
         if ($this->user->withdrawAmountOfTheDay() + $request->requestAmount > 50000000) {
-            return Redirect::back()->withErrors(['message' => 'سقف برداشت روزانه ۵۰ میلیون تومان است']);
+            return Redirect::back()->withInput()->withErrors(['message' => 'سقف برداشت روزانه ۵۰ میلیون تومان است']);
         }
 
         $receiver_item = $this->user->phone;
@@ -224,10 +228,11 @@ class PaymentsController extends Controller
         if ($res) {
             $OTP                   = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
             $OTP['withdraw_value'] = $request->requestAmount;
+            $OTP['card_number']    = $request->cardNumber;
             Session::put(OTPService::OTP_TOKEN_SESSION_NAME, $OTP);
             return Redirect::back()->with(['message' => 'پیامک برای شما ارسال شد ']);
         }
-        return Redirect::back()->withErrors(['message' => 'خطا در ارسال پیامک.']);
+        return Redirect::back()->withInput()->withErrors(['message' => 'خطا در ارسال پیامک.']);
     }
 
 
@@ -248,7 +253,7 @@ class PaymentsController extends Controller
 
         switch ($create_for){
             case OTPService::request_for_withdraw:
-                $this->invokeWithdrawRequest($withdraw_value);
+                $this->invokeWithdrawRequest($withdraw_value, $sessionData['card_number'] ?? null);
             break;
             case OTPService::REQUEST_FOR_GIFT_WITHDRAW:
                 $this->invokeGiftRequest($request, $sessionData);
@@ -276,17 +281,22 @@ class PaymentsController extends Controller
         return  true;
     }
 
-    private function invokeWithdrawRequest($withdraw_value)
+    private function invokeWithdrawRequest($withdraw_value, $cardNumber = null)
     {
         $frozen_assets = null;
 
-        DB::transaction(function () use ($withdraw_value, &$frozen_assets) {
+        DB::transaction(function () use ($withdraw_value, $cardNumber, &$frozen_assets) {
 
             $frozen_assets = $this->user->frozenAssets()->create([
                 'amount' => $withdraw_value,
                 'status' => FrozenAssetStatus::PENDING,
                 'type'   => FrozenAssetTypes::WITHDRAW_REQUEST,
             ]);
+
+            // destination card picked in the wallet withdraw form
+            if ($cardNumber) {
+                $frozen_assets->meta()->create(['key' => 'card_number', 'value' => $cardNumber]);
+            }
 
             $this->user->wallet -= (int)$withdraw_value;
             $this->user->save();

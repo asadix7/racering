@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Http\Controllers\Controller;
 use App\Models\Discount;
+use App\Models\FrozenAssets;
+use App\Models\Meta;
 use App\Models\Options;
 use App\Models\WalletTransaction;
 use App\Rules\ValidateAdminDiscounts;
@@ -73,11 +75,26 @@ class WalletController extends Controller
             'minutesLeft'     => $minutesLeft ?? 0 ,
             'cashBack' => $cashBack > 0 ? $cashBack : false,
             'giftWallet' => $this->user->getGiftWallet(),
+            'savedCards' => $this->savedCardNumbers(),
             'totalDeposits' => WalletTransaction::where('user_id', $this->user->id)
                 ->where('type', WalletTransaction::CREDIT)->sum('amount'),
             'totalWithdrawals' => WalletTransaction::where('user_id', $this->user->id)
                 ->where('type', WalletTransaction::DEBIT)->sum('amount'),
         ]);
+    }
+
+    // Card numbers used in earlier withdraw requests, newest first (withdraw tab suggestions)
+    private function savedCardNumbers()
+    {
+        return Meta::query()
+            ->where('metable_type', morphName(FrozenAssets::class))
+            ->where('key', 'card_number')
+            ->whereIn('metable_id', $this->user->frozenAssets()->select('id'))
+            ->latest('id')
+            ->pluck('value')
+            ->unique()
+            ->take(5)
+            ->values();
     }
 
     // Deposit Request

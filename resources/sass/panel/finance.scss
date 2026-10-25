@@ -9,10 +9,26 @@
     --fn-badge-bg: rgba(255, 255, 255, 0.07);
     --fn-success: #00B442;
     --fn-pending: #F79009;
+    --fn-field-bg: rgba(255, 255, 255, 0.1);
+    --fn-menu-bg: rgba(10, 11, 13, 0.95);
+    // toolbar buttons (Figma tokens button/tertiary, gray/utility-gray-100 / -800 / -500)
+    --fn-btn-bg: #F7F7F7;
+    --fn-ghost-text: #F7F7F7;
+    --fn-btn-text: #22262F;
+    --fn-btn-icon: #ECECED;
+    --fn-search-icon: #85888E;
 }
 
 body.light-mode .fin-card {
     --fn-badge-bg: rgba(65, 70, 81, 0.07);
+    --fn-field-bg: rgba(65, 70, 81, 0.1);
+    --fn-menu-bg: rgba(255, 255, 255, 0.95);
+    --fn-btn-bg: #FAFAFA;
+    --fn-ghost-text: #181D27;
+    // Figma binds this to gray-100 (#F5F5F5 in light, unreadable on #FAFAFA); use the text colour
+    --fn-btn-text: #181D27;
+    --fn-btn-icon: #252B37;
+    --fn-search-icon: #717680;
 }
 
 .fin-card {
@@ -36,11 +52,128 @@ body.light-mode .fin-card {
 
         &::before {
             content: '';
-            @include ntf-icon('chevron-left-md.svg', 20px);
+            @include ntf-icon('dl-arrow-right.svg', 20px);
         }
 
         &:hover { background: var(--glass-bg); color: var(--nt-text-subtle); }
     }
+}
+
+// 44px icon button (search, more)
+.fin-icon-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    margin-block: -2px; // overhangs the 40px title row, as in Figma
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--nt-text-subtle);
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &::before { content: ''; @include ntf-icon('dl-search-normal.svg', 20px, var(--fn-search-icon)); }
+    &--more::before { -webkit-mask-image: url('/assets/img/icons/more-horizontal.svg'); mask-image: url('/assets/img/icons/more-horizontal.svg'); }
+
+    &:hover { background: var(--glass-bg); }
+}
+
+// Search: icon button that expands an input
+.fin-search {
+    display: flex;
+    align-items: center;
+    margin: 0;
+
+    &__input {
+        width: 0;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--nt-text);
+        outline: none;
+        transition: width 0.25s ease, padding 0.25s ease;
+    }
+
+    &.is-open &__input,
+    &__input:focus {
+        width: 180px;
+        padding: 0 12px;
+        background: var(--glass-bg);
+    }
+}
+
+// Date range dropdown (settlement list)
+.fin-date {
+    position: relative;
+    flex: 0 0 auto;
+    width: 176px;
+    height: 40px;
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        pointer-events: none;
+        @include ntf-icon('dl-arrow-down.svg', 24px, var(--nt-text-subtle));
+    }
+
+    select {
+        width: 100%;
+        height: 100%;
+        padding: 8px 16px 8px 40px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--fn-field-bg);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        color: var(--nt-text-subtle);
+        text-align: right;
+        cursor: pointer;
+        outline: none;
+        -webkit-appearance: none;
+        appearance: none;
+
+        option { color: #181D27; }
+    }
+}
+
+// Mobile overflow menu (records page)
+.fin-more {
+    position: relative;
+    display: none;
+
+    &__menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        z-index: 20;
+        display: none;
+        flex-direction: column;
+        min-width: 180px;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--fn-menu-bg);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+
+        .fin-btn { display: flex; width: 100%; justify-content: flex-start; }
+    }
+
+    &.is-open &__menu { display: flex; }
 }
 
 .fin-btn {
@@ -56,16 +189,16 @@ body.light-mode .fin-card {
     font-size: 12px;
     font-weight: 450;
     line-height: 18px;
-    color: var(--nt-text);
+    color: var(--fn-ghost-text);
     white-space: nowrap;
     cursor: pointer;
     transition: background 0.2s, opacity 0.2s;
 
-    &:hover { background: var(--glass-bg); color: var(--nt-text); }
+    &:hover { background: var(--glass-bg); color: var(--fn-ghost-text); }
 
     &::after {
         content: '';
-        @include ntf-icon('fin-receipt-item.svg', 16px);
+        @include ntf-icon('fin-receipt-item.svg', 16px, var(--fn-btn-icon));
         order: -1;
     }
 
@@ -73,11 +206,17 @@ body.light-mode .fin-card {
     &--add::after { -webkit-mask-image: url('/assets/img/icons/fin-plus.svg'); mask-image: url('/assets/img/icons/fin-plus.svg'); }
     &--settle::after { -webkit-mask-image: url('/assets/img/icons/fin-card-send.svg'); mask-image: url('/assets/img/icons/fin-card-send.svg'); }
 
+    // light pill in both themes; icons keep their red brand colour (not masked)
     &--filled {
-        background: var(--nt-switch-active-bg);
-        color: var(--nt-switch-active-text);
+        background: var(--fn-btn-bg);
+        color: var(--fn-btn-text);
 
-        &:hover { background: var(--nt-switch-active-bg); color: var(--nt-switch-active-text); opacity: 0.9; }
+        &:hover { background: var(--fn-btn-bg); color: var(--fn-btn-text); opacity: 0.9; }
+
+        &::after { -webkit-mask: none; mask: none; background: no-repeat center / contain; }
+        &.fin-btn--add::after { background-image: url('/assets/img/icons/fin-plus.svg'); background-size: 13.65px; } // Figma inset 7.35%
+        &.fin-btn--settle::after { background-image: url('/assets/img/icons/fin-card-send.svg'); }
+        &.fin-btn--gift::after { background-image: url('/assets/img/icons/fin-gift.svg'); }
     }
 }
 
@@ -89,9 +228,11 @@ body.light-mode .fin-card {
     overscroll-behavior-x: contain;
 }
 
+// Column widths are the Figma cell widths; the leftover space is shared between the cells
+// (Figma rows are justify-between).
 .fin-table {
-    --fn-cols: 43px minmax(0, 1.6fr) repeat(6, minmax(0, 1fr));
-    --fn-min: 900px;
+    --fn-cols: 43px 190px repeat(6, 124px);
+    --fn-min: 1048px;
     min-width: var(--fn-min);
     display: flex;
     flex-direction: column;
@@ -101,6 +242,7 @@ body.light-mode .fin-card {
     &__row {
         display: grid;
         grid-template-columns: var(--fn-cols);
+        justify-content: space-between;
         align-items: center;
         padding: 0 8px;
     }
@@ -121,7 +263,8 @@ body.light-mode .fin-card {
         min-height: 84px;
         padding-block: 10px;
 
-        & + & { margin-top: 17px; }
+        // 8px gap + 8px margin, divider in between (Figma: row, gap 8, 0-height line, gap 8, row)
+        & + & { margin-top: 8px; }
 
         & + &::before {
             content: '';
@@ -133,10 +276,10 @@ body.light-mode .fin-card {
         }
     }
 
-    &--records { --fn-cols: 43px minmax(0, 1.6fr) repeat(6, minmax(0, 1fr)); }
-    &--checkouts { --fn-cols: 43px minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(0, 2fr); --fn-min: 820px; }
-    &--checkouts &__row { min-height: 60px; }
-    &--wallet { --fn-cols: 43px minmax(0, 2fr) repeat(3, minmax(0, 1fr)); --fn-min: 640px; }
+    &--checkouts { --fn-cols: 43px 348px repeat(3, 124px) 259px; }
+    &--checkouts &__row { min-height: 60px; padding-block: 8px; }
+    &--wallet { --fn-cols: 43px 348px repeat(3, 124px); }
+    &--wallet &__row { min-height: 76px; padding-block: 8px; }
 
     &__empty {
         padding: 40px 0;
@@ -170,12 +313,41 @@ body.light-mode .fin-card {
     a { color: var(--nt-primary); }
 
     &--amount { color: var(--fn-amount); }
+
+    // wallet transaction amount: receive / send icon on the right of the number
+    &--gain,
+    &--loss {
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+
+        &::before { content: ''; width: 16px; height: 16px; flex: 0 0 auto; background: url('/assets/img/icons/fin-document-download.svg') center / contain no-repeat; }
+    }
+
     &--gain { color: var(--fn-success); }
     &--loss { color: var(--nt-primary); }
+    &--loss::before { background-image: url('/assets/img/icons/fin-document-upload.svg'); }
 
     &__sub { color: var(--nt-text-subtle); }
 
-    // copyable tracking code
+    &--wrap > span { white-space: normal; }
+
+    // "title - link": wraps to two lines on desktop, title + link on separate lines on mobile
+    &--title {
+        display: block;
+
+        .fin-cell__text {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
+            white-space: normal;
+        }
+        .fin-cell__link { display: none; }
+    }
+
+    // copyable tracking code (icon on the left of the code)
     &--copy {
         flex-direction: row;
         align-items: center;
@@ -185,7 +357,7 @@ body.light-mode .fin-card {
         font-family: inherit;
         cursor: pointer;
 
-        &::before { content: ''; @include ntf-icon('fin-copy.svg', 16px, var(--nt-muted)); }
+        &::before { content: ''; order: 1; @include ntf-icon('fin-copy.svg', 16px, var(--nt-muted)); }
         span { flex: 1 1 0; min-width: 0; direction: ltr; text-align: left; }
     }
 
@@ -222,9 +394,24 @@ body.light-mode .fin-card {
 // ── Mobile: keep row number, title(+code) and amount (Figma 5612:302837) ──
 @media (max-width: 767px) {
     .fin-card {
-        .fin-card__tools { flex-wrap: wrap; justify-content: flex-end; }
-        .fin-btn { padding: 0 8px; }
-        .fin-btn span { display: none; }
+        .fin-card__tools { flex-wrap: nowrap; gap: 0; }
+        .fin-card__tools > .fin-btn { display: none; }
+        .fin-card__tools > .fin-btn--mobile { display: flex; }
+        .fin-more { display: block; }
+        .fin-search.is-open .fin-search__input,
+        .fin-search__input:focus { width: 120px; }
+
+        // the shared .ntf-switch is hidden behind a toggle on mobile; the finance pages show it
+        .ntf-switch { display: flex; margin: 0 8px; }
+        .ntf-switch__item { flex: 1 1 0; }
+
+        // back arrow stays next to the title, tools share the title row
+        .ntf-card__title-wrap { flex: 1 1 0; flex-direction: row; justify-content: flex-start; }
+
+        // settlement list: the date dropdown drops to its own full-width row
+        &--dated .fin-card__tools { display: contents; }
+        &--dated .fin-search { order: 1; }
+        &--dated .fin-date { order: 2; flex: 1 0 100%; width: auto; margin: 0 8px; }
     }
 
     .fin-table {
@@ -233,8 +420,14 @@ body.light-mode .fin-card {
 
         .fin-optional { display: none; }
 
-        &__row { min-height: 80px; padding-inline: 0; }
+        &__row { min-height: 80px; padding: 8px 0; }
         &__head { padding-inline: 0; }
         &--checkouts &__row { min-height: 56px; }
+        &--wallet { --fn-cols: 43px minmax(0, 1fr) 99px; }
+    }
+
+    .fin-cell--title {
+        .fin-cell__text { -webkit-line-clamp: 1; }
+        .fin-cell__link { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     }
 }

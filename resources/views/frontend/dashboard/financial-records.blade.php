@@ -1,5 +1,6 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title','سوابق مالی')
+@section('body-class','dl-layout dl-wide')
 @section('content')
     <div class="ntf-card fin-card" id="fin-card">
         <div class="ntf-card__head">
@@ -7,8 +8,20 @@
             <div class="fin-card__tools">
                 <a class="fin-btn" href="{{ route('dashboard.checkouts') }}"><span>لیست تسویه ها</span></a>
                 <a class="fin-btn fin-btn--wallet" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
-                <a class="fin-btn fin-btn--filled fin-btn--settle" href="{{ route('dashboard.wallet') }}"><span>درخواست تسویه جدید</span></a>
+                <button type="button" class="fin-btn fin-btn--filled fin-btn--settle fin-btn--mobile" data-fin-modal="#wlt-withdraw-modal"><span>درخواست تسویه جدید</span></button>
                 <a class="fin-btn fin-btn--filled fin-btn--add" href="{{ route('dashboard.wallet') }}"><span>افزایش کیف پول</span></a>
+                <form class="fin-search" role="search">
+                    <button type="button" class="fin-icon-btn" aria-label="جستجو"></button>
+                    <input type="search" class="fin-search__input" placeholder="جستجو" aria-label="جستجو در سوابق مالی">
+                </form>
+                <div class="fin-more">
+                    <button type="button" class="fin-icon-btn fin-icon-btn--more" aria-label="بیشتر"></button>
+                    <div class="fin-more__menu">
+                        <a class="fin-btn" href="{{ route('dashboard.checkouts') }}"><span>لیست تسویه ها</span></a>
+                        <a class="fin-btn fin-btn--wallet" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
+                        <a class="fin-btn fin-btn--add" href="{{ route('dashboard.wallet') }}"><span>افزایش کیف پول</span></a>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -21,9 +34,25 @@
         <div class="fin-table-wrap"><div class="fin-table fin-table--records" id="fin-table"></div></div>
         <div class="support-pagination" id="fin-pagination"></div>
     </div>
+
+    @include('frontend.dashboard.partials.fin-withdraw-modals', ['withdrawForm' => true])
 @endsection
 @section('script')
     @include('frontend.dashboard.partials.fin-table-scripts')
+    @include('frontend.dashboard.partials.fin-withdraw-scripts')
+    <script>
+        // withdraw flow redirects back here: reopen the step it stopped at
+        $(function () {
+            if ($('#wlt-sms-modal').data('open')) {
+                FinModal.open($('#wlt-sms-modal'));
+            } else if ({{ $errors->any() ? 'true' : 'false' }}) {
+                FinModal.open($('#wlt-withdraw-modal'));
+            }
+            @if(Session::has('message') && !$errors->any())
+                showDashToast('success', @json(session('message')));
+            @endif
+        });
+    </script>
     <script>
         $(function () {
             var $card = $('#fin-card');
@@ -45,17 +74,18 @@
             }
 
             function row(payment, number) {
-                var link = payment.titleLink ? payment.titleLink : '';
-                var discount = payment.discount && payment.discount[0] !== undefined ? payment.discount[0] : '-';
+                // discount = [formatted value, code] or [0, '-']
+                var discount = payment.discount && payment.discount[0] && payment.discount[0] !== '0' ? payment.discount[0] : '-';
+                var code = payment.payment_id || payment.competition_id || '-';
                 return '<div class="fin-table__row">' +
                     Fin.cell(number) +
-                    '<div class="fin-cell"><span>' + payment.title + (link ? ' - ' + link : '') + '</span><span class="fin-cell__sub">' + payment.id + '</span></div>' +
-                    Fin.cell(payment.type, 'fin-optional') +
+                    '<div class="fin-cell"><span>' + Fin.title(payment.title, payment.titleLink) + '</span><span class="fin-cell__sub">' + payment.id + '</span></div>' +
+                    Fin.cell(Fin.type(payment.type), 'fin-optional') +
                     Fin.date(payment.createdAt, 'fin-optional') +
                     Fin.date(payment.payedAt ? payment.payedAt : 'پرداخت نشده', 'fin-optional') +
-                    Fin.cell(payment.amount, 'fin-cell--amount') +
+                    Fin.cell(Fin.amount(payment.amount), 'fin-cell--amount') +
                     Fin.cell(discount, 'fin-optional') +
-                    '<button type="button" class="fin-cell fin-cell--copy fin-optional"><span>' + (payment.payment_id ?? payment.competition_id ?? '-') + '</span></button>' +
+                    '<button type="button" class="fin-cell fin-cell--copy fin-optional"><span>' + code + '</span></button>' +
                     '</div>';
             }
 
@@ -101,6 +131,12 @@
                 } else {
                     delete data.status;
                 }
+                load();
+            });
+
+            Fin.search(function (term) {
+                data.page = 1;
+                if (term) { data.s = term; } else { delete data.s; }
                 load();
             });
 

@@ -1,13 +1,30 @@
 @extends('frontend.dashboard.layouts.master')
 @inject('requestData', 'Illuminate\Http\Request')
 @section('title','پرداخت های من')
+@section('body-class','dl-layout dl-wide')
 @section('content')
     @php($activeStatus = (int) $requestData->get('status', 0))
-    <div class="ntf-card fin-card" id="fin-card">
+    <div class="ntf-card fin-card fin-card--dated" id="fin-card">
         <div class="ntf-card__head">
             <div class="ntf-card__title-wrap">
                 <a class="fin-card__back" href="{{ route('dashboard.payments') }}" aria-label="بازگشت"></a>
                 <h1 class="ntf-card__title">لیست تسویه حساب ها</h1>
+            </div>
+            <div class="fin-card__tools">
+                <label class="fin-date">
+                    <select id="fin-period" aria-label="انتخاب تاریخ">
+                        <option value="">انتخاب تاریخ</option>
+                        <option value="1">امروز</option>
+                        <option value="7">هفته گذشته</option>
+                        <option value="30">ماه گذشته</option>
+                        <option value="90">سه ماه گذشته</option>
+                        <option value="365">سال گذشته</option>
+                    </select>
+                </label>
+                <form class="fin-search" role="search">
+                    <button type="button" class="fin-icon-btn" aria-label="جستجو"></button>
+                    <input type="search" class="fin-search__input" placeholder="جستجو" aria-label="جستجو در لیست تسویه ها">
+                </form>
             </div>
         </div>
 
@@ -40,7 +57,7 @@
                     '<div class="fin-cell">ردیف</div>' +
                     '<div class="fin-cell">بابت</div>' +
                     '<div class="fin-cell">مبلغ (تومان)</div>' +
-                    '<div class="fin-cell fin-optional">تاریخ</div>' +
+                    '<div class="fin-cell fin-optional">تاریخ ایجاد</div>' +
                     '<div class="fin-cell fin-optional">وضعیت</div>' +
                     '<div class="fin-cell fin-optional">توضیحات</div>' +
                     '</div>';
@@ -51,11 +68,11 @@
                 var details = item.discount && item.discount.hasOwnProperty('details') ? item.discount.details : '-';
                 return '<div class="fin-table__row">' +
                     Fin.cell(number) +
-                    '<div class="fin-cell"><span>' + item.title + (item.titleLink ? ' - ' + item.titleLink : '') + '</span></div>' +
-                    Fin.cell(item.amount, 'fin-cell--amount') +
+                    '<div class="fin-cell"><span>' + Fin.title(item.title, item.titleLink) + '</span></div>' +
+                    Fin.cell(Fin.amount(item.amount), 'fin-cell--amount') +
                     Fin.date(item.createdAt, 'fin-optional') +
                     '<div class="fin-cell fin-optional"><span class="fin-badge ' + status[1] + '">' + status[0] + '</span></div>' +
-                    '<div class="fin-cell fin-optional"><span>' + details + '</span></div>' +
+                    '<div class="fin-cell fin-cell--wrap fin-optional"><span>' + details + '</span></div>' +
                     '</div>';
             }
 
@@ -96,6 +113,18 @@
                 data.page = 1;
                 data.status = $btn.data('status');
                 history.replaceState(null, '', '?status=' + data.status);
+                load();
+            });
+
+            $('#fin-period').on('change', function () {
+                data.page = 1;
+                if (this.value) { data.period = this.value; } else { delete data.period; }
+                load();
+            });
+
+            Fin.search(function (term) {
+                data.page = 1;
+                if (term) { data.s = term; } else { delete data.s; }
                 load();
             });
 

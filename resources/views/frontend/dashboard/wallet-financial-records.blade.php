@@ -1,13 +1,17 @@
 @extends('frontend.dashboard.layouts.master')
 @inject('requestData', 'Illuminate\Http\Request')
 @section('title','پرداخت های من')
+@section('body-class','dl-layout dl-wide')
 @section('content')
     @php($activeStatus = (int) $requestData->get('status', 0))
     <div class="ntf-card fin-card" id="fin-card">
         <div class="ntf-card__head">
-            <div class="ntf-card__title-wrap">
-                <a class="fin-card__back" href="{{ route('dashboard.payments') }}" aria-label="بازگشت"></a>
-                <h1 class="ntf-card__title">تراکنش ها</h1>
+            <h1 class="ntf-card__title">تراکنش ها</h1>
+            <div class="fin-card__tools">
+                <form class="fin-search" role="search">
+                    <button type="button" class="fin-icon-btn" aria-label="جستجو"></button>
+                    <input type="search" class="fin-search__input" placeholder="جستجو" aria-label="جستجو در تراکنش ها">
+                </form>
             </div>
         </div>
 
@@ -42,10 +46,12 @@
 
             function row(item, number) {
                 var amountClass = item.color === 'green' ? 'fin-cell--gain' : 'fin-cell--loss';
+                var link = Fin.hasLink(item.titleLink) ? item.titleLink : '';
                 return '<div class="fin-table__row">' +
                     Fin.cell(number) +
-                    '<div class="fin-cell"><span>' + item.title + (item.titleLink ? ' - ' + item.titleLink : '') + '</span></div>' +
-                    Fin.cell(item.amount, amountClass) +
+                    '<div class="fin-cell fin-cell--title"><span class="fin-cell__text">' + Fin.title(item.title, link) + '</span>' +
+                    (link ? '<span class="fin-cell__link">' + link + '</span>' : '') + '</div>' +
+                    Fin.cell(Fin.amount(item.amount), amountClass) +
                     Fin.cell(item.walletBalance, 'fin-optional') +
                     Fin.date(item.createdAt, 'fin-optional') +
                     '</div>';
@@ -88,6 +94,12 @@
                 data.page = 1;
                 data.status = $btn.data('status');
                 history.replaceState(null, '', '?status=' + data.status);
+                load();
+            });
+
+            Fin.search(function (term) {
+                data.page = 1;
+                if (term) { data.s = term; } else { delete data.s; }
                 load();
             });
 
