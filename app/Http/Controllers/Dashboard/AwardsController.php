@@ -132,8 +132,15 @@ class AwardsController extends Controller
                     });
                 })
                 ->when($search !== '', function ($query) use ($search) {
+                    // match the competition title or the game's Persian / English name
                     $query->whereHas('competition', function ($query) use ($search) {
-                        $query->where('title', 'LIKE', "%$search%");
+                        $query->where(function ($query) use ($search) {
+                            $query->where('title', 'LIKE', "%$search%")
+                                ->orWhereHas('gameAw', function ($query) use ($search) {
+                                    $query->where('name', 'LIKE', "%$search%")
+                                        ->orWhere('faName', 'LIKE', "%$search%");
+                                });
+                        });
                     });
                 })
                 ->when($year > 0, function ($query) use ($year) {

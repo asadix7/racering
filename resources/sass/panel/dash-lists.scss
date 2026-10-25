@@ -869,7 +869,7 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
     --dl-champ-bottom: #2B262B;
     --dl-champ-fade: rgb(33, 30, 33);
     --dl-champ-title: linear-gradient(90deg, #FFFFFF 0%, #868686 100%);
-    --dl-hex-bg: #FFD98A;
+    --dl-hex-bg: #FFE1A3;
     --dl-hex-inner: #FFC24D;
     --dl-hex-shadow: #4B0B58;
     --dl-champ-glow: rgba(190, 227, 227, 0.25);
@@ -891,15 +891,16 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
         --dl-champ-edge: #D5D7DA;
         --dl-champ-top: rgba(255, 255, 255, 0);
         --dl-champ-bottom: #E9EAEB;
-        --dl-champ-fade: #EDEDEE;
+        --dl-champ-fade: #E9EAEB;
         --dl-champ-title: linear-gradient(90deg, rgba(98, 98, 98, 0.75) 0%, #2B2B2B 100%);
         --dl-rank-num: #535862;
-        box-shadow: none;
     }
 
-    &--1 { --dl-rank-num: #FFE63D; --dl-champ-glow: rgba(255, 239, 0, 0.17); --dl-hex-bg: #FFE08A; --dl-hex-inner: #F5B700; --dl-hex-shadow: #6B4A00; }
-    body.light-mode &--1 { --dl-rank-num: #D0B710; box-shadow: inset 0 0 15px var(--dl-champ-glow); }
-    &--3 { --dl-rank-num: #D09B6B; --dl-hex-bg: #E8B48A; --dl-hex-inner: #C77B3E; --dl-hex-shadow: #4A2A12; }
+    &--1 { --dl-rank-num: #FFE63D; --dl-champ-glow: rgba(255, 239, 0, 0.17); }
+    body.light-mode &--1 { --dl-rank-num: #D0B710; }
+    &--3 { --dl-rank-num: #FA953A; --dl-champ-glow: rgba(250, 149, 59, 0.17); }
+    body.light-mode &--2 { --dl-rank-num: #5797A1; }
+    body.light-mode &--3 { --dl-rank-num: #D86D0D; }
 
     &__cover {
         position: relative;
@@ -950,6 +951,23 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
         }
     }
 
+    &__crown { position: absolute; z-index: 2; top: 14px; left: 50%; width: 36px; height: 36px; margin-left: -18px; pointer-events: none; }
+
+    // 3rd place (dark only in Figma): bronze medal hanging off the bottom of the hexagon
+    &__medal {
+        position: absolute;
+        z-index: 2;
+        top: 101px;
+        left: 50%;
+        width: 60px;
+        height: 60px;
+        margin-left: -24.17px;
+        pointer-events: none;
+
+        .dl-bdg { position: absolute; top: 0; left: 0; transform: scale(0.6383); transform-origin: 0 0; }
+        body.light-mode & { display: none; }
+    }
+
     &__body {
         display: flex;
         flex-direction: column;
@@ -983,6 +1001,8 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
         width: 32px;
         height: 32px;
         flex: 0 0 32px;
+
+        &--scaled .dl-bdg { position: absolute; top: 0; left: 0; transform: scale(0.3404); transform-origin: 0 0; }
 
         .l-bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 

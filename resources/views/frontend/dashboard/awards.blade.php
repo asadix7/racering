@@ -57,7 +57,7 @@
                     <button type="button" class="dl-icon-btn" aria-label="جستجو" id="dlAwardSearchBtn">
                         <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
                     </button>
-                    <input type="search" class="dl-search__input" id="dlAwardSearch" placeholder="نام مسابقه" aria-label="جستجو در مسابقات">
+                    <input type="search" class="dl-search__input" id="dlAwardSearch" placeholder="نام بازی یا مسابقه" aria-label="جستجو بر اساس نام بازی یا مسابقه">
                 </div>
                 <p class="dl-subtitle dl-awards__sub">افتخارات و مقام‌های کسب شده در مسابقات</p>
             </div>
@@ -153,6 +153,12 @@
                 </div>
             @endif
 
+            {{-- Per-rank art for the champion cards (cloned by cardHtml) --}}
+            <template id="dlTplBadgeFirst">@include('frontend.dashboard.partials.award-badge-champion', ['p' => 'cardfirst'])</template>
+            <template id="dlTplBadgeThird">@include('frontend.dashboard.partials.award-badge-third', ['p' => 'cardthird'])</template>
+            <template id="dlTplMedalThird">@include('frontend.dashboard.partials.award-badge-third', ['p' => 'medal'])</template>
+            <template id="dlTplCrown">@include('frontend.dashboard.partials.award-crown')</template>
+
             <div class="dl-awards__body dl-awards__list" id="dlAwardList"{{ $rank === 0 ? ' hidden' : '' }}>
                 <div class="dl-champion-grid" id="dlAwardGrid"></div>
                 <div class="dl-pager" id="dlAwardPager"></div>
@@ -185,6 +191,14 @@
                 '</span>';
         }
 
+        function tpl(id) { return document.getElementById(id).innerHTML; }
+
+        // 1st/3rd use the scaled SVG medals, 2nd keeps the layered silver badge
+        function titleBadge(place) {
+            if (place === 2) { return badgeHtml(); }
+            return '<span class="dl-champion__badge dl-champion__badge--scaled">' + tpl(place === 1 ? 'dlTplBadgeFirst' : 'dlTplBadgeThird') + '</span>';
+        }
+
         function cardHtml(a) {
             var c = a.competition, place = a.placement;
             var faDigits = {1: '۱', 2: '۲', 3: '۳'};
@@ -197,8 +211,10 @@
                 '<div class="dl-champion__cover"><img src="' + esc(c.thumbnail) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'"></div>' +
                 '<div class="dl-champion__hex"><div class="dl-champion__hex-frame"><img src="' + esc(a.user.avatar) + '" alt="' + esc(a.user.displayName) + '" onerror="this.src=\'' + DEFAULT_AVATAR + '\'"></div>' +
                 '<img class="dl-champion__hex-reflect" src="' + IMG + 'dl-rank-reflect.svg" alt=""></div>' +
+                (place === 1 ? '<div class="dl-champion__crown">' + tpl('dlTplCrown') + '</div>' : '') +
+                (place === 3 ? '<div class="dl-champion__medal">' + tpl('dlTplMedalThird') + '</div>' : '') +
                 '<div class="dl-champion__body">' +
-                '<div class="dl-champion__head">' + badgeHtml() + '<h5 class="dl-champion__title">' + esc(RANK_NAMES[place] || 'مقام ' + place) + '</h5></div>' +
+                '<div class="dl-champion__head">' + titleBadge(place) + '<h5 class="dl-champion__title">' + esc(RANK_NAMES[place] || 'مقام ' + place) + '</h5></div>' +
                 info +
                 '</div>' +
                 '<div class="dl-champion__rank"><span>رتبه</span><strong>' + (faDigits[place] || place) + '</strong><span>از ' + Number(c.participants).toLocaleString('en-US') + ' شرکت کننده</span></div>' +

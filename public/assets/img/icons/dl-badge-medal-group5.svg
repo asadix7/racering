@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="38.3333" height="38.3333" viewBox="0 0 38.3333 38.3333" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 5">
+<path id="Mask Copy 24" d="M17.2074 1.4235C18.3757 0.574688 19.9577 0.57469 21.126 1.4235L35.436 11.8203C36.6043 12.6692 37.0931 14.1737 36.6469 15.5471L31.1809 32.3695C30.7347 33.743 29.4548 34.6728 28.0107 34.6728H10.3226C8.8785 34.6728 7.59865 33.743 7.1524 32.3696L1.68646 15.5471C1.24021 14.1737 1.72908 12.6692 2.89737 11.8203L17.2074 1.4235Z" fill-rule="evenodd" clip-rule="evenodd" fill="url(#paint0_linear_0_619)"/>
+<mask id="mask0_0_619" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="1" y="0" width="36" height="35">
+<path id="Mask Copy 24_2" d="M17.2074 1.4235C18.3757 0.574688 19.9577 0.57469 21.126 1.4235L35.436 11.8203C36.6043 12.6692 37.0931 14.1737 36.6469 15.5471L31.1809 32.3695C30.7347 33.743 29.4548 34.6728 28.0107 34.6728H10.3226C8.8785 34.6728 7.59865 33.743 7.1524 32.3696L1.68646 15.5471C1.24021 14.1737 1.72908 12.6692 2.89737 11.8203L17.2074 1.4235Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_619)">
+<path id="Mask Copy 4" d="M20.881 1.7606C19.8588 1.01788 18.4745 1.01788 17.4523 1.7606L3.14227 12.1574C2.12001 12.9001 1.69226 14.2166 2.08273 15.4184L7.54867 32.2408C7.93913 33.4425 9.05901 34.2562 10.3226 34.2562H28.0107C29.2743 34.2562 30.3942 33.4425 30.7847 32.2408L36.2506 15.4184C36.6411 14.2166 36.2133 12.9001 35.191 12.1574L20.881 1.7606Z" stroke-width="0.833333" stroke="#E67515"/>
+<path id="Path" d="M30.7846 32.2408L36.2505 15.4184" stroke-width="0.833333" stroke-linecap="round" stroke="#F68A2C"/>
+<path id="Path_2" d="M2.08274 15.4184L7.54868 32.2408" stroke-width="0.833333" stroke-linecap="round" stroke="#F68A2C"/>
+<path id="Mask Copy 11" d="M36.2506 15.4184C36.6411 14.2166 36.2133 12.9001 35.191 12.1574L20.881 1.7606C19.8588 1.01788 18.4745 1.01788 17.4523 1.7606L3.14227 12.1574C2.12001 12.9001 1.69226 14.2166 2.08273 15.4184" stroke-width="0.833333" stroke-linecap="round" stroke="#FAA953"/>
+<path id="Mask Copy 12" opacity="0.3" d="M20.881 1.7606C19.8588 1.01788 18.4745 1.01788 17.4523 1.7606L3.14227 12.1574" stroke-width="0.833333" stroke-linecap="round" stroke="white"/>
+<path id="Mask Copy 13" d="M17.4523 1.76058L13.8748 4.35979" stroke-width="0.833333" stroke-linecap="round" stroke="white"/>
+</g>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_619" x1="0" y1="0" x2="0" y2="38.3333" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FD9C43"/>
+<stop offset="1" stop-color="#F27E1D"/>
+</linearGradient>
+</defs>
+</svg>
