@@ -147,7 +147,12 @@ class SettingController extends Controller
             'socials.*' => ['nullable', 'string', 'max:255'],
         ];
 
-        if (!$request->has('register'))
+        // the settings page posts the account and notification tabs as separate forms
+        $isNotificationsForm = $request->get('section') === 'notifications';
+        $gameUsername = null;
+        $wantChangeUserName = false;
+
+        if (!$request->has('register') && !$isNotificationsForm)
         {
             if (!$this->user->change_state)
             {
@@ -264,6 +269,7 @@ class SettingController extends Controller
                 $biography->value = $request->get('biography');
                 $biography->save();
             }
+            if ($isNotificationsForm) {
             //email_chats Checkbox
             if ($request->get('receive_sms') == 'on') {
                 $this->user->meta()->firstOrCreate(['key' => 'receive_sms'], ['value' => 1]);
@@ -287,6 +293,7 @@ class SettingController extends Controller
                 $this->user->meta()->firstOrCreate(['key' => 'feed_subscription'], ['value' => 1]);
             } elseif (!is_null($meta = $this->user->meta()->firstWhere(['key' => 'feed_subscription']))) {
                 $meta->delete();
+            }
             }
             //User On Social media's
             if ($request->has('socials')) {

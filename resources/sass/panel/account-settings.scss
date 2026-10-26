@@ -1,0 +1,826 @@
+// ── Account settings (Figma: Atorit-Website 3812:65108 / 5546:244274 account,
+//    3813:98838 / 5546:244493 password, 3822:99259 / 5546:244575 game accounts,
+//    3822:100063 / 5546:244683 identity, 4928:281304 / 5546:245029 notifications,
+//    3822:100505 / 5546:244955 deactivate — dark / light) ──
+
+@mixin acs-icon($file, $size, $color: currentColor) {
+    display: block;
+    flex: 0 0 auto;
+    width: $size;
+    height: $size;
+    background-color: $color;
+    -webkit-mask: url('/assets/img/icons/#{$file}') center / contain no-repeat;
+    mask: url('/assets/img/icons/#{$file}') center / contain no-repeat;
+}
+
+.acs-card {
+    --acs-bg: #13161B;
+    --acs-bg-mobile: rgba(28, 26, 26, 0.56);
+    --acs-text: #F7F7F7;
+    --acs-text-subtle: #CECFD2;
+    --acs-placeholder: #94979C;
+    --acs-quaternary: #94979C;
+    --acs-disabled: #85888E;
+    --acs-icon: #85888E;
+    --acs-check-border: #61656C;
+    --acs-field-bg: #22262F;
+    --acs-field-locked-bg: #373A41;
+    --acs-line: #22262F;
+    --acs-dashed: #373A41;
+    --acs-glass: rgba(148, 151, 156, 0.1);
+    --acs-switch-bg: rgba(28, 26, 26, 0.56);
+    --acs-switch-active-bg: #F0F0F1;
+    --acs-switch-active-text: #13161B;
+    --acs-on-brand: #F7F7F7;
+    --acs-success: #00B442;
+    --acs-primary: #F10039;
+    --acs-menu-bg: rgba(30, 32, 38, 0.55);
+    --acs-menu-hover: rgba(255, 255, 255, 0.1);
+}
+
+body.light-mode .acs-card {
+    --acs-bg: #FAFAFA;
+    --acs-bg-mobile: #F5F5F5;
+    --acs-text: #181D27;
+    --acs-text-subtle: #414651;
+    --acs-placeholder: #535862;
+    --acs-quaternary: #717680;
+    --acs-disabled: #717680;
+    --acs-icon: #717680;
+    --acs-check-border: #A4A7AE;
+    --acs-field-bg: #F5F5F5;
+    --acs-field-locked-bg: #E9EAEB;
+    --acs-line: #E9EAEB;
+    --acs-dashed: #D5D7DA;
+    --acs-glass: rgba(65, 70, 81, 0.1);
+    --acs-switch-bg: #F5F5F5;
+    --acs-switch-active-bg: #181D27;
+    --acs-switch-active-text: #FAFAFA;
+    --acs-on-brand: #FFFFFF;
+    --acs-menu-bg: rgba(255, 255, 255, 0.7);
+    --acs-menu-hover: rgba(24, 29, 39, 0.06);
+}
+
+// ── Card shell ──
+.acs-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    direction: rtl;
+    background: var(--acs-bg);
+    -webkit-backdrop-filter: blur(80px);
+    backdrop-filter: blur(80px);
+    border-radius: 28px;
+    color: var(--acs-text);
+
+    &__head {
+        display: flex;
+        align-items: center;
+        height: 40px;
+    }
+
+    &__title-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    &__title-icon { @include acs-icon('acs-profile-circle.svg', 24px, var(--acs-text-subtle)); }
+
+    // Mobile only: toggles the tab switch
+    &__menu {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    &__menu-icon { @include acs-icon('acs-menu.svg', 20px, var(--acs-icon)); }
+
+    &__title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 450;
+        line-height: 28px;
+        color: var(--acs-text-subtle);
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+// let dropdown menus near the card's bottom escape the panel column
+.panel-body:has(> .acs-card) { overflow: visible; }
+
+// ── Tab switch ──
+.acs-switch {
+    display: flex;
+    align-items: center;
+    gap: 4.482px;
+    height: 42px;
+    padding: 4.482px;
+    border-radius: 12px;
+    background: var(--acs-switch-bg);
+
+    &__item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 4.482px 8.965px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        color: var(--acs-text);
+        text-shadow: 0 0 16px #FFFFFF;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+
+        &:hover:not(.is-active) { background: var(--acs-glass); }
+
+        &.is-active {
+            background: var(--acs-switch-active-bg);
+            color: var(--acs-switch-active-text);
+        }
+
+        &.is-locked {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+    }
+}
+
+// ── Tab panes + sections ──
+.acs-pane {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+
+    &.is-active { display: flex; }
+}
+
+.acs-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.acs-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 24px;
+    padding-top: 16px;
+
+    // divider closing every section but the last
+    &:not(:last-of-type)::after {
+        content: '';
+        align-self: stretch;
+        height: 0;
+        margin-top: -1px; // Figma draws the 1px stroke above a 0-height line
+        border-top: 1px solid var(--acs-line);
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 28px;
+        color: var(--acs-text);
+        text-align: right;
+    }
+
+    // Sub-heading inside a section (identity tab)
+    &__subtitle {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 450;
+        line-height: 24px;
+        color: var(--acs-text);
+        text-align: right;
+    }
+
+    &__divider {
+        align-self: stretch;
+        height: 0;
+        margin-top: -1px;
+        border-top: 1px solid var(--acs-line);
+    }
+}
+
+.acs-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+
+    &--end { align-items: flex-end; }
+}
+
+// ── Fields ──
+.acs-field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 321px;
+    margin: 0;
+
+    &--wide { width: 326px; }
+    &--half { width: 512px; }
+    &--grow { flex: 1 1 0; width: auto; min-width: 0; }
+
+    &__label {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--acs-text);
+        text-align: right;
+    }
+
+    // inline note next to a field (e.g. "phone verified")
+    &__note {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--acs-success);
+        text-align: right;
+        white-space: nowrap;
+
+        &--error { color: var(--acs-primary); }
+    }
+}
+
+.acs-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: 12px;
+    background: var(--acs-field-bg);
+    overflow: hidden;
+
+    &--lg { min-height: 48px; }
+
+    &--area {
+        align-items: flex-start;
+        height: 112px;
+        padding: 12px 20px;
+    }
+
+    // read-only / verified value
+    &--locked,
+    &--muted { background: var(--acs-field-locked-bg); }
+
+    &__control {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--acs-text);
+        text-align: right;
+        outline: none;
+        box-shadow: none;
+
+        &::placeholder { color: var(--acs-placeholder); opacity: 1; }
+
+        &:disabled {
+            color: var(--acs-disabled);
+            -webkit-text-fill-color: var(--acs-disabled);
+            opacity: 1;
+        }
+
+        &--ltr { direction: ltr; text-align: left; }
+
+        &--game { height: 24px; font-size: 16px; line-height: 24px; }
+
+        // "@" placeholder of the social handles
+        &--handle::placeholder { color: var(--acs-disabled); font-weight: 450; }
+    }
+
+    textarea.acs-input__control {
+        height: 100%;
+        resize: none;
+        &::placeholder { color: var(--acs-placeholder); }
+    }
+
+    &--locked &__control,
+    &--muted &__control::placeholder { color: var(--acs-disabled); }
+
+    // read-only values line up on the right like the Persian ones
+    &--locked &__control--ltr { text-align: right; }
+
+    &:focus-within { box-shadow: 0 0 0 1px var(--acs-primary); }
+    &--locked:focus-within { box-shadow: none; }
+
+    &__tick {
+        flex: 0 0 auto;
+        order: 2; // RTL: sits on the left edge
+        width: 24px;
+        height: 24px;
+        background: url('/assets/img/icons/acs-tick-square.svg') center / 19.5px 19.5px no-repeat;
+    }
+
+    &__eye {
+        flex: 0 0 auto;
+        order: 2;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+
+        &::before { content: ''; @include acs-icon('acs-eye-slash.svg', 24px, var(--acs-check-border)); }
+        &.is-visible::before { -webkit-mask-image: url('/assets/img/icons/dl-eye.svg'); mask-image: url('/assets/img/icons/dl-eye.svg'); }
+    }
+
+    // fixed "IR-" before the sheba number
+    &__prefix {
+        flex: 0 0 auto;
+        order: 2;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        color: var(--acs-disabled);
+        direction: ltr;
+    }
+}
+
+// ── Glass dropdown (native <select> kept hidden as the value store) ──
+.acs-select {
+    position: relative;
+    display: block;
+
+    &__native { display: none; }
+
+    &__btn,
+    &__menu {
+        border: 1px solid var(--chat-border);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+    }
+
+    &__btn {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        height: 44px;
+        padding: 8px 16px 8px 40px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        color: var(--acs-text);
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        outline: none;
+
+        &:focus-visible { border-color: var(--acs-primary); }
+
+        &::before {
+            content: '';
+            position: absolute;
+            top: 9px;
+            left: 8px;
+            transition: transform 0.2s;
+            @include acs-icon('dl-arrow-down.svg', 24px, var(--acs-text));
+        }
+
+        &:disabled {
+            color: var(--acs-disabled);
+            cursor: not-allowed;
+        }
+    }
+
+    // birthday: datepicker text input styled as the dropdown trigger
+    input.acs-select__btn {
+        cursor: pointer;
+        &::placeholder { color: var(--acs-text); opacity: 1; }
+    }
+
+    &__arrow {
+        position: absolute;
+        bottom: 10px;
+        left: 8px;
+        pointer-events: none;
+        @include acs-icon('dl-arrow-down.svg', 24px, var(--acs-text));
+    }
+
+    &.is-open &__btn::before { transform: rotate(180deg); }
+
+    &__menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 20;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        width: 100%;
+        max-height: 264px;
+        margin: 0;
+        padding: 8px;
+        overflow-y: auto;
+        list-style: none;
+        box-sizing: border-box;
+        border-radius: 16px;
+        background: var(--acs-menu-bg);
+    }
+
+    &.is-open &__menu { display: flex; }
+
+    &__option {
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--acs-text);
+        text-align: right;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover { background: var(--acs-menu-hover); }
+        &.is-active { background: var(--acs-menu-hover); font-weight: 450; }
+    }
+}
+
+// ── Image drop zone ──
+.acs-upload {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 321px;
+    margin: 0;
+
+    &__box {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 23px 11px; // Figma's dashed stroke sits inside the 24/12 padding
+        border: 1px dashed var(--acs-dashed);
+        border-radius: 8px;
+        background: var(--acs-glass);
+        overflow: hidden;
+        cursor: pointer;
+        transition: border-color 0.2s;
+
+        &:hover { border-color: var(--acs-icon); }
+    }
+
+    &__input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    &__btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        color: var(--acs-text-subtle);
+        white-space: nowrap;
+
+        &::before { content: ''; @include acs-icon('acs-image.svg', 24px, var(--acs-icon)); -webkit-mask-size: 19.5px; mask-size: 19.5px; }
+    }
+
+    &__hint,
+    &__size {
+        margin: 0;
+        color: var(--acs-quaternary);
+        text-align: center;
+    }
+
+    &__hint { font-size: 12px; font-weight: 325; line-height: 19px; }
+    &__size { font-size: 11px; font-weight: 325; line-height: 14px; }
+
+    &__preview {
+        width: 64px;
+        height: 64px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+
+    &__status { color: var(--acs-text-subtle); }
+
+    &.is-locked &__box { cursor: default; }
+}
+
+// Selfie guide shown next to its drop zone
+.acs-guide {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    min-height: 121px;
+    padding: 24px;
+    border-radius: 12px;
+    background: rgba(36, 36, 36, 0.15);
+
+    p {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 325;
+        line-height: 19px;
+        color: var(--acs-text-subtle);
+        text-align: right;
+    }
+}
+
+// ── Game account cards ──
+.acs-games {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-self: stretch;
+}
+
+.acs-game {
+    display: flex;
+    gap: 24px;
+    padding: 24px;
+    border: 1px solid var(--acs-line);
+    border-radius: 18px;
+
+    > .acs-field { flex: 1 1 0; width: auto; min-width: 0; }
+}
+
+.acs-add {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+    box-shadow: 0 0 1px 0 #B7B7B7, 0 4px 12px 0 rgba(116, 116, 116, 0.24);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    color: var(--acs-on-brand);
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &::before {
+        content: '';
+        width: 16px;
+        height: 16px;
+        background: url('/assets/img/icons/acs-plus.svg') center / 13.65px 13.65px no-repeat;
+    }
+
+    &:hover { opacity: 0.9; }
+    &:active { opacity: 0.8; }
+}
+
+// ── Notification checkboxes ──
+.acs-checks {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.acs-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 20px;
+    color: var(--acs-text);
+    cursor: pointer;
+
+    &__input {
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: 1px solid var(--acs-check-border);
+        border-radius: 2px;
+        background: transparent;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+
+        &:checked {
+            border-color: var(--acs-primary);
+            background: var(--acs-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.6L12 5.4' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 14px no-repeat;
+        }
+
+        &:focus-visible { outline: 1px solid var(--acs-primary); outline-offset: 2px; }
+    }
+}
+
+// ── Buttons ──
+.acs-verify {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px 0 24px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 450;
+    line-height: 1.22;
+    color: var(--acs-text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s;
+
+    &::before { content: ''; @include acs-icon('acs-send.svg', 20px, var(--acs-text)); }
+
+    &:hover { background: var(--acs-glass); }
+}
+
+.acs-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-top: 16px;
+
+    &::before {
+        content: '';
+        align-self: stretch;
+        height: 0;
+        margin-top: -1px;
+        border-top: 1px solid var(--acs-line);
+    }
+}
+
+.acs-submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 16px 0 20px;
+    border: 2px solid #B86E9F;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
+    box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.16), 0 0 1px 0 #B7B7B7, 0 4px 12px 0 rgba(116, 116, 116, 0.24);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 450;
+    line-height: 1.22;
+    color: var(--acs-on-brand);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity 0.2s;
+
+    &::before { content: ''; @include acs-icon('acs-save.svg', 20px); -webkit-mask-size: 16.667px; mask-size: 16.667px; }
+
+    &:hover { opacity: 0.9; }
+    &:active { opacity: 0.8; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+}
+
+// ── Tablet: two-column rows no longer fit ──
+@media (max-width: 1199px) {
+    .acs-row { flex-wrap: wrap; }
+    .acs-switch { height: auto; flex-wrap: wrap; }
+    .acs-switch__item { height: 33px; }
+}
+
+// ── Mobile (Figma 390 frames) ──
+@media (max-width: 767px) {
+    .acs-card {
+        padding: 8px 0 16px;
+        border-radius: 20px;
+        background: var(--acs-bg-mobile);
+
+        &__head { justify-content: flex-start; }
+        &__title-wrap { gap: 0; }
+        &__title-icon { display: none; }
+        &__menu { display: flex; }
+        &__title { font-size: 16px; line-height: 24px; }
+    }
+
+    .acs-switch {
+        display: none;
+        margin: 0 16px;
+
+        &.is-open { display: flex; }
+    }
+
+    .acs-body { gap: 16px; }
+
+    .acs-section {
+        align-items: stretch;
+        gap: 24px;
+        padding: 8px 16px 0;
+
+        // account + identity tabs stack their fields tighter
+        &--dense { gap: 16px; }
+
+        & + & { padding-top: 0; }
+
+        &__title { font-size: 16px; line-height: 24px; }
+        &__title--lg { font-size: 18px; line-height: 28px; }
+
+        // account tab: later section headings shrink to 14px
+        & + & .acs-section__title--sm { font-size: 14px; line-height: 20px; }
+    }
+
+    // the left column of a desktop row comes first on mobile
+    .acs-row {
+        flex-direction: column-reverse;
+        align-items: stretch;
+        gap: 16px;
+    }
+
+    .acs-field,
+    .acs-upload { width: auto; }
+
+    .acs-add { align-self: flex-start; }
+
+    .acs-field__note { white-space: normal; }
+
+    // phone verified note sits under its field
+    .acs-row--note { flex-direction: column; }
+
+    // email row keeps the verify button beside the field
+    .acs-row--inline {
+        flex-direction: row;
+        align-items: flex-end;
+        gap: 0;
+
+        .acs-field { flex: 1 1 0; min-width: 0; }
+    }
+
+    .acs-verify {
+        gap: 4px;
+        height: 32px;
+        padding: 0 12px 0 8px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 18px;
+
+        &::before { width: 16px; height: 16px; }
+    }
+
+    // selfie guide drops under its drop zone
+    .acs-row--guide { flex-direction: column; }
+    .acs-guide { flex: 0 0 auto; }
+
+    .acs-game {
+        flex-direction: column-reverse;
+        gap: 24px;
+        padding: 16px;
+
+        > .acs-field { flex: 0 0 auto; }
+    }
+
+    .acs-footer {
+        padding: 16px 16px 0;
+    }
+
+    .acs-submit { align-self: stretch; }
+}
