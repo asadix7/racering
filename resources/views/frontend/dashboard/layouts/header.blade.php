@@ -97,6 +97,7 @@
                             <li><a href="{{route('dashboard')}}"><i class="icon-windows"></i> پیشخوان</a></li>
                             <li><a href="{{route('users.profile', auth()->user()->username ?? "")}}"><i class="icon-user1"></i> پروفایل من</a></li>
 
+                            <li><a href="{{route('dashboard.wallet')}}"><i class="icon-paper"></i>کیف پول</a></li>
                             <li><a href="{{route('dashboard.competitions.plays')}}"><i class="icon-chart"></i>لیست تورنومنت ها</a></li>
                             <li><a href="{{route('dashboard.competitions')}}"><i class="icon-back-to-prev-head"></i>  مسابقات ایجاد شده توسط من</a></li>
                             <li><a href="{{route('dashboard.settings')}}"><i class="icon-setting"></i>تنظیمات حساب کاربری</a></li>

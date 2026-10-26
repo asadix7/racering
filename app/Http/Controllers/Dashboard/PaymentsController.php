@@ -312,10 +312,23 @@ class PaymentsController extends Controller
         });
 
 
-        Notification::send(\App\Models\User::whereIn('id', array_column(getAdminUsers(), 'id'))->get(), new WithdrawRequest($frozen_assets, $this->user,'Admin'));
-        Notification::send($this->user, new WithdrawRequest($frozen_assets, $this->user,'User'));
+        // the request is already saved; a failing SMS (e.g. duplicate-request rejection) must not break it
+        $admins = \App\Models\User::whereIn('id', array_column(getAdminUsers(), 'id'))->get();
+        foreach ($admins as $admin) {
+            $this->notifySafely($admin, new WithdrawRequest($frozen_assets, $this->user, 'Admin'));
+        }
+        $this->notifySafely($this->user, new WithdrawRequest($frozen_assets, $this->user, 'User'));
 
         return Redirect::back()->with(['message' => 'درخواست تسویه با موفقیت ارسال شد']);
+    }
+
+    private function notifySafely($notifiable, $notification)
+    {
+        try {
+            Notification::send($notifiable, $notification);
+        } catch (\Throwable $e) {
+            Log::error('Withdraw notification failed: ' . $e->getMessage());
+        }
     }
 
     private function haveUserBalance($requestAmount)

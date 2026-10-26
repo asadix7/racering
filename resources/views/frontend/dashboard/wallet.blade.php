@@ -13,7 +13,10 @@
         <div class="ntf-card__head">
             <h1 class="ntf-card__title">کیف پول</h1>
             <div class="fin-card__tools">
+                <a class="fin-btn" href="{{ route('dashboard.checkouts') }}"><span>لیست تسویه ها</span></a>
                 <a class="fin-btn fin-btn--wallet fin-btn--mobile" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
+                <button type="button" class="fin-btn fin-btn--filled fin-btn--settle" data-fin-modal="#wlt-withdraw-modal"><span>درخواست تسویه جدید</span></button>
+                <a class="fin-btn fin-btn--filled fin-btn--add" href="{{ route('dashboard.wallet', ['tab' => 'charge']) }}"><span>افزایش کیف پول</span></a>
                 <button type="button" class="fin-btn fin-btn--filled fin-btn--gift fin-btn--mobile" data-fin-modal="#wlt-gift-modal"><span>شارژ هدیه</span></button>
             </div>
         </div>
@@ -155,7 +158,7 @@
         </div>
     </div>
 
-    @include('frontend.dashboard.partials.fin-withdraw-modals')
+    @include('frontend.dashboard.partials.fin-withdraw-modals', ['withdrawForm' => true])
 
     {{-- Gift charge: form, then confirm + code. Figma 3979:106262 --}}
     <div class="support-modal-overlay wlt-modal" id="wlt-gift-modal" aria-hidden="true">

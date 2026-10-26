@@ -3,7 +3,7 @@
 
 .wlt {
     --wl-icon-bg: #22262F;
-    --wl-gold: #F0DC7A;
+    --wl-gold: #0E9384;
     --wl-green: #00B442;
     --wl-chip-active-bg: rgba(31, 142, 57, 0.2);
     --wl-card-glass: rgba(255, 255, 255, 0.47);
@@ -528,7 +528,7 @@ body.light-mode .wlt {
         align-items: flex-start;
         margin: 0;
 
-        strong { font-size: 24px; font-weight: 600; line-height: 32px; color: #F0DC7A; }
+        strong { font-size: 24px; font-weight: 600; line-height: 32px; color: var(--wl-gold); }
         em { font-style: normal; font-size: 11px; font-weight: 325; line-height: 14px; color: var(--st-text); }
     }
 }

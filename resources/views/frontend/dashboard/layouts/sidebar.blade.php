@@ -73,7 +73,7 @@
                     <span class="stat-value font-gold">{{ $user->placement() }}</span>
                 </div>
 
-                <div class="stat-row">
+                <a href="{{ route('dashboard.wallet') }}" class="stat-row stat-row--link">
                     <div class="stat-label-group">
                         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M12.0266 9.03316C11.7466 9.3065 11.5866 9.69983 11.6266 10.1198C11.6866 10.8398 12.3466 11.3665 13.0666 11.3665H14.3333V12.1598C14.3333 13.5398 13.2066 14.6665 11.8266 14.6665H4.17329C2.79329 14.6665 1.66663 13.5398 1.66663 12.1598V7.67318C1.66663 6.29318 2.79329 5.1665 4.17329 5.1665H11.8266C13.2066 5.1665 14.3333 6.29318 14.3333 7.67318V8.63318H12.9866C12.6133 8.63318 12.2733 8.77983 12.0266 9.03316Z" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
@@ -87,7 +87,23 @@
                         <span class="stat-value">{{ number_format($user->wallet) }}</span>
                         <span class="currency-unit">تومان</span>
                     </div>
-                </div>
+                </a>
+
+                <a href="{{ route('dashboard.wallet') }}" class="stat-row stat-row--link">
+                    <div class="stat-label-group">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12.0266 9.03316C11.7466 9.3065 11.5866 9.69983 11.6266 10.1198C11.6866 10.8398 12.3466 11.3665 13.0666 11.3665H14.3333V12.1598C14.3333 13.5398 13.2066 14.6665 11.8266 14.6665H4.17329C2.79329 14.6665 1.66663 13.5398 1.66663 12.1598V7.67318C1.66663 6.29318 2.79329 5.1665 4.17329 5.1665H11.8266C13.2066 5.1665 14.3333 6.29318 14.3333 7.67318V8.63318H12.9866C12.6133 8.63318 12.2733 8.77983 12.0266 9.03316Z" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M1.66663 8.27337V5.22674C1.66663 4.4334 2.15329 3.72671 2.89329 3.44671L8.18663 1.44671C9.01329 1.13337 9.89996 1.74673 9.89996 2.63339V5.16672" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M15.0392 9.31327V10.6866C15.0392 11.0533 14.7458 11.3533 14.3725 11.3666H13.0658C12.3458 11.3666 11.6858 10.84 11.6258 10.12C11.5858 9.69995 11.7458 9.30662 12.0258 9.03328C12.2725 8.77995 12.6125 8.6333 12.9858 8.6333H14.3725C14.7458 8.64663 15.0392 8.94661 15.0392 9.31327Z" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M4.66663 8H9.33329" stroke="#F10039" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <span class="stat-text">کیف پول هدیه</span>
+                    </div>
+                    <div class="price-wrapper">
+                        <span class="stat-value">{{ number_format($user->getGiftWallet()) }}</span>
+                        <span class="currency-unit">تومان</span>
+                    </div>
+                </a>
             </div>
         </div>
 {{--        <div class="right-sidebar__create-match mt-3">--}}
@@ -186,6 +202,13 @@
                     <a href="{{route('dashboard.followings')}}">
                         <span class="icon icon-user1"></span>
                         <span class="text">دوستان من</span>
+                    </a>
+                </li>
+
+                <li class="nav-item {{request()->routeIs('dashboard.wallet*') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.wallet')}}">
+                        <span class="icon icon-paper"></span>
+                        <span class="text">کیف پول</span>
                     </a>
                 </li>
 

@@ -1,7 +1,7 @@
-{{-- 5 OTP boxes → hidden `otp`, plus the resend countdown ("۰۱:۲۶ مانده تا دریافت مجدد کد") --}}
+{{-- 4 OTP boxes → hidden `otp`, plus the resend countdown ("۰۱:۲۶ مانده تا دریافت مجدد کد") --}}
 <div class="wlt-otp" data-otp>
     <input type="hidden" name="otp" value="">
-    @for($i = 0; $i < 5; $i++)
+    @for($i = 0; $i < 4; $i++)
         <input type="text" inputmode="numeric" maxlength="1" class="wlt-otp__box" autocomplete="one-time-code" aria-label="رقم {{ $i + 1 }}">
     @endfor
 </div>
