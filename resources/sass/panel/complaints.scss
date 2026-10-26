@@ -14,7 +14,8 @@
 
 .cmp-card,
 .cmp-sheet,
-.cmp-chat {
+.cmp-chat,
+.mt-overlay {
     --cmp-switch-active-bg: #F0F0F1;
     --cmp-switch-active-text: #000000;
     --cmp-avatar-bg: #373A41;
@@ -31,7 +32,8 @@
 
 body.light-mode .cmp-card,
 body.light-mode .cmp-sheet,
-body.light-mode .cmp-chat {
+body.light-mode .cmp-chat,
+body.light-mode .mt-overlay {
     --cmp-switch-active-bg: #181D27;
     --cmp-switch-active-text: #FFFFFF;
     --cmp-avatar-bg: #D5D7DA;

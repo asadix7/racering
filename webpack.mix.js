@@ -76,6 +76,7 @@ mix
             "resources/js/chats.js",
             "resources/js/support.js",
             "resources/js/complaints.js",
+            "resources/js/matches.js",
         ],
         "public/assets/js/app.js"
     )

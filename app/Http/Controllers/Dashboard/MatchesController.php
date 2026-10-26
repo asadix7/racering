@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Dashboard;
 
 use App\Competition\Commands\CommandHandler;
 use App\Http\Controllers\Controller;
+use App\Enums\MatchStatus;
 use App\Http\Requests\ValidateAjaxRequestList;
 use App\Models\Competition\Competition;
 use App\Models\Traits\MatchModelTrait;
@@ -11,6 +12,7 @@ use App\Models\User;
 use App\Services\Complaint\ComplaintService;
 use App\Services\Complaint\ComplaintServiceInterface;
 use App\Services\Match\MatchService;
+use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -49,18 +51,29 @@ class MatchesController extends Controller
 
     public function ajaxMyMatches(ValidateAjaxRequestList $request): array
     {
-        $result['currentPage'] = $page = (int) $request->get('page', 1);
+        $result['currentPage'] = $page = max(1, (int) $request->get('page', 1));
         $result['perPage']     = self::MATCHES_PER_PAGE;
         $skip                  = ($page - 1) * self::MATCHES_PER_PAGE;
 
         try {
+            // type 0 ("همه") lists every competition type; each type lives in its own table
+            $type  = (int) $request->get('type', 0);
+            $types = $type ? [$type] : array_column(config('app.competitionTypesSlug'), 'type_id');
 
-            $eloquentBuilderResult = $this->matchesService->setActiveModel($request, $this->user);
+            $result['countAll'] = 0;
+            $matches            = collect();
+            foreach ($types as $listType) {
+                $request->merge(['type' => $listType]);
+                $eloquentBuilderResult = $this->matchesService->setActiveModel($request, $this->user);
+                $result['countAll'] += $eloquentBuilderResult->count();
+                // the first (skip + per page) rows of every type cover this page of the merged list
+                $matches = $matches->concat(
+                    $eloquentBuilderResult->reorder()->orderBy('start_at', 'asc')->take($skip + self::MATCHES_PER_PAGE)->get()
+                );
+            }
 
-
-            $result['countAll'] = $eloquentBuilderResult->count();
-            $result['items']    = $eloquentBuilderResult->reorder()->orderBy('start_at', 'asc')->skip($skip)->take(self::MATCHES_PER_PAGE)
-                ->get()->map(function ($match) {
+            $result['items'] = $matches->sortBy('start_at')->slice($skip, self::MATCHES_PER_PAGE)->values()
+                ->map(function ($match) {
                     return $this->getTableCell($match);
                 });
             return $result;
@@ -115,7 +128,123 @@ class MatchesController extends Controller
             'setMatchTimeConversationBtn' => $setMatchTimeBtn   ?? "",
             'setMatchResultBtn'           => $setMatchResultBtn ?? "",
             'setComplaintBtn'             => $setComplaintBtn   ?? "",
+
+            // plain fields for the redesigned matches table
+            'matchId'     => $match->id,
+            'image'       => (string) $competition->thumbnail(),
+            'statusCode'  => (int) $status,
+            'statusLabel' => MatchStatus::tryFrom((int) $status)?->label() ?? '',
+            'host'        => $this->matchSide($match, 'host'),
+            'guest'       => $this->matchSide($match, 'guest'),
+            'winnerSide'  => $this->winnerSide($match),
+            'deadline'    => $this->dateParts($match->getEndTime()),
+            'time'        => $this->timeCell($match, $competition, $endTime),
+            'result'      => $this->resultCell($match, $competition, $endTime),
+            'complaintUrl' => $this->complaintService->canComplaint($competition, $match)
+                ? route('dashboard.tickets.create', ["mid={$match->id}", 'mty=' . $match->getMatchTypeID(), "cid={$competition->id}"])
+                : null,
         ];
+    }
+
+    private function dateParts($date): ?array
+    {
+        if (is_null($date)) {
+            return null;
+        }
+        $verta = verta($date);
+
+        return [
+            'date' => $verta->format('Y/n/j'),
+            'time' => $verta->format('H:i'),
+            'long' => $verta->format('l j F Y'),
+            'text' => $verta->format('j F Y H:i'),
+            'ts'   => Carbon::parse($date)->timestamp,
+        ];
+    }
+
+    private function matchSide($match, string $side): ?array
+    {
+        if (!($side === 'host' ? $match->has_host() : $match->has_guest())) {
+            return null;
+        }
+        $participant = $match->{$side}()->first();
+        $player      = optional($participant)->participant;
+
+        return [
+            'name'   => $participant ? $participant->displayName(false) : '',
+            'avatar' => $player && method_exists($player, 'avatar') ? $player->avatar() : asset('assets/img/default.jpg'),
+            'score'  => (int) $match->{$side . '_score'},
+            'userId' => optional($participant)->participant_id,
+        ];
+    }
+
+    // the winner column holds a participant id or "tie"; the result form speaks host / guest / tie
+    private function winnerSide($match): ?string
+    {
+        if (is_null($match->winner) || $match->winner === '') {
+            return null;
+        }
+        if ($match->winner === 'tie') {
+            return 'tie';
+        }
+        if ((string) $match->winner === (string) $match->host_id) {
+            return 'host';
+        }
+        return (string) $match->winner === (string) $match->guest_id ? 'guest' : null;
+    }
+
+    private function timeCell($match, Competition $competition, $endTime): array
+    {
+        if (!$competition->is_online) {
+            return ['mode' => 'none'];
+        }
+        if ($match->haveStartTime()) {
+            return ['mode' => 'fixed'] + $this->dateParts($match->start_at);
+        }
+        if (!$match->allowSetTime()) {
+            return ['mode' => 'none'];
+        }
+
+        $proposals = $match->getMatchTimeConversation()->whereNotNull('start_at')->get()
+            ->unique('user_id')
+            ->map(function ($row) {
+                return [
+                    'userId' => $row->user_id,
+                    'name'   => optional($row->user)->displayName(false),
+                    'avatar' => optional($row->user)->avatar() ?? asset('assets/img/default.jpg'),
+                    'mine'   => $row->user_id === $this->user->id,
+                ] + $this->dateParts($row->start_at);
+            })->values();
+
+        return [
+            'mode'      => 'action',
+            'state'     => $competition->is_owner() ? 6 : $match->getMatchTimeConversationActionState($this->user->id),
+            'cpId'      => $competition->id,
+            'pid'       => $match->getCurrentUserParticipantID($this->user->id),
+            'lastId'    => optional($match->getMatchTimeConversation()->whereNotNull('start_at')->first())->id ?? 0,
+            'deadline'  => $this->dateParts($match->getEndTime()),
+            'proposals' => $proposals,
+        ];
+    }
+
+    private function resultCell($match, Competition $competition, $endTime): array
+    {
+        $winnerSide = $this->winnerSide($match);
+        $winnerName = $winnerSide === 'tie' ? 'مساوی' : optional($this->matchSide($match, $winnerSide ?? 'host'))['name'];
+
+        if ($competition->is_online && $match->canSetResult()
+            && ($match->hasUserParticipation($this->user->id) || $competition->is_owner())
+            && (!$match->isEnd() || $competition->is_owner())) {
+            return [
+                'mode'   => 'action',
+                'cpId'   => $competition->id,
+                'ctype'  => (int) $competition->type,
+                'isEnd'  => $match->isEnd(),
+                'winner' => $winnerSide ? ['side' => $winnerSide, 'name' => $winnerName] : null,
+            ];
+        }
+
+        return $winnerSide ? ['mode' => 'winner', 'side' => $winnerSide, 'name' => $winnerName] : ['mode' => 'none'];
     }
 
 
