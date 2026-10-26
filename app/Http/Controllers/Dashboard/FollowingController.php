@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
 use App\Models\Competition\Competition;
+use App\Models\Game;
 use App\Models\Tweet;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Validator;
 
 class FollowingController extends Controller
 {
-    private const FOLLOWING_PER_PAGE = 6;
+    private const FOLLOWING_PER_PAGE = 12;
     private const FOLLOWING_BLOGS_PER_PAGE = 9;
     //Get Authenticated User
     private $user;
@@ -327,17 +328,32 @@ class FollowingController extends Controller
 
             $result['type'] = $type;
 
-            $result['users'] = $users->skip($skip)->take(self::FOLLOWING_PER_PAGE)->get()->map(function ($user) {
-                return [
-                    'id'          => $user->id,
-                    'displayName' => $user->displayName(),
-                    'avatar'      => $user->avatar('xs'),
-                    'username'    => $user->username,
-                    'url'         => $user->url(),
-                    'status'      => $user->status(),
-                ];
-            });
+            $users = $users->skip($skip)->take(self::FOLLOWING_PER_PAGE)->get();
+
+            // first onboarding favorite game of each user, loaded in one query
+            $gameIds = $users->mapWithKeys(fn ($user) => [$user->id => $user->favoriteGameIds()[0] ?? null]);
+            $games   = Game::whereIn('id', $gameIds->filter())->pluck('name', 'id');
+
+            $result['html'] = $users->map(fn ($user) => view('frontend.dashboard.partials.friend-card', [
+                'user'     => $user,
+                'game'     => $games[$gameIds[$user->id]] ?? null,
+                'follower' => $type_show === 1,
+            ])->render())->implode('');
         }
         return $result;
+    }
+
+    //Remove a user from my followers
+    public function removeFollower(Request $request)
+    {
+        $request->validate(['id' => ['required', 'integer']]);
+
+        $removed = $this->user->likes()
+            ->where(['action' => 'follow', 'user_id' => $request->id])
+            ->delete();
+
+        return $removed
+            ? ['ok' => true, 'msg' => 'از دنبال شونده ها حذف شد']
+            : ['ok' => false, 'msg' => 'این کاربر شما را دنبال نمی کند'];
     }
 }
