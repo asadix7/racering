@@ -1,6 +1,10 @@
 // ── Payment result (Figma: Atorit-Website 3981:109493 success 4005:179223 / failed 4749:276618,
 //    mobile 5612:302348 / 5612:302580) ──
 
+// Figma shows the card across the full 1360px content width, without the dashboard menu or chat widget
+body.dl-full .dashboard-sidebar-wrapper,
+body.dl-full .chat-widget-wrap { display: none; }
+
 .pay-result {
     align-items: center;
     gap: 20px;
@@ -27,7 +31,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        margin: -8px 0 0;
+        margin: 0;
         font-size: 16px;
         font-weight: 325;
         line-height: 24px;
@@ -50,10 +54,13 @@
             font-weight: 450;
             line-height: 1.22;
             border-radius: 12px;
+            background: #FAFAFA;
+            color: #181D27;
         }
     }
 }
 
-@media (max-width: 767px) {
-    .pay-result { padding: 56px 16px 80px; }
+body.light-mode .pay-result__button--back {
+    background: #181D27;
+    color: #FFFFFF;
 }

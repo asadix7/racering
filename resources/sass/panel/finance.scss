@@ -4,7 +4,8 @@
 // Built on the shared dashboard card from notifications.scss (.ntf-card / .ntf-switch).
 
 .fin-card {
-    --fn-amount: #0E9384;
+    // gold in dark mode (Figma #F0DC7A); light mode swaps to a deeper green for contrast
+    --fn-amount: #F0DC7A;
     --fn-head-bg: rgba(241, 0, 57, 0.15);
     --fn-badge-bg: rgba(255, 255, 255, 0.07);
     --fn-success: #00B442;
@@ -20,6 +21,8 @@
 }
 
 body.light-mode .fin-card {
+    --fn-amount: #067647;
+    --fn-success: #067647;
     --fn-badge-bg: rgba(65, 70, 81, 0.07);
     --fn-field-bg: rgba(65, 70, 81, 0.1);
     --fn-menu-bg: rgba(255, 255, 255, 0.95);
@@ -97,7 +100,7 @@ body.light-mode .fin-card {
         background: transparent;
         font-family: inherit;
         font-size: 14px;
-        font-weight: 325;
+        font-weight: 400;
         line-height: 20px;
         color: var(--nt-text);
         outline: none;
@@ -137,7 +140,7 @@ body.light-mode .fin-card {
         background: var(--fn-field-bg);
         font-family: inherit;
         font-size: 16px;
-        font-weight: 325;
+        font-weight: 400;
         line-height: 24px;
         color: var(--nt-text-subtle);
         text-align: right;
@@ -187,7 +190,7 @@ body.light-mode .fin-card {
     background: transparent;
     font-family: inherit;
     font-size: 12px;
-    font-weight: 450;
+    font-weight: 500;
     line-height: 18px;
     color: var(--fn-ghost-text);
     white-space: nowrap;
@@ -253,7 +256,7 @@ body.light-mode .fin-card {
         background: var(--fn-head-bg);
 
         .fin-cell {
-            font-weight: 450;
+            font-weight: 500;
             color: var(--nt-muted);
         }
     }
@@ -276,7 +279,8 @@ body.light-mode .fin-card {
         }
     }
 
-    &--checkouts { --fn-cols: 43px 348px repeat(3, 124px) 259px; }
+    // amount + date sit 88px closer to the title column; status and notes keep their position
+    &--checkouts { --fn-cols: 43px 260px 124px 212px 124px 259px; }
     &--checkouts &__row { min-height: 60px; padding-block: 8px; }
     &--wallet { --fn-cols: 43px 348px repeat(3, 124px); }
     &--wallet &__row { min-height: 76px; padding-block: 8px; }
@@ -284,7 +288,7 @@ body.light-mode .fin-card {
     &__empty {
         padding: 40px 0;
         font-size: 14px;
-        font-weight: 325;
+        font-weight: 400;
         text-align: center;
         color: var(--nt-muted);
     }
@@ -298,7 +302,7 @@ body.light-mode .fin-card {
     min-width: 0;
     padding: 10px;
     font-size: 14px;
-    font-weight: 325;
+    font-weight: 400;
     line-height: 20px;
     color: var(--nt-text);
     text-align: right;
@@ -312,7 +316,9 @@ body.light-mode .fin-card {
 
     a { color: var(--nt-primary); }
 
-    &--amount { color: var(--fn-amount); }
+    &--amount { color: var(--fn-amount); font-weight: 500; }
+    &--amount#{&}--ok { color: var(--fn-success); }
+    &--amount#{&}--rejected { color: var(--nt-primary); }
 
     // wallet transaction amount: receive / send icon on the right of the number
     &--gain,
@@ -365,6 +371,7 @@ body.light-mode .fin-card {
     &--date {
         flex-direction: row;
         align-items: flex-start;
+        justify-content: flex-start;
         gap: 4px;
         padding-block: 0;
         color: var(--nt-text-subtle);
@@ -382,7 +389,7 @@ body.light-mode .fin-card {
     border-radius: 4px;
     background: var(--fn-badge-bg);
     font-size: 12px;
-    font-weight: 450;
+    font-weight: 500;
     line-height: 18px;
     white-space: nowrap;
     color: var(--fn-success);
@@ -415,7 +422,7 @@ body.light-mode .fin-card {
     }
 
     .fin-table {
-        --fn-cols: 43px minmax(0, 1fr) 84px;
+        --fn-cols: 43px minmax(0, 1fr) minmax(84px, max-content);
         --fn-min: 0px;
 
         .fin-optional { display: none; }
@@ -423,7 +430,11 @@ body.light-mode .fin-card {
         &__row { min-height: 80px; padding: 8px 0; }
         &__head { padding-inline: 0; }
         &--checkouts &__row { min-height: 56px; }
-        &--wallet { --fn-cols: 43px minmax(0, 1fr) 99px; }
+        &--wallet { --fn-cols: 43px minmax(0, 1fr) minmax(99px, max-content); }
+
+        // numbers must never be cut off: the amount column grows to fit its content
+        .fin-cell--amount, .fin-cell--gain, .fin-cell--loss { padding-inline: 6px; }
+        .fin-cell--amount > span, .fin-cell--gain > span, .fin-cell--loss > span { overflow: visible; text-overflow: clip; }
     }
 
     .fin-cell--title {

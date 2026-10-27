@@ -10,36 +10,33 @@
                 <a class="fin-card__back" href="{{ route('dashboard.payments') }}" aria-label="بازگشت"></a>
                 <h1 class="ntf-card__title">لیست تسویه حساب ها</h1>
             </div>
-            <div class="fin-card__tools">
-                <label class="fin-date">
-                    <select id="fin-period" aria-label="انتخاب تاریخ">
-                        <option value="">انتخاب تاریخ</option>
-                        <option value="1">امروز</option>
-                        <option value="7">هفته گذشته</option>
-                        <option value="30">ماه گذشته</option>
-                        <option value="90">سه ماه گذشته</option>
-                        <option value="365">سال گذشته</option>
-                    </select>
-                </label>
-                <form class="fin-search" role="search">
-                    <button type="button" class="fin-icon-btn" aria-label="جستجو"></button>
-                    <input type="search" class="fin-search__input" placeholder="جستجو" aria-label="جستجو در لیست تسویه ها">
-                </form>
-            </div>
+            @include('frontend.dashboard.partials.fin-toolbar', ['current' => 'checkouts', 'search' => true])
+            <label class="fin-date">
+                <select id="fin-period" aria-label="انتخاب تاریخ">
+                    <option value="">انتخاب تاریخ</option>
+                    <option value="1">امروز</option>
+                    <option value="7">هفته گذشته</option>
+                    <option value="30">ماه گذشته</option>
+                    <option value="90">سه ماه گذشته</option>
+                    <option value="365">سال گذشته</option>
+                </select>
+            </label>
         </div>
 
         <div class="ntf-switch" role="tablist">
             <button type="button" class="ntf-switch__item {{ $activeStatus === 0 ? 'is-active' : '' }}" data-status="0" role="tab">همه</button>
-            <button type="button" class="ntf-switch__item {{ $activeStatus === 2 ? 'is-active' : '' }}" data-status="2" role="tab">عملیات موفق</button>
-            <button type="button" class="ntf-switch__item {{ $activeStatus === 3 ? 'is-active' : '' }}" data-status="3" role="tab">عملیات ناموفق</button>
+            <button type="button" class="ntf-switch__item {{ $activeStatus === 2 ? 'is-active' : '' }}" data-status="2" role="tab">تایید شده</button>
+            <button type="button" class="ntf-switch__item {{ $activeStatus === 3 ? 'is-active' : '' }}" data-status="3" role="tab">رد شده</button>
         </div>
 
         <div class="fin-table-wrap"><div class="fin-table fin-table--checkouts" id="fin-table"></div></div>
         <div class="support-pagination" id="fin-pagination"></div>
     </div>
+    @include('frontend.dashboard.partials.fin-withdraw-modals', ['withdrawForm' => true])
 @endsection
 @section('script')
     @include('frontend.dashboard.partials.fin-table-scripts')
+    @include('frontend.dashboard.partials.fin-withdraw-scripts')
     <script>
         $(function () {
             var $card = $('#fin-card');
@@ -69,7 +66,7 @@
                 return '<div class="fin-table__row">' +
                     Fin.cell(number) +
                     '<div class="fin-cell"><span>' + Fin.title(item.title, item.titleLink) + '</span></div>' +
-                    Fin.cell(Fin.amount(item.amount), 'fin-cell--amount') +
+                    Fin.cell(Fin.amount(item.amount), item.color === 'green' ? 'fin-cell--amount fin-cell--ok' : (item.color === 'red' ? 'fin-cell--amount fin-cell--rejected' : 'fin-cell--amount')) +
                     Fin.date(item.createdAt, 'fin-optional') +
                     '<div class="fin-cell fin-optional"><span class="fin-badge ' + status[1] + '">' + status[0] + '</span></div>' +
                     '<div class="fin-cell fin-cell--wrap fin-optional"><span>' + details + '</span></div>' +

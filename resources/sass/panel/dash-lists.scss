@@ -930,14 +930,15 @@ body.dl-wide .dashboard-sidebar-left { display: none; }
         width: 103px;
         height: 103px;
         margin-left: -51.5px;
-        filter: drop-shadow(0 6px 0 var(--dl-hex-shadow));
+        filter: drop-shadow(0 3px 0 var(--dl-hex-shadow));
 
         &-frame {
             position: absolute;
             inset: 0;
             overflow: hidden;
             background: radial-gradient(circle at 50% 45%, var(--dl-hex-inner) 0 40%, var(--dl-hex-bg) 41% 100%);
-            clip-path: polygon(50% 0%, 89.1% 18.8%, 98.7% 61.1%, 71.7% 95.1%, 28.3% 95.1%, 1.3% 61.1%, 10.9% 18.8%);
+            -webkit-mask: url('/assets/img/icons/dl-hex-mask.svg') center / 100% 100% no-repeat;
+            mask: url('/assets/img/icons/dl-hex-mask.svg') center / 100% 100% no-repeat;
 
             img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
         }

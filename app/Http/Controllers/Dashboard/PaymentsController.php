@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 
 class PaymentsController extends Controller
 {
@@ -201,11 +202,20 @@ class PaymentsController extends Controller
 
         $request->validate([
             'requestAmount' => ['required', 'integer', 'min:100000', new isIdentified()],
-            'cardNumber'    => ['nullable', 'digits:16'],
+            'cardId'        => ['nullable', 'string'],
         ], [
             'requestAmount.min' => "مبلغ درخواستی نباید کمتر از صد هزار تومان باشد",
-            'cardNumber.digits' => "شماره کارت باید ۱۶ رقم باشد",
         ]);
+
+        // payout goes only to one of the user's verified bank accounts, never to typed-in numbers
+        $card = $this->user->cards()
+            ->where('status', 1)
+            ->when($request->filled('cardId'), fn ($q) => $q->where('id', $request->cardId))
+            ->orderBy('created_at')
+            ->first();
+        if (!$card) {
+            return Redirect::back()->withInput()->withErrors(['message' => 'شماره حساب تایید‌شده‌ای برای برداشت یافت نشد.']);
+        }
 
         if (!$this->haveUserBalance($request->requestAmount)) {
             return Redirect::back()->withInput()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
@@ -228,7 +238,7 @@ class PaymentsController extends Controller
         if ($res) {
             $OTP                   = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
             $OTP['withdraw_value'] = $request->requestAmount;
-            $OTP['card_number']    = $request->cardNumber;
+            $OTP['card_number']    = $card->account_number;
             Session::put(OTPService::OTP_TOKEN_SESSION_NAME, $OTP);
             return Redirect::back()->with(['message' => 'پیامک برای شما ارسال شد ']);
         }
@@ -349,12 +359,13 @@ class PaymentsController extends Controller
     private function BasicValidationForWithdrawActions(Request $request, array $sessionData , $Sms_Model)
     {
 
-        if (!$this->haveUserBalance($request->requestAmount)) {
-            return Redirect::back()->withErrors(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
+        // redirects can't be returned from here, so failures are raised as validation errors
+        if (!$this->haveUserBalance($sessionData['withdraw_value'] ?? $request->requestAmount)) {
+            throw ValidationException::withMessages(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
         }
 
         if (!$this->isCorrectToken($request->otp, $sessionData, $Sms_Model)) {
-            return Redirect::back()->withErrors(['message' => 'توکن وارد شده صحیح نیست  ']);
+            throw ValidationException::withMessages(['message' => 'کد تایید وارد شده صحیح نیست.']);
         }
 
 
@@ -362,16 +373,12 @@ class PaymentsController extends Controller
 
     private function invokeGiftRequest(Request $request, array $sessionData)
     {
-        $request->validate([
-            'receiverID' => ['required', 'integer','exists:users,id'],
-            'requestAmount' => ['required', 'integer'],
-            ],
-        );
-
-        $withdraw_value = (int) $request->get("requestAmount");
+        // amount and receiver come from the session saved when the OTP was sent, not from the form
+        $withdraw_value = (int) ($sessionData['withdraw_value'] ?? $request->get('requestAmount'));
+        $receiverId     = $sessionData['receiver']->id ?? $request->get('receiverID');
 
         /** @var User $receiverUserModel */
-        $receiverUserModel = User::query()->find($request->get("receiverID"));
+        $receiverUserModel = User::query()->findOrFail($receiverId);
 
         /** @var OrderService $orderService */
         $orderService = app()->make(OrderService::class);

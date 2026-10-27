@@ -87,13 +87,8 @@ class DiscountController extends Controller
         if ($validator->fails()) {
             return back()->withErrors(['error' => $validator->errors()->first()]);
         }
-        $from               = $this->convert($request->get('from'));
-        [$year,$month,$day] = explode('-', $from);
-        $fromDate           = (new Jalalian($year, $month, $day))->toCarbon();
-
-        $to                 = $this->convert($request->get('to'));
-        [$year,$month,$day] = explode('-', $to);
-        $toDate             = (new Jalalian($year, $month, $day))->toCarbon();
+        $fromDate = $this->convertToGregorianDate($request->get('from'));
+        $toDate   = $this->convertToGregorianDate($request->get('to'));
 
 
         $plan->update([

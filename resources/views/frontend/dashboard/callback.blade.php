@@ -1,5 +1,6 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title', 'نتیجه پرداخت')
+@section('body-class', 'dl-layout dl-wide dl-full')
 @section('content')
     @php($success = (bool) $result['ok'])
     <div class="ntf-card pay-result {{ $success ? 'pay-result--success' : 'pay-result--failed' }}">

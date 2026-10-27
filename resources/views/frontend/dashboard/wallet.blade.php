@@ -12,13 +12,7 @@
     <div class="ntf-card fin-card wlt" id="wlt">
         <div class="ntf-card__head">
             <h1 class="ntf-card__title">کیف پول</h1>
-            <div class="fin-card__tools">
-                <a class="fin-btn" href="{{ route('dashboard.checkouts') }}"><span>لیست تسویه ها</span></a>
-                <a class="fin-btn fin-btn--wallet fin-btn--mobile" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
-                <button type="button" class="fin-btn fin-btn--filled fin-btn--settle" data-fin-modal="#wlt-withdraw-modal"><span>درخواست تسویه جدید</span></button>
-                <a class="fin-btn fin-btn--filled fin-btn--add" href="{{ route('dashboard.wallet', ['tab' => 'charge']) }}"><span>افزایش کیف پول</span></a>
-                <button type="button" class="fin-btn fin-btn--filled fin-btn--gift fin-btn--mobile" data-fin-modal="#wlt-gift-modal"><span>شارژ هدیه</span></button>
-            </div>
+            @include('frontend.dashboard.partials.fin-toolbar', ['current' => 'wallet', 'gift' => true])
         </div>
 
         <div class="wlt-stats">
@@ -68,19 +62,18 @@
                     @csrf
                     <input type="hidden" name="requestAmount" id="wlt-request-amount" value="{{ $defaultAmount }}">
 
-                    {{-- Withdraw only: destination card --}}
+                    {{-- Withdraw only: destination card, picked from verified accounts (no typing) --}}
                     <div class="wlt-cardno" id="wlt-cardno">
-                        <label class="wlt-cardno__label" for="wlt-card-number">انتخاب یا وارد کردن شماره کارت</label>
+                        <label class="wlt-cardno__label" for="wlt-card-number">انتخاب شماره حساب تایید‌شده</label>
                         <div class="wlt-cardno__field">
-                            <input type="text" inputmode="numeric" name="cardNumber" id="wlt-card-number" class="wlt-cardno__input"
-                                   list="wlt-card-list" maxlength="19" autocomplete="off" placeholder="0000-0000-0000-0000"
-                                   value="{{ old('cardNumber', $savedCards->first()) }}">
+                            <select name="cardId" id="wlt-card-number" class="wlt-cardno__input" @disabled($verifiedCards->isEmpty())>
+                                @forelse($verifiedCards as $card)
+                                    <option value="{{ $card->id }}" @selected(old('cardId') == $card->id)>{{ $card->name }} - {{ $card->account_number }}</option>
+                                @empty
+                                    <option value="">شماره حساب تایید‌شده‌ای ثبت نشده است</option>
+                                @endforelse
+                            </select>
                         </div>
-                        <datalist id="wlt-card-list">
-                            @foreach($savedCards as $card)
-                                <option value="{{ implode('-', str_split($card, 4)) }}"></option>
-                            @endforeach
-                        </datalist>
                     </div>
 
                     <div class="wlt-form__group">
@@ -182,6 +175,9 @@
                     </dl>
                     <p class="wlt-modal__code">کد تایید برای شماره {{ $user->phone }} پیامک شد</p>
                     @include('frontend.dashboard.partials.fin-otp', ['seconds' => $giftSeconds])
+                    @if($errors->any())
+                        <p class="wlt-modal__note wlt-modal__note--error">{{ $errors->first() }}</p>
+                    @endif
                     <button type="submit" class="support-form__submit wlt-modal__submit">تایید و ارسال هدیه</button>
                 @else
                     <p class="wlt-modal__subtitle">نام کاربری گیرنده و مبلغ موردنظر را وارد کنید.</p>
@@ -211,6 +207,7 @@
     </div>
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.fin-table-scripts')
     @include('frontend.dashboard.partials.fin-withdraw-scripts')
     <script>
         $(function () {
@@ -246,7 +243,6 @@
                 $('.wlt-chip--all').toggle(mode === 'withdraw');
                 $('#wlt-discount, #wlt-cashback').toggle(mode === 'charge');
                 $('#wlt-cardno').toggle(mode === 'withdraw');
-                $card.prop('required', mode === 'withdraw');
                 $form.attr('action', mode === 'charge' ? '#' : `{{ route('dashboard.payments.check') }}`);
                 setAmount(digits($amount.val()));
             }
@@ -257,22 +253,6 @@
 
             $('#wlt-presets').on('click', '.wlt-chip', function () {
                 setAmount(parseInt($(this).data('amount'), 10));
-            });
-
-            // card number: "6037691511112222" → "6037-6915-1111-2222"
-            function formatCard(value) {
-                return String(value).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; })
-                    .replace(/\D/g, '').slice(0, 16).replace(/(\d{4})(?=\d)/g, '$1-');
-            }
-            $card.val(formatCard($card.val()));
-            $card.on('input', function () {
-                this.value = formatCard(this.value);
-            });
-            $('.wlt-cardno__field').on('click', function (e) {
-                if (e.target === this && $card[0].showPicker) {
-                    try { $card[0].showPicker(); } catch (err) {}
-                }
-                $card.trigger('focus');
             });
 
             $('#wlt-plus').on('click', function () { setAmount(digits($amount.val()) + step); });
@@ -286,19 +266,20 @@
             // Charge goes to the payment gateway; withdraw posts the form (SMS confirmation modal follows)
             $form.on('submit', function (e) {
                 if ($form.attr('data-mode') !== 'charge') {
-                    var card = String($card.val()).replace(/\D/g, '');
                     if (digits($amount.val()) <= 0) {
                         e.preventDefault();
                         showDashToast('error', 'مبلغ را وارد کنید');
-                    } else if (card.length !== 16) {
+                    } else if (!$card.val()) {
                         e.preventDefault();
-                        showDashToast('error', 'شماره کارت باید ۱۶ رقم باشد');
-                    } else {
-                        $card.val(card);
+                        showDashToast('error', 'شماره حساب تایید‌شده‌ای برای برداشت ندارید');
                     }
                     return;
                 }
                 e.preventDefault();
+                if (digits($amount.val()) <= 0) {
+                    showDashToast('error', 'مبلغ شارژ باید بیشتر از صفر باشد');
+                    return;
+                }
                 $.ajax({
                     url: `{{ route('api.pay') }}`,
                     type: 'POST',

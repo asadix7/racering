@@ -7,12 +7,7 @@
     <div class="ntf-card fin-card" id="fin-card">
         <div class="ntf-card__head">
             <h1 class="ntf-card__title">تراکنش ها</h1>
-            <div class="fin-card__tools">
-                <form class="fin-search" role="search">
-                    <button type="button" class="fin-icon-btn" aria-label="جستجو"></button>
-                    <input type="search" class="fin-search__input" placeholder="جستجو" aria-label="جستجو در تراکنش ها">
-                </form>
-            </div>
+            @include('frontend.dashboard.partials.fin-toolbar', ['current' => 'wallet-tx', 'search' => true])
         </div>
 
         <div class="ntf-switch" role="tablist">
@@ -24,9 +19,11 @@
         <div class="fin-table-wrap"><div class="fin-table fin-table--wallet" id="fin-table"></div></div>
         <div class="support-pagination" id="fin-pagination"></div>
     </div>
+    @include('frontend.dashboard.partials.fin-withdraw-modals', ['withdrawForm' => true])
 @endsection
 @section('script')
     @include('frontend.dashboard.partials.fin-table-scripts')
+    @include('frontend.dashboard.partials.fin-withdraw-scripts')
     <script>
         $(function () {
             var $card = $('#fin-card');

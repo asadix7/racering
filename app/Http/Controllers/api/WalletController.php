@@ -45,6 +45,11 @@ class WalletController extends Controller
 
 
 
+            // wallet top-up with a zero/negative amount would only spam the payments list
+            if ($amount <= 0 && empty($request->get('orderable_type')) && empty($request->get('isPro'))) {
+                return ['ok' => false, 'msg' => 'مبلغ شارژ باید بیشتر از صفر باشد'];
+            }
+
             $result = $this->orderService->processOrder($request, $user);
 
             $msg="";

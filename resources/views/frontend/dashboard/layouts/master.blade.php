@@ -1009,7 +1009,7 @@ function showDashToast(type, msg) {
     </div>`).appendTo('body');
     $t.find('.dash-toast__msg').text(msg);
     setTimeout(() => $t.addClass('show'), 10);
-    setTimeout(() => { $t.removeClass('show'); setTimeout(() => $t.remove(), 300); }, 3000);
+    setTimeout(() => { $t.removeClass('show'); setTimeout(() => $t.remove(), 300); }, type === 'error' ? 8000 : 3000);
 }
 
 /* Styled prompt (replaces window.prompt) — resolves to the entered string,

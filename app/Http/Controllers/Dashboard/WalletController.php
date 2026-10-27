@@ -75,7 +75,7 @@ class WalletController extends Controller
             'minutesLeft'     => $minutesLeft ?? 0 ,
             'cashBack' => $cashBack > 0 ? $cashBack : false,
             'giftWallet' => $this->user->getGiftWallet(),
-            'savedCards' => $this->savedCardNumbers(),
+            'verifiedCards' => $this->verifiedCards(),
             'totalDeposits' => WalletTransaction::where('user_id', $this->user->id)
                 ->where('type', WalletTransaction::CREDIT)->sum('amount'),
             'totalWithdrawals' => WalletTransaction::where('user_id', $this->user->id)
@@ -83,18 +83,10 @@ class WalletController extends Controller
         ]);
     }
 
-    // Card numbers used in earlier withdraw requests, newest first (withdraw tab suggestions)
-    private function savedCardNumbers()
+    // Verified bank accounts the user may withdraw to
+    private function verifiedCards()
     {
-        return Meta::query()
-            ->where('metable_type', morphName(FrozenAssets::class))
-            ->where('key', 'card_number')
-            ->whereIn('metable_id', $this->user->frozenAssets()->select('id'))
-            ->latest('id')
-            ->pluck('value')
-            ->unique()
-            ->take(5)
-            ->values();
+        return $this->user->cards()->where('status', 1)->orderBy('created_at')->get();
     }
 
     // Deposit Request

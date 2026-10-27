@@ -5,24 +5,7 @@
     <div class="ntf-card fin-card" id="fin-card">
         <div class="ntf-card__head">
             <h1 class="ntf-card__title">سوابق مالی</h1>
-            <div class="fin-card__tools">
-                <a class="fin-btn" href="{{ route('dashboard.checkouts') }}"><span>لیست تسویه ها</span></a>
-                <a class="fin-btn fin-btn--wallet" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
-                <button type="button" class="fin-btn fin-btn--filled fin-btn--settle fin-btn--mobile" data-fin-modal="#wlt-withdraw-modal"><span>درخواست تسویه جدید</span></button>
-                <a class="fin-btn fin-btn--filled fin-btn--add" href="{{ route('dashboard.wallet') }}"><span>افزایش کیف پول</span></a>
-                <form class="fin-search" role="search">
-                    <button type="button" class="fin-icon-btn" aria-label="جستجو"></button>
-                    <input type="search" class="fin-search__input" placeholder="جستجو" aria-label="جستجو در سوابق مالی">
-                </form>
-                <div class="fin-more">
-                    <button type="button" class="fin-icon-btn fin-icon-btn--more" aria-label="بیشتر"></button>
-                    <div class="fin-more__menu">
-                        <a class="fin-btn" href="{{ route('dashboard.checkouts') }}"><span>لیست تسویه ها</span></a>
-                        <a class="fin-btn fin-btn--wallet" href="{{ route('dashboard.WalletTransactions') }}"><span>تراکنش‌های کیف پول</span></a>
-                        <a class="fin-btn fin-btn--add" href="{{ route('dashboard.wallet') }}"><span>افزایش کیف پول</span></a>
-                    </div>
-                </div>
-            </div>
+            @include('frontend.dashboard.partials.fin-toolbar', ['current' => 'records', 'search' => true])
         </div>
 
         <div class="ntf-switch" role="tablist">

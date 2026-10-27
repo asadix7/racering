@@ -11,8 +11,10 @@ trait DateConverter{
     private function convertToGregorianDate($date)
     {
         $jalaliDate = $this->convert($date);
-        [$year, $month, $day] = explode('-', $jalaliDate);
-        return (new Jalalian($year, $month, $day))->toCarbon();
+        // accepts Y-m-d, Y/m/d and values with a time prefix (e.g. "12:30 1405/8/5")
+        preg_match('/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/', $jalaliDate, $m);
+        [, $year, $month, $day] = $m + [null, null, null, null];
+        return (new Jalalian((int) $year, (int) $month, (int) $day))->toCarbon();
     }
     private function convert($string)
     {
