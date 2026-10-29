@@ -26,6 +26,7 @@ class DiscountService
         [$offValue, $discountType, $discountId] = $this->handeDiscountCodeCalculate($request , $payFor);
 
         $amount = (int)$request->get('amount');
+        $offValue = min((int)$offValue, $amount);
         $mustPay = $amount - $offValue;
 
         $request->merge([
@@ -81,22 +82,32 @@ class DiscountService
         return  $row;
     }
 
-    private function calcAdminDiscountCode(string $discountCode)
+    /**
+     * Admin discount valid for tariffs / wallet: not bound to any competition,
+     * inside its date range and within the user's age limits.
+     */
+    public function findAdminDiscount(string $discountCode): ?Discount
     {
         $age = auth()->user()->userAge();
         // an empty min/max age means "no limit"
-        $row = Discount::query()
+        return Discount::query()
             ->where('name', $discountCode)
+            ->doesntHave('competitions')
             ->where(fn ($q) => $q->whereNull('min_age')->orWhere('min_age', '<=', $age))
             ->where(fn ($q) => $q->whereNull('max_age')->orWhere('max_age', '>=', $age))
             ->where('start_at', '<=', date('Y-m-d'))
             ->where('end_at', '>=', date('Y-m-d'))
             ->first();
-        if (isset($row->quantity) and $row->quantity < 1){
-            throw new Exception("این کد ظرفیت ندارد ");
-        }
+    }
+
+    private function calcAdminDiscountCode(string $discountCode)
+    {
+        $row = $this->findAdminDiscount($discountCode);
         if (is_null($row)){
             throw new Exception("کد فاقد اعتبار است ");
+        }
+        if (isset($row->quantity) and $row->quantity < 1){
+            throw new Exception("این کد ظرفیت ندارد ");
         }
         return  $row ;
 

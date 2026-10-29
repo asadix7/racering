@@ -5,6 +5,9 @@
         <input type="text" inputmode="numeric" maxlength="1" class="wlt-otp__box" autocomplete="one-time-code" aria-label="رقم {{ $i + 1 }}">
     @endfor
 </div>
+@error('otp')
+    <p class="wlt-otp__error">{{ $message }}</p>
+@enderror
 <p class="wlt-modal__timer" data-countdown="{{ (int) $seconds }}">
     <span data-countdown-text></span>
     <a class="wlt-modal__resend" href="{{ route('dashboard.payments.cancelWithdraws') }}" hidden>دریافت مجدد کد</a>

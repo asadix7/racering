@@ -178,8 +178,8 @@
                     </dl>
                     <p class="wlt-modal__code">کد تایید برای شماره {{ $user->phone }} پیامک شد</p>
                     @include('frontend.dashboard.partials.fin-otp', ['seconds' => $giftSeconds])
-                    @if($errors->any())
-                        <p class="wlt-modal__note wlt-modal__note--error">{{ $errors->first() }}</p>
+                    @if($errors->has('message'))
+                        <p class="wlt-modal__note wlt-modal__note--error">{{ $errors->first('message') }}</p>
                     @endif
                     <button type="submit" class="support-form__submit wlt-modal__submit">تایید و ارسال هدیه</button>
                 @else

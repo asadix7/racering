@@ -592,6 +592,8 @@ body.light-mode .wlt-modal { --wl-gold: #067647; }
     &--error::before { background-image: url('/assets/img/icons/fin-info-square-red.svg'); }
 }
 
+.wlt-otp__error { margin: 0; font-size: 14px; font-weight: 400; line-height: 20px; color: var(--st-primary); text-align: center; }
+
 .wlt-modal__timer { margin: 0; font-size: 14px; font-weight: 400; line-height: 20px; color: var(--st-muted); text-align: center; }
 
 .wlt-modal__resend { color: var(--st-primary); font-weight: 500; &:hover { color: var(--st-primary); } }

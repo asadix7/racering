@@ -114,12 +114,9 @@ class WalletController extends Controller
         }
 
 
-        $Discount = Discount::where('name', $request->get('name'))
-            ->where('start_at', '<=', date('Y-m-d'))
-            ->where('end_at', '>=', date('Y-m-d'))
-            ->first();
+        $Discount = app(\App\Services\DiscountService::class)->findAdminDiscount((string) $request->get('name'));
 
-        if (empty($Discount) || empty($amount)) {
+        if (empty($Discount) || empty($amount) || (isset($Discount->quantity) && $Discount->quantity < 1)) {
             $result['ok']  = false;
             $result['msg'] = "کدتخفیف یافت نشد"; // نمایش پیام خطا
             return $result;

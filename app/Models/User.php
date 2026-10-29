@@ -1021,7 +1021,8 @@ class User extends Authenticatable implements JWTSubject
 
     public function checkVipDeathLineTime()
     {
-        $value = $this->meta()->firstOrNew(['key' => 'isPro'])->value;
+        // older purchases left several isPro rows; the newest one is the valid one
+        $value = $this->meta()->where('key', 'isPro')->latest('id')->first()?->value;
 
 
         if(is_null($value)){

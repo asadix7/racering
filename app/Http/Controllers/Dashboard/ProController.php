@@ -33,7 +33,7 @@ class ProController extends Controller
                 $expired_at        = "ادمین ";
                 $subscription_date = '-';
             }else{
-                $value             = $this->user->meta()->firstOrNew(['key' => 'isPro'])->value;
+                $value             = $this->user->meta()->where('key', 'isPro')->latest('id')->first()?->value;
                 $rawDate           = json_decode($value)->expired_at;
                 $v1                = verta();
                 $v2                = verta($rawDate);

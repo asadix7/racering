@@ -149,23 +149,28 @@ class CallbackController extends Controller
     private function doProAction($order, User $user)
     {
         $userProType = Plan::where('amount', $order->real_amount)->first();
+        if (is_null($userProType)) {
+            throw new \Exception('تعرفه مربوط به سفارش یافت نشد');
+        }
 
-        $expired_at  = Carbon::now()->addDays($userProType->days);
+        // one isPro row per user: extend a still-running subscription, otherwise start from now
+        $meta  = $user->meta()->where('key', 'isPro')->latest('id')->first() ?? $user->meta()->make(['key' => 'isPro']);
+        $start = Carbon::now();
+        if ($meta->exists && $meta->value) {
+            $current = Carbon::parse(json_decode($meta->value)->expired_at ?? null);
+            if ($current->greaterThan($start)) {
+                $start = $current;
+            }
+        }
+        $expired_at = $start->copy()->addDays($userProType->days);
 
         $user->is_VIP = 1 ;
         $user->save();
 
-
         $this->incomeService->setIncomeFromVIPPromotion($order,$order->real_amount);
 
-
-
-        $user->meta()->create([
-            'metable_type' => 'User',
-            'metable_id'   => $user->id,
-            'key'          => 'isPro',
-            'value'        => json_encode(['isPro' => true, 'expired_at' => $expired_at]),
-        ]);
+        $meta->value = json_encode(['isPro' => true, 'expired_at' => $expired_at->toDateTimeString()]);
+        $meta->save();
 
         $PersianExpired_at = Pdate($expired_at);
 
