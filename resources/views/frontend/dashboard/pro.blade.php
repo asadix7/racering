@@ -59,7 +59,6 @@
             padding: 24px 32px 32px;
             border: 0.5px solid var(--border-color);
             color: var(--text-primary);
-            font-family: 'Vazirmatn', sans-serif;
         }
 
         /* ── Header Row ─────────────────────────────────────────── */
@@ -368,6 +367,7 @@
         .discount-input-wrap.show { display: flex; }
 
         .discount-input {
+            font-family: inherit;
             flex: 1;
             height: 44px;
             border-radius: 12px;
@@ -588,7 +588,7 @@
             <div class="pricing-row">
                 @foreach($plans as $tariff)
                     <div class="pricing-card {{ ($defaultPlan && $defaultPlan->id == $tariff->id) ? 'active' : '' }}"
-                         onclick="selectTariff('{{ $tariff->id }}', '{{ number_format($tariff->amount) }}', this)">
+                         onclick="selectTariff('{{ $tariff->id }}', {{ (int) $tariff->amount }}, this)">
                         @if($tariff->days >= 365)
                             <span class="popular-badge">پرطرفدار</span>
                         @endif
@@ -687,12 +687,42 @@
 
 @section('script')
     <script>
-        function selectTariff(tariffId, formattedAmount, element) {
+        var planAmount = {{ $defaultPlan ? (int) $defaultPlan->amount : 0 }};
+        var couponOff = 0;
+
+        function renderTotal() {
+            document.getElementById('totalValue').innerText = Math.max(planAmount - couponOff, 0).toLocaleString('en-US');
+        }
+
+        function selectTariff(tariffId, amount, element) {
             document.getElementById('tariffId').value = tariffId;
-            document.getElementById('totalValue').innerText = formattedAmount;
+            planAmount = amount;
             $('.pricing-card').removeClass('active');
             $(element).addClass('active');
+            checkCoupon(true);
         }
+
+        function couponValue() {
+            return $('#coupon').val().trim().replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; });
+        }
+
+        // Preview the discount on the total; the server re-validates it on payment
+        function checkCoupon(silent) {
+            var code = couponValue();
+            couponOff = 0;
+            if (!code) { renderTotal(); return; }
+            $.get(`{{ route('dashboard.checkoff') }}`, {name: code, amount: planAmount}, function (response) {
+                if (response.ok) {
+                    couponOff = parseInt((response.value !== undefined ? response.value : 0), 10) || 0;
+                    if (!silent) showDashToast('success', response.msg);
+                } else if (!silent) {
+                    showDashToast('error', response.msg);
+                }
+                renderTotal();
+            }).fail(function () { renderTotal(); });
+        }
+
+        $('#coupon').on('change', function () { checkCoupon(false); });
 
         // Toggle Discount Input[cite: 2]
         var discountOpen = false;
@@ -705,6 +735,7 @@
                 $('#discountInputWrap').removeClass('show');
                 $(this).find('span').text('کد تخفیف دارم');
                 $('#coupon').val('');
+                checkCoupon(true);
             }
         });
 
@@ -724,7 +755,7 @@
                     amount: '0',
                     orderable_type: document.getElementById('orderable_type').value,
                     orderable_id: document.getElementById('orderable_id').value,
-                    coupon: document.getElementById('coupon').value,
+                    coupon: couponValue(),
                     tariffId: tariffId,
                     isPro: true,
                     redirect_route: `{{ route('dashboard.pro') }}`
@@ -737,7 +768,7 @@
                         showDashToast('success', 'در حال انتقال ...');
                         window.location.href = response.result.action;
                     } else {
-                        showDashToast('error', response.error);
+                        showDashToast('error', response.hasOwnProperty('error') ? response.error : response.msg);
                     }
                 },
                 error: function () {

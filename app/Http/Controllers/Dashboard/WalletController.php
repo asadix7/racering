@@ -149,8 +149,9 @@ class WalletController extends Controller
 
         Session::put('off_code', $value);
 
-        $result['ok']  = true;
-        $result['msg'] = "کدتخفیف اعمال شد";
+        $result['ok']    = true;
+        $result['msg']   = "کدتخفیف اعمال شد";
+        $result['value'] = $Discount->value;
         return $result;
     }
 

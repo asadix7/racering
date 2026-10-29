@@ -170,41 +170,43 @@ body.light-mode .wlt {
 
     &__label { margin: 0; font-size: 14px; font-weight: 400; line-height: 20px; color: var(--nt-text); text-align: right; }
 
-    &__field {
-        position: relative;
+    // .ntf-select glass menu; the trigger keeps the wallet field look
+    &__select {
+        .ntf-select__btn {
+            width: 100%;
+            height: 44px;
+            padding: 10px 16px 10px 40px;
+            border: 0;
+            box-shadow: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+            background: var(--wl-field-bg);
+            font-weight: 400;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
 
-        // own arrow instead of the browser's datalist indicator
-        &::after {
-            content: '';
-            position: absolute;
-            top: 10px;
-            left: 8px;
-            pointer-events: none;
-            @include wl-icon('dl-arrow-down.svg', 24px, var(--nt-text));
+            &::before {
+                top: 10px;
+                -webkit-mask-image: url('/assets/img/icons/dl-arrow-down.svg');
+                mask-image: url('/assets/img/icons/dl-arrow-down.svg');
+            }
+
+            &:focus-visible { box-shadow: 0 0 0 1px var(--nt-primary); }
+            &:disabled { cursor: not-allowed; opacity: 0.6; }
         }
-    }
 
-    &__input {
-        width: 100%;
-        height: 44px;
-        padding: 10px 16px 10px 40px;
-        border: 0;
-        border-radius: 12px;
-        background: var(--wl-field-bg);
-        font-family: inherit;
-        font-size: 16px;
-        font-weight: 400;
-        line-height: 24px;
-        color: var(--nt-text);
-        direction: rtl;
-        text-align: right;
-        outline: none;
-        appearance: none;
-        cursor: pointer;
-        text-overflow: ellipsis;
+        // finance menu fill: the 55% notifications fill lets the amount chips show through
+        .ntf-select__menu {
+            background: var(--fn-menu-bg);
+            max-height: 240px;
+            overflow-y: auto;
+        }
 
-        &:disabled { cursor: not-allowed; opacity: 0.6; }
-        &:focus { box-shadow: 0 0 0 1px var(--nt-primary); }
+        .ntf-select__option {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
     }
 }
 
