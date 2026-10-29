@@ -114,7 +114,7 @@ class CheckoutController extends Controller
     private function getFilteredParams($request)
     {// گرفتن پارامترهای جستجو
         $user_id = $request->user_id ?? null;
-        $status  = $request->status  ?? 0;
+        $status  = $request->status  ?? -1; // no status filter by default
         $from    = $request->from    ?? null;
         $to      = $request->to      ?? null;
         $createFrom      = $request->createFrom      ?? 0;

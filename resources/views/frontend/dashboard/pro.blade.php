@@ -435,6 +435,8 @@
             color: var(--primary);
             text-decoration: underline;
         }
+        .rules-checkbox.has-error label { color: #e5484d; }
+        .rules-checkbox.has-error input { outline: 1px solid #e5484d; outline-offset: 2px; }
 
         @media (max-width: 1200px) {
             .pro-image-wrap {
@@ -639,7 +641,7 @@
 
                     <!-- Rules Checkbox -->
                     <div class="rules-checkbox">
-                        <input id="rulesConsent" type="checkbox" required>
+                        <input id="rulesConsent" type="checkbox">
                         <label for="rulesConsent"><a href="#">قوانین</a> آتوریت را خواندم و میخواهم حساب کاربری خود را ارتقا دهم.</label>
                     </div>
                 </div>
@@ -687,7 +689,7 @@
 
 @section('script')
     <script>
-        var planAmount = {{ $defaultPlan ? (int) $defaultPlan->amount : 0 }};
+        var planAmount = {{ isset($defaultPlan) ? (int) $defaultPlan->amount : 0 }};
         var couponOff = 0;
 
         function renderTotal() {
@@ -739,8 +741,16 @@
             }
         });
 
+        $('#rulesConsent').on('change', function () { $('.rules-checkbox').removeClass('has-error'); });
+
         function gatewayRedirect(event) {
             event.preventDefault();
+
+            if (!document.getElementById('rulesConsent').checked) {
+                $('.rules-checkbox').addClass('has-error');
+                showDashToast('error', 'لطفاً قوانین آتوریت را بپذیرید.');
+                return;
+            }
 
             var tariffId = document.getElementById('tariffId').value;
             if (!tariffId) {

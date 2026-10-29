@@ -74,10 +74,10 @@
                                                 <label>وضعیت  </label>
                                                 <select name="status" class="form-control  ">
 
-                                                    <option  {{ $requestData->get('status')== -1 ? ' selected' : ''}} value="-1">همه</option>
+                                                    <option  {{ (string) $requestData->get('status', -1) === '-1' ? ' selected' : ''}} value="-1">همه</option>
                                                     @foreach ( \App\Enums\FrozenAssetStatus::getAll() as $statusID => $statusName)
                                                         <option
-                                                                {{ $requestData->get('status')== $statusID ? ' selected' : ''}}
+                                                                {{ (string) $requestData->get('status', -1) === (string) $statusID ? ' selected' : ''}}
                                                                 value="{{ $statusID }}">{{$statusName}}</option>
                                                     @endforeach
 
@@ -86,26 +86,26 @@
 
                                             <div class="filter-group mr-3">
                                                 <label>ثبت  از تاریخ </label>
-                                                <input class="form-control fc-datepicker hasDatepicker2"
+                                                <input class="form-control fc-datepicker hasDatepicker2 allow-past-dates"
                                                        value="{{$requestData->get('createFrom')}}" placeholder="ماه / روز / سال"
                                                        name="createFrom" type="text" id="dp1695380339021">
                                             </div>
                                             <div class="filter-group mr-3">
                                                 <label>ثبت  تا تاریخ  </label>
-                                                <input class="form-control fc-datepicker hasDatepicker2" placeholder="ماه / روز / سال"
+                                                <input class="form-control fc-datepicker hasDatepicker2 allow-past-dates" placeholder="ماه / روز / سال"
                                                        name="createTo"  value="{{$requestData->get('createTo') }}"
                                                        type="text" id="dp1695380339021">
                                             </div>
 
                                             <div class="filter-group mr-3">
                                                 <label>انجام از تاریخ </label>
-                                                <input class="form-control fc-datepicker hasDatepicker2"
+                                                <input class="form-control fc-datepicker hasDatepicker2 allow-past-dates"
                                                        value="{{ $requestData->has('from') ? $requestData->get('from') : '' }}" placeholder="ماه / روز / سال"
                                                        name="from" type="text" id="dp1695380339021">
                                             </div>
                                             <div class="filter-group mr-3">
                                                 <label>انجام تا تاریخ  </label>
-                                                <input class="form-control fc-datepicker hasDatepicker2" placeholder="ماه / روز / سال"
+                                                <input class="form-control fc-datepicker hasDatepicker2 allow-past-dates" placeholder="ماه / روز / سال"
                                                        name="to"  value="{{ $requestData->has('to') ? $requestData->get('to') : '' }}"
                                                        type="text" id="dp1695380339021">
                                             </div>

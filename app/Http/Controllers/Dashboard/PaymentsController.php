@@ -252,6 +252,9 @@ class PaymentsController extends Controller
     {
         $request->validate([
             'otp' => ['required', 'integer'],
+        ], [
+            'otp.required' => 'کد تایید اشتباه است',
+            'otp.integer'  => 'کد تایید اشتباه است',
         ]);
 
         $sessionData   = $this->getOtpSessionData();
@@ -351,7 +354,10 @@ class PaymentsController extends Controller
         $sessionData   = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
         if(!$sessionData ||  empty($sessionData)){
             Session::forget(OTPService::OTP_TOKEN_SESSION_NAME);
-            return Redirect::back()->withErrors(['message' => 'توکن یافت نشد']);
+            // a redirect can't be returned as session data, so it is thrown to be sent as the response
+            throw new \Illuminate\Http\Exceptions\HttpResponseException(
+                Redirect::back()->withErrors(['message' => 'کد تایید منقضی شده است. لطفاً دوباره درخواست دهید.'])
+            );
         }
         return $sessionData ;
     }
@@ -365,7 +371,7 @@ class PaymentsController extends Controller
         }
 
         if (!$this->isCorrectToken($request->otp, $sessionData, $Sms_Model)) {
-            throw ValidationException::withMessages(['message' => 'کد تایید وارد شده صحیح نیست.']);
+            throw ValidationException::withMessages(['otp' => 'کد تایید اشتباه است']);
         }
 
 
