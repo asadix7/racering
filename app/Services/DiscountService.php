@@ -83,10 +83,12 @@ class DiscountService
 
     private function calcAdminDiscountCode(string $discountCode)
     {
+        $age = auth()->user()->userAge();
+        // an empty min/max age means "no limit"
         $row = Discount::query()
             ->where('name', $discountCode)
-            ->where('min_age', '<=', auth()->user()->userAge())
-            ->where('max_age', '>=', auth()->user()->userAge())
+            ->where(fn ($q) => $q->whereNull('min_age')->orWhere('min_age', '<=', $age))
+            ->where(fn ($q) => $q->whereNull('max_age')->orWhere('max_age', '>=', $age))
             ->where('start_at', '<=', date('Y-m-d'))
             ->where('end_at', '>=', date('Y-m-d'))
             ->first();

@@ -885,6 +885,29 @@
 </div>
 <!-- End Main Content-->
 
+<!-- Set Withdraw Result Modal -->
+<div class="modal" id="withdraw-result">
+    <div class="modal-dialog wd-xl-400" role="document">
+        <div class="modal-content">
+            <div class="modal-body pd-20 pd-sm-40">
+                <button aria-label="بستن" class="close pos-absolute t-15 r-20 tx-26" data-dismiss="modal" type="button"><span aria-hidden="true">×</span></button>
+                <h5 class="modal-title mb-4 text-center"></h5>
+                <form autocomplete="off" action="{{route('admin.withdraw.action')}}" method="POST">
+                    @csrf
+                    <input type="hidden" name="id">
+                    <input type="hidden" name="status">
+                    <div class="form-group">
+                        <label class="form-label tx-12">جزئیات <span class="text-danger tx-10">(ضروری)</span></label>
+                        <textarea class="form-control" style="min-height: 150px;" name="details"></textarea>
+                    </div>
+                    <input type="submit" class="btn ripple btn-primary btn-block" value="ثبت">
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End Set Withdraw Result Modal -->
+
 <!-- Select Game Modal -->
 <div class="modal" id="select-game">
     <div class="modal-dialog wd-xl-400" role="document">
@@ -976,6 +999,37 @@
         didOpen: (toast) => {
             toast.addEventListener('mouseenter', Swal.stopTimer)
             toast.addEventListener('mouseleave', Swal.resumeTimer)
+        }
+    });
+
+    $(document).on('click', '.withdraw-action', function () {
+        const id = $(this).parents('tr').attr('data-id');
+        const status = $(this).attr('data-status');
+        const modalTitle = $('#withdraw-result .modal-title');
+        const formDetails = $('#withdraw-result form textarea[name=details]');
+        const formSubmit = $('#withdraw-result form input[type=submit]');
+
+        $('#withdraw-result form')[0].reset();
+        formSubmit.show();
+        formDetails.prop('readonly', false);
+
+        $('#withdraw-result input[name="id"]').val(id);
+        $('#withdraw-result input[name="status"]').val(status);
+        const statusTypes = {
+            '0': {title: 'دلیل رد درخواست', titleClass: 'text-danger'},
+            '2': {title: 'شناسه پرداخت را وارد کنید', titleClass: 'text-success'},
+            '3': {title: 'جزئیات برداشت', titleClass: 'text-info'}
+        };
+        modalTitle.text(statusTypes[status].title);
+        modalTitle.removeClass('text-danger text-success text-info');
+        modalTitle.addClass(statusTypes[status].titleClass);
+        if (status === '2') {
+            formDetails.val('شناسه پرداخت : ');
+        }
+        if (status === '3') {
+            formDetails.val($(this).parents('tr').attr('data-detail'));
+            formDetails.prop('readonly', true);
+            formSubmit.hide();
         }
     });
 

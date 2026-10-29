@@ -64,15 +64,18 @@
 
                     {{-- Withdraw only: destination card, picked from verified accounts (no typing) --}}
                     <div class="wlt-cardno" id="wlt-cardno">
-                        <label class="wlt-cardno__label" for="wlt-card-number">انتخاب شماره حساب تایید‌شده</label>
-                        <div class="wlt-cardno__field">
-                            <select name="cardId" id="wlt-card-number" class="wlt-cardno__input" @disabled($verifiedCards->isEmpty())>
+                        <label class="wlt-cardno__label" for="wlt-card-btn">انتخاب شماره حساب تایید‌شده</label>
+                        {{-- glass dropdown (same as the notifications filter); the hidden select keeps the value --}}
+                        <div class="ntf-select wlt-cardno__select" id="wlt-card-select">
+                            <select name="cardId" id="wlt-card-number" class="ntf-select__native" {{ $verifiedCards->isEmpty() ? 'disabled' : '' }}>
                                 @forelse($verifiedCards as $card)
-                                    <option value="{{ $card->id }}" @selected(old('cardId') == $card->id)>{{ $card->name }} - {{ $card->account_number }}</option>
+                                    <option value="{{ $card->id }}" {{ old('cardId') == $card->id ? 'selected' : '' }}>{{ $card->name }} - {{ $card->account_number }}</option>
                                 @empty
                                     <option value="">شماره حساب تایید‌شده‌ای ثبت نشده است</option>
                                 @endforelse
                             </select>
+                            <button type="button" class="ntf-select__btn" id="wlt-card-btn" aria-haspopup="listbox" aria-expanded="false" {{ $verifiedCards->isEmpty() ? 'disabled' : '' }}></button>
+                            <ul class="ntf-select__menu" role="listbox"></ul>
                         </div>
                     </div>
 
@@ -246,6 +249,40 @@
                 $form.attr('action', mode === 'charge' ? '#' : `{{ route('dashboard.payments.check') }}`);
                 setAmount(digits($amount.val()));
             }
+
+            // destination account dropdown mirroring the hidden #wlt-card-number select
+            var $cardDd = $('#wlt-card-select');
+            var $cardBtn = $cardDd.find('.ntf-select__btn');
+            var $cardMenu = $cardDd.find('.ntf-select__menu');
+
+            $card.find('option').each(function () {
+                $cardMenu.append($('<li class="ntf-select__option" role="option">').attr('data-value', this.value).text($(this).text()));
+            });
+
+            function syncCard() {
+                $cardBtn.text($card.find('option:selected').text());
+                $cardMenu.children().each(function () {
+                    $(this).toggleClass('is-active', $(this).attr('data-value') === $card.val());
+                });
+            }
+            syncCard();
+
+            function toggleCard(open) {
+                $cardDd.toggleClass('is-open', open);
+                $cardBtn.attr('aria-expanded', open);
+            }
+
+            $cardBtn.on('click', function () { toggleCard(!$cardDd.hasClass('is-open')); });
+            $cardMenu.on('click', '.ntf-select__option', function () {
+                $card.val($(this).attr('data-value'));
+                syncCard();
+                toggleCard(false);
+            });
+            $(document).on('click', function (e) {
+                if (!$(e.target).closest($cardDd).length) toggleCard(false);
+            }).on('keydown', function (e) {
+                if (e.key === 'Escape') toggleCard(false);
+            });
 
             $('.wlt-switch').on('click', '.ntf-switch__item', function () {
                 setMode($(this).data('mode'));
