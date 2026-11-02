@@ -16,7 +16,8 @@
 .cmp-sheet,
 .cmp-chat,
 .mt-overlay {
-    --cmp-switch-active-bg: #F0F0F1;
+    --cmp-switch-active-bg: #FFFFFF;
+    --cmp-text: #F7F7F7;
     --cmp-switch-active-text: #000000;
     --cmp-avatar-bg: #373A41;
     --cmp-winner: #FDF300;
@@ -26,8 +27,10 @@
     --cmp-sheet-bg: #0A0B0D;
     --cmp-sheet-head: #13161B;
     --cmp-handle: #373A41;
-    --cmp-menu-bg: rgba(30, 32, 38, 0.55);
+    --cmp-menu-bg: rgba(30, 32, 38, 0.97);
     --cmp-menu-hover: rgba(255, 255, 255, 0.1);
+    --cmp-scroll-thumb: rgba(133, 136, 142, 0.35);
+    --cmp-scroll-thumb-hover: rgba(133, 136, 142, 0.6);
 }
 
 body.light-mode .cmp-card,
@@ -35,16 +38,20 @@ body.light-mode .cmp-sheet,
 body.light-mode .cmp-chat,
 body.light-mode .mt-overlay {
     --cmp-switch-active-bg: #181D27;
+    --cmp-text: #181D27;
     --cmp-switch-active-text: #FFFFFF;
     --cmp-avatar-bg: #D5D7DA;
+    --cmp-winner: #067647;
     --cmp-glass: rgba(65, 70, 81, 0.1);
     --cmp-icon: #717680;
     --cmp-divider: #E9EAEB;
     --cmp-sheet-bg: #FFFFFF;
     --cmp-sheet-head: #FAFAFA;
     --cmp-handle: #E9EAEB;
-    --cmp-menu-bg: rgba(255, 255, 255, 0.7);
+    --cmp-menu-bg: rgba(255, 255, 255, 0.97);
     --cmp-menu-hover: rgba(24, 29, 39, 0.06);
+    --cmp-scroll-thumb: rgba(113, 118, 128, 0.35);
+    --cmp-scroll-thumb-hover: rgba(113, 118, 128, 0.6);
 }
 
 .support-badge--rejected { background: #F10039; }
@@ -108,17 +115,16 @@ body.light-mode .mt-overlay {
     display: flex;
     align-items: center;
     gap: 4.482px;
-    height: 40px;
+    height: 42px;
     padding: 4.482px;
     border-radius: 12px;
-    background: var(--post-card-bg, #f5f5f5);
+    background: var(--post-card-bg, #F5F5F5);
 
     &__item {
         display: flex;
         align-items: center;
         justify-content: center;
         height: 100%;
-        min-width: 70px;
         padding: 4.482px 8.965px;
         border: 0;
         border-radius: 8px;
@@ -127,8 +133,7 @@ body.light-mode .mt-overlay {
         font-size: 14px;
         font-weight: 450;
         line-height: 20px;
-        color: var(--st-text);
-        text-shadow: 0 0 16px #FFFFFF;
+        color: var(--cmp-text);
         white-space: nowrap;
         cursor: pointer;
         transition: background 0.2s, color 0.2s;
@@ -469,6 +474,10 @@ body.cmp-sheet-open { overflow: hidden; }
             @include cmp-icon('dl-arrow-down.svg', 24px, var(--st-text));
         }
 
+        // native select stays in the DOM (form value) but is hidden once the custom dropdown is built
+        &.is-custom select { display: none; }
+        &.is-custom::after { display: none; }
+
         select {
             width: 176px;
             height: 40px;
@@ -495,6 +504,85 @@ body.cmp-sheet-open { overflow: hidden; }
 
             option { background: var(--cmp-sheet-bg); color: var(--st-text); }
         }
+    }
+
+    // custom status dropdown
+    &__select-btn {
+        position: relative;
+        width: 176px;
+        height: 40px;
+        padding: 8px 16px 8px 40px;
+        border: 1px solid var(--chat-border);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        color: var(--st-text-subtle);
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        outline: none;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 7px;
+            left: 8px;
+            @include cmp-icon('dl-arrow-down.svg', 24px, var(--st-text));
+            transition: transform 0.2s;
+        }
+
+        &:focus-visible { border-color: #F10039; }
+        &:disabled { cursor: default; opacity: 0.7; }
+    }
+
+    &__select.is-open &__select-btn::after { transform: rotate(180deg); }
+
+    &__options {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        z-index: 30;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 100%;
+        max-height: 240px;
+        margin: 0;
+        padding: 8px;
+        list-style: none;
+        overflow-y: auto;
+        border: 1px solid var(--chat-border);
+        border-radius: 16px;
+        background: var(--cmp-menu-bg);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+    }
+
+    &__select.is-open &__options { display: flex; }
+
+    &__option {
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--st-text);
+        white-space: nowrap;
+        text-align: right;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover { background: var(--cmp-menu-hover); }
+        &.is-selected { background: var(--cmp-switch-active-bg); color: var(--cmp-switch-active-text); }
     }
 
     &__more { position: relative; }
@@ -551,6 +639,11 @@ body.cmp-sheet-open { overflow: hidden; }
 }
 
 // ── Mobile ──
+@media (max-width: 1199px) {
+    .cmp-switch { height: auto; flex-wrap: wrap; }
+    .cmp-switch__item { height: 33px; }
+}
+
 @media (max-width: 768px) {
     .cmp-card {
         padding: 16px 0;
@@ -567,7 +660,6 @@ body.cmp-sheet-open { overflow: hidden; }
         margin: 0 16px;
 
         &.is-open { display: flex; }
-        &__item { height: 31px; }
     }
 
     .cmp-table {
@@ -594,13 +686,38 @@ body.cmp-sheet-open { overflow: hidden; }
     }
 
     .cmp-chat {
+        // Figma mobile chat header: 56px (6px 8px) incl. the 1px divider
         &__header {
             gap: 4px;
+            padding: 6px 8px 5px;
             background: var(--post-card-bg, #f5f5f5);
             border-bottom: 1px solid var(--cmp-divider);
         }
 
         &__info { gap: 4px; align-items: flex-start; }
+
+        // Figma mobile messages: 8px apart, 44px avatars always on the right, image bubble spans the column
+        .ticket-chat__messages { gap: 8px; }
+
+        .chat-msg {
+            &--continued { margin-top: 0; }
+
+            &--theirs {
+                flex-direction: row;
+                gap: 8px;
+            }
+
+            &--theirs .chat-msg__body { align-items: flex-start; gap: 10px; }
+            &--mine .chat-msg__body { align-items: flex-start; gap: 8px; }
+
+            &__avatar { width: 44px; height: 44px; }
+            &__body { flex: 1 1 0; max-width: calc(100% - 52px); }
+        }
+
+        .chat-bubble--image {
+            width: 100%;
+            height: 286px;
+        }
 
         &__name {
             max-width: 147px;
@@ -621,6 +738,16 @@ body.cmp-sheet-open { overflow: hidden; }
 
         &__status-label { display: none; }
 
+        &__select-btn {
+            width: 132px;
+            height: 36px;
+            padding: 8px 8px 8px 32px;
+            font-size: 14px;
+            line-height: 20px;
+
+            &::after { top: 9px; left: 8px; width: 16px; height: 16px; }
+        }
+
         &__select {
             &::after { top: 10px; width: 16px; height: 16px; }
 
@@ -632,5 +759,21 @@ body.cmp-sheet-open { overflow: hidden; }
                 line-height: 20px;
             }
         }
+    }
+}
+
+// ── Thin themed scrollbars (chat + status dropdown) ──
+.cmp-chat .ticket-chat__messages,
+.cmp-chat__options {
+    scrollbar-width: thin;
+    scrollbar-color: var(--cmp-scroll-thumb) transparent;
+
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+        border-radius: 6px;
+        background: var(--cmp-scroll-thumb);
+
+        &:hover { background: var(--cmp-scroll-thumb-hover); }
     }
 }

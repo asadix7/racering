@@ -336,8 +336,8 @@ class SettingController extends Controller
     // Update Settings
     public function updateUsernameGames(Request $request)
     {
-        $gameIds   = array_unique($request->input('gameid'));
-        $gameUsername = $request->input('gameUsername');
+        $gameIds      = $request->input('gameid', []);
+        $gameUsername = $request->input('gameUsername', []);
 
         $validations = [
             'gameid.*'   => ['required', new Filtering()],
@@ -350,23 +350,34 @@ class SettingController extends Controller
         }
 
 
-        if ($gameIds) {
-            UserProfileGame::where('user_id', $this->user->id)->delete();
-        }
         $errorAccount = [];
 
-        foreach ($gameIds as $key => $consoleID) {
-            $account_name = $gameUsername[$key];
-            if ($this->isGameIDDuplicate($account_name, $consoleID)) {
-                $errorAccount[] = "آی دی  $account_name   قبلا ثبت شده";
-            } else {
-                UserProfileGame::create([
-                    'user_id'      => $this->user->id,
-                    'console_id'   => (int)$consoleID,
-                    'account_name' => $account_name,
-                ]);
+        DB::transaction(function () use ($gameIds, $gameUsername, &$errorAccount) {
+            if ($gameIds) {
+                UserProfileGame::where('user_id', $this->user->id)->delete();
             }
-        }
+
+            // a user may keep several accounts on one platform; only an identical platform + ID pair is a repeat
+            $seen = [];
+            foreach ($gameIds as $key => $consoleID) {
+                $account_name = $gameUsername[$key];
+                $pair         = (int) $consoleID . '|' . $account_name;
+                if (isset($seen[$pair])) {
+                    continue;
+                }
+                $seen[$pair] = true;
+
+                if ($this->isGameIDDuplicate($account_name, $consoleID)) {
+                    $errorAccount[] = "آی دی  $account_name   قبلا ثبت شده";
+                } else {
+                    UserProfileGame::create([
+                        'user_id'      => $this->user->id,
+                        'console_id'   => (int)$consoleID,
+                        'account_name' => $account_name,
+                    ]);
+                }
+            }
+        });
 
 
         return redirect()->route('dashboard.settings')

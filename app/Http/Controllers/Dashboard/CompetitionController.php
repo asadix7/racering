@@ -126,6 +126,16 @@ protected Options $options;
 
             $result['countAll'] = $competitions->count();
 
+            // Header stats (unfiltered, scoped to the same owner)
+            $statsQuery = $this->user->type == '1' ? Competition::query() : $this->user->competitions();
+            $result['stats'] = [
+                'total'     => (clone $statsQuery)->count(),
+                'canceled'  => (clone $statsQuery)->where('status', 5)->count(),
+                'finished'  => (clone $statsQuery)->where('status', 4)->count(),
+                'waiting'   => (clone $statsQuery)->where('status', 1)->count(),
+                'active'    => (clone $statsQuery)->whereIn('status', [2, 3])->count(),
+            ];
+
             $result['competitions'] = $competitions->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
                 $game   = $competition->game();
                 $status = $competition->status;
@@ -141,13 +151,17 @@ protected Options $options;
                     'url'       => $competition->url(),
                     'allPrizes' => $allPrizes,
                     'game'      => [
-                        'name' => $game->name(),
-                        'url'  => $game->url(),
+                        'name'  => $game->name(),
+                        'url'   => $game->url(),
+                        'image' => getImage($game->gamePictures, 0, 'thumb') ?: asset('/assets/img/default.jpg'),
                     ],
                     'type'      => $competition->type()->get('name'),
                     'capacity'  => $competition->capacity,
                     'filled'    => $competition->filledCapacity(),
                     'createdAt' => verta($competition->created_at)->format('H:i Y.n.j'),
+                    'date'      => verta($competition->created_at)->format('Y/n/j'),
+                    'time'      => verta($competition->created_at)->format('H:i'),
+                    'isOnline'  => (bool) $competition->is_online,
                     'status'    => config("app.competitionStatuses.{$status}"),
                     'editUrl'   => route('dashboard.competitions.edit', $competition->id),
                 ];

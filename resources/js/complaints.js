@@ -18,6 +18,11 @@ $(function () {
         return $('<div>').text(value == null ? '' : value).html();
     }
 
+    // game artwork: no placeholder when the game has no picture
+    function gameImg(src, cls) {
+        return src ? '<img class="' + cls + '" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="' + cls + '"></span>';
+    }
+
     function img(src, cls) {
         return '<img class="' + cls + '" src="' + esc(src) + '" alt="" loading="lazy" onerror="this.src=\'/assets/img/default.jpg\'">';
     }
@@ -57,7 +62,7 @@ $(function () {
         return rows.map(function (row, index) {
             return '<div class="support-table__row cmp-table__row" data-index="' + index + '">' +
                 '<div class="support-table__cell cmp-table__cell--competition">' +
-                    img(row.competition.image, 'cmp-table__thumb') +
+                    gameImg(row.competition.image, 'cmp-table__thumb') +
                     '<div class="cmp-table__lines"><span class="cmp-table__title">' + esc(row.competition.title) + '</span>' +
                     '<span class="cmp-table__sub">' + esc(row.competition.game) + '</span></div></div>' +
                 '<div class="support-table__cell cmp-table__cell--requester">' +
@@ -172,7 +177,7 @@ $(function () {
             '<span>' + esc(row.guest ? row.guest.name : '-') + '</span></span>';
         $('#cmp-sheet-values').html(
             '<span>' + esc(row.competition.title) + '</span>' +
-            '<span>' + img(row.competition.image, 'cmp-sheet__thumb') + esc(row.competition.game) + '</span>' +
+            '<span>' + gameImg(row.competition.image, 'cmp-sheet__thumb') + esc(row.competition.game) + '</span>' +
             '<span>' + img(row.requester.avatar, 'cmp-sheet__avatar') + esc(row.requester.name) + '</span>' +
             players +
             date(row, true) +

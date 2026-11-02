@@ -106,7 +106,7 @@ class ComplaintController extends Controller
             'competition' => [
                 'title' => $competition->title,
                 'url'   => $competition->url(),
-                'image' => (string) $competition->thumbnail(),
+                'image' => $game ? (string) (getImage($game->gamePictures, 0, 'sm-thumb') ?: '') : '',
                 'game'  => $game ? $game->name() : '',
             ],
             'requester'   => [

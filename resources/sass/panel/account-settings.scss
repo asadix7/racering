@@ -14,7 +14,7 @@
 }
 
 .acs-card {
-    --acs-bg: #13161B;
+    --acs-bg: var(--post-card-bg, #F5F5F5);
     --acs-bg-mobile: rgba(28, 26, 26, 0.56);
     --acs-text: #F7F7F7;
     --acs-text-subtle: #CECFD2;
@@ -27,19 +27,19 @@
     --acs-field-locked-bg: #373A41;
     --acs-line: #22262F;
     --acs-dashed: #373A41;
-    --acs-glass: rgba(148, 151, 156, 0.1);
-    --acs-switch-bg: rgba(28, 26, 26, 0.56);
-    --acs-switch-active-bg: #F0F0F1;
-    --acs-switch-active-text: #13161B;
+    --acs-glass: var(--glass-bg);
+    --acs-switch-bg: var(--post-card-bg, #F5F5F5);
+    --acs-switch-active-bg: #FFFFFF;
+    --acs-switch-active-text: #000000;
     --acs-on-brand: #F7F7F7;
     --acs-success: #00B442;
     --acs-primary: #F10039;
-    --acs-menu-bg: rgba(30, 32, 38, 0.55);
+    --acs-menu-bg: rgba(30, 32, 38, 0.97);
     --acs-menu-hover: rgba(255, 255, 255, 0.1);
 }
 
 body.light-mode .acs-card {
-    --acs-bg: #FAFAFA;
+    --acs-bg: #FAFAFA; // fields are #F5F5F5, so the card must stay lighter than --post-card-bg
     --acs-bg-mobile: #F5F5F5;
     --acs-text: #181D27;
     --acs-text-subtle: #414651;
@@ -52,12 +52,10 @@ body.light-mode .acs-card {
     --acs-field-locked-bg: #E9EAEB;
     --acs-line: #E9EAEB;
     --acs-dashed: #D5D7DA;
-    --acs-glass: rgba(65, 70, 81, 0.1);
-    --acs-switch-bg: #F5F5F5;
     --acs-switch-active-bg: #181D27;
-    --acs-switch-active-text: #FAFAFA;
+    --acs-switch-active-text: #FFFFFF;
     --acs-on-brand: #FFFFFF;
-    --acs-menu-bg: rgba(255, 255, 255, 0.7);
+    --acs-menu-bg: rgba(255, 255, 255, 0.97);
     --acs-menu-hover: rgba(24, 29, 39, 0.06);
 }
 
@@ -143,7 +141,6 @@ body.light-mode .acs-card {
         font-weight: 450;
         line-height: 20px;
         color: var(--acs-text);
-        text-shadow: 0 0 16px #FFFFFF;
         white-space: nowrap;
         cursor: pointer;
         transition: background 0.2s, color 0.2s;
@@ -456,6 +453,8 @@ body.light-mode .acs-card {
         box-sizing: border-box;
         border-radius: 16px;
         background: var(--acs-menu-bg);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
     }
 
     &.is-open &__menu { display: flex; }
@@ -632,18 +631,25 @@ body.light-mode .acs-card {
     color: var(--acs-text);
     cursor: pointer;
 
-    &__input {
+    // beats the site-wide input[type=checkbox] skin
+    input[type="checkbox"].acs-check__input {
         flex: 0 0 auto;
         width: 16px;
+        min-width: 16px;
         height: 16px;
         margin: 0;
+        padding: 0;
         border: 1px solid var(--acs-check-border);
         border-radius: 2px;
         background: transparent;
+        box-shadow: none;
         -webkit-appearance: none;
         appearance: none;
         cursor: pointer;
         transition: background 0.2s, border-color 0.2s;
+
+        &::before,
+        &::after { content: none; }
 
         &:checked {
             border-color: var(--acs-primary);

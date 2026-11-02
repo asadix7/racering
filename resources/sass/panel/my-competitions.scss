@@ -687,7 +687,7 @@ body.light-mode .mycomp__toggle.is-active {
    name column takes the leftover space instead of every column being squeezed.
    ------------------------------------------------------------------------ */
 @media (min-width: 768px) {
-	.mycomp:not(.mycomp--plays) {
+	.mycomp:not(.mycomp--plays):not(.mycomp--created) {
 		/* RTL: flex-start is the right edge, so headers and data share the same start line */
 		.mycomp__cell {
 			justify-content: center;
@@ -732,5 +732,680 @@ body.light-mode .mycomp__toggle.is-active {
 		.mycomp__cell--rank    { flex: 0.8 1 0; width: auto; min-width: 56px; }
 		.mycomp__cell--status  { flex: 1 1 0; width: auto; min-width: 80px; }
 		.mycomp__cell--action  { flex: 1 1 0; width: auto; min-width: 64px; }
+	}
+}
+
+/* --- My created tournaments --------------------------------------------------
+   Figma: Atorit Website / "مسابقات ایجاد شده من" (Desktop 1080px table + Mobile
+   game cards, dark + light). Bordered row cards, stats strip, status switch.
+   ------------------------------------------------------------------------ */
+.mycomp--created {
+	--mc-prize: #7A6D28;
+	--mc-track: var(--su-badge-bg);
+	--mc-primary: #F10039;
+	--mc-secondary: #00B442;
+
+	.mycomp__card {
+		gap: 8px;
+		padding: 16px 0 0;
+		border-radius: 0;
+		background: none;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+
+	/* Title: "N مسابقه | عنوان" on the right, search on the left */
+	/* Figma "Semibold" is the variable font at weight 450, "Bold" at 600 */
+	.mycomp__title-text,
+	.mycomp__toggle,
+	.mycomp__badge {
+		font-weight: 450;
+	}
+
+	.mycomp__title-right {
+		gap: 8px;
+	}
+
+	.mycomp__title-count {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 14px;
+		font-weight: 325;
+		line-height: 20px;
+		color: var(--more-color);
+		white-space: nowrap;
+
+		&::before {
+			content: '';
+			width: 0;
+			height: 19px;
+			border-right: 1px solid var(--border-color-hard);
+		}
+	}
+
+	/* Stats strip + status switch share one row (16px below: table header) */
+	.mycomp__top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 8px;
+	}
+
+	.mycomp__stats {
+		flex: 1 1 0;
+		min-width: 340px;
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		min-width: 0;
+		border-radius: 16px;
+		background: var(--glass-bg);
+	}
+
+	.mycomp__stat {
+		flex: 1 0 0;
+		display: flex;
+		align-items: center;
+		justify-content: flex-start;
+		gap: 8px;
+		min-width: 0;
+		padding: 8px;
+	}
+
+	.mycomp__stat-badge {
+		flex: 0 0 24px;
+		width: 24px;
+		height: 24px;
+		border-radius: 120px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		background: rgba(241, 0, 57, 0.15);
+
+		img {
+			display: block;
+			width: 12px;
+			height: 12px;
+		}
+
+		&--plain {
+			background: none;
+
+			img {
+				width: 24px;
+				height: 24px;
+			}
+		}
+	}
+
+	.mycomp__stat-text {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-width: 0;
+		color: var(--mc-text);
+		text-align: center;
+		white-space: nowrap;
+	}
+
+	.mycomp__stat-value {
+		font-size: 16px;
+		font-weight: 600;
+		line-height: 24px;
+	}
+
+	.mycomp__stat-label {
+		font-size: 12px;
+		font-weight: 450;
+		line-height: 18px;
+	}
+
+	.mycomp__switch {
+		flex: 0 1 auto;
+		max-width: 100%;
+		justify-content: flex-start;
+		margin: 0;
+	}
+
+	/* Figma nests a second 8.96px-padded "Toggle" in the four left-hand tabs,
+	   which makes them 17.93px per side instead of 8.96px */
+	.mycomp__toggle:nth-child(n+4) {
+		padding-right: 17.93px;
+		padding-left: 17.93px;
+	}
+
+	/* Table header: 16px below the strip, brand tint */
+	.mycomp__table-list {
+		gap: 8px;
+	}
+
+	.mycomp__head {
+		justify-content: flex-start;
+		min-height: 40px;
+		padding: 0 8px;
+		margin-top: 8px;
+		border-radius: 12px;
+		overflow: hidden;
+		background: rgba(241, 0, 57, 0.15);
+	}
+
+	.mycomp__row {
+		justify-content: flex-start;
+		min-height: 120px;
+		padding: 16px 12px;
+		/* Figma strokes sit inside the 120px row, so draw the border with an inset shadow */
+		border: 0;
+		box-shadow: inset 0 0 0 1px var(--border-color-hard);
+		border-radius: 12px;
+		overflow: hidden;
+	}
+
+	.mycomp__head .mycomp__cell,
+	.mycomp__row .mycomp__cell {
+		height: auto;
+		padding: 10px;
+		justify-content: flex-start;
+		font-weight: 325;
+		color: var(--text-subtle);
+	}
+
+	.mycomp__head .mycomp__cell {
+		min-height: 40px;
+		font-weight: 450;
+		color: var(--more-color);
+	}
+
+	/* Column widths — RTL reading order: name / status / capacity / time / prize / action */
+	.mycomp__cell--name    { flex: 0 1 323px; width: 323px; }
+	.mycomp__cell--status  { flex: 0 1 158px; width: 158px; }
+	.mycomp__cell--members { flex: 0 1 166px; width: 166px; }
+	.mycomp__cell--date    { flex: 0 1 147px; width: 147px; }
+	.mycomp__cell--prize   { flex: 0 1 146px; width: 146px; }
+	.mycomp__cell--action  { flex: 1 1 0; width: auto; min-width: 0; justify-content: flex-end; }
+
+	.mycomp__head .mycomp__cell--members { padding-right: 0; padding-left: 0; }
+	.mycomp__row .mycomp__cell--members  { padding: 0; }
+	.mycomp__row .mycomp__cell--action   { padding-right: 10px; padding-left: 0; }
+	.mycomp__head .mycomp__cell--action  { padding: 10px 16px; }
+
+	.mycomp__row .mycomp__cell--name,
+	.mycomp__row .mycomp__cell--prize,
+	.mycomp__row .mycomp__cell--date {
+		overflow: visible;
+		align-items: flex-start;
+	}
+
+	.mycomp__row .mycomp__cell--name {
+		gap: 8px;
+		align-items: center;
+		color: var(--mc-text);
+	}
+
+	.mycomp__row .mycomp__cell--status {
+		height: 40px;
+		min-height: 40px;
+	}
+
+	.mycomp__cover {
+		flex: 0 0 68px;
+		width: 68px;
+		height: 68px;
+		border-radius: 13.6px;
+		background: #D9D9D9;
+		overflow: hidden;
+
+		img {
+			display: block;
+			width: 68px;
+			height: 68px;
+			object-fit: cover;
+		}
+	}
+
+	.mycomp__name-text {
+		display: flex;
+		flex: 1 1 0;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		min-width: 0;
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	.mycomp__name-title,
+	.mycomp__name-game,
+	.mycomp__name-type {
+		display: block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.mycomp__name-title { color: var(--mc-text); }
+	.mycomp__name-game  { color: var(--text-subtle); }
+	.mycomp__name-type  { color: var(--more-color); }
+
+	/* Mask icons (take the text colour so they follow the theme) */
+	.mycomp__ico {
+		flex: 0 0 16px;
+		width: 16px;
+		height: 16px;
+		background-color: currentColor;
+		-webkit-mask: var(--ico) center / contain no-repeat;
+		mask: var(--ico) center / contain no-repeat;
+	}
+
+	/* Prize / date: icon on the right, two stacked lines on its left */
+	.mycomp__stack {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+		font-size: 14px;
+		line-height: 20px;
+		white-space: nowrap;
+	}
+
+	.mycomp__row .mycomp__cell--prize,
+	.mycomp__row .mycomp__cell--date {
+		gap: 4px;
+		align-items: flex-start;
+	}
+
+	.mycomp__prize-value { color: var(--mc-prize); }
+	.mycomp__prize-unit  { color: var(--more-color); }
+	.mycomp__row .mycomp__cell--prize .mycomp__ico { color: var(--mc-prize); }
+	.mycomp__row .mycomp__cell--date .mycomp__ico  { color: var(--more-color); }
+
+	/* Capacity: count on top, progress below */
+	.mycomp__row .mycomp__cell--members {
+		flex-direction: column;
+		align-items: stretch;
+		justify-content: center;
+		height: 38px;
+		align-self: center;
+	}
+
+	.mycomp__count {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		color: var(--text-subtle);
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	.mycomp__progress {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		padding: 4px;
+	}
+
+	.mycomp__progress-track {
+		display: block;
+		height: 10px;
+		border-radius: 117.647px;
+		background: var(--mc-track);
+		overflow: hidden;
+	}
+
+	.mycomp__progress-fill {
+		display: block;
+		height: 100%;
+		border-radius: 117.647px;
+		background: var(--mc-secondary);
+	}
+
+	/* Status badge: 14px in this table */
+	.mycomp__row .mycomp__badge {
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	/* Manage button (green gradient) */
+	.mycomp__manage {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		height: 32px;
+		padding: 0 12px 0 8px;
+		border-radius: 8px;
+		overflow: hidden;
+		background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+		box-shadow: 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
+		color: #FFFFFF;
+		font-size: 12px;
+		font-weight: 450;
+		line-height: 18px;
+		white-space: nowrap;
+		transition: filter .2s ease-in-out;
+
+		img {
+			display: block;
+			width: 16px;
+			height: 16px;
+		}
+
+		&:hover,
+		&:focus-visible {
+			color: #FFFFFF;
+			text-decoration: none;
+			filter: brightness(1.12);
+			outline: none;
+		}
+
+		&:active {
+			filter: brightness(.92);
+		}
+	}
+
+	.mycomp__row .mycomp__cell a.mycomp__manage:hover {
+		color: #FFFFFF;
+	}
+
+	.mycomp__name-title:hover,
+	.mycomp__name-game:hover {
+		color: var(--mc-primary);
+	}
+
+	.mycomp__pagination {
+		margin-top: 32px;
+	}
+
+	/* Mobile game cards are hidden on desktop */
+	.mycomp__cards {
+		display: none;
+	}
+}
+
+/* Dark: gold trophy / prize */
+body:not(.light-mode) .mycomp--created {
+	--mc-prize: #F0DC7A;
+}
+
+/* Light: "تومان" aligns to the left of the prize value in the design */
+body.light-mode .mycomp--created .mycomp__prize-unit {
+	align-self: flex-end;
+}
+
+/* Mobile — game cards instead of the table */
+@media (max-width: 767.98px) {
+	.mycomp--created {
+		.mycomp__card {
+			padding: 16px 0 0;
+			gap: 8px;
+		}
+
+		.mycomp__title {
+			margin: 0;
+		}
+
+		.mycomp__title-count,
+		.mycomp__stats {
+			display: none;
+		}
+
+		.mycomp__top {
+			margin: 0;
+		}
+
+		.mycomp__switch {
+			display: flex;
+			margin: 0;
+		}
+
+		.mycomp__top {
+			display: none;
+
+			&.is-open {
+				display: flex;
+			}
+		}
+
+		.mycomp__table-list {
+			display: none;
+		}
+
+		.mycomp__cards {
+			display: flex;
+			flex-direction: column;
+			gap: 12px;
+			margin: 0;
+			padding: 0;
+			list-style: none;
+		}
+
+		.mycomp__pagination {
+			margin-top: 20px;
+		}
+	}
+}
+
+.mycomp__gcard {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	border: 0.547px solid var(--dl-card-border, #D5D7DA);
+	border-radius: 13.125px;
+	background: var(--menu-item-bg, #FAFAFA);
+	overflow: hidden;
+
+	&__cover {
+		position: relative;
+		display: block;
+		flex: 0 0 156px;
+		height: 156px;
+		overflow: hidden;
+
+		img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 0;
+			background: linear-gradient(180deg, rgba(241, 0, 57, 0.18) 0.996%, rgba(0, 0, 0, 0.3) 100%);
+		}
+	}
+
+	&__tag {
+		position: absolute;
+		z-index: 1;
+		top: 5.62px;
+		right: 6px;
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		padding: 0 8px;
+		border-radius: 8px;
+		background: var(--glass-bg);
+		color: #FFFFFF;
+		font-size: 10px;
+		font-weight: 800;
+		line-height: 18px;
+
+		img {
+			display: block;
+			width: 12px;
+			height: 12px;
+		}
+	}
+
+	&__head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 8px;
+		padding: 0 8px;
+	}
+
+	&__title {
+		display: block;
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 14px;
+		font-weight: 450;
+		line-height: 20px;
+		color: var(--mc-text);
+
+		&:hover {
+			color: var(--mc-text);
+			text-decoration: none;
+		}
+	}
+
+	&__badge {
+		display: flex;
+		margin: 0 10px;
+	}
+
+	&__badge .mycomp__badge {
+		font-size: 12px;
+		line-height: 18px;
+	}
+
+	&__progress {
+		display: flex;
+		align-items: center;
+		height: 40px;
+		padding: 0 4px 0 8px;
+	}
+
+	&__progress .mycomp__progress-track {
+		flex: 1 1 0;
+		height: 10px;
+		border-radius: 117.647px;
+		background: var(--su-badge-bg);
+		overflow: hidden;
+	}
+
+	&__progress .mycomp__progress-fill {
+		display: block;
+		height: 100%;
+		border-radius: 117.647px;
+		background: #00B442;
+	}
+
+	&__info {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0 8px;
+		color: var(--text-subtle);
+	}
+
+	&__meta {
+		display: inline-flex;
+		align-items: center;
+		gap: 4px;
+		font-size: 12px;
+		font-weight: 450;
+		line-height: 18px;
+
+		&--people {
+			gap: 4.375px;
+			font-weight: 325;
+			line-height: 19px;
+		}
+	}
+
+	&__ico {
+		position: relative;
+		flex: 0 0 16px;
+		width: 16px;
+		height: 16px;
+		background-color: currentColor;
+		-webkit-mask: var(--ico) center / contain no-repeat;
+		mask: var(--ico) center / contain no-repeat;
+	}
+
+	&__game-ico {
+		flex: 0 0 13.73px;
+		width: 13.73px;
+		height: 13.73px;
+		margin: 0 1.31px;
+		background-color: currentColor;
+		-webkit-mask: var(--ico) center / contain no-repeat;
+		mask: var(--ico) center / contain no-repeat;
+	}
+
+	&__foot {
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		padding: 8px;
+		background: var(--menu-item-bg, #FAFAFA);
+	}
+
+	&__row {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: 14px;
+		line-height: 20px;
+	}
+
+	&__date {
+		font-weight: 325;
+		color: var(--text-subtle);
+	}
+
+	&__type {
+		font-weight: 450;
+		color: #F10039;
+	}
+
+	&__manage {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		box-sizing: border-box;
+		width: 100%;
+		height: 44px;
+		padding: 0 20px 0 24px;
+		border: 2px solid #B86E9F;
+		border-radius: 12px;
+		overflow: hidden;
+		background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+		box-shadow: 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
+		color: #FFFFFF;
+		font-size: 16px;
+		font-weight: 450;
+		line-height: 1.22;
+		white-space: nowrap;
+
+		img {
+			display: block;
+			width: 20px;
+			height: 20px;
+		}
+
+		&:hover,
+		&:focus-visible {
+			color: #FFFFFF;
+			text-decoration: none;
+			filter: brightness(1.12);
+			outline: none;
+		}
+
+		&:active {
+			filter: brightness(.92);
+		}
 	}
 }

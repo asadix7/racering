@@ -100,7 +100,7 @@
                         <div class="acs-field acs-field--wide">
                             <span class="acs-field__label">جنسیت</span>
                             <div class="acs-select">
-                                <select class="acs-select__native" name="gender">
+                                <select class="acs-select__native" name="gender" @if($user->change_gender) disabled @endif>
                                     @foreach (config('app.genders') as $genderId => $gender)
                                         <option value="{{ $genderId }}" {{ (int) old('gender', $user->gender) === $genderId ? 'selected' : '' }}>{{ $gender['name'] }}</option>
                                     @endforeach

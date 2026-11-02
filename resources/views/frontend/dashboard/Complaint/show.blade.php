@@ -159,6 +159,35 @@
                 $more.attr('aria-expanded', 'false');
             });
 
+            // custom dropdown replaces the native <select> popup
+            var $select = $('#cmp-status');
+            var $wrap = $select.closest('.cmp-chat__select');
+            var $list = $('<ul class="cmp-chat__options" role="listbox"></ul>');
+            var $toggle = $('<button type="button" class="cmp-chat__select-btn" aria-haspopup="listbox" aria-expanded="false"></button>');
+            $select.find('option').each(function () {
+                $('<li role="option" class="cmp-chat__option"></li>').text($(this).text()).attr('data-value', this.value)
+                    .toggleClass('is-selected', this.selected).appendTo($list);
+            });
+            $toggle.text($select.find('option:selected').text()).prop('disabled', $select.prop('disabled'));
+            $wrap.addClass('is-custom').append($toggle, $list);
+            $toggle.on('click', function (e) {
+                e.stopPropagation();
+                var open = $wrap.toggleClass('is-open').hasClass('is-open');
+                $toggle.attr('aria-expanded', open ? 'true' : 'false');
+            });
+            $list.on('click', '.cmp-chat__option', function () {
+                $list.children().removeClass('is-selected');
+                $(this).addClass('is-selected');
+                $toggle.text($(this).text());
+                $select.val($(this).attr('data-value')).trigger('change');
+                $wrap.removeClass('is-open');
+                $toggle.attr('aria-expanded', 'false');
+            });
+            $(document).on('click', function () {
+                $wrap.removeClass('is-open');
+                $toggle.attr('aria-expanded', 'false');
+            });
+
             // a new status is saved together with the next message
             $('#cmp-status').on('change', function () {
                 $('#cmp-message').attr('placeholder', 'برای ثبت وضعیت، پیامی بنویسید...').trigger('focus');

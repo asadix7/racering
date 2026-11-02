@@ -1387,11 +1387,11 @@ body.light-mode .dl-awards__summary-row dt { color: #535862; }
 
 // ---------- Glass dropdowns (mirrors the notifications type filter) ----------
 .dl-awards {
-    --aw-menu-bg: rgba(30, 32, 38, 0.55);
+    --aw-menu-bg: rgba(30, 32, 38, 0.97);
     --aw-menu-hover: rgba(255, 255, 255, 0.1);
 
     body.light-mode & {
-        --aw-menu-bg: rgba(255, 255, 255, 0.7);
+        --aw-menu-bg: rgba(255, 255, 255, 0.97);
         --aw-menu-hover: rgba(24, 29, 39, 0.06);
     }
 }
