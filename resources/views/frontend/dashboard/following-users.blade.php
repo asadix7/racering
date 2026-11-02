@@ -1,127 +1,101 @@
 @inject('requestData', 'Illuminate\Http\Request')
 @extends('frontend.dashboard.layouts.master')
 @section('title','دوستان من')
+@section('body-class','dl-layout dl-wide')
 @section('content')
-    <style>
-        .tab-title__item{
-            font-weight: bold;
-            margin-left: 29px;
-
-        }
-        .tab-title .active{
-            /*border-bottom: 2px solid #dd293f;*/
-            color: #dd293f;
-        }
-        .message-body__header{
-            font-size: 14px;
-            font-weight: 700;
-            margin-left: 29px;
-            padding-bottom: 32px;
-            transition: all .3s ease-in;
-            color: #959ea6;
-            font-weight: 700;
-        }
-
-
-    </style>
-    <div class="favorite-matches-body">
-
-        <div class="message-body__header">
-            <div class="message-body__header-title">دوستان من</div>
-            <div class="message-body__header-tabs" style=" flex-grow: 1;  margin-right: 49px;">
-                <div class="tab-title" style=" align-items: center;  cursor: pointer;  display: flex; justify-content: flex-start;">
-                    <div class="tab-title__item {{ $requestData->get('type')==0  ?  "active" : "" }}  "  >
-                        <a href="{{route('dashboard.followings', ['type' => 0])}}">دنبال شده ها  </a>
-                    </div>
-                    <div class="tab-title__item {{ $requestData->get('type')==1  ?  "active" : "" }}"   >
-                        <a href="{{route('dashboard.followings', ['type' => 1])}}">دنبال شونده ها  </a>
-                    </div>
-                </div>
-            </div>
-            <div class="message-body__header-search">
-
-                <form action="">
-                    <input type="hidden" value="{{ $requestData->get('type') ?? 0 }}" name="type">
-                    <label>
-                        <input class="message-search__input font-weight-bold" value="{{$requestData->get('s') ?? "" }}" name="s" type="search" placeholder="جستجو">
-                    </label>
-                    <button class="message-search__button bg-transparent" type="submit"><span class="icon-search"></span></button>
-                </form>
-
-            </div>
+    @php $type = (int) $requestData->get('type', 0); @endphp
+    <div class="dl-page dl-friends">
+        <div class="dl-title">
+            <h4 class="dl-title__text dl-friends__title">
+                <span class="dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/dl-profile-2user.svg') }}')"></span>
+                دوستان من
+            </h4>
+            <form class="dl-search" id="dlFriendSearchForm">
+                <input type="search" class="dl-search__input" id="dlFriendSearch" name="s" value="{{ $requestData->get('s', '') }}" placeholder="جستجو" aria-label="جستجو در دوستان">
+                <button type="submit" class="dl-icon-btn" aria-label="جستجو" id="dlFriendSearchBtn">
+                    <span class="dl-ico" style="--ico:url('{{ asset('assets/img/icons/dl-search-normal.svg') }}')"></span>
+                </button>
+            </form>
         </div>
 
-        <div class="favorite-matches-body__main following-users-body__main"></div>
-        <div class="favorite-matches-body__pagination"></div>
+        <div class="dl-switch" role="tablist">
+            <a class="dl-switch__item {{ $type === 0 ? 'active' : '' }}" href="{{ route('dashboard.followings', ['type' => 0]) }}" role="tab" aria-selected="{{ $type === 0 ? 'true' : 'false' }}">دنبال شده ها</a>
+            <a class="dl-switch__item {{ $type === 1 ? 'active' : '' }}" href="{{ route('dashboard.followings', ['type' => 1]) }}" role="tab" aria-selected="{{ $type === 1 ? 'true' : 'false' }}">دنبال شونده ها</a>
+        </div>
+
+        <div class="dl-friends__body" id="dlFriendBody">
+            <div class="dl-friends__grid" id="dlFriendGrid"></div>
+            <div class="dl-table__empty" id="dlFriendEmpty" hidden>{{ $type === 1 ? 'کسی شما را دنبال نمی کند' : 'کسی را دنبال نکرده اید' }}</div>
+            <div class="dl-pager" id="dlFriendPager"></div>
+        </div>
     </div>
+
+    @include('frontend.dashboard.partials.dl-confirm-modal')
 @endsection
 @section('script')
+    @include('frontend.dashboard.partials.dl-pager-script')
     <script>
-        let followingData = {'page': 1}
-        $(document).ready(function(){
-            ajaxFollowings();
-        });
+        var friendData = {page: 1, type: {{ $type }}, s: @json($requestData->get('s', ''))};
 
-        $(document).on('click','.favorite-matches-body__pagination li[data-page]',function(){
-            //Paginate Followings
-            $('.favorite-matches-body').addClass('loading');
-            followingData.page = $(this).data('page');
-            ajaxFollowings();
-        }).on('click','.unfollowEvent, .toggleFollowEvent',function (){
-            $('.favorite-matches-body').addClass('loading');
-            ajaxFollowings();
-        });
-
-        function ajaxFollowings(){
-
-            followingData.type = {{$requestData->get('type') ?? 0 }} ;
-            followingData.s = "{{$requestData->get('s',"") }}"
-
-
-            ajaxLoadingTab(`.favorite-matches-body__main`);
+        function loadFriends() {
+            var $body = $('#dlFriendBody').addClass('loading');
             $.ajax({
-                url: `{{route('dashboard.followings.ajax')}}`,
-                type: "GET",
-                data: followingData,
-                success: function (response){
-                    let html = '';
-                    if (response.users.length > 0){
-                        response.users.forEach(function(user){
-                            html += `<div class="rankings-game-item">
-                                        <span class="rankings-game-item__like toggleFollowEvent active" data-type="${response.type}" data-id="${user.id}"><i class="icon-heart1"></i></span>
-                                        <div class="rankings-game-item__pic">
-                                            <a href="${user.url}"><img src="${user.avatar}" alt="${user.displayName}" onerror="this.src='/assets/img/default.jpg'"></a>
-                                        </div>
-                                        <div class="rankings-game-item__title">
-                                            <a href="${user.url}">${user.displayName}</a>
-                                            <a href="${user.url}">${user.username}@</a>
-                                        </div>
-                                        <p>${user.status ?? ''}<p>
-                                        <div class="rankings-game-item__more">
-                                        <a href="${user.url}">مشاهده پروفایل</a>
-                                    </div>
-                                </div>`;
-                        });
-                        generatePagination('.favorite-matches-body__pagination',response.currentPage,response.perPage,response.countAll);
-                        $(`.favorite-matches-body__main`).html(html);
-                        $(`.favorite-header__left`).html(`<span>حذف همه</span><span class="icon icon-trash"></span>`);
-                    }else {
-                        if(followingData.page > 1){
-                            followingData.page = 1;
-                            ajaxFollowings();
-                        }else {
-                            $(`.favorite-matches-body__main`).html($('.empty-container').html());
-                            $(`.favorite-header__left`).html('');
-                            $(`.favorite-matches-body__pagination`).html('');
-                        }
+                url: `{{ route('dashboard.followings.ajax') }}`,
+                type: 'GET',
+                data: friendData,
+                success: function (response) {
+                    // the last card of a page was removed: step back a page
+                    if (!response.html && friendData.page > 1) {
+                        friendData.page--;
+                        return loadFriends();
                     }
-                    $('.favorite-matches-body').removeClass('loading');
+                    $('#dlFriendGrid').html(response.html);
+                    $('#dlFriendEmpty').prop('hidden', !!response.html);
+                    window.dlPagination('#dlFriendPager', response.currentPage, response.perPage, response.countAll);
                 },
-                error: function (xhr){
-                    showError(xhr.status);
-                    $('.favorite-matches-body').removeClass('loading');
-                }
+                error: function (xhr) { showError(xhr.status); },
+                complete: function () { $body.removeClass('loading'); }
             });
         }
+
+        function friendAction(url, data) {
+            data._token = $('meta[name=csrf-token]').attr('content');
+            $.post(url, data, function (response) {
+                showDashToast(response.ok ? 'success' : 'error', response.msg);
+                if (response.ok) loadFriends();
+            }).fail(function (xhr) { showError(xhr.status); });
+        }
+
+        $(function () { loadFriends(); });
+
+        $(document).on('click', '#dlFriendPager li[data-page]:not(.disabled)', function () {
+            friendData.page = $(this).data('page');
+            loadFriends();
+        }).on('click', '.dl-friend-unfollow', function () {
+            var data = {type: $(this).data('type'), id: $(this).data('id')};
+            window.dlConfirm({
+                text: 'آیا از لغو دنبال کردن ' + $(this).data('name') + ' مطمئنید؟',
+                onConfirm: function () { friendAction(`{{ route('api.unfollow') }}`, data); }
+            });
+        }).on('click', '.dl-friend-remove', function () {
+            var data = {id: $(this).data('id')};
+            window.dlConfirm({
+                text: 'آیا از حذف ' + $(this).data('name') + ' از دنبال شونده ها مطمئنید؟',
+                onConfirm: function () { friendAction(`{{ route('dashboard.followers.remove') }}`, data); }
+            });
+        });
+
+        // first click opens the search field, the next one (or Enter) searches
+        $('#dlFriendSearchForm').on('submit', function (e) {
+            e.preventDefault();
+            var $input = $('#dlFriendSearch');
+            if (!$(this).hasClass('is-open') && !$input.val()) {
+                $(this).addClass('is-open');
+                return $input.trigger('focus');
+            }
+            friendData.s = $input.val().trim();
+            friendData.page = 1;
+            loadFriends();
+        });
     </script>
 @endsection

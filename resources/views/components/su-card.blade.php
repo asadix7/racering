@@ -3,9 +3,10 @@
     'isFollowing' => false,
     'primaryGame' => null,
     'placement' => null,
+    'action' => null,
 ])
 
-<div class="su-card">
+<div {{ $attributes->merge(['class' => 'su-card']) }}>
     <div class="su-card__avatar">
         <img src="{{ $user->avatar() ?? '/assets/img/default.jpg' }}"
              onerror="this.src='/assets/img/default.jpg'"
@@ -32,11 +33,15 @@
     </div>
 
     <div class="su-card__btn-wrap">
-        <button type="button"
-                class="su-card__follow-btn {{ $isFollowing ? 'is-following' : '' }}"
-                data-user-id="{{ $user->id }}"
-                data-following="{{ $isFollowing ? '1' : '0' }}">
-            {{ $isFollowing ? 'دنبال می‌کنید' : 'دنبال کردن' }}
-        </button>
+        @if($action)
+            {{ $action }}
+        @else
+            <button type="button"
+                    class="su-card__follow-btn {{ $isFollowing ? 'is-following' : '' }}"
+                    data-user-id="{{ $user->id }}"
+                    data-following="{{ $isFollowing ? '1' : '0' }}">
+                {{ $isFollowing ? 'دنبال می‌کنید' : 'دنبال کردن' }}
+            </button>
+        @endif
     </div>
 </div>

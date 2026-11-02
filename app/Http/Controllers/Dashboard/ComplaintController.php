@@ -88,6 +88,8 @@ class ComplaintController extends Controller
 
         //getMorphTypeOfName
 
+        $updatedAt = $ticket->messages()->latest()->first()->created_at;
+        $game      = $competition->game();
 
         return [
             'nameWithLink'         => $senderData->displayNameWithlink(),
@@ -97,7 +99,39 @@ class ComplaintController extends Controller
             'complaintID'          => $row->id,
             'complaintStatus'      => ComplaintStatus::getStatusName($row->status),
             'url'                  => route('dashboard.complaints.show', $row->id),
-            'lastUpdate'           => PdateFormat($ticket->messages()->latest()->first()->created_at),
+            'lastUpdate'           => PdateFormat($updatedAt),
+
+            // plain fields for the redesigned protests table
+            'statusId'    => (int) $row->status,
+            'competition' => [
+                'title' => $competition->title,
+                'url'   => $competition->url(),
+                'image' => $game ? (string) (getImage($game->gamePictures, 0, 'sm-thumb') ?: '') : '',
+                'game'  => $game ? $game->name() : '',
+            ],
+            'requester'   => [
+                'name'   => $senderData->displayName(false),
+                'avatar' => $senderData->avatar(),
+            ],
+            'host'        => $this->matchSide($matchable, 'host'),
+            'guest'       => $this->matchSide($matchable, 'guest'),
+            'updatedDate' => verta($updatedAt)->format('Y/n/j'),
+            'updatedTime' => verta($updatedAt)->format('H:i'),
+        ];
+    }
+
+    private function matchSide($matchable, string $side): ?array
+    {
+        if (is_null($matchable) || !($side === 'host' ? $matchable->has_host() : $matchable->has_guest())) {
+            return null;
+        }
+        $participant = $matchable->{$side}()->first();
+        $player      = optional($participant)->participant;
+
+        return [
+            'name'   => $participant ? $participant->displayName(false) : '',
+            'avatar' => $player && method_exists($player, 'avatar') ? $player->avatar() : asset('assets/img/default.jpg'),
+            'score'  => (int) $matchable->{$side . '_score'},
         ];
     }
 
@@ -180,11 +214,14 @@ class ComplaintController extends Controller
 
         if ($this->isCompetitionOwner($ComplaintRow, $this->user)) {
             $ticketStatus = TicketStatus::ANSWER;
-            if (!$this->canOwnerChangeStatus($ComplaintRow)) {
+            if (!$this->canOwnerChangeStatus($ComplaintRow) || is_null($complaintStatus)) {
                 $complaintStatus = $ComplaintRow->status;
             }
         } elseif ($complaintStatus > 0 && $this->canRequestToAdmin($ComplaintRow)) {
             $complaintStatus = ComplaintStatus::ADMIN_CHECK->value;
+        } else {
+            // the complainant and the opponent can only escalate to the admin, never set a verdict
+            $complaintStatus = $ComplaintRow->status;
         }
 
         $this->complaintService->changeComplaintStatus($ComplaintRow, $complaintStatus);

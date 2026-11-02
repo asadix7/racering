@@ -13,7 +13,9 @@
 
 .support-card,
 .support-modal-overlay,
-.ticket-chat {
+.ticket-chat,
+.cmp-card,
+.cmp-sheet {
     --st-text: var(--text-primary);
     --st-text-subtle: #CECFD2;
     --st-muted: #94979C;
@@ -34,7 +36,9 @@
 
 body.light-mode .support-card,
 body.light-mode .support-modal-overlay,
-body.light-mode .ticket-chat {
+body.light-mode .ticket-chat,
+body.light-mode .cmp-card,
+body.light-mode .cmp-sheet {
     --st-text-subtle: #414651;
     --st-muted: #535862;
     --st-quaternary: #717680;

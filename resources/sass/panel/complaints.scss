@@ -1,0 +1,779 @@
+// ── Protests (Figma: Atorit-Website 4671:258004 dark / 4671:258454 light list,
+//    4878:277912 / 4878:278066 chat). Table, search, badges, pagination and the chat body
+//    come from support.scss; the --st-* tokens are shared with it. ──
+
+@mixin cmp-icon($file, $size, $color: currentColor) {
+    display: block;
+    flex: 0 0 auto;
+    width: $size;
+    height: $size;
+    background-color: $color;
+    -webkit-mask: url('/assets/img/icons/#{$file}') center / contain no-repeat;
+    mask: url('/assets/img/icons/#{$file}') center / contain no-repeat;
+}
+
+.cmp-card,
+.cmp-sheet,
+.cmp-chat,
+.mt-overlay {
+    --cmp-switch-active-bg: #FFFFFF;
+    --cmp-text: #F7F7F7;
+    --cmp-switch-active-text: #000000;
+    --cmp-avatar-bg: #373A41;
+    --cmp-winner: #FDF300;
+    --cmp-glass: rgba(148, 151, 156, 0.1);
+    --cmp-icon: #85888E;
+    --cmp-divider: #22262F;
+    --cmp-sheet-bg: #0A0B0D;
+    --cmp-sheet-head: #13161B;
+    --cmp-handle: #373A41;
+    --cmp-menu-bg: rgba(30, 32, 38, 0.97);
+    --cmp-menu-hover: rgba(255, 255, 255, 0.1);
+    --cmp-scroll-thumb: rgba(133, 136, 142, 0.35);
+    --cmp-scroll-thumb-hover: rgba(133, 136, 142, 0.6);
+}
+
+body.light-mode .cmp-card,
+body.light-mode .cmp-sheet,
+body.light-mode .cmp-chat,
+body.light-mode .mt-overlay {
+    --cmp-switch-active-bg: #181D27;
+    --cmp-text: #181D27;
+    --cmp-switch-active-text: #FFFFFF;
+    --cmp-avatar-bg: #D5D7DA;
+    --cmp-winner: #067647;
+    --cmp-glass: rgba(65, 70, 81, 0.1);
+    --cmp-icon: #717680;
+    --cmp-divider: #E9EAEB;
+    --cmp-sheet-bg: #FFFFFF;
+    --cmp-sheet-head: #FAFAFA;
+    --cmp-handle: #E9EAEB;
+    --cmp-menu-bg: rgba(255, 255, 255, 0.97);
+    --cmp-menu-hover: rgba(24, 29, 39, 0.06);
+    --cmp-scroll-thumb: rgba(113, 118, 128, 0.35);
+    --cmp-scroll-thumb-hover: rgba(113, 118, 128, 0.6);
+}
+
+.support-badge--rejected { background: #F10039; }
+
+// ── List card ──
+.cmp-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    direction: rtl;
+    background: var(--post-card-bg, #f5f5f5);
+    -webkit-backdrop-filter: blur(80px);
+    backdrop-filter: blur(80px);
+    border-radius: 28px;
+    transition: opacity 0.2s;
+
+    &.is-loading { opacity: 0.6; }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 40px;
+    }
+
+    &__title-wrap {
+        display: flex;
+        align-items: center;
+    }
+
+    // Mobile only: toggles the status tabs
+    &__menu {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    &__menu-icon { @include cmp-icon('acs-menu.svg', 20px, var(--cmp-icon)); }
+
+    &__title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 450;
+        line-height: 28px;
+        color: var(--st-text-subtle);
+        text-align: right;
+        white-space: nowrap;
+    }
+}
+
+// ── Status tabs ──
+.cmp-switch {
+    display: flex;
+    align-items: center;
+    gap: 4.482px;
+    height: 42px;
+    padding: 4.482px;
+    border-radius: 12px;
+    background: var(--post-card-bg, #F5F5F5);
+
+    &__item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        padding: 4.482px 8.965px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        color: var(--cmp-text);
+        white-space: nowrap;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+
+        &:hover:not(.is-active) { background: var(--cmp-glass); }
+
+        &.is-active {
+            background: var(--cmp-switch-active-bg);
+            color: var(--cmp-switch-active-text);
+        }
+    }
+}
+
+// ── Table (extends .support-table) ──
+.cmp-table {
+    .support-table__header .support-table__cell { flex: 0 0 auto; }
+
+    &__row {
+        height: auto;
+        padding: 10px 8px;
+    }
+
+    .support-table__cell {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+
+    &__cell--competition { width: 252px; gap: 8px; }
+    &__cell--requester { width: 154px; gap: 8px; padding-block: 0; }
+    &__cell--players { justify-content: center; width: 272px; padding: 0 8px; }
+    &__cell--date { width: 106px; padding-block: 0; }
+    &__cell--status {
+        flex: 1 1 0 !important;
+        min-width: 0;
+        padding-block: 0;
+
+        // long admin statuses wrap instead of running into the actions column
+        .support-badge { white-space: normal; text-align: center; }
+    }
+    &__cell--actions { width: 120px; padding: 0 8px; }
+
+    &__thumb {
+        flex: 0 0 auto;
+        width: 68px;
+        height: 68px;
+        border-radius: 13.6px;
+        background: #D9D9D9;
+        object-fit: cover;
+    }
+
+    &__avatar {
+        flex: 0 0 auto;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__lines {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    &__title,
+    &__sub,
+    &__name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__title { font-size: 14px; line-height: 20px; color: var(--st-text); }
+    &__sub { font-size: 14px; line-height: 20px; color: var(--st-text-subtle); }
+    &__sub--mobile { display: none; }
+    &__name { font-size: 12px; line-height: 19px; color: var(--st-text); }
+}
+
+.cmp-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 104px;
+    min-width: 0;
+
+    &__avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--cmp-avatar-bg);
+        object-fit: cover;
+    }
+
+    &__name {
+        max-width: 100%;
+        overflow: hidden;
+        font-size: 12px;
+        line-height: 19px;
+        color: var(--st-text);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+.cmp-score {
+    flex: 0 0 auto;
+    width: 30px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+    color: var(--st-text);
+    text-align: center;
+    white-space: nowrap;
+
+    .is-winner { color: var(--cmp-winner); }
+}
+
+.cmp-date {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--st-text-subtle);
+    white-space: nowrap;
+
+    &__icon { @include cmp-icon('fin-calendar.svg', 16px); }
+
+    &__lines {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    &--inline &__lines { flex-direction: row; }
+}
+
+.cmp-view {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 8px;
+    border-radius: 8px;
+    background: var(--cmp-glass);
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    color: var(--st-text);
+    white-space: nowrap;
+    transition: background 0.2s;
+
+    // eye sits left of the label (RTL: after it)
+    &::after { content: ''; @include cmp-icon('support-eye.svg', 16px); }
+
+    &:hover { color: var(--st-text); background: var(--cmp-menu-hover); }
+}
+
+// ── Mobile details sheet ──
+.cmp-sheet {
+    position: fixed;
+    inset: 0;
+    z-index: 10000; // above the floating mobile nav, like .support-modal-overlay
+    display: none;
+    align-items: flex-end;
+    direction: rtl;
+    background: rgba(10, 11, 13, 0.5);
+    opacity: 0;
+    transition: opacity 0.3s;
+
+    &.is-visible { display: flex; }
+    &.show { opacity: 1; }
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        padding-bottom: env(safe-area-inset-bottom);
+        overflow: hidden;
+        border-radius: 20px 20px 0 0;
+        background: var(--cmp-sheet-bg);
+        box-shadow: 0 -4px 12.2px 0 rgba(255, 255, 255, 0.04);
+        transform: translateY(100%);
+        transition: transform 0.3s;
+    }
+
+    &.show &__panel { transform: none; }
+
+    &__handle {
+        display: block;
+        width: 52px;
+        height: 5px;
+        margin: 10px auto;
+        border-radius: 200px;
+        background: var(--cmp-handle);
+    }
+
+    &__title {
+        margin: 0 0 16px;
+        padding: 0 16px;
+        font-size: 16px;
+        font-weight: 450;
+        line-height: 24px;
+        color: var(--st-text);
+        text-align: right;
+    }
+
+    &__table { display: flex; }
+
+    &__labels {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        width: 157px;
+        padding-right: 8px;
+        background: var(--cmp-sheet-head);
+
+        span {
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 450;
+            line-height: 20px;
+            color: var(--st-muted);
+            white-space: nowrap;
+        }
+    }
+
+    &__values {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+
+        > span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 40px;
+            padding: 0 10px;
+            overflow: hidden;
+            font-size: 12px;
+            line-height: 19px;
+            color: var(--st-text);
+            white-space: nowrap;
+        }
+
+        > .cmp-date { gap: 4px; font-size: 14px; line-height: 20px; color: var(--st-text-subtle); }
+    }
+
+    &__thumb {
+        width: 36px;
+        height: 36px;
+        border-radius: 7.2px;
+        background: #D9D9D9;
+        object-fit: cover;
+    }
+
+    &__avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__values > &__players {
+        gap: 8px;
+        padding: 0 8px;
+
+        > span:not(.cmp-score) {
+            flex: 1 1 0;
+            min-width: 0;
+            overflow: hidden;
+            text-align: center;
+            text-overflow: ellipsis;
+        }
+    }
+}
+
+body.cmp-sheet-open { overflow: hidden; }
+
+// ── Chat header (extends .ticket-chat) ──
+.cmp-chat {
+    &__back::before {
+        -webkit-mask-image: url('/assets/img/icons/cmp-arrow-right.svg');
+        mask-image: url('/assets/img/icons/cmp-arrow-right.svg');
+        background-color: var(--cmp-icon);
+    }
+
+    &__name em,
+    &__chip em {
+        font-style: normal;
+        color: #F10039;
+    }
+
+    &__chip {
+        flex: 0 0 auto;
+        padding: 4px;
+        border-radius: 4px;
+        background: var(--cmp-glass);
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--st-text);
+        white-space: nowrap;
+
+        &--mobile { display: none; }
+    }
+
+    &__status {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+    }
+
+    &__status-label {
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--st-text-subtle);
+        white-space: nowrap;
+    }
+
+    &__select {
+        position: relative;
+        display: block;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            pointer-events: none;
+            @include cmp-icon('dl-arrow-down.svg', 24px, var(--st-text));
+        }
+
+        // native select stays in the DOM (form value) but is hidden once the custom dropdown is built
+        &.is-custom select { display: none; }
+        &.is-custom::after { display: none; }
+
+        select {
+            width: 176px;
+            height: 40px;
+            padding: 8px 16px 8px 40px;
+            border: 1px solid var(--chat-border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: var(--chat-3d-shadow);
+            -webkit-backdrop-filter: blur(40px);
+            backdrop-filter: blur(40px);
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 325;
+            line-height: 24px;
+            color: var(--st-text-subtle);
+            text-align: right;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+            outline: none;
+
+            &:focus-visible { border-color: #F10039; }
+            &:disabled { cursor: default; opacity: 0.7; }
+
+            option { background: var(--cmp-sheet-bg); color: var(--st-text); }
+        }
+    }
+
+    // custom status dropdown
+    &__select-btn {
+        position: relative;
+        width: 176px;
+        height: 40px;
+        padding: 8px 16px 8px 40px;
+        border: 1px solid var(--chat-border);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        color: var(--st-text-subtle);
+        text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        outline: none;
+
+        &::after {
+            content: '';
+            position: absolute;
+            top: 7px;
+            left: 8px;
+            @include cmp-icon('dl-arrow-down.svg', 24px, var(--st-text));
+            transition: transform 0.2s;
+        }
+
+        &:focus-visible { border-color: #F10039; }
+        &:disabled { cursor: default; opacity: 0.7; }
+    }
+
+    &__select.is-open &__select-btn::after { transform: rotate(180deg); }
+
+    &__options {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        z-index: 30;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 100%;
+        max-height: 240px;
+        margin: 0;
+        padding: 8px;
+        list-style: none;
+        overflow-y: auto;
+        border: 1px solid var(--chat-border);
+        border-radius: 16px;
+        background: var(--cmp-menu-bg);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+    }
+
+    &__select.is-open &__options { display: flex; }
+
+    &__option {
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        color: var(--st-text);
+        white-space: nowrap;
+        text-align: right;
+        cursor: pointer;
+        transition: background 0.2s;
+
+        &:hover { background: var(--cmp-menu-hover); }
+        &.is-selected { background: var(--cmp-switch-active-bg); color: var(--cmp-switch-active-text); }
+    }
+
+    &__more { position: relative; }
+
+    &__more-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+
+        &::before { content: ''; @include cmp-icon('cmp-more.svg', 20px, var(--st-text-subtle)); }
+    }
+
+    &__menu {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        z-index: 20;
+        display: none;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 150px;
+        margin: 0;
+        padding: 8px;
+        list-style: none;
+        border: 1px solid var(--chat-border);
+        border-radius: 16px;
+        background: var(--cmp-menu-bg);
+        box-shadow: var(--chat-3d-shadow);
+        -webkit-backdrop-filter: blur(40px);
+        backdrop-filter: blur(40px);
+
+        &.is-open { display: flex; }
+
+        a {
+            display: block;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 325;
+            line-height: 20px;
+            color: var(--st-text);
+            white-space: nowrap;
+            transition: background 0.2s;
+
+            &:hover { background: var(--cmp-menu-hover); color: var(--st-text); }
+        }
+    }
+}
+
+// ── Mobile ──
+@media (max-width: 1199px) {
+    .cmp-switch { height: auto; flex-wrap: wrap; }
+    .cmp-switch__item { height: 33px; }
+}
+
+@media (max-width: 768px) {
+    .cmp-card {
+        padding: 16px 0;
+
+        &__head { padding: 0 8px 0 16px; }
+        &__menu { display: flex; }
+        &__title { font-size: 16px; line-height: 24px; }
+    }
+
+    .cmp-switch {
+        display: none;
+        flex-wrap: wrap;
+        height: auto;
+        margin: 0 16px;
+
+        &.is-open { display: flex; }
+    }
+
+    .cmp-table {
+        .support-table__header,
+        .support-table__row { padding: 0 8px; }
+
+        &__row {
+            padding: 8px !important;
+            cursor: pointer;
+        }
+
+        &__cell--competition,
+        &__cell--players,
+        &__cell--date,
+        &__cell--actions { display: none !important; }
+
+        // the status column comes last (left) on mobile
+        &__cell--requester { order: 1; flex: 1 1 0 !important; width: auto; padding: 6px 10px; }
+        &__cell--status { order: 2; flex: 0 0 86px !important; padding: 0; }
+
+        &__row &__avatar { width: 40px; height: 40px; }
+        &__name { font-size: 14px; line-height: 20px; }
+        &__sub--mobile { display: block; font-size: 12px; line-height: 19px; }
+    }
+
+    .cmp-chat {
+        // Figma mobile chat header: 56px (6px 8px) incl. the 1px divider
+        &__header {
+            gap: 4px;
+            padding: 6px 8px 5px;
+            background: var(--post-card-bg, #f5f5f5);
+            border-bottom: 1px solid var(--cmp-divider);
+        }
+
+        &__info { gap: 4px; align-items: flex-start; }
+
+        // Figma mobile messages: 8px apart, 44px avatars always on the right, image bubble spans the column
+        .ticket-chat__messages { gap: 8px; }
+
+        .chat-msg {
+            &--continued { margin-top: 0; }
+
+            &--theirs {
+                flex-direction: row;
+                gap: 8px;
+            }
+
+            &--theirs .chat-msg__body { align-items: flex-start; gap: 10px; }
+            &--mine .chat-msg__body { align-items: flex-start; gap: 8px; }
+
+            &__avatar { width: 44px; height: 44px; }
+            &__body { flex: 1 1 0; max-width: calc(100% - 52px); }
+        }
+
+        .chat-bubble--image {
+            width: 100%;
+            height: 286px;
+        }
+
+        &__name {
+            max-width: 147px;
+            overflow: hidden;
+            font-size: 12px;
+            line-height: 18px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &__chip { display: none; }
+
+        &__chip--mobile {
+            display: block;
+            font-size: 11px;
+            line-height: 14px;
+        }
+
+        &__status-label { display: none; }
+
+        &__select-btn {
+            width: 132px;
+            height: 36px;
+            padding: 8px 8px 8px 32px;
+            font-size: 14px;
+            line-height: 20px;
+
+            &::after { top: 9px; left: 8px; width: 16px; height: 16px; }
+        }
+
+        &__select {
+            &::after { top: 10px; width: 16px; height: 16px; }
+
+            select {
+                width: 132px;
+                height: 36px;
+                padding: 8px 8px 8px 32px;
+                font-size: 14px;
+                line-height: 20px;
+            }
+        }
+    }
+}
+
+// ── Thin themed scrollbars (chat + status dropdown) ──
+.cmp-chat .ticket-chat__messages,
+.cmp-chat__options {
+    scrollbar-width: thin;
+    scrollbar-color: var(--cmp-scroll-thumb) transparent;
+
+    &::-webkit-scrollbar { width: 6px; }
+    &::-webkit-scrollbar-track { background: transparent; }
+    &::-webkit-scrollbar-thumb {
+        border-radius: 6px;
+        background: var(--cmp-scroll-thumb);
+
+        &:hover { background: var(--cmp-scroll-thumb-hover); }
+    }
+}

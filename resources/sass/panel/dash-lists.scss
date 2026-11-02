@@ -1387,11 +1387,11 @@ body.light-mode .dl-awards__summary-row dt { color: #535862; }
 
 // ---------- Glass dropdowns (mirrors the notifications type filter) ----------
 .dl-awards {
-    --aw-menu-bg: rgba(30, 32, 38, 0.55);
+    --aw-menu-bg: rgba(30, 32, 38, 0.97);
     --aw-menu-hover: rgba(255, 255, 255, 0.1);
 
     body.light-mode & {
-        --aw-menu-bg: rgba(255, 255, 255, 0.7);
+        --aw-menu-bg: rgba(255, 255, 255, 0.97);
         --aw-menu-hover: rgba(24, 29, 39, 0.06);
     }
 }
@@ -1524,6 +1524,45 @@ body.light-mode .dl-awards__summary-row dt { color: #535862; }
 }
 
 
+// ---------- My friends (followings / followers) — reuses <x-su-card> ----------
+.dl-friends {
+    .dl-title { margin-bottom: 16px; }
+    .dl-switch { margin-bottom: 32px; }
+
+    .dl-pager { margin-top: 32px; padding-top: 0; border-top: 0; min-height: 0; }
+}
+
+.dl-friends__title { font-size: 20px; line-height: 30px; }
+
+.dl-friends__body {
+    transition: opacity 0.2s ease;
+
+    &.loading { opacity: 0.6; pointer-events: none; }
+}
+
+.dl-friends__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 242.667px);
+    gap: 32px 24px;
+
+    &:empty { display: none; }
+}
+
+.su-card.dl-friend {
+    width: 100%;
+    min-width: 0;
+    // Figma strokes sit inside the 252px frame, so draw the border inset instead of adding to the box
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--su-card-border);
+
+    &:hover { box-shadow: inset 0 0 0 1px var(--su-card-border), 0 10px 24px rgba(0, 0, 0, 0.12); }
+}
+
+.dl-friend__action {
+    justify-content: center;
+    width: 100%;
+}
+
 // ---------- Responsive ----------
 // Saved user posts tab: posts-feed partial in a centred 776px column (358px on mobile)
 .dl-feed {
@@ -1598,4 +1637,26 @@ body.light-mode .dl-awards__summary-row dt { color: #535862; }
     .dl-feed { max-width: 358px; }
 
     .dl-modal { max-width: 326px; &__actions .dl-btn { padding: 0 12px; } }
+
+    // Friends: Figma mobile — 2 × 171px cards, 88px avatar
+    .dl-friends {
+        .dl-title { margin-bottom: 8px; }
+        .dl-friends__title { font-size: 16px; line-height: 24px; }
+    }
+
+    .dl-friends__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+
+    .su-card.dl-friend {
+        width: 100%;
+        min-width: 0;
+        height: 218px;
+        justify-content: center;
+        gap: 8px;
+        padding-top: 78px;
+
+        .su-card__avatar { top: -18px; width: 88px; height: 88px; }
+        .su-card__info { gap: 4px; }
+        .su-card__name { font-size: 12px; font-weight: 600; line-height: 18px; }
+        .su-card__rank { font-size: 11px; font-weight: 400; line-height: 14px; }
+    }
 }

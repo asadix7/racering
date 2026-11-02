@@ -49,6 +49,7 @@ Route::get('/remove-off', ['as' => 'dashboard.checkoff.remove', 'uses' => 'App\H
 Route::prefix('/followings')->group(function () {
     Route::get('/', [FollowingController::class, 'myFollowingUsers'])->name('dashboard.followings');
     Route::get('/ajax', [FollowingController::class, 'ajaxFollowingUsers'])->name('dashboard.followings.ajax');
+    Route::post('/remove-follower', [FollowingController::class, 'removeFollower'])->name('dashboard.followers.remove');
 });
 
 
