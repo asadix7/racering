@@ -114,8 +114,8 @@ class MatchesController extends Controller
             'url'        => $competition->url(),
             'statusText' => $statusText,
             'game'       => [
-                'name' => $game->name(),
-                'url'  => $game->url(),
+                'name' => $game ? $game->name() : '',
+                'url'  => $game ? $game->url() : '#',
             ],
             'matchInfo'                   => $matchInfo,
             'endTime'                     => $endTime,
@@ -141,7 +141,7 @@ class MatchesController extends Controller
             'time'        => $this->timeCell($match, $competition, $endTime),
             'result'      => $this->resultCell($match, $competition, $endTime),
             'complaintUrl' => $this->complaintService->canComplaint($competition, $match)
-                ? route('dashboard.tickets.create', ["mid={$match->id}", 'mty=' . $match->getMatchTypeID(), "cid={$competition->id}"])
+                ? route('dashboard.tickets.create', ['mid' => $match->id, 'mty' => $match->getMatchTypeID(), 'cid' => $competition->id])
                 : null,
         ];
     }

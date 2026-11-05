@@ -68,6 +68,10 @@ class TicketController extends Controller
                 });
             })
             ->whereNotNull('created_at')
+            // complaints stay between the organizer and the players until escalated to the admin
+            ->whereDoesntHave('complatint', function ($query) {
+                $query->where('status', '<', \App\Enums\ComplaintStatus::ADMIN_CHECK->value);
+            })
             ->orderByPreferredStatus();
 
         $tickets = $presentable->paginate($limit);

@@ -30,7 +30,7 @@
         <div class="ticket-chat__messages" id="ticket-chat-messages">
             @foreach($messages as $message)
                 @php
-                    $mine = $message->user_id === $user->id;
+                    $mine = (int) $message->user_id === (int) $user->id;
                     $day = verta($message->created_at);
                     $attachments = $message->content['attachments'] ?? [];
                     $text = $plainText($message->content['text'] ?? '');

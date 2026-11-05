@@ -13,6 +13,7 @@ use App\Notifications\User\UserIdentifiedNotification;
 use App\Rules\Filtering;
 use App\Rules\PhoneNumber;
 use App\Rules\Username;
+use Illuminate\Validation\Rule;
 use App\Services\OTPService;
 use Carbon\Carbon;
 use Exception;
@@ -86,12 +87,11 @@ class SettingController extends Controller
         }
 
 
-        $provinces = [];
-        if ($this->user->country) {
-            $provinces = $this->user->country()->first()->provinces()->get();
+        if ($this->user->country_id != 1) {
+            $this->user->country_id = 1;
+            $this->user->save();
         }
-        $this->user->country_id = 1;
-        $this->user->save();
+        $provinces = \App\Models\Province::where('country_id', 1)->orderBy('name')->get();
 
 
 
@@ -578,8 +578,13 @@ class SettingController extends Controller
     public function resetPassword(Request $request)
     {
         $request->validate([
-           // 'currentPassword' => ['required','string'],
-            'password' => ['required', 'string', 'confirmed', 'min:8'],
+            'currentPassword' => [Rule::requiredIf(!$this->user->allow_change_pass()), 'nullable', 'string'],
+            'password'        => ['required', 'string', 'confirmed', 'min:8'],
+        ], [
+            'currentPassword.required' => 'پسورد فعلی را وارد کنید',
+            'password.required'        => 'پسورد جدید را وارد کنید',
+            'password.confirmed'       => 'تکرار پسورد جدید با پسورد جدید یکسان نیست',
+            'password.min'             => 'پسورد جدید باید حداقل ۸ کاراکتر باشد',
         ]);
 
         if (!$this->user->allow_change_pass() && $this->check_need_old_pass($request)) {
@@ -591,7 +596,7 @@ class SettingController extends Controller
             if ($this->user->allow_change_pass()) {
                 $this->user->meta()->UpdateOrCreate(['key' => 'AllowChangePass'], ['value' => 0]);
             }
-            return Redirect::route('dashboard.settings')->with('message', 'رمز عبور با موفقیت تغییر کرد');
+            return Redirect::route('dashboard.settings')->with('success', 'رمز عبور با موفقیت تغییر کرد');
         } else {
             return Redirect::route('dashboard.settings')->withErrors(['مشکلی در تغییر رمز عبور رخ داد']);
         }
@@ -627,6 +632,13 @@ class SettingController extends Controller
         $validations['user_device'] = ['required'];
         $username                   = $request->get('user_device');
         $is_mobile                  = false;
+
+        if ($request->get('device_type') === 'phone' && filter_var($username, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->route('dashboard.settings')->with(['error' => "شماره همراه وارد شده صحیح نمیباشد"]);
+        }
+        if ($request->get('device_type') === 'email' && !filter_var($username, FILTER_VALIDATE_EMAIL)) {
+            return redirect()->route('dashboard.settings')->with(['error' => "ایمیل وارد شده صحیح نمیباشد"]);
+        }
 
         if (!filter_var($username, FILTER_VALIDATE_EMAIL)) {
             $OTPService->setDeviceType($OTPService::device_type_email);

@@ -13,6 +13,8 @@ description: Deploy Atorit to ParsPack shared hosting — build assets, package 
 
 The server's `public_html/index.php` is patched to load `../atorit/vendor/autoload.php` and `../atorit/bootstrap/app.php`. **Never overwrite it** with the local `public/index.php` (the packager excludes it). Likewise never upload `.env`, `storage/logs`, or `public/uploads` (user uploads live on the server).
 
+Laravel's `mix()` reads the manifest from `public_path()`, which on the server is `atorit/public/`, not `public_html/`. So `mix-manifest.json` must land in both places or pages keep linking the old `style.css?id=…`; the packager adds it to `atorit.zip` as `public/mix-manifest.json` whenever it changed.
+
 Panel: https://my.parspack.com/main/auth/log-in
 
 ## Credentials

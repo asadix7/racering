@@ -144,10 +144,11 @@ class RegisterController extends Controller
 
     private function getExistOrCreateGuestUser($user_phone)
     {
-        $user_exist_row = User::where("phone", $user_phone)->first();
+        $is_email = filter_var($user_phone, FILTER_VALIDATE_EMAIL);
+        $user_exist_row = User::where($is_email ? 'email' : 'phone', $user_phone)->first();
 
         if ($user_exist_row) {
-            $user_exist_row->phone_verified_at = Carbon::now();
+            $is_email ? $user_exist_row->email_verified_at = Carbon::now() : $user_exist_row->phone_verified_at = Carbon::now();
             $user_exist_row->save();
             return $user_exist_row;
         }

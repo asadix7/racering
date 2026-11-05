@@ -385,6 +385,20 @@ class CallbackController extends Controller
     private function refundWalletUsed($order): void
     {
         $walletUsed = (int) ($order->wallet_used ?? 0);
+        $giftUsed   = (int) ($order->gift_withdraw ?? 0);
+        if ($walletUsed <= 0 && $giftUsed <= 0) {
+            return;
+        }
+
+        $user = $order->user();
+
+        // gift_withdraw is zeroed after the refund, so it can't be refunded twice
+        if ($giftUsed > 0) {
+            $user->updateGiftWallet($user->getGiftWallet() + $giftUsed);
+            $order->gift_withdraw = 0;
+            $order->save();
+        }
+
         if ($walletUsed <= 0) {
             return;
         }
@@ -399,7 +413,6 @@ class CallbackController extends Controller
             return;
         }
 
-        $user = $order->user();
         $user->wallet += $walletUsed;
         $user->save();
 

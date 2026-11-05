@@ -177,6 +177,7 @@ $(function () {
     }
 
     function syncSubject() {
+        if (!$topic.length) return; // complaint form: the subject is fixed
         var $selected = $topic.find('option:selected');
         $subject.val($selected.val() ? $.trim($selected.text()) : '');
     }
@@ -289,6 +290,12 @@ $(function () {
         picked.forEach(function (file) { transfer.items.add(file); });
         input.files = transfer.files;
     }
+
+    // message sent in the background: drop the attached files
+    $(document).on('chat:sent', function () {
+        picked = [];
+        render();
+    });
 
     $('#ticket-chat-attach').on('click', function () {
         input.click();

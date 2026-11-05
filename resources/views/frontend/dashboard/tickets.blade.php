@@ -34,14 +34,14 @@
         <div class="support-modal" role="dialog" aria-modal="true" aria-labelledby="support-modal-title">
             <span class="support-modal__handle" aria-hidden="true"></span>
             <div class="support-modal__header">
-                <h2 class="support-modal__title" id="support-modal-title">ایجاد تیکت جدید</h2>
+                <h2 class="support-modal__title" id="support-modal-title">{{ $complaint ? 'ثبت اعتراض' : 'ایجاد تیکت جدید' }}</h2>
                 <button type="button" class="support-modal__close" id="support-modal-close" aria-label="بستن"></button>
             </div>
             <form class="support-modal__body" id="support-form" method="POST" action="{{ route('dashboard.tickets.store') }}" enctype="multipart/form-data">
                 @csrf
                 <input type="hidden" name="mid" value="{{ request('mid') ?? 0 }}">
                 <input type="hidden" name="mty" value="{{ request('mty') ?? 0 }}">
-                <input type="hidden" name="subject" id="support-subject" value="{{ old('subject') }}">
+                <input type="hidden" name="subject" id="support-subject" value="{{ $complaint ? ($complaint['topic']->name ?? $complaint['department']->name ?? '') : old('subject') }}">
 
                 @if($errors->any())
                     <div class="support-modal__errors">
@@ -51,6 +51,33 @@
                     </div>
                 @endif
 
+                @if($complaint)
+                    {{-- complaint: department, topic and competition code are fixed --}}
+                    <input type="hidden" name="department_id" value="{{ $complaint['topic']->id ?? '' }}">
+                    <input type="hidden" name="competition_id" value="{{ $complaint['competition_id'] }}">
+                    <div class="support-form__row">
+                        <label class="support-field">
+                            <span class="support-field__label">دپارتمان</span>
+                            <span class="support-field__control support-field__control--locked">
+                                <input type="text" class="support-field__select" value="{{ $complaint['department']->name ?? '' }}" readonly>
+                            </span>
+                        </label>
+                        <label class="support-field">
+                            <span class="support-field__label">موضوع</span>
+                            <span class="support-field__control support-field__control--locked">
+                                <input type="text" class="support-field__select" value="{{ $complaint['topic']->name ?? '' }}" readonly>
+                            </span>
+                        </label>
+                    </div>
+                    <div class="support-form__row support-form__row--single">
+                        <label class="support-field">
+                            <span class="support-field__label">مسابقه</span>
+                            <span class="support-field__control support-field__control--locked">
+                                <input type="text" class="support-field__select" value="AT{{ $complaint['competition_id'] }}" readonly>
+                            </span>
+                        </label>
+                    </div>
+                @else
                 <div class="support-form__row">
                     <label class="support-field">
                         <span class="support-field__label">دپارتمان</span>
@@ -93,6 +120,8 @@
                     </label>
                 </div>
 
+                @endif
+
                 <textarea name="message" class="support-form__message" placeholder="پیام خود را اینجا وارد کنید" required>{{ old('message') }}</textarea>
 
                 <hr class="support-form__divider">
@@ -108,7 +137,7 @@
                     <ul class="support-attach__files" id="support-attach-files"></ul>
                 </div>
 
-                <button type="submit" class="support-form__submit">ایجاد تیکت</button>
+                <button type="submit" class="support-form__submit">{{ $complaint ? 'ثبت اعتراض' : 'ایجاد تیکت' }}</button>
             </form>
         </div>
     </div>

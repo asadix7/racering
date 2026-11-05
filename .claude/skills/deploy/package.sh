@@ -42,6 +42,10 @@ mv "$LIST.tmp" "$LIST"
 grep -v '^public/' "$LIST" > "$OUT/app.txt" || true
 grep '^public/' "$LIST" | sed 's#^public/##' > "$OUT/public.txt" || true
 
+# Laravel's mix() reads public_path() = ~/atorit/public, not ~/public_html, so the manifest
+# (asset ?id= cache-busting hashes) must ship to both places or pages keep linking the old CSS/JS.
+grep -qx 'public/mix-manifest.json' "$LIST" && echo 'public/mix-manifest.json' >> "$OUT/app.txt"
+
 [[ -s "$OUT/app.txt" ]] && zip -q "$OUT/atorit.zip" -@ < "$OUT/app.txt"
 [[ -s "$OUT/public.txt" ]] && (cd public && zip -q "$OUT/public_html.zip" -@ < "$OUT/public.txt")
 

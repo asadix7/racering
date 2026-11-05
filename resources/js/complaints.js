@@ -20,7 +20,7 @@ $(function () {
 
     // game artwork: no placeholder when the game has no picture
     function gameImg(src, cls) {
-        return src ? '<img class="' + cls + '" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="' + cls + '"></span>';
+        return src ? '<img class="' + cls + '" src="' + esc(src) + '" alt="" loading="lazy" onerror="this.removeAttribute(\'src\')">' : '<span class="' + cls + '"></span>';
     }
 
     function img(src, cls) {
@@ -49,10 +49,14 @@ $(function () {
             '<span class="cmp-date__lines"><span>' + esc(row.updatedDate) + (inline ? ' -' : '') + '</span><span>' + esc(row.updatedTime) + '</span></span></span>';
     }
 
+    function profile(url, html) {
+        return url ? '<a class="cmp-profile" href="' + esc(url) + '">' + html + '</a>' : html;
+    }
+
     function player(side) {
         if (!side) return '<div class="cmp-player"><span class="cmp-player__name">-</span></div>';
-        return '<div class="cmp-player">' + img(side.avatar, 'cmp-player__avatar') +
-            '<span class="cmp-player__name">' + esc(side.name) + '</span></div>';
+        return '<div class="cmp-player">' + profile(side.url, img(side.avatar, 'cmp-player__avatar') +
+            '<span class="cmp-player__name">' + esc(side.name) + '</span>') + '</div>';
     }
 
     function renderRows() {
@@ -66,8 +70,8 @@ $(function () {
                     '<div class="cmp-table__lines"><span class="cmp-table__title">' + esc(row.competition.title) + '</span>' +
                     '<span class="cmp-table__sub">' + esc(row.competition.game) + '</span></div></div>' +
                 '<div class="support-table__cell cmp-table__cell--requester">' +
-                    img(row.requester.avatar, 'cmp-table__avatar') +
-                    '<div class="cmp-table__lines"><span class="cmp-table__name">' + esc(row.requester.name) + '</span>' +
+                    profile(row.requester.url, img(row.requester.avatar, 'cmp-table__avatar')) +
+                    '<div class="cmp-table__lines">' + profile(row.requester.url, '<span class="cmp-table__name">' + esc(row.requester.name) + '</span>') +
                     '<span class="cmp-table__sub cmp-table__sub--mobile">' + esc(row.competition.title) + '</span></div></div>' +
                 '<div class="support-table__cell cmp-table__cell--players">' + player(row.host) + score(row) + player(row.guest) + '</div>' +
                 '<div class="support-table__cell cmp-table__cell--date">' + date(row, false) + '</div>' +
@@ -168,6 +172,19 @@ $(function () {
     });
     if (state.s) $searchForm.addClass('is-open');
 
+    // results follow the typing, so the search also works from a phone keyboard
+    var searchTimer;
+    $searchInput.on('input', function () {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            var value = $.trim($searchInput.val());
+            if (value === state.s) return;
+            state.s = value;
+            state.page = 1;
+            load();
+        }, 350);
+    });
+
     // ── Mobile row details sheet ──
     var mobile = window.matchMedia('(max-width: 768px)');
 
@@ -178,7 +195,7 @@ $(function () {
         $('#cmp-sheet-values').html(
             '<span>' + esc(row.competition.title) + '</span>' +
             '<span>' + gameImg(row.competition.image, 'cmp-sheet__thumb') + esc(row.competition.game) + '</span>' +
-            '<span>' + img(row.requester.avatar, 'cmp-sheet__avatar') + esc(row.requester.name) + '</span>' +
+            '<span>' + profile(row.requester.url, img(row.requester.avatar, 'cmp-sheet__avatar') + esc(row.requester.name)) + '</span>' +
             players +
             date(row, true) +
             '<span>' + badge(row) + '</span>' +

@@ -893,13 +893,15 @@ class User extends Authenticatable implements JWTSubject
 
     public static function create_guest_user($user_phone)
     {
+        $is_email = filter_var($user_phone, FILTER_VALIDATE_EMAIL);
+
         $user = User::create([
             'username'          => Str::lower(Str::random(10)),
             'displayName'       => "کاربرمهمان",
-            'phone'             => $user_phone,
+            ($is_email ? 'email' : 'phone') => $user_phone,
             'country_id'        => 1,
             'password'          => Hash::make(self::Base_Pass),
-            'phone_verified_at' => Carbon::now(),
+            ($is_email ? 'email_verified_at' : 'phone_verified_at') => Carbon::now(),
         ]);
 
         // ایجاد metaهای مربوط به کاربر

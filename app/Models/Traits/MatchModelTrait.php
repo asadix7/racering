@@ -358,9 +358,9 @@ trait MatchModelTrait
     {
         $array = $this->getParticipantData();
         // چک کردن در بخش host
-        if ($array['host']['user_id'] === $curren_user_id) {
+        if (($array['host']['user_id'] ?? null) === $curren_user_id) {
             return 'host';
-        } elseif ($array['guest']['user_id'] === $curren_user_id) {
+        } elseif (($array['guest']['user_id'] ?? null) === $curren_user_id) {
             return 'guest';
         } else {
             return false;
@@ -370,9 +370,9 @@ trait MatchModelTrait
     {
         $array = $this->getParticipantData();
         // چک کردن در بخش host
-        if ($array['host']['user_id'] === $curren_user_id) {
+        if (($array['host']['user_id'] ?? null) === $curren_user_id) {
             return $this->guest;
-        } elseif ($array['guest']['user_id'] === $curren_user_id) {
+        } elseif (($array['guest']['user_id'] ?? null) === $curren_user_id) {
             return $this->host;
         } else {
             return false;
@@ -404,7 +404,7 @@ trait MatchModelTrait
     {
         //  $gameID = empty($gameID) ? $this->competition->game()->id : $gameID;
 
-        $gameID = empty($gameID) ? $this->competition->game()->id : $gameID;
+        $gameID = empty($gameID) ? optional($this->competition->game())->id : $gameID;
 
         $competition_consoles = $this->competition->consoles()->get()->pluck("id");
 
@@ -420,7 +420,7 @@ trait MatchModelTrait
         if ($participant->participant_type != "User") {
             return  "";
         }
-        return $participant->user->id;
+        return optional($participant->user)->id ?? "";
     }
 
 

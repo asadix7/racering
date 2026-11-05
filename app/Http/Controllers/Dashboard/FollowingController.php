@@ -271,8 +271,27 @@ class FollowingController extends Controller
     public function myFollowingUsers()
     {
         return view('frontend.dashboard.following-users', [
-            'user' => $this->user,
+            'user'   => $this->user,
+            'counts' => $this->friendCounts(),
         ]);
+    }
+
+    // Number of users I follow (0) and of users following me (1)
+    private function friendCounts(): array
+    {
+        $type = morphName(User::class);
+
+        $followed  = $this->user->liked()
+            ->where(['action' => 'follow', 'likeable_type' => $type])
+            ->pluck('likeable_id');
+        $followers = $this->user->likes()
+            ->where(['action' => 'follow', 'likeable_type' => $type])
+            ->pluck('user_id');
+
+        return [
+            0 => User::whereIn('id', $followed)->where('type', '<>', 0)->count(),
+            1 => User::whereIn('id', $followers)->where('type', '<>', 0)->count(),
+        ];
     }
 
     //Ajax Following Users
@@ -327,6 +346,7 @@ class FollowingController extends Controller
             $result['countAll'] = $users->count();
 
             $result['type'] = $type;
+            $result['counts'] = $this->friendCounts();
 
             $users = $users->skip($skip)->take(self::FOLLOWING_PER_PAGE)->get();
 

@@ -1000,7 +1000,7 @@ body.light-mode .mycomp__toggle.is-active {
 		mask: var(--ico) center / contain no-repeat;
 	}
 
-	/* Prize / date: icon on the right, two stacked lines on its left */
+	/* Prize / date: two stacked lines on the right, icon on their left (icon follows the text in the DOM) */
 	.mycomp__stack {
 		display: flex;
 		flex-direction: column;
@@ -1016,6 +1016,9 @@ body.light-mode .mycomp__toggle.is-active {
 		gap: 4px;
 		align-items: flex-start;
 	}
+
+	/* Date and time lines are left-aligned under each other in the design */
+	.mycomp__row .mycomp__cell--date .mycomp__stack { align-items: flex-end; }
 
 	.mycomp__prize-value { color: var(--mc-prize); }
 	.mycomp__prize-unit  { color: var(--more-color); }
@@ -1054,6 +1057,8 @@ body.light-mode .mycomp__toggle.is-active {
 		border-radius: 117.647px;
 		background: var(--mc-track);
 		overflow: hidden;
+		/* The fill grows from the left in the design, even in RTL */
+		direction: ltr;
 	}
 
 	.mycomp__progress-fill {
@@ -1129,6 +1134,11 @@ body.light-mode .mycomp__toggle.is-active {
 /* Dark: gold trophy / prize */
 body:not(.light-mode) .mycomp--created {
 	--mc-prize: #F0DC7A;
+}
+
+/* Light: the stats strip is a solid grey in the design (glass-bg is white there) */
+body.light-mode .mycomp--created .mycomp__stats {
+	background: #EBEBEC;
 }
 
 /* Light: "تومان" aligns to the left of the prize value in the design */
@@ -1292,6 +1302,7 @@ body.light-mode .mycomp--created .mycomp__prize-unit {
 		border-radius: 117.647px;
 		background: var(--su-badge-bg);
 		overflow: hidden;
+		direction: ltr;
 	}
 
 	&__progress .mycomp__progress-fill {

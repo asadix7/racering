@@ -12,6 +12,9 @@ use App\Http\Requests\Dashboard\TicketRequest;
 use App\Models\Announcement;
 use App\Models\Category;
 use App\Models\Competition\Competition;
+use App\Models\Complaint;
+use App\Notifications\ticket\TicketSavedAnnouncement;
+use Illuminate\Support\Facades\Notification;
 use App\Models\Ticket;
 use App\Models\Traits\MatchModelTrait;
 use App\Rules\HTMLContent;
@@ -207,13 +210,33 @@ class TicketController extends Controller
         }
 
 
-        return view('frontend.dashboard.tickets', $this->ticketsViewData(true, $mty));
+        return view('frontend.dashboard.tickets', $this->ticketsViewData(true, $mty, (int) $request->get('cid')));
+    }
+
+    // Department and topic a complaint is always filed under
+    private function complaintCategories(): array
+    {
+        $parent = Category::where('type', morphName(Ticket::class))->find(Ticket::COMPLAIN_CAT_ID);
+        $topic  = $parent
+            ? ($parent->children()->where('name', 'like', '%نتیجه%')->first() ?? $parent->children()->first())
+            : null;
+
+        return [$parent, $topic];
     }
 
     // Data shared by the tickets list and its "new ticket" modal
-    private function ticketsViewData(bool $openModal, int $mty = 0): array
+    private function ticketsViewData(bool $openModal, int $mty = 0, int $cid = 0): array
     {
         [$departments, $parents] = $this->loadTicketDepartments($mty);
+        $complaint = null;
+        if ($mty > 0 && $cid > 0) {
+            [$complaintParent, $complaintTopic] = $this->complaintCategories();
+            $complaint = [
+                'department'     => $complaintParent,
+                'topic'          => $complaintTopic,
+                'competition_id' => $cid,
+            ];
+        }
 
         $competitions = $this->user->competitions()->latest()->take(5)->get()->merge($this->user->participatedCompetitions()->latest()->take(5)->get())->unique('id')->pluck('id');
 
@@ -222,12 +245,27 @@ class TicketController extends Controller
             'parents'      => $parents,
             'competitions' => $competitions,
             'openModal'    => $openModal,
+            'complaint'    => $complaint,
         ];
     }
 
     // Store new Ticket
     public function storeTickets(TicketRequest $request)
     {
+        $complaintData = null;
+        if ($request->get('mid')) {
+            // a complaint: department, topic and competition are fixed server-side
+            $complaintData = $this->prepareComplaint($request);
+            if (is_string($complaintData)) {
+                return Redirect::back()->withInput()->withErrors([$complaintData]);
+            }
+            [$complaintParent, $complaintTopic] = $this->complaintCategories();
+            if ($complaintTopic) {
+                $request->merge(['department_id' => $complaintTopic->id, 'subject' => $complaintTopic->name]);
+            }
+            $request->merge(['competition_id' => $complaintData['competition_id']]);
+        }
+
         $ticket = $this->ticketService->createNewTicket(
             $this->user,
             collect([
@@ -250,15 +288,20 @@ class TicketController extends Controller
             $ticket->delete();
             return Redirect::back()->withErrors(['مشکلی در ایجاد تیکت رخ داد']);
         }
+        if ($complaintData) {
+            // goes to the organizer, not the site admin: the admin only sees it once escalated
+            $complaint = $this->complaintService->createComplaint($complaintData + ['ticket_id' => $ticket->id]);
+            $this->notifyComplaintParties($complaint, $ticket, $request->get('message'));
+
+            return Redirect::route('dashboard.complaints.show', $complaint->id);
+        }
+
         $announcement                 = new Announcement();
         $announcement->title          = $ticket->subject;
         $announcement->description    = $request->get('message');
         $announcement->save();
 
-
         TicketSaved::dispatch($ticket, $announcement);
-
-        $this->handelComplaint($request, $ticket);
 
         return  Redirect::route('dashboard.tickets.show', $ticket->id);
     }
@@ -300,33 +343,46 @@ class TicketController extends Controller
         return [$departments, $parents];
     }
 
-    private function handelComplaint(TicketRequest $request, $ticket): bool|\App\Models\Complaint
+    // Validates the complaint and returns its data, or an error message
+    private function prepareComplaint(TicketRequest $request): array|string
     {
-        if (!($request->get("mid"))) {
-            return false;
-        }
-        $competitionID =(int)$request->get('competition_id');
-        $competition = Competition::query()->findOrFail($competitionID);
+        $competition = Competition::query()->findOrFail((int) $request->get('competition_id'));
 
         /** @var MatchModelTrait $match */
         $match = $this->getMatch($competition, $request->get('mid'), $request->participantId);
-
-        $competitorID = $match->getCompetitorInMatch($this->user->id)->participant_id ?? 0;
-        if(empty($competitorID)){
-            return Redirect::back()->withErrors(['کاربر رقیب شما یافت نشد']);
+        if (!$match || !$match->canUserComplain($this->user->id)) {
+            return 'امکان ثبت اعتراض برای این بازی وجود ندارد';
         }
 
+        $competitorID = $match->getCompetitorInMatch($this->user->id)->participant_id ?? 0;
+        if (empty($competitorID)) {
+            return 'کاربر رقیب شما یافت نشد';
+        }
 
-        $data = [
-            'user_id'        => $this->user->id,
-            'competition_id' => $competitionID,
+        return [
+            'user_id'            => $this->user->id,
+            'competition_id'     => $competition->id,
             'competitor_user_id' => (int) $competitorID,
-            'ticket_id'      => $ticket->id,
-            'matchable_id'   => $request->get('mid'), // assuming 'mid' is the match ID
-            'matchable_type' => CompetitionStrategyFactory::getMorphNameOfType($request->get("mty")), // match type (e.g., 'group_matches', 'league_matches', 'matches')
-            'status'         => ComplaintStatus::PENDING,
+            'matchable_id'       => $request->get('mid'),
+            'matchable_type'     => CompetitionStrategyFactory::getMorphNameOfType($request->get('mty')),
+            'status'             => ComplaintStatus::PENDING,
         ];
+    }
 
-        return $this->complaintService->createComplaint($data);
+    // Tells the organizer and the opponent; the site admin is deliberately left out
+    private function notifyComplaintParties(Complaint $complaint, Ticket $ticket, string $text): void
+    {
+        $announcement              = new Announcement();
+        $announcement->title       = $ticket->subject;
+        $announcement->description = $text;
+        $announcement->save();
+
+        $recipients = collect([$complaint->competition->user, $complaint->competitor])
+            ->filter()->unique('id')->reject(fn ($u) => $u->id === $this->user->id);
+        try {
+            Notification::send($recipients, new TicketSavedAnnouncement($announcement, $ticket, true));
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }

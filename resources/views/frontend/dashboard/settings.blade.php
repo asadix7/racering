@@ -15,17 +15,15 @@
             'deactivate'     => ['label' => 'غیرفعال یا حذف اکانت', 'open' => true],
         ];
         $requiredLabel = fn ($required) => $required ? '(اجباری)' : '(اختیاری)';
-        $bankLocked = !is_null($bankAccount) && $bankAccount->status == 1;
-        $birthdate = str_contains(old('birthday', $user->birthday), "14") ? '' : old('birthday', $user->birthday);
+        $bankLocked = $user->identified() || (!is_null($bankAccount) && $bankAccount->status == 1);
+        $birthdate = str_starts_with((string) old('birthday', $user->birthday), '14') ? '' : old('birthday', $user->birthday);
+        $birthdateText = ($birthdate && !is_numeric($birthdate)) ? convert2persian(\Morilog\Jalali\Jalalian::fromDateTime($birthdate)->format('Y/m/d')) : '';
     @endphp
 
     <div class="acs-card" id="acs-card" data-active-tab="{{ $activeTab }}">
         <div class="acs-card__head">
             <div class="acs-card__title-wrap">
                 <span class="acs-card__title-icon" aria-hidden="true"></span>
-                <button type="button" class="acs-card__menu" aria-label="بخش‌های تنظیمات" aria-expanded="false">
-                    <span class="acs-card__menu-icon"></span>
-                </button>
                 <h1 class="acs-card__title">تنظیمات حساب کاربری</h1>
             </div>
         </div>
@@ -75,7 +73,7 @@
                             </span>
                         @else
                             <span class="acs-input acs-input--lg acs-input--locked">
-                                <input class="acs-input__control" type="text" disabled value="{{ $user->phone }}">
+                                <input class="acs-input__control" type="text" disabled value="{{ filter_var($user->phone, FILTER_VALIDATE_EMAIL) ? '' : $user->phone }}">
                                 <span class="acs-input__tick" aria-hidden="true"></span>
                             </span>
                         @endif
@@ -110,8 +108,8 @@
                         <div class="acs-field acs-field--wide">
                             <label class="acs-field__label" for="acs-birthday">تاریخ تولد</label>
                             <div class="acs-select">
-                                <input class="acs-select__btn" id="acs-birthday" type="text" readonly placeholder="انتخاب کنید" value="{{ $birthdate ?? '' }}" @if($user->change_age) disabled @endif>
-                                <input type="hidden" id="acs-birthday-alt" name="birthday" value="{{ Carbon\Carbon::parse($birthdate)->timestamp }}" @if($user->change_age) disabled @endif>
+                                <input class="acs-select__btn" id="acs-birthday" type="text" readonly placeholder="انتخاب کنید" value="{{ $user->change_age ? $birthdateText : '' }}" @if($user->change_age) disabled @endif>
+                                <input type="hidden" id="acs-birthday-alt" name="birthday" value="{{ $birthdate ? Carbon\Carbon::parse($birthdate)->timestamp : '' }}" @if($user->change_age) disabled @endif>
                                 <span class="acs-select__arrow" aria-hidden="true"></span>
                             </div>
                         </div>
@@ -244,22 +242,6 @@
 
                         <span class="acs-section__divider"></span>
                         <h3 class="acs-section__subtitle">تایید شماره همراه و ایمیل</h3>
-                        @if(is_phone_active())
-                            <div class="acs-row acs-row--end acs-row--note">
-                                @include('frontend.dashboard.partials.acs-text-field', ['label' => 'شماره همراه', 'name' => null, 'value' => $user->phone, 'locked' => true, 'lg' => true])
-                                <p class="acs-field__note">شماره همراه شما تایید شده است</p>
-                            </div>
-                        @else
-                            <div class="acs-row acs-row--end acs-row--inline">
-                                <label class="acs-field">
-                                    <span class="acs-field__label">شماره همراه</span>
-                                    <span class="acs-input">
-                                        <input class="acs-input__control" form="acs-verify-phone" name="user_device" type="text" inputmode="numeric" maxlength="11" value="{{ $user->phone }}">
-                                    </span>
-                                </label>
-                                <button type="submit" class="acs-verify" form="acs-verify-phone">دریافت تاییدیه</button>
-                            </div>
-                        @endif
                         @if(is_email_active())
                             <div class="acs-row acs-row--end acs-row--note">
                                 @include('frontend.dashboard.partials.acs-text-field', ['label' => 'ایمیل', 'name' => null, 'value' => $user->email, 'locked' => true, 'lg' => true, 'ltr' => true])
@@ -270,10 +252,27 @@
                                 <label class="acs-field">
                                     <span class="acs-field__label">ایمیل</span>
                                     <span class="acs-input">
-                                        <input class="acs-input__control acs-input__control--ltr" form="acs-verify-email" name="user_device" type="email" value="{{ $user->email }}">
+                                        <input class="acs-input__control acs-input__control--ltr" form="acs-verify-email" name="user_device" type="email" required value="{{ $user->email }}">
                                     </span>
                                 </label>
                                 <button type="submit" class="acs-verify" form="acs-verify-email">دریافت تاییدیه</button>
+                            </div>
+                        @endif
+
+                        @if(is_phone_active())
+                            <div class="acs-row acs-row--end acs-row--note">
+                                @include('frontend.dashboard.partials.acs-text-field', ['label' => 'شماره همراه', 'name' => null, 'value' => filter_var($user->phone, FILTER_VALIDATE_EMAIL) ? '' : $user->phone, 'locked' => true, 'lg' => true])
+                                <p class="acs-field__note">شماره همراه شما تایید شده است</p>
+                            </div>
+                        @else
+                            <div class="acs-row acs-row--end acs-row--inline">
+                                <label class="acs-field">
+                                    <span class="acs-field__label">شماره همراه</span>
+                                    <span class="acs-input">
+                                        <input class="acs-input__control" form="acs-verify-phone" name="user_device" type="tel" pattern="09[0-9]{9}" inputmode="numeric" maxlength="11" value="{{ $user->phone }}">
+                                    </span>
+                                </label>
+                                <button type="submit" class="acs-verify" form="acs-verify-phone">دریافت تاییدیه</button>
                             </div>
                         @endif
 
@@ -304,6 +303,7 @@
                             ])
                             <div class="acs-guide">
                                 <p>یک تصویر سلفی واضح بارگذاری کنید که در آن چهره شما، کارت ملی و تعهدنامه امضاشده در دستتان دیده شود. اطلاعات کارت ملی و متن تعهدنامه باید کاملاً خوانا باشند و تصویر بدون ویرایش، فیلتر یا بُرش باشد.</p>
+                                <button type="button" class="acs-guide__help" id="acs-pledge-open">راهنما و نمونه تعهدنامه</button>
                             </div>
                         </div>
                         @include('frontend.dashboard.partials.acs-upload', [
@@ -322,8 +322,8 @@
                 </div>
             </form>
             {{-- phone / email verification post on their own; their fields live in the identity pane via form="" --}}
-            <form id="acs-verify-phone" method="POST" action="{{ route('dashboard.settings.verify.data') }}" hidden>@csrf</form>
-            <form id="acs-verify-email" method="POST" action="{{ route('dashboard.settings.verify.data') }}" hidden>@csrf</form>
+            <form id="acs-verify-phone" method="POST" action="{{ route('dashboard.settings.verify.data') }}" hidden>@csrf<input type="hidden" name="device_type" value="phone"></form>
+            <form id="acs-verify-email" method="POST" action="{{ route('dashboard.settings.verify.data') }}" hidden>@csrf<input type="hidden" name="device_type" value="email"></form>
         @endif
 
         {{-- Notifications --}}
@@ -393,6 +393,21 @@
         </form>
     </div>
 
+    <div class="acs-modal" id="acs-pledge" role="dialog" aria-modal="true" aria-labelledby="acs-pledge-title" hidden>
+        <div class="acs-modal__box">
+            <button type="button" class="acs-modal__close" id="acs-pledge-close" aria-label="بستن">&times;</button>
+            <h2 class="acs-modal__title" id="acs-pledge-title">تعهدنامه احراز هویت آتوریت</h2>
+            <div class="acs-modal__text">
+                <p>اینجانب: .................... با کد ملی: ....................</p>
+                <p>متعهد می‌شوم قوانین اتوریت را پذیرفته و حساب کاربری خود را در اختیار شخص دیگری قرار ندهم.</p>
+                <p>همچنین مسئولیت کلیه فعالیت‌ها و تراکنش‌های انجام‌شده در حساب کاربری خود را می‌پذیرم.</p>
+                <p>تاریخ:........................</p>
+                <p>امضا: ....................</p>
+            </div>
+            <img class="acs-modal__img" src="{{ asset('assets/img/selfie-pledge-guide.webp') }}" alt="نمونه تعهدنامه احراز هویت اتوریت">
+        </div>
+    </div>
+
     <div class="overlay {{ request()->has('register') ? 'd-block' : 'd-none' }}">
         <div class="popup">
             <div class="content box-div ">
@@ -432,20 +447,35 @@
                 if (!$item.length || $item.hasClass('is-locked')) return;
                 $item.addClass('is-active').siblings().removeClass('is-active');
                 $card.find('.acs-pane').removeClass('is-active').filter('[data-pane="' + tab + '"]').addClass('is-active');
+                centerTab($item[0]);
             }
+
+            // Mobile: the switch scrolls horizontally; keep the active tab in view and fade the clipped edges
+            var $switch = $card.find('.acs-switch');
+            function updateFade() {
+                var el = $switch[0];
+                var max = el.scrollWidth - el.clientWidth;
+                var fromStart = Math.abs(el.scrollLeft);
+                $switch.toggleClass('has-more-start', max - fromStart > 2)
+                       .toggleClass('has-more-end', fromStart > 2);
+            }
+            function centerTab(item) {
+                var el = $switch[0];
+                if (!item || el.scrollWidth <= el.clientWidth) return;
+                // scroll only the switch, never the page
+                var box = el.getBoundingClientRect(), r = item.getBoundingClientRect();
+                el.scrollLeft += (r.left + r.width / 2) - (box.left + box.width / 2);
+                updateFade();
+            }
+            $switch.on('scroll', updateFade);
+            $(window).on('resize', updateFade);
+            centerTab($switch.find('.is-active')[0]);
+            updateFade();
 
             $card.on('click', '.acs-switch__item', function () {
                 showTab($(this).data('tab'));
-                if (window.matchMedia('(max-width: 767px)').matches) {
-                    $card.find('.acs-switch').removeClass('is-open');
-                    $card.find('.acs-card__menu').attr('aria-expanded', 'false');
-                }
             });
 
-            $card.on('click', '.acs-card__menu', function () {
-                var isOpen = $card.find('.acs-switch').toggleClass('is-open').hasClass('is-open');
-                $(this).attr('aria-expanded', isOpen ? 'true' : 'false');
-            });
 
             // come back to the tab that was submitted
             $card.on('submit', '.acs-pane', function () {
@@ -514,7 +544,7 @@
 
             function getCities(init) {
                 $.ajax({
-                    url: `{{ route('api.cities') }}`,
+                    url: `{{ route('api.cities', [], false) }}`,
                     type: 'GET',
                     data: {'province_id': $province.val()},
                     success: function (response) {
@@ -542,21 +572,18 @@
             if (!$birthday.prop('disabled')) {
                 var picker = $birthday.pDatepicker({
                     format: 'YYYY/MM/DD',
-                    formatter: function (unix) {
-                        var pdate = new persianDate(unix);
-                        pdate.formatPersian = this.persianDigit;
-                        return pdate.format(this.format);
-                    },
+                    initialValue: false,
+                    autoClose: true,
+                    calendarType: 'persian',
+                    persianDigit: true,
+                    toolbox: {calendarSwitch: {enabled: false}},
+                    navigator: {scroll: {enabled: false}},
+                    maxDate: new persianDate().valueOf(),
                     onSelect: function (unix) {
                         $birthdayAlt.val(Math.floor(unix / 1000));
                     },
-                    calendarType: 'gregorian',
-                    toolbox: {calendarSwitch: {enabled: true}},
-                    navigator: {scroll: {enabled: false}},
-                    maxDate: new persianDate().add('month', 3).valueOf(),
                 });
-                $('.pwt-btn-calendar').click();
-                if ($birthday.val() !== '') picker.setDate(parseInt($birthdayAlt.val()) * 1000);
+                if ($birthdayAlt.val() !== '') picker.setDate(parseInt($birthdayAlt.val(), 10) * 1000);
             }
 
             // ── Password visibility ──
@@ -583,6 +610,13 @@
                 var $row = $($('#acs-game-template').html()).appendTo('#acs-games');
                 $row.find('.acs-select').each(function () { syncSelect($(this)); });
             });
+
+            // ── Pledge guide popup ──
+            var $pledge = $('#acs-pledge');
+            $('#acs-pledge-open').on('click', function () { $pledge.prop('hidden', false); });
+            $pledge.on('click', function (e) { if (e.target === this) $pledge.prop('hidden', true); });
+            $('#acs-pledge-close').on('click', function () { $pledge.prop('hidden', true); });
+            $(document).on('keydown', function (e) { if (e.key === 'Escape') $pledge.prop('hidden', true); });
 
             // ── Confirmations ──
             $card.on('click', '.confirmable', function (e) {

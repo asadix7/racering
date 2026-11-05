@@ -214,6 +214,25 @@ body.light-mode .mt-overlay {
     &__name { font-size: 12px; line-height: 19px; color: var(--st-text); }
 }
 
+.cmp-profile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover { color: inherit; opacity: .85; }
+}
+
+.cmp-chat__name a,
+.cmp-chat__chip a { color: inherit; text-decoration: none; &:hover { text-decoration: underline; } }
+
+.cmp-table__lines > .cmp-profile { align-items: flex-start; }
+
+.cmp-table__cell--requester > .cmp-profile { flex: 0 0 auto; }
+
 .cmp-player {
     display: flex;
     flex-direction: column;
@@ -387,7 +406,22 @@ body.light-mode .mt-overlay {
         > .cmp-date { gap: 4px; font-size: 14px; line-height: 20px; color: var(--st-text-subtle); }
     }
 
+    // the profile link is a column in the table; in the sheet it is avatar + name on one line (Figma: 32px avatar, 8px gap)
+    &__values .cmp-profile {
+        flex-direction: row;
+        gap: 8px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__values > span { text-overflow: ellipsis; }
+
+    &__avatar { flex: 0 0 auto; }
+
     &__thumb {
+        flex: 0 0 auto;
         width: 36px;
         height: 36px;
         border-radius: 7.2px;
@@ -648,7 +682,13 @@ body.cmp-sheet-open { overflow: hidden; }
     .cmp-card {
         padding: 16px 0;
 
-        &__head { padding: 0 8px 0 16px; }
+        &__head { gap: 8px; padding: 0 8px 0 16px; }
+
+        // an open search takes the whole header row
+        .support-search { min-width: 0; }
+        .support-search.is-open { flex: 1 1 auto; }
+        .support-search.is-open .support-search__input { flex: 1 1 0; width: auto; min-width: 0; }
+        &__head:has(.support-search.is-open) &__title { display: none; }
         &__menu { display: flex; }
         &__title { font-size: 16px; line-height: 24px; }
     }
@@ -667,9 +707,13 @@ body.cmp-sheet-open { overflow: hidden; }
         .support-table__row { padding: 0 8px; }
 
         &__row {
+            height: auto !important;
+            min-height: 56px;
             padding: 8px !important;
             cursor: pointer;
         }
+
+        .support-table__header { display: none; }
 
         &__cell--competition,
         &__cell--players,
@@ -761,6 +805,9 @@ body.cmp-sheet-open { overflow: hidden; }
         }
     }
 }
+
+// Their bubbles: the shared glass tone is white in light mode (invisible on the page), so use the themed tone
+.cmp-chat .chat-msg--theirs .chat-bubble { background: var(--cmp-glass); }
 
 // ── Thin themed scrollbars (chat + status dropdown) ──
 .cmp-chat .ticket-chat__messages,

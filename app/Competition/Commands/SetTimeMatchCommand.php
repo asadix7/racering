@@ -159,9 +159,9 @@ class SetTimeMatchCommand implements Command
         //Sent Notif For all Participant
 
         foreach ($match->getParticipantUsers() as $participant) {
-            $participant->user->notify(new MatchTimeSet($competition, $MatchTime, $match));
+            optional($participant->user)->notify(new MatchTimeSet($competition, $MatchTime, $match));
         }
-        return  $competition->isLeague() ? $match->leagueWeeks->id : 0;
+        return  $competition->isLeague() ? optional($match->leagueWeeks)->id ?? 0 : 0;
     }
 
     private function setTimeForMatches(Competition $competition, $match_id, $selectedTime)

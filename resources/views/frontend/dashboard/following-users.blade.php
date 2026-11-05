@@ -19,11 +19,12 @@
         </div>
 
         <div class="dl-switch" role="tablist">
-            <a class="dl-switch__item {{ $type === 0 ? 'active' : '' }}" href="{{ route('dashboard.followings', ['type' => 0]) }}" role="tab" aria-selected="{{ $type === 0 ? 'true' : 'false' }}">دنبال شده ها</a>
-            <a class="dl-switch__item {{ $type === 1 ? 'active' : '' }}" href="{{ route('dashboard.followings', ['type' => 1]) }}" role="tab" aria-selected="{{ $type === 1 ? 'true' : 'false' }}">دنبال شونده ها</a>
+            <a class="dl-switch__item {{ $type === 0 ? 'active' : '' }}" href="{{ route('dashboard.followings', ['type' => 0]) }}" role="tab" aria-selected="{{ $type === 0 ? 'true' : 'false' }}">دنبال شوندگان <span class="dl-switch__count" data-count="0">({{ number_format($counts[0]) }})</span></a>
+            <a class="dl-switch__item {{ $type === 1 ? 'active' : '' }}" href="{{ route('dashboard.followings', ['type' => 1]) }}" role="tab" aria-selected="{{ $type === 1 ? 'true' : 'false' }}">دنبال کنندگان <span class="dl-switch__count" data-count="1">({{ number_format($counts[1]) }})</span></a>
         </div>
 
         <div class="dl-friends__body" id="dlFriendBody">
+            <div class="dl-friends__loader" id="dlFriendLoader" hidden><span class="dl-friends__spinner"></span></div>
             <div class="dl-friends__grid" id="dlFriendGrid"></div>
             <div class="dl-table__empty" id="dlFriendEmpty" hidden>{{ $type === 1 ? 'کسی شما را دنبال نمی کند' : 'کسی را دنبال نکرده اید' }}</div>
             <div class="dl-pager" id="dlFriendPager"></div>
@@ -37,8 +38,16 @@
     <script>
         var friendData = {page: 1, type: {{ $type }}, s: @json($requestData->get('s', ''))};
 
+        var emptyTexts = {
+            0: 'کسی را دنبال نکرده اید',
+            1: 'کسی شما را دنبال نمی کند',
+            search: 'کاربری که جستجو کردید یافت نشد'
+        };
+
         function loadFriends() {
             var $body = $('#dlFriendBody').addClass('loading');
+            $('#dlFriendLoader').prop('hidden', false);
+            $('#dlFriendEmpty').prop('hidden', true);
             $.ajax({
                 url: `{{ route('dashboard.followings.ajax') }}`,
                 type: 'GET',
@@ -50,11 +59,19 @@
                         return loadFriends();
                     }
                     $('#dlFriendGrid').html(response.html);
-                    $('#dlFriendEmpty').prop('hidden', !!response.html);
+                    $('#dlFriendEmpty').text(friendData.s ? emptyTexts.search : emptyTexts[friendData.type]).prop('hidden', !!response.html);
+                    if (response.counts) {
+                        $.each(response.counts, function (key, count) {
+                            $('.dl-switch__count[data-count=' + key + ']').text('(' + Number(count).toLocaleString('en-US') + ')');
+                        });
+                    }
                     window.dlPagination('#dlFriendPager', response.currentPage, response.perPage, response.countAll);
                 },
                 error: function (xhr) { showError(xhr.status); },
-                complete: function () { $body.removeClass('loading'); }
+                complete: function () {
+                    $body.removeClass('loading');
+                    $('#dlFriendLoader').prop('hidden', true);
+                }
             });
         }
 

@@ -35,14 +35,14 @@
         <div class="ticket-chat__header cmp-chat__header">
             <a class="ticket-chat__back cmp-chat__back" href="{{ route('dashboard.complaints') }}" aria-label="بازگشت به اعتراضات"></a>
             <div class="ticket-chat__info cmp-chat__info">
-                <h1 class="ticket-chat__name cmp-chat__name"><em>شاکی:</em> {{ $row->user->displayName(false) }}</h1>
+                <h1 class="ticket-chat__name cmp-chat__name"><em>شاکی:</em> <a href="{{ $row->user->url() }}">{{ $row->user->displayName(false) }}</a></h1>
                 @if($competitor)
-                    <span class="cmp-chat__chip cmp-chat__chip--mobile"><em>متشاکی:</em> {{ $competitor->displayName(false) }}</span>
+                    <span class="cmp-chat__chip cmp-chat__chip--mobile"><em>متشاکی:</em> <a href="{{ $competitor->url() }}">{{ $competitor->displayName(false) }}</a></span>
                 @endif
                 <span class="ticket-chat__updated">آخرین بروزرسانی: {{ verta($lastMessage ? $lastMessage->created_at : $ticket->created_at)->format('Y/m/d') }}</span>
             </div>
             @if($competitor)
-                <span class="cmp-chat__chip"><em>متشاکی:</em> {{ $competitor->displayName(false) }}</span>
+                <span class="cmp-chat__chip"><em>متشاکی:</em> <a href="{{ $competitor->url() }}">{{ $competitor->displayName(false) }}</a></span>
             @endif
             <label class="cmp-chat__status">
                 <span class="cmp-chat__status-label">وضعیت اعتراض</span>
@@ -68,7 +68,7 @@
         <div class="ticket-chat__messages" id="ticket-chat-messages">
             @foreach($ticket->messages()->oldest()->get() as $message)
                 @php
-                    $mine = $message->user_id === $user->id;
+                    $mine = (int) $message->user_id === (int) $user->id;
                     $day = verta($message->created_at);
                     $attachments = $message->content['attachments'] ?? [];
                     $text = $plainText($message->content['text'] ?? '');
@@ -77,6 +77,7 @@
                         $senders[$message->user_id] = [
                             'name' => $sender ? $sender->displayName() : '',
                             'avatar' => $sender ? $sender->avatar() : asset('assets/img/default.jpg'),
+                            'url' => $sender ? $sender->url() : null,
                         ];
                     }
                     $sender = $senders[$message->user_id];
@@ -90,11 +91,14 @@
                     <div class="ticket-chat__day"><span>{{ $day->format('l، d F') }}</span></div>
                 @endif
                 <div class="chat-msg {{ $mine ? 'chat-msg--mine' : 'chat-msg--theirs' }} {{ $continued ? 'chat-msg--continued' : '' }}">
+                    @if($sender['url'])<a class="chat-msg__avatar-link" href="{{ $sender['url'] }}">@endif
                     <img class="chat-msg__avatar" src="{{ $sender['avatar'] }}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                    @if($sender['url'])</a>@endif
                     <div class="chat-msg__body">
-                        <span class="chat-msg__name">{{ $sender['name'] }}</span>
+                        <span class="chat-msg__name">@if($sender['url'])<a href="{{ $sender['url'] }}">{{ $sender['name'] }}</a>@else{{ $sender['name'] }}@endif</span>
                     @foreach($attachments as $attach)
-                        @php $isImage = in_array(strtolower(pathinfo($attach['name'], PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg']); @endphp
+                        {{-- the stored name is truncated (extension may be lost), so trust the saved type / path --}}
+                        @php $isImage = ($attach['type'] ?? '') === 'photo' || in_array(strtolower(pathinfo($attach['path'], PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg']); @endphp
                         @if($isImage)
                             <a class="chat-bubble chat-bubble--image" href="{{ getUploadDir().$attach['path'] }}" target="_blank" rel="noopener">
                                 <img src="{{ getUploadDir().$attach['path'] }}" alt="{{ $attach['name'] }}">
@@ -189,8 +193,43 @@
             });
 
             // a new status is saved together with the next message
+            var statusChanged = false;
             $('#cmp-status').on('change', function () {
+                statusChanged = true;
                 $('#cmp-message').attr('placeholder', 'برای ثبت وضعیت، پیامی بنویسید...').trigger('focus');
+            });
+
+            // plain messages are sent in the background and the thread refreshes without a page reload
+            $('#cmp-reply-form').on('submit', function (e) {
+                if (statusChanged || !window.FormData) return; // status change needs the full reload
+                e.preventDefault();
+                var form = this;
+                var $btn = $(form).find('.ticket-chat__send').prop('disabled', true);
+                $.ajax({
+                    url: form.action,
+                    type: 'POST',
+                    data: new FormData(form),
+                    processData: false,
+                    contentType: false,
+                    success: function (html) {
+                        var $doc = $('<div>').append($.parseHTML(html));
+                        var $fresh = $doc.find('#ticket-chat-messages');
+                        if (!$fresh.length) { form.submit(); return; }
+                        var box = document.getElementById('ticket-chat-messages');
+                        $(box).html($fresh.html());
+                        box.scrollTop = box.scrollHeight;
+                        $(form).find('.ticket-chat__error').remove();
+                        var $err = $doc.find('#cmp-reply-form .ticket-chat__error');
+                        if ($err.length) {
+                            $(form).prepend($err);
+                        } else {
+                            $('#cmp-message').val('');
+                            $(document).trigger('chat:sent');
+                        }
+                    },
+                    error: function () { form.submit(); },
+                    complete: function () { $btn.prop('disabled', false); }
+                });
             });
         });
     </script>

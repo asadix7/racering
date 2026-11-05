@@ -164,7 +164,7 @@
                             html += `<li class="mycomp__row">
                                         <span class="mycomp__cell mycomp__cell--name">
                                             <a class="mycomp__cover" href="${competition.game.url}">
-                                                <img src="${competition.game.image}" alt="${competition.game.name}" onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}'">
+                                                ${competition.game.image ? `<img src="${competition.game.image}" alt="${competition.game.name}">` : ''}
                                             </a>
                                             <span class="mycomp__name-text">
                                                 <a class="mycomp__name-title" href="${competition.url}" title="${competition.title}">${competition.title}</a>
@@ -183,12 +183,12 @@
                                             <span class="mycomp__progress"><span class="mycomp__progress-track"><span class="mycomp__progress-fill" style="width:${percent}%"></span></span></span>
                                         </span>
                                         <span class="mycomp__cell mycomp__cell--date">
-                                            <span class="mycomp__ico" style="${icon('mc-calendar-2')}"></span>
                                             <span class="mycomp__stack"><span dir="ltr">${competition.date}</span><span dir="ltr">${competition.time}</span></span>
+                                            <span class="mycomp__ico" style="${icon('mc-calendar-2')}"></span>
                                         </span>
                                         <span class="mycomp__cell mycomp__cell--prize">
-                                            <span class="mycomp__ico" style="${icon('mc-trophy')}"></span>
                                             <span class="mycomp__stack"><span class="mycomp__prize-value">${prize.value}</span>${prize.unit ? `<span class="mycomp__prize-unit">${prize.unit}</span>` : ''}</span>
+                                            <span class="mycomp__ico" style="${icon('mc-trophy')}"></span>
                                         </span>
                                         <span class="mycomp__cell mycomp__cell--action">
                                             <a class="mycomp__manage" href="${competition.editUrl}">
@@ -200,7 +200,7 @@
 
                             cards += `<li class="mycomp__gcard">
                                         <div class="mycomp__gcard__cover">
-                                            <img src="${competition.game.image}" alt="${competition.game.name}" onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}'">
+                                            ${competition.game.image ? `<img src="${competition.game.image}" alt="${competition.game.name}">` : ''}
                                             <span class="mycomp__gcard__tag">${competition.isOnline ? `<img src="${iconBase}mc-wifi.svg" alt="">آنلاین` : 'حضوری'}</span>
                                         </div>
                                         <div class="mycomp__gcard__head">

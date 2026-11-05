@@ -1540,6 +1540,27 @@ body.light-mode .dl-awards__summary-row dt { color: #535862; }
     &.loading { opacity: 0.6; pointer-events: none; }
 }
 
+.dl-switch__count { margin-inline-start: 4px; }
+
+.dl-friends__loader {
+    display: flex;
+    justify-content: center;
+    padding: 32px 0;
+
+    &[hidden] { display: none; }
+}
+
+.dl-friends__spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--dl-glass);
+    border-top-color: var(--dl-primary);
+    border-radius: 50%;
+    animation: dl-friends-spin 0.8s linear infinite;
+}
+
+@keyframes dl-friends-spin { to { transform: rotate(360deg); } }
+
 .dl-friends__grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, 242.667px);

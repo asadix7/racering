@@ -153,7 +153,7 @@ protected Options $options;
                     'game'      => [
                         'name'  => $game->name(),
                         'url'   => $game->url(),
-                        'image' => getImage($game->gamePictures, 0, 'thumb') ?: asset('/assets/img/default.jpg'),
+                        'image' => getImage($game->gamePictures, 0, 'thumb') ?: getImage($game->gamePictures, 0, 'original') ?: '',
                     ],
                     'type'      => $competition->type()->get('name'),
                     'capacity'  => $competition->capacity,

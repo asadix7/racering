@@ -2,7 +2,7 @@
     position: fixed;
     bottom: 70px;
     right: 20px;
-    z-index: 9999;
+    z-index: 100002; // above every modal overlay (highest is 100001)
     display: flex;
     align-items: center;
     gap: 10px;

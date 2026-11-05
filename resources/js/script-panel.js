@@ -116,10 +116,10 @@ $(document).ready(() => {
     });
 
     //use selectize in city and province input in account section
-    $("#input-province").selectize({
+    $("#input-province:not(.acs-select__native)").selectize({
         sortField: "text",
     });
-    $("#input-city").selectize({
+    $("#input-city:not(.acs-select__native)").selectize({
         sortField: "text",
     });
     $("#input-bank-name").selectize({

@@ -92,17 +92,24 @@ class ComplaintService implements ComplaintServiceInterface
     {
         $query = $this->addOwnerCondition($this->baseQuery(), $user);
         // فیلتر جستجو
-        if ($request->has('s')) {
+        if ($request->filled('s')) {
             $search = $request->get('s');
             $query->where(function ($query) use ($search) {
-                $query->where('id', 'LIKE', "%$search%")
+                $query->where('complaints.id', 'LIKE', "%$search%")
                     ->orWhereHas('ticket', function ($query) use ($search) {
                         $query->where('subject', 'LIKE', "%$search%");
+                    })
+                    ->orWhereHas('competition', function ($query) use ($search) {
+                        $query->where('title', 'LIKE', "%$search%");
+                    })
+                    ->orWhereHas('user', function ($query) use ($search) {
+                        $query->where('displayName', 'LIKE', "%$search%")
+                            ->orWhere('username', 'LIKE', "%$search%");
                     });
             });
         }
         // فیلتر وضعیت
-        if ($request->has('status')) {
+        if ($request->filled('status')) {
             $status_id = (int) $request->get('status');
 
             if ($status_id == 1) {

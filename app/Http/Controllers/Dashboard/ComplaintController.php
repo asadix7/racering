@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Dashboard;
 use App\Competition\CompetitionStrategyFactory;
 use App\Enums\ComplaintStatus;
 use App\Enums\TicketStatus;
+use App\Events\TicketSaved;
+use App\Models\Announcement;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\ComplaintListRequest;
 use App\Http\Requests\Dashboard\ComplaintReplyRequest;
@@ -112,6 +114,7 @@ class ComplaintController extends Controller
             'requester'   => [
                 'name'   => $senderData->displayName(false),
                 'avatar' => $senderData->avatar(),
+                'url'    => $senderData->url(),
             ],
             'host'        => $this->matchSide($matchable, 'host'),
             'guest'       => $this->matchSide($matchable, 'guest'),
@@ -131,6 +134,7 @@ class ComplaintController extends Controller
         return [
             'name'   => $participant ? $participant->displayName(false) : '',
             'avatar' => $player && method_exists($player, 'avatar') ? $player->avatar() : asset('assets/img/default.jpg'),
+            'url'    => $player && method_exists($player, 'url') ? $player->url() : null,
             'score'  => (int) $matchable->{$side . '_score'},
         ];
     }
@@ -224,8 +228,19 @@ class ComplaintController extends Controller
             $complaintStatus = $ComplaintRow->status;
         }
 
+        $escalated = (int) $complaintStatus === ComplaintStatus::ADMIN_CHECK->value
+            && (int) $ComplaintRow->status !== ComplaintStatus::ADMIN_CHECK->value;
+
         $this->complaintService->changeComplaintStatus($ComplaintRow, $complaintStatus);
 
+        if ($escalated) {
+            // only now does the site admin hear about the complaint
+            $announcement              = new Announcement();
+            $announcement->title       = $ticket->subject;
+            $announcement->description = $request->get('message');
+            $announcement->save();
+            TicketSaved::dispatch($ticket, $announcement);
+        }
 
         $this->ticketService->changeTicketStatus($ticket, $ticketStatus);
     }

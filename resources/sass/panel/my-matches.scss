@@ -73,6 +73,10 @@ body.light-mode .mt-overlay {
     &--danger:hover { color: #F10039; }
 }
 
+// beats `.support-table__cell a { color: inherit }`
+.support-table__cell a.mt-action--danger,
+.support-table__cell a.mt-action--danger:hover { color: #F10039; }
+
 .mt-winner {
     display: flex;
     align-items: center;
@@ -689,9 +693,14 @@ body.light-mode .mt-overlay {
         border: 1px solid var(--mt-check);
         border-radius: 2px;
         background: transparent;
+        box-shadow: none;
         -webkit-appearance: none;
         appearance: none;
         cursor: pointer;
+
+        // the site-wide skin draws its own tick; keep only the one below
+        &::before,
+        &::after { content: none; }
 
         &:checked {
             border-color: #F10039;

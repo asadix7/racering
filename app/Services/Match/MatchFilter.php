@@ -16,14 +16,16 @@ class MatchFilter
 
     public function applySearchFilter($activeModel, string $search)
     {
-        $activeModel->whereHas('competition', function ($query) use ($search) {
-            $query->where('id', 'LIKE', "%$search%")
-                ->orWhere('title', 'LIKE', "%$search%")
-                ->orWhere('slug', 'LIKE', "%$search%");
+        // one grouped condition, so the OR branches never escape the caller's own scopes
+        return $activeModel->where(function ($query) use ($search) {
+            $query->whereHas('competition', function ($q) use ($search) {
+                $q->where('id', 'LIKE', "%$search%")
+                    ->orWhere('title', 'LIKE', "%$search%")
+                    ->orWhere('slug', 'LIKE', "%$search%");
+            });
+            $this->searchInParticipant($query, $search);
+            $this->searchInGame($query, $search);
         });
-
-        return $this->searchInParticipant($activeModel, $search)
-                    ->searchInGame($activeModel, $search);
     }
 
     public function applyStatusFilter($activeModel, Request $request)
