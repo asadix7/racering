@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\CompetitionDiscountRequest;
 use App\Models\CompetitionDiscountCode;
+use App\Models\Enums\CompetitionDiscountCodeStatus;
 use App\Models\User;
 use App\Services\Vip\DiscountCodeVIPService;
 use Exception;
@@ -16,7 +17,7 @@ use Illuminate\View\View;
 
 class CompetitionCouponController extends Controller
 {
-    private const PER_PAGE = 3;
+    private const PER_PAGE = 8;
     private User $user;
 
 
@@ -41,13 +42,30 @@ class CompetitionCouponController extends Controller
         return view('frontend.dashboard.CompetitionDiscount.add',
             compact("competitions","statues","user"));
     }
-    public function store(CompetitionDiscountRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(CompetitionDiscountRequest $request)
     {
         try {
-            $this->discountCodeService->createDiscountCode( $this->user, $request->competition_id, $request->offValue);
+            $discountCode = $this->discountCodeService->createDiscountCode($this->user, $request->competition_id, $request->offValue);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'ok'      => true,
+                    'message' => 'کد تخفیف با موفقیت ساخته شد',
+                    'code'    => $discountCode->code,
+                    'amount'  => (int) $discountCode->amount,
+                ]);
+            }
+
             return redirect()->route('dashboard.competitionCoupon.list')->with(['success' => 'با موفقیت ثبت شد ', ]);
 
         }catch (Exception $exception){
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $exception->getMessage(),
+                    'errors'  => ['general' => [$exception->getMessage()]],
+                ], 422);
+            }
+
             return Redirect::back()->withErrors(['message' => $exception->getMessage()]);
         }
 
@@ -56,7 +74,7 @@ class CompetitionCouponController extends Controller
 
     public function list(): View
     {
-        $competitions = $this->user->getCompetitionAbletonHaveDiscount()->get()->pluck("title");
+        $competitions = $this->user->getCompetitionAbletonHaveDiscount()->get()->pluck("title","id");
         $statues      = $this->discountCodeService->allStatus();
         $user      =  $this->user;
 
@@ -84,7 +102,24 @@ class CompetitionCouponController extends Controller
         $skip                  = ($page - 1) * self::PER_PAGE;
 
         // دریافت نتیجه از طریق سرویس
-        $eloquentBuilderResult = $this->discountCodeService->getCompetitionDiscountCodeList($request, $request->user());
+        try {
+            $eloquentBuilderResult = $this->discountCodeService->getCompetitionDiscountCodeList($request, $request->user());
+        } catch (Exception $exception) {
+            return response()->json(['ok' => false, 'msg' => $exception->getMessage()], 403);
+        }
+
+        // شمارنده‌های بالای صفحه (بدون فیلتر)
+        $counts = CompetitionDiscountCode::query()
+            ->where('user_id', $request->user()->id)
+            ->selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $result['stats'] = [
+            'total'    => (int) $counts->sum(),
+            'unused'   => (int) ($counts[CompetitionDiscountCodeStatus::UN_USED->value] ?? 0),
+            'reserved' => (int) ($counts[CompetitionDiscountCodeStatus::RESERVED->value] ?? 0),
+            'used'     => (int) ($counts[CompetitionDiscountCodeStatus::USED->value] ?? 0),
+        ];
 
         // شمارش کل نتایج
         $result['countAll'] = $eloquentBuilderResult->count();
@@ -103,14 +138,24 @@ class CompetitionCouponController extends Controller
 
     protected function formatDiscountCodeData(CompetitionDiscountCode $discountCode)
     {
+        $game = $discountCode->competition->game();
+
         return [
             'id'             => $discountCode->id,
             'code'           => $discountCode->code,
             'url'             => $discountCode->getDeleteUlr() ,
             'competition' => $discountCode->competition->title,
-            'amount'         => $discountCode->amount,
+            'competitionUrl' => $discountCode->competition->url(),
+            'game'        => [
+                'name'  => $game?->name(),
+                'image' => $game ? (getImage($game->gamePictures, 0, 'thumb') ?: getImage($game->gamePictures, 0, 'original') ?: '') : '',
+            ],
+            'amount'         => (int) $discountCode->amount,
             'status'         => $this->discountCodeService->getStatus($discountCode),
+            'statusId'       => (int) $discountCode->status,
             'created_at'     => PdateFormat($discountCode->created_at),
+            'date'           => verta($discountCode->created_at)->format('Y/n/j'),
+            'time'           => verta($discountCode->created_at)->format('H:i'),
             // سایر فیلدهایی که نیاز است
         ];
     }

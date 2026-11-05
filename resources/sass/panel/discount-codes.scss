@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Discount codes (کد تخفیف شرکت‌کنندگان) — reuses the "my competitions" table
+   (.mycomp--created) and the wallet popup (.support-modal / .wlt-modal).
+   This file only holds what those two do not already provide.
+   ========================================================================== */
+
+/* --- Title row: create button + search on the left ------------------------- */
+.mycomp__title-left {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Self-contained: the dl-btn gradient vars only exist inside .dl-page */
+.mycomp__create {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 40px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 12px;
+	background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
+	color: #FFFFFF;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 450;
+	line-height: 20px;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: filter .2s ease-in-out;
+
+	&:hover,
+	&:focus-visible {
+		color: #FFFFFF;
+		filter: brightness(1.12);
+		outline: none;
+	}
+
+	&:active { filter: brightness(.92); }
+}
+
+/* --- Copy button (table, cards, popup) ------------------------------------- */
+.mycomp__copy {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: transparent;
+	color: var(--more-color, #94979C);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 450;
+	line-height: 18px;
+	cursor: pointer;
+	transition: background-color .2s ease-in-out, color .2s ease-in-out;
+
+	&:hover,
+	&:focus-visible {
+		background: var(--glass-bg);
+		color: var(--text-subtle, currentColor);
+		outline: none;
+	}
+
+	&.is-copied {
+		color: #00B442;
+	}
+
+	&--text {
+		width: auto;
+		padding: 0 8px;
+	}
+}
+
+.mycomp__copy-ico {
+	display: block;
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	-webkit-mask: url('/assets/img/icons/fin-copy.svg') center / contain no-repeat;
+	mask: url('/assets/img/icons/fin-copy.svg') center / contain no-repeat;
+
+	.is-copied > & {
+		-webkit-mask-image: url('/assets/img/icons/dl-check-big.svg');
+		mask-image: url('/assets/img/icons/dl-check-big.svg');
+	}
+}
+
+/* --- Delete button ---------------------------------------------------------- */
+.mycomp__delete,
+.mycomp__gcard__delete {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	border: 0;
+	background: rgba(241, 0, 57, 0.15);
+	color: #F10039;
+	font-family: inherit;
+	font-weight: 450;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: background-color .2s ease-in-out;
+
+	&:hover,
+	&:focus-visible {
+		background: rgba(241, 0, 57, 0.25);
+		outline: none;
+	}
+}
+
+.mycomp__delete {
+	height: 32px;
+	padding: 0 12px 0 8px;
+	border-radius: 8px;
+	font-size: 12px;
+	line-height: 18px;
+}
+
+.mycomp__gcard__delete {
+	width: 100%;
+	height: 44px;
+	border-radius: 12px;
+	font-size: 16px;
+	line-height: 1.22;
+}
+
+.mycomp__delete-ico {
+	display: block;
+	flex: 0 0 16px;
+	width: 16px;
+	height: 16px;
+	background-color: currentColor;
+	-webkit-mask: url('/assets/img/icons/dl-delete.svg') center / contain no-repeat;
+	mask: url('/assets/img/icons/dl-delete.svg') center / contain no-repeat;
+}
+
+.mycomp__dash {
+	color: var(--more-color, #94979C);
+}
+
+/* --- Table ------------------------------------------------------------------ */
+.mycomp--codes {
+	.mycomp__row {
+		min-height: 92px;
+		padding: 12px;
+	}
+
+	/* RTL reading order: competition / code / amount / status / date / action */
+	&.mycomp--created .mycomp__cell--name   { flex: 1 1 240px; width: auto; min-width: 0; }
+	&.mycomp--created .mycomp__cell--code   { flex: 0 1 210px; width: 210px; overflow: visible; }
+	&.mycomp--created .mycomp__cell--prize  { flex: 0 1 120px; width: 120px; }
+	&.mycomp--created .mycomp__cell--status { flex: 0 1 110px; width: 110px; }
+	&.mycomp--created .mycomp__cell--date   { flex: 0 1 112px; width: 112px; }
+	&.mycomp--created .mycomp__cell--action { flex: 0 0 96px; width: 96px; padding-right: 0; }
+
+	&.mycomp--created .mycomp__head .mycomp__cell--action { padding: 10px; }
+
+	.mycomp__row .mycomp__cell--code {
+		gap: 4px;
+	}
+
+	.mycomp__code {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		color: var(--mc-text);
+		font-size: 14px;
+		font-weight: 450;
+		line-height: 20px;
+		letter-spacing: .5px;
+		unicode-bidi: isolate;
+	}
+
+	/* amount: value above, unit below — in the same slot as the prize column */
+	.mycomp__row .mycomp__cell--prize { align-items: center; }
+
+	/* card: code + copy row */
+	.mycomp__gcard__codebox {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		margin: 0 8px;
+		padding: 4px 12px;
+		border-radius: 12px;
+		background: var(--glass-bg);
+
+		.mycomp__code {
+			font-size: 14px;
+		}
+	}
+
+	.mycomp__gcard__meta .mycomp__prize-unit {
+		margin-inline-start: 4px;
+	}
+}
+
+/* --- Popup ------------------------------------------------------------------ */
+.cdm-modal {
+	.support-modal { max-width: 480px; }
+
+	[hidden] { display: none !important; }
+
+	.support-form__submit:disabled {
+		opacity: .5;
+		cursor: not-allowed;
+	}
+
+	.wlt-input.is-invalid {
+		box-shadow: 0 0 0 1px var(--st-primary);
+	}
+
+	.wlt-field .wlt-modal__note { margin-top: 0; }
+}
+
+.cdm-select {
+	position: relative;
+	display: block;
+
+	&::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: 16px;
+		width: 20px;
+		height: 20px;
+		margin-top: -10px;
+		pointer-events: none;
+		background-color: var(--st-text);
+		-webkit-mask: url('/assets/img/icons/dl-arrow-down.svg') center / contain no-repeat;
+		mask: url('/assets/img/icons/dl-arrow-down.svg') center / contain no-repeat;
+	}
+
+	select.wlt-input {
+		-webkit-appearance: none;
+		-moz-appearance: none;
+		appearance: none;
+		padding-left: 44px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		cursor: pointer;
+
+		&:disabled { cursor: not-allowed; opacity: .6; }
+
+		option {
+			background: var(--st-textarea-bg);
+			color: var(--st-text);
+		}
+	}
+}
+
+/* created code (popup step 2) */
+.cdm-code {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-wrap: wrap;
+	gap: 12px;
+
+	&__value {
+		min-width: 0;
+		word-break: break-all;
+		font-size: 24px;
+		font-weight: 600;
+		line-height: 32px;
+		letter-spacing: 1px;
+		color: var(--wl-gold);
+	}
+
+	&__copy {
+		width: auto;
+		height: 36px;
+		padding: 0 12px;
+		border: 1px solid var(--st-line);
+		color: var(--st-text);
+	}
+}
+
+@media (max-width: 575.98px) {
+	.mycomp__create {
+		width: 40px;
+		padding: 0;
+
+		span:last-child { display: none; }
+	}
+}

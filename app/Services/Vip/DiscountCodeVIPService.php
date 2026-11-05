@@ -30,7 +30,7 @@ public function getCompetitionDiscountCodeList(Request $request, $user)
     $this->checkUserIsVip($user);
 
     $query = CompetitionDiscountCode::query()
-        ->with("competition:id,title")
+        ->with("competition")
         ->where('user_id', $user->id);
 
     // اعمال فیلترهای مختلف
