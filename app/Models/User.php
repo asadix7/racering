@@ -539,12 +539,40 @@ class User extends Authenticatable implements JWTSubject
 
     public function accessibleTickets()
     {
-        return Ticket::where('user_id', '<>', '4453');
+        return Ticket::visibleToAdmin()->where('user_id', '<>', '4453');
     }
 
     public function blueTick()
     {
         return $this->identified() || $this->isAdmin() || $this->meta()->where(['key' => 'blueTick'])->exists();
+    }
+
+    // official Atorit (GOD) and admins get their own tick colors so a verified user can't pass as staff
+    public function tickType(): ?string
+    {
+        if ($this->type == UserTypes::GOD->value) {
+            return 'atorit';
+        }
+        if ($this->type == UserTypes::ADMIN->value) {
+            return 'admin';
+        }
+        return $this->blueTick() ? 'verified' : null;
+    }
+
+    public function tickIcon(string $extraClass = ''): string
+    {
+        $type = $this->tickType();
+        if (!$type) {
+            return '';
+        }
+        $title = [
+            'atorit'   => 'حساب رسمی آتوریت',
+            'admin'    => 'ادمین آتوریت',
+            'verified' => 'احراز هویت شده',
+        ][$type];
+        $class = trim("icon-blue-tick tick--{$type} {$extraClass}");
+
+        return '<i class="' . e($class) . '" title="' . $title . '"></i>';
     }
 
     public function questions()
@@ -741,6 +769,17 @@ class User extends Authenticatable implements JWTSubject
     public function status()
     {
         return $this->status;
+    }
+
+    // email sign-ups used to land in the phone column, so only a real number counts as a verified phone
+    public function hasVerifiedPhone(): bool
+    {
+        return !is_null($this->phone_verified_at) && $this->phone && !filter_var($this->phone, FILTER_VALIDATE_EMAIL);
+    }
+
+    public function hasVerifiedEmail(): bool
+    {
+        return !is_null($this->email_verified_at) && (bool) $this->email;
     }
 
     public function hasVerifiedClub()

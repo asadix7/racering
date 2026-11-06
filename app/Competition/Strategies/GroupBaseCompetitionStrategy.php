@@ -103,8 +103,21 @@ class GroupBaseCompetitionStrategy extends BaseCompetitionStrategy implements Co
 
         }
 
+        // Points per participant inside its group (group cards on the manage page)
+        $groupPoints = [];
+        foreach ($groups as $group) {
+            try {
+                foreach ($this->calculateGroupRankings($group->matches) as $participantId => $row) {
+                    $groupPoints[$participantId] = $row['points'];
+                }
+            } catch (\Throwable $e) {
+                // a group without valid matches yet simply shows 0 points
+            }
+        }
+
         return   view('frontend.dashboard.CompetitionsTypes.Matches.GroupMatches', [
             'competition'  => $competition,
+            'groupPoints'  => $groupPoints,
             'groupMatches' => $groupMatchesDetails,
             'groups'       => $groups ?? [],
             'currentUser'  => Auth()->user(),

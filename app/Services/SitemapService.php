@@ -87,8 +87,7 @@ class SitemapService
     protected function tournamentQuery()
     {
         // فعال و گذشته (اما عمومی و قابل ایندکس)
-        return Competition::query()
-            ->where('publish', true)
+        return Competition::visible()
             ->orderBy('id');
     }
 

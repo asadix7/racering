@@ -11,6 +11,7 @@ use App\Models\Competition\Elimination\MatchesDeadLine;
 use App\Models\Competition\Grouping\GroupMatch;
 use App\Models\Competition\Leauge\LeagueMatch;
 use App\Models\Complaint;
+use App\Models\MatchResultProposal;
 use App\Models\MatchTimeConversation;
 use App\Models\Participant;
 use Carbon\Carbon;
@@ -81,6 +82,17 @@ trait MatchModelTrait
     public function matchTimeConversations()
     {
         return $this->morphMany(MatchTimeConversation::class, 'matchable');
+    }
+
+    public function resultProposals()
+    {
+        return $this->morphMany(MatchResultProposal::class, 'matchable');
+    }
+
+    // The result a player submitted that still waits for the opponent's answer
+    public function pendingResultProposal(): ?MatchResultProposal
+    {
+        return $this->resultProposals()->where('status', MatchResultProposal::PENDING)->latest('id')->first();
     }
 
 
@@ -648,9 +660,14 @@ trait MatchModelTrait
         return in_array($userId, $PlayerIds);
     }
 
+    // A player may complain once the match is over, or after rejecting the result the opponent submitted
     public function canUserComplain($userId): bool
     {
-        return $this->isPlayerOfMatch($userId) && $this->isEnd();
+        if (!$this->isPlayerOfMatch($userId)) {
+            return false;
+        }
+        return $this->isEnd() || $this->resultProposals()
+            ->where(['status' => MatchResultProposal::REJECTED, 'responder_id' => $userId])->exists();
     }
 
     public function getMatchTypeID(): string

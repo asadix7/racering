@@ -1460,7 +1460,7 @@
                                         <div class="user-info">
                                             <div class="user-name">
                                                 <a href="{{ $player->url() }}" class="user-name-link text-decoration-none">
-                                                    {!! $player->blueTick() ? '<i class="icon-blue-tick"></i>' : '' !!}<bdi class="player-display-name">{{ $player->displayName(false) }}</bdi>
+                                                    {!! $player->tickIcon() !!}<bdi class="player-display-name">{{ $player->displayName(false) }}</bdi>
                                                 </a>
                                             </div>
                                             <div class="user-tag">{{ $player->username }}@</div>

@@ -264,7 +264,14 @@ class OrderService
         
         $morphMap = Relation::getMorphedModel($request->get('orderable_type'));
         $model = new $morphMap();
-        return $model->findOrFail($request->get('orderable_id'));
+        $orderable = $model->findOrFail($request->get('orderable_id'));
+
+        // مسابقات تایید نشده توسط مدیریت قابل ثبت نام نیستند
+        if ($orderable instanceof Competition && !$orderable->isVisible()) {
+            abort(404);
+        }
+
+        return $orderable;
     }
 
     /**

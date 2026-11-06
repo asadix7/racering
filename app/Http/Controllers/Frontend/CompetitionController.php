@@ -55,7 +55,7 @@ class CompetitionController extends Controller
         $countAll     = (clone $presentable)->count();
         $competitions = $presentable->skip(($page - 1) * self::LIST_PER_PAGE)->take(self::LIST_PER_PAGE)->get();
         // entry_price is a string column, so min/max and the range filter must compare it numerically
-        $baseQuery    = Competition::where(['publish' => '1', 'is_public' => '1'])
+        $baseQuery    = Competition::visible()->where('is_public', '1')
             ->selectRaw('MIN(CAST(entry_price AS UNSIGNED)) AS min_price, MAX(CAST(entry_price AS UNSIGNED)) AS max_price')
             ->first();
 
@@ -112,9 +112,9 @@ class CompetitionController extends Controller
     {
         //Console ID
         if ($request->get('console_id', 0) > 0) {
-            $presentable = Console::find($request->get('console_id'))->competitions();
+            $presentable = Console::findOrFail($request->get('console_id'))->competitions()->visible()->where('competitions.is_public', '1');
         } else {
-            $presentable = Competition::where(['publish' => '1', 'is_public' => '1'])->orderBy('created_at', 'DESC');
+            $presentable = Competition::visible()->where('is_public', '1')->orderBy('created_at', 'DESC');
         }
 
         if ($request->get('game_id', 0) > 0) {

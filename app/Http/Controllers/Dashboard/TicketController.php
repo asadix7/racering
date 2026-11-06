@@ -77,7 +77,8 @@ class TicketController extends Controller
         $result['perPage']     = self::TICKET_PER_PAGE;
         $skip                  = ($page - 1) * self::TICKET_PER_PAGE;
 
-        $tickets = $this->user->tickets();
+        // complaints are listed on the complaints page
+        $tickets = $this->user->tickets()->whereDoesntHave('complatint');
 
         if ($request->has('s')) {
             $search = $request->get('s');
@@ -128,6 +129,9 @@ class TicketController extends Controller
         if (is_null($ticket)) {
             abort(404);
         }
+        if ($complaint = $ticket->complatint) {
+            return Redirect::route('dashboard.complaints.show', $complaint->id);
+        }
         $messages    = $ticket->messages()->oldest()->get();
         $lastMessage = $messages->last();
         $counterpart = null;
@@ -157,6 +161,9 @@ class TicketController extends Controller
         $ticket = $this->user->tickets()->firstWhere('id', $ticket_id);
         if (is_null($ticket)) {
             abort(404);
+        }
+        if ($complaint = $ticket->complatint) {
+            return Redirect::route('dashboard.complaints.show', $complaint->id);
         }
 
         //Send Message
@@ -312,7 +319,7 @@ class TicketController extends Controller
         if (!$this->ticketService->addMessage($ticket, $data)) {
             return false;
         }
-        if ($ticket->messages()->count() > 1){
+        if ($ticket->messages()->count() > 1 && !$ticket->isPrivateComplaint()){
             $announcement                 = new Announcement();
             $announcement->title          = $ticket->subject;
             $announcement->description    = $data['text'];

@@ -16,6 +16,7 @@ class SetMatchStartTimeByCompetitor extends Notification
     public $text;
     public $title;
     public $type;
+    public $matchData;
     /**
      * Create a new notification instance.
      *
@@ -29,6 +30,12 @@ class SetMatchStartTimeByCompetitor extends Notification
     {
         /** @var MatchModelTrait $match */
         $MatchTitle   = $match->getNameOfStep();
+        // lets the notification lists and the site-wide popup offer accept / reject for this match
+        $this->matchData = [
+            'match_id'       => (string) $match->id,
+            'match_type'     => (int) $match->getMatchTypeID(),
+            'competition_id' => $competition->id,
+        ];
         $matchLink    = $match->getMatchLink();
         $matchListUrl = route('dashboard.matches', ['type' => $competition->type]);
 
@@ -93,6 +100,6 @@ class SetMatchStartTimeByCompetitor extends Notification
             'title' => $this->title,
             'text'  => $this->text,
             'type'  => $this->type,
-        ];
+        ] + $this->matchData;
     }
 }

@@ -1,237 +1,135 @@
-<style>
-    .matches-body table, th, td {
-        border: 1px solid #d7d6d6;
-        padding: 15px;
-    }
-
-    .matches-body th {
-        background-color: #E5E5E5;
-    }
-
-    .matches-body table {
-        width: 98%;
-        margin-bottom: 10px;
-    }
-
-    .bgColorNext {
-        background-color: #78df78;
-    }
-
-
-</style>
-
-
+{{-- Group competition matches tab. Figma 5480:216417 (empty 5480:220022, full 5418:59671; group cards 5418:74823). --}}
 @php
-    /** @var \App\Models\Competition\Grouping\GroupMatch $match */
+    /** @var \App\Models\Competition\Competition $competition */
+    $groupPoints  = $groupPoints ?? [];
+    $groupsList   = collect($groups);
+    $matchesByGrp = collect($groupMatches)->keyBy('group_id');
+    $endTime      = count($groupMatches) ? $groupMatches[0]['end_time'] : null;
+    $knockoutOpen = $competition->step == \App\Competition\CompetitionStrategyFactory::FinishGroupingMatchesStep;
+    $allMatches   = $matchesByGrp->pluck('matches')->flatten();
+    $chip         = !$groupsList->count() ? 'در انتظار گروه بندی'
+                  : ($allMatches->count() && $allMatches->every(fn ($m) => $m->isEnd()) ? 'پایان یافته' : 'در حال انجام');
+    $buttons = [
+        ['label' => 'قرعه کشی چارت حذفی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$knockoutOpen || !$competition->canShuffle()],
+        ['label' => 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
+        ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
+    ];
 @endphp
+<div class="matches-body mgt-stage" data-competition-type="{{ $competition->step }}">
+    <div class="mgt-stage__box">
+        <div class="mgt-stage__hero">
+            @include('frontend.dashboard.CompetitionsTypes.Matches._stage-head', ['title' => 'مرحله گروهی', 'chip' => $chip, 'buttons' => $buttons])
 
+            @if($groupsList->count())
+                <div class="mgt-deadline">
+                    <span class="mgt-deadline__label">
+                        <span class="dl-ico" style="--s:16px;--ico:url('{{ asset('assets/img/icons/mgt-calendar-16.svg') }}')"></span>
+                        زمان پایان مرحله
+                    </span>
+                    <span class="mgt-deadline__value">
+                        <button type="button" class="mgt-icon-btn set-time-grouping" data-id="set-time-grouping" data-group-time aria-label="تعیین زمان پایان بازی های گروهی">
+                            <img src="{{ asset('assets/img/icons/mgt-edit.svg') }}" alt="" width="16" height="16">
+                        </button>
+                        @if($endTime)
+                            <span>{{ verta($endTime)->format('Y/n/j') }}</span>
+                            <span>{{ verta($endTime)->format('H:i') }}</span>
+                        @else
+                            <span class="mgt-deadline__none">تعیین نشده</span>
+                        @endif
+                    </span>
+                </div>
 
-<div class="matches-body" data-competition-type="{{$competition->step}}">
-
-
-    <div class="step-title mb-3">
-        <hr>
-        گروه بندی
-        @if(count($groupMatches) > 0)
-
-            @if( !is_null($groupMatches[0]["end_time"]))
-
-                <button data-id="set-time-grouping" class="set-time-grouping" type="button">
-                    {{  verta($groupMatches[0]["end_time"])->format('H:i Y/n/j')}}
-                </button>
+                <div class="mgt-groups">
+                    @foreach($groupsList as $group)
+                        <div class="mgt-group">
+                            <span class="mgt-group__name">{{ $group->group_name }}</span>
+                            <div class="mgt-group__teams">
+                                @foreach($group->participants()->withPivot('rank')->get()->sortBy('pivot.rank') as $participant)
+                                    <div class="mgt-group__team">
+                                        <span class="mgt-group__player">
+                                            <img src="{{ $participant->isRegistered() ? $participant->participant->avatar('xs') : asset('assets/img/default.jpg') }}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                                            {{ \Illuminate\Support\Str::limit($participant->displayName(false), 22) }}
+                                        </span>
+                                        <span class="mgt-group__score{{ $participant->pivot->allow_to_go_next_step ? ' is-next' : '' }}"
+                                              title="{{ $participant->pivot->allow_to_go_next_step ? 'صعود به مرحله بعد' : '' }}">{{ $groupPoints[$participant->id] ?? 0 }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
             @else
-                <button data-id="set-time-grouping"
-                        class="set-time-grouping"
-                        type="button">تعیین زمان پایان بازی های این مرحله
-                </button>
+                @include('frontend.dashboard.CompetitionsTypes.Matches._empty', [
+                    'title' => 'گروه بندی انجام نشده است',
+                    'text' => 'برای شروع مسابقه گروه بندی را انجام بدید',
+                    'action' => 'makeGroups',
+                    'actionLabel' => 'گروه بندی',
+                    'disabled' => !$competition->canGrouping(),
+                ])
             @endif
+        </div>
 
+        @if($matchesByGrp->count())
+            <div class="mgt-stage__body" data-mgt-steps>
+                <div class="mgt-stage__label"><h4>گروه ها</h4></div>
+                <div class="mgt-chips" role="tablist" aria-label="گروه ها">
+                    @foreach($matchesByGrp as $groupId => $data)
+                        <button type="button" class="mgt-chipcard{{ $loop->first ? ' is-active' : '' }}" data-mgt-step="g{{ $groupId }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                            <strong>گروه {{ $data['group_name'] }}</strong>
+                            <span>{{ count($data['matches']) }} مسابقه</span>
+                        </button>
+                    @endforeach
+                </div>
+                @foreach($matchesByGrp as $groupId => $data)
+                    <section class="mgt-box mgt-matches" data-mgt-step-pane="g{{ $groupId }}" {{ $loop->first ? '' : 'hidden' }}>
+                        <div class="mgt-box__head"><h2 class="mgt-box__title mgt-box__title--lg">مسابقات گروه {{ $data['group_name'] }}</h2></div>
+                        @include('frontend.dashboard.CompetitionsTypes.Matches._table', [
+                            'matches' => $data['matches'], 'filter' => true, 'timeMode' => 'conversation',
+                        ])
+                    </section>
+                @endforeach
+            </div>
         @endif
-        <hr>
     </div>
 
-
-    @if(count($groups) > 0)
-        <div class="row">
-            @foreach($groups as $group)
-
-                <div class="col-md-4">
-                    <table>
-                        <tr>
-                            <th>{{$group->group_name}}</th>
-                        </tr>
-
-
-                        @if(count($group->participants()->get()) > 0)
-
-                            @foreach($group->participants()->withPivot('rank')->get()->sortBy('pivot.rank') as $participant)
-                                <tr>
-                                    <td class=" @if($participant->pivot->allow_to_go_next_step) bgColorNext @endif">
-                                        {{$participant->user->username}}
-                                    </td>
-                                </tr>
-
-                            @endforeach
-                        @endif
-
-
-                    </table>
-                </div>
-            @endforeach
-        </div>
-    @endif
-
-
-
-    @if(count($groupMatches) > 0)
-
-        @php($step=1)
-        @foreach($groupMatches as  $matchesData)
-
-            <div class="step-title">
-                <hr>
-                مسابقات گروه {{$matchesData['group_name']}}
-                <hr>
-            </div>
-            <div class="match-item  ended">
-                <div class="match-order">ترتیب</div>
-                <div class="match-host">میزبان</div>
-                <div class="match-guest">میهمان</div>
-                <div class="match-time">زمان برگزاری</div>
-                <div class="match-status">وضعیت</div>
-                <div class="match-actions">عملیات ها</div>
-            </div>
-
-
-            @foreach($matchesData['matches'] as  $match)
-
-                <div class="match-item {{$match->isEnd()?'ended':''}}" data-id="{{$match->id}}"
-                     data-start="{{$match->timestamp()}}"
-                     data-result="{{json_encode($match->result())}}">
-                    <div class="match-order">{{$loop->iteration}}</div>
-                    <div class="match-host">
-                        @if($match->has_host() && $host = $match->host()->first())
-                            <a href="{{$host->participant->url()}}">{{$host->displayName()}}</a>
-                        @endif
-                    </div>
-                    <div class="match-guest">
-                        @if($match->has_guest() && $guest = $match->guest()->first())
-                            <a href="{{$guest->participant->url()}}">{{$guest->displayName()}}</a>
-                        @endif
-                    </div>
-                    <div class="match-time">{!! $match->time() !!}</div>
-                    <div class="match-status">{!! $match->status() !!}</div>
-                    <div class="match-actions">
-
-
-                        <x-match-time-conversation-b-t-n
-                                :competition="$competition"
-                                :match="$match"
-                                :currentUser="$match->host->user"
-                                :conversationState="$match->getMatchTimeConversationActionState($currentUser->id)"
-                        />
-
-                        {{--     <button
-                                     class="set-match-time {{!$match->canSetTime() || $match->isEnd()?'disabled':''}}"
-                                     type="button">{{is_null($match->start_at)?'تعیین زمان':'تغییر زمان'}}--}}
-                        </button>
-                        <button class="set-result {{!$match->canSetResult()?'disabled':''}}"
-                                type="button">{{$match->isEnd()?'تغییر نتیجه':'تعیین نتیجه'}}</button>
-
-                    </div>
-                </div>
-            @endforeach
-
-        @endforeach
-
-    @else
-        <div class="step-title">
-            <hr>
-            مسابقه ای وجود ندارد
-            <hr>
-        </div>
-    @endif
-
     @if(!empty($nextStep))
-
-        <div class="step-title mb-3">
-            <hr>
-            مرحله حذفی بازی ها
-            <hr>
+        <div class="mgt-stage__section">
+            <h3 class="mgt-stage__section-title">مرحله حذفی</h3>
+            {!! $nextStep !!}
         </div>
-        {!! $nextStep !!}
-
     @endif
-
-
 </div>
-
 
 @stack('MatchTimeConversation')
 
-
-
 <script>
-    //Set Match Time
-    $(document).on('click', '.set-time-grouping', function () {
-        const match = $(this).parents('.match-item');
-        const id = $(this).data('id');
-        const start_at = match.data('start');
-        let popup = '#set-time';
-        const html = `
+    // Group stage end time popup
+    $(document).off('click.mgtGroupTime').on('click.mgtGroupTime', '[data-group-time]', function (e) {
+        e.stopImmediatePropagation();
+        const popup = '#set-time';
+        $(popup).html(`
             <div class="popup">
                 <div class="content box-div">
                     <div class="box-div__header">
-                        <h2>تعیین زمان پایان بازی های گروهی </h2>
+                        <h2>تعیین زمان پایان بازی های گروهی</h2>
                         <i class="icon-close"></i>
                     </div>
                     <div class="box-div__form">
-                        <form onsubmit="ajaxForm(this)" data-action="set-time" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST">
+                        <form onsubmit="ajaxForm(this)" data-action="set-time" action="{{ route('dashboard.competitions.action', $competition->id) }}" method="POST">
                             <label>
-                                زمان شروع مسابقه
-                                <input class="pickedTime" type="hidden" name="start_at" value="${start_at}">
+                                زمان پایان بازی ها
+                                <input class="pickedTime" type="hidden" name="start_at" value="">
                                 <div id="timePicker"></div>
                             </label>
                             <div class="actions">
                                 <button class="success" type="submit">تنظیم زمان</button>
                             </div>
-                             <input type="hidden" name="match_id" value="set-time-grouping">
-
+                            <input type="hidden" name="match_id" value="set-time-grouping">
                         </form>
                     </div>
                 </div>
-            </div>`;
-        $(popup).html(html);
-        //datepicker for set time of matches
-        $(popup).find('#timePicker').pDatepicker({
-            inline: true,
-            formatter: function (unix) {
-                $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
-            },
-            calendarType: 'persian',
-            toolbox: {
-                calendarSwitch: {
-                    enabled: true
-                }
-            },
-            navigator: {
-                scroll: {
-                    enabled: false
-                }
-            },
-            maxDate: new persianDate().add('month', 3).valueOf(),
-            minDate: new persianDate().add('hour', 1).valueOf(),
-            timePicker: {
-                enabled: true,
-                meridian: {
-                    enabled: false
-                },
-                second: {
-                    enabled: false
-                }
-            }
-        });
+            </div>`);
+        mgtInlinePicker(popup);
         showPopup(popup);
     });
 </script>
-

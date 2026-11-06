@@ -6,7 +6,8 @@ use App\Competition\abstracts\BaseCompetitionStrategy;
 use App\Competition\CompetitionDependencies;
 use App\Competition\CompetitionStrategyFactory;
 use App\Competition\Strategies\LeagueBaseCompetitionStrategy;
-use App\Events\Competition\CompetitionSaved;
+use App\Models\Enums\CompetitionApprovalStatus;
+use App\Services\Competition\CompetitionApprovalService;
 use App\Models\Competition\Competition;
 use App\Models\User;
 use App\Services\Vip\VIPService;
@@ -104,7 +105,7 @@ class CompetitionService
             $strategy->storeProcess($data, $user);
         });
 
-        $this->runEvent($strategy, $data, $user);
+        $this->handleApproval($strategy->getCreateCompetition(), $user);
 
         if (isset($data['draft'])) {
             $this->removeDraft($data['draft']);
@@ -139,13 +140,27 @@ class CompetitionService
         return true;
     }
 
-    private function runEvent($strategy, $data, $user)
+    /**
+     * A submitted (non draft) competition waits for the site admin; one created by an admin is published right away.
+     * CompetitionSaved (followers notification, match listeners) fires once the competition is approved.
+     */
+    private function handleApproval(Competition $competition, User $user)
     {
-        /** @var BaseCompetitionStrategy $strategy */
-
-        if ($data['publish'] == 1) {
-            CompetitionSaved::dispatch($strategy->getCreateCompetition(), $user);
+        if ($competition->isDraft()) {
+            return;
         }
+
+        if ($user->isAdmin()) {
+            $competition->forceFill([
+                'approval_status' => CompetitionApprovalStatus::APPROVED,
+                'approved_at'     => now(),
+                'approved_by'     => $user->id,
+            ])->save();
+            app(CompetitionApprovalService::class)->announce($competition);
+            return;
+        }
+
+        $competition->forceFill(['approval_status' => CompetitionApprovalStatus::PENDING])->save();
     }
 
     private function removeDraft($draftCompetitionId)
@@ -160,6 +175,10 @@ class CompetitionService
     {
         $competition = Competition::firstWhere($whereQuery);
         if (is_null($competition) || $competition->publish != 1) {
+            abort(404);
+        }
+        // تا قبل از تایید مدیریت فقط سازنده و مدیران سایت مسابقه را می‌بینند
+        if (!$competition->isApproved() && !(auth()->check() && (isAdmin() || $competition->user_id == auth()->id()))) {
             abort(404);
         }
         return $competition;

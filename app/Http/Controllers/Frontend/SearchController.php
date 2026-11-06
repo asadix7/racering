@@ -33,7 +33,7 @@ class SearchController extends Controller
             ->get();
 
         //  Competitions
-        $competitions = Competition::query()->with("gameRelation")
+        $competitions = Competition::visible()->where('is_public', 1)->with("gameRelation")
             ->where(function ($query) use ($searchText) {
             $query->where('title', 'LIKE', "%$searchText%")
                 ->orWhere('content', 'LIKE', "%$searchText%")

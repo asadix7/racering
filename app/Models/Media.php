@@ -87,7 +87,7 @@ class Media extends Model
         //Delete Physical File
         Storage::disk($disk)->delete($this->path);
         //Delete From Galleries
-        Meta::where(['key' => 'gallery', 'value' => $this->id])->delete();
+        Meta::whereIn('key', ['gallery', 'pending_gallery'])->where('value', $this->id)->delete();
         //Delete Media Object
         $this->delete();
     }

@@ -28,7 +28,7 @@ class GalleryLimit implements Rule
      */
     public function passes($attribute, $value)
     {
-        $count = $this->object->meta()->where(['key' => 'gallery'])->count();
+        $count = $this->object->meta()->whereIn('key', ['gallery', 'pending_gallery'])->count();
         if (is_array($value)) {
             $count += count($value);
         } else {

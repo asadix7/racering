@@ -93,6 +93,19 @@
                     }
                     html += '</div>';
                 }
+                // opponent's proposed time / submitted result
+                var ma = n.matchAction;
+                if (ma) {
+                    html += '<div class="ntf-actions">';
+                    if (ma.pending) {
+                        var attrs = ' data-kind="' + ma.kind + '" data-match-id="' + ma.matchId + '" data-type="' + ma.type + '"';
+                        html += '<button type="button" data-decision="accept"' + attrs + ' class="match-respond-btn ntf-btn ntf-btn--accept">تایید</button>' +
+                            '<button type="button" data-decision="reject"' + attrs + ' class="match-respond-btn ntf-btn ntf-btn--deny">رد کردن</button>';
+                    } else {
+                        html += '<span class="ntf-item__status">این درخواست قبلا بررسی شده است</span>';
+                    }
+                    html += '</div>';
+                }
                 if (isFollow) {
                     html += '<div class="ntf-actions">';
                     if (n.pending) {
@@ -264,6 +277,41 @@
                     },
                     error: function (xhr) {
                         showError(xhr.status);
+                    }
+                });
+            });
+
+            // Proposed time / submitted result: accept here, reject continues on the matches page or the complaint form
+            $list.on('click', '.match-respond-btn', function (e) {
+                e.stopPropagation();
+                var $button = $(this);
+                var $container = $button.closest('.ntf-actions');
+                $container.find('button').prop('disabled', true);
+                $.ajax({
+                    url: `{{ route('dashboard.matches.respond') }}`,
+                    type: 'POST',
+                    data: {
+                        kind: $button.data('kind'),
+                        decision: $button.data('decision'),
+                        match_id: $button.data('match-id'),
+                        type: $button.data('type'),
+                        _token: $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function (response) {
+                        if (response.ok && response.redirect) {
+                            window.location.href = response.redirect;
+                            return;
+                        }
+                        showDashToast(response.ok ? 'success' : 'error', response.msg);
+                        if (response.ok) {
+                            $container.html('<span class="ntf-item__status">تایید شد</span>');
+                        } else {
+                            $container.find('button').prop('disabled', false);
+                        }
+                    },
+                    error: function (xhr) {
+                        showError(xhr.status);
+                        $container.find('button').prop('disabled', false);
                     }
                 });
             });

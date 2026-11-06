@@ -111,6 +111,8 @@ return [
 
     'map_api_key' => env('MAP_API_KEY'),
 
+    // کد پترن پیامک نتیجه بررسی مسابقه (متغیرها: tornument, status) - باید در پنل IPPanel ساخته شود
+    'competitionApprovalSmsPattern' => env('SMS_PATTERN_COMPETITION_APPROVAL', ''),
     'IPPanel_sms_key' => '-OcVHhNApj09whG8b-xo6A-0u8pvDJ6ZZ9Xog3b5Qa4=',
 
     // Media Drivers
@@ -344,6 +346,8 @@ return [
             \App\Notifications\UserHashtag::class, // هشنگ کردن کاربر
             \App\Notifications\Match\DeadLineOfMatchesSet::class, // مشخص شدن بازه زمانی پایان بازی ها
             \App\Notifications\SetMatchStartTimeByCompetitor::class, // مشخص شدن زمان بازی   توسط حریف
+            \App\Notifications\Match\MatchResultProposed::class, // ثبت نتیجه توسط حریف (تایید / رد)
+            \App\Notifications\Match\MatchResultAnswered::class, // پاسخ حریف به نتیجه ثبت شده
             \App\Notifications\Match\MatchTimeSet::class, // مشخص شدن زمان نهایی  بازی
             \App\Notifications\User\AuthNotifications::class, //لاگین و لاگ آت کاربر
             \App\Notifications\User\FollowNotifications::class, //لا
@@ -353,6 +357,7 @@ return [
             App\Events\PostUserTaged::class, //لا
             CapacityPercentageCompetitionNotification::class, //
             CompetitionChangedNotification::class, //
+            \App\Notifications\competition\CompetitionApprovalNotification::class, // نتیجه بررسی مسابقه توسط مدیریت
             CompetitionAnnouncements::class, //
             SetResultCompetitionNotification::class, //
             UserSettingsChangedNotification::class, //
@@ -366,10 +371,13 @@ return [
         'notificationName' => [
             'مسابقه' => [
                 CreateCompetition::class,
+                \App\Notifications\competition\CompetitionApprovalNotification::class,
                 Restricted::class,
                 UnRestricted::class,
                 DeadLineOfMatchesSet::class,
                 SetMatchStartTimeByCompetitor::class,
+                \App\Notifications\Match\MatchResultProposed::class,
+                \App\Notifications\Match\MatchResultAnswered::class,
                 MatchTimeSet::class,
                 CapacityPercentageCompetitionNotification::class,
                 CompetitionChangedNotification::class,

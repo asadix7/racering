@@ -1250,9 +1250,7 @@ body.light-mode .up-block-modal p { color: #2d3748; }
                   @if($user->isVIP())
                       <img class="up-pro-badge" src="{{ asset('assets/img/profile-icons/icon-pro.svg') }}" alt="PRO" width="20" height="20" title="کاربر ویژه">
                   @endif
-                  @if($user->blueTick())
-                      <i class="icon-blue-tick" title="تایید شده"></i>
-                  @endif
+                  {!! $user->tickIcon() !!}
               </div>
               <div class="up-user-handle">{{ '@'.$user->username }}</div>
               <div class="up-user-since">

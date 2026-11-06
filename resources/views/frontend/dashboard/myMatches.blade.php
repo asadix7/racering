@@ -7,6 +7,7 @@
          data-ajax-url="{{ route('dashboard.matches.ajax') }}"
          data-time-url="{{ route('dashboard.matches.action', ['competition_id' => '__ID__']) }}"
          data-result-url="{{ route('dashboard.competitions.action', '__ID__') }}"
+         data-respond-url="{{ route('dashboard.matches.respond') }}"
          data-match-id="{{ $requestData->get('matchId', 0) }}"
          data-user-id="{{ $user->id }}"
          data-status="{{ (int) $requestData->get('status', 0) }}">

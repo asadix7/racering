@@ -11,6 +11,7 @@ use App\Models\Traits\MatchModelTrait;
 use App\Models\User;
 use App\Services\Complaint\ComplaintService;
 use App\Services\Complaint\ComplaintServiceInterface;
+use App\Services\Match\MatchResponseService;
 use App\Services\Match\MatchService;
 use Carbon\Carbon;
 use Exception;
@@ -33,6 +34,7 @@ class MatchesController extends Controller
         protected MatchService $matchesService,
         protected ComplaintServiceInterface $complaintService,
         protected CommandHandler $commandHandler,
+        protected MatchResponseService $responseService,
     ) {
         $this->middleware('auth');
         $this->middleware(function ($request, $next) {
@@ -68,11 +70,12 @@ class MatchesController extends Controller
                 $result['countAll'] += $eloquentBuilderResult->count();
                 // the first (skip + per page) rows of every type cover this page of the merged list
                 $matches = $matches->concat(
-                    $eloquentBuilderResult->reorder()->orderBy('start_at', 'asc')->take($skip + self::MATCHES_PER_PAGE)->get()
+                    $eloquentBuilderResult->reorder()->orderBy('created_at', 'desc')->take($skip + self::MATCHES_PER_PAGE)->get()
                 );
             }
 
-            $result['items'] = $matches->sortBy('start_at')->slice($skip, self::MATCHES_PER_PAGE)->values()
+            // newest matches first
+            $result['items'] = $matches->sortByDesc('created_at')->slice($skip, self::MATCHES_PER_PAGE)->values()
                 ->map(function ($match) {
                     return $this->getTableCell($match);
                 });
@@ -175,6 +178,7 @@ class MatchesController extends Controller
             'avatar' => $player && method_exists($player, 'avatar') ? $player->avatar() : asset('assets/img/default.jpg'),
             'score'  => (int) $match->{$side . '_score'},
             'userId' => optional($participant)->participant_id,
+            'url'    => $participant ? $participant->getPlayerProfileLink() : '',
         ];
     }
 
@@ -231,6 +235,15 @@ class MatchesController extends Controller
     {
         $winnerSide = $this->winnerSide($match);
         $winnerName = $winnerSide === 'tie' ? 'مساوی' : optional($this->matchSide($match, $winnerSide ?? 'host'))['name'];
+        $isManager  = isAdmin() || $competition->is_owner();
+
+        // a result one player submitted waits for the other player's answer
+        if (!$isManager && ($offer = $this->responseService->resultOffer($this->user, $match))) {
+            return ['mode' => 'confirm', 'cpId' => $competition->id] + $offer;
+        }
+        if (!$isManager && ($pending = $match->pendingResultProposal())) {
+            return ['mode' => 'waiting'];
+        }
 
         if ($competition->is_online && $match->canSetResult()
             && ($match->hasUserParticipation($this->user->id) || $competition->is_owner())
@@ -240,6 +253,8 @@ class MatchesController extends Controller
                 'cpId'   => $competition->id,
                 'ctype'  => (int) $competition->type,
                 'isEnd'  => $match->isEnd(),
+                // only the organizer closes a match by hand; players' results end it once confirmed
+                'canEnd' => $isManager,
                 'winner' => $winnerSide ? ['side' => $winnerSide, 'name' => $winnerName] : null,
             ];
         }
@@ -247,6 +262,53 @@ class MatchesController extends Controller
         return $winnerSide ? ['mode' => 'winner', 'side' => $winnerSide, 'name' => $winnerName] : ['mode' => 'none'];
     }
 
+
+    // Accept / reject a proposed start time or a submitted result (notification lists, site-wide popup)
+    public function respond(Request $request): array
+    {
+        $request->validate([
+            'kind'     => ['required', 'in:time,result'],
+            'decision' => ['required', 'in:accept,reject'],
+            'match_id' => ['required', 'string'],
+            'type'     => ['required', 'integer'],
+        ]);
+
+        $match = $this->responseService->findMatch((int) $request->get('type'), $request->get('match_id'));
+        if (!$match) {
+            return ['ok' => false, 'msg' => 'بازی یافت نشد'];
+        }
+
+        try {
+            if ($request->get('kind') === 'time') {
+                if ($request->get('decision') === 'accept') {
+                    return ['ok' => true, 'msg' => $this->responseService->acceptTime($this->user, $match)];
+                }
+                // rejecting opens the time popup on the matches page
+                $offer = $this->responseService->timeOffer($this->user, $match);
+                if (!$offer) {
+                    return ['ok' => false, 'msg' => 'این پیشنهاد زمان دیگر در انتظار پاسخ شما نیست'];
+                }
+                return ['ok' => true, 'redirect' => $offer['matchesUrl']];
+            }
+
+            if ($request->get('decision') === 'accept') {
+                return ['ok' => true, 'msg' => $this->responseService->acceptResult($this->user, $match)];
+            }
+            return [
+                'ok'       => true,
+                'msg'      => 'نتیجه رد شد؛ دلیل اعتراض خود را ثبت کنید',
+                'redirect' => $this->responseService->rejectResult($this->user, $match),
+            ];
+        } catch (Exception $exception) {
+            return ['ok' => false, 'msg' => $exception->getMessage()];
+        }
+    }
+
+    // The opponent's time proposal shown in a popup on every page until it is answered
+    public function pendingTimeOffer(): array
+    {
+        return ['ok' => true, 'offer' => $this->responseService->firstPendingTimeOffer($this->user)];
+    }
 
     public function actionHandler(Request $request, $competition_id)
     {

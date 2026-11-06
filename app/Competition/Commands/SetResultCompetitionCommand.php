@@ -10,9 +10,11 @@ use App\Models\Competition\Competition;
 use App\Models\Competition\Elimination\Matches;
 use App\Models\Competition\Grouping\GroupMatch;
 use App\Models\Competition\Leauge\LeagueMatch;
+use App\Models\MatchResultProposal;
 use App\Models\Participant;
 use App\Models\Traits\MatchModelTrait;
 use App\Models\User;
+use App\Notifications\Match\MatchResultProposed;
 use App\Rules\Winner;
 use App\Services\RankingService;
 use Carbon\Carbon;
@@ -72,8 +74,11 @@ class SetResultCompetitionCommand implements Command
 
         $isEnd = (bool)$this->request->get('is_end');
 
-
-
+        // A player's result only becomes final once the opponent accepts it
+        $competitor = $match->getCompetitorInMatch($this->user->id);
+        if (!isAdmin() && !$competition->is_owner() && $competitor && $competitor->user) {
+            return $this->proposeResult($competition, $match, $competitor, $winner, $host_score, $guest_score);
+        }
 
         $this->invokeSetResult($competition, $match, $isEnd, $winner, $host_score, $guest_score);
         return [
@@ -99,6 +104,39 @@ class SetResultCompetitionCommand implements Command
     }
 
 
+
+    private function proposeResult(Competition $competition, $match, Participant $competitor, $winner, $host_score, $guest_score): array
+    {
+        /** @var MatchModelTrait $match */
+        $pending = $match->pendingResultProposal();
+        if ($pending && (int) $pending->user_id !== (int) $this->user->id) {
+            throw new Exception('حریف شما نتیجه این بازی را ثبت کرده است؛ ابتدا آن را تایید یا رد کنید');
+        }
+        $this->canHaveTieResult($competition, $winner);
+
+        $proposal = $pending ?: new MatchResultProposal([
+            'competition_id' => $competition->id,
+            'user_id'        => $this->user->id,
+        ]);
+        $proposal->fill([
+            'host_score'  => $match->has_host() ? (int) $host_score : null,
+            'guest_score' => $match->has_guest() ? (int) $guest_score : null,
+            'winner'      => (int) $host_score === (int) $guest_score ? self::TIE : (string) $winner,
+            'status'      => MatchResultProposal::PENDING,
+        ]);
+        $match->resultProposals()->save($proposal);
+
+        $sender = $match->getCompetitorInMatch($competitor->participant_id);
+        $competitor->user->notify(new MatchResultProposed(
+            $competition, $match, $proposal, $sender ? $sender->displayName(false) : $this->user->displayName()
+        ));
+
+        return [
+            'ok'      => true,
+            'pending' => true,
+            'msg'     => 'نتیجه ثبت شد و پس از تایید حریف نهایی می‌شود',
+        ];
+    }
 
     private function validator(Competition $competition)
     {

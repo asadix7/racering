@@ -1,0 +1,16 @@
+// Verification tick tiers — rendered by User::tickIcon().
+// !important beats the many page-level `.icon-blue-tick { color: #1570ef }` rules,
+// so a regular verified user can never look like Atorit staff.
+.icon-blue-tick {
+    &.tick--verified {
+        color: #1570ef !important;
+    }
+
+    &.tick--admin {
+        color: #17b26a !important;
+    }
+
+    &.tick--atorit {
+        color: #f79009 !important;
+    }
+}

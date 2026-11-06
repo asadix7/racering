@@ -225,6 +225,15 @@ Route::prefix('/tournaments')->group(function () {
     Route::get('/', [CompetitionController::class, 'index'])->name('admin.competitions.all')
         ->setDefaults(['roleLabel'=> 'لیست مسابقات ','isMenu'=> true,'isParent'=> true]);
 
+    Route::post('/{id}/slider', [CompetitionController::class, 'slider'])->name('admin.competitions.slider')
+        ->setDefaults(['roleLabel'=> 'نمایش مسابقه در اسلایدر صفحه اصلی ','isMenu'=> false,'isParent'=> false]);
+
+    Route::get('/{id}/review', [CompetitionController::class, 'review'])->name('admin.competitions.review')
+        ->setDefaults(['roleLabel'=> 'بررسی مسابقه ','isMenu'=> false,'isParent'=> false]);
+
+    Route::post('/{id}/approval', [CompetitionController::class, 'approval'])->name('admin.competitions.approval')
+        ->setDefaults(['roleLabel'=> 'تایید یا رد مسابقه ','isMenu'=> false,'isParent'=> false]);
+
     Route::get('/{id}', [CompetitionController::class, 'delete'])->name('admin.competitions.delete')
         ->setDefaults(['roleLabel'=> 'حذف مسابقات ','isMenu'=> false,'isParent'=> false]);
 

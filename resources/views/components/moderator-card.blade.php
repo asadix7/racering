@@ -24,9 +24,7 @@
 
     <div class="su-card__info">
         <div class="mod-card__name-row">
-            @if($user->blueTick())
-                <i class="icon-blue-tick mod-card__tick"></i>
-            @endif
+            {!! $user->tickIcon('mod-card__tick') !!}
             <a href="{{ $user->url() }}" class="su-card__name">{{ $user->displayName(false) }}</a>
         </div>
         <span class="su-card__badge">

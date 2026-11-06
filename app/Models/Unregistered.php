@@ -59,6 +59,10 @@ class Unregistered extends Model
     {
         return false;
     }
+    public function tickIcon(string $extraClass = ''): string
+    {
+        return '';
+    }
     public function username()
     {
         return null;

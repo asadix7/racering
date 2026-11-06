@@ -6,6 +6,7 @@ use App\Competition\Commands\Traits\CompetitionCommandsTrait;
 use App\Competition\Interfaces\Command;
 use App\Models\Competition\Competition;
 use App\Rules\Media\GalleryFile;
+use App\Services\Competition\CompetitionApprovalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -48,9 +49,28 @@ class MediaInfoCompetitionCommand implements Command
                 ];
             } else {
                 // Alt Attribute
-                $gallery                     = $competition->gallery()->firstWhere(['value' => $this->request->get('id')]);
+                $gallery                     = $competition->meta()->with('media')
+                    ->whereIn('key', ['gallery', CompetitionApprovalService::PENDING_GALLERY_KEY])
+                    ->firstWhere(['value' => $this->request->get('id')]);
                 $gallery->media->description = $this->request->get('alt');
                 $gallery->media->save();
+
+                $approvalService = app(CompetitionApprovalService::class);
+                if ($approvalService->mustHoldChanges($competition, $this->user)) {
+                    // انتخاب تصویر شاخص / بنر تا تایید مدیریت اعمال نمی‌شود
+                    $this->holdSelection($approvalService, $competition, $gallery->media->id);
+
+                    return [
+                        'ok'     => true,
+                        'msg'    => 'تغییرات تصویر پس از تایید مدیریت سایت اعمال می‌شود',
+                        'result' => [
+                            'id'          => $gallery->media->id,
+                            'description' => $gallery->media->description,
+                            'asThumbnail' => (bool) $this->request->get('asThumbnail'),
+                            'asBanner'    => (bool) $this->request->get('asBanner'),
+                        ],
+                    ];
+                }
 
                 //Choosing Thumbnail
                 if ((bool) $this->request->get('asThumbnail')) {
@@ -85,5 +105,22 @@ class MediaInfoCompetitionCommand implements Command
             ];
         }
         return $results;
+    }
+
+    private function holdSelection(CompetitionApprovalService $approvalService, Competition $competition, $mediaId): void
+    {
+        $revision = $competition->pendingRevision()->first();
+        foreach (['thumbnail' => 'asThumbnail', 'banner' => 'asBanner'] as $key => $field) {
+            if ((bool) $this->request->get($field)) {
+                $approvalService->holdMediaSelection($competition, $this->user, $key, $mediaId);
+                continue;
+            }
+            // unchecking: only matters if this media is (or is about to be) the thumbnail / banner
+            $live = optional($competition->meta()->firstWhere(['key' => $key]))->value;
+            $held = data_get($revision, "media.{$key}");
+            if ((string) $live === (string) $mediaId || (string) $held === (string) $mediaId) {
+                $approvalService->holdMediaSelection($competition, $this->user, $key, null);
+            }
+        }
     }
 }

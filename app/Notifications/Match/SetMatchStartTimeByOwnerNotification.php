@@ -39,7 +39,8 @@ class SetMatchStartTimeByOwnerNotification extends Notification
         $this->title = " تعیین زمان نهایی مسابقه " . Str::limit($competition->title, 20);
 
 
-        $matchLink    = $match->getMatchLink();
+        // the organizer sets the time on the competition management page
+        $matchLink    = route('dashboard.competitions.edit', $competition->id);
         $MatchTitle   = $match->getNameOfStep();
 
         $hostUser = $guestUser = " - ";

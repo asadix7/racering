@@ -221,7 +221,7 @@ class GameController extends Controller
             //Competitions
             if ($getCompetitions) {
                 $competitions = $game->competitions()
-                    ->where('publish', '1')
+                    ->visible()
                     ->where('is_public', '1')
                     ->orderBy('created_at', $order)
                     ->skip($offset)

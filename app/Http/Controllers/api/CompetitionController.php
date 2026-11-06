@@ -38,10 +38,7 @@ private CommandHandler $commandHandler;
 
     public function index(Request $request)
     {
-        $query = Competition::where([
-            'publish' => 1,
-            'is_public' => 1,
-        ])->orderByDesc('created_at');
+        $query = Competition::visible()->where('is_public', 1)->orderByDesc('created_at');
 
         if ($request->filled('s')) {
             $search = $request->s;
@@ -102,7 +99,7 @@ private CommandHandler $commandHandler;
             ], 422);
         }
 
-        $query = Competition::where(['publish' => 1, 'is_public' => 1])
+        $query = Competition::visible()->where('is_public', 1)
             ->orderByDesc('created_at');
 
         if ($request->filled('console_id')) {

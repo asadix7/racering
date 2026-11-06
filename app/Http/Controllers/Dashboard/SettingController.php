@@ -183,6 +183,13 @@ class SettingController extends Controller
             ];
         }
 
+        if (!$this->user->hasVerifiedPhone() && $request->filled('phone')) {
+            $validations['phone'] = [new PhoneNumber(), Rule::unique('users', 'phone')->ignore($this->user->id)];
+        }
+        if (!$this->user->hasVerifiedEmail() && $request->filled('email')) {
+            $validations['email'] = ['email', 'max:255', Rule::unique('users', 'email')->ignore($this->user->id)];
+        }
+
         $wantChangeUserName = false;
         if (in_array($this->user->allow_change_user_name(), [1, null]))
         {
@@ -238,12 +245,15 @@ class SettingController extends Controller
             }
 
             //email
-            if ($request->has('email') && is_null($this->user->email_verified_at)) {
+            // a changed address is unverified until its own OTP confirms it
+            if ($request->has('email') && !$this->user->hasVerifiedEmail() && $this->user->email !== $request->get('email')) {
                 $this->user->email = $request->get('email');
+                $this->user->email_verified_at = null;
             }
             //phone
-            if ($request->has('phone') && is_null($this->user->phone_verified_at)) {
+            if ($request->has('phone') && !$this->user->hasVerifiedPhone() && $this->user->phone !== $request->get('phone')) {
                 $this->user->phone = $request->get('phone');
+                $this->user->phone_verified_at = null;
             }
 
             //province

@@ -53,13 +53,22 @@ class HomeController extends Controller
 
 
         $consoles     = Console::whereNotNull('icon')->take(12)->get();
-        $competitions = Competition::where('is_public', '1')
-                ->where('publish', '1')
+        // اسلایدر صفحه اصلی: مسابقات انتخاب شده توسط مدیریت، در غیر این صورت جدیدترین‌ها
+        $sliderBase = fn () => Competition::visible()
+                ->where('is_public', '1')
                 ->where('status', '<>', '4')
-                ->with(['participants.user'])
+                ->with(['participants.user']);
+
+        $competitions = $sliderBase()
+                ->where('show_in_slider', 1)
+                ->orderByRaw('slider_order IS NULL, slider_order ASC')
                 ->latest()
                 ->take(7)
                 ->get();
+
+        if ($competitions->isEmpty()) {
+            $competitions = $sliderBase()->latest()->take(7)->get();
+        }
 
         $playersFrom = Game::whereIn('id', (array)config('app.theme.home.bestPlayers.from'))->get();
         $posts = BlogPost::where('publish', 1)

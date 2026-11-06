@@ -1,0 +1,77 @@
+{{-- One match row (Figma "Table/row", e.g. 5480:221666). Keeps the .match-item / .set-time / .set-result /
+     .match-time / .match-status hooks the edit page scripts rely on.
+     Params: $match, $competition, $timeMode ('default' | 'conversation' | 'none'), $currentUser (conversation mode) --}}
+@php
+    /** @var \App\Models\Traits\MatchModelTrait $match */
+    $timeMode = $timeMode ?? 'default';
+    $code     = (int) $match->status;
+    $statusGroup = match (true) {
+        $code === \App\Enums\MatchStatus::SCHEDULE_PENDING->value => 'pending',
+        in_array($code, [\App\Enums\MatchStatus::FINISHED->value, \App\Enums\MatchStatus::CANCELED->value]) => 'ended',
+        default => 'running',
+    };
+    $label  = \App\Enums\MatchStatus::tryFrom($code)?->label() ?? 'وضعیت نامعتبر';
+    $winner = \App\Enums\MatchStatus::isWinnerStatus($code) ? $match->winner() : null;
+    $side   = function ($p) {
+        if (!$p) return null;
+        $user = $p->isRegistered() ? $p->participant : null;
+        return [
+            'name'   => $p->displayName(false),
+            'url'    => $user ? $user->url() : null,
+            'avatar' => $user ? $user->avatar('xs') : asset('assets/img/default.jpg'),
+        ];
+    };
+    $host  = $side($match->has_host() ? $match->host()->first() : null);
+    $guest = $side($match->has_guest() ? $match->guest()->first() : null);
+@endphp
+<div class="match-item mgt-match{{ $match->isEnd() ? ' ended' : '' }}" data-id="{{ $match->id }}"
+     data-start="{{ $match->timestamp() }}" data-result="{{ json_encode($match->result()) }}" data-status="{{ $statusGroup }}">
+    @foreach([$host, $guest] as $p)
+        <div class="mgt-match__cell mgt-match__player">
+            @if($p)
+                <img src="{{ $p['avatar'] }}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                @if($p['url'])
+                    <a href="{{ $p['url'] }}">{{ \Illuminate\Support\Str::limit($p['name'], 22) }}</a>
+                @else
+                    <span>{{ \Illuminate\Support\Str::limit($p['name'], 22) }}</span>
+                @endif
+            @else
+                <span class="mgt-match__bye">استراحت</span>
+            @endif
+        </div>
+    @endforeach
+    <div class="mgt-match__cell mgt-match__time match-time">
+        @if($match->start_at)
+            <span class="dl-ico" style="--s:16px;--ico:url('{{ asset('assets/img/icons/mgt-calendar-16.svg') }}')"></span>
+            <span class="mgt-match__date">
+                <span>{{ verta($match->start_at)->format('Y/n/j') }}</span>
+                <span>{{ verta($match->start_at)->format('H:i') }}</span>
+            </span>
+        @else
+            <span class="mgt-match__date">-</span>
+        @endif
+    </div>
+    <div class="mgt-match__cell mgt-match__status match-status">
+        @if($winner === 'tie')
+            <span class="mgt-chip">مساوی</span>
+        @elseif($winner)
+            <span class="mgt-match__winner">
+                <span class="mgt-match__crown"><img src="{{ asset('assets/img/icons/mgt-crown.svg') }}" alt=""></span>
+                {{ \Illuminate\Support\Str::limit($winner->displayName(false), 18) }}
+            </span>
+        @else
+            <span class="mgt-chip{{ $statusGroup === 'pending' ? ' mgt-chip--pending' : '' }}">{{ $label }}</span>
+        @endif
+    </div>
+    <div class="mgt-match__cell mgt-match__actions match-action-result">
+        @if($match->canSetResult() || $match->isEnd())
+            <button class="mgt-row-btn set-result{{ $match->canSetResult() ? '' : ' disabled' }}" type="button">{{ $match->isEnd() ? 'تغییر نتیجه' : 'تعیین نتیجه' }}</button>
+        @endif
+        @if($timeMode === 'conversation' && isset($currentUser) && $match->host)
+            <x-match-time-conversation-b-t-n :competition="$competition" :match="$match" :currentUser="$match->host->user"
+                                             :conversationState="$match->getMatchTimeConversationActionState($currentUser->id)"/>
+        @elseif($timeMode !== 'none')
+            <button class="mgt-row-btn set-time{{ (!$match->canSetTime() || $match->isEnd()) ? ' disabled' : '' }}" type="button">{{ is_null($match->start_at) ? 'تعیین زمان' : 'تغییر زمان' }}</button>
+        @endif
+    </div>
+</div>

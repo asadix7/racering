@@ -224,7 +224,7 @@
                                                     <div class="user-info">
                                                         <div class="user-name">
                                                             <a href="{{ $player->url() }}" class="text-white text-decoration-none d-inline-flex align-items-center gap-1" style="direction: rtl;">
-                                                                {!! $player->blueTick()?'<i class="icon-blue-tick"></i>':'' !!}<bdi>{{ $player->displayName(false) }}</bdi>
+                                                                {!! $player->tickIcon() !!}<bdi>{{ $player->displayName(false) }}</bdi>
                                                             </a>
                                                             {{--                                                                <i class="icon-heart1 best-players__like toggleFollowEvent {{ has_like($player,'active') }}" data-type="{{ $player->getMorphClass() }}" data-id="{{ $player->id }}"></i>--}}
                                                         </div>

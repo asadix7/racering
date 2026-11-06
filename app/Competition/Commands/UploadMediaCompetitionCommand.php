@@ -6,6 +6,7 @@ use App\Competition\Commands\Traits\CompetitionCommandsTrait;
 use App\Competition\Interfaces\Command;
 use App\Models\Competition\Competition;
 use App\Rules\Media\GalleryLimit;
+use App\Services\Competition\CompetitionApprovalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -47,10 +48,16 @@ class UploadMediaCompetitionCommand implements Command
                 config('app.media.competitions'),
                 $this->request->get('description')
             );
+            // تصویر جدید مسابقه منتشر شده تا تایید مدیریت در گالری عمومی نمایش داده نمی‌شود
+            $approvalService = app(CompetitionApprovalService::class);
+            $hold            = $approvalService->mustHoldChanges($competition, $this->user);
             $competition->meta()->create([
-                'key'   => 'gallery',
+                'key'   => $hold ? CompetitionApprovalService::PENDING_GALLERY_KEY : 'gallery',
                 'value' => $media->id,
             ]);
+            if ($hold) {
+                $approvalService->pendingRevision($competition, $this->user)->touch();
+            }
             return response()->json([
                     'ok'     => true,
                     'result' => [
@@ -60,7 +67,9 @@ class UploadMediaCompetitionCommand implements Command
                         'size'        => $media->size(config('app.media.competitions.disk')),
                         'type'        => $media->type,
                         'url'         => $media->pathAsUrl(),
+                        'pending'     => $hold,
                     ],
+                    'msg'    => $hold ? 'تصویر پس از تایید مدیریت سایت نمایش داده می‌شود' : null,
                 ]);
         }
 

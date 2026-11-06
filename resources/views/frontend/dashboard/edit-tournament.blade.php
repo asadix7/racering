@@ -1,361 +1,31 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title',"مدیریت {$competition->title}")
+@section('body-class','dl-layout dl-wide mgt-layout')
 @section('head')
     <link rel="stylesheet" href="https://cdn.map.ir/web-sdk/1.4.2/css/mapp.min.css">
     <link rel="stylesheet" href="https://cdn.map.ir/web-sdk/1.4.2/css/fa/style.css">
-
 @endsection
 @section('content')
-    <style>
-        .alert-primary {
-            color: #004085;
-            background-color: #cce5ff;
-            border-color: #b8daff;
-        }
-        .alert {
-            position: relative;
-            padding: 0.75rem 1.25rem;
-            margin-bottom: 1rem;
-            border: 1px solid transparent;
-            border-radius: 0.25rem;
-        }
+    @php
+        $ico      = fn ($file) => asset('assets/img/icons/' . $file);
+        $mgtThumb = $competition->thumbnail('sm-thumb');
+        $mgtThumb = is_object($mgtThumb) ? $mgtThumb->url('sm-thumb') : $mgtThumb;
+        $mgtGame  = optional($competition->game())->name('fa');
+    @endphp
+    {{-- Manage tournament (Figma Atorit-Website: manage 4038:180149, gallery 4182:183180,
+         announcements 4182:186362, settings 5516:222703 / 5516:223520). Dark default, light via body.light-mode. --}}
+    <div class="mgt dl-page" data-mgt data-active="manage">
+        @include('frontend.dashboard.manage-tournament._alerts')
+        <div class="mgt__card">
+        @include('frontend.dashboard.manage-tournament._head')
 
-
-
-    </style>
-
-    <div class="tickets-body edit-tournament">
-        <div data-tabindex="edit">
-            <div class="tickets-body__header">
-                <div class="tickets-body__header-title">مدیریت مسابقه</div>
-                <div class="tickets-body__header-tabs">
-                    <div class="tab-title">
-                        <div class="tab-title__item active" data-tab="manage" data-parent="edit">مدیریت
-                        </div>
-                        <div class="tab-title__item" data-tab="matches" data-parent="edit">مسابقات
-                        </div>
-                        <div class="tab-title__item" data-tab="gallery" data-parent="edit">گالری
-                        </div>
-                        <div class="tab-title__item" data-tab="settings" data-parent="edit">تنظیمات
-                        </div>
-                        <div class="tab-title__item" data-tab="announcements" data-parent="edit">اطلاع رسانی
-                        </div>
-                    </div>
-                </div>
-                <div class="tickets-body__header-left">
-                    <a class="open-tournament" href="{{$competition->url()}}" target="_blank"
-                       title="{{$competition->title}}">مشاهده مسابقه <span class="icon-eye"></span></a>
-                </div>
-            </div>
-            <div class="tab-content">
-                <div data-tabc="manage" data-parent="edit">
-                    <div class="stats">
-                        <div class="stats-item">
-                            <span class="stats-title">وضعیت مسابقه</span>
-                            <span class="stats-content">{{@$competition->status()['name']}}</span>
-                        </div>
-                        <div class="stats-item">
-                            <span class="stats-title">نوع مسابقه</span>
-                            <span
-
-                                    class="stats-content">{{$competition->type()->get('name')}} -{{@$competition->is_public?'عمومی':'خصوصی'}} - {{@$competition->is_online?'آنلاین':'حضوری'}}</span>
-                        </div>
-                        @if(!$competition->is_fake)
-                            <div class="stats-item">
-                                <span class="stats-title">ظرفیت کلی</span>
-                                <span class="stats-content">{{$competition->capacity}}</span>
-                            </div>
-                            <div class="stats-item">
-                                <span class="stats-title">تعداد شرکت کننده ها</span>
-                                <span class="stats-content">{{$competition->filledCapacity()}}</span>
-                            </div>
-                            <div class="stats-item">
-                                <span class="stats-title">مبلغ کسب شده</span>
-                                <span
-                                        class="stats-content">{{($allEarned = $competition->allEarned()) == 0?'مبلغی کسب نشده': number_format($allEarned).' تومان'}}</span>
-                            </div>
-                            <div class="stats-item">
-                                <span class="stats-title">مبلغ کل جایزه</span>
-                                <span
-                                        class="stats-content">{{($allPrize = $competition->allPrizes()) == 0?'بدون جایزه':$allPrize.' تومان'}}</span>
-                            </div>
-                        @endif
-                    </div>
-                    @if($competition->isEnd())
-                        <div class="edit-form winners">
-                            <div class="form-header">
-                                <span class="section-title">برنده ها</span>
-                            </div>
-                            <div class="winners-body">
-                                <div class="row p40">
-                                    <div class="swiper">
-                                        <div class="swiper-wrapper">
-                                            @foreach($competition->medals()->with('participant.participant')->whereIn('type',['winner'])->get() as $medal)
-                                                <div class="swiper-slide">
-                                                    <div class="profile__rank-item">
-                                                        <div class="profile__rank-item-img">
-                                                            <div class="results_beraket">
-                                                                <div class="results_beraket__top-left">
-                                                                    <div class="profile__img">
-                                                                        <figure><img src="{{$medal->participant->participant->avatar('xs')}}" alt="{{$medal->participant->displayName(false)}}" onerror="this.src='/assets/img/default.jpg'"></figure>
-                                                                        <span class="profile__img-rate icon-rank-back2 rate-{{$medal->participant->placement}}">
-                                                                            <span class="rate__icon icon-rank-front">
-                                                                                <span class="rate__number"><em>{{$medal->participant->placement}}</em></span>
-                                                                            </span>
-                                                                        </span>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="profile__rank-item-name">
-                                                            <a href="{{$medal->participant->participant->url()}}" title="{{$medal->participant->displayName(false)}}">
-                                                                {{\Illuminate\Support\Str::limit($medal->participant->displayName(),20)}}
-                                                            </a>
-                                                        </div>
-                                                        <div class="profile__rank-item-footer">
-                                                            <div class="profile__rank-right">
-                                                                <span>{{$medal->participant->score()}}</span>
-                                                                <em>
-                                                                    به عنوان
-                                                                    <b>نفر {{$medal->participant->placement()}}</b>
-                                                                    برنده شده است
-                                                                </em>
-                                                            </div>
-                                                            <a href="{{$medal->participant->participant->url()}}" title="{{$medal->participant->displayName(false)}}">
-                                                                <i class="icon-arr-left-border"></i>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                        <div class="swiper-pagination"></div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    @endif
+        <div class="mgt-pane is-active" id="mgt-pane-manage" role="tabpanel" aria-labelledby="mgt-tab-manage" data-mgt-pane="manage">
+            @include('frontend.dashboard.manage-tournament._manage')
+        </div>
+        <div class="mgt-pane mgt-pane--matches" id="mgt-pane-matches" role="tabpanel" aria-labelledby="mgt-tab-matches" data-mgt-pane="matches" hidden>
                     @if(!$competition->is_fake)
-
-                        <div class="edit-form players">
-                            <div class="form-header">
-                                <span class="section-title">شرکت کننده ها</span>
-                                <div class="popup-button add-participant" data-show="#add-participant">
-                                    <span>افزودن</span>
-                                    <i class="icon-plus"></i>
-                                </div>
-                            </div>
-                            <div class="players-body">
-                                @if(count($participants) > 0)
-                                    <div class="player-item">
-                                        <div class="player-number">
-                                            <span>رتبه</span>
-                                        </div>
-                                        <div class="player-name">
-                                            <span>نام بازیکن/تیم</span>
-                                        </div>
-                                        <div class="player-status">
-                                            <span>وضعیت بازیکن/تیم</span>
-                                        </div>
-                                        <div class="player-score">
-                                            <span>امتیاز کلی</span>
-                                        </div>
-                                        <div class="player-actions">
-                                            <span>عملیات ها</span>
-                                        </div>
-                                    </div>
-                                    @foreach($participants as $participant)
-                                        <div class="player-item" data-id="{{$participant->id}}">
-
-                                            <div class="player-number">
-                                                <span>{{$loop->iteration}}</span>
-                                            </div>
-                                            <div class="player-name">
-                                                @if($participant->isRegistered())
-                                                    <a href="{{$participant->participant->url()}}">{{$participant->displayName()}}</a>
-                                                @else
-                                                    <span>{{$participant->displayName()}}</span>
-                                                @endif
-                                            </div>
-                                            <div class="player-status">
-                                                <span>{{$participant->status()}}</span>
-                                            </div>
-                                            <div class="player-score">
-                                            <span class="number">
-                                                <i class="table-item__top-rate-icon icon-chart"></i>
-                                                {{$participant->score()}}
-                                            </span>
-                                            </div>
-                                            <div class="player-actions">
-                                                @if($participant->isBan())
-                                                    <button class="restriction" type="button" data-player="{{$participant->id}}"
-                                                            data-action="unrestrict" {{$competition->isEnd()?'disabled':''}}>لغو محرومیت
-                                                    </button>
-                                                @else
-                                                    <button class="restriction" type="button" data-player="{{$participant->id}}"
-                                                            data-action="restrict" {{$competition->isEnd()?'disabled':''}}>محرومیت
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <p>شرکت کننده ای وجود ندارد</p>
-                                @endif
-                            </div>
-                        </div>
-                        @if(count($invites) > 0)
-                            <div class="edit-form invites">
-                                <div class="form-header">
-                                    <span class="section-title">دعوتنامه ها</span>
-                                </div>
-                                <div class="invites-body">
-                                    <div class="invite-item">
-                                        <div class="invite-number">
-                                            <span>ردیف</span>
-                                        </div>
-                                        <div class="invite-name">
-                                            <span>نام بازیکن/تیم</span>
-                                        </div>
-                                        <div class="invite-status">
-                                            <span>وضعیت</span>
-                                        </div>
-                                        <div class="invite-actions">
-                                            <span>عملیات ها</span>
-                                        </div>
-                                    </div>
-                                    @foreach($invites as $invite)
-                                        <div class="invite-item" data-id="{{$invite->id}}">
-                                            <div class="invite-number">
-                                                <span>{{$loop->iteration}}</span>
-                                            </div>
-                                            <div class="invite-name">
-                                                {{$invite->invited->displayName()}}
-                                            </div>
-                                            <div class="invite-status">
-                                                <span>{{$invite->status()}}</span>
-                                            </div>
-                                            <div class="invite-actions">
-                                                @if($invite->status == 1)
-                                                    <button type="button" data-id="{{$invite->id}}"
-                                                            data-action="cancel-invite" onclick="actions(this)">لغو دعوتنامه
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-                        <div class="edit-form">
-                            <div class="form-header">
-                                <span class="form-title">عملیات ها</span>
-                            </div>
-                            <div class="form-body">
-
-                                <div class="buttons">
-                                    <button type="button" data-action="start" onclick="actions(this)"
-                                            class="success" {{!$competition->canStart()?'disabled':''}}>شروع مسابقه
-                                    </button>
-                                    @if($competition->isHaveParticipant() and !auth()->user()->isAdmin())
-                                        <button id="postpone-button" type="button"
-                                                class="bg-warning text-white" {{!$competition->canUpdateStartAt() ?'disabled':''}}>تعویق مسابقه
-                                        </button>
-                                        <div id="postpone-competition" class="overlay">
-                                            <div class="popup">
-                                                <div class="content box-div">
-                                                    <div class="box-div__header">
-                                                        <h2>تعویق زمان شروع مسابقه</h2>
-                                                        <i class="icon-close"></i>
-                                                    </div>
-                                                    <div class="box-div__form">
-                                                        <label>
-                                                            زمان جدید شروع مسابقه
-                                                            <input type="text" class="startAt" placeholder="{{verta($competition->start_at)->format('H:i Y/n/j')}}">
-                                                            <input type="hidden" class="startAtAlt" name="start_at" value="{{old('start_at',$competition->timestamp())}}">
-                                                        </label>
-                                                        <div class="custom-checkbox" style="width: 100%;
-  margin-top: 10px;
-  font-weight: bold;">
-                                                            <div class="alert alert-primary" role="alert">
-                                                                <strong>راهنما:</strong><br>
-                                                                - زمان جدید باید حداقل ۱ ساعت از زمان فعلی فاصله داشته باشد.<br>
-                                                                -شما فقط می توانید 3 بار تعویق انجام دهید و این تعویق ها به صورت افزایشی شامل کسر کارمزد از مبلغ بلوکه شده است.<br>
-                                                                - تا الان {{$competition->start_at_update_count}} بار درخواست تعویق داده‌اید.<br>
-                                                                - در صورت نیاز به توضیحات بیشتر، از طریق تیکت اطلاع دهید.
-                                                            </div>
-                                                        </div>
-                                                        <div class="actions">
-                                                            <button id="postpone" class="success" type="button">ثبت زمان جدید</button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    @endif
-                                    @if($competition->canCancelAction())
-                                        <button type="button" data-action="cancel" style=" "
-                                                onclick="actions(this)"
-                                                class="error" {{$competition->isCanceled() ?'disabled':''}}>لغو مسابقه
-                                        </button>
-                                    @endif
-
-                                </div>
-
-
-                                <div class="custom-checkbox">
-                                    <div class="alert alert-primary" role="alert">
-                                        برای شروع مسابقه باید گروه بندی یا قرعه کشی ها مشخص شده باشد
-                                        <br>
-                                        در صورت پایان زمان شروع مشخص شده و نداشتن گروه بندی باید زمان شروع را بروزرسانی کنید
-
-                                    </div>
-
-                                    <div class="alert alert-primary" role="alert">
-                                        در صورت نیاز به تعویق مسابقه ، از طریق تیکت زمان جدید شروع مسابقه را اعلام نمایید.
-                                    </div>
-                                </div>
-                            </div>
-                            <!-- end of action buttons -->
-                        </div>
-                    @endif
-                </div>
-                <div data-tabc="matches" data-parent="edit">
-                    @if(!$competition->is_fake)
-                        <div class="edit-form">
-                            <div class="form-header">
-                                <span class="form-title">مسابقات</span>
-                            </div>
-                            <div class="form-body matches">
-
-                                {!! $matchesView !!}
-                            </div>
-                        </div>
-                        <div class="edit-form">
-                            <div class="form-header">
-                                <span class="form-title">عملیات ها</span>
-                            </div>
-                            <div class="form-body">
-                                <div class="buttons">
-
-                                    <button type="submit" data-action="new-step" onclick="actions(this)"
-                                            class="success" {{!$competition->canMakeNewStep()?'disabled':''}}>
-                                        {{ $makeNewStepBTNText  }}
-                                    </button>
-
-
-                                    <?php
-
-                                    ?>
-
-                                    {!! $extraBtnsActions !!}
-
-
-
-                                </div>
-                            </div>
-                        </div>
+                        {{-- league / group / knockout views carry their own header actions (Figma 5480:216417, 5480:216420, 4947:281652) --}}
+                        {!! $matchesView !!}
                     @else
 
                         <button class="btn btn-success text-white font-weight-bold p-2 add-step-btn" style="border-radius: 5px;">اضافه کردن مرحله</button>
@@ -510,326 +180,16 @@
 
 
                     @endif
-                </div>
-                <div data-tabc="gallery" data-parent="edit">
-                    <div class="edit-form">
-                        <div class="form-header">
-                            <span class="form-title">
-                                گالری رسانه ها
-                                <div>
-                            <small class="font-weight-bold">
-                                (
-                                فرمت های مجاز:
-                                jpg, webp, jpeg, png, mp4, avi, mkv, jpg, mov)
-                            </small>
-                                </div>
-                            </span>
-                        </div>
-                        <div class="form-body">
-                            <input type="hidden" id="gallery-data" value="{{json_encode($gallery)}}">
-                            {{--                             <form action="{{route('dashboard.competitions.action',[$competition->id,'action' => 'upload-media'])}}" class="dropzone" id="dropzonewidget">
-                                                            @csrf
-                                                        </form> --}}
-                            <div id="dropzone" class="dropzone"></div>
-                        </div>
-                    </div>
-                </div>
-                <div data-tabc="settings" data-parent="edit">
-                    <div class="edit-form">
-                        <div class="form-header">
-                            <span class="form-title">تنظیمات</span>
-                        </div>
-                        <div class="form-body">
-                            <form method="POST"
-                                  action="{{route('dashboard.competitions.action',[$competition->id,'action' => 'update-settings'])}}">
-                                @CSRF
-                                <input type="hidden" name="game_type" value="{{$competition->type}}">
-
-                                <div class="fields">
-                                    <label>
-                                        نام مسابقه
-                                        <input type="text" name="title" value="{{old('title',$competition->title)}}">
-                                    </label>
-
-                                    @if(isAdmin())
-                                        <label id="form-match__address-label" class="admin-action">
-                                            <span>
-                                                <i class="icon-star-fill"></i>
-                                                اسلاگ
-                                            </span>
-                                            <div class="form-match__address-container">
-                                                <div class="slug-available"></div>
-                                                <input id="form-match__address"
-                                                       value="{{old('slug',$competition->slug)}}"
-                                                       data-value="{{old('slug',$competition->slug)}}" name="slug"
-                                                       type="text">
-                                                <div class="form-match__address-domain">
-                                                    <span>{{route('competitions.single','')}}/</span>
-                                                </div>
-                                                <div class="form-match__address-domain"
-                                                     style="background-color: white;">
-                                                    <button style="background-color: white;" id="copy-address-button">کپی</button>
-                                                </div>
-                                            </div>
-                                        </label>
-                                    @endif
-
-
-                                    @if($competition->canChangeAwards())
-
-                                        <div class="form-section-two__body">
-                                            <div class="awards-notice">
-                                                <span class="alert-icon icon-alert-circle"></span>
-                                                <div>
-                                                <span>
-                                                    در صورتی که قصد تعیین جایزه دارید روی
-                                                    <button class="addAward"
-                                                            data-max="{{$maxAwards}}"
-                                                            data-maxtotal="{{$MaxTotalAwards}}"
-                                                            onclick="addAward()" type="button">
-                                                        <span class="icon-plus"></span>
-                                                    </button>
-                                                    کلیک کنید (بر حسب تومان)
-                                                </span>
-                                                </div>
-                                            </div>
-                                            <div class="awards">
-                                                @if(!is_null($competition->prizes()))
-                                                    @foreach(collect(json_decode($competition->prizes()->value)) as $index => $award)
-                                                        <label>جایزه نفر {{number2string($index+1)}}
-                                                            <input class="input-text awards-input" name="awards[{{$index}}]"
-                                                                   value="{{$award->amount ?? 0}}" type="number" step="1000">
-                                                        </label>
-                                                    @endforeach
-                                                @endif
-                                            </div>
-                                        </div>
-                                    @else
-                                        <div class="custom-checkbox">
-                                            <div class="alert alert-primary" role="alert">
-                                                در صورت نیاز به تغییر جایزه پس از ثبت بازی ، نیاز است از طریق تیکت اطلاع دهید
-                                            </div>
-                                        </div>
-
-                                    @endif
-
-
-                                    <label>
-                                        توضیحات مسابقه
-                                        <textarea id="edit-description"
-                                                  name="description">{{old('description',$competition->content)}}</textarea>
-                                    </label>
-                                    <label>
-                                        قوانین مسابقه
-                                        <textarea id="edit-rules"
-                                                  name="rules">{{old('rules',$competition->rules())}}</textarea>
-                                    </label>
-                                    {{--     <label>
-                                             ظرفیت شرکت کننده ها
-                                             <input type="number" step="2" name="capacity"
-                                                    value="{{old('capacity',$competition->capacity)}}">
-                                         </label>--}}
-                                    @if($user->isAdmin())
-                                        <label>
-                                            هزینه شرکت در مسابقه (تومان)
-                                            <input type="text" name="entry_price" placeholder="0"
-                                                   value="{{old('entry_price',$competition->entry_price)}}">
-                                        </label>
-                                    @else
-                                        <div class="custom-checkbox">
-                                            <div class="alert alert-primary" role="alert">
-                                                در صورت نیاز به تغییر هزینه شرکت در مسابقه پس از ثبت بازی ، نیاز است از طریق تیکت اطلاع دهید
-                                            </div>
-                                        </div>
-                                    @endif
-
-
-
-                                    @if((!$competition->isStarted() && !$competition->isHaveParticipant() && $user->id ==$competition->user_id) || $user->isAdmin())
-                                        <label {!! $user->isAdmin()?'class="admin-action"':'' !!}>
-                                            {!! $user->isAdmin()?'<span><i class="icon-star-fill"></i> زمان شروع</span>':'زمان شروع' !!}
-                                            <input type="text" class="startAt" placeholder="{{verta($competition->start_at)->format('H:i Y/n/j')}}">
-                                            <input type="hidden" class="startAtAlt" name="start_at" value="{{old('start_at',$competition->timestamp())}}">
-                                        </label>
-                                    @endif
-                                    <label  style="order:3" for="form-game__time-deadline">مهلت ثبت نام
-                                        <div class="form-game__time">
-                                            <input id="form-game__time-deadline" style="width:100%;"
-                                                   value="{{is_null(old('registration_deadline'))?convert2persian(verta()->format('H:i Y/n/j')):convert2persian(old('registration_deadline'))}}"
-                                                   type="text" placeholder="یک زمان برای مهلت ثبت نام انتخاب کنید.">
-                                            <input type="hidden" class="registrationDeadlineAlt" name="registration_deadline" value="{{old('start_at',verta($competition->registration_deadline)->timestamp)}}">
-                                        </div>
-                                    </label>
-                                    <label>
-                                        پلتفرم ها
-                                        <select id="form-game__platform-input" name="platforms[]" multiple>
-                                            <option value="" disabled selected>پلتفرم را انتخاب کنید</option>
-                                            @foreach($competition->game()->consoles()->get() as $console)
-
-
-
-                                                <option  value="{{$console->id}}"
-                                                         @if( in_array($console->id, $competition->consoles()->get()->pluck('id')->toArray()))
-                                                         selected
-                                                        @endif
-                                                >{{$console->name('en')}}</option>
-                                            @endforeach
-                                        </select>
-                                    </label>
-                                </div>
-
-                                <div class="tournament-checkboxes">
-                                    <div class="custom-checkbox">
-                                        <input name="hasRetryChances" value="1" id="c4" data-max="{{$maxChances}}"
-                                               {{ (bool)old('hasRetryChances') ? 'checked ': ''}}
-                                               @if(!empty($competition->retryChances()))
-                                               checked
-                                               @endif
-                                               type="checkbox">
-                                        <label for="c4">شرکت کنندگان امکان خرید سهمیه داشته باشند</label>
-                                    </div>
-
-                                    <div class="chances_container">
-                                        <div class="chances-notice">
-                                            <span class="alert-icon icon-alert-circle"></span>
-                                            <div>
-                                                <span>
-                                                    در صورتی که قصد قرار گرفتن سهمیه دارید روی
-                                                    <button class="addChance" onclick="addChance()" type="button">
-                                                        <span class="icon-plus"></span>
-                                                    </button>
-                                                    کلیک کنید (بر حسب تومان)
-                                                    <span class="chances-description">
-                                                        <em>مبلغ تعیین شده با مبلغ ورودی جمع خواهد شد</em>
-                                                        <em>در صورت خالی گذاشتن فیلد در نظر گرفته نمیشود</em>
-                                                    </span>
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div class="chances">
-                                            @foreach($retryChances as $index => $chance)
-                                                <label>هزینه {{$index+1}} تلاش مجدد
-                                                    <input class="input-text chances-input" name="retryChances[{{$index}}]" value="{{$chance}}" type="text">
-                                                </label>
-                                            @endforeach
-                                        </div>
-                                    </div>
-
-                                    @if( isAdmin())
-                                        <div class="custom-checkbox d-flex">
-
-
-                                            @if($competition->is_online)
-                                                <div class="d-flex">
-                                                    <input name="is_presence" value="0"
-                                                           id="c33"  {{old('is_presence',$competition->is_online==1)? 'checked':''}}
-                                                           type="radio">
-                                                    <label for="c33">مسابقه آنلاین است</label>
-                                                </div>
-                                            @endif
-                                            <div class="d-flex mr-5">
-                                                <input name="is_presence" value="1" id="c3"
-                                                       {{(bool)old('is_presence',!(bool)$competition->is_online) ? 'checked':''}} type="radio">
-                                                <label for="c3">مسابقه حضوری است</label>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="address_containerss">
-
-                                            <div class="is_presence" >
-                                                <div class="address_field">
-                                                    <label for="input-address">آدرس
-                                                        <textarea id="input-address" maxlength="255" name="address" placeholder="آدرس محل برگزاری">{{old('address',$competition->address)}}</textarea>
-                                                    </label>
-                                                    <div class="search-results"></div>
-                                                </div>
-                                                <div class="map_field">
-                                                    <div class="city_fields">
-                                                        <label for="input-province">استان
-                                                            <select id="input-province" name="province" onchange="getCities()">
-                                                                <option value="" disabled selected>استان را انتخاب کنید</option>
-                                                                @foreach($provinces as $province)
-                                                                    <option value="{{$province->id}}" {{old('province',$competition->province_id) == $province->id?'selected':''}}>{{$province->name}}</option>
-                                                                @endforeach
-                                                            </select>
-                                                        </label>
-                                                        <label for="input-city">شهر
-                                                            <select id="input-city" data-selected="{{old('city',$competition->city_id)}}" name="city">
-                                                                <option value="" disabled selected>شهر را انتخاب کنید</option>
-                                                            </select>
-                                                        </label>
-                                                    </div>
-                                                    <div id="map"></div>
-                                                    <input type="hidden" name="latitude" value="{{old('latitude',@$location['latitude']) ?? "32.63988080748667"}}">
-                                                    <input type="hidden" name="longitude" value="{{old('longitude',@$location['longitude']) ?? "53.29493522644044"}}">
-                                                    <p style="font-weight: bold;
-  font-size: 14px;" class="text-secondary">برای انتخاب لوکیشن دقیق محل برگزاری میتوانید در دسکتاپ از دکمه های ترکیبی Ctrl+اسکرول موس و در موبایل و تبلت از زوم دو انگشتی استفاده کنید. و در انتها
-                                                        روی محل مورد نظر کلیک کنید.</p>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                    @endif
-
-                                    @include('frontend.dashboard.layouts.restrictions')
-
-                                    {!! $ExtraData !!}
-
-
-                                    @include('frontend.dashboard.layouts.checkBoxSections')
-
-
-
-                                </div>
-                                <div class="buttons">
-                                    <button class="success" type="submit">ذخیره تنظیمات</button>
-                                </div>
-
-                                <div class="alert alert-primary" role="alert">
-                                    در صورت ویرایش زمان شروع مسابقه ,  تغییرات پس از دو  دقیقه اعمال خواهد شد
-                                </div>
-
-
-                            </form>
-                        </div>
-                        <!-- end of settings -->
-                    </div>
-                </div>
-                <div data-tabc="announcements" data-parent="edit">
-                    <div class="edit-form">
-                        <div class="form-header">
-                            <span class="form-title">اطلاع رسانی</span>
-                        </div>
-                        <div class="form-body create-match-body__form">
-                            <form class="form-game" method="post" action="{{route('dashboard.competitions.announcement')}}">
-                                @CSRF
-                                <div class="form-section-one">
-                                    <div class="form-section-one__top">
-                                        <label id="form-match__name-label" for="form-match__name">عنوان
-                                            <input id="form-match__name" value="{{old('title')}}" name="title" type="text">
-                                        </label>
-                                    </div>
-                                    <div class="form-section-one__bottom">
-                                        <label id="create-match__textarea-label" for="create-match-tinymce">توضیحات </label>
-                                        <textarea name="description" id="create-match-tinymce">{{old('description')}}</textarea>
-                                    </div>
-                                </div>
-                                <div class="form-section-two__footer">
-                                    <input type="hidden" value="{{$competition->id}}" name="competition_id">
-                                    <button class="submit-button" type="submit">انتشار</button>
-
-
-
-
-                                </div>
-                            </form>
-
-                        </div>
-                        <!-- end of announcements -->
-                    </div>
-                </div>
-            </div>
+        </div>
+        <div class="mgt-pane" id="mgt-pane-gallery" role="tabpanel" aria-labelledby="mgt-tab-gallery" data-mgt-pane="gallery" hidden>
+            @include('frontend.dashboard.manage-tournament._gallery')
+        </div>
+        <div class="mgt-pane" id="mgt-pane-announcements" role="tabpanel" aria-labelledby="mgt-tab-announcements" data-mgt-pane="announcements" hidden>
+            @include('frontend.dashboard.manage-tournament._announcements')
+        </div>
+        <div class="mgt-pane" id="mgt-pane-settings" role="tabpanel" aria-labelledby="mgt-tab-settings" data-mgt-pane="settings" hidden>
+            @include('frontend.dashboard.manage-tournament._settings')
+        </div>
         </div>
     </div>
     <div id="add-participant" class="overlay">
@@ -898,23 +258,13 @@
     <div id="set-result" class="overlay"></div>
     <div id="set-media-info" class="overlay"></div>
     <div id="restrict-reason" class="overlay"></div>
-
-
-
 @endsection
-
-
-
-
 
 @section('script')
 
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.env.js"></script>
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.min.js"></script>
 
-    @include('frontend.dashboard.Js.tournament_validations')
-
-    @include('frontend.dashboard.Js.tournament_CheckAwards')
 
     <script>
         $(document).on('click', '.add-step-btn', function() {
@@ -947,7 +297,7 @@
         });
 
         $(document).on('click', '#postpone', function () {
-            let settingsForm = $('div[data-tabc="settings"] form');
+            let settingsForm = $('#mgt-settings');
             let formData = settingsForm[0];
             let startAt = $('input[name="start_at"]').val();
             settingsForm.append(`<input type="hidden" name="start_at" value=${startAt}>`)
@@ -1032,432 +382,119 @@
             }
         }
 
-        $(document).ready(function () {
-            //datepicker for setting of match
-            let pickerCount = 0;
-                    @if((!$competition->isStarted() && !$competition->isHaveParticipant() && $user->id ==$competition->user_id) || $user->isAdmin() or $competition->isHaveParticipant() )
-
-            const picker = $(".startAt").pDatepicker({
-                    "format": "HH:mm YYYY/MM/DD",
-                    formatter: function (unix) {
-                        // $('.fields input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
-                        let self = this;
-                        let pdate = new persianDate(unix);
-                        pdate.formatPersian = this.persianDigit;
-                        return pdate.format(self.format);
-                    },
-                    onSelect: function (unix) {
-                        // Update the hidden input with the selected Unix timestamp (in seconds)
-                        $('.startAtAlt').val(Math.floor(unix / 1000));
-                    },
-
-                    calendarType: 'gregorian',
-
-                    toolbox: {
-                        calendarSwitch: {
-                            enabled: true
-                        }
-                    },
-                    navigator: {
-                        scroll: {
-                            enabled: false
-                        }
-                    },
-                    maxDate: new persianDate().add('month', 3).valueOf(),
-                    minDate: new persianDate().add('hour', 1).valueOf(),
-                    timePicker: {
-                        enabled: true,
-                        meridian: {
-                            enabled: false
-                        },
-                        second: {
-                            enabled: false
-                        }
-                    }
-                });
-            $('.pwt-btn-calendar')[pickerCount].click();
-            pickerCount++
-            picker.setDate(parseInt($('.startAtAlt').val()) *1000 );
-                    @endif
-
-            const picker2 = $(".form-game__time #form-game__time-deadline").pDatepicker({
-                    "format": "HH:mm YYYY/MM/DD",
-                    formatter: function(unix){
-                        // $('.form-game__time input.startAtAlt').val(parseInt(parseInt(unix) / 1000));
-                        let self = this;
-                        let pdate = new persianDate(unix);
-                        pdate.formatPersian = this.persianDigit;
-                        return pdate.format(self.format);
-                    },
-                    onSelect: function (unix) {
-                        // Update the hidden input with the selected Unix timestamp (in seconds)
-                        $(".form-game__time .registrationDeadlineAlt").val(Math.floor(unix / 1000));
-                    },
-                    calendarType: 'gregorian',
-                    toolbox: {
-                        calendarSwitch: {
-                            enabled: true
-                        }
-                    },
-                    navigator:{
-                        scroll:{
-                            enabled: false
-                        }
-                    },
-                    maxDate: new persianDate().add('month', 3).valueOf(),
-                    minDate: new persianDate().add('hour', 1).valueOf(),
-                    timePicker: {
-                        enabled: true,
-                        meridian: {
-                            enabled: false
-                        },
-                        second: {
-                            enabled: false
-                        }
-                    }
-                });
-            $('.pwt-btn-calendar')[pickerCount].click();
-            picker2.setDate(parseInt($('.form-game__time .registrationDeadlineAlt').val()) *1000 );
-
-
-            if ($('#input-province').val() !== "") {
-                getCities(true);
-            }
-            if($('input[name=is_presence]').is(':checked')){
-                if($("input[name='is_presence']:checked").val()==1){
-                    $('.address_containerss').show(200);
-                }else{
-                    $('.address_containerss').hide(200);
-
-                }
-            }
-            $('input[name=is_presence]').on('change', function () {
-                $('.address_containerss').toggle(200, function () {
-                    map.map.invalidateSize();
-                });
+        // Postpone popup: new start time picker (manage tab)
+        $(function () {
+            const $postpone = $('#postpone-competition .startAt');
+            if (!$postpone.length || typeof $postpone.pDatepicker !== 'function') return;
+            const picker = $postpone.pDatepicker({
+                format: 'HH:mm YYYY/MM/DD',
+                calendarType: 'gregorian',
+                toolbox: {calendarSwitch: {enabled: true}},
+                navigator: {scroll: {enabled: false}},
+                maxDate: new persianDate().add('month', 3).valueOf(),
+                minDate: new persianDate().add('hour', 1).valueOf(),
+                timePicker: {enabled: true, meridian: {enabled: false}, second: {enabled: false}},
+                formatter: function (unix) { const p = new persianDate(unix); p.formatPersian = this.persianDigit; return p.format(this.format); },
+                onSelect: function (unix) { $('#postpone-competition .startAtAlt').val(Math.floor(unix / 1000)); },
             });
-            if($('input[name=hasRetryChances]').is(':checked')){
-                if($("input[name='hasRetryChances']:checked").val()==1){
-                    $('.chances_container').show(200);
-                }else{
-                    $('.chances_container').hide(200);
-
-                }
-            }
-
-            if ($('input[name=hasRetryChances]').is(':checked')) {
-                $('.chances_container').show(200);
-            }
-
-
-            $('input[name=hasRetryChances]').on('change', function () {
-                $('.chances_container').toggle(200);
-            });
-
-            //initialize map
-            const latitude = $('input[name=latitude]').val();
-            const longitude = $('input[name=longitude]').val();
-            var map = new Mapp({
-                element: '#map',
-                presets: {
-                    latlng: {
-                        lat: (latitude?latitude:32),
-                        lng: (longitude?longitude:52)
-                    },
-                    zoom: (latitude && longitude?10:5)
-                },
-                apiKey: '{{config('app.map_api_key')}}'
-            });
-
-            //set old marker
-            if(latitude && longitude){
-                map.addMarker({
-                    name: 'advanced-marker',
-                    latlng: {
-                        lat: latitude,
-                        lng: longitude
-                    },
-                    icon: map.icons.red,
-                    popup: false
-                });
-            }
-            const $el = $('.tab-title__item[data-tab="settings"][data-parent="edit"]');
-
-            function moveMapToLocation(locationName,type,province = null) {
-                var data = type ==='city' ? JSON.stringify({ text: locationName, $select:type, $filter: `province eq ${province}`}) : JSON.stringify({ text: locationName, $select:type});
-                $.ajax({
-                    url: 'https://map.ir/search/v2/',
-                    method: 'POST',
-                    data: data,
-                    beforeSend: function (request) {
-                        request.setRequestHeader('x-api-key', '{{config("app.map_api_key")}}');
-                        request.setRequestHeader('content-type', 'application/json');
-                    },
-                    success: function (data) {
-                        if (data.value && data.value.length > 0) {
-                            let lat = data.value[0].geom.coordinates[1];
-                            let lng = data.value[0].geom.coordinates[0];
-                            map.map.flyTo([lat, lng], 12); // حرکت نرم به سمت مکان
-                        }
-                    },
-                    error: function (err) {
-                        console.error('خطا در جستجو:', err);
-                    }
-                });
-            }
-            // وقتی استان انتخاب شد
-            $('#input-province').on('change', function () {
-                let provinceName = $("#input-province option:selected").text();
-                moveMapToLocation(provinceName,'province');
-            });
-
-            // وقتی شهر انتخاب شد
-            $('#input-city').on('change', function () {
-                let cityName = $("#input-city option:selected").text();
-                moveMapToLocation(cityName,'city',$("#input-province option:selected").text());
-            });
-            // 1️⃣ When clicked
-            $(document).on('click', $el,function (){
-                map.map.invalidateSize();
-            });
-            map.addLayers();
-            //add marker to map
-            map.map.on('click', function(e){
-                map.addMarker({
-                    name: 'advanced-marker',
-                    latlng: {
-                        lat: e.latlng.lat,
-                        lng: e.latlng.lng
-                    },
-                    icon: map.icons.red,
-                    popup: false
-                });
-                $('input[name=latitude]').val(e.latlng.lat);
-                $('input[name=longitude]').val(e.latlng.lng);
-            });
-            {{--//search object--}}
-            {{--const search = {--}}
-            {{--params: {--}}
-            {{--text: null--}}
-            {{--},--}}
-            {{--search: function(options, calback) {--}}
-            {{--if (options.text === null || options.text === '') {--}}
-            {{--return null;--}}
-            {{--}--}}
-            {{--//prepare data--}}
-            {{--const data = {};--}}
-            {{--for (let key in options) {--}}
-            {{--if (options[key] !== null && options[key] !== '') {--}}
-            {{--data[key] = options[key];--}}
-            {{--}--}}
-            {{--}--}}
-            {{--calback(null); ///show results--}}
-            {{--$.ajax({--}}
-            {{--url: `https://map.ir/search/v2/`,--}}
-            {{--data: JSON.stringify(data),--}}
-            {{--method: 'POST',--}}
-            {{--beforeSend: function(request) {--}}
-            {{--request.setRequestHeader('x-api-key', '{{config('app.map_api_key')}}');--}}
-            {{--request.setRequestHeader('content-type', 'application/json');--}}
-            {{--},--}}
-            {{--success: function(data, status) {--}}
-            {{--calback(data); ///show results--}}
-            {{--},--}}
-            {{--error: function(error) {--}}
-            {{--calback({ 'odata.count': 0, value: [] }); /// show results--}}
-            {{--}--}}
-            {{--});--}}
-            {{--},--}}
-            {{--setParams: function(key, value, onUpdate, calback) {--}}
-            {{--this.params[key] = value;--}}
-            {{--if (onUpdate) {--}}
-            {{--this.search(this.params, calback);--}}
-            {{--}--}}
-            {{--}--}}
-            {{--};--}}
-            {{--function showResults(results) {--}}
-            {{--if (results === null) {--}}
-            {{--$('.search-results').text('در حال جستجو...');--}}
-            {{--$('.search-results').show();--}}
-            {{--} else {--}}
-            {{--let count = results['odata.count'];--}}
-            {{--if (count > 0) {--}}
-            {{--let html = '';--}}
-            {{--results['value'].forEach(function(item, index) {--}}
-            {{--html += `<div data-title="${item.title}" data-address="${--}}
-            {{--item.address--}}
-            {{--}" data-lat="${item.geom.coordinates[1]}" data-lon="${--}}
-            {{--item.geom.coordinates[0]--}}
-            {{--}" class="search-result-item">`;--}}
-            {{--html += `<p class="search-result-item-title"><img src="https://map.ir/css/images/marker-default-white.svg"/>${--}}
-            {{--item.title--}}
-            {{--}</p>`;--}}
-            {{--html += `<p class="search-result-item-address">${item.address}</p>`;--}}
-            {{--html += `</div>`;--}}
-            {{--});--}}
-
-            {{--//show results--}}
-            {{--$('.search-results').html(html);--}}
-            {{--$('.search-result-item').on('click', function(e) {--}}
-            {{--let lat = e.currentTarget.getAttribute('data-lat');--}}
-            {{--let lng = e.currentTarget.getAttribute('data-lon');--}}
-            {{--map.addMarker({--}}
-            {{--name: 'basic-marker',--}}
-            {{--latlng: {--}}
-            {{--lat,--}}
-            {{--lng--}}
-            {{--},--}}
-            {{--icon: map.icons.blue,--}}
-            {{--popup: false--}}
-            {{--});--}}
-            {{--map.map.setView({lat,lng},16);--}}
-            {{--});--}}
-            {{--$('.search-results').show();--}}
-            {{--} else {--}}
-            {{--$('.clear-seach').show();--}}
-            {{--$('.search-results').html('<p>نتیجه ای یافت نشد</p>');--}}
-            {{--}--}}
-            {{--}--}}
-            {{--}--}}
-            {{--//text change event handling--}}
-            {{--$('#input-address').on('keyup paste', function(e) {--}}
-            {{--let text = $('#input-address').val();--}}
-            {{--if($('#input-province').val() !== ''){--}}
-            {{--text = $('#input-province').text() + ' ' + text;--}}
-            {{--}--}}
-            {{--if (text.length > 1) {--}}
-            {{--search.setParams('text', text, true, showResults);--}}
-            {{--}--}}
-            {{--});--}}
+            picker.setDate(parseInt($('#postpone-competition .startAtAlt').val()) * 1000);
         });
 
-        let provinceElement = $('select[name=province]');
-        let cityElement = $('select[name=city]');
-
-        function getCities(init = false) {
-            $.ajax({
-                url: `{{route('api.cities')}}`,
-                type: "GET",
-                data: {
-                    'province_id': provinceElement.val()
-                },
-                success: function (response) {
-                    cityElement[0].selectize.setValue("");
-                    cityElement[0].selectize.clearOptions();
-                    if (response.ok) {
-                        response.cities.forEach(function (city) {
-                            cityElement[0].selectize.addOption({value: city.id, text: city.name});
-                        });
-                    }
-                    if(init){
-                        cityElement[0].selectize.setValue(cityElement.attr('data-selected'));
-                    }
-                },
-                error: function (xhr) {
-                    showError(xhr.status);
-                }
-            });
+        // Gallery / Dropzone — the drop box is #dropzone, previews use the Figma media card (#mgtMediaTpl)
+        Dropzone.autoDiscover = false;
+        const mgtVideoTypes = ['mp4', 'avi', 'mkv', 'mov'];
+        function mgtSyncGallery() {
+            $('[data-mgt-uploaded-label]').prop('hidden', !$('#mgtGalleryList .mgt-media__item').length);
         }
-
-
-        if(!myDropzone){
-
-            // Gallery / Dropzone //
-            Dropzone.autoDiscover = false;
-            var myDropzone = new Dropzone("div#dropzone", {
-                paramName: "file",
-                acceptedFiles: `{{implode(',.',config('app.media.competitions.validMimes'))}}`,
-                maxFilesize: {{(int)config('app.media.competitions.maxFileSize') / 1024}},
-                url: `{{route('dashboard.competitions.action',[$competition->id,'action' => 'upload-media'])}}`,
-                uploadMultiple: true,
-                init: loadGallery,
-                parallelUploads: 1,
-                addRemoveLinks: true,
-                sending: function (file, xhr, formData) {
-                    {!! !$competition->canUpload()?'this.removeFile(file);':'formData.append("_token", token);' !!}
-                },
-                success: function (file, response) {
-                    $(file.previewElement).attr('data-id', response.result.id);
-                    $(file.previewElement).attr('data-name', response.result.name);
-                    $(file.previewElement).attr('data-alt', response.result.description);
-                    $(file.previewElement).attr('data-size', response.result.size);
-                    $(file.previewElement).attr('data-type', response.result.type);
-                    $(file.previewElement).attr('data-url', JSON.stringify(response.result.url));
-                },
-                removedfile: function (file) {
-                    let media_id = $(file.previewElement).attr('data-id');
-                    if (typeof media_id !== 'undefined'){
-                        $.ajax({
-                            url: `{{route('dashboard.competitions.action',[$competition->id,'action' => 'remove-media'])}}`,
-                            type: "POST",
-                            data: {
-                                _token: token,
-                                id: $(file.previewElement).attr('data-id'),
-                            },
-                            beforeSend: function () {
-                                showLoader();
-                            },
-                            success: function (response) {
-                                if (response.ok) {
-                                    let _ref;
-                                    return (_ref = file.previewElement) != null ? _ref.parentNode.removeChild(file.previewElement) : void 0;
-                                } else {
-                                    showDashToast('error', response.msg);
-                                }
-                            },
-                            error: function (xhr) {
-                                showError(xhr.status);
-                            },
-                            complete: function () {
-                                closeLoader();
-                            }
-                        });
-                    } else {
-                        let _ref;
-                        return (_ref = file.previewElement) != null ? _ref.parentNode.removeChild(file.previewElement) : void 0;
-                    }
-                },
-                dictDefaultMessage: "فایل خود را اینجا رها کنید و یا برای انتخاب کلیک کنید",
-                dictRemoveFile: "حذف فایل",
-                dictFallbackMessage: "مرورگر شما از قابلیت Drag and Drop پشتیبانی نمیکند",
-                dictFileTooBig: "حجم فایل شما بیشتر از حد مجاز است",
-                dictInvalidFileType: "فایل وارد شده معتبر نمیباشد",
-                dictResponseError: "خطایی از سمت سرور دریافت شد",
-                dictCancelUpload: "لغو آپلود",
-                dictCancelUploadConfirmation: "آیا شما از لغو آپلود اطمینان دارید ؟",
-                dictMaxFilesExceeded: "شما حداکثر تعداد فایل برای آپلود را استفاده نموده اید"
-            });
-
-            myDropzone.on('error', function (file, response) {
-                $(file.previewElement).find('.dz-error-message span').text(response.msg);
-            });
-
-            function loadGallery() {
-                let gallery = JSON.parse($('input#gallery-data').val());
-                let myDropzone = this;
-                $.each(gallery, function (key, media) {
-                    let mockFile = {name: media.name, size: media.size};
-                    myDropzone.files[key] = media.name;
-                    myDropzone.options.addedfile.call(myDropzone, mockFile);
-                    myDropzone.options.thumbnail.call(myDropzone, mockFile, media.url.dropzone);
-                    $(mockFile.previewElement).addClass('dz-success');
-                    $(mockFile.previewElement).addClass('dz-complete');
-                    if (media.asThumbnail) {
-                        $(mockFile.previewElement).addClass('asThumbnail');
-                    }
-                    if (media.asBanner) {
-                        $(mockFile.previewElement).addClass('asBanner');
-                    }
-                    $(mockFile.previewElement).attr('data-id', media.id);
-                    $(mockFile.previewElement).attr('data-alt', media.description);
-                    $(mockFile.previewElement).attr('data-name', media.name);
-                    $(mockFile.previewElement).attr('data-size', media.size);
-                    $(mockFile.previewElement).attr('data-type', media.type);
-                    $(mockFile.previewElement).attr('data-url', JSON.stringify(media.url));
+        function mgtMarkMedia(el, media) {
+            const type = String(media.type || '').toLowerCase();
+            $(el).attr({
+                'data-id': media.id, 'data-alt': media.description, 'data-name': media.name,
+                'data-size': media.size, 'data-type': type, 'data-url': JSON.stringify(media.url),
+            }).toggleClass('is-video', mgtVideoTypes.includes(type))
+                .toggleClass('is-pending', !!media.pending)
+                .toggleClass('is-pending-removal', !!media.pendingRemoval);
+        }
+        var myDropzone = new Dropzone("div#dropzone", {
+            paramName: "file",
+            acceptedFiles: `.{{ implode(',.', config('app.media.competitions.validMimes')) }}`,
+            maxFilesize: {{ (int) config('app.media.competitions.maxFileSize') / 1024 }},
+            url: `{{ route('dashboard.competitions.action', [$competition->id, 'action' => 'upload-media']) }}`,
+            uploadMultiple: true,
+            parallelUploads: 1,
+            previewsContainer: '#mgtGalleryList',
+            previewTemplate: document.getElementById('mgtMediaTpl').innerHTML,
+            thumbnailWidth: 364,
+            thumbnailHeight: 242,
+            init: loadGallery,
+            sending: function (file, xhr, formData) {
+                {!! !$competition->canUpload() ? 'this.removeFile(file);' : 'formData.append("_token", token);' !!}
+            },
+            success: function (file, response) {
+                mgtMarkMedia(file.previewElement, response.result);
+                $(file.previewElement).addClass('dz-success dz-complete');
+                if (response.msg) showDashToast('success', response.msg);
+            },
+            removedfile: function (file) {
+                const $el = $(file.previewElement);
+                const media_id = $el.attr('data-id');
+                const drop = function () { $el.remove(); mgtSyncGallery(); };
+                if (typeof media_id === 'undefined') return drop();
+                $.ajax({
+                    url: `{{ route('dashboard.competitions.action', [$competition->id, 'action' => 'remove-media']) }}`,
+                    type: "POST",
+                    data: {_token: token, id: media_id},
+                    beforeSend: showLoader,
+                    success: function (response) {
+                        if (!response.ok) return showDashToast('error', response.msg);
+                        if (response.pending) {
+                            $el.addClass('is-pending-removal');
+                            return showDashToast('success', response.msg);
+                        }
+                        drop();
+                    },
+                    error: function (xhr) { showError(xhr.status); },
+                    complete: closeLoader,
                 });
-            }
+            },
+            dictFileTooBig: "حجم فایل شما بیشتر از حد مجاز است",
+            dictInvalidFileType: "فایل وارد شده معتبر نمیباشد",
+            dictResponseError: "خطایی از سمت سرور دریافت شد",
+            dictCancelUpload: "لغو آپلود",
+            dictCancelUploadConfirmation: "آیا شما از لغو آپلود اطمینان دارید ؟",
+            dictMaxFilesExceeded: "شما حداکثر تعداد فایل برای آپلود را استفاده نموده اید"
+        });
 
+        myDropzone.on('addedfile', mgtSyncGallery);
+
+        myDropzone.on('error', function (file, response) {
+            const msg = typeof response === 'string' ? response : (response && response.msg) || 'خطا در آپلود فایل';
+            $(file.previewElement).addClass('dz-error').find('[data-dz-errormessage]').text(msg);
+            showDashToast('error', msg);
+        });
+
+        function loadGallery() {
+            const dz = this;
+            JSON.parse($('input#gallery-data').val()).forEach(function (media) {
+                const mockFile = {name: media.name, size: media.size, accepted: true};
+                dz.files.push(mockFile);
+                dz.emit('addedfile', mockFile);
+                dz.emit('thumbnail', mockFile, media.url.dropzone || media.url[Object.keys(media.url)[0]]);
+                dz.emit('complete', mockFile);
+                $(mockFile.previewElement).addClass('dz-success dz-complete')
+                    .toggleClass('asThumbnail', !!media.asThumbnail).toggleClass('asBanner', !!media.asBanner);
+                mgtMarkMedia(mockFile.previewElement, media);
+            });
+            mgtSyncGallery();
         }
+
+        // Video card: play opens the original file
+        $(document).on('click', '.mgt-media__play', function (e) {
+            e.stopPropagation();
+            const url = JSON.parse($(this).closest('.mgt-media__item').attr('data-url') || '{}');
+            const src = url.original || url[Object.keys(url)[0]];
+            if (src) window.open(src, '_blank', 'noopener');
+        });
 
         $(document).on('click', '.dz-preview[data-type=png],.dz-preview[data-type=jpg],.dz-preview[data-type=jpeg]', function () {
             const media = $(this);
@@ -1772,72 +809,71 @@
 
             // iS League
 
-            let canChangeResult = `   <label class="checkbox ended">
-                                 کاربر گرامی در ثبت نتیجه دقت کنید. زیرا در صورت فعال کردن گزینه مسابقه به پایان رسید، امکان تغییر در نتیجه وجود ندارد.
-                        </label>`
-
             let popup = '#set-result';
+            const esc = (v) => $('<div>').text(v == null ? '' : v).html();
+            const side = (key, label) => {
+                const p = result[key];
+                if (!p.exists) {
+                    return `<div class="mgt-result__side"><span class="mgt-result__label">${label}</span>
+                        <div class="mgt-result__name is-empty">${label} ندارد</div>
+                        <input class="${key}_score" type="hidden" name="${key}_score" value="0"></div>`;
+                }
+                return `<div class="mgt-result__side"><span class="mgt-result__label">${label}</span>
+                    <a class="mgt-result__name" href="${esc(p.url)}" target="_blank">${esc(p.displayName)}</a>
+                    <div class="mgt-result__stepper">
+                        <button type="button" class="mgt-result__step" data-mgt-score="-1" aria-label="کاهش امتیاز ${label}"><img src="{{ asset('assets/img/icons/mgt-minus.svg') }}" alt=""></button>
+                        <input class="${key}_score" type="number" inputmode="numeric" name="${key}_score" value="${esc(p.score || 0)}" aria-label="امتیاز ${label}">
+                        <button type="button" class="mgt-result__step" data-mgt-score="1" aria-label="افزایش امتیاز ${label}"><img src="{{ asset('assets/img/icons/mgt-plus-20.svg') }}" alt=""></button>
+                    </div></div>`;
+            };
+            const winnerOpt = (val, text, checked) => `<label class="mgt-result__opt"><input name="winner" id="${val}" value="${val}" type="radio" ${checked ? 'checked' : ''}><span>${text}</span></label>`;
             const html = `
-            <div class="popup">
+            <div class="popup mgt-result">
                 <div class="content box-div">
                     <div class="box-div__header">
                         <h2>تعیین نتیجه مسابقه</h2>
-                        <i class="icon-close"></i>
+                        <i class="icon-close" role="button" aria-label="بستن"></i>
                     </div>
                     <div class="box-div__form">
                         <form onsubmit="ajaxForm(this)" data-action="set-result" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST">
-                            <label>
-                                شناسه مسابقه
-                                <code>${id}</code>
+                            <p class="mgt-result__sub">نتیجه نهایی مسابقه را ثبت کنید.</p>
+                            <div class="mgt-result__id">
+                                <span>شناسه مسابقه</span>
+                                <span class="mgt-result__id-val"><code>${id}</code>
+                                    <button type="button" class="mgt-result__copy" data-mgt-copy="${id}" aria-label="کپی شناسه"><img src="{{ asset('assets/img/icons/mgt-copy.svg') }}" alt=""></button></span>
                                 <input type="hidden" name="match_id" value="${id}">
-                            </label>
-                            <label>
-                                امتیازات کسب شده
-                                <div class="set-score">
-                                    <label>
-                                      <span>
-                                        ${result.host.exists ?
-                `میزبان <a href="${result.host.url}">${result.host.displayName}</a>` :
-                `میزبان ندارد`
-                }
-                                      </span>
-                                        <input ${!result.host.exists ? `style="display:none" ` : `value="${result.host.score}"`}class="host_score" type="number" name="host_score">
-                                    </label>
-                                    <label>
-                                      <span>
-                                        ${result.guest.exists ?
-                `میهمان <a href="${result.guest.url}">${result.guest.displayName}</a>` :
-                `میهمان ندارد`
-                }
-                                      </span>
-                                        <input ${!result.guest.exists ? `style="display:none" ` : `value="${result.guest.score}"`}class="guest_score" type="number" name="guest_score">
-                                    </label>
-                                    </div>
-                            </label>
-                            <label>
-                                برنده مسابقه
-                                <div class="choose-winner">
-                                    ${result.host.exists ? `<input name="winner" id="host" value="host" ${result.winner === 'host' || !result.guest.exists ? 'checked' : ''} type="radio"/><label for="host">میزبان</label>` : ``}
-                                    ${competitionType !== 1 && result.host.exists && result.guest.exists ? `<input name="winner" id="tie" value="tie" ${result.winner === 'tie' ? 'checked' : ''} type="radio"/><label for="tie">مساوی</label>` : ``}
-                                    ${result.guest.exists ? `<input name="winner" id="guest" value="guest" ${result.winner === 'guest' || !result.host.exists ? 'checked' : ''} type="radio"/><label for="guest">میهمان</label>` : ``}
-                                </div>
-                            </label>
-                            <label class="checkbox ended">
-                                <input name="is_end" value="1" ${(result.status.code === 5 || haveBye) ? 'checked' : ''} type="checkbox">
-                                مسابقه به پایان رسید
-                            </label>
-
-                            ${canChangeResult}
-
-                            <div class="actions">
-                                <button class="success" type="submit">ثبت نتیجه</button>
                             </div>
+                            <div class="mgt-result__vs set-score">
+                                ${side('host', 'میزبان')}
+                                <div class="mgt-result__versus"><span>VS</span></div>
+                                ${side('guest', 'میهمان')}
+                            </div>
+                            <div class="mgt-result__winner">
+                                <span class="mgt-result__label mgt-result__label--lg">برنده مسابقه</span>
+                                <div class="mgt-result__opts choose-winner">
+                                    ${result.host.exists ? winnerOpt('host', 'میزبان', result.winner === 'host' || !result.guest.exists) : ''}
+                                    ${competitionType !== 1 && result.host.exists && result.guest.exists ? winnerOpt('tie', 'مساوی', result.winner === 'tie') : ''}
+                                    ${result.guest.exists ? winnerOpt('guest', 'میهمان', result.winner === 'guest' || !result.host.exists) : ''}
+                                </div>
+                            </div>
+                            <label class="ct-check mgt-result__end">
+                                <input name="is_end" value="1" ${(result.status.code === 5 || haveBye) ? 'checked' : ''} type="checkbox">
+                                <span>مسابقه به پایان رسید</span>
+                            </label>
+                            <p class="mgt-result__note">در ثبت نتیجه دقت کنید؛ با فعال کردن این گزینه مسابقه به پایان می‌رسد.</p>
+                            <button class="mgt-btn mgt-btn--primary mgt-btn--block" type="submit">ثبت نتیجه</button>
                         </form>
                     </div>
                 </div>
             </div>`;
             $(popup).html(html);
             showPopup(popup);
+        });
+
+        // Score stepper (set-result modal)
+        $(document).on('click', '.mgt-result__step', function () {
+            const $input = $(this).siblings('input');
+            $input.val(Math.max(0, (parseInt($input.val(), 10) || 0) + Number($(this).data('mgt-score')))).trigger('input');
         });
 
         // Number Input Validation
@@ -1905,23 +941,48 @@
 
         // Set Callback & Confirm Alert for action ajax buttons & forms
         const confirmables = {
+            // Figma 5477:212963 / 5477:213259 (card modal; white vs red info icon)
             start: {
-                icon: 'info',
+                variant: 'card',
+                className: 'dash-modal--mgt',
                 title: 'آیا از شروع زودهنگام مسابقه اطمینان دارید ؟',
-                text: 'مسابقه بطور خودکار در زمان تعیین شده در تنظیمات شروع خواهد شد ، در صورت تایید این زمان درنظر گرفته نخواهد شد و مسابقه از زمان تایید درنظر گرفته میشود . دقت کنید که در صورت تایید امکان بازگشت و ثبت نام شرکت کننده جدید نخواهد بود !'
+                description: 'مسابقه بطور خودکار در زمان تعیین شده در تنظیمات شروع خواهد شد ، در صورت تایید این زمان درنظر گرفته نخواهد شد و مسابقه از زمان تایید درنظر گرفته میشود .',
+                note: 'دقت کنید که در صورت تایید امکان بازگشت و ثبت نام شرکت کننده جدید نخواهد بود!',
+                confirmText: 'شروع مسابقه',
+                cancelText: 'لغو',
             },
             cancel: {
-                icon: 'info',
+                variant: 'card',
+                className: 'dash-modal--mgt dash-modal--mgt-danger',
                 title: 'آیا از لغو مسابقه اطمینان دارید ؟',
-                text: 'کارمزد از درآمد بدست آمده کم شده و به حساب شرکت کنندگان برگشت داده میشود'
+                description: 'کارمزد از درآمد بدست آمده کم شده و به حساب شرکت کنندگان برگشت داده میشود.',
+                confirmText: 'لغو مسابقه',
+                cancelText: 'برگشت',
             },
+            // Figma 5419:210391 (shuffle) — same card for the league draw
             shuffle: {
-                icon: 'info',
-                html: `<p style="font-weight: 600;font-size: 22px;padding-bottom: 5px;">چینش تمام مسابقات بصورت تصادفی انجام میشود</p><p style="font-weight: 800;font-size:17px;">این اقدام غیرقابل بازگشت است و در گزارشات مسابقه ثبت خواهد شد</p>`,
+                variant: 'card',
+                className: 'dash-modal--mgt',
+                title: 'چینش تمام مسابقات بصورت تصادفی انجام میشود',
+                description: 'این اقدام غیرقابل بازگشت است و در گزارشات مسابقه ثبت خواهد شد',
+                confirmText: 'تایید',
+                cancelText: 'لغو',
+            },
+            drawLeague: {
+                variant: 'card',
+                className: 'dash-modal--mgt',
+                title: 'قرعه کشی و هفته بندی لیگ انجام میشود',
+                description: 'این اقدام غیرقابل بازگشت است و در گزارشات مسابقه ثبت خواهد شد',
+                confirmText: 'تایید',
+                cancelText: 'لغو',
             },
             "new-step": {
-                icon: 'info',
-                html: `<p style="font-weight: 600;font-size: 22px;padding-bottom: 5px;">دقت کنید که تمامی نتایج به درستی ثبت شده باشد</p><p style="font-weight: 800;font-size:17px;">این اقدام غیرقابل بازگشت است و در گزارشات مسابقه ثبت خواهد شد</p>`,
+                variant: 'card',
+                className: 'dash-modal--mgt',
+                title: 'دقت کنید که تمامی نتایج به درستی ثبت شده باشد',
+                description: 'این اقدام غیرقابل بازگشت است و در گزارشات مسابقه ثبت خواهد شد',
+                confirmText: 'تایید',
+                cancelText: 'لغو',
             },
             "cancel-invite": {
                 icon: 'info',
@@ -1990,9 +1051,10 @@
             },
             "showMatches": (elem, data, response) => {
                 if (response.ok) {
-
-                    $("#showMatch").html(response.html)
-
+                    $(elem).addClass('is-active').attr('aria-pressed', 'true')
+                        .siblings('.mgt-chipcard').removeClass('is-active').attr('aria-pressed', 'false');
+                    $("#showMatch").html(response.html);
+                    if (window.mgtInitTables) window.mgtInitTables($("#showMatch"));
                 }
             },
                 "set-result": (elem, data, response) => {
@@ -2047,10 +1109,13 @@
                 },
             makeGroups: (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => {
-                        location = "#matches";
-                        location.reload(true);
-                    }, 1000);
+                    showDashConfirm({
+                        variant: 'card',
+                        className: 'dash-modal--mgt dash-modal--mgt-success',
+                        title: 'گروه بندی با موفقیت انجام شد!',
+                        confirmText: 'ادامه',
+                        cancelText: 'ادامه',
+                    }).then(() => { location = "#matches"; location.reload(true); });
                 }
             },
             restrict: (elem, data, response) => {
@@ -2160,12 +1225,12 @@
         function actions(elem) {
             let action = $(elem).attr('data-action');
             if (action in confirmables) {
-                showDashConfirm({
+                showDashConfirm(Object.assign({
                     title: confirmables[action].title || '',
                     confirmText: 'تایید',
                     cancelText: 'لغو',
                     danger: true,
-                }).then((confirmed) => {
+                }, confirmables[action].variant ? confirmables[action] : {})).then((confirmed) => {
                     if (confirmed) {
                         actionRequest(elem);
                     }
@@ -2264,93 +1329,13 @@
             return results;
         }
 
-        let winnerSlider = new Swiper('.winners-body .swiper',{
-            slidesPerView: 1,
-            pagination: {
-                el: ".swiper-pagination",
-                clickable: true,
-            },
-            breakpoints: {
-                992:{
-                    slidesPerView: 2,
-                },
-                1500:{
-                    slidesPerView: 3,
-                }
-            },
-        });
-
-
-
-        function addChance(){
-            const maxChances = $("input[name=hasRetryChances]").data('max');
-
-            let chances = $(`.chances`);
-            let chanceCounter = chances.children().length;
-            if(chanceCounter + 1 <= maxChances){
-                chances.append(`<label>هزینه ${chanceCounter+1} تلاش مجدد
-                   <input class="input-text chances-input" name="retryChances[${chanceCounter}]" type="number" step="1000">
-               </label>`);
-            }else {
-                showDashToast('info', `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`);
-            }
-        }
         function num2str(num){
             const strings = ['صفرم','اول','دوم','سوم','چهارم','پنجم','ششم','هفتم','هشتم','نهم','دهم','یازدهم','دوازدهم','سیزدهم','چهاردهم','پانزدهم','شانزدهم','هفدهم','هجدهم','نوزدهم','بیستم'];
             return strings[num];
         }
-
-
-        if (window.location.hash === "#manage") {
-            setTimeout(function () { $('[data-tab="manage"]').trigger("click");}, 100);
-        }
-        if (window.location.hash.includes("#matches")) {
-            setTimeout(function () { $('[data-tab="matches"]').trigger("click");}, 100);
-
-            // اگر شناسه (id) نیز در hash وجود داشته باشد
-            var matchId = null;
-            var hashParts = window.location.hash.split("?id=");
-            if (hashParts.length > 1) {
-                matchId = hashParts[1];
-                setTimeout(function () { $('[data-id="'+matchId+'"]').trigger("click");}, 400);
-            }
-        }
-        if (window.location.hash === "#settings") {
-            setTimeout(function () { $('[data-tab="settings"]').trigger("click");}, 100);
-            map.map.invalidateSize();
-
-        }
-        if (window.location.hash === "#announcements") {
-            setTimeout(function () { $('[data-tab="announcements"]').trigger("click");}, 100);
-        }
-
-
-
-
-        $("#copy-address-button").click(function(e) {
-            e.preventDefault();
-
-            // با استفاده از jQuery مقدار متن در المان #form-match__address را گرفته و در متغیر address_text قرار می‌دهیم
-            var address_text = $("#form-match__address").val();
-            // با استفاده از jQuery مقدار متن در المان span داخل المان .form-match__address-domain را گرفته و به address_domain اضافه می‌کنیم
-            var address_domain = $(".form-match__address-domain span").text();
-            // ادغام متن دامنه و متن آدرس
-            var full_address = address_domain + address_text;
-
-            // ایجاد یک المان textarea برای کپی کردن متن به کلیپ‌بورد
-            var temp_textarea = $("<textarea>");
-            $("body").append(temp_textarea);
-            temp_textarea.val(full_address).select(); // تنظیم متن در textarea و انتخاب متن
-            document.execCommand("copy"); // کپی کردن متن انتخابی به کلیپ‌بورد
-            temp_textarea.remove(); // حذف المان textarea
-
-            // نمایش پیام کپی موفق
-            alert("متن با موفقیت کپی شد: " + full_address);
-        });
-
-
-
     </script>
+    @include('frontend.dashboard.partials.dl-pager-script')
+    @include('frontend.dashboard.manage-tournament._script')
 
 
 

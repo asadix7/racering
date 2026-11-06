@@ -1388,6 +1388,21 @@
                         }
                     }
 
+                    if (item.matchAction) {
+                        const ma = item.matchAction;
+                        const attrs = `data-kind="${ma.kind}" data-match-id="${escapeNotifHtml(ma.matchId)}" data-type="${ma.type}"`;
+                        actionHtml = ma.pending ? `
+                            <div class="notif-item-action">
+                                <button type="button" class="notif-action-btn notif-match-respond-btn" ${attrs} data-decision="accept">تایید</button>
+                                <button type="button" class="notif-action-btn notif-match-respond-btn" ${attrs} data-decision="reject">رد</button>
+                            </div>
+                        ` : `
+                            <div class="notif-item-action">
+                                <span class="notif-action-status">بررسی شده</span>
+                            </div>
+                        `;
+                    }
+
                     if (item.followRequest) {
                         actionHtml = item.followRequest.isPending ? `
                             <div class="notif-item-action">
@@ -1426,6 +1441,59 @@
         }
 
         function handleNotifListClick(e) {
+            const matchBtn = e.target.closest('.notif-match-respond-btn');
+            if (matchBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                const notifItem = matchBtn.closest('.notif-menu-item');
+                const notifId = notifItem ? notifItem.getAttribute('data-notif-id') : null;
+                const actionContainer = matchBtn.closest('.notif-item-action');
+                actionContainer.querySelectorAll('button').forEach(b => b.disabled = true);
+
+                fetch('{{ route('dashboard.matches.respond') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        kind: matchBtn.dataset.kind,
+                        decision: matchBtn.dataset.decision,
+                        match_id: matchBtn.dataset.matchId,
+                        type: matchBtn.dataset.type,
+                        _token: csrfToken
+                    })
+                })
+                .then(r => r.json())
+                .then(res => {
+                    if (res && res.ok) {
+                        if (notifId) markSingleNotifAsRead(notifId, notifItem);
+                        if (res.redirect) {
+                            window.location.href = res.redirect;
+                            return;
+                        }
+                        actionContainer.innerHTML = `<span class="notif-action-status">تایید شد</span>`;
+                        ['personal', 'announcements'].forEach(tab => {
+                            (notificationsData[tab] || []).forEach(notif => {
+                                if (notif.matchAction && notif.matchAction.matchId === matchBtn.dataset.matchId && notif.matchAction.kind === matchBtn.dataset.kind) {
+                                    notif.matchAction.pending = false;
+                                }
+                            });
+                        });
+                        if (typeof showDashToast === 'function') showDashToast('success', res.msg);
+                    } else {
+                        if (typeof showDashToast === 'function') showDashToast('error', (res && res.msg) || 'خطایی رخ داده است');
+                        actionContainer.querySelectorAll('button').forEach(b => b.disabled = false);
+                    }
+                })
+                .catch(() => {
+                    actionContainer.querySelectorAll('button').forEach(b => b.disabled = false);
+                });
+                return;
+            }
+
             const followBtn = e.target.closest('.notif-follow-request-btn');
             if (followBtn) {
                 e.preventDefault();

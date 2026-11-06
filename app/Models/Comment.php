@@ -49,7 +49,7 @@ class Comment extends Model
                 'id'     => $user->id,
                 'url'      => $user->url(),
                 'avatar'   => $user->avatar(),
-                'blueTick' => $user->blueTick() ? '<i class="icon-blue-tick"></i>' : '',
+                'blueTick' => $user->tickIcon(),
             ],
             'likes'     => $this->likes()->where(['action' => 'like'])->count(),
             'liked'     => has_like($this, true, 'like'),

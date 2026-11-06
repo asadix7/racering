@@ -43,6 +43,9 @@ protected ?User $user;
     {
         $this->user = Auth::user();
 
+        // مسابقات تایید نشده توسط مدیریت قابل ثبت نام نیستند (درگاه پرداخت هم همین را بررسی می‌کند)
+        abort_unless($competition->isVisible(), 404);
+
         $this->intiValidator($competition);
         $displayName= $this->request->displayName;
         if (isset($displayName))

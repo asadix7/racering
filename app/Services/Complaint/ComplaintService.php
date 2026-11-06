@@ -31,16 +31,13 @@ class ComplaintService implements ComplaintServiceInterface
     private function addOwnerCondition(Builder $query, $user): Builder
     {
         if (!isAdmin()) {
-            $query->whereHas('competition', function ($query) use ($user) {
-                $query->where('user_id', $user->id)
-                ->orWhereHas('complaints', function ($adminQuery) use ($user) {
-                    $adminQuery->where('complaints.user_id', $user->id)
-                    ->orWhere("complaints.competitor_user_id", $user->id);
-                })
-                ;
-                /* ->orWhereHas('competitionAdmins', function ($adminQuery) use ($user) {
-                     $adminQuery->where('user_id', $user->id); // ادمین‌های اضافی
-                 });*/
+            // visible only to the competition owner, the complainant, and the opponent the complaint is against
+            $query->where(function ($query) use ($user) {
+                $query->where('complaints.user_id', $user->id)
+                    ->orWhere('complaints.competitor_user_id', $user->id)
+                    ->orWhereHas('competition', function ($query) use ($user) {
+                        $query->where('user_id', $user->id);
+                    });
             });
         }
 

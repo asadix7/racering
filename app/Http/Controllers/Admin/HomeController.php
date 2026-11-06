@@ -150,7 +150,7 @@ class HomeController extends Controller
 
         $identifyRequests = $usersQuery->latest()->get();
 //    Latest 10 tickets
-    $tickets = Ticket::where('status',1)->latest()->take(10)->get();
+    $tickets = Ticket::visibleToAdmin()->where('status',1)->latest()->take(10)->get();
 
 //    Latest 10 user reports
     $userReports = UserReport::with(['reporter', 'reportedUser'])  // reportable is User

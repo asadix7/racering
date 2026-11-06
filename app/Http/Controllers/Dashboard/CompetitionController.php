@@ -17,6 +17,7 @@ use App\Models\Options;
 use App\Models\Participant;
 use App\Models\User;
 use App\Rules\HTMLContent;
+use App\Services\Competition\CompetitionApprovalService;
 use App\Services\CompetitionService;
 use Exception;
 use Illuminate\Http\Request;
@@ -106,7 +107,11 @@ protected Options $options;
                 $competitions->where(function ($query) use ($search) {
                     $query->where('id', 'LIKE', "%$search%")
                         ->orWhere('title', 'LIKE', "%$search%")
-                        ->orWhere('slug', 'LIKE', "%$search%");
+                        ->orWhere('slug', 'LIKE', "%$search%")
+                        ->orWhereHas('gameRelation', function ($gameQuery) use ($search) {
+                            $gameQuery->where('name', 'LIKE', "%$search%")
+                                ->orWhere('faName', 'LIKE', "%$search%");
+                        });
                 });
             }
             $status = (int)$request->get('status') ?? 0;
@@ -124,6 +129,12 @@ protected Options $options;
 
 
 
+            // فیلتر وضعیت تایید مدیریت (0 در انتظار بررسی، 1 تایید شده، 2 رد شده)
+            $approval = $request->get('approval');
+            if (in_array((string) $approval, ['0', '1', '2'], true)) {
+                $competitions->where('publish', 1)->where('approval_status', (int) $approval);
+            }
+
             $result['countAll'] = $competitions->count();
 
             // Header stats (unfiltered, scoped to the same owner)
@@ -136,7 +147,7 @@ protected Options $options;
                 'active'    => (clone $statsQuery)->whereIn('status', [2, 3])->count(),
             ];
 
-            $result['competitions'] = $competitions->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
+            $result['competitions'] = $competitions->with('pendingRevision')->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
                 $game   = $competition->game();
                 $status = $competition->status;
                 if ($competition->publish == 0 and $status != 5) {
@@ -163,6 +174,12 @@ protected Options $options;
                     'time'      => verta($competition->created_at)->format('H:i'),
                     'isOnline'  => (bool) $competition->is_online,
                     'status'    => config("app.competitionStatuses.{$status}"),
+                    'approval'  => $competition->isDraft() ? null : [
+                        'id'          => (int) $competition->approval_status,
+                        'name'        => $competition->approvalLabel(),
+                        'note'        => $competition->isRejected() ? $competition->approval_note : null,
+                        'pendingEdit' => !is_null($competition->pendingRevision),
+                    ],
                     'editUrl'   => route('dashboard.competitions.edit', $competition->id),
                 ];
             });
@@ -310,9 +327,24 @@ protected Options $options;
             $banner = $banner->value;
         }
 
+        // edits of a published competition wait for the admin: show what is pending
+        $pendingRevision = $competition->pendingRevision()->first();
+        $heldMedia       = $pendingRevision->media ?? [];
+        if (array_key_exists('thumbnail', $heldMedia)) {
+            $thumbnail = $heldMedia['thumbnail'];
+        }
+        if (array_key_exists('banner', $heldMedia)) {
+            $banner = $heldMedia['banner'];
+        }
+        $removedMedia = $pendingRevision ? $pendingRevision->removedMediaIds() : [];
+
         // return $competition->gallery;
-        $gallery = $competition->gallery()->get()->map(function ($item) use ($banner, $thumbnail) {
+        $gallery = $competition->meta()->whereIn('key', ['gallery', CompetitionApprovalService::PENDING_GALLERY_KEY])
+            ->with('media')->latest()->get()->filter(fn ($item) => $item->media)->values()
+            ->map(function ($item) use ($banner, $thumbnail, $removedMedia) {
             return [
+                'pending'        => $item->key === CompetitionApprovalService::PENDING_GALLERY_KEY,
+                'pendingRemoval' => in_array((string) $item->media->id, $removedMedia, true),
                 'id'          => $item->media->id,
                 'name'        => $item->media->name,
                 'description' => $item->media->description,
@@ -401,6 +433,7 @@ protected Options $options;
             'latitude'     => $latitude     ?? '',
             'longitude'    => $longitude    ?? '',
             'gallery'      => $gallery,
+            'pendingRevision' => $pendingRevision,
             'ExtraData'    => $this->competitionService->generateExtraData(
                 $competitionTypeSlug,
                 [
@@ -410,6 +443,7 @@ protected Options $options;
                     'maxCapacity'          => $maxCapacity,
                 ]
             ),
+            'groupCompetitionData' => $groupCompetitionData,
             'extraBtnsActions' => view('frontend.dashboard.CompetitionsTypes.ExtraBtnActions', [
                 'competition' => $competition,
             ])->render(),

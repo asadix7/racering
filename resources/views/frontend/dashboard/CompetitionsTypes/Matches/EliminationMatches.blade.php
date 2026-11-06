@@ -1,145 +1,133 @@
-<div class="matches-body"
-     data-competition-type="{{$competition->type}}">
-
-    @if(count(($matchesList )) > 0)
-
-         @foreach($matchesList as $step => $matches)
-
-            <div class="step-title mb-3">
-                <hr>
-                <button data-id="set-time-grouping"
-                        class="set-time-grouping"
-                        type="button">تعیین زمان پایان بازی های این مرحله
-                    @if($eliminationMatchesDeadLine[$step] ?? 0)
-                        &nbsp;
-                        <strong>
-                            {{  Pdate($eliminationMatchesDeadLine[$step]) }}
-                        </strong>
-                    @endif
+{{-- Knockout matches tab (also the knockout stage of group competitions, $isGrouping).
+     Figma 4947:281652: step chips 5418:59264, stage header + stats 5418:23812, table 5418:24141, empty 5063:283618. --}}
+@php
+    /** @var \App\Models\Competition\Competition $competition */
+    $isGrouping = $isGrouping ?? false;
+    $deadlines  = $eliminationMatchesDeadLine ?? [];
+    $steps      = collect($matchesList);
+    $current    = $steps->keys()->last();
+    $buttons    = $isGrouping ? [] : [
+        ['label' => 'قرعه کشی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()],
+        ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
+    ];
+    $statusOf = function ($matches) {
+        if (!count($matches)) return 'در انتظار قرعه کشی';
+        return $matches->every(fn ($m) => $m->isEnd()) ? 'پایان یافته' : 'در حال انجام';
+    };
+@endphp
+<div class="matches-body mgt-stage" data-competition-type="{{ $competition->type }}" data-mgt-steps>
+    @if($steps->count() > 1)
+        <div class="mgt-chips" role="tablist" aria-label="مراحل مسابقه">
+            @foreach($steps as $step => $matches)
+                <button type="button" class="mgt-chipcard{{ $step === $current ? ' is-active' : '' }}" data-mgt-step="{{ $step }}" aria-pressed="{{ $step === $current ? 'true' : 'false' }}">
+                    <strong>مرحله {{ $loop->iteration }}</strong>
+                    <span>{{ count($matches) }} مسابقه</span>
                 </button>
-                <hr>
-            </div>
-            <div class="match-item">
-                <div class="match-order">ترتیب</div>
-                <div class="match-host">میزبان</div>
-                <div class="match-guest">میهمان</div>
-                <div class="match-time">زمان برگزاری</div>
-                <div class="match-status">وضعیت</div>
-                <div class="match-actions">عملیات ها</div>
-            </div>
-
-
-        @php
-          /** @var \App\Models\Traits\MatchModelTrait $match */
-
-        @endphp
-        @foreach($matches as  $match)
-
-
-
-
-                <div class="match-item {{$match->isEnd()?'ended':''}}" data-id="{{$match->id}}"
-                     data-start="{{$match->timestamp()}}"
-                     data-result="{{json_encode($match->result())}}">
-                    <div class="match-order">{{$loop->iteration}}</div>
-                    <div class="match-host">
-                        @if($match->has_host() && $host = $match->host()->first())
-                            <a href="{{$host->participant->url()}}">{{$host->displayName()}}</a>
-                        @endif
-                    </div>
-                    <div class="match-guest">
-                        @if($match->has_guest() && $guest = $match->guest()->first())
-                            <a href="{{$guest->participant->url()}}">{{$guest->displayName()}}</a>
-                        @endif
-                    </div>
-                    <div class="match-time">{!! $match->time() !!}</div>
-                    <div class="match-status">{!! $match->status() !!}</div>
-                    <div class="match-actions">
-                        <button
-                                class="set-time {{ $match->canSetTime() ? '':'disabled'}}"
-                                type="button">{{is_null($match->start_at)?'تعیین زمان':'تغییر زمان'}}
-                        </button>
-                        <button class="set-result {{$match->canSetResult() ? '':'disabled'}}"
-                                type="button">{{$match->isEnd() ?'تغییر نتیجه':'تعیین نتیجه'}}
-                        </button>
-                    </div>
-                </div>
-
             @endforeach
-
-        @endforeach
-    @else
-        <p>مسابقه ای وجود ندارد</p>
+        </div>
     @endif
 
+    @forelse($steps as $step => $matches)
+        @php
+            $count = fn ($group) => $matches->filter(function ($m) use ($group) {
+                $c = (int) $m->status;
+                return match ($group) {
+                    'pending' => $c === \App\Enums\MatchStatus::SCHEDULE_PENDING->value,
+                    'ended'   => in_array($c, [\App\Enums\MatchStatus::FINISHED->value, \App\Enums\MatchStatus::CANCELED->value]),
+                    default   => !in_array($c, [\App\Enums\MatchStatus::SCHEDULE_PENDING->value, \App\Enums\MatchStatus::FINISHED->value, \App\Enums\MatchStatus::CANCELED->value]),
+                };
+            })->count();
+        @endphp
+        <div class="mgt-stage__box" data-mgt-step-pane="{{ $step }}" {{ $step === $current ? '' : 'hidden' }}>
+            <div class="mgt-stage__hero">
+                @include('frontend.dashboard.CompetitionsTypes.Matches._stage-head', [
+                    'title' => 'مرحله ' . $loop->iteration, 'chip' => $statusOf($matches), 'buttons' => $buttons,
+                ])
+                <div class="mgt-stage__info">
+                    <div class="mgt-deadline">
+                        <span class="mgt-deadline__label">
+                            <span class="dl-ico" style="--s:16px;--ico:url('{{ asset('assets/img/icons/mgt-calendar-16.svg') }}')"></span>
+                            زمان پایان مرحله
+                        </span>
+                        <span class="mgt-deadline__value">
+                            <button type="button" class="mgt-icon-btn set-time-grouping" data-id="set-time-grouping" aria-label="تعیین زمان پایان بازی های این مرحله">
+                                <img src="{{ asset('assets/img/icons/mgt-edit.svg') }}" alt="" width="16" height="16">
+                            </button>
+                            @if($deadlines[$step] ?? false)
+                                <span>{{ verta($deadlines[$step])->format('Y/n/j') }}</span>
+                                <span>{{ verta($deadlines[$step])->format('H:i') }}</span>
+                            @else
+                                <span class="mgt-deadline__none">تعیین نشده</span>
+                            @endif
+                        </span>
+                    </div>
+                    <div class="mgt-kpis">
+                        @foreach([
+                            ['icon' => 'assets/img/mgt-trophy.png', 'label' => 'کل مسابقات', 'value' => count($matches)],
+                            ['icon' => 'assets/img/icons/mgt-tick-circle.svg', 'label' => 'پایان یافته', 'value' => $count('ended')],
+                            ['icon' => 'assets/img/icons/mgt-clock.svg', 'label' => 'در حال برگزاری', 'value' => $count('running')],
+                            ['icon' => 'assets/img/icons/mgt-timer.svg', 'label' => 'منتظر تعیین زمان', 'value' => $count('pending')],
+                        ] as $kpi)
+                            <div class="mgt-kpi">
+                                <div class="mgt-kpi__text">
+                                    <span class="mgt-kpi__icon"><img src="{{ asset($kpi['icon']) }}" alt="" width="20" height="20"></span>
+                                    <span class="mgt-kpi__label">{{ $kpi['label'] }}</span>
+                                </div>
+                                <strong class="mgt-kpi__value">{{ $kpi['value'] }}</strong>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            <div class="mgt-stage__body">
+                @include('frontend.dashboard.CompetitionsTypes.Matches._table', ['matches' => $matches, 'filter' => true, 'timeMode' => 'default'])
+            </div>
+        </div>
+    @empty
+        <div class="mgt-stage__box">
+            <div class="mgt-stage__hero">
+                @include('frontend.dashboard.CompetitionsTypes.Matches._stage-head', ['title' => 'مرحله ۱', 'chip' => $statusOf(collect()), 'buttons' => $buttons])
+                @include('frontend.dashboard.CompetitionsTypes.Matches._empty', [
+                    'title' => 'هیچ مسابقه ای وجود ندارد',
+                    'text' => 'برای شروع مسابقه قرعه کشی انجام بدید',
+                    'action' => $isGrouping ? null : $competition->ShuffleActionType(),
+                    'actionLabel' => 'قرعه کشی',
+                    'disabled' => !$competition->canShuffle(),
+                ])
+            </div>
+        </div>
+    @endforelse
 </div>
-
 
 @stack('MatchTimeConversation')
 
-
-
 <script>
-    //Set Match Time
-    $(document).on('click', '.set-time-grouping', function () {
-        const match = $(this).parents('.match-item');
-        const id = $(this).data('id');
-        const start_at = match.data('start');
-        let popup = '#set-time';
-        const html = `
-    <div class="popup">
-        <div class="content box-div">
-            <div class="box-div__header">
-                <h2>تعیین زمان پایان بازی های این مرحله  </h2>
-                <i class="icon-close"></i>
-            </div>
-            <div class="box-div__form">
-                <form onsubmit="ajaxForm(this)" data-action="set-time" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST">
-                    <label>
-                        زمان شروع مسابقه
-                        <input class="pickedTime" type="hidden" name="start_at" value="${start_at}">
-                        <div id="timePicker"></div>
-                    </label>
-                    <div class="actions">
-                        <button class="success" type="submit">تنظیم زمان</button>
+    // Stage end time popup
+    $(document).off('click.mgtStageTime').on('click.mgtStageTime', '.mgt-stage .set-time-grouping:not([data-info]):not([data-group-time])', function () {
+        const popup = '#set-time';
+        $(popup).html(`
+            <div class="popup">
+                <div class="content box-div">
+                    <div class="box-div__header">
+                        <h2>تعیین زمان پایان بازی های این مرحله</h2>
+                        <i class="icon-close"></i>
                     </div>
-                     <input type="hidden" name="match_id" value="set-time-grouping">
-
-                </form>
-            </div>
-        </div>
-    </div>`;
-        $(popup).html(html);
-        //datepicker for set time of matches
-        $(popup).find('#timePicker').pDatepicker({
-            inline: true,
-            formatter: function (unix) {
-                $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
-            },
-            calendarType: 'persian',
-            toolbox: {
-                calendarSwitch: {
-                    enabled: true
-                }
-            },
-            navigator: {
-                scroll: {
-                    enabled: false
-                }
-            },
-            maxDate: new persianDate().add('month', 3).valueOf(),
-            minDate: new persianDate().add('hour', 1).valueOf(),
-            timePicker: {
-                enabled: true,
-                meridian: {
-                    enabled: false
-                },
-                second: {
-                    enabled: false
-                }
-            }
-        });
+                    <div class="box-div__form">
+                        <form onsubmit="ajaxForm(this)" data-action="set-time" action="{{ route('dashboard.competitions.action', $competition->id) }}" method="POST">
+                            <label>
+                                زمان پایان بازی ها
+                                <input class="pickedTime" type="hidden" name="start_at" value="">
+                                <div id="timePicker"></div>
+                            </label>
+                            <div class="actions">
+                                <button class="success" type="submit">تنظیم زمان</button>
+                            </div>
+                            <input type="hidden" name="match_id" value="set-time-grouping">
+                        </form>
+                    </div>
+                </div>
+            </div>`);
+        mgtInlinePicker(popup);
         showPopup(popup);
     });
 </script>
-

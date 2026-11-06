@@ -1,67 +1,16 @@
+{{-- One league week's matches (Figma 5480:221654). Also returned by the "showMatches" ajax action. --}}
 @php
-    /** @var \App\Models\Competition\Grouping\GroupMatch $match */
+    $ordinals = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم', 'شانزدهم', 'هفدهم', 'هجدهم', 'نوزدهم', 'بیستم'];
+    $week     = count($matches) ? $matches[0]->leagueWeeks : null;
 @endphp
-
-
-@if(count($matches) > 0)
-
-    <div class="step-title">
-        <hr>
-        مسابقات هفته {{$matches[0]->leagueWeeks->week}}
-        <hr>
+<section class="mgt-box mgt-matches">
+    <div class="mgt-box__head">
+        <h2 class="mgt-box__title">{{ $week ? 'هفته ' . ($ordinals[$week->week] ?? $week->week) : 'مسابقات هفته' }}</h2>
+        @if($week)
+            <button type="button" class="mgt-row-btn set-time-grouping" data-id="set-time-grouping" data-info="{{ $week->id }}">
+                {{ is_null($week->end_at) ? 'تعیین زمان پایان بازی ها' : 'پایان: ' . verta($week->end_at)->format('j F Y - H:i') }}
+            </button>
+        @endif
     </div>
-    <div class="match-item  ended">
-        <div class="match-order">ترتیب</div>
-        <div class="match-host">میزبان</div>
-        <div class="match-guest">میهمان</div>
-        <div class="match-time">زمان برگزاری</div>
-        <div class="match-status">وضعیت</div>
-        <div class="match-actions">عملیات ها</div>
-    </div>
-    @foreach($matches as  $match)
-        <div class="match-item {{$match->isEnd()?'ended':''}}" data-id="{{$match->id}}"
-             data-start="{{$match->timestamp()}}"
-             data-result="{{json_encode($match->result())}}">
-            <div class="match-order">{{$loop->iteration}}</div>
-
-
-            <div class="match-host">
-                @if($match->has_host() && $host = $match->host()->first())
-                    <a href="{{$host->participant->url()}}">{{$host->displayName()}}</a>
-                @endif
-            </div>
-            <div class="match-guest">
-                @if($match->has_guest() && $guest = $match->guest()->first())
-                    <a href="{{$guest->participant->url()}}">{{$guest->displayName()}}</a>
-                @endif
-            </div>
-
-            <div class="match-time">{!! $match->time() !!}</div>
-            <div class="match-status">{!! $match->status() !!}</div>
-            <div class="match-actions">
-
-
-                <button
-                        class="set-time {{ (!$match->canSetTime() ||  $match->isEnd() )   ?'disabled':''}}"
-                        type="button">{{is_null($match->start_at)?'تعیین زمان':'تغییر زمان'}}
-                </button>
-
-                <button class="set-result {{!$match->canSetResult()?'disabled':''}}"
-                        type="button">{{$match->isEnd()?'تغییر نتیجه':'تعیین نتیجه'}}
-                </button>
-
-            </div>
-        </div>
-    @endforeach
-
-@else
-        <div class="step-title">
-            <hr>
-            مسابقه ای وجود ندارد
-            <hr>
-        </div>
-@endif
-
-
-
-
+    @include('frontend.dashboard.CompetitionsTypes.Matches._table', ['matches' => $matches, 'timeMode' => 'default'])
+</section>

@@ -1,0 +1,1154 @@
+// ── Create tournament wizard (Figma: Atorit-Website 3720:203337 dark / 5558:250980 light,
+//    variants 3792:9887 / 3802:51395). Desktop card 985px, mobile 359px.
+//    Step 1 lives on create-tournament-new.blade.php, steps 2–6 + publish modal on create-tournament.blade.php.
+//    Icons use the shared .dl-ico mask helper (dash-lists.scss) so they follow the theme. ──
+
+// Figma frames show the card centred in the 1440 frame, without the dashboard menus (chat widget stays)
+body.ct-layout .dashboard-sidebar-wrapper,
+body.ct-layout .dashboard-sidebar-left { display: none; }
+body.ct-layout .panel-body { width: 100%; max-width: 100%; }
+
+// .mgt: manage-tournament settings tab reuses these fields
+.ct,
+.ct-modal,
+.mgt {
+    --ct-card-bg: #13161B;
+    --ct-text: #F7F7F7;
+    --ct-text-subtle: #CECFD2;
+    --ct-text-tertiary: #94979C;
+    --ct-field-bg: #22262F;
+    --ct-field-addon-bg: #373A41;
+    --ct-border: #22262F;
+    --ct-line: #22262F;
+    --ct-step-bg: #22262F;
+    --ct-step-num: #FFFFFF;
+    --ct-step-num-done: #FFFFFF;
+    --ct-icon-circle: #22262F;
+    --ct-icon-circle-active: #373A41;
+    --ct-icon: #94979C;
+    --ct-icon-active: #00B442;
+    --ct-sel-bg: rgba(31, 142, 57, 0.2);
+    --ct-sel-text: #F7F7F7;
+    --ct-sel-sub: #CECFD2;
+    --ct-warn: #F1C900;
+    --ct-glass-bg: rgba(255, 255, 255, 0.1);
+    --ct-glass-ring: rgba(255, 255, 255, 0.12);
+    --ct-glass-placeholder: rgba(255, 255, 255, 0.65);
+    --ct-glass-value: rgba(255, 255, 255, 0.85);
+    --ct-glass-icon: #FFFFFF;
+    --ct-notice-bg: rgba(241, 0, 57, 0.15);
+    --ct-review-bg: rgba(255, 255, 255, 0.03);
+    --ct-tag-bg: rgba(255, 255, 255, 0.07);
+    --ct-checkbox: #61656C;
+    --ct-modal-bg: rgba(0, 0, 0, 0.85);
+    --ct-modal-icon-bg: #0A0B0D;
+    --ct-modal-secondary-bg: rgba(148, 151, 156, 0.1);
+    --ct-modal-secondary-text: #F7F7F7;
+    --ct-close: #94979C;
+}
+
+body.light-mode .ct,
+body.light-mode .ct-modal,
+body.light-mode .mgt {
+    --ct-card-bg: #FAFAFA;
+    --ct-text: #181D27;
+    --ct-text-subtle: #414651;
+    --ct-text-tertiary: #535862;
+    --ct-field-bg: #F5F5F5;
+    --ct-field-addon-bg: #E9EAEB;
+    --ct-border: #E9EAEB;
+    --ct-line: #E9EAEB;
+    --ct-step-bg: #F5F5F5;
+    --ct-step-num: #181D27;
+    --ct-step-num-done: #FFFFFF;
+    --ct-icon-circle: #F5F5F5;
+    --ct-icon-circle-active: #F5F5F5;
+    --ct-icon: #535862;
+    --ct-sel-bg: rgba(31, 142, 57, 0.76);
+    --ct-sel-text: #FFFFFF;
+    --ct-sel-sub: #FFFFFF;
+    --ct-warn: #B99C0C;
+    --ct-glass-bg: #FFFFFF;
+    --ct-glass-ring: rgba(24, 29, 39, 0.04);
+    --ct-glass-placeholder: #535862;
+    --ct-glass-value: #181D27;
+    --ct-glass-icon: #535862;
+    --ct-review-bg: #FAFAFA;
+    --ct-checkbox: #A4A7AE;
+    --ct-modal-bg: rgba(255, 255, 255, 0.85);
+    --ct-modal-icon-bg: #FFFFFF;
+    --ct-modal-secondary-bg: rgba(65, 70, 81, 0.1);
+    --ct-modal-secondary-text: #181D27;
+    --ct-close: #535862;
+}
+
+// ── Card ──
+.ct {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 985px;
+    margin: 0 auto;
+    padding: 32px 48px;
+    direction: rtl;
+    text-align: right;
+    background: var(--ct-card-bg);
+    border-radius: 32px;
+    color: var(--ct-text);
+    font-family: "Yekan Bakh FaNum VF", sans-serif;
+
+    *, *::before, *::after { box-sizing: border-box; }
+    p, h1, h2, h3, h4, h5 { margin: 0; }
+    [hidden] { display: none !important; }
+
+    &__errors {
+        padding: 12px 16px;
+        border-radius: 12px;
+        background: var(--ct-notice-bg);
+        color: var(--ct-text);
+        font-size: 12px;
+        font-weight: 325;
+        line-height: 19px;
+
+        ul { margin: 4px 0 0; padding-right: 16px; }
+    }
+}
+
+// ── Title + stepper ──
+.ct-head {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &__title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--ct-text-subtle);
+        font-size: 24px;
+        font-weight: 600;
+        line-height: 32px;
+    }
+
+    &__back { display: none; color: var(--ct-text-subtle); &:hover { color: var(--ct-text); } }
+    .dl-ico.ct-head__cup--sm { display: none; }
+
+    &__text {
+        font: inherit;
+        color: inherit;
+    }
+}
+
+.ct-steps {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    &__item {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 4px;
+    }
+
+    &__num {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 100px;
+        background: var(--ct-step-bg);
+        color: var(--ct-step-num);
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 30px;
+    }
+
+    &__label {
+        color: var(--ct-text-subtle);
+        font-size: 14px;
+        font-weight: 450;
+        line-height: 20px;
+        white-space: nowrap;
+    }
+
+    &__line {
+        flex: 1 0 0;
+        min-width: 1px;
+        height: 1px;
+        background: var(--ct-line);
+    }
+
+    &__item.is-done &__num,
+    &__item.is-current &__num {
+        background: #00B442;
+        color: var(--ct-step-num-done);
+    }
+
+    &__line.is-done { background: #00B442; }
+}
+
+// ── Section headings / helper text ──
+.ct-body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.ct-heading {
+    color: var(--ct-text);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 28px;
+}
+
+.ct-sub {
+    color: var(--ct-text-subtle);
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 20px;
+}
+
+.ct-label {
+    color: var(--ct-text);
+    font-size: 16px;
+    font-weight: 450;
+    line-height: 24px;
+}
+
+.ct-warn {
+    color: var(--ct-warn);
+    font-size: 12px;
+    font-weight: 325;
+    line-height: 19px;
+}
+
+.ct-divider {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 1px;
+    margin-bottom: -1px; // Figma lines are 0px tall: draw 1px but take no layout space
+    background: var(--ct-line);
+}
+
+.ct-group {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    &--8 { gap: 8px; }
+}
+
+.ct-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+// ── Step 1: type cards ──
+// visually hidden radios inside cards / chips (another sheet forces position:relative on radios)
+.ct-option > input,
+.ct-chip > input {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ct-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    &__text { display: flex; flex-direction: column; gap: 16px; }
+}
+
+.ct-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px 24px;
+}
+
+.ct-option {
+    position: relative;
+    display: flex;
+    flex: 1 0 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    min-width: 1px;
+    margin: 0;
+    padding: 31px; // Figma strokes are inside: 32px − 1px border
+    border: 1px solid var(--ct-border);
+    border-radius: 18px;
+    background: transparent;
+    color: var(--ct-text);
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+
+
+    &--sm { gap: 10px; padding: 23px; }
+
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 9999px;
+        background: var(--ct-icon-circle);
+        color: var(--ct-icon);
+    }
+
+    &__text { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+
+    &__title {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+    }
+
+    &__desc {
+        color: var(--ct-text-subtle);
+        font-size: 12px;
+        font-weight: 325;
+        line-height: 19px;
+    }
+
+    &:hover { border-color: #00B442; }
+
+    &:has(input:focus-visible) { outline: 2px solid #00B442; outline-offset: 2px; }
+
+    &.is-active {
+        padding: 30.5px;
+        border: 1.5px solid #00B442;
+        background: var(--ct-sel-bg);
+        color: var(--ct-sel-text);
+
+        .ct-option__desc { color: var(--ct-sel-sub); }
+        .ct-option__icon { background: var(--ct-icon-circle-active); color: var(--ct-icon-active); }
+    }
+
+    &--sm.is-active { padding: 22.5px; }
+}
+
+.ct-format {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 31px;
+    border: 1px solid var(--ct-border);
+    border-radius: 18px;
+
+    &__options { display: flex; gap: 24px; }
+}
+
+// ── Inputs ──
+.ct-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    width: 100%;
+
+    > * { flex: 1 0 0; min-width: 1px; }
+
+    &--end { align-items: flex-end; }
+}
+
+.ct-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 599px;
+    max-width: 100%;
+}
+
+.ct-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+
+    &--227 { width: 227px; max-width: 100%; }
+    &--287 { width: 287px; max-width: 100%; flex: 0 0 auto; }
+    &--432 { width: 432.5px; max-width: 100%; }
+
+    &__label {
+        color: var(--ct-text);
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+    }
+
+    // Figma 3746:205236: helper sits just under the entry-fee box without pushing the row
+    position: relative;
+    &__note { position: absolute; top: calc(100% + 4px); right: 0; left: 0; }
+}
+
+.ct-input,
+.ct-textarea {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 12px 20px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--ct-field-bg);
+    color: var(--ct-text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 325;
+    line-height: 20px;
+    text-align: right;
+    outline: none;
+    box-shadow: none;
+    transition: box-shadow .2s ease;
+
+    &::placeholder { color: var(--ct-text-tertiary); opacity: 1; }
+    &:focus { box-shadow: inset 0 0 0 1px #00B442; }
+    &.is-invalid { box-shadow: inset 0 0 0 1px #F10039; }
+
+    // hide number spinners, keep the 44px box from Figma
+    -moz-appearance: textfield;
+    &::-webkit-outer-spin-button,
+    &::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+}
+
+.ct-input { height: 44px; }
+
+.ct-textarea {
+    height: 104px;
+    resize: none;
+
+    &--fill { flex: 1 0 0; min-height: 104px; height: auto; }
+}
+
+// slug input with the domain prefix on the left
+.ct-slug {
+    display: flex;
+    align-items: stretch;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--ct-field-bg);
+    transition: box-shadow .2s ease;
+
+    &:focus-within { box-shadow: inset 0 0 0 1px #00B442; }
+
+    .ct-input {
+        flex: 1 0 0;
+        min-width: 1px;
+        padding: 12px 20px 12px 16px;
+        background: transparent;
+        &:focus { box-shadow: none; }
+    }
+
+    &__domain {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        padding: 0 8px;
+        background: var(--ct-field-addon-bg);
+        color: var(--ct-text-tertiary);
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        direction: ltr;
+        white-space: nowrap;
+    }
+
+    // availability message floats under the box so it never shifts the layout
+    &__status {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        color: var(--ct-text-tertiary);
+        font-size: 12px;
+        line-height: 19px;
+
+        &.is-ok { color: #00B442; }
+        &.is-bad { color: #F10039; }
+    }
+}
+
+// glass dropdowns / pickers (Figma "search" component)
+.ct-select {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--ct-glass-bg);
+    box-shadow: inset 0 0 0 1px var(--ct-glass-ring);
+    transition: box-shadow .2s ease;
+
+    &:focus-within { box-shadow: inset 0 0 0 1px #00B442; }
+
+    select,
+    input,
+    &__value {
+        flex: 1 0 0;
+        min-width: 1px;
+        height: 100%;
+        margin: 0;
+        padding: 8px 16px 8px 40px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--ct-glass-value);
+        font-family: inherit;
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        text-align: right;
+        outline: none;
+        box-shadow: none;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
+        -moz-appearance: textfield;
+
+        &::placeholder { color: var(--ct-glass-placeholder); opacity: 1; }
+        &::-webkit-outer-spin-button,
+        &::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    }
+
+    input { cursor: text; }
+
+    select.is-empty,
+    &__value.is-empty { color: var(--ct-glass-placeholder); }
+
+    select option { background: var(--ct-card-bg); color: var(--ct-text); }
+
+    &__value {
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        background: transparent;
+    }
+
+    .dl-ico {
+        position: absolute;
+        top: 10px;
+        left: 8px;
+        color: var(--ct-glass-icon);
+        pointer-events: none;
+    }
+
+    &.is-invalid { box-shadow: inset 0 0 0 1px #F10039; }
+}
+
+// multi select (platforms) dropdown
+.ct-multi {
+    position: relative;
+
+    &__menu {
+        position: absolute;
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        z-index: 20;
+        display: none;
+        max-height: 240px;
+        overflow-y: auto;
+        padding: 4px;
+        border-radius: 12px;
+        background: var(--ct-card-bg);
+        box-shadow: inset 0 0 0 1px var(--ct-border), 0 12px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    &.is-open &__menu { display: block; }
+
+    &__option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        padding: 8px 12px;
+        border-radius: 8px;
+        color: var(--ct-text);
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        cursor: pointer;
+
+        &:hover { background: var(--ct-field-bg); }
+        input { accent-color: #00B442; }
+    }
+
+    &__empty {
+        padding: 8px 12px;
+        color: var(--ct-text-tertiary);
+        font-size: 14px;
+        line-height: 20px;
+    }
+}
+
+// ── Yes / No chips ──
+.ct-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.ct-chip {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 6.5px 14.5px; // 8px 16px minus the inside 1.5px stroke
+    border: 1.5px solid var(--ct-border);
+    border-radius: 8px;
+    color: var(--ct-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+
+
+    &--lg { padding: 7px 15px; border-width: 1px; font-size: 16px; line-height: 24px; }
+
+    &:hover { border-color: #00B442; }
+    &:has(input:focus-visible) { outline: 2px solid #00B442; outline-offset: 2px; }
+
+    &:has(input:checked) {
+        border-color: #00B442;
+        background: var(--ct-sel-bg);
+        color: var(--ct-sel-text);
+    }
+
+    &--sel-thin:has(input:checked) { padding: 7px 15px; border-width: 1px; }
+    &--lg:has(input:checked) { padding: 6.5px 14.5px; border-width: 1.5px; }
+}
+
+// ── Small buttons ──
+.ct-add {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
+    box-shadow: 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    cursor: pointer;
+    transition: filter .2s ease;
+
+    &:hover, &:focus-visible { filter: brightness(1.12); outline: none; }
+    &:active { filter: brightness(.92); }
+
+    img { width: 13.65px; height: 13.65px; margin: 1.18px; }
+}
+
+.ct-draft {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ct-text);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    cursor: pointer;
+    transition: background-color .2s ease;
+
+    &:hover, &:focus-visible { background: var(--ct-field-bg); outline: none; }
+}
+
+.ct-notice {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--ct-notice-bg);
+    color: var(--ct-text);
+    font-size: 12px;
+    font-weight: 325;
+    line-height: 19px;
+
+    > img { flex: 0 0 auto; width: 19.5px; height: 19.5px; margin: 2.25px; }
+
+    &--full { display: flex; align-self: stretch; }
+}
+
+// ── Footer buttons ──
+.ct-actions {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+
+    &__main { display: flex; align-items: center; gap: 24px; }
+}
+
+.ct-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 142px;
+    height: 44px;
+    padding: 0 16px 0 20px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ct-text);
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 450;
+    line-height: 1.22;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter .2s ease, background-color .2s ease;
+
+    &:hover, &:focus-visible { color: var(--ct-text); background: var(--ct-field-bg); outline: none; }
+
+    &--primary {
+        border: 2px solid #B86E9F;
+        background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
+        box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
+        color: #FFFFFF;
+
+        &:hover, &:focus-visible {
+            color: #FFFFFF;
+            background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
+            filter: brightness(1.12);
+        }
+
+        &:active { filter: brightness(.92); }
+        &:disabled { filter: grayscale(.4) brightness(.8); cursor: not-allowed; }
+    }
+
+    &--cancel { width: 118px; padding: 0 24px; }
+
+    img { flex: 0 0 auto; width: 20px; height: 20px; }
+}
+
+// ── Step 5: location ──
+.ct-location {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+
+    &__map {
+        display: flex;
+        flex: 1 0 0;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 1px;
+    }
+
+    &__fields {
+        display: flex;
+        flex: 1 0 0;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 1px;
+    }
+
+    #map {
+        width: 100%;
+        height: 249px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: #FFFFFF;
+    }
+}
+
+.ct-restrict {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+
+    &__row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 24px;
+    }
+}
+
+[data-ct-toggle-target] { display: none; }
+[data-ct-toggle-target].is-shown { display: flex; }
+
+// ── Step 6: review ──
+.ct-review {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+}
+
+.ct-summary {
+    width: 671px;
+    max-width: 100%;
+    padding: 7.5px;
+    border: 0.5px solid var(--ct-border);
+    border-radius: 28px;
+
+    &__inner {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 8px;
+        border-radius: 20px;
+        background: var(--ct-review-bg);
+    }
+
+    &__row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 8px 12px;
+
+        &--stack { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+
+    // Figma: 4px gap · 0px line (1px stroke drawn above) · 4px gap → 44px row pitch
+    &__row + &__row { position: relative; margin-top: 4px; }
+    &__row + &__row::before {
+        content: "";
+        position: absolute;
+        top: -5px;
+        right: 0;
+        left: 0;
+        height: 1px;
+        background: var(--ct-line);
+    }
+
+    &__key {
+        color: var(--ct-text-tertiary);
+        font-size: 12px;
+        font-weight: 325;
+        line-height: 19px;
+    }
+
+    &__val {
+        color: var(--ct-text);
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+        text-align: left;
+        word-break: break-word;
+    }
+
+    &__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+
+    &__tag {
+        padding: 0 6px;
+        border-radius: 4px;
+        background: var(--ct-tag-bg);
+        color: var(--ct-text-tertiary);
+        font-size: 12px;
+        font-weight: 450;
+        line-height: 18px;
+        white-space: nowrap;
+    }
+}
+
+.ct-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 655px;
+    max-width: 100%;
+
+    &__fee {
+        display: flex;
+        gap: 16px;
+        color: var(--ct-warn);
+        font-size: 16px;
+        font-weight: 450;
+        line-height: 24px;
+    }
+}
+
+.ct-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--ct-text);
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 20px;
+    cursor: pointer;
+
+    // beats the global @supports checkbox skin in login/login.scss (input[type=checkbox]:not(.switch))
+    .ct & input[type='checkbox'],
+    .mgt & input[type='checkbox'] {
+        position: relative;
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        border: 1px solid var(--ct-checkbox);
+        border-radius: 2px;
+        background: transparent;
+        -webkit-appearance: none;
+        appearance: none;
+        cursor: pointer;
+
+        &::after { content: none; }
+
+        &:checked {
+            border-color: #00B442;
+            background: #00B442 url('/assets/img/icons/dl-check-big.svg') center / 12px no-repeat;
+        }
+
+        &:focus-visible { outline: 2px solid #00B442; outline-offset: 2px; }
+    }
+
+    a { color: inherit; text-decoration: underline; text-underline-position: from-font; }
+}
+
+// ── Steps visibility ──
+.ct-step { display: none; }
+.ct-step.is-active { display: flex; }
+
+// ── Publish modal (Figma 3755:211770) ──
+.ct-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1060; // above the chat widget (1050)
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    direction: rtl;
+    font-family: "Yekan Bakh FaNum VF", sans-serif;
+
+    &.is-open { display: flex; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    p { margin: 0; } // modal lives outside .ct, so reset Bootstrap's p margin here too
+
+    &__overlay {
+        position: absolute;
+        inset: 0;
+        background: rgba(10, 11, 13, 0.455); // overlay #0A0B0DA6 at 70% layer opacity
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+    }
+
+    &__box {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        width: 516px;
+        max-width: 100%;
+        overflow: hidden;
+        border-radius: 24px;
+        background: var(--ct-modal-bg);
+    }
+
+    &__header {
+        display: flex;
+        justify-content: flex-start;
+        padding: 8px;
+    }
+
+    &__close {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        padding: 8px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: var(--ct-close);
+        cursor: pointer;
+
+        &:hover, &:focus-visible { background: var(--ct-modal-secondary-bg); outline: none; }
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+        padding: 0 24px 24px;
+    }
+
+    &__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 9999px;
+        background: var(--ct-modal-icon-bg);
+        color: var(--ct-text);
+    }
+
+    &__text {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        width: 100%;
+        color: var(--ct-text);
+        text-align: center;
+    }
+
+    &__title { font-size: 16px; font-weight: 450; line-height: 24px; }
+    &__desc { font-size: 14px; font-weight: 325; line-height: 20px; }
+
+    &__actions {
+        display: flex;
+        gap: 16px;
+        width: 100%;
+
+        // equal halves (Figma 226px each) regardless of the primary button's 2px border
+        .ct-btn { flex: 1 1 50%; width: auto; min-width: 0; padding: 0 24px; }
+    }
+
+    &__secondary {
+        background: var(--ct-modal-secondary-bg);
+        color: var(--ct-modal-secondary-text);
+
+        &:hover, &:focus-visible { color: var(--ct-modal-secondary-text); background: var(--ct-modal-secondary-bg); filter: brightness(1.2); }
+    }
+}
+
+body.ct-modal-open { overflow: hidden; }
+
+// ── Mobile (Figma Mobile/Dashboard 390, card 359) ──
+@media (max-width: 767.98px) {
+    .ct {
+        gap: 20px;
+        padding: 16px;
+    }
+
+    .ct-head {
+        gap: 8px;
+
+        &__title {
+            gap: 12px;
+            font-size: 16px;
+            line-height: 24px;
+        }
+
+        &__back { display: inline-flex; }
+        .dl-ico.ct-head__cup--lg { display: none; }
+        .dl-ico.ct-head__cup--sm { display: block; }
+    }
+
+    // mobile stepper shows only the current step
+    .ct-steps {
+        justify-content: flex-start;
+
+        &__item:not(.is-current),
+        &__line { display: none; }
+
+        &__num {
+            width: 24px;
+            height: 24px;
+            border-radius: 75px;
+            font-size: 12px;
+            line-height: 18px;
+        }
+
+        &__label { font-size: 12px; line-height: 18px; }
+    }
+
+    .ct-body { gap: 16px; }
+    .ct-heading { font-size: 16px; line-height: 24px; }
+    .ct-intro { gap: 16px; }
+
+    // Figma mobile 5555:249418 / 5555:249449: text-only cards, 8px apart, stacked in the reverse order
+    .ct-types,
+    .ct-format__options { flex-direction: column-reverse; gap: 8px; }
+    .ct-types .ct-option__icon { display: none; }
+
+    .ct-option { flex: 0 0 auto; width: 100%; padding: 15px; gap: 12px; }
+    .ct-option.is-active { padding: 14.5px; }
+    .ct-option--sm { padding: 15px; }
+    .ct-option--sm.is-active { padding: 14.5px; }
+    .ct-format { padding: 15px; }
+
+    .ct-row,
+    .ct-location,
+    .ct-restrict__row { flex-direction: column; align-items: stretch; gap: 16px; }
+
+    .ct-field--slug { order: -1; } // Figma mobile 5555:249530: آدرس above نام مسابقه
+
+    .ct-row > *,
+    .ct-location__map,
+    .ct-location__fields { flex: 0 0 auto; width: 100%; }
+
+    .ct-grid { width: 100%; gap: 16px; }
+    .ct-field--287,
+    .ct-field--432 { width: 100%; }
+    .ct-restrict { gap: 16px; }
+
+    .ct-draft { position: static; align-self: flex-start; }
+    .ct-field__note { position: static; }
+
+    .ct-actions {
+        align-items: stretch;
+
+        // Figma mobile: two equal halves (163.5px each in the 327px row)
+        > * { flex: 1 1 50%; min-width: 0; }
+        &__main { gap: 0; }
+        > .ct-btn,
+        &__main .ct-btn { flex: 1 1 100%; width: auto; }
+        > .ct-btn { flex-basis: 50%; }
+        .ct-btn--back { display: none; }
+    }
+
+    .ct-confirm__fee { flex-wrap: wrap; gap: 8px; }
+    .ct-modal { padding: 16px; }
+}
+
+// fixed-width inputs (Figma 432.5px award / retry fields) — must beat .ct-input { width: 100% }
+.ct-input.ct-field--432 { width: 432.5px; max-width: 100%; }
+.ct-draft__ico { margin: 1.333px; } // 13.33px glyph centred in the 16px icon slot
+
+// Figma's 3-up restriction row is 3×287 + 2×24 = 909px, 20px wider than the 889px content box
+// (it overflows the card padding). Let the fields shrink evenly so the row stays inside the card.
+.ct-restrict__row { flex-wrap: nowrap; }
+.ct-restrict__row > .ct-field--287 { flex: 0 1 287px; min-width: 0; }
+
+@media (max-width: 767.98px) {
+    // Figma mobile 5555:250338 lists each restriction pair in reverse (شهر before استان, «تا» before «از»)
+    .ct-restrict__row { flex-direction: column-reverse; }
+    .ct-restrict__row > .ct-field--287 { flex: 0 0 auto; width: 100%; }
+}

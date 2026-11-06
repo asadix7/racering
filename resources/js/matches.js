@@ -11,6 +11,8 @@ $(function () {
         status: +$card.data('status') || 0,
         matchId: $card.data('match-id') || 0
     };
+    // ?open=time (from a rejected time offer) opens that match's time popup once the list loads
+    var openOnLoad = params.get('open');
     var $body = $('#mt-table-body');
     var $pagination = $('#mt-pagination');
     var $modal = $('#mt-modal');
@@ -51,10 +53,15 @@ $(function () {
             '<span class="' + (row.winnerSide === 'guest' ? 'is-winner' : '') + '">' + guest + '</span></span>';
     }
 
+    function profileLink(side, inner, cls) {
+        if (!side.url) return '<span class="' + cls + '">' + inner + '</span>';
+        return '<a class="' + cls + '" href="' + esc(side.url) + '">' + inner + '</a>';
+    }
+
     function player(side, fallback) {
         if (!side) return '<div class="cmp-player"><span class="cmp-player__name">' + fallback + '</span></div>';
-        return '<div class="cmp-player">' + img(side.avatar, 'cmp-player__avatar') +
-            '<span class="cmp-player__name">' + esc(side.name) + '</span></div>';
+        return profileLink(side, img(side.avatar, 'cmp-player__avatar') +
+            '<span class="cmp-player__name">' + esc(side.name) + '</span>', 'cmp-player');
     }
 
     function timeCell(row, index) {
@@ -69,6 +76,8 @@ $(function () {
 
     function resultCell(row, index) {
         if (row.result.mode === 'action') return '<button type="button" class="mt-action" data-result="' + index + '">تعیین نتیجه</button>';
+        if (row.result.mode === 'confirm') return '<button type="button" class="mt-action mt-action--confirm" data-confirm-result="' + index + '">تایید نتیجه</button>';
+        if (row.result.mode === 'waiting') return '<span class="mt-muted mt-waiting">در انتظار تایید حریف</span>';
         if (row.result.mode === 'winner') return winner(row.result.name);
         return '<span class="mt-muted">-</span>';
     }
@@ -140,6 +149,15 @@ $(function () {
                 }
                 rows = response.items || [];
                 $body.html(renderRows());
+                if (openOnLoad && state.matchId) {
+                    var target = rows.filter(function (r) { return String(r.matchId) === String(state.matchId); })[0];
+                    if (target && openOnLoad === 'time' && target.time.mode === 'action') {
+                        // the player rejected the offer: go straight to picking another time when they still may
+                        current = target;
+                        if (target.time.state === 1) proposeModal(target); else openTime(target);
+                    }
+                    openOnLoad = null;
+                }
                 $pagination.html(renderPagination(+response.currentPage, response.perPage, response.countAll));
             },
             error: function (xhr) {
@@ -193,8 +211,8 @@ $(function () {
         $('#mt-sheet-values').html(
             '<span>' + esc(row.title) + '</span>' +
             '<span>' + img(row.image, 'cmp-sheet__thumb') + esc(row.game.name) + '</span>' +
-            '<span class="cmp-sheet__players"><span>' + esc(row.host ? row.host.name : '-') + '</span>' + score(row) +
-                '<span>' + esc(row.guest ? row.guest.name : '-') + '</span></span>' +
+            '<span class="cmp-sheet__players">' + (row.host ? profileLink(row.host, esc(row.host.name), '') : '<span>-</span>') + score(row) +
+                (row.guest ? profileLink(row.guest, esc(row.guest.name), '') : '<span>-</span>') + '</span>' +
             date(row.deadline, true) +
             '<span>' + badge(row) + '</span>' +
             '<span>' + timeCell(row, index) + '</span>' +
@@ -261,7 +279,8 @@ $(function () {
         else if ($sheet.hasClass('show')) closeSheet();
     });
 
-    function post(url, data) {
+    // onError(msg) replaces the corner toast, e.g. with the centred alert
+    function post(url, data, onError) {
         var fd = new FormData();
         fd.append('_token', token);
         Object.keys(data).forEach(function (key) { fd.append(key, data[key]); });
@@ -273,9 +292,17 @@ $(function () {
             data: fd,
             beforeSend: function () { if (typeof showLoader === 'function') showLoader(); },
             success: function (response) {
+                if (!response.ok && onError) {
+                    onError(response.msg);
+                    return;
+                }
                 if (typeof showDashToast === 'function') showDashToast(response.ok ? 'success' : 'error', response.msg);
                 if (response.ok) {
                     hide($modal);
+                    if (response.redirect) {
+                        window.location.href = response.redirect;
+                        return;
+                    }
                     load();
                 }
             },
@@ -395,9 +422,13 @@ $(function () {
         return picker.selected.valueOf() + picker.minutes * 60 * 1000;
     }
 
-    function alertOutOfRange() {
-        $('#mt-alert-text').text('زمان تعیین شده باید قبل از زمان پایان این مرحله یعنی ' + picker.deadlineLabel + ' باشد');
+    function showAlert(text) {
+        $('#mt-alert-text').text(text);
         show($alert);
+    }
+
+    function alertOutOfRange() {
+        showAlert('زمان تعیین شده باید قبل از زمان پایان این مرحله یعنی ' + picker.deadlineLabel + ' باشد');
     }
 
     function selectDay(pd) {
@@ -445,7 +476,7 @@ $(function () {
         if (!opponent) return '';
         return '<div class="mt-opponent">' +
             '<span class="mt-opponent__role"><i class="mt-opponent__icon" aria-hidden="true"></i>' + opponent.label + '</span>' +
-            '<span class="mt-opponent__player">' + img(opponent.player.avatar, 'mt-avatar') + '<strong>' + esc(opponent.player.name) + '</strong></span>' +
+            profileLink(opponent.player, img(opponent.player.avatar, 'mt-avatar') + '<strong>' + esc(opponent.player.name) + '</strong>', 'mt-opponent__player') +
             '</div>';
     }
 
@@ -531,7 +562,7 @@ $(function () {
     $modal.on('click', '[data-submit-time]', function () {
         var ts = pickedTimestamp();
         if (ts < minStart()) {
-            if (typeof showDashToast === 'function') showDashToast('error', 'زمان بازی باید دست‌کم یک ساعت بعد از اکنون باشد');
+            showAlert('زمان بازی باید دست‌کم یک ساعت بعد از اکنون باشد');
             return;
         }
         if (picker.deadline && ts > picker.deadline) {
@@ -543,7 +574,7 @@ $(function () {
             match_id: current.matchId,
             participantId: current.time.pid || '',
             start_at: Math.floor(ts / 1000)
-        });
+        }, showAlert);
     });
 
     $modal.on('click', '[data-accept-time]', function () {
@@ -552,7 +583,7 @@ $(function () {
             match_id: current.matchId,
             participantId: current.time.pid || '',
             lastId: current.time.lastId
-        });
+        }, showAlert);
     });
 
     $modal.on('click', '[data-ask-owner]', function () {
@@ -563,7 +594,7 @@ $(function () {
             participantId: current.time.pid || '',
             isThird: 'true',
             start_at: theirs ? theirs.ts : ''
-        });
+        }, showAlert);
     });
 
     // ── Set result ──
@@ -601,13 +632,45 @@ $(function () {
                 '<span class="mt-versus" aria-hidden="true"><span>VS</span></span>' +
                 resultColumn('guest', row.guest, 'میهمان ندارد', false) + '</div>' +
             '<div class="mt-winner-pick"><span class="mt-winner-pick__title">برنده مسابقه</span><div class="mt-segment">' + options + '</div></div>' +
-            '<label class="mt-check"><input class="mt-check__input" type="checkbox" data-result-end' + (row.result.isEnd || bye ? ' checked' : '') + '>مسابقه به پایان رسید</label>' +
+            (row.result.canEnd ? '<label class="mt-check"><input class="mt-check__input" type="checkbox" data-result-end' + (row.result.isEnd || bye ? ' checked' : '') + '>مسابقه به پایان رسید</label>' : '') +
             '<button type="button" class="mt-btn mt-btn--primary" data-submit-result>ثبت نتیجه</button>', 'result');
     }
 
     $body.add('#mt-sheet-values').on('click', '[data-result]', function () {
         openResult(rows[+$(this).data('result')]);
     });
+
+    // ── Confirm / reject the opponent's result ──
+    function confirmSide(data, value, missing) {
+        if (!data) return '<div class="mt-side"><strong class="mt-side__name mt-side__name--empty">' + missing + '</strong></div>';
+        return '<div class="mt-side">' + img(data.avatar, 'mt-avatar') + '<strong class="mt-side__name">' + esc(data.name) + '</strong>' +
+            '<span class="mt-score__value mt-score__value--static">' + value + '</span></div>';
+    }
+
+    function openConfirmResult(row) {
+        current = row;
+        var r = row.result;
+        var winnerText = r.winner === 'tie' ? 'مساوی' : (r.hostScore > r.guestScore ? (row.host || {}).name : (row.guest || {}).name);
+        openModal('تایید نتیجه بازی',
+            '<p class="mt-lead mt-lead--strong">حریف شما نتیجه زیر را برای این بازی ثبت کرده است.</p>' +
+            '<div class="mt-box mt-box--versus">' + confirmSide(row.host, r.hostScore, 'میزبان ندارد') +
+                '<span class="mt-versus" aria-hidden="true"><span>VS</span></span>' +
+                confirmSide(row.guest, r.guestScore, 'میهمان ندارد') + '</div>' +
+            (winnerText ? '<p class="mt-status-text">برنده: ' + esc(winnerText) + '</p>' : '') +
+            infoNote('در صورت تایید، نتیجه نهایی می‌شود. در صورت رد، به فرم ثبت اعتراض منتقل می‌شوید.') +
+            '<div class="mt-actions"><button type="button" class="mt-btn mt-btn--glass" data-reject-result>رد و ثبت اعتراض</button>' +
+            '<button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-accept-result>تایید نتیجه</button></div>', 'result');
+    }
+
+    $body.add('#mt-sheet-values').on('click', '[data-confirm-result]', function () {
+        openConfirmResult(rows[+$(this).data('confirm-result')]);
+    });
+
+    function respondResult(decision) {
+        post($card.data('respond-url'), {kind: 'result', decision: decision, match_id: current.matchId, type: current.result.type});
+    }
+    $modal.on('click', '[data-accept-result]', function () { respondResult('accept'); });
+    $modal.on('click', '[data-reject-result]', function () { respondResult('reject'); });
 
     // scores pick the winner automatically
     $modal.on('click', '[data-score]', function () {

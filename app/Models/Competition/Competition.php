@@ -17,6 +17,7 @@ use App\Models\CompetitionBan;
 use App\Models\CompetitionRestriction;
 use App\Models\Complaint;
 use App\Models\Console;
+use App\Models\Enums\CompetitionApprovalStatus;
 use App\Models\Country;
 use App\Models\Event;
 use App\Models\FrozenAssets;
@@ -71,6 +72,8 @@ class Competition extends Model {
     protected $casts = [
         'start_at' => 'datetime',
         'end_at'   => 'datetime',
+        'approved_at' => 'datetime',
+        'show_in_slider' => 'boolean',
     ];
     public const ELIMINATION_SINGLE = 'single';
     public const ELIMINATION_DOUBLE = 'double';
@@ -96,6 +99,12 @@ class Competition extends Model {
         'tags',
         'type',
         'publish',
+        'approval_status',
+        'approval_note',
+        'approved_at',
+        'approved_by',
+        'show_in_slider',
+        'slider_order',
         'is_online',
         'is_public',
         'is_team',
@@ -149,9 +158,54 @@ class Competition extends Model {
         return $this->hasMany(CompetitionAdmin::class, 'competition_id');
     }
 
+    /** competitions that can be shown on the site (published by the owner and approved by the admin) */
     public function scopeIsPublish($query)
     {
-        return $query->where('publish', 1);
+        return $query->visible();
+    }
+
+    /** published by the owner AND approved by the site admin */
+    public function scopeVisible($query)
+    {
+        return $query->where($query->qualifyColumn('publish'), 1)
+            ->where($query->qualifyColumn('approval_status'), CompetitionApprovalStatus::APPROVED);
+    }
+
+    public function isVisible(): bool
+    {
+        return !$this->isDraft() && $this->isApproved();
+    }
+
+    public function isApproved(): bool
+    {
+        return (int) $this->approval_status === CompetitionApprovalStatus::APPROVED;
+    }
+
+    public function isRejected(): bool
+    {
+        return (int) $this->approval_status === CompetitionApprovalStatus::REJECTED;
+    }
+
+    public function isPendingApproval(): bool
+    {
+        return !$this->isDraft() && (int) $this->approval_status === CompetitionApprovalStatus::PENDING;
+    }
+
+    public function approvalLabel(): string
+    {
+        return CompetitionApprovalStatus::label((int) $this->approval_status);
+    }
+
+    public function revisions()
+    {
+        return $this->hasMany(CompetitionRevision::class, 'competition_id');
+    }
+
+    public function pendingRevision(): HasOne
+    {
+        return $this->hasOne(CompetitionRevision::class, 'competition_id')
+            ->where('status', CompetitionApprovalStatus::PENDING)
+            ->latest('id');
     }
 
     public function scopeIsNotStarted($query)
@@ -625,7 +679,7 @@ class Competition extends Model {
     {
         $limit = 4;
 
-        $baseQuery = fn () => self::where(['publish' => 1, 'is_public' => 1])
+        $baseQuery = fn () => self::visible()->where('is_public', 1)
             ->where('id', '!=', $this->id);
 
         // Prefer competitions that are still open: not held yet, not full, registration still open

@@ -153,7 +153,7 @@
                     </div>
                     <div class="profile__profile-info-center-name">
                         <i class="icon-check-star"></i>
-                        {!! $user->blueTick()?'<i class="icon-blue-tick"></i>':'' !!} {{$user->displayName()}}
+                        {!! $user->tickIcon() !!} {{$user->displayName()}}
                     </div>
                     <span>{{$user->username()}}</span>
                 </div>

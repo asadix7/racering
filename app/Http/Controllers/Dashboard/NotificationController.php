@@ -132,6 +132,11 @@ class NotificationController extends Controller
                     $data['avatars'] = $this->avatarsOf(@$notification->data['follower_ids'] ?: [@$notification->data['follower_id']]);
                 }
 
+                // Accept / reject for an opponent's proposed time or submitted result
+                if ($action = $this->matchAction($notification)) {
+                    $data['matchAction'] = $action;
+                }
+
                 // Pending state for private-profile follow requests
                 if ($notification->type == FollowRequestNotification::class) {
                     $requesterId = @$notification->data['requester_id'];
@@ -144,6 +149,30 @@ class NotificationController extends Controller
         }
         return $result;
     }
+    // kind / match ids plus whether the user still has to answer; null for other notification types
+    private function matchAction($notification): ?array
+    {
+        $kinds = [
+            \App\Notifications\SetMatchStartTimeByCompetitor::class => 'time',
+            \App\Notifications\Match\MatchResultProposed::class     => 'result',
+        ];
+        $kind = $kinds[$notification->type] ?? null;
+        if (!$kind || empty($notification->data['match_id'])) {
+            return null;
+        }
+
+        $service = app(\App\Services\Match\MatchResponseService::class);
+        $match   = $service->findMatch((int) $notification->data['match_type'], $notification->data['match_id']);
+        $pending = $kind === 'time' ? $service->timeOffer($this->user, $match) : $service->resultOffer($this->user, $match);
+
+        return [
+            'kind'    => $kind,
+            'matchId' => (string) $notification->data['match_id'],
+            'type'    => (int) $notification->data['match_type'],
+            'pending' => (bool) $pending,
+        ];
+    }
+
     private function avatarsOf(array $userIds): array
     {
         return User::whereIn('id', array_filter($userIds))->get()
@@ -311,6 +340,10 @@ class NotificationController extends Controller
                         'isPending'  => $invite->status === 1,
                     ];
                 }
+            }
+
+            if ($action = $this->matchAction($notification)) {
+                $item['matchAction'] = $action;
             }
 
             if ($notification->type == FollowRequestNotification::class) {

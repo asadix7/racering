@@ -286,7 +286,7 @@ Route::get('/dashboard/tournament',function (){
         ->take(5)
         ->get();
     //get Suggestion Competitions
-    $suggestions = Competition::where(['publish' => 1, 'is_public' => 1])
+    $suggestions = Competition::visible()->where('is_public', 1)
         ->orderBy('start_at', 'DESC')
         ->withCount('likes')
         ->orderBy('likes_count', 'DESC')
@@ -327,7 +327,7 @@ Route::get('/dashboard/suggested-users/', function (){
         ->take(5)
         ->get();
     //get Suggestion Competitions
-    $suggestions = Competition::where(['publish' => 1, 'is_public' => 1])
+    $suggestions = Competition::visible()->where('is_public', 1)
         ->orderBy('start_at', 'DESC')
         ->withCount('likes')
         ->orderBy('likes_count', 'DESC')

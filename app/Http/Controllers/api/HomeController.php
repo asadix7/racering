@@ -51,22 +51,19 @@ class HomeController extends Controller
             ->get();
 
         $competitions = [
-            'all' => Competition::where('is_public', 1)
-                ->where('publish', 1)
+            'all' => Competition::visible()->where('is_public', 1)
                 ->where('status', '<>', 4)
                 ->latest()
                 ->take(7)
                 ->get(),
 
-            'in_progress' => Competition::where('is_public', 1)
-                ->where('publish', 1)
+            'in_progress' => Competition::visible()->where('is_public', 1)
                 ->where('status', 3)
                 ->latest()
                 ->take(7)
                 ->get(),
 
-            'soon' => Competition::where('is_public', 1)
-                ->where('publish', 1)
+            'soon' => Competition::visible()->where('is_public', 1)
                 ->whereIn('status', [1, 2])
                 ->latest()
                 ->take(7)

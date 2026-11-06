@@ -208,9 +208,7 @@
                                 <img src="{{$participantUser->avatar()}}" alt="{{$participant->displayName()}}" class="pic-player-tbl"  onerror="this.src='/assets/img/default.jpg'">
                             </a>
                             <a class="player-name-link" href="{{$participantUser->url()}}" title="{{$participant->displayName()}}">
-                                @if($participantUser->blueTick())
-                                    <i class="icon-blue-tick"></i>
-                                @endif
+                                {!! $participantUser->tickIcon() !!}
                                 <bdi>{{$participant->displayName()}}</bdi>
                             </a>
                         </span>
@@ -247,7 +245,7 @@
                             <img class="ranking-mobile-avatar" src="{{ $participantUser->avatar() }}" alt="{{ $participant->displayName() }}" onerror="this.src='/assets/img/default.jpg'">
                             <div class="ranking-mobile-player-info">
                                 <span class="ranking-mobile-player-name">
-                                    @if($participantUser && method_exists($participantUser, 'blueTick') && $participantUser->blueTick())<i class="icon-blue-tick"></i>@endif
+                                    @if($participantUser && method_exists($participantUser, 'tickIcon')){!! $participantUser->tickIcon() !!}@endif
                                     <bdi>{{ $participant->displayName() }}</bdi>
                                 </span>
                                 <span class="ranking-mobile-player-username">{{ '@' . ($participantUser->username ?? '') }}</span>

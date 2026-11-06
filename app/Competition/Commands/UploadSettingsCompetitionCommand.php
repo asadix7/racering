@@ -7,7 +7,9 @@ use App\Competition\Interfaces\Command;
 use App\Competition\Traits\CancellationAssets;
 use App\Competition\Validator;
 use App\Models\Competition\Competition;
+use App\Models\Enums\CompetitionApprovalStatus;
 use App\Models\FrozenAssets;
+use App\Services\Competition\CompetitionApprovalService;
 use App\Services\CompetitionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
@@ -22,17 +24,20 @@ private CompetitionService $competitionService;
     protected $user;
     protected $request;
 private Validator $validator;
+    private CompetitionApprovalService $approvalService;
 
 
     public function __construct(
         Request $request,
         CompetitionService $competitionService,
-        Validator $validator
+        Validator $validator,
+        CompetitionApprovalService $approvalService
     )
     {
         $this->request = $request;
         $this->competitionService = $competitionService;
         $this->validator = $validator;
+        $this->approvalService = $approvalService;
     }
 
 
@@ -48,20 +53,28 @@ private Validator $validator;
         {
             $this->validator->validateUpdateRequest($competition);
 
+            // ویرایش مسابقه منتشر شده توسط سازنده تا تایید مدیریت اعمال نمی‌شود
+            if ($this->approvalService->mustHoldChanges($competition, $this->user))
+            {
+                $this->approvalService->holdSettings($competition, $this->user, $this->request->all());
+
+                return Redirect::route('dashboard.competitions.edit', $competition->id . "#settings")
+                    ->with('message', 'تغییرات ثبت شد و پس از تایید مدیریت سایت اعمال می‌شود');
+            }
+
             $this->competitionService->editCompetition($this->request, $competition, $this->user);
             if ($competition->wasChanged('start_at') and $competition->isHaveParticipant())
             {
-                if ($competition->start_at_update_count < 3 and !isAdmin())
-                {
-                    $competition->start_at_update_count += 1;
-                    $competition->save();
-                    $penaltyPercent = Competition::PENALTY[$competition->start_at_update_count];
-                    $this->calcDelayFee($competition, $penaltyPercent);
-                }
-                elseif (isAdmin()){
-                    $penaltyPercent = Competition::PENALTY[3];
-                    $this->calcDelayFee($competition, $penaltyPercent);
-                }
+                CompetitionApprovalService::applyStartAtPenalty($competition, isAdmin());
+            }
+
+            // مسابقه رد شده پس از اصلاح دوباره برای بررسی ارسال می‌شود
+            if ($competition->isRejected() && !isAdmin())
+            {
+                $competition->forceFill(['approval_status' => CompetitionApprovalStatus::PENDING])->save();
+
+                return Redirect::route('dashboard.competitions.edit', $competition->id . "#settings")
+                    ->with('message', 'تغییرات ذخیره شد و مسابقه دوباره برای بررسی مدیریت ارسال شد');
             }
         } catch (\Exception $exception)
         {
@@ -73,16 +86,6 @@ private Validator $validator;
 
 
         return Redirect::route('dashboard.competitions.edit', $competition->id . "#settings")->with('message', 'تنظیمات با موفقیت ذخیره شد');
-    }
-
-    private function calcDelayFee($competition, $penaltyPercent)
-    {
-        $frozenAsset = $competition->creator()->frozenAssetsForCancellation($competition->id);
-        if($frozenAsset){
-            $penalty = ($frozenAsset->amount * $penaltyPercent) / 100;
-            $frozenAsset->amount = $frozenAsset->amount - $penalty;
-            $frozenAsset->save();
-        }
     }
 
 }

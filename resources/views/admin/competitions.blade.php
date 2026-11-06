@@ -14,6 +14,15 @@
                             <li class="breadcrumb-item" aria-current="page">مسابقات</li>
                         </ol>
                     </div>
+                    <div class="d-flex">
+                        <a href="{{route('admin.competitions.all', ['approval' => 'review'])}}" class="btn btn-warning btn-icon-text my-2 ml-2">
+                            <i class="fe fe-clock ml-1"></i> در انتظار بررسی
+                            <span class="badge badge-light mr-1">{{ number_format($pendingCount ?? 0) }}</span>
+                        </a>
+                        <a href="{{route('admin.competitions.all', ['slider' => 1])}}" class="btn btn-primary btn-icon-text my-2">
+                            <i class="fe fe-image ml-1"></i> مسابقات اسلایدر صفحه اصلی
+                        </a>
+                    </div>
                 </div>
 
                 <div class="row row-sm">
@@ -126,6 +135,25 @@
 
 
                                         <div class="filter-group mr-3">
+                                            <label>وضعیت تایید</label>
+                                            <select name="approval" class="form-control">
+                                                <option value="">همه</option>
+                                                <option value="review" {{ $requestData->get('approval') === 'review' ? 'selected' : '' }}>نیازمند بررسی (جدید یا ویرایش)</option>
+                                                @foreach(\App\Models\Enums\CompetitionApprovalStatus::all() as $approvalId => $approvalName)
+                                                    <option value="{{$approvalId}}" {{ $requestData->get('approval') === (string)$approvalId ? 'selected' : '' }}>{{$approvalName}}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+
+                                        <div class="filter-group mr-3">
+                                            <label>اسلایدر</label>
+                                            <select name="slider" class="form-control">
+                                                <option value="">همه</option>
+                                                <option value="1" {{ $requestData->get('slider') ? 'selected' : '' }}>فقط مسابقات اسلایدر</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="filter-group mr-3">
                                             <button type="submit" class="btn mt-4 btn-primary my-2 btn-icon-text">
                                                 اعمال
                                             </button>
@@ -173,6 +201,39 @@
                                                         <p class="tx-white-7 tx-13">{{$competition['excerpt']}}</p>
                                                         <p class="tx-white-7 tx-13">{{ \App\Enums\CompetitionStatus::getStatusName($competition->status) }}</p>
                                                         <p class="tx-white-7 tx-13">بازی {{$competition->gameData->name}}</p>
+                                                        <p class="tx-13 mb-2">
+                                                            @if($competition->isDraft())
+                                                                <span class="badge badge-secondary">پیش نویس</span>
+                                                            @elseif($competition->isApproved())
+                                                                <span class="badge badge-success">{{ $competition->approvalLabel() }}</span>
+                                                            @elseif($competition->isRejected())
+                                                                <span class="badge badge-danger">{{ $competition->approvalLabel() }}</span>
+                                                            @else
+                                                                <span class="badge badge-warning">{{ $competition->approvalLabel() }}</span>
+                                                            @endif
+                                                            @if($competition->pendingRevision)
+                                                                <span class="badge badge-warning">ویرایش در انتظار بررسی</span>
+                                                            @endif
+                                                        </p>
+
+                                                        @if($competition->isVisible())
+                                                            <div class="competition-slider-control d-flex align-items-center mb-2" data-url="{{ route('admin.competitions.slider', $competition->id) }}">
+                                                                <label class="custom-switch mb-0 ml-2">
+                                                                    <input type="checkbox" class="custom-switch-input js-slider-toggle" {{ $competition->show_in_slider ? 'checked' : '' }}>
+                                                                    <span class="custom-switch-indicator"></span>
+                                                                    <span class="custom-switch-description tx-white tx-13 mr-2">نمایش در اسلایدر</span>
+                                                                </label>
+                                                                <input type="number" min="0" max="999" class="form-control form-control-sm js-slider-order mr-2"
+                                                                       style="width: 70px" placeholder="ترتیب" title="ترتیب نمایش در اسلایدر"
+                                                                       value="{{ $competition->slider_order }}">
+                                                            </div>
+                                                        @endif
+
+                                                        @if($competition->isPendingApproval() || $competition->pendingRevision)
+                                                            <a class="btn btn-warning btn-sm ml-2" href="{{route('admin.competitions.review',$competition->id)}}">بررسی و تایید</a>
+                                                        @elseif(!$competition->isDraft())
+                                                            <a class="tx-white ml-2" href="{{route('admin.competitions.review',$competition->id)}}">جزئیات بررسی</a>
+                                                        @endif
                                                         <a class="tx-white" href="{{route('dashboard.competitions.edit',$competition->id)}}">ویرایش</a>
                                                         <a class="tx-white mr-2" href="{{route('admin.competitions.delete',$competition->id)}}"
                                                            onclick="return confirmDelete(event, this);"
@@ -240,6 +301,31 @@
                     return e
                 }
             })
+        });
+
+        $(document).on('change', '.js-slider-toggle, .js-slider-order', function () {
+            const $changed = $(this);
+            const $box = $changed.closest('.competition-slider-control');
+            const $toggle = $box.find('.js-slider-toggle');
+            $.ajax({
+                url: $box.data('url'),
+                method: 'POST',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    show_in_slider: $toggle.is(':checked') ? 1 : 0,
+                    slider_order: $box.find('.js-slider-order').val()
+                },
+                success: function (res) {
+                    Swal.fire({toast: true, position: 'top-end', timer: 2000, showConfirmButton: false, icon: 'success', title: res.msg});
+                },
+                error: function (xhr) {
+                    if ($changed.is($toggle)) {
+                        $toggle.prop('checked', !$toggle.is(':checked'));
+                    }
+                    const msg = (xhr.responseJSON && (xhr.responseJSON.msg || xhr.responseJSON.message)) || 'خطا در ذخیره';
+                    Swal.fire({toast: true, position: 'top-end', timer: 3000, showConfirmButton: false, icon: 'error', title: msg});
+                }
+            });
         });
 
         function confirmDelete(event, element) {

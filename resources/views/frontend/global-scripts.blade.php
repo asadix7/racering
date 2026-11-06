@@ -44,7 +44,7 @@ if (typeof showDashConfirm === 'undefined') {
     function showDashConfirmCard(o) {
         return new Promise(function(resolve) {
             const $overlay = $(`<div class="dash-modal-overlay dash-modal-overlay--card">
-              <div class="dash-modal dash-modal--card" role="dialog" aria-modal="true">
+              <div class="dash-modal dash-modal--card ${o.className || ''}" role="dialog" aria-modal="true">
                 <div class="dash-modal__header">
                   <button type="button" class="dash-modal__close" aria-label="بستن"></button>
                 </div>
@@ -586,6 +586,74 @@ $(function () {
         });
 
         setTimeout(() => $overlay.addClass('show'), 10);
+    });
+});
+</script>
+
+{{-- Opponent's proposed match time: shown on every page until answered ("بستن" hides it for this browser session) --}}
+<script>
+$(function () {
+    if (window.__matchTimeOfferChecked) return;
+    window.__matchTimeOfferChecked = true;
+    // the matches page opens the same popup itself when it was asked to
+    if (new URLSearchParams(location.search).get('open') === 'time') return;
+
+    $.get(`{{ route('dashboard.matches.pendingTimeOffer') }}`, function (res) {
+        if (!res || !res.ok || !res.offer) return;
+        const o = res.offer;
+        const dismissKey = 'mt-offer-dismissed:' + o.type + ':' + o.matchId + ':' + o.proposal.ts;
+        try { if (sessionStorage.getItem(dismissKey)) return; } catch (e) {}
+
+        const esc = v => $('<div>').text(v == null ? '' : v).html();
+        const opp = o.opponent || {};
+        const oppInner = `<img class="mt-avatar" src="${esc(opp.avatar)}" alt="" onerror="this.src='/assets/img/default.jpg'"><strong>${esc(opp.name)}</strong>`;
+
+        const $overlay = $(`<div class="support-modal-overlay mt-overlay" aria-hidden="false">
+            <div class="support-modal mt-modal" role="dialog" aria-modal="true" aria-labelledby="mt-offer-title">
+                <div class="support-modal__header">
+                    <h2 class="support-modal__title" id="mt-offer-title">پیشنهاد زمان بازی</h2>
+                    <button type="button" class="support-modal__close" data-offer-close aria-label="بستن"></button>
+                </div>
+                <div class="support-modal__body mt-modal__body">
+                    <p class="mt-lead">حریف شما زمان زیر را برای شروع بازی <a href="${esc(o.competition.url)}">${esc(o.competition.title)}</a> پیشنهاد داده است.</p>
+                    <div class="mt-opponent">
+                        <span class="mt-opponent__role"><i class="mt-opponent__icon" aria-hidden="true"></i>${esc(opp.role)}</span>
+                        ${opp.url ? `<a class="mt-opponent__player" href="${esc(opp.url)}">${oppInner}</a>` : `<span class="mt-opponent__player">${oppInner}</span>`}
+                    </div>
+                    <div class="mt-box">
+                        <div class="mt-offer"><span class="mt-offer__label"><i class="mt-offer__icon" aria-hidden="true"></i>پیشنهاد حریف</span>
+                            <span class="mt-offer__when"><strong>${esc(o.proposal.long)}</strong><span class="mt-pill mt-pill--lg">${esc(o.proposal.time)}</span></span></div>
+                        <a class="mt-btn mt-btn--glass mt-btn--edit" href="${esc(o.matchesUrl)}">${o.canPropose ? 'پیشنهاد زمان دیگر' : 'درخواست تعیین زمان توسط برگزارکننده'}</a>
+                    </div>
+                    <button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-offer-accept>تایید زمان پیشنهادی</button>
+                </div>
+            </div></div>`).appendTo('body');
+
+        function close() {
+            try { sessionStorage.setItem(dismissKey, '1'); } catch (e) {}
+            $overlay.removeClass('show');
+            setTimeout(() => { $overlay.remove(); if (!$('.support-modal-overlay.show').length) $('body').removeClass('support-modal-open'); }, 200);
+        }
+        $overlay.on('click', '[data-offer-close]', close);
+        $overlay.on('mousedown', e => { if (e.target === $overlay[0]) close(); });
+
+        $overlay.on('click', '[data-offer-accept]', function () {
+            const $btn = $(this).prop('disabled', true);
+            $.post(`{{ route('dashboard.matches.respond') }}`, {
+                _token: $('meta[name="csrf-token"]').attr('content'),
+                kind: 'time', decision: 'accept', match_id: o.matchId, type: o.type
+            }).done(function (r) {
+                if (typeof showDashToast === 'function') showDashToast(r.ok ? 'success' : 'error', r.msg);
+                if (r.ok) close(); else $btn.prop('disabled', false);
+            }).fail(function () {
+                if (typeof showDashToast === 'function') showDashToast('error', 'مشکلی پیش آمد');
+                $btn.prop('disabled', false);
+            });
+        });
+
+        $overlay.addClass('is-visible');
+        $('body').addClass('support-modal-open');
+        requestAnimationFrame(() => $overlay.addClass('show'));
     });
 });
 </script>

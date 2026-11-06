@@ -22,13 +22,20 @@
 
             <form class="mycomp__search{{ $requestData->get('s') ? ' is-open' : '' }}" action="">
                 <input type="hidden" name="status" value="{{ $requestData->get('status') ?? 0 }}">
+                @if(!is_null($requestData->get('approval')))
+                    <input type="hidden" name="approval" value="{{ $requestData->get('approval') }}">
+                @endif
                 <input class="mycomp__search-input" value="{{ $requestData->get('s') ?? '' }}" name="s" type="search" placeholder="جستجو">
             </form>
 
             <div class="mycomp__top">
                 <div class="mycomp__switch">
-                    <a class="mycomp__toggle {{ $requestData->get('status') == 0 ? 'is-active' : '' }}"
+                    <a class="mycomp__toggle {{ $requestData->get('status') == 0 && is_null($requestData->get('approval')) ? 'is-active' : '' }}"
                        href="{{ route('dashboard.competitions', ['status' => 0]) }}">همه</a>
+                    @foreach(\App\Models\Enums\CompetitionApprovalStatus::all() as $approvalId => $approvalName)
+                        <a class="mycomp__toggle {{ $requestData->get('approval') === (string) $approvalId ? 'is-active' : '' }}"
+                           href="{{ route('dashboard.competitions', ['approval' => $approvalId]) }}">{{ $approvalName }}</a>
+                    @endforeach
                     @foreach(config('app.competitionStatuses') as $type)
                         @if($type['status_id'])
                             <a class="mycomp__toggle {{ $requestData->get('status') == $type['status_id'] ? 'is-active' : '' }}"
@@ -109,6 +116,24 @@
 
         const iconBase = `{{ asset('assets/img/icons') }}/`;
 
+        function escapeHtml(text){
+            return $('<div>').text(text == null ? '' : String(text)).html();
+        }
+
+        // admin review state: green approved / red rejected / amber pending
+        function approvalBadges(approval){
+            if (!approval) return '';
+            const modifier = approval.id === 1 ? 'mycomp__badge--green' : (approval.id === 2 ? 'mycomp__badge--red' : 'mycomp__badge--amber');
+            let html = `<span class="mycomp__badge ${modifier}">${escapeHtml(approval.name)}</span>`;
+            if (approval.pendingEdit) {
+                html += `<span class="mycomp__badge mycomp__badge--amber" title="ویرایش در انتظار بررسی مدیریت">ویرایش در انتظار</span>`;
+            }
+            if (approval.note) {
+                html += `<span class="mycomp__approval-note" title="${escapeHtml(approval.note)}">دلیل رد: ${escapeHtml(approval.note)}</span>`;
+            }
+            return html;
+        }
+
         function renderStats(stats){
             if (!stats) return;
             $('.js-total-count').text(stats.total);
@@ -135,7 +160,10 @@
 
         function ajaxCompetitions(){
             ajaxLoadingTab('.matches-body__table');
-            competitionsData.status = {{$requestData->get('status') ?? 0 }} ;
+            competitionsData.status = {{ (int) ($requestData->get('status') ?? 0) }} ;
+            @if(in_array((string) $requestData->get('approval'), ['0', '1', '2'], true))
+            competitionsData.approval = {{ (int) $requestData->get('approval') }};
+            @endif
 
             $.ajax({
                 url: `{{route('dashboard.competitions.ajax')}}`,
@@ -173,7 +201,10 @@
                                             </span>
                                         </span>
                                         <span class="mycomp__cell mycomp__cell--status">
-                                            <span class="mycomp__badge ${badge}">${competition.status.name}</span>
+                                            <span class="mycomp__status-stack">
+                                                <span class="mycomp__badge ${badge}">${competition.status.name}</span>
+                                                ${approvalBadges(competition.approval)}
+                                            </span>
                                         </span>
                                         <span class="mycomp__cell mycomp__cell--members">
                                             <span class="mycomp__count">
@@ -207,6 +238,7 @@
                                             <a class="mycomp__gcard__title" href="${competition.url}">${competition.title}</a>
                                             <span class="mycomp__gcard__badge"><span class="mycomp__badge ${badge}">${competition.status.name}</span></span>
                                         </div>
+                                        ${competition.approval ? `<div class="mycomp__status-stack mycomp__status-stack--card">${approvalBadges(competition.approval)}</div>` : ''}
                                         <div class="mycomp__gcard__progress"><span class="mycomp__progress-track"><span class="mycomp__progress-fill" style="width:${percent}%"></span></span></div>
                                         <div class="mycomp__gcard__info">
                                             <span class="mycomp__gcard__meta">

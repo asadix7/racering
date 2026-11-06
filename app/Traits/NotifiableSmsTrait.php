@@ -149,6 +149,7 @@ trait NotifiableSmsTrait
             'IdentifyRequestAccepted'        => "xnzy7cz0596ddf4",
             'register'            => "ibjvi05imdih9ch",
             'StartGame'           => "qv7juvsbgvbimc6",
+            'competitionApproval' => config('app.competitionApprovalSmsPattern'), // نتیجه بررسی مسابقه
         ];
         return $fieldNeedSms[$changes] ?? false;
     }

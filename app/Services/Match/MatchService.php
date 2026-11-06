@@ -36,35 +36,18 @@ class MatchService
         // Match ID Filter
         $matchesCollection = $this->matchFilter->applyMatchIdFilter($matchesCollection, $request);
 
-        if ($request->get('matchId', 0) && $matchesCollection->count() <= 0) {
-            $activeModel       = $this->ListOfAllMatches($ListType);
-            $matchesCollection = $this->matchFilter->applyMatchIdFilter($activeModel, $request);
-            $matchesCollection = $this->matchFilter->applyOwnerIdFilter($matchesCollection, $user->id);
-        }
-
-
-
         return $matchesCollection;
     }
 
+    // "My matches" lists only the games the user plays in; organizers manage the rest on the competition page
     private function getUserMatches($ListType, $user)
     {
-        return isAdmin()
-            ? $this->getAllMatches($ListType)
-            : $this->userMatches($ListType, $user);
-    }
-    private function getAllMatches($type)
-    {
-        $type    = $type == 0 ? 1 : $type;
-        $matches = $this->ListOfAllMatches($type);
-        if (empty($matches)) {
-            throw new \Exception("مسابقه‌ای یافت نشد");
-        }
-        return $matches;
+        return $this->userMatches($ListType, $user);
     }
     private function userMatches($type, User $user)
     {
-        $participantIds = $user->participations()->pluck('id');
+        // an empty id list would match every row, so look for an id that cannot exist
+        $participantIds = $user->participations()->pluck('id')->whenEmpty(fn ($ids) => $ids->push(0));
         $type           = $type == 0 ? 1 : $type;
         $matches        = $this->ListOfMatchesWithParticipationIds($type, $participantIds);
         if (empty($matches)) {

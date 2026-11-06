@@ -16,8 +16,25 @@
         ];
         $requiredLabel = fn ($required) => $required ? '(اجباری)' : '(اختیاری)';
         $bankLocked = $user->identified() || (!is_null($bankAccount) && $bankAccount->status == 1);
-        $birthdate = str_starts_with((string) old('birthday', $user->birthday), '14') ? '' : old('birthday', $user->birthday);
-        $birthdateText = ($birthdate && !is_numeric($birthdate)) ? convert2persian(\Morilog\Jalali\Jalalian::fromDateTime($birthdate)->format('Y/m/d')) : '';
+        // birthdays are stored in both calendars: a year below 1700 is already Jalali
+        $birthdate = old('birthday', $user->getRawOriginal('birthday'));
+        $birthdateText = '';
+        $birthdateTimestamp = '';
+        if ($birthdate) {
+            if (is_numeric($birthdate)) {
+                $birthdateTimestamp = (int) $birthdate;
+                $birthdateText = convert2persian(\Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::createFromTimestamp($birthdateTimestamp))->format('Y/m/d'));
+            } else {
+                $birthdateParts = array_map('intval', explode('-', convert2english(substr((string) $birthdate, 0, 10))));
+                if (count($birthdateParts) === 3 && $birthdateParts[0] > 0) {
+                    $jalali = $birthdateParts[0] < 1700
+                        ? new \Morilog\Jalali\Jalalian($birthdateParts[0], $birthdateParts[1], $birthdateParts[2])
+                        : \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($birthdate));
+                    $birthdateTimestamp = $jalali->toCarbon()->timestamp;
+                    $birthdateText = convert2persian($jalali->format('Y/m/d'));
+                }
+            }
+        }
     @endphp
 
     <div class="acs-card" id="acs-card" data-active-tab="{{ $activeTab }}">
@@ -65,19 +82,38 @@
                             </span>
                         </label>
                     </div>
-                    <label class="acs-field">
-                        <span class="acs-field__label">شماره همراه</span>
-                        @if(is_null($user->phone_verified_at))
-                            <span class="acs-input acs-input--lg">
-                                <input class="acs-input__control" name="phone" type="text" inputmode="numeric" maxlength="11" placeholder="شماره همراه را وارد نمائید" value="{{ old('phone', $user->phone) }}">
-                            </span>
-                        @else
-                            <span class="acs-input acs-input--lg acs-input--locked">
-                                <input class="acs-input__control" type="text" disabled value="{{ filter_var($user->phone, FILTER_VALIDATE_EMAIL) ? '' : $user->phone }}">
-                                <span class="acs-input__tick" aria-hidden="true"></span>
-                            </span>
-                        @endif
-                    </label>
+                    @php
+                        $phoneIsEmail = filter_var($user->phone, FILTER_VALIDATE_EMAIL);
+                        $accountEmail = $user->email ?: ($phoneIsEmail ? $user->phone : '');
+                    @endphp
+                    <div class="acs-row">
+                        <label class="acs-field">
+                            <span class="acs-field__label">شماره همراه</span>
+                            @if($user->hasVerifiedPhone())
+                                <span class="acs-input acs-input--lg acs-input--locked">
+                                    <input class="acs-input__control" type="text" disabled value="{{ $user->phone }}">
+                                    <span class="acs-input__tick" aria-hidden="true"></span>
+                                </span>
+                            @else
+                                <span class="acs-input acs-input--lg">
+                                    <input class="acs-input__control" name="phone" type="text" inputmode="numeric" maxlength="11" placeholder="شماره همراه را وارد نمائید" value="{{ old('phone', $phoneIsEmail ? '' : $user->phone) }}">
+                                </span>
+                            @endif
+                        </label>
+                        <label class="acs-field">
+                            <span class="acs-field__label">ایمیل</span>
+                            @if($user->hasVerifiedEmail())
+                                <span class="acs-input acs-input--lg acs-input--locked">
+                                    <input class="acs-input__control acs-input__control--ltr" type="email" disabled value="{{ $user->email }}">
+                                    <span class="acs-input__tick" aria-hidden="true"></span>
+                                </span>
+                            @else
+                                <span class="acs-input acs-input--lg">
+                                    <input class="acs-input__control acs-input__control--ltr" name="email" type="email" placeholder="ایمیل را وارد نمائید" value="{{ old('email', $accountEmail) }}">
+                                </span>
+                            @endif
+                        </label>
+                    </div>
                     <label class="acs-field">
                         <span class="acs-field__label">بیوگرافی</span>
                         <span class="acs-input acs-input--area">
@@ -109,7 +145,7 @@
                             <label class="acs-field__label" for="acs-birthday">تاریخ تولد</label>
                             <div class="acs-select">
                                 <input class="acs-select__btn" id="acs-birthday" type="text" readonly placeholder="انتخاب کنید" value="{{ $user->change_age ? $birthdateText : '' }}" @if($user->change_age) disabled @endif>
-                                <input type="hidden" id="acs-birthday-alt" name="birthday" value="{{ $birthdate ? Carbon\Carbon::parse($birthdate)->timestamp : '' }}" @if($user->change_age) disabled @endif>
+                                <input type="hidden" id="acs-birthday-alt" name="birthday" value="{{ $birthdateTimestamp }}" @if($user->change_age) disabled @endif>
                                 <span class="acs-select__arrow" aria-hidden="true"></span>
                             </div>
                         </div>
@@ -471,6 +507,20 @@
             $(window).on('resize', updateFade);
             centerTab($switch.find('.is-active')[0]);
             updateFade();
+
+            // Hint that the row scrolls: nudge it toward the hidden tabs and back (once per session)
+            (function peek() {
+                var el = $switch[0], HINT_KEY = 'acs-switch-hinted';
+                if (el.scrollWidth <= el.clientWidth) return;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                try { if (sessionStorage.getItem(HINT_KEY)) return; sessionStorage.setItem(HINT_KEY, '1'); } catch (e) {}
+                var start = el.scrollLeft;
+                var dir = $switch.hasClass('has-more-start') ? -1 : 1; // RTL: negative scrollLeft = toward the left
+                setTimeout(function () {
+                    el.scrollTo({ left: start + dir * 56, behavior: 'smooth' });
+                    setTimeout(function () { el.scrollTo({ left: start, behavior: 'smooth' }); }, 600);
+                }, 700);
+            })();
 
             $card.on('click', '.acs-switch__item', function () {
                 showTab($(this).data('tab'));

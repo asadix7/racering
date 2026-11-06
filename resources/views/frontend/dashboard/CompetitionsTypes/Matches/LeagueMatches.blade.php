@@ -1,287 +1,126 @@
-<style>
-    .matches-body table, th, td {
-        border: 1px solid #d7d6d6;
-        padding: 15px;
-    }
-    .matches-body th {
-        background-color: #E5E5E5;
-    }
-    .matches-body table {
-        width: 98%;
-        margin-bottom: 10px;
-    }
-    .bgColorNext {
-        background-color: #78df78;
-    }
-    .box-of-weeks{
-        display: flex;
-        justify-content: space-between;
-        padding: 7px;
-    }
-    .showBTN{
-        background: #fff7f7;
-        font-weight: 700;
-        padding: 5px 10px;
-        border-radius: 5px;
-        transition: 0.2s ease all;
-    }
-    .info{
-        color:#3d9baa;
-    }
-
-</style>
+{{-- League matches tab. Figma 5480:216420 (empty 5480:219144, full 5480:221420). --}}
 @php
-    /**
-     *  @var \App\Models\Competition\Grouping\GroupMatch $match
-     *  @var \App\Models\Participant $participantObjectModel
-     */
+    /** @var \App\Models\Competition\Competition $competition */
+    $rankColors = [1 => 'gold', 2 => 'silver', 3 => 'bronze'];
+    $firstWeek  = count($leagueWeeks) ? $leagueWeeks->first() : null;
+    $ordinals   = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم', 'شانزدهم', 'هفدهم', 'هجدهم', 'نوزدهم', 'بیستم'];
 @endphp
+<div class="matches-body mgt-stage" data-competition-type="{{ $competition->type }}">
+    <div class="mgt-stage__box">
+        <div class="mgt-stage__hero">
+            @include('frontend.dashboard.CompetitionsTypes.Matches._stage-head', [
+                'title'   => 'جدول تیم‌های حاضر',
+                'chip'    => @$competition->status()['name'],
+                'buttons' => [
+                    ['label' => 'قرعه کشی و هفته بندی', 'action' => 'drawLeague', 'primary' => true, 'dice' => true, 'disabled' => !$competition->canDrawing()],
+                    ['label' => 'ثبت و اتمام لیگ', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
+                ],
+            ])
 
-
-
-<div class="matches-body" data-competition-type="{{$competition->type}}">
-
-    <div class="step-title mb-3">
-        <hr>
-        تیم های حاضر
-
-        <hr>
-    </div>
-
-    <div class="row">
-        <table border="1">
-            <thead>
-            <tr>
-                <th>ردیف</th>
-                <th> تیم</th>
-                <th> تعداد بازی</th>
-                <th>تعداد برد</th>
-                <th>تعداد باخت</th>
-                <th>تعداد تساوی</th>
-                <th>امتیاز</th>
-                <th>تفاضل گل</th>
-            </tr>
-            </thead>
-            <tbody>
-            @foreach($participants as $participant)
-            <?php
-                $participantObjectModel = $participant["participant"]
-
-            ?>
-                <tr>
-                    <td>{{$loop->iteration}}</td>
-                    <td>{{$participant["Name"]}} </td>
-                    <td>{{$participant["countOfGame"]}} </td>
-                    <td >{{$participantObjectModel->countWins()}}</td>
-                    <td >{{$participantObjectModel->countLoses()}}</td>
-                    <td >{{$participantObjectModel->countDraws()}}</td>
-
-                    <td>{{$participant["points"]}} </td>
-                    <td>{{$participant["goalDifference"]}} </td>
-                </tr>
-            @endforeach
-
-
-
-            <!-- ادامه ردیف‌ها -->
-            </tbody>
-        </table>
-    </div>
-
-    <div class="step-title mb-3">
-        @if(count($leagueWeeks) > 0)
-            <hr>
-        کل بازی ها در {{count($leagueWeeks)}} هفته  و هر هفته شامل {{ count($participants) /2   }} بازی است
-            <hr>
-        @endif
-    </div>
-
-
-
-
-    @if( $leagueWeeks ??[] &&  count($leagueWeeks) > 0)
-        <div class="row">
-            @foreach($leagueWeeks as $leagueWeek)
-                <div class="col-md-8">
-                    <div class="box-of-weeks">
-                        <span style="padding: 5px">هفته {{$leagueWeek->week}} </span>
-
-
-                            <button
-                                data-info="{{$leagueWeek->id}}"
-                                data-id="set-time-grouping"
-                                class="set-time-grouping showBTN"
-                                type="button">
-
-                                @if( !is_null($leagueWeek->end_at))
-                                    {{verta($leagueWeek->end_at)->format('j F Y -H:i')}}
-                                @else
-                                    تعیین زمان پایان بازی ها
-                                @endif
-                            </button>
-
-                        <button  type="button" data-action="showMatches"
-                                onclick="actions(this)"
-                                data-id="{{$leagueWeek->id}}"
-                                class="info  showBTN showMatchesBTN" > مشاهده بازی ها
-                        </button>
+            @if(count($participants) > 0)
+                <div class="mgt-standings">
+                    <div class="mgt-standings__head">
+                        <span class="mgt-st--rank">رتبه</span>
+                        <span class="mgt-st--team">تیم</span>
+                        <span class="mgt-st--num">تعداد بازی</span>
+                        <span class="mgt-st--num">برد</span>
+                        <span class="mgt-st--num">باخت</span>
+                        <span class="mgt-st--num">تساوی</span>
+                        <span class="mgt-st--points">امتیاز</span>
+                        <span class="mgt-st--num">تفاضل گل</span>
                     </div>
+                    @foreach($participants as $participant)
+                        @php
+                            /** @var \App\Models\Participant $pm */
+                            $pm = $participant['participant'];
+                            $gd = (int) $participant['goalDifference'];
+                            $registered = $pm && $pm->isRegistered();
+                        @endphp
+                        <div class="mgt-standings__row{{ isset($rankColors[$loop->iteration]) ? ' is-' . $rankColors[$loop->iteration] : '' }}">
+                            <span class="mgt-st--rank">{{ $loop->iteration }}</span>
+                            <span class="mgt-st--team">
+                                <img src="{{ $registered ? $pm->participant->avatar('xs') : asset('assets/img/default.jpg') }}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                                {{ \Illuminate\Support\Str::limit($participant['Name'], 24) }}
+                            </span>
+                            <span class="mgt-st--num">{{ $participant['countOfGame'] }}</span>
+                            <span class="mgt-st--num">{{ $pm ? $pm->countWins() : 0 }}</span>
+                            <span class="mgt-st--num">{{ $pm ? $pm->countLoses() : 0 }}</span>
+                            <span class="mgt-st--num">{{ $pm ? $pm->countDraws() : 0 }}</span>
+                            <span class="mgt-st--points">
+                                <span class="mgt-score mgt-score--auto">
+                                    <img src="{{ asset('assets/img/icons/mgt-medal-gold.svg') }}" alt="" width="17" height="17">
+                                    {{ $participant['points'] }}
+                                </span>
+                            </span>
+                            <span class="mgt-st--num" dir="ltr">{{ $gd > 0 ? '+' . $gd : $gd }}</span>
+                        </div>
+                    @endforeach
                 </div>
-            @endforeach
+            @else
+                @include('frontend.dashboard.CompetitionsTypes.Matches._empty', [
+                    'title' => 'لیگ تشکیل نشده است',
+                    'text' => 'برای شروع مسابقه قرعه کشی انجام بدید',
+                    'action' => 'drawLeague',
+                    'actionLabel' => 'قرعه کشی و هفته بندی',
+                    'disabled' => !$competition->canDrawing(),
+                ])
+            @endif
         </div>
-    @endif
 
-
-    <div id="showMatch">
-
-        {{-- This line dint work Load this data with AJAX --}}
-
-        @if(count($groupMatches) > 0)
-
-            @php($step=1)
-            @foreach($groupMatches as  $matchesData)
-
-                <div class="step-title">
-                    <hr>
-                    مسابقات گروه {{$matchesData['group_name']}}
-                    <hr>
+        @if($firstWeek)
+            <div class="mgt-stage__body">
+                <div class="mgt-stage__label">
+                    <h4>هفته‌ها</h4>
+                    <p>کل بازی ها در {{ count($leagueWeeks) }} هفته و هر هفته شامل {{ intdiv(count($participants), 2) }} بازی است.</p>
                 </div>
-                <div class="match-item  ended">
-                    <div class="match-order">ترتیب</div>
-                    <div class="match-host">میزبان</div>
-                    <div class="match-guest">میهمان</div>
-                    <div class="match-time">زمان برگزاری</div>
-                    <div class="match-status">وضعیت</div>
-                    <div class="match-actions">عملیات ها</div>
+                <div class="mgt-chips" role="tablist" aria-label="هفته‌های لیگ">
+                    @foreach($leagueWeeks as $leagueWeek)
+                        <button type="button" class="mgt-chipcard showMatchesBTN{{ $loop->first ? ' is-active' : '' }}" data-action="showMatches"
+                                data-id="{{ $leagueWeek->id }}" onclick="actions(this)" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
+                            <strong>هفته {{ $ordinals[$leagueWeek->week] ?? $leagueWeek->week }}</strong>
+                            <span>{{ $leagueWeek->league_matches()->count() }} مسابقه</span>
+                        </button>
+                    @endforeach
                 </div>
-
-
-                @foreach($matchesData['matches'] as  $match)
-
-                    <div class="match-item {{$match->isEnd()?'ended':''}}" data-id="{{$match->id}}"
-                         data-start="{{$match->timestamp()}}"
-                         data-result="{{json_encode($match->result())}}">
-
-                        <div class="match-order">{{$loop->iteration}}</div>
-                        <div class="match-host">
-                            @if($match->has_host() && $host = $match->host()->first())
-                                <a href="{{$host->participant->url()}}">{{$host->displayName()}}</a>
-                            @endif
-                        </div>
-                        <div class="match-guest">
-                            @if($match->has_guest() && $guest = $match->guest()->first())
-                                <a href="{{$guest->participant->url()}}">{{$guest->displayName()}}</a>
-                            @endif
-                        </div>
-                        <div class="match-time">{!! $match->time() !!}</div>
-                        <div class="match-status">{!! $match->status() !!}</div>
-                        <div class="match-actions">
-                            <?php
-
-                        $MatchTimeConversations = $match->getMatchTimeConversationTable()->pluck(null, "user_id");
-                        $lastMatchTimeConversations         = $match->matchTimeConversations()->latest()->first();
-                        $setMatchTimeBtn                    = view('frontend.dashboard.CompetitionsTypes.MatchTimeConversationBTN', [
-                            'competition'                => $competition,
-                            'match'                      => $match,
-                            'matchTimeConversations'     => $MatchTimeConversations,
-                            'lastMatchTimeConversations' => $lastMatchTimeConversations,
-                            'currentUser'                => $match->host->user,
-                            'conversationState'          => $match->getMatchTimeConversationActionState($currentUser->id),
-                        ]);
-            ?>
-
-                            {{$setMatchTimeBtn}}
-
-                            </button>
-                            <button class="set-result {{!$match->canSetResult()?'disabled':''}}"
-                                    type="button">{{$match->isEnd()?'تغییر نتیجه':'تعیین نتیجه'}}</button>
-
-                        </div>
-                    </div>
-                @endforeach
-
-            @endforeach
-
-
-
-        @else
-            <div class="step-title">
-                <hr>
-                مسابقه ای وجود ندارد
-                <hr>
+                <div id="showMatch">
+                    @include('frontend.dashboard.CompetitionsTypes.Matches.LeagueMatchItems', [
+                        'matches' => $competition->matches()->where(['league_weeks_id' => $firstWeek->id])->get(),
+                    ])
+                </div>
             </div>
         @endif
-
-
     </div>
-
-
 </div>
 
-
 <script>
-    //Set Match Time
-    $(document).on('click', '.set-time-grouping', function () {
-        const match = $(this).parents('.match-item');
-        const id = $(this).data('id');
+    // Week end time popup (button inside each week's matches box)
+    $(document).off('click.mgtWeekTime').on('click.mgtWeekTime', '.set-time-grouping', function () {
         const WeekId = $(this).data('info');
-        const start_at = match.data('start');
-        let popup = '#set-time';
-        const html = `
+        const popup = '#set-time';
+        $(popup).html(`
             <div class="popup">
                 <div class="content box-div">
                     <div class="box-div__header">
-                        <h2>تعیین زمان پایان بازی های هفته </h2>
+                        <h2>تعیین زمان پایان بازی های هفته</h2>
                         <i class="icon-close"></i>
                     </div>
                     <div class="box-div__form">
-                        <form onsubmit="ajaxForm(this)" data-action="set-time" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST">
+                        <form onsubmit="ajaxForm(this)" data-action="set-time" action="{{ route('dashboard.competitions.action', $competition->id) }}" method="POST">
                             <label>
-                                زمان شروع مسابقه
-                                <input class="pickedTime" type="hidden" name="start_at" value="${start_at}">
-                                <input class="" type="hidden" name="WeekId" value="${WeekId}">
+                                زمان پایان بازی ها
+                                <input class="pickedTime" type="hidden" name="start_at" value="">
+                                <input type="hidden" name="WeekId" value="${WeekId}">
                                 <div id="timePicker"></div>
                             </label>
                             <div class="actions">
                                 <button class="success" type="submit">تنظیم زمان</button>
                             </div>
-                             <input type="hidden" name="match_id" value="set-time-grouping">
-
+                            <input type="hidden" name="match_id" value="set-time-grouping">
                         </form>
                     </div>
                 </div>
-            </div>`;
-        $(popup).html(html);
-        //datepicker for set time of matches
-        $(popup).find('#timePicker').pDatepicker({
-            inline: true,
-            formatter: function (unix) {
-                $('#set-time input.pickedTime').val(parseInt(parseInt(unix) / 1000));
-            },
-            calendarType: 'persian',
-            toolbox: {
-                calendarSwitch: {
-                    enabled: true
-                }
-            },
-            navigator: {
-                scroll: {
-                    enabled: false
-                }
-            },
-            maxDate: new persianDate().add('month', 3).valueOf(),
-            minDate: new persianDate().add('hour', 1).valueOf(),
-            timePicker: {
-                enabled: true,
-                meridian: {
-                    enabled: false
-                },
-                second: {
-                    enabled: false
-                }
-            }
-        });
+            </div>`);
+        mgtInlinePicker(popup);
         showPopup(popup);
     });
 </script>
-

@@ -1,181 +1,104 @@
 @extends('frontend.dashboard.layouts.master')
 @section('title','ایجاد مسابقه جدید')
-@section('head')
-    <style>
-        .description p{
-
-            color: #838d98;
-            font-size: 14px;
-            font-weight: 700;
-            line-height: 33px;
-        }
-    </style>
-@endsection
+@section('body-class','dl-layout ct-layout')
 @section('content')
+    @php
+        // Figma order (RTL): تک حذفی، لیگ، گروهی
+        $ctMeta = [
+            'elimination' => ['icon' => 'ct-document.svg', 'title' => 'تک حذفی', 'desc' => 'جدول حذفی رو‌در‌رو؛ بازندهٔ هر بازی حذف می‌شود.'],
+            'league'      => ['icon' => 'ct-cup-24.svg',   'title' => 'لیگ',     'desc' => 'همه با هم بازی می‌کنند و بر پایهٔ امتیاز رتبه می‌گیرند.'],
+            'group'       => ['icon' => 'ct-people.svg',   'title' => 'گروهی',   'desc' => 'تقسیم به گروه‌ها، سپس صعود به مرحلهٔ حذفی.'],
+        ];
+        $ctTypes = collect($types)->filter(fn ($t) => isset($ctMeta[$t->name]))
+            ->sortBy(fn ($t) => array_search($t->name, array_keys($ctMeta)))->values();
+    @endphp
 
+    <div class="ct" data-ct-type-page>
+        @include('frontend.dashboard.create-tournament._head', ['current' => 1, 'fake' => false])
 
-    <div class="create-match-body">
-        <div class="create-match-body__header">
-            <h4 class="create-match-body__header-text">ساخت مسابقه</h4>
-            <hr>
-        </div>
-        <div class="create-match-body__form d-flex mb-5" style="justify-content: space-evenly;">
-
-            @foreach($types as $type)
-                <a class="bg-success text-white p-2 font-weight-bold type" style="border-radius: 5px" href="{{ route($type->routeName,['type'=>$type->name]) }}"> مسابقات {{$type->title}}  </a>
-
-            @endforeach
-
-
-
-        </div>
-        <hr>
-        <div class="mt-3 description row">
-            <div class="col-12">
-
-
-                <h3 class="fw-bold mb-3 mt-3">مسابقات رسمی</h1>
-                    <p class=" mb-4">
-                        ساختار رقابتی کامل همراه با ثبت‌نام عمومی و مدیریت قوانین، مراحل و نتایج.
-                    </p>
-
-                    <h4 class="fw-semibold mt-3 mb-3">ویژگی‌ها</h2>
-                        <ul class="list-group mb-3">
-
-                            <li class="list-group-item">
-                                <b>ثبت‌نام عمومی</b>
-                                <p class="text-muted small mb-1">تعیین ظرفیت، هزینه و بازه ثبت‌نام</p>
-                            </li>
-
-                            <li class="list-group-item">
-                                <b>قوانین مسابقه</b>
-                                <p class="small mb-1">شیوه برگزاری، محدودیت‌ها و نحوه تعیین برنده</p>
-                            </li>
-
-                            <li class="list-group-item">
-                                <b>مدیریت مراحل</b>
-                                <p class="small mb-1">ساخت براکت، جابه‌جایی شرکت‌کننده و ثبت نتایج</p>
-                            </li>
-
-                            <li class="list-group-item">
-                                <b>کنترل شرکت‌کنندگان</b>
-                                <p class=" mb-1">تأیید، حذف متخلف و جایگزینی</p>
-                            </li>
-
-                            <li class="list-group-item">
-                                <b>نتایج رسمی</b>
-                                <p class=" mb-1">انتشار نتایج پس از تأیید برگزارکننده</p>
-                            </li>
-
-                        </ul>
-
-                        <h4 class="fw-semibold mt-4 mb-2">کاربردها</h2>
-                            <ul class="list-group mb-3">
-                                <li class="list-group-item ">
-                                    <p>
-                                        رویدادهای بزرگ و مسابقات جایزه‌دار
-                                    </p>
-
-                                </li>
-                                <li class="list-group-item ">
-                                    <p>
-
-                                        لیگ‌های ماهانه/فصلی
-                                    </p>
-                                </li>
-                                <li class="list-group-item ">
-
-                                    <p>
-                                        تورنمنت پلتفرم‌های مختلف (موبایل، استیم، کنسول      …)
-                                    </p>
-                                </li>
-                            </ul>
-
-                            <p class="mt-3">
-                                *برای استفاده عملی: نیازمند بک‌اند جهت ثبت‌نام، پرداخت و مدیریت نتایج.*
-                            </p>
+        <div class="ct-intro">
+            <div class="ct-intro__text">
+                <h2 class="ct-heading">چه نوع مسابقه‌ای می‌سازید؟</h2>
+                <p class="ct-sub">ساختار رقابت را انتخاب کنید. این انتخاب فیلدهای مراحل بعد را تعیین می‌کند.</p>
             </div>
-            <div class="col-12">
-                <h3 class="fw-bold mb-3 mt-3">مسابقات غیررسمی</h3>
-                <p class="mb-4">
-                    در این مسابقات ثبت‌نام عمومی غیرفعال است و فقط مدیر برگزارکننده می‌تواند شرکت‌کننده‌ها را اضافه کند و نتایج را ثبت نماید.
-                </p>
 
-                <h4 class="fw-semibold mt-4 mb-3">ویژگی‌ها</h4>
-                <ul class="list-group mb-3">
-
-                    <li class="list-group-item">
-                        <b>افزودن دستی شرکت‌کنندگان</b>
-                        <p class="text-muted small mb-1">ورود نام، تیم یا آی‌دی بازیکنان بدون نیاز به ثبت‌نام</p>
-                    </li>
-
-                    <li class="list-group-item">
-                        <b>مدیریت کامل براکت</b>
-                        <p class="small mb-1">ساخت مراحل، جابه‌جایی شرکت‌کننده‌ها، تعیین برنده و ویرایش یا حذف بازی‌ها</p>
-                    </li>
-
-                    <li class="list-group-item">
-                        <b>ثبت نتایج</b>
-                        <p class="small mb-1">امکان ثبت نتیجه هر مسابقه توسط ادمین</p>
-                    </li>
-
-                    <li class="list-group-item">
-                        <b>نمایش عمومی</b>
-                        <p class="small mb-1">پس از ثبت نتایج، براکت برای همه کاربران قابل مشاهده می‌شود</p>
-                    </li>
-
-                </ul>
-
-                <h4 class="fw-semibold mt-4 mb-3">کاربردها </h4>
-                <ul class="list-group mb-3">
-                    <li class="list-group-item">
-                        <p>ساخت براکت برای مسابقات نمایشی و غیررسمی</p>
-                    </li>
-                    <li class="list-group-item">
-                        <p>تست ساختار تورنمنت قبل از اجرای واقعی</p>
-                    </li>
-                    <li class="list-group-item">
-                        <p>مدیریت مسابقاتی که شرکت‌کنندگان حساب کاربری ندارند</p>
-                    </li>
-                    <li class="list-group-item">
-                        <p>انتشار نتایج مسابقات حضوری یا خصوصی</p>
-                    </li>
-                </ul>
-
-                <p class="mt-3">
-                    *این نوع مسابقات برای مدیریت سریع، تست ساختار و برگزاری رویدادهای محدود بسیار کاربردی هستند.*
-                </p>
-
+            <div class="ct-types" role="radiogroup" aria-label="نوع مسابقه">
+                @foreach($ctTypes as $i => $type)
+                    <label class="ct-option {{ $i === 0 ? 'is-active' : '' }}">
+                        <input type="radio" name="ct_type" value="{{ $type->name }}"
+                               data-url="{{ route($type->routeName, ['type' => $type->name]) }}" {{ $i === 0 ? 'checked' : '' }}>
+                        <span class="ct-option__icon">
+                            <span class="dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/' . $ctMeta[$type->name]['icon']) }}')"></span>
+                        </span>
+                        <span class="ct-option__text">
+                            <span class="ct-option__title">{{ $ctMeta[$type->name]['title'] }}</span>
+                            <span class="ct-option__desc">{{ $ctMeta[$type->name]['desc'] }}</span>
+                        </span>
+                    </label>
+                @endforeach
             </div>
+
+            <div class="ct-format" data-ct-format>
+                <div class="ct-option__text">
+                    <span class="ct-option__title">نحوهٔ برگزاری تک‌حذفی</span>
+                    <span class="ct-option__desc">این انتخاب فقط برای مسابقات تک‌حذفی در دسترس است.</span>
+                </div>
+                <div class="ct-format__options" role="radiogroup" aria-label="نحوهٔ برگزاری">
+                    <label class="ct-option ct-option--sm is-active">
+                        <input type="radio" name="ct_format" value="official" checked>
+                        <span class="ct-option__text">
+                            <span class="ct-option__title">رسمی</span>
+                            <span class="ct-option__desc">ثبت‌نام عمومی، مدیریت قوانین، مراحل و نتایج.</span>
+                        </span>
+                    </label>
+                    <label class="ct-option ct-option--sm">
+                        <input type="radio" name="ct_format" value="fake">
+                        <span class="ct-option__text">
+                            <span class="ct-option__title">غیررسمی</span>
+                            <span class="ct-option__desc">ثبت‌نام عمومی غیرفعال؛ فقط مدیر شرکت‌کننده اضافه می‌کند.</span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="ct-divider"></div>
+
+        <div class="ct-actions">
+            <a href="{{ route('dashboard.competitions') }}" class="ct-btn ct-btn--cancel">انصراف</a>
+            <button type="button" class="ct-btn ct-btn--primary" data-ct-continue>
+                ادامه
+                <img src="{{ asset('assets/img/icons/ct-arrow-left.svg') }}" alt="">
+            </button>
         </div>
     </div>
 @endsection
 
-
 @section('script')
     <script>
-        $(document).ready(function(){
+        $(function () {
+            const $page = $('[data-ct-type-page]');
+            const $format = $page.find('[data-ct-format]');
 
-            $(document).on("click", ".type:first", function (e) {
-                e.preventDefault();
-                let originalHref = $(this).attr("href");
-
-                showDashConfirm({
-                    title: 'تعیین نوع مسابقه: آیا مسابقه رسمی است؟',
-                    confirmText: 'بله',
-                    cancelText: 'خیر',
-                    danger: false,
-                }).then((isOfficial) => {
-                    if (isOfficial === null) return;
-                    let newUrl = originalHref;
-                    newUrl += (originalHref.includes("?") ? "&" : "?") + (isOfficial ? "fake=no" : "fake=yes");
-                    window.location.href = newUrl;
+            function syncOptions() {
+                $page.find('.ct-option').each(function () {
+                    $(this).toggleClass('is-active', $(this).find('input').is(':checked'));
                 });
+                $format.prop('hidden', $page.find('input[name=ct_type]:checked').val() !== 'elimination');
+            }
+
+            $page.on('change', 'input[name=ct_type], input[name=ct_format]', syncOptions);
+            syncOptions();
+
+            $page.on('click', '[data-ct-continue]', function () {
+                const $type = $page.find('input[name=ct_type]:checked');
+                if (!$type.length) return;
+                let url = $type.data('url');
+                if ($type.val() === 'elimination' && $page.find('input[name=ct_format]:checked').val() === 'fake') {
+                    url += '?fake=yes';
+                }
+                window.location.href = url;
             });
         });
-
     </script>
-    @include('frontend.layouts.alerts')
-
 @endsection
-

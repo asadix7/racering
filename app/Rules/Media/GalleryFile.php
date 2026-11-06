@@ -26,7 +26,7 @@ class GalleryFile implements Rule
      */
     public function passes($attribute, $value)
     {
-        return !is_null($this->object->meta()->firstWhere(['key' => 'gallery', 'value' => $value]));
+        return !is_null($this->object->meta()->whereIn('key', ['gallery', 'pending_gallery'])->firstWhere(['value' => $value]));
     }
 
     /**

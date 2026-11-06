@@ -100,6 +100,8 @@ Route::prefix('/matches')
             ->setDefaults(['roleLabel'=> 'لیست برنامه بازی ها','isMenu'=> false,'isParent'=> false]);
 
         Route::get('/ajax', [MatchesController::class, 'ajaxMyMatches'])->name('dashboard.matches.ajax');
+        Route::get('/pending-time-offer', [MatchesController::class, 'pendingTimeOffer'])->name('dashboard.matches.pendingTimeOffer');
+        Route::post('/respond', [MatchesController::class, 'respond'])->name('dashboard.matches.respond');
         Route::post('/{competition_id}', [MatchesController::class, 'actionHandler'])
             ->middleware(["check.participant.isBan"])
             ->name('dashboard.matches.action');

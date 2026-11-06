@@ -112,7 +112,17 @@
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="{{route('admin.competitions.all')}}"><span class="shape1"></span><span
-                            class="shape2"></span><i class="fe fe-award sidemenu-icon"></i><span class="sidemenu-label">مسابقات</span></a>
+                            class="shape2"></span><i class="fe fe-award sidemenu-icon"></i><span class="sidemenu-label">مسابقات</span>
+                    @php
+                        $competitionsAwaitingReview = \App\Models\Competition\Competition::query()
+                            ->where(fn ($q) => $q->where('publish', 1)->where('approval_status', \App\Models\Enums\CompetitionApprovalStatus::PENDING))
+                            ->orWhereHas('revisions', fn ($q) => $q->where('status', \App\Models\Enums\CompetitionApprovalStatus::PENDING))
+                            ->count();
+                    @endphp
+                    @if($competitionsAwaitingReview)
+                        <span class="badge badge-warning side-badge" title="در انتظار بررسی">{{ $competitionsAwaitingReview }}</span>
+                    @endif
+                </a>
             </li>
             {{--  <li class="nav-item" data-toggle="tooltip" data-title="در حال حاضر این قسمت غیرفعال است :(">
                 <a class="nav-link disabled"><span class="shape1"></span><span class="shape2"></span><i class="fe fe-calendar sidemenu-icon"></i><span class="sidemenu-label">ایونت ها</span></a>

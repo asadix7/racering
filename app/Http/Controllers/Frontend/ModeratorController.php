@@ -140,7 +140,7 @@ class ModeratorController extends Controller
     private function suggestedCompetitions()
     {
         // Signing-up competitions come first; other statuses fill the rest so the slider has more slides
-        return Competition::where(['publish' => '1', 'is_public' => '1'])
+        return Competition::visible()->where('is_public', '1')
             ->where('status', '!=', CompetitionStatus::DRAFT)
             ->orderByRaw('status = ? desc', [CompetitionStatus::SIGNING_UP])
             ->latest()

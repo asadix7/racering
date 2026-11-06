@@ -62,6 +62,20 @@ class Ticket extends Model
         return $this->hasOne(Complaint::class, 'ticket_id', 'id');
     }
 
+    // A complaint stays between the organizer and the players; the site admin only sees it once escalated
+    public function isPrivateComplaint(): bool
+    {
+        $complaint = $this->complatint;
+        return $complaint && $complaint->status < \App\Enums\ComplaintStatus::ADMIN_CHECK->value;
+    }
+
+    public function scopeVisibleToAdmin($query)
+    {
+        return $query->whereDoesntHave('complatint', function ($query) {
+            $query->where('status', '<', \App\Enums\ComplaintStatus::ADMIN_CHECK->value);
+        });
+    }
+
     public function scopeOrderByPreferredStatus($query)
     {
         // ترتیب دلخواه شما:

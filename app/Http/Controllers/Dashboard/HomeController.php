@@ -48,7 +48,7 @@ class HomeController extends Controller
             return view('frontend.dashboard.partials.posts-feed', ['posts' => $posts]);
         }
         //get Suggestion Competitions
-        $suggestions = Competition::where(['publish' => 1, 'is_public' => 1])
+        $suggestions = Competition::visible()->where('is_public', 1)
             ->orderBy('start_at', 'DESC')
             ->withCount('likes')
             ->orderBy('likes_count', 'DESC')

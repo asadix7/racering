@@ -81,7 +81,7 @@ class FollowingController extends Controller
 
 
             $competitions = Competition::whereIn('id', $liked)
-                ->where(['publish' => 1, 'is_public' => 1])
+                ->visible()->where('is_public', 1)
                 ->when($status > 0, function ($query) use ($status) {
                     return $query->where('status', $status);
                 })

@@ -30,7 +30,7 @@ class TicketController extends Controller
         $page = $request->page ?? 1;
 
         // شمارش تیکت‌ها بر اساس وضعیت
-        $ticketCounts = Ticket::query()->selectRaw('status, COUNT(*) as count')
+        $ticketCounts = Ticket::query()->visibleToAdmin()->selectRaw('status, COUNT(*) as count')
             ->groupBy('status')
             ->get()->toArray();
 
@@ -68,10 +68,7 @@ class TicketController extends Controller
                 });
             })
             ->whereNotNull('created_at')
-            // complaints stay between the organizer and the players until escalated to the admin
-            ->whereDoesntHave('complatint', function ($query) {
-                $query->where('status', '<', \App\Enums\ComplaintStatus::ADMIN_CHECK->value);
-            })
+            ->visibleToAdmin()
             ->orderByPreferredStatus();
 
         $tickets = $presentable->paginate($limit);
@@ -454,10 +451,10 @@ class TicketController extends Controller
             $page   = is_null($request->page) ? 1 : $request->page;
             $offset = ($page - 1) * $limit;
             if (is_null($request->category_id)) {
-                $presentable = Ticket::orderByRaw('tickets.status = 3 DESC,tickets.status = 1 DESC,tickets.created_at DESC,tickets.updated_at DESC');
+                $presentable = Ticket::visibleToAdmin()->orderByRaw('tickets.status = 3 DESC,tickets.status = 1 DESC,tickets.created_at DESC,tickets.updated_at DESC');
             }
             else {
-                $presentable = Category::find($request->category_id)->tickets()->orderByRaw('tickets.status = 3 DESC,tickets.status = 1 DESC,tickets.created_at DESC,tickets.updated_at DESC');
+                $presentable = Category::find($request->category_id)->tickets()->visibleToAdmin()->orderByRaw('tickets.status = 3 DESC,tickets.status = 1 DESC,tickets.created_at DESC,tickets.updated_at DESC');
             }
 
             //Search Query
