@@ -96,6 +96,192 @@ class MatchResponseService
         return null;
     }
 
+    // Every site-wide popup the user owes an answer to, most urgent first:
+    // answer a time offer, confirm a result, set a time, submit a result
+    public function pendingActions(User $user): array
+    {
+        $participantIds = $user->participations()->pluck('id');
+        $actions        = ['offer' => null, 'resultOffer' => null, 'organizerTask' => $this->pendingOrganizerTimeTasks($user),
+                           'timeTask' => null, 'resultTask' => null];
+        if ($participantIds->isEmpty()) {
+            return $actions;
+        }
+
+        return array_merge($actions, [
+            'offer'       => $this->firstPendingTimeOffer($user),
+            'resultOffer' => $this->firstPendingResultOffer($user, $participantIds),
+            'timeTask'    => $this->pendingTimeTasks($user, $participantIds),
+            'resultTask'  => $this->pendingResultTasks($user, $participantIds),
+        ]);
+    }
+
+    // Matches of the organizer's competitions where the players could not agree on a time
+    // and asked the organizer to set it (a third time conversation row)
+    public function pendingOrganizerTimeTasks(User $user): ?array
+    {
+        $competitionIds = Competition::where('user_id', $user->id)->pluck('id');
+        if ($competitionIds->isEmpty()) {
+            return null;
+        }
+
+        $tasks = [];
+        foreach ($this->competitionTypeIds() as $type) {
+            $matches = $this->ListOfAllMatches($type)
+                ->whereIn('competition_id', $competitionIds)
+                ->whereNull('start_at')
+                ->whereNull('end_at')
+                ->has('matchTimeConversations', '>=', 3)
+                ->take(50)
+                ->get();
+
+            foreach ($matches as $match) {
+                /** @var MatchModelTrait $match */
+                $competition = $match->competition()->first();
+                if (!$competition || $competition->isEnd() || !$match->has_host() || !$match->has_guest()) {
+                    continue;
+                }
+                $tasks[] = [
+                    'kind'        => 'organizer-time-task',
+                    'matchId'     => (string) $match->id,
+                    'type'        => (int) $match->getMatchTypeID(),
+                    'competition' => $this->competitionLink($match),
+                    'host'        => $match->host->displayName(false),
+                    'guest'       => $match->guest->displayName(false),
+                    'matchesUrl'  => route('dashboard.competitions.edit', $competition->id),
+                ];
+            }
+        }
+
+        return $tasks ? $tasks[0] + ['count' => count($tasks)] : null;
+    }
+
+    // The first result the opponent submitted that $user has not answered yet
+    public function firstPendingResultOffer(User $user, $participantIds): ?array
+    {
+        foreach ($this->competitionTypeIds() as $type) {
+            $matches = $this->ListOfMatchesWithParticipationIds($type, $participantIds)
+                ->whereHas('resultProposals', function ($query) use ($user) {
+                    $query->where('status', MatchResultProposal::PENDING)->where('user_id', '!=', $user->id);
+                })
+                ->take(10)
+                ->get();
+
+            foreach ($matches as $match) {
+                if ($offer = $this->resultOffer($user, $match)) {
+                    return $offer + ['competition' => $this->competitionLink($match), 'matchesUrl' => $this->matchesUrl($match)];
+                }
+            }
+        }
+
+        return null;
+    }
+
+    // Matches of $user that have no start time yet and where $user has not proposed one
+    // (they are asked one after another, so only the first is returned together with the count)
+    public function pendingTimeTasks(User $user, $participantIds): ?array
+    {
+        $tasks = [];
+        foreach ($this->competitionTypeIds() as $type) {
+            $matches = $this->ListOfMatchesWithParticipationIds($type, $participantIds)
+                ->whereNull('start_at')
+                ->whereNull('end_at')
+                ->whereNotNull('host_id')
+                ->whereNotNull('guest_id')
+                ->take(50)
+                ->get();
+
+            foreach ($matches as $match) {
+                if ($task = $this->timeTask($user, $match)) {
+                    $tasks[] = $task;
+                }
+            }
+        }
+
+        return $tasks ? $tasks[0] + ['count' => count($tasks)] : null;
+    }
+
+    // $user still has to propose a start time for $match
+    public function timeTask(User $user, $match): ?array
+    {
+        /** @var MatchModelTrait $match */
+        if (!$match->isPlayerOfMatch($user->id) || $match->haveStartTime() || $match->isEnd()
+            || !$match->has_host() || !$match->has_guest()) {
+            return null;
+        }
+        $competition = $match->competition()->first();
+        if (!$competition || !$competition->is_online || $competition->isEnd()) {
+            return null;
+        }
+
+        $rows = $match->getMatchTimeConversation()->whereNotNull('start_at')->get();
+        // the organizer decides after both players proposed; an opponent's offer has its own popup
+        if ($rows->contains('user_id', $user->id) || $rows->count() > 1) {
+            return null;
+        }
+        if ($rows->isNotEmpty() && (int) $rows->first()->status === 0 && $rows->first()->start_at > Carbon::now()) {
+            return null;
+        }
+
+        return [
+            'kind'        => 'time-task',
+            'matchId'     => (string) $match->id,
+            'type'        => (int) $match->getMatchTypeID(),
+            'competition' => $this->competitionLink($match),
+            'opponent'    => $this->opponent($match, $user),
+            'matchesUrl'  => $this->matchesUrl($match, 'time'),
+        ];
+    }
+
+    // Matches whose start time has passed and where no result is in yet
+    public function pendingResultTasks(User $user, $participantIds): ?array
+    {
+        $tasks = [];
+        foreach ($this->competitionTypeIds() as $type) {
+            $matches = $this->ListOfMatchesWithParticipationIds($type, $participantIds)
+                ->whereNotNull('start_at')
+                ->where('start_at', '<=', Carbon::now())
+                ->whereNull('end_at')
+                ->take(50)
+                ->get();
+
+            foreach ($matches as $match) {
+                /** @var MatchModelTrait $match */
+                $competition = $match->competition()->first();
+                if (!$competition || !$competition->is_online || $competition->isEnd()
+                    || !$match->isPlayerOfMatch($user->id) || $match->pendingResultProposal() || !$match->canSetResult()) {
+                    continue;
+                }
+                $tasks[] = [
+                    'kind'        => 'result-task',
+                    'matchId'     => (string) $match->id,
+                    'type'        => (int) $match->getMatchTypeID(),
+                    'competition' => $this->competitionLink($match),
+                    'opponent'    => $this->opponent($match, $user),
+                    'matchesUrl'  => $this->matchesUrl($match),
+                ];
+            }
+        }
+
+        return $tasks ? $tasks[0] + ['count' => count($tasks)] : null;
+    }
+
+    private function competitionTypeIds(): array
+    {
+        return array_column(config('app.competitionTypesSlug'), 'type_id');
+    }
+
+    private function competitionLink($match): array
+    {
+        $competition = $match->competition()->first();
+
+        return ['title' => $competition->title . ' ' . $match->getNameOfStep(), 'url' => $competition->url()];
+    }
+
+    private function matchesUrl($match, ?string $open = null): string
+    {
+        return route('dashboard.matches', array_filter(['matchId' => $match->id, 'type' => $match->getMatchTypeID(), 'open' => $open]));
+    }
+
     public function acceptTime(User $user, $match): string
     {
         /** @var MatchModelTrait $match */

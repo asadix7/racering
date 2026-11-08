@@ -31,6 +31,7 @@
     flex-direction: column;
     overflow: hidden;
     direction: rtl;
+    position: relative;
 
     &.open {
         display: flex;
@@ -506,6 +507,7 @@ ul.panel-user-all {
     display: flex;
     align-items: center;
     justify-content: center;
+    pointer-events: none;
 
     &__inner {
         display: flex;

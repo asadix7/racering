@@ -307,7 +307,7 @@ class MatchesController extends Controller
     // The opponent's time proposal shown in a popup on every page until it is answered
     public function pendingTimeOffer(): array
     {
-        return ['ok' => true, 'offer' => $this->responseService->firstPendingTimeOffer($this->user)];
+        return ['ok' => true] + $this->responseService->pendingActions($this->user);
     }
 
     public function actionHandler(Request $request, $competition_id)

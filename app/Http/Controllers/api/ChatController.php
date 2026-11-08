@@ -287,6 +287,13 @@ class ChatController extends Controller
         }
 
 
+        // A file that exceeds PHP's upload_max_filesize / post_max_size never reaches
+        // the request, so report it instead of crashing on a null upload.
+        $sentType = $request->get('type');
+        if ($sentType !== 'text' && !$request->hasFile($sentType)) {
+            return ['ok' => false, 'msg' => 'فایل دریافت نشد؛ احتمالاً حجم آن از حد مجاز سرور بیشتر است'];
+        }
+
         $chat = $this->getChat($request->get('chat_id'));
 
 

@@ -470,11 +470,16 @@ class SettingController extends Controller
                     }
 
                     $this->user->save();
-                    $adminUsers = getAdminUsers();
+                });
 
+                // A failing SMS gateway must not break (or roll back) the identity submission
+                try {
+                    $adminUsers           = getAdminUsers();
                     $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
                     Notification::send($adminUsersCollection, new UserIdentifiedNotification($this->user));
-                });
+                } catch (\Throwable $e) {
+                    report($e);
+                }
             }
 
             return Redirect::route('dashboard.settings')->with('message', 'مدارک با موفقیت ارسال شد');
@@ -697,6 +702,11 @@ class SettingController extends Controller
             return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
         }
 
+        $Sms_Model->store_token($username, $token);
+        if ($Sms_Model->have_error) {
+            return redirect()->route('dashboard.settings')->with(['error' => $Sms_Model->error_list[0]]);
+        }
+
         return $this->sendMail($username, $token, $OTPService);
 
     }
@@ -713,7 +723,7 @@ class SettingController extends Controller
 
         $data['device']       = $DeviceType;
         $data['countdown']    = 180;
-        $data['form_address'] = route('dashboard.settings.verify.token');
+        $data['form_address'] = route('dashboard.settings.token');
         $data['receiver']     = $receiver_item;
         return view('auth.verify-Token', $data)->with('success', 'thank you');
     }
@@ -722,8 +732,7 @@ class SettingController extends Controller
     public function verifyToken(Request $request, SmsToken $Sms_Model, User $user)
     {
         $session_data  = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
-        $receiver_item = $session_data['user_phone'];
-        $active_token  = $session_data['token'];
+        $receiver_item = $session_data['user_phone'] ?? '';
 
         if (!$receiver_item) {
             return redirect()->route('dashboard.settings')->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
@@ -743,7 +752,11 @@ class SettingController extends Controller
                 return redirect()->route('dashboard.settings')->with(['error' => "رمز وارد شده صحیح نمیباشد "]);
             }
 
-            $this->user->phone_verified_at = Carbon::now();
+            if (filter_var($receiver_item, FILTER_VALIDATE_EMAIL)) {
+                $this->user->email_verified_at = Carbon::now();
+            } else {
+                $this->user->phone_verified_at = Carbon::now();
+            }
             $this->user->save();
             $active_token_row->delete();
             $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);

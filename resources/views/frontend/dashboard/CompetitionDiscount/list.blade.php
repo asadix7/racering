@@ -13,9 +13,6 @@
 
             <div class="mycomp__title">
                 <div class="mycomp__title-right">
-                    <button type="button" class="mycomp__icon-btn mycomp__filter-toggle" aria-label="فیلترها" aria-expanded="false">
-                        <span class="mycomp__icon mycomp__icon--menu"></span>
-                    </button>
                     <h4 class="mycomp__title-text">کد تخفیف شرکت‌کنندگان</h4>
                     <span class="mycomp__title-count"><span class="js-total-count">0</span> کد</span>
                 </div>
@@ -174,9 +171,6 @@
             const form = $('.mycomp__search').toggleClass('is-open');
             $(this).attr('aria-expanded', form.hasClass('is-open'));
             if (form.hasClass('is-open')) form.find('.mycomp__search-input').trigger('focus');
-        }).on('click', '.mycomp__filter-toggle', function () {
-            const isOpen = $('.mycomp__top').toggleClass('is-open').hasClass('is-open');
-            $(this).attr('aria-expanded', isOpen);
         }).on('click', '#cdm-tabs .mycomp__toggle', function () {
             $('#cdm-tabs .mycomp__toggle').removeClass('is-active');
             $(this).addClass('is-active');

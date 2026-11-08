@@ -590,64 +590,108 @@ $(function () {
 });
 </script>
 
-{{-- Opponent's proposed match time: shown on every page until answered ("بستن" hides it for this browser session) --}}
+{{-- Match popups shown on every page until handled, one at a time:
+     answer the opponent's time offer, confirm a submitted result, set a start time, submit a result.
+     "بستن"/"بعداً" hides one for this browser session --}}
 <script>
 $(function () {
-    if (window.__matchTimeOfferChecked) return;
-    window.__matchTimeOfferChecked = true;
-    // the matches page opens the same popup itself when it was asked to
+    if (window.__matchActionChecked) return;
+    window.__matchActionChecked = true;
+    // the matches page opens its own popup when it was asked to
     if (new URLSearchParams(location.search).get('open') === 'time') return;
 
-    $.get(`{{ route('dashboard.matches.pendingTimeOffer') }}`, function (res) {
-        if (!res || !res.ok || !res.offer) return;
-        const o = res.offer;
-        const dismissKey = 'mt-offer-dismissed:' + o.type + ':' + o.matchId + ':' + o.proposal.ts;
-        try { if (sessionStorage.getItem(dismissKey)) return; } catch (e) {}
+    const csrf = $('meta[name="csrf-token"]').attr('content');
+    const esc = v => $('<div>').text(v == null ? '' : v).html();
+    const toast = (ok, msg) => { if (typeof showDashToast === 'function' && msg) showDashToast(ok ? 'success' : 'error', msg); };
+    const seen = key => { try { return !!sessionStorage.getItem(key); } catch (e) { return false; } };
 
-        const esc = v => $('<div>').text(v == null ? '' : v).html();
+    $.get(`{{ route('dashboard.matches.pendingTimeOffer') }}`, function (res) {
+        if (!res || !res.ok) return;
+        let kind = null, o = null, key = null;
+        const order = [['offer', 'time-offer'], ['resultOffer', 'result-offer'], ['organizerTask', 'organizer-time-task'], ['timeTask', 'time-task'], ['resultTask', 'result-task']];
+        for (const [field, name] of order) {
+            const item = res[field];
+            if (!item) continue;
+            // the matches page already has the result button on every row
+            if (name === 'result-task' && location.pathname.indexOf('/dashboard/matches') === 0) continue;
+            const k = 'mt-popup-dismissed:' + name + ':' + item.type + ':' + item.matchId + (item.proposal ? ':' + item.proposal.ts : '');
+            if (seen(k)) continue;
+            kind = name; o = item; key = k;
+            break;
+        }
+        if (!o) return;
+
         const opp = o.opponent || {};
+        const players = o.host ? `<div class="mt-box"><div class="mt-offer"><span class="mt-offer__label">بازیکنان</span><span class="mt-offer__when"><strong>${esc(o.host)} - ${esc(o.guest)}</strong></span></div></div>` : '';
         const oppInner = `<img class="mt-avatar" src="${esc(opp.avatar)}" alt="" onerror="this.src='/assets/img/default.jpg'"><strong>${esc(opp.name)}</strong>`;
+        const opponent = !opp.name ? '' : `<div class="mt-opponent">
+                <span class="mt-opponent__role"><i class="mt-opponent__icon" aria-hidden="true"></i>${esc(opp.role)}</span>
+                ${opp.url ? `<a class="mt-opponent__player" href="${esc(opp.url)}">${oppInner}</a>` : `<span class="mt-opponent__player">${oppInner}</span>`}
+            </div>`;
+        const comp = `<a href="${esc(o.competition.url)}">${esc(o.competition.title)}</a>`;
+        const more = o.count > 1 ? `<p class="mt-lead">${esc(o.count - 1)} بازی دیگر هم منتظر شما است.</p>` : '';
+
+        let title, body;
+        if (kind === 'time-offer') {
+            title = 'پیشنهاد زمان بازی';
+            body = `<p class="mt-lead">حریف شما زمان زیر را برای شروع بازی ${comp} پیشنهاد داده است.</p>${opponent}
+                <div class="mt-box">
+                    <div class="mt-offer"><span class="mt-offer__label"><i class="mt-offer__icon" aria-hidden="true"></i>پیشنهاد حریف</span>
+                        <span class="mt-offer__when"><strong>${esc(o.proposal.long)}</strong><span class="mt-pill mt-pill--lg">${esc(o.proposal.time)}</span></span></div>
+                    <a class="mt-btn mt-btn--glass mt-btn--edit" href="${esc(o.matchesUrl)}">${o.canPropose ? 'پیشنهاد زمان دیگر' : 'درخواست تعیین زمان توسط برگزارکننده'}</a>
+                </div>
+                <button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-respond="time" data-decision="accept">تایید زمان پیشنهادی</button>`;
+        } else if (kind === 'result-offer') {
+            title = 'تایید نتیجه بازی';
+            body = `<p class="mt-lead">حریف شما نتیجه بازی ${comp} را ثبت کرده است. اگر درست است تایید کنید، در غیر این صورت اعتراض ثبت کنید.</p>${opponent}
+                <div class="mt-box"><div class="mt-offer"><span class="mt-offer__label">نتیجه ثبت‌شده</span>
+                    <span class="mt-offer__when"><strong>${esc(o.hostScore)} - ${esc(o.guestScore)}</strong></span></div></div>
+                <button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-respond="result" data-decision="accept">تایید نتیجه</button>
+                <button type="button" class="mt-btn mt-btn--glass" data-respond="result" data-decision="reject">رد نتیجه و ثبت اعتراض</button>`;
+        } else if (kind === 'organizer-time-task') {
+            title = 'تعیین زمان بازی توسط شما';
+            body = `<p class="mt-lead">بازیکنان بازی ${comp} در تعیین زمان به توافق نرسیدند و تعیین زمان به شما ارجاع شده است. زمان بازی را در صفحه مدیریت مسابقه تعیین کنید.</p>${players}${more}
+                <a class="mt-btn mt-btn--primary mt-btn--tick" href="${esc(o.matchesUrl)}">رفتن به مدیریت مسابقه</a>`;
+        } else if (kind === 'time-task') {
+            title = 'تعیین زمان بازی';
+            body = `<p class="mt-lead">زمان شروع بازی ${comp} هنوز مشخص نشده است. زمان مناسب خود را پیشنهاد دهید.</p>${opponent}${more}
+                <a class="mt-btn mt-btn--primary mt-btn--tick" href="${esc(o.matchesUrl)}">تعیین زمان</a>`;
+        } else {
+            title = 'ثبت نتیجه بازی';
+            body = `<p class="mt-lead">زمان بازی ${comp} گذشته و هنوز نتیجه‌ای ثبت نشده است. نتیجه را ثبت کنید.</p>${opponent}${more}
+                <a class="mt-btn mt-btn--primary mt-btn--tick" href="${esc(o.matchesUrl)}">ثبت نتیجه</a>`;
+        }
 
         const $overlay = $(`<div class="support-modal-overlay mt-overlay" aria-hidden="false">
             <div class="support-modal mt-modal" role="dialog" aria-modal="true" aria-labelledby="mt-offer-title">
                 <div class="support-modal__header">
-                    <h2 class="support-modal__title" id="mt-offer-title">پیشنهاد زمان بازی</h2>
+                    <h2 class="support-modal__title" id="mt-offer-title">${title}</h2>
                     <button type="button" class="support-modal__close" data-offer-close aria-label="بستن"></button>
                 </div>
-                <div class="support-modal__body mt-modal__body">
-                    <p class="mt-lead">حریف شما زمان زیر را برای شروع بازی <a href="${esc(o.competition.url)}">${esc(o.competition.title)}</a> پیشنهاد داده است.</p>
-                    <div class="mt-opponent">
-                        <span class="mt-opponent__role"><i class="mt-opponent__icon" aria-hidden="true"></i>${esc(opp.role)}</span>
-                        ${opp.url ? `<a class="mt-opponent__player" href="${esc(opp.url)}">${oppInner}</a>` : `<span class="mt-opponent__player">${oppInner}</span>`}
-                    </div>
-                    <div class="mt-box">
-                        <div class="mt-offer"><span class="mt-offer__label"><i class="mt-offer__icon" aria-hidden="true"></i>پیشنهاد حریف</span>
-                            <span class="mt-offer__when"><strong>${esc(o.proposal.long)}</strong><span class="mt-pill mt-pill--lg">${esc(o.proposal.time)}</span></span></div>
-                        <a class="mt-btn mt-btn--glass mt-btn--edit" href="${esc(o.matchesUrl)}">${o.canPropose ? 'پیشنهاد زمان دیگر' : 'درخواست تعیین زمان توسط برگزارکننده'}</a>
-                    </div>
-                    <button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-offer-accept>تایید زمان پیشنهادی</button>
-                </div>
+                <div class="support-modal__body mt-modal__body">${body}</div>
             </div></div>`).appendTo('body');
 
-        function close() {
-            try { sessionStorage.setItem(dismissKey, '1'); } catch (e) {}
+        function close(remember) {
+            if (remember !== false) { try { sessionStorage.setItem(key, '1'); } catch (e) {} }
             $overlay.removeClass('show');
             setTimeout(() => { $overlay.remove(); if (!$('.support-modal-overlay.show').length) $('body').removeClass('support-modal-open'); }, 200);
         }
-        $overlay.on('click', '[data-offer-close]', close);
+        $overlay.on('click', '[data-offer-close]', () => close());
         $overlay.on('mousedown', e => { if (e.target === $overlay[0]) close(); });
 
-        $overlay.on('click', '[data-offer-accept]', function () {
-            const $btn = $(this).prop('disabled', true);
+        $overlay.on('click', '[data-respond]', function () {
+            const $btn = $(this);
+            $overlay.find('[data-respond]').prop('disabled', true);
             $.post(`{{ route('dashboard.matches.respond') }}`, {
-                _token: $('meta[name="csrf-token"]').attr('content'),
-                kind: 'time', decision: 'accept', match_id: o.matchId, type: o.type
+                _token: csrf, kind: $btn.data('respond'), decision: $btn.data('decision'), match_id: o.matchId, type: o.type
             }).done(function (r) {
-                if (typeof showDashToast === 'function') showDashToast(r.ok ? 'success' : 'error', r.msg);
-                if (r.ok) close(); else $btn.prop('disabled', false);
+                toast(r.ok, r.msg);
+                if (!r.ok) { $overlay.find('[data-respond]').prop('disabled', false); return; }
+                if (r.redirect) { location.href = r.redirect; return; }
+                close(false);
             }).fail(function () {
-                if (typeof showDashToast === 'function') showDashToast('error', 'مشکلی پیش آمد');
-                $btn.prop('disabled', false);
+                toast(false, 'مشکلی پیش آمد');
+                $overlay.find('[data-respond]').prop('disabled', false);
             });
         });
 

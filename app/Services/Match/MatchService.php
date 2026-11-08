@@ -46,8 +46,9 @@ class MatchService
     }
     private function userMatches($type, User $user)
     {
-        // an empty id list would match every row, so look for an id that cannot exist
-        $participantIds = $user->participations()->pluck('id')->whenEmpty(fn ($ids) => $ids->push(0));
+        // an empty id list would match every row, so look for an id that cannot exist;
+        // it must be a string: MySQL casts uuids to 0 when comparing with an int
+        $participantIds = $user->participations()->pluck('id')->whenEmpty(fn ($ids) => $ids->push('no-participation'));
         $type           = $type == 0 ? 1 : $type;
         $matches        = $this->ListOfMatchesWithParticipationIds($type, $participantIds);
         if (empty($matches)) {

@@ -155,7 +155,7 @@
 
                 <!-- Right Side: Text Content -->
                 <div class="col-lg-6 text-white text-lg-start text-center order-2 order-lg-1">
-                    <h1 id="tournament-title" class="mb-3">
+                    <h1 id="tournament-title" class="mb-3" title="{{ $competitions->first()?->title }}">
                         {{ $competitions->first()?->title ?? 'عنوان مسابقه' }}
                     </h1>
                     <div class="d-flex justify-content-lg-start justify-content-center">

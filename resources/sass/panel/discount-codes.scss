@@ -21,7 +21,7 @@
 	padding: 0 16px;
 	border: 0;
 	border-radius: 12px;
-	background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
+	background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
 	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.16), 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
 	color: #FFFFFF;
 	font-family: inherit;
@@ -287,11 +287,26 @@
 	}
 }
 
-@media (max-width: 575.98px) {
-	.mycomp__create {
-		width: 40px;
-		padding: 0;
+/* Mobile: filters are always visible (no menu toggle) and the create button
+   sits on its own full-width row under the title */
+@media (max-width: 767.98px) {
+	.mycomp--codes {
+		.mycomp__filter-toggle { display: none; }
 
-		span:last-child { display: none; }
+		.mycomp__title {
+			height: auto;
+			flex-wrap: wrap;
+			row-gap: 8px;
+		}
+
+		.mycomp__title-left { display: contents; }
+
+		.mycomp__create {
+			order: 3;
+			flex: 1 0 100%;
+			width: 100%;
+		}
+
+		.mycomp__top { display: flex; }
 	}
 }

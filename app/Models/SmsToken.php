@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Session;
 
 class SmsToken extends Model
 {
+    private const Number_of_allow_Sent_Token = 3;
+
     protected $table   = 'sms_token';
     public $timestamps = true;
 
@@ -36,7 +38,7 @@ class SmsToken extends Model
     public function store_token($number, $token)
     {
         $this->token      = $token;
-        $this->user_phone = (int) $number;
+        $this->user_phone = filter_var($number, FILTER_VALIDATE_EMAIL) ? $number : (int) $number;
 
         $this->remove_expired_times();
 

@@ -704,15 +704,12 @@
         }
 
         body.light-mode .prize-number {
-            font-size: 30px;
-            line-height: 38px;
             background: linear-gradient(180deg, #000000 0%, #e5990b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         body.light-mode .prize-currency {
-            font-size: 11px;
             color: #414651;
         }
 
@@ -1115,9 +1112,10 @@
             .grid-stats-bar .trn-stat-item:nth-child(1) { order: 4; }
             .grid-stats-bar .trn-stat-item:nth-child(2) { order: 5; }
             .grid-stats-bar .trn-stat-item:nth-child(3) { order: 6; }
-            .grid-stats-bar .trn-stat-item:nth-child(4) { order: 1; }
-            .grid-stats-bar .trn-stat-item:nth-child(5) { order: 2; }
-            .grid-stats-bar .trn-stat-item:nth-child(6) { order: 3; }
+            .grid-stats-bar .trn-stat-item:nth-child(4) { order: 7; }
+            .grid-stats-bar .trn-stat-item:nth-child(5) { order: 1; }
+            .grid-stats-bar .trn-stat-item:nth-child(6) { order: 2; }
+            .grid-stats-bar .trn-stat-item:nth-child(7) { order: 3; }
         }
 
         /* ===== In-person location tag ===== */
@@ -1501,6 +1499,13 @@
                     <span class="trn-stat-lbl">
                         <img src="{{ asset('assets/img/icons/stat-game.svg') }}" width="12" height="12" alt="">
                         بازی
+                    </span>
+                </div>
+                <div class="trn-stat-item">
+                    <span class="trn-stat-val">{{ count($consoles) > 0 ? $consoles->map(fn ($console) => $console->name('fa'))->implode('، ') : 'نامشخص' }}</span>
+                    <span class="trn-stat-lbl">
+                        <img src="{{ asset('assets/img/icons/stat-game.svg') }}" width="12" height="12" alt="">
+                        پلتفرم
                     </span>
                 </div>
                 <div class="trn-stat-item trn-stat-item--pad">

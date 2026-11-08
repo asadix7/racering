@@ -2253,6 +2253,10 @@
         background-clip: text;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
+        /* one line for every slide, so the hero block (and the prize card centred next to it) keeps its height */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
 
     .small-desc {
@@ -2263,6 +2267,7 @@
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
+        min-height: 48px; /* always reserve both lines */
 
         color: #DEDEDE;
         font-style: normal;
@@ -2540,6 +2545,7 @@
         align-items: center;
         direction: ltr;
         flex-direction: row-reverse;
+        min-height: 38px; /* keeps the row height when a tournament has no participants yet */
     }
 
     .avatar-item-wrap {

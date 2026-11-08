@@ -1103,7 +1103,15 @@ const FILE_ACCEPT = {
 };
 
 function showChatError(msg) {
-    showDashToast('error', msg);
+    // The /chats page does not load global-scripts, so showDashToast may be missing
+    if (typeof showDashToast === "function") {
+        showDashToast('error', msg);
+        return;
+    }
+    const $t = $('<div class="dash-toast dash-toast--error"><span class="dash-toast__icon" style="background:#ef4444">✕</span><span class="dash-toast__msg"></span></div>').appendTo('body');
+    $t.find('.dash-toast__msg').text(msg);
+    setTimeout(() => $t.addClass('show'), 10);
+    setTimeout(() => { $t.removeClass('show'); setTimeout(() => $t.remove(), 300); }, 8000);
 }
 
 function validateFileBeforeSend(file, type) {

@@ -85,6 +85,15 @@
 
 <div class="dashboard-chat-panel" id="dashboard-chat-panel">
 
+    {{-- Drag overlay --}}
+    <div class="panel-drop-overlay" id="panel-drop-overlay" style="display:none;">
+        <div class="panel-drop-overlay__inner">
+            <i class="icon-cloud-upload"></i>
+            <span>فایل را اینجا رها کنید</span>
+        </div>
+    </div>
+
+
     {{-- Header: messages state (Figma: 4471-232011 / 4471-232691) --}}
     <div class="dcp-header dcp-header--msgs" id="dcp-header-msgs" style="display:none;">
         {{-- 1. Caret-down: minimize/close the chat panel --}}
@@ -136,13 +145,6 @@
 
     {{-- Form (only visible in messages view) --}}
     <div class="dashboard-chat-panel__form" id="panel-chat-form-wrap" style="display:none;">
-        {{-- Drag overlay --}}
-        <div class="panel-drop-overlay" id="panel-drop-overlay" style="display:none;">
-            <div class="panel-drop-overlay__inner">
-                <i class="icon-cloud-upload"></i>
-                <span>فایل را اینجا رها کنید</span>
-            </div>
-        </div>
         <form id="panel-chat-form" autocomplete="off" enctype="multipart/form-data">
             @csrf
             <input type="hidden" id="panel-chat-id" value="">
@@ -311,7 +313,7 @@
         document: '.pdf,.doc,.docx,.gz,.zip,.rar,.7z,.ppt,.pptx,.svg,.tar,.txt,.csv'
     };
 
-    var FILE_LIMITS = { photo: 10, video: 50, audio: 20, document: 30 }; // MB
+    var FILE_LIMITS = { photo: 20, video: 20, audio: 20, document: 20 }; // MB (same as the server)
 
     // ── Helpers ──────────────────────────────────────────────────────────────
     function escHtml(v) { return $('<div>').text(v || '').html(); }
@@ -334,9 +336,32 @@
     }
 
     function validateFile(file, type) {
-        var limit = (FILE_LIMITS[type] || 30) * 1024 * 1024;
-        if (file.size > limit) return 'حجم فایل بیش از حد مجاز است (' + (FILE_LIMITS[type] || 30) + ' MB)';
+        var limit = (FILE_LIMITS[type] || 20) * 1024 * 1024;
+        if (file.size > limit) return 'حجم فایل بیش از حد مجاز است (' + (FILE_LIMITS[type] || 20) + ' MB)';
         return null;
+    }
+
+    function panelToast(msg) {
+        if (typeof showDashToast === 'function') showDashToast('error', msg); else alert(msg);
+    }
+
+    function panelUploadError(xhr, res) {
+        if (xhr.status === 413) return 'حجم فایل بیش از حد مجاز سرور است';
+        var bag = res && (res.msg || res.message);
+        if (typeof bag === 'string') return bag;
+        if (bag && typeof bag === 'object') {
+            var all = [].concat.apply([], Object.keys(bag).map(function(k){ return bag[k]; }));
+            if (all.length) {
+                return all.map(function(m) {
+                    m = String(m);
+                    if (/max|greater/.test(m)) return 'حجم فایل بیش از ۲۰ مگابایت است';
+                    if (/mimes|mime/.test(m)) return 'فرمت فایل پشتیبانی نمی‌شود';
+                    return m;
+                }).join(' — ');
+            }
+        }
+        if (xhr.status >= 500) return 'خطای سرور — لطفاً دوباره امتحان کنید';
+        return 'ارسال فایل با خطا مواجه شد';
     }
 
     function normalizeAvatarUrl(url) {
@@ -492,7 +517,7 @@
     function sendPanelFile(file, type) {
         if (!panelChatId) return;
         var err = validateFile(file, type);
-        if (err) { alert(err); return; }
+        if (err) { panelToast(err); return; }
 
         var pendingId = newPendingId();
         appendToHistory(buildPendingBubble(pendingId, file, type));
@@ -525,11 +550,15 @@
                     loadChatSidebarList();
                 } else {
                     $p.remove();
+                    panelToast(panelUploadError(xhr, res));
                 }
-            } catch(e) { $p.remove(); }
+            } catch(e) {
+                $p.remove();
+                panelToast(panelUploadError(xhr, null));
+            }
         };
 
-        xhr.onerror = function() { panelActiveXhr = null; $('#' + pendingId).remove(); };
+        xhr.onerror = function() { panelActiveXhr = null; $('#' + pendingId).remove(); panelToast('اتصال به سرور برقرار نشد'); };
         xhr.send(fd);
     }
 
@@ -614,22 +643,33 @@
         }
     });
 
-    // ── Drag & drop onto chat history ─────────────────────────────────────────
+    // ── Drag & drop onto the whole chat panel ─────────────────────────────────
+    // The overlay ignores the pointer, so dragenter/dragleave only fire for the
+    // panel's own children and the counter stays balanced (no flicker / jump).
     var dragCounter = 0;
-    $(document).on('dragenter', '#panel-chat-messages-view, #panel-history-body', function(e) {
-        e.preventDefault(); e.stopPropagation();
+    function hasFiles(e) {
+        var dt = e.originalEvent && e.originalEvent.dataTransfer;
+        return !!dt && Array.prototype.indexOf.call(dt.types || [], 'Files') !== -1;
+    }
+    function canDrop() { return !!panelChatId && $('#panel-chat-messages-view').is(':visible'); }
+    $(document).on('dragenter', '#dashboard-chat-panel', function(e) {
+        if (!hasFiles(e) || !canDrop()) return;
+        e.preventDefault();
         dragCounter++;
         $('#panel-drop-overlay').show();
-    }).on('dragleave', '#panel-chat-messages-view, #panel-history-body', function(e) {
-        e.preventDefault(); e.stopPropagation();
+    }).on('dragleave', '#dashboard-chat-panel', function(e) {
+        if (!hasFiles(e)) return;
         dragCounter--;
         if (dragCounter <= 0) { dragCounter = 0; $('#panel-drop-overlay').hide(); }
-    }).on('dragover', '#panel-chat-messages-view, #panel-history-body', function(e) {
-        e.preventDefault(); e.stopPropagation();
-    }).on('drop', '#panel-chat-messages-view, #panel-history-body', function(e) {
-        e.preventDefault(); e.stopPropagation();
+    }).on('dragover', '#dashboard-chat-panel', function(e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+    }).on('drop', '#dashboard-chat-panel', function(e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
         dragCounter = 0;
         $('#panel-drop-overlay').hide();
+        if (!canDrop()) return;
         var dt = e.originalEvent.dataTransfer;
         var file = dt && dt.files && dt.files[0] ? dt.files[0] : null;
         if (!file) return;

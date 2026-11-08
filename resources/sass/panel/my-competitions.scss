@@ -826,12 +826,11 @@ body.light-mode .mycomp__toggle.is-active {
 	}
 
 	.mycomp__stats {
-		flex: 1 1 0;
+		flex: 1 1 340px;
 		min-width: 340px;
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
-		min-width: 0;
 		border-radius: 16px;
 		background: var(--glass-bg);
 	}
@@ -1052,8 +1051,10 @@ body.light-mode .mycomp__toggle.is-active {
 		align-items: flex-start;
 	}
 
-	/* Date and time lines are left-aligned under each other in the design */
-	.mycomp__row .mycomp__cell--date .mycomp__stack { align-items: flex-end; }
+	/* Time column: title and content (icon + date/time lines) are centered */
+	.mycomp__head .mycomp__cell--date,
+	.mycomp__row .mycomp__cell--date { justify-content: center; }
+	.mycomp__row .mycomp__cell--date .mycomp__stack { align-items: center; }
 
 	.mycomp__prize-value { color: var(--mc-prize); }
 	.mycomp__prize-unit  { color: var(--more-color); }
@@ -1174,11 +1175,6 @@ body:not(.light-mode) .mycomp--created {
 /* Light: the stats strip is a solid grey in the design (glass-bg is white there) */
 body.light-mode .mycomp--created .mycomp__stats {
 	background: #EBEBEC;
-}
-
-/* Light: "تومان" aligns to the left of the prize value in the design */
-body.light-mode .mycomp--created .mycomp__prize-unit {
-	align-self: flex-end;
 }
 
 /* Mobile — game cards instead of the table */

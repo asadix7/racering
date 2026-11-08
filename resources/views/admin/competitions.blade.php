@@ -121,13 +121,13 @@
 
                                         <div class="filter-group mr-3">
                                             <label>از تاریخ </label>
-                                            <input class="form-control fc-datepicker hasDatepicker2"
+                                            <input class="form-control fc-datepicker hasDatepicker2 allow-past-dates"
                                                    value="{{$requestData->get('from')}}" placeholder="ماه / روز / سال"
                                                    name="from" type="text" id="dp1695380339021">
                                         </div>
                                         <div class="filter-group mr-3">
                                             <label>تا تاریخ </label>
-                                            <input class="form-control fc-datepicker hasDatepicker2" placeholder="ماه / روز / سال"
+                                            <input class="form-control fc-datepicker hasDatepicker2 allow-past-dates" placeholder="ماه / روز / سال"
                                                    name="to"  value="{{$requestData->get('to') }}"
                                                    type="text" id="dp1695380339021">
                                         </div>

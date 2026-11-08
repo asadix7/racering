@@ -286,6 +286,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const capacity       = activeSlide.getAttribute('data-capacity');
         const avatarsJson    = activeSlide.getAttribute('data-avatars');
         tournamentTitle.innerText = title;
+        tournamentTitle.title     = title;
         tournamentDesc.innerHTML  = desc;
         prizeAmount.innerText     = prize;
         tournamentDate.innerText  = date;

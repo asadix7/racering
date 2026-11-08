@@ -433,6 +433,13 @@
             background-color: #00b442;
             box-shadow: 0 0 8px #00b442;
             animation: pulse-online 1.8s infinite;
+            font-size: 0;
+            line-height: 0;
+            color: transparent;
+
+            &::before {
+                content: none;
+            }
         }
     }
 
