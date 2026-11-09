@@ -1011,6 +1011,20 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
     &.disabled, &:disabled { opacity: .4; pointer-events: none; }
 }
 
+.mgt-row-dispute {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    color: #FF4D4F;
+    white-space: nowrap;
+    text-decoration: none;
+
+    &:hover, &:focus-visible { color: #FF4D4F; text-decoration: underline; outline: none; }
+}
+
 .mgt-icon-btn {
     display: inline-flex;
     align-items: center;
@@ -1026,6 +1040,17 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
     img { width: 16px; height: 16px; }
     body.light-mode & img { filter: invert(1); }
     &:hover { background: rgba(255, 255, 255, 0.16); }
+    // text variant: makes "end time of this stage" an obvious, labelled action
+    &--label {
+        width: auto;
+        gap: 6px;
+        padding: 0 12px;
+        color: inherit;
+        font-size: 13px;
+        font-weight: 450;
+        line-height: 20px;
+        white-space: nowrap;
+    }
 }
 
 // ── Stage container ──
@@ -1169,6 +1194,29 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
         padding: 6.5px 10.5px;
         border: 1.5px solid #00B442;
         background: rgba(31, 142, 57, 0.2);
+    }
+}
+
+// Repeat of the stage action buttons at the bottom of the stage
+.mgt-stage__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--mgt-border);
+}
+
+// League weeks: wrap onto several rows (no horizontal scroll) and colour by state —
+// grey = results registered, red = still open, green = the selected week.
+.mgt-chips--weeks {
+    flex-wrap: wrap;
+    overflow-x: visible;
+
+    .mgt-chipcard {
+        &.is-done { border-color: #717680; background: rgba(113, 118, 128, 0.16); strong, span { color: #717680; } }
+        &.is-open { border-color: #F10039; background: rgba(241, 0, 57, 0.08); }
+        &.is-active { border-color: #00B442; background: rgba(31, 142, 57, 0.2); strong, span { color: var(--mgt-text); } }
     }
 }
 
@@ -1848,7 +1896,7 @@ body.mgt-layout .overlay .box-div:has(.mgt-result__vs) { width: 714px; }
             &:checked { border-color: #00B442; background: #00B442 url('/assets/img/icons/dl-check-big.svg') center / 12px no-repeat; }
         }
     }
-    &__note { margin: -16px 0 0; color: #F1C900; font-size: 12px; line-height: 19px; }
+    &__note { margin: -16px 0 0; color: #F1C900; font-size: 12px; line-height: 19px; body.light-mode & { color: #B54708; } }
 }
 
 // card modal: shuffle / new-step confirm reuse dash-modal--mgt; grouping success (Figma 5419:210832)

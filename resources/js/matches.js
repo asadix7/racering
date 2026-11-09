@@ -78,6 +78,12 @@ $(function () {
         if (row.result.mode === 'action') return '<button type="button" class="mt-action" data-result="' + index + '">تعیین نتیجه</button>';
         if (row.result.mode === 'confirm') return '<button type="button" class="mt-action mt-action--confirm" data-confirm-result="' + index + '">تایید نتیجه</button>';
         if (row.result.mode === 'waiting') return '<span class="mt-muted mt-waiting">در انتظار تایید حریف</span>';
+        if (row.result.mode === 'dispute') return '<a class="mt-action mt-action--confirm" href="' + esc(row.result.url) + '">ثبت اعتراض</a>';
+        if (row.result.mode === 'disputed') {
+            return row.result.url
+                ? '<a class="mt-action mt-action--danger" href="' + esc(row.result.url) + '">مشاهده اعتراض</a>'
+                : '<span class="mt-muted mt-waiting">نتیجه در حال بررسی</span>';
+        }
         if (row.result.mode === 'winner') return winner(row.result.name);
         return '<span class="mt-muted">-</span>';
     }
@@ -170,10 +176,17 @@ $(function () {
     }
 
     // ── Type tabs / pagination / search ──
-    var $switch = $card.find('.cmp-switch');
+    var $switch = $card.find('.cmp-switch:not(.mt-status)');
     $switch.on('click', '.cmp-switch__item', function () {
         $(this).addClass('is-active').siblings().removeClass('is-active');
         state.type = +$(this).data('type');
+        state.page = 1;
+        load();
+    });
+
+    $card.on('click', '.mt-status .cmp-switch__item', function () {
+        $(this).addClass('is-active').siblings().removeClass('is-active');
+        state.status = +$(this).data('status');
         state.page = 1;
         load();
     });

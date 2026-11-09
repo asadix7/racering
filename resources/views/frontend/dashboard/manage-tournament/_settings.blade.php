@@ -335,6 +335,7 @@
 
     <div class="ct-divider"></div>
 
+    @unless($competition->is_fake)
     {{-- ── محدودیت ثبت نام ── --}}
     <div class="ct-group">
         <span class="ct-heading">محدودیت ثبت نام برای کاربران</span>
@@ -390,6 +391,7 @@
     </div>
 
     <div class="ct-divider"></div>
+    @endunless
 
     {{-- ── مسابقه خصوصی ── --}}
     <div class="ct-group">
@@ -401,7 +403,7 @@
     </div>
 
     <div class="mgt-form__footer">
-        @if($allowSentSMSToParticipants)
+        @if($allowSentSMSToParticipants && !$competition->is_fake)
             <label class="ct-check">
                 <input type="checkbox" name="want_send_sms" value="1" {{ old('want_send_sms', $competition->want_send_sms) ? 'checked' : '' }}>
                 <span>مایل به ارسال پیامک به شرکت کننده و کسر آن از حسابم هستم</span>

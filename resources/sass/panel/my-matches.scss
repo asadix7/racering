@@ -25,6 +25,28 @@ body.light-mode .mt-overlay {
 .mt-mobile { display: none; }
 .mt-muted { color: var(--st-muted); font-size: 14px; }
 
+// ── Status filter (pending schedule / pending result / finished) ──
+.mt-status {
+    align-self: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar { display: none; }
+}
+
+@media (max-width: 768px) {
+    // unlike the type tabs, the status filter stays visible (not behind the menu button)
+    .cmp-card .cmp-switch.mt-status {
+        display: flex;
+        flex-wrap: nowrap;
+        align-self: stretch;
+        height: 42px;
+    }
+
+    .mt-status .cmp-switch__item { height: 100%; flex: 0 0 auto; }
+}
+
 // ── Table ──
 .mt-table {
     &__row { padding: 16px 8px; }

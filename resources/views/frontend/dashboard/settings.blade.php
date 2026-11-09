@@ -270,6 +270,9 @@
                 <div class="acs-body">
                     <section class="acs-section acs-section--dense">
                         <h2 class="acs-section__title">احراز هویت</h2>
+                        @error('phone')
+                            <p class="acs-field__note acs-field__note--error">{{ $message }}</p>
+                        @enderror
                         <div class="acs-row">
                             @include('frontend.dashboard.partials.acs-text-field', ['label' => 'نام', 'name' => 'first_name', 'value' => old('first_name', $user->fname), 'locked' => $user->identified(), 'lg' => true])
                             @include('frontend.dashboard.partials.acs-text-field', ['label' => 'نام خانوادگی', 'name' => 'last_name', 'value' => old('last_name', $user->lname), 'locked' => $user->identified(), 'lg' => true])

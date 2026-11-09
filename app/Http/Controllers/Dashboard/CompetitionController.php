@@ -173,7 +173,7 @@ protected Options $options;
                     'date'      => verta($competition->created_at)->format('Y/n/j'),
                     'time'      => verta($competition->created_at)->format('H:i'),
                     'isOnline'  => (bool) $competition->is_online,
-                    'status'    => config("app.competitionStatuses.{$status}"),
+                    'status'    => $competition->displayStatus(),
                     'approval'  => $competition->isDraft() ? null : [
                         'id'          => (int) $competition->approval_status,
                         'name'        => $competition->approvalLabel(),
@@ -199,7 +199,7 @@ protected Options $options;
 
         ]);
     }
-    public function createCustomCompetitions($tournamentType)
+    public function createCustomCompetitions($tournamentType, ?Competition $draft = null)
     {
         if (!$this->canCreateThisType($tournamentType)) {
             return redirect()->route('dashboard.competitions.create')
@@ -207,7 +207,7 @@ protected Options $options;
         }
 
 
-        if (!$this->competitionService->canCreateMoreCompetitions()) {
+        if (!$draft && !$this->competitionService->canCreateMoreCompetitions()) {
             $maxCount = $this->competitionService->getMaxCompetitionsCanCreate();
             return redirect()->route('dashboard.competitions.create')
                 ->with(['error' => "تعداد مجاز برای ایجاد مسابقه در ماه $maxCount میباشد "]);
@@ -242,7 +242,69 @@ protected Options $options;
 
             'maxAwards' => self::MAX_NUMBERS_OF_AWARDS,
             'commission' => $commission,
+            'draft'      => $draft,
         ]);
+    }
+
+    /**
+     * Re-opens a saved draft in the (new) create form with its stored values pre-filled.
+     * Submitting that form creates the competition and removes the draft (see "draft" hidden input).
+     */
+    private function editDraftInCreateForm(Competition $competition)
+    {
+        $restriction = $competition->restrictions()->first();
+        $prizes      = $competition->prizes()->value ?? null;
+        $chances     = $competition->retryChances()->value ?? null;
+        $prizes      = $prizes ? array_map(fn ($p) => is_object($p) ? $p->amount : (is_array($p) ? ($p['amount'] ?? '') : $p), (array) json_decode($prizes)) : [];
+        $chances     = $chances ? (array) json_decode($chances) : [];
+        $isPresence  = $competition->is_online == 0;
+        $location    = $isPresence ? [
+            'latitude'  => optional($competition->meta()->firstWhere(['key' => 'latitude']))->value,
+            'longitude' => optional($competition->meta()->firstWhere(['key' => 'longitude']))->value,
+        ] : [];
+        $group = $this->competitionService->getDependencies()->getWinnerRulesManager()->getGroupCompetitionData($competition);
+
+        $input = [
+            'title'                 => $competition->title,
+            'slug'                  => $competition->slug,
+            'description'           => $competition->content,
+            'rules'                 => $competition->rules(),
+            'game_id'               => $competition->game_id,
+            'platforms'             => $competition->consoles()->pluck('consoles.id')->all(),
+            'capacity'              => $competition->capacity,
+            'entry_price'           => $competition->entry_price,
+            'elimination_mode'      => $competition->elimination_mode,
+            'third_place'           => (int) $competition->third_place,
+            'start_at'              => $competition->start_at ? $competition->timestamp() : '',
+            'registration_deadline' => $competition->registration_deadline ? \Carbon\Carbon::parse($competition->registration_deadline)->timestamp : '',
+            'is_presence'           => $isPresence ? 1 : 0,
+            'address'               => $competition->address,
+            'province'              => $competition->province_id,
+            'city'                  => $competition->city_id,
+            'latitude'              => $location['latitude'] ?? null,
+            'longitude'             => $location['longitude'] ?? null,
+            'is_private'            => $competition->is_public ? 0 : 1,
+            'want_send_sms'         => (int) $competition->want_send_sms,
+            'awards'                => $prizes ?: ['', ''],
+            'hasRetryChances'       => $chances ? 1 : 0,
+            'retryChances'          => $chances ?: [''],
+            'have_restrictions'     => $restriction ? 1 : 0,
+            'restric_province'      => $restriction->province ?? null,
+            'restric_city'          => $restriction->city ?? null,
+            'gender'                => $restriction->gender ?? 0,
+            'min_age'               => $restriction->min_age ?? null,
+            'max_age'               => $restriction->max_age ?? null,
+            'ranking_from'          => $restriction->ranking_from ?? null,
+            'ranking_to'            => $restriction->ranking_to ?? null,
+        ];
+        foreach (['count_of_group', 'count_of_each_group_members', 'count_of_each_group_goNext'] as $key) {
+            if (is_array($group) && isset($group[$key])) {
+                $input[$key] = $group[$key];
+            }
+        }
+        request()->session()->flashInput(array_filter($input, fn ($v) => !is_null($v)));
+
+        return $this->createCustomCompetitions($this->competitionService->competitionTypesToSlug($competition->type), $competition);
     }
 
 
@@ -357,6 +419,10 @@ protected Options $options;
         });
 
 
+        if ($competition->publish == 0) {
+            return $this->editDraftInCreateForm($competition);
+        }
+
         $view         = $competition->publish == 0 ? "frontend.dashboard.draft-tournament" : "frontend.dashboard.edit-tournament";
         $retryChances = $competition->retryChances()->value ?? [];
         if ($retryChances) {
@@ -454,7 +520,10 @@ protected Options $options;
             'allowSentSMSToParticipants' => $this->competitionService->getAllowSentSMSToParticipants(),
             'maxChances'                 => self::MAX_RETRIES,
             'maxAwards'                  => self::MAX_NUMBERS_OF_AWARDS,
-//            'fakeMatches'                  => FakeMatch::where('competition_id',$competition_id)->get()->groupBy("step")->sortKeys(),
+            // only unofficial competitions use fake matches (and the table may not exist on every environment)
+            'fakeMatches'                => ($competition->is_fake && \Illuminate\Support\Facades\Schema::hasTable('fake_matches'))
+                ? FakeMatch::where('competition_id', $competition->id)->get()->groupBy('step')->sortKeys()
+                : collect(),
         ]);
     }
 

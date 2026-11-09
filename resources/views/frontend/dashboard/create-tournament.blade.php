@@ -7,7 +7,7 @@
 @endsection
 @section('content')
     @php
-        $isFake   = request('fake') == 'yes';
+        $isFake   = isset($draft) && $draft ? (bool) $draft->is_fake : request('fake') == 'yes';
         $sInfo    = 2;
         $sSetting = 3;
         $sAwards  = $isFake ? null : 4;
@@ -26,6 +26,9 @@
         <input type="hidden" name="game_type" value="{{ $type_id }}">
         <input type="hidden" name="is_fake" value="{{ $isFake ? 1 : 0 }}">
         <input type="hidden" name="publish" value="1" id="set_draft_type">
+        @if(!empty($draft))
+            <input type="hidden" name="draft" value="{{ $draft->id }}">
+        @endif
 
         @include('frontend.dashboard.create-tournament._head', [
             'current' => $sInfo, 'fake' => $isFake, 'backUrl' => route('dashboard.competitions.create'),
@@ -326,6 +329,7 @@
 
             <div class="ct-divider"></div>
 
+            @unless($isFake)
             @php $restricted = (string) old('have_restrictions', '0'); @endphp
             <div class="ct-group">
                 <span class="ct-label">محدودیت ثبت نام برای کاربران</span>
@@ -406,6 +410,7 @@
             </div>
 
             <div class="ct-divider"></div>
+            @endunless
 
             @php $private = (string) old('is_private', '0'); @endphp
             <div class="ct-group">
@@ -416,7 +421,7 @@
                 </div>
             </div>
 
-            @if($allowSentSMSToParticipants)
+            @if($allowSentSMSToParticipants && !$isFake)
                 @php $sms = (string) old('want_send_sms', '0'); @endphp
                 <div class="ct-group">
                     <span class="ct-label">مایل به ارسال پیامک به شرکت کننده و کسر آن از حسابم هستم</span>

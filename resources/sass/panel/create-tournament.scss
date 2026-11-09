@@ -7,6 +7,8 @@
 body.ct-layout .dashboard-sidebar-wrapper,
 body.ct-layout .dashboard-sidebar-left { display: none; }
 body.ct-layout .panel-body { width: 100%; max-width: 100%; }
+// let the platforms dropdown near the card bottom escape the panel column
+body.ct-layout .panel-body:has(> .ct) { overflow: visible; }
 
 // .mgt: manage-tournament settings tab reuses these fields
 .ct,

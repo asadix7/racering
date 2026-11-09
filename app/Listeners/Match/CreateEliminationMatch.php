@@ -217,6 +217,7 @@ class CreateEliminationMatch
         }
 
         $competition->matches()->insert($matchData);
+        $competition->autoResolveByes();
         //dd($groups,$matchData);
 
        // $this->fixNullMatches($competition);

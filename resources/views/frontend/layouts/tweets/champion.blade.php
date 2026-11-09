@@ -23,28 +23,28 @@
         <div class="champion-post__stats">
             <div class="champion-post__stat toggleLikeEvent {{ has_like($tweet, 'active', 'like') }}" data-type="{{ $tweet->getMorphClass() }}" data-id="{{ $tweet->id }}">
                 <img src="{{ asset('assets/img/icons/post-like.svg') }}" alt="">
-                <span><em class="counter">{{ $likeCount }}</em> نفر پسندیدن</span>
+                <span><em class="counter like-count">{{ $likeCount }}</em> نفر پسندیدن</span>
             </div>
             <div class="champion-post__stat toggleDislikeEvent {{ has_like($tweet, 'active', 'dislike') }}" data-type="{{ $tweet->getMorphClass() }}" data-id="{{ $tweet->id }}">
                 <img src="{{ asset('assets/img/icons/post-dislike.svg') }}" alt="">
-                <span>دیسلایک <em class="counter">{{ $dislikeCount }}</em></span>
+                <span>دیسلایک <em class="counter dislike-count">{{ $dislikeCount }}</em></span>
             </div>
-            <div class="champion-post__stat reply-to-tweet">
+            <a href="{{ route('dashboard.tweets.show', $tweet->id) }}" class="champion-post__stat reply-to-tweet">
                 <img src="{{ asset('assets/img/icons/post-comment.svg') }}" alt="">
                 <span>{{ $commentCount }} کامنت</span>
-            </div>
-            <div class="champion-post__stat">
+            </a>
+            <div class="champion-post__stat repost-btn-trigger" data-post-id="{{ $tweet->id }}">
                 <img src="{{ asset('assets/img/icons/post-repost.svg') }}" alt="">
-                <span>{{ $repostCount }} بازنشر</span>
+                <span><em class="repost-count">{{ $repostCount }}</em> بازنشر</span>
             </div>
         </div>
 
         <div class="champion-post__actions">
-            <button type="button" class="champion-post__icon-btn attachedComment" data-id="{{ $tweet->id }}" title="اشتراک‌گذاری">
-                <img src="{{ asset('assets/img/icons/post-share.svg') }}" alt="">
+            <button type="button" class="champion-post__icon-btn savePostBtn {{ has_like($tweet, 'active', 'save') }}" data-type="{{ $tweet->getMorphClass() }}" data-id="{{ $tweet->id }}" title="ذخیره">
+                <img class="champion-post__bookmark" src="{{ asset('assets/img/icons/post-bookmark.svg') }}" alt="">
             </button>
-            <button type="button" class="champion-post__icon-btn" title="ذخیره">
-                <img src="{{ asset('assets/img/icons/post-bookmark.svg') }}" alt="">
+            <button type="button" class="champion-post__icon-btn" onclick="sharePost('{{ route('dashboard.tweets.show', $tweet->id) }}','{{ addslashes($tweet->title) }}')" title="اشتراک‌گذاری">
+                <img src="{{ asset('assets/img/icons/post-share.svg') }}" alt="">
             </button>
         </div>
     </div>

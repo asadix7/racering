@@ -387,7 +387,7 @@ class TicketController extends Controller
         $recipients = collect([$complaint->competition->user, $complaint->competitor])
             ->filter()->unique('id')->reject(fn ($u) => $u->id === $this->user->id);
         try {
-            Notification::send($recipients, new TicketSavedAnnouncement($announcement, $ticket, true));
+            Notification::send($recipients, new TicketSavedAnnouncement($announcement, $ticket, true, true));
         } catch (\Throwable $e) {
             report($e);
         }

@@ -136,7 +136,12 @@ class StoreCompetitionRequest extends FormRequest
             'ranking_from'      => ['nullable', 'integer'],
             'ranking_to'        => ['nullable', 'integer'],
             'start_at'          => ['required', 'integer', new AfterNow()],
-            'registration_deadline'          => ['nullable', 'integer', new AfterNow()],
+            'registration_deadline'          => ['nullable', 'integer', new AfterNow(), function ($attribute, $value, $fail) {
+                $start = request()->input('start_at');
+                if ($start && (int) $value > (int) $start) {
+                    $fail('مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
+                }
+            }],
         ];
 
 
@@ -162,6 +167,7 @@ class StoreCompetitionRequest extends FormRequest
         return [
             'Acceptrules' => 'قوانین را مطالعه کردم و میپذیرم',
             'start_at'      => 'زمان شروع مسابقه ',
+            'registration_deadline' => 'مهلت ثبت نام',
             'want_send_sms' => 'مایل به ارسال پیامک ',
             'count_of_each_group_members' => 'تعداد شرکت کننده هرگروه',
         ];

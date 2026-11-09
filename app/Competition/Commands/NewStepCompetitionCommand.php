@@ -55,6 +55,17 @@ protected CompetitionService  $competitionService;
         $this->user = Auth()->user();
 
         if (!$competition->canMakeNewStep()) {
+            if ($competition->isLeague()) {
+                $blocking = \App\Models\Competition\Leauge\LeagueWeek::where('competition_id', $competition->id)
+                    ->whereHas('league_matches', fn ($q) => $q->whereNull('end_at'))
+                    ->orderBy('week')->first();
+                if ($blocking) {
+                    throw new \App\Exceptions\MatchOrderException(
+                        'تا زمانی که همه‌ی مسابقات هفته ' . $blocking->week . ' و هفته‌های بعد به پایان نرسیده، ثبت نهایی لیگ ممکن نیست. با تایید به هفته ' . $blocking->week . ' منتقل می‌شوید.',
+                        ['tab' => 'matches', 'week_id' => $blocking->id]
+                    );
+                }
+            }
             throw new Exception('شروط لازم (اتمام همه بازی ها) برای ثبت و وارد شدن به مرحله بعدی برقرار نیست ');
         }
 

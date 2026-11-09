@@ -364,17 +364,23 @@ body.light-mode .notif-footer-btn:hover {
 
 #desktopNotifPanel .notif-menu-list {
     gap: 16px;
-    width: 100%;
     max-height: 506px;
-    padding-left: 12px;
+    /* Extra 8px of room around the items so the hover box can extend evenly
+       past the text without being clipped by the scroll container. */
+    width: calc(100% + 16px);
+    margin: -8px;
+    padding: 8px 8px 8px 20px;
     scrollbar-gutter: stable;
 }
 
 #desktopNotifPanel .notif-menu-item {
-    width: 100%;
+    /* Text stays where the design puts it; the hover background is padded
+       equally on every side via padding + matching negative margin. */
+    width: calc(100% + 16px);
+    margin: -8px;
     gap: 8px;
-    padding: 0;
-    border-radius: 18px;
+    padding: 8px;
+    border-radius: 12px;
 }
 
 #desktopNotifPanel .notif-item-title {

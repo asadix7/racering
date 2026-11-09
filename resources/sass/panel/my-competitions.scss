@@ -826,8 +826,10 @@ body.light-mode .mycomp__toggle.is-active {
 	}
 
 	.mycomp__stats {
-		flex: 1 1 340px;
-		min-width: 340px;
+		flex: 0 0 auto;
+		width: 340px;
+		max-width: 100%;
+		margin-inline-start: auto; /* stays on the left, also when wrapped below the tabs */
 		display: flex;
 		align-items: flex-start;
 		justify-content: space-between;
@@ -894,11 +896,16 @@ body.light-mode .mycomp__toggle.is-active {
 		line-height: 18px;
 	}
 
+	/* The tabs fill the row, so their left edge lines up with the stats strip and the table below */
 	.mycomp__switch {
-		flex: 0 1 auto;
+		flex: 1 1 auto;
 		max-width: 100%;
 		justify-content: flex-start;
 		margin: 0;
+	}
+
+	.mycomp__toggle {
+		flex: 1 1 auto;
 	}
 
 	/* Figma nests a second 8.96px-padded "Toggle" in the four left-hand tabs,
@@ -1201,6 +1208,10 @@ body.light-mode .mycomp--created .mycomp__stats {
 		.mycomp__switch {
 			display: flex;
 			margin: 0;
+		}
+
+		.mycomp__toggle {
+			flex: 0 0 auto;
 		}
 
 		.mycomp__top {

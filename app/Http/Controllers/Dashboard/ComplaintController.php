@@ -5,7 +5,8 @@ namespace App\Http\Controllers\Dashboard;
 use App\Competition\CompetitionStrategyFactory;
 use App\Enums\ComplaintStatus;
 use App\Enums\TicketStatus;
-use App\Events\TicketSaved;
+use App\Notifications\ticket\TicketSavedAnnouncement;
+use Illuminate\Support\Facades\Notification;
 use App\Models\Announcement;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Dashboard\ComplaintListRequest;
@@ -239,7 +240,17 @@ class ComplaintController extends Controller
             $announcement->title       = $ticket->subject;
             $announcement->description = $request->get('message');
             $announcement->save();
-            TicketSaved::dispatch($ticket, $announcement);
+
+            // SMS only the organizer and the players (pro + SMS enabled); the site admin gets an in-app notice only
+            $parties = collect([$ComplaintRow->competition->user, $ComplaintRow->user, $ComplaintRow->competitor])
+                ->filter()->unique('id')->reject(fn ($u) => $u->id === $this->user->id || $u->isAdmin());
+            $admins = User::query()->whereIn('id', array_column(getAdminUsers(), 'id'))->get();
+            try {
+                Notification::send($parties, new TicketSavedAnnouncement($announcement, $ticket, true, true));
+                Notification::send($admins, new TicketSavedAnnouncement($announcement, $ticket, false));
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         $this->ticketService->changeTicketStatus($ticket, $ticketStatus);

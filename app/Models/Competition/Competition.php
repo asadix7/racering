@@ -832,6 +832,20 @@ class Competition extends Model {
         return $status;
     }
 
+    /** Status for display: while signing up, show why registration is closed (deadline passed / capacity full). */
+    public function displayStatus()
+    {
+        $status = $this->status();
+        if ((int) $this->status === \App\Enums\CompetitionStatus::SIGNING_UP) {
+            if ($this->registrationDeadlinePassed()) {
+                $status['name'] = 'پایان مهلت ثبت‌نام';
+            } elseif ($this->remainingCapacity() <= 0) {
+                $status['name'] = 'تکمیل ظرفیت ثبت‌نام';
+            }
+        }
+        return $status;
+    }
+
     public function filledCapacity()
     {
         return $this->participants()->count();
@@ -1034,8 +1048,60 @@ class Competition extends Model {
         ]);
     }
 
+    /**
+     * A match that only has one player (the other slot is a "bye") is won by that player automatically.
+     * The result carries no scores, which is how reopenAutoByes() recognizes it later.
+     */
+    public function autoResolveByes(): int
+    {
+        if ($this->is_fake || $this->WhatTypeOfMatchingIs() != CompetitionStrategyFactory::EliminationMatches) {
+            return 0;
+        }
+
+        $count   = 0;
+        $matches = $this->matches()
+            ->where('step', $this->currentStep())
+            ->whereNull('end_at')
+            ->where(function ($q) {
+                $q->whereNull('host_id')->orWhereNull('guest_id');
+            })->get();
+
+        foreach ($matches as $match) {
+            if (is_null($match->host_id) && is_null($match->guest_id)) {
+                continue;
+            }
+            $match->winner   = $match->host_id ?: $match->guest_id;
+            $match->status   = \App\Enums\MatchStatus::FINISHED->value;
+            $match->end_at   = now();
+            $match->start_at = $match->start_at ?: now();
+            $match->save();
+            $count++;
+        }
+        return $count;
+    }
+
+    /** Undo the automatic bye wins of the current step so a re-draw can place those players again. */
+    public function reopenAutoByes(): void
+    {
+        $this->matches()
+            ->where('step', $this->currentStep())
+            ->whereNotNull('end_at')
+            ->whereNull('host_score')
+            ->whereNull('guest_score')
+            ->where(function ($q) {
+                $q->whereNull('host_id')->orWhereNull('guest_id');
+            })->get()
+            ->each(function ($match) {
+                $match->winner = null;
+                $match->status = \App\Enums\MatchStatus::SCHEDULE_PENDING->value;
+                $match->end_at = null;
+                $match->save();
+            });
+    }
+
     public function shuffleAction($force = false)
     {
+        $this->reopenAutoByes();
         $matches = $this->matches();
         //force parameter is useless for now
         if (!$force)

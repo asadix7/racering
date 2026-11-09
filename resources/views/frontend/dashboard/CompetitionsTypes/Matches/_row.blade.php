@@ -64,6 +64,9 @@
         @endif
     </div>
     <div class="mgt-match__cell mgt-match__actions match-action-result">
+        @if($disputeComplaint = $match->disputeComplaint())
+            <a class="mgt-row-dispute" href="{{ route('dashboard.complaints.show', $disputeComplaint->id) }}">دارای اعتراض</a>
+        @endif
         @if($match->canSetResult() || $match->isEnd())
             <button class="mgt-row-btn set-result{{ $match->canSetResult() ? '' : ' disabled' }}" type="button">{{ $match->isEnd() ? 'تغییر نتیجه' : 'تعیین نتیجه' }}</button>
         @endif

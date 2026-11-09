@@ -7,7 +7,7 @@
     $steps      = collect($matchesList);
     $current    = $steps->keys()->last();
     $buttons    = $isGrouping ? [] : [
-        ['label' => 'قرعه کشی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()],
+        ['label' => $competition->haveMatches() ? 'قرعه کشی دوباره' : 'قرعه کشی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()],
         ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
     ];
     $statusOf = function ($matches) {
@@ -50,8 +50,9 @@
                             زمان پایان مرحله
                         </span>
                         <span class="mgt-deadline__value">
-                            <button type="button" class="mgt-icon-btn set-time-grouping" data-id="set-time-grouping" aria-label="تعیین زمان پایان بازی های این مرحله">
+                            <button type="button" class="mgt-icon-btn mgt-icon-btn--label set-time-grouping" data-id="set-time-grouping" aria-label="تعیین زمان پایان بازی های این مرحله">
                                 <img src="{{ asset('assets/img/icons/mgt-edit.svg') }}" alt="" width="16" height="16">
+                                <span>{{ ($deadlines[$step] ?? false) ? 'تغییر زمان' : 'تعیین زمان' }}</span>
                             </button>
                             @if($deadlines[$step] ?? false)
                                 <span>{{ verta($deadlines[$step])->format('Y/n/j') }}</span>
@@ -82,6 +83,7 @@
             <div class="mgt-stage__body">
                 @include('frontend.dashboard.CompetitionsTypes.Matches._table', ['matches' => $matches, 'filter' => true, 'timeMode' => 'default'])
             </div>
+            @include('frontend.dashboard.CompetitionsTypes.Matches._stage-foot', ['buttons' => $buttons])
         </div>
     @empty
         <div class="mgt-stage__box">

@@ -42,7 +42,13 @@
         // #manage · #matches(?id=…) · #gallery · #announcements · #settings
         const hash = window.location.hash.replace('#', '');
         const [hashTab, hashQuery] = hash.split('?');
-        showTab(hashTab || 'manage', false);
+        const qs = new URLSearchParams(window.location.search);
+        const openTimeMatch = qs.get('open') === 'time' ? qs.get('matchId') : null;
+        showTab(openTimeMatch ? 'matches' : (hashTab || 'manage'), false);
+        // arriving from the "set the match time" popup: open that match's time picker right away
+        if (openTimeMatch) {
+            setTimeout(() => $(`.match-item[data-id="${openTimeMatch}"] .set-time:not(.disabled)`).first().trigger('click'), 500);
+        }
         if (hashTab === 'matches' && hashQuery && hashQuery.indexOf('id=') === 0) {
             setTimeout(() => $(`[data-id="${hashQuery.slice(3)}"]`).trigger('click'), 400);
         }
@@ -304,6 +310,39 @@
             $chances.find('input').last().trigger('focus');
         });
 
+        // ── Live refresh of the manage / matches panes (no full page reload) ──
+        // Re-reads the current page, swaps the two panes and restores the selected league week.
+        const weekKey = 'mgtWeek:' + @json($competition->id);
+        const safeStore = {
+            get: () => { try { return sessionStorage.getItem(weekKey); } catch (e) { return null; } },
+            set: (v) => { try { sessionStorage.setItem(weekKey, v); } catch (e) {} },
+        };
+        window.mgtRememberWeek = (id) => safeStore.set(String(id));
+        window.mgtRefresh = function (done) {
+            const activeWeek = $('.mgt-chipcard.is-active').data('id') || safeStore.get();
+            $.get(window.location.href.split('#')[0], function (html) {
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                ['mgt-pane-manage', 'mgt-pane-matches'].forEach(function (id) {
+                    const fresh = doc.getElementById(id);
+                    if (fresh) $('#' + id).html(fresh.innerHTML);
+                });
+                window.mgtInitTables($root);
+                if (activeWeek) {
+                    const $chip = $root.find(`.mgt-chipcard[data-id="${activeWeek}"]`);
+                    if ($chip.length && !$chip.hasClass('is-active')) actions($chip[0]);
+                }
+                if (typeof done === 'function') done();
+            }).fail(function () { window.location.reload(); });
+        };
+
+        // re-open the week the organizer was on before a page refresh
+        (function restoreWeek() {
+            const saved = safeStore.get();
+            if (!saved || (hashTab === 'matches' && hashQuery)) return;
+            const $chip = $root.find(`.mgt-chipcard[data-id="${saved}"]`);
+            if ($chip.length && !$chip.hasClass('is-active')) setTimeout(() => actions($chip[0]), 0);
+        })();
+
         // required fields
         $form.on('submit', function (e) {
             let valid = true;
@@ -316,6 +355,15 @@
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 toast('error', 'لطفاً تمام فیلدهای الزامی را پر کنید.');
+                return;
+            }
+            const startAt = Number($form.find('input[name=start_at]').val());
+            const deadline = Number($form.find('input[name=registration_deadline]').val());
+            if (startAt && deadline && deadline > startAt) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                $('#mgt-deadline').closest('.ct-select').addClass('is-invalid');
+                toast('error', 'مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
             }
         });
         $form.on('input change', '.is-invalid input, .is-invalid select, input.is-invalid', function () {

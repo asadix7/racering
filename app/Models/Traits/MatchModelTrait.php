@@ -95,6 +95,16 @@ trait MatchModelTrait
         return $this->resultProposals()->where('status', MatchResultProposal::PENDING)->latest('id')->first();
     }
 
+    // A rejected result stays under review (no new result for either player) until the match is settled
+    public function disputedResultProposal(): ?MatchResultProposal
+    {
+        if ($this->isEnd()) {
+            return null;
+        }
+
+        return $this->resultProposals()->where('status', MatchResultProposal::REJECTED)->latest('id')->first();
+    }
+
 
 
 
@@ -644,7 +654,7 @@ trait MatchModelTrait
         } elseif (!is_null($this->league_weeks_id)) {
             return  "هفته " . ($this->LeagueWeeks->week);
         } else {
-            return $this->step();
+            return "مرحله " . $this->step();
         }
     }
 
@@ -652,6 +662,23 @@ trait MatchModelTrait
     public function complaints(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
         return $this->morphMany(Complaint::class, 'matchable');
+    }
+
+    // The newest complaint (ticket) filed for this match, optionally only one filed by $userId
+    public function latestComplaint($userId = null): ?Complaint
+    {
+        $query = $this->complaints();
+        if ($userId) {
+            $query->where('user_id', $userId);
+        }
+
+        return $query->latest('id')->first();
+    }
+
+    // A rejected result with a filed complaint, shown to the organizer next to the result button
+    public function disputeComplaint(): ?Complaint
+    {
+        return $this->disputedResultProposal() ? $this->latestComplaint() : null;
     }
 
     public function isPlayerOfMatch($userId): bool

@@ -4,6 +4,10 @@
     $rankColors = [1 => 'gold', 2 => 'silver', 3 => 'bronze'];
     $firstWeek  = count($leagueWeeks) ? $leagueWeeks->first() : null;
     $ordinals   = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم', 'شانزدهم', 'هفدهم', 'هجدهم', 'نوزدهم', 'بیستم'];
+    $leagueButtons = [
+        ['label' => $competition->haveMatches() ? 'قرعه کشی و هفته بندی دوباره' : 'قرعه کشی و هفته بندی', 'action' => 'drawLeague', 'primary' => true, 'dice' => true, 'disabled' => !$competition->canDrawing()],
+        ['label' => 'ثبت و اتمام لیگ', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
+    ];
 @endphp
 <div class="matches-body mgt-stage" data-competition-type="{{ $competition->type }}">
     <div class="mgt-stage__box">
@@ -11,10 +15,7 @@
             @include('frontend.dashboard.CompetitionsTypes.Matches._stage-head', [
                 'title'   => 'جدول تیم‌های حاضر',
                 'chip'    => @$competition->status()['name'],
-                'buttons' => [
-                    ['label' => 'قرعه کشی و هفته بندی', 'action' => 'drawLeague', 'primary' => true, 'dice' => true, 'disabled' => !$competition->canDrawing()],
-                    ['label' => 'ثبت و اتمام لیگ', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
-                ],
+                'buttons' => $leagueButtons,
             ])
 
             @if(count($participants) > 0)
@@ -73,12 +74,13 @@
                     <h4>هفته‌ها</h4>
                     <p>کل بازی ها در {{ count($leagueWeeks) }} هفته و هر هفته شامل {{ intdiv(count($participants), 2) }} بازی است.</p>
                 </div>
-                <div class="mgt-chips" role="tablist" aria-label="هفته‌های لیگ">
+                <div class="mgt-chips mgt-chips--weeks" role="tablist" aria-label="هفته‌های لیگ">
                     @foreach($leagueWeeks as $leagueWeek)
-                        <button type="button" class="mgt-chipcard showMatchesBTN{{ $loop->first ? ' is-active' : '' }}" data-action="showMatches"
+                        @php $weekDone = $leagueWeek->league_matches()->exists() && !$leagueWeek->league_matches()->whereNull('end_at')->exists(); @endphp
+                        <button type="button" class="mgt-chipcard showMatchesBTN{{ $weekDone ? ' is-done' : ' is-open' }}{{ $loop->first ? ' is-active' : '' }}" data-action="showMatches"
                                 data-id="{{ $leagueWeek->id }}" onclick="actions(this)" aria-pressed="{{ $loop->first ? 'true' : 'false' }}">
                             <strong>هفته {{ $ordinals[$leagueWeek->week] ?? $leagueWeek->week }}</strong>
-                            <span>{{ $leagueWeek->league_matches()->count() }} مسابقه</span>
+                            <span>{{ $leagueWeek->league_matches()->count() }} مسابقه · {{ $weekDone ? 'ثبت شده' : 'ثبت نشده' }}</span>
                         </button>
                     @endforeach
                 </div>
@@ -88,6 +90,7 @@
                     ])
                 </div>
             </div>
+            @include('frontend.dashboard.CompetitionsTypes.Matches._stage-foot', ['buttons' => $leagueButtons])
         @endif
     </div>
 </div>

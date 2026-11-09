@@ -34,11 +34,7 @@ class MatchFilter
 
 
         if ($status) {
-            if ($status == 6) {
-                $activeModel->where('publish', 0);
-            } else {
-                $activeModel->where('status', $status);
-            }
+            $activeModel->where('status', $status);
         }
 
         return $activeModel;

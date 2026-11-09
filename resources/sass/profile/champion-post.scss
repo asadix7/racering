@@ -7,7 +7,7 @@
     width: 100%;
     max-width: 776px;
     min-height: 416px;
-    margin-bottom: 20px;
+    margin: 0 auto 20px;
     padding: 24px 20px 16px;
     border-radius: 28px;
     background-color: rgba(28, 26, 26, 0.56);
@@ -143,6 +143,12 @@
         }
     }
 
+    // Figma: bookmark glyph is inset inside its 20px box (inset 10.42% 19% 10.42% 18.75%)
+    &__icon-btn img.champion-post__bookmark {
+        padding: 2.084px 3.8px 2.084px 3.75px;
+        box-sizing: border-box;
+    }
+
     &__stat {
         display: flex;
         align-items: center;
@@ -156,6 +162,16 @@
         line-height: 19px;
         white-space: nowrap;
         cursor: pointer;
+
+        &:hover,
+        &:focus {
+            color: #d5d7da;
+            text-decoration: none;
+        }
+
+        em {
+            font-style: normal;
+        }
 
         img {
             display: block;

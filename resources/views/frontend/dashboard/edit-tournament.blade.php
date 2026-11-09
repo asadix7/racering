@@ -31,7 +31,7 @@
                         <button class="btn btn-success text-white font-weight-bold p-2 add-step-btn" style="border-radius: 5px;">اضافه کردن مرحله</button>
                         <div class="matches-body"
                              data-competition-type="{{$competition->type}}">
-                            @if(count(($fakeMatches )) > 0)
+                            @if(count($fakeMatches ?? []) > 0)
                                 @foreach($fakeMatches as $step => $matches)
 
                                     <div class="step-title mb-3" data-step="{{$step}}">
@@ -1008,18 +1008,12 @@
             },
             "new-step": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => {
-                        location = "#matches";
-                        location.reload(true);
-                    }, 1000);
+                    setTimeout(() => window.mgtRefresh(), 600);
                 }
             },
             "add-match": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => {
-                        location = "#matches";
-                        location.reload(true);
-                    }, 1000);
+                    setTimeout(() => window.mgtRefresh(), 600);
                 }
             },
             // "set-match-time": (elem,data,response) => {
@@ -1035,22 +1029,29 @@
             // },
             "shuffle": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => {
-                        location = "#matches";
-                        location.reload(true);
-                    }, 1000);
+                    setTimeout(() => window.mgtRefresh(() => drawGuide('bracket')), 600);
                 }
             },
             "drawLeague": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => {
-                        location = "#matches";
-                        location.reload(true);
-                    }, 1000);
+                    setTimeout(() => window.mgtRefresh(() => drawGuide('league')), 600);
+                }
+            },
+            "set-time": (elem, data, response) => {
+                if (response.ok) {
+                    closePopup('#set-time');
+                    window.mgtRefresh();
+                }
+            },
+            "set-match-time": (elem, data, response) => {
+                if (response.ok) {
+                    closePopup('#set-time');
+                    window.mgtRefresh();
                 }
             },
             "showMatches": (elem, data, response) => {
                 if (response.ok) {
+                    if ($(elem).data('id')) window.mgtRememberWeek($(elem).data('id'));
                     $(elem).addClass('is-active').attr('aria-pressed', 'true')
                         .siblings('.mgt-chipcard').removeClass('is-active').attr('aria-pressed', 'false');
                     $("#showMatch").html(response.html);
@@ -1070,6 +1071,7 @@
                         }
 
                         // The backend is sending match_id inside data
+                        window.mgtRefresh();
                         let matchId = response.data.match_id;
                         let matchContainer = $(`#match-row-${matchId}`).length ? $(`#match-row-${matchId}`) : $(`.match-item[data-id=${matchId}]`);
 
@@ -1115,7 +1117,7 @@
                         title: 'گروه بندی با موفقیت انجام شد!',
                         confirmText: 'ادامه',
                         cancelText: 'ادامه',
-                    }).then(() => { location = "#matches"; location.reload(true); });
+                    }).then(() => window.mgtRefresh(() => drawGuide('groups')));
                 }
             },
             restrict: (elem, data, response) => {
@@ -1221,6 +1223,57 @@
             }
         }
 
+        // After a draw / grouping: walk the organizer through what to do next
+        function drawGuide(kind) {
+            const steps = {
+                bracket: {
+                    title: 'قرعه‌کشی انجام شد',
+                    description: 'مراحل بعدی: ۱) برای هر مسابقه زمان برگزاری را با دکمه «تعیین زمان» مشخص کنید. ۲) در صورت نیاز «زمان پایان مرحله» را تعیین کنید. ۳) بعد از رسیدن زمان هر بازی، نتیجه را ثبت کنید و در پایان مرحله روی «ثبت نتایج» بزنید.',
+                },
+                league: {
+                    title: 'قرعه‌کشی و هفته‌بندی انجام شد',
+                    description: 'مراحل بعدی: ۱) برای هر هفته «زمان پایان هفته» را تعیین کنید. ۲) زمان بازی‌های هر هفته را مشخص کنید. ۳) هفته‌ها به ترتیب برگزار می‌شوند؛ نتیجه‌ی هفته بعد پس از پایان هفته قبل قابل ثبت است. ۴) پس از ثبت همه‌ی نتایج، «ثبت و اتمام لیگ» را بزنید.',
+                },
+                groups: {
+                    title: 'گروه‌بندی انجام شد',
+                    description: 'مراحل بعدی: ۱) «زمان پایان مرحله» گروهی را تعیین کنید. ۲) زمان بازی‌های هر گروه را مشخص کنید و نتایج را ثبت کنید. ۳) بعد از پایان بازی‌ها، «ثبت نتایج» را بزنید تا قرعه‌کشی چارت حذفی فعال شود.',
+                },
+            }[kind];
+            showDashConfirm({
+                variant: 'card',
+                className: 'dash-modal--mgt dash-modal--mgt-success',
+                title: steps.title,
+                description: steps.description,
+                note: 'برای شروع رسمی مسابقه، در تب «مدیریت» روی «شروع مسابقه» بزنید یا تا زمان شروع تنظیم‌شده صبر کنید.',
+                confirmText: 'متوجه شدم',
+                cancelText: 'بستن',
+            });
+        }
+
+        // An action blocked by an ordering rule (e.g. "draw first", "finish week 1 first"):
+        // explain in a popup and, on confirm, take the organizer to the page that unblocks it.
+        function guideTo(response) {
+            const target = response.redirect || {};
+            showDashConfirm({
+                variant: 'card',
+                className: 'dash-modal--mgt dash-modal--mgt-danger',
+                title: response.msg,
+                confirmText: 'تایید',
+                cancelText: 'بستن',
+            }).then((confirmed) => {
+                if (!confirmed) return;
+                if (typeof closePopup === 'function') closePopup('#set-result');
+                $('[data-mgt-tab="' + (target.tab || 'matches') + '"]').first().trigger('click');
+                if (target.week_id) {
+                    const $chip = $('.mgt-chipcard[data-id="' + target.week_id + '"]');
+                    if ($chip.length) {
+                        actions($chip[0]);
+                        $chip[0].scrollIntoView({behavior: 'smooth', block: 'center'});
+                    }
+                }
+            });
+        }
+
         // Action Buttons
         function actions(elem) {
             let action = $(elem).attr('data-action');
@@ -1256,6 +1309,7 @@
                     showLoader();
                 },
                 success: function (response) {
+                    if (!response.ok && response.redirect) return guideTo(response);
                     showDashToast(response.ok ? 'success' : 'error', response.msg);
                     if (data.action in callbacks) {
                         callbacks[data.action](elem, data, response);
@@ -1305,6 +1359,7 @@
                 },
                 success: function (response) {
                     $('#add-participant').removeClass('active');
+                    if (!response.ok && response.redirect) return guideTo(response);
                     showDashToast(response.ok ? 'success' : 'error', response.msg);
                     if (action in callbacks) {
                         callbacks[action](form, fd, response);

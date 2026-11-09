@@ -10,6 +10,8 @@ use App\Models\Competition\Competition;
 use App\Models\Competition\Elimination\Matches;
 use App\Models\Competition\Grouping\GroupMatch;
 use App\Models\Competition\Leauge\LeagueMatch;
+use App\Models\Competition\Leauge\LeagueWeek;
+use App\Exceptions\MatchOrderException;
 use App\Models\MatchResultProposal;
 use App\Models\Participant;
 use App\Models\Traits\MatchModelTrait;
@@ -56,6 +58,8 @@ class SetResultCompetitionCommand implements Command
             throw new Exception('در حال حاضر این امکان وجود ندارد');
         }
 
+
+        $this->ensurePreviousWeeksFinished($competition, $match);
 
         if ($match->isEnd() && !($competition->canSetMatchesResult())) {
             throw new Exception('نتیجه قبلا ثبت شده است ');
@@ -105,12 +109,39 @@ class SetResultCompetitionCommand implements Command
 
 
 
+    /**
+     * League weeks are played in order: a week's results can't be entered while an earlier week still has unfinished matches.
+     */
+    private function ensurePreviousWeeksFinished(Competition $competition, $match): void
+    {
+        if (!($match instanceof LeagueMatch) || !$match->leagueWeeks) {
+            return;
+        }
+
+        $current = $match->leagueWeeks;
+        $blocking = LeagueWeek::where('competition_id', $competition->id)
+            ->where('week', '<', $current->week)
+            ->whereHas('league_matches', fn ($q) => $q->whereNull('end_at'))
+            ->orderBy('week')
+            ->first();
+
+        if ($blocking) {
+            throw new MatchOrderException(
+                'تا زمانی که مسابقات هفته ' . $blocking->week . ' به پایان نرسیده، امکان ثبت نتیجه هفته ' . $current->week . ' وجود ندارد. با تایید به هفته ' . $blocking->week . ' منتقل می‌شوید.',
+                ['tab' => 'matches', 'week_id' => $blocking->id]
+            );
+        }
+    }
+
     private function proposeResult(Competition $competition, $match, Participant $competitor, $winner, $host_score, $guest_score): array
     {
         /** @var MatchModelTrait $match */
         $pending = $match->pendingResultProposal();
         if ($pending && (int) $pending->user_id !== (int) $this->user->id) {
             throw new Exception('حریف شما نتیجه این بازی را ثبت کرده است؛ ابتدا آن را تایید یا رد کنید');
+        }
+        if ($match->disputedResultProposal()) {
+            throw new Exception('نتیجه قبلی این بازی رد شده و در حال بررسی است؛ ثبت نتیجه جدید امکان‌پذیر نیست');
         }
         $this->canHaveTieResult($competition, $winner);
 

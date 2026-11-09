@@ -457,14 +457,15 @@
 
         .grid-stats-bar {
             width: 100%;
-            max-width: 820px;
+            max-width: 100%;
+            box-sizing: border-box;
             border-radius: 20px;
-            padding: 0 8px;
+            padding: 0;
             background: transparent;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 16px;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
             direction: rtl;
         }
         .trn-stat-item {
@@ -475,9 +476,11 @@
             text-align: center;
             padding: 8.75px 0;
             border-radius: 13.125px;
+            flex: 1 1 0;
+            min-width: 0;
         }
         .trn-stat-item--pad {
-            padding: 8.75px 48px;
+            padding: 8.75px 0;
         }
         .trn-stat-val {
             font-size: 14px;
@@ -485,7 +488,9 @@
             line-height: 20px;
             color: #f7f7f7;
             display: block;
-            white-space: nowrap;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
         .trn-stat-lbl {
             font-size: 11px;
@@ -1539,6 +1544,24 @@
             </div>
         </div>
     </div>
+    @if(auth()->check() && $competition->caneEdit() && $competition->publish)
+        @php $manageUrl = route('dashboard.competitions.edit', $competition->id); @endphp
+        <div class="container">
+            <div class="trn-owner-bar" role="toolbar" aria-label="ابزار برگزارکننده">
+                <span class="trn-owner-bar__title">مدیریت مسابقه</span>
+                <a class="trn-owner-bar__btn" href="{{ $manageUrl }}#manage">مدیریت</a>
+                <a class="trn-owner-bar__btn" href="{{ $manageUrl }}#matches">ثبت نتیجه و زمان‌بندی</a>
+                <a class="trn-owner-bar__btn" href="{{ $manageUrl }}#settings">ویرایش مسابقه</a>
+                <a class="trn-owner-bar__btn" href="{{ $manageUrl }}#announcements">اطلاعیه‌ها</a>
+            </div>
+        </div>
+        <style>
+            .trn-owner-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 16px 0; padding: 12px 16px; border-radius: 16px; background: rgba(65, 70, 81, 0.1); direction: rtl; }
+            .trn-owner-bar__title { margin-inline-end: 8px; font-size: 14px; font-weight: 600; }
+            .trn-owner-bar__btn { padding: 8px 14px; border-radius: 10px; background: rgba(65, 70, 81, 0.2); color: inherit; font-size: 13px; text-decoration: none; transition: background-color .2s ease; }
+            .trn-owner-bar__btn:hover { background: #00B442; color: #fff; }
+        </style>
+    @endif
     <div class="container tournament-content-wrapper">
         @include('frontend.layouts.tournament')
         <div class="similar-competitions-tournoment">

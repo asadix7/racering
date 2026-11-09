@@ -307,6 +307,16 @@
 			width: 100%;
 		}
 
-		.mycomp__top { display: flex; }
+		.mycomp__top {
+			display: flex;
+			justify-content: center;
+			margin-top: 16px;
+		}
+
+		.mycomp__switch {
+			justify-content: center;
+			margin-right: auto;
+			margin-left: auto;
+		}
 	}
 }

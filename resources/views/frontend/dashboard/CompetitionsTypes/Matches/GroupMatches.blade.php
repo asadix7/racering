@@ -11,7 +11,7 @@
                   : ($allMatches->count() && $allMatches->every(fn ($m) => $m->isEnd()) ? 'پایان یافته' : 'در حال انجام');
     $buttons = [
         ['label' => 'قرعه کشی چارت حذفی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$knockoutOpen || !$competition->canShuffle()],
-        ['label' => 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
+        ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
         ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
     ];
 @endphp
@@ -27,8 +27,9 @@
                         زمان پایان مرحله
                     </span>
                     <span class="mgt-deadline__value">
-                        <button type="button" class="mgt-icon-btn set-time-grouping" data-id="set-time-grouping" data-group-time aria-label="تعیین زمان پایان بازی های گروهی">
+                        <button type="button" class="mgt-icon-btn mgt-icon-btn--label set-time-grouping" data-id="set-time-grouping" data-group-time aria-label="تعیین زمان پایان بازی های گروهی">
                             <img src="{{ asset('assets/img/icons/mgt-edit.svg') }}" alt="" width="16" height="16">
+                            <span>{{ $endTime ? 'تغییر زمان' : 'تعیین زمان' }}</span>
                         </button>
                         @if($endTime)
                             <span>{{ verta($endTime)->format('Y/n/j') }}</span>
@@ -89,6 +90,7 @@
                     </section>
                 @endforeach
             </div>
+            @include('frontend.dashboard.CompetitionsTypes.Matches._stage-foot', ['buttons' => $buttons])
         @endif
     </div>
 

@@ -650,8 +650,15 @@ $(function () {
                 <button type="button" class="mt-btn mt-btn--glass" data-respond="result" data-decision="reject">رد نتیجه و ثبت اعتراض</button>`;
         } else if (kind === 'organizer-time-task') {
             title = 'تعیین زمان بازی توسط شما';
-            body = `<p class="mt-lead">بازیکنان بازی ${comp} در تعیین زمان به توافق نرسیدند و تعیین زمان به شما ارجاع شده است. زمان بازی را در صفحه مدیریت مسابقه تعیین کنید.</p>${players}${more}
-                <a class="mt-btn mt-btn--primary mt-btn--tick" href="${esc(o.matchesUrl)}">رفتن به مدیریت مسابقه</a>`;
+            const side = p => {
+                const inner = `<img class="mt-avatar" src="${esc(p.avatar)}" alt="" onerror="this.src='/assets/img/default.jpg'"><strong>${esc(p.name)}</strong>`;
+                return p.url ? `<a class="mt-opponent__player" href="${esc(p.url)}">${inner}</a>` : `<span class="mt-opponent__player">${inner}</span>`;
+            };
+            const roles = ['میزبان', 'میهمان'];
+            const playerRows = (o.players || []).map((p, i) => `<div class="mt-opponent">
+                <span class="mt-opponent__role"><i class="mt-opponent__icon" aria-hidden="true"></i>${roles[i]}</span>${side(p)}</div>`).join('');
+            body = `<p class="mt-lead">بازیکنان بازی ${comp} در تعیین زمان به توافق نرسیدند و تعیین زمان به شما ارجاع شده است. زمان بازی را تعیین کنید.</p>${playerRows || players}${more}
+                <a class="mt-btn mt-btn--primary mt-btn--tick" data-go-set-time href="${esc(o.matchesUrl)}">تعیین زمان</a>`;
         } else if (kind === 'time-task') {
             title = 'تعیین زمان بازی';
             body = `<p class="mt-lead">زمان شروع بازی ${comp} هنوز مشخص نشده است. زمان مناسب خود را پیشنهاد دهید.</p>${opponent}${more}
@@ -677,6 +684,8 @@ $(function () {
             setTimeout(() => { $overlay.remove(); if (!$('.support-modal-overlay.show').length) $('body').removeClass('support-modal-open'); }, 200);
         }
         $overlay.on('click', '[data-offer-close]', () => close());
+        // following the link must not leave the popup waiting on the next page
+        $overlay.on('click', '[data-go-set-time]', () => { try { sessionStorage.setItem(key, '1'); } catch (e) {} });
         $overlay.on('mousedown', e => { if (e.target === $overlay[0]) close(); });
 
         $overlay.on('click', '[data-respond]', function () {

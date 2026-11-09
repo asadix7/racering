@@ -47,6 +47,13 @@ class StartCompetitionCommand implements Command
 
             return ['ok' => true, 'msg' => 'مسابقه شروع شد'];
         }
+        if (!$competition->haveMatches()) {
+            return [
+                'ok'       => false,
+                'msg'      => 'برای شروع مسابقه ابتدا باید قرعه‌کشی (یا گروه‌بندی) انجام شود. با تایید به تب مسابقات منتقل می‌شوید.',
+                'redirect' => ['tab' => 'matches'],
+            ];
+        }
         return [
             'ok'  => false,
             'msg' => 'در حال حاضر این امکان وجود ندارد',

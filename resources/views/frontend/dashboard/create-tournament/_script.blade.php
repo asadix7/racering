@@ -56,6 +56,13 @@
                 if (empty) valid = false;
             });
             if (!valid) toast('error', 'لطفاً تمام فیلدهای الزامی را پر کنید.');
+            const startAt = Number($form.find('input[name=start_at]').val());
+            const deadline = Number($form.find('input[name=registration_deadline]').val());
+            if (valid && startAt && deadline && deadline > startAt) {
+                $('#ct-deadline').closest('.ct-select').addClass('is-invalid');
+                toast('error', 'مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
+                valid = false;
+            }
             return valid;
         }
 
@@ -340,7 +347,7 @@
             html += row('پلتفرم‌ها', platforms.join('، '));
             html += row('زمان شروع', $('#ct-start').val());
             html += row('حضوری است؟', yesNo(val('is_presence')));
-            html += row('محدودیت دارد؟', yesNo(val('have_restrictions')));
+            if ($form.find('[name=have_restrictions]').length) html += row('محدودیت دارد؟', yesNo(val('have_restrictions')));
             if (restricted) {
                 html += row('استان شرکت کننده', selectedText('restric_province'));
                 html += row('شهر شرکت کننده', selectedText('restric_city'));
@@ -384,6 +391,16 @@
         });
 
         $form.on('click', '[data-ct-draft]', () => submit(false));
+
+        // The form is only ever sent by submit() (form.submit() fires no "submit" event), so block any stray native submit (Enter key, etc.)
+        $form.on('submit', (e) => e.preventDefault());
+
+        // Cancel just leaves the page — nothing is created or saved
+        $form.on('click', '.ct-btn--cancel', function (e) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            window.location.href = this.href;
+        });
 
         showStep(first);
     });

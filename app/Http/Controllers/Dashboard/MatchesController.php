@@ -143,7 +143,7 @@ class MatchesController extends Controller
             'deadline'    => $this->dateParts($match->getEndTime()),
             'time'        => $this->timeCell($match, $competition, $endTime),
             'result'      => $this->resultCell($match, $competition, $endTime),
-            'complaintUrl' => $this->complaintService->canComplaint($competition, $match)
+            'complaintUrl' => $this->complaintService->canComplaint($competition, $match) && !$match->latestComplaint($this->user->id)
                 ? route('dashboard.tickets.create', ['mid' => $match->id, 'mty' => $match->getMatchTypeID(), 'cid' => $competition->id])
                 : null,
         ];
@@ -243,6 +243,18 @@ class MatchesController extends Controller
         }
         if (!$isManager && ($pending = $match->pendingResultProposal())) {
             return ['mode' => 'waiting'];
+        }
+        // the rejected result is kept for review; only the player who rejected it can file the complaint
+        if (!$isManager && ($disputed = $match->disputedResultProposal())) {
+            if ((int) $disputed->responder_id !== (int) $this->user->id) {
+                return ['mode' => 'disputed'];
+            }
+            // once the complaint is filed the button leads to it instead of the empty form
+            $filed = $match->latestComplaint($this->user->id);
+
+            return $filed
+                ? ['mode' => 'disputed', 'url' => route('dashboard.complaints.show', $filed->id)]
+                : ['mode' => 'dispute', 'url' => route('dashboard.tickets.create', ['mid' => $match->id, 'mty' => $match->getMatchTypeID(), 'cid' => $competition->id])];
         }
 
         if ($competition->is_online && $match->canSetResult()

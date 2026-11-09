@@ -13,7 +13,7 @@
          data-status="{{ (int) $requestData->get('status', 0) }}">
         <div class="cmp-card__head">
             <div class="cmp-card__title-wrap">
-                <button type="button" class="cmp-card__menu" aria-label="نوع مسابقه" aria-expanded="false">
+                <button type="button" class="cmp-card__menu" aria-label="نوع مسابقه" aria-expanded="true">
                     <span class="cmp-card__menu-icon"></span>
                 </button>
                 <h1 class="cmp-card__title">برنامه بازی‌های من</h1>
@@ -24,10 +24,16 @@
             </form>
         </div>
 
-        <div class="cmp-switch" role="tablist">
+        <div class="cmp-switch is-open" role="tablist">
             <button type="button" class="cmp-switch__item {{ (int) $requestData->get('type', 0) === 0 ? 'is-active' : '' }}" role="tab" data-type="0">همه</button>
             @foreach(config('app.competitionTypesSlug') as $type)
                 <button type="button" class="cmp-switch__item {{ (int) $requestData->get('type', 0) === $type['type_id'] ? 'is-active' : '' }}" role="tab" data-type="{{ $type['type_id'] }}">{{ trim($type['name']) }}</button>
+            @endforeach
+        </div>
+
+        <div class="cmp-switch mt-status" role="tablist" aria-label="وضعیت بازی">
+            @foreach([0 => 'همه بازی‌ها', \App\Enums\MatchStatus::SCHEDULE_PENDING->value => 'در انتظار زمانبندی', \App\Enums\MatchStatus::RESULT_PENDING->value => 'در انتظار ثبت نتیجه', \App\Enums\MatchStatus::FINISHED->value => 'پایان یافته'] as $statusId => $statusName)
+                <button type="button" class="cmp-switch__item {{ (int) $requestData->get('status', 0) === $statusId ? 'is-active' : '' }}" role="tab" data-status="{{ $statusId }}">{{ $statusName }}</button>
             @endforeach
         </div>
 

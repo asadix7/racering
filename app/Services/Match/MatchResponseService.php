@@ -147,7 +147,8 @@ class MatchResponseService
                     'competition' => $this->competitionLink($match),
                     'host'        => $match->host->displayName(false),
                     'guest'       => $match->guest->displayName(false),
-                    'matchesUrl'  => route('dashboard.competitions.edit', $competition->id),
+                    'players'     => [$this->playerCard($match->host), $this->playerCard($match->guest)],
+                    'matchesUrl'  => route('dashboard.competitions.edit', ['id' => $competition->id, 'open' => 'time', 'matchId' => $match->id]),
                 ];
             }
         }
@@ -248,7 +249,7 @@ class MatchResponseService
                 /** @var MatchModelTrait $match */
                 $competition = $match->competition()->first();
                 if (!$competition || !$competition->is_online || $competition->isEnd()
-                    || !$match->isPlayerOfMatch($user->id) || $match->pendingResultProposal() || !$match->canSetResult()) {
+                    || !$match->isPlayerOfMatch($user->id) || $match->pendingResultProposal() || $match->disputedResultProposal() || !$match->canSetResult()) {
                     continue;
                 }
                 $tasks[] = [
@@ -365,6 +366,17 @@ class MatchResponseService
         optional($proposal->user)->notify(new MatchResultAnswered($competition, $match, false, $user->displayName()));
 
         return route('dashboard.tickets.create', ['mid' => $match->id, 'mty' => $match->getMatchTypeID(), 'cid' => $competition->id]);
+    }
+
+    private function playerCard($participant): array
+    {
+        $player = $participant->participant;
+
+        return [
+            'name'   => $participant->displayName(false),
+            'avatar' => $player && method_exists($player, 'avatar') ? $player->avatar() : asset('assets/img/default.jpg'),
+            'url'    => $participant->getPlayerProfileLink(),
+        ];
     }
 
     private function opponent($match, User $user): ?array

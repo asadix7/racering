@@ -84,10 +84,14 @@ class CommandHandler
                 'line' => $exception->getLine(),
             ]);
 
-            return [
+            $response = [
                 'ok'  => false,
                 'msg' => $exception->getMessage(),
             ];
+            if ($exception instanceof \App\Exceptions\MatchOrderException) {
+                $response['redirect'] = $exception->redirect();
+            }
+            return $response;
         }
     }
 }

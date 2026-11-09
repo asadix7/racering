@@ -23,13 +23,15 @@ class TicketSavedAnnouncement extends Notification
     public $title;
     public Ticket $ticket;
     private bool $shouldSendSms;
+    private bool $onlyProSubscribers;
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct(Announcement $announcement, Ticket $ticket, bool $shouldSendSms = true)
+    public function __construct(Announcement $announcement, Ticket $ticket, bool $shouldSendSms = true, bool $onlyProSubscribers = false)
     {
+        $this->onlyProSubscribers = $onlyProSubscribers;
         $this->ticket   = $ticket;
         $this->shouldSendSms = $shouldSendSms;
 
@@ -85,8 +87,12 @@ class TicketSavedAnnouncement extends Notification
     }
     public function toSms($notifiable)
     {
-        $this->setSenderData(User::query()->where('username','admin')->first());
         $this->setReceiverData($notifiable);
+        // complaint parties: only pro users who turned SMS notifications on
+        if ($this->onlyProSubscribers && (!$notifiable->isVIP() || !$notifiable->receiveSms())) {
+            return false;
+        }
+        $this->setSenderData(User::query()->where('username','admin')->first());
         $this->checkSenderHaveBalanceWallet();
 
 

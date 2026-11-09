@@ -72,12 +72,20 @@ class SettingController extends Controller
         $consoles = Console::all();
         $activeTabs = ['user','password','games-id', 'authentication','phone-verify'];
         $currentTab = 'user';
+        $currentTabSet = false;
         foreach ($activeTabs as $key =>$tab)
         {
             if (!$this->isTabComplete($tab))
             {
+                if (!$currentTabSet) {
+                    $currentTab    = $tab;
+                    $currentTabSet = true;
+                }
+                // the platform IDs tab is optional: it must not keep the identity tab locked
+                if ($tab === 'games-id') {
+                    continue;
+                }
                 $activeTabs = array_slice($activeTabs,0,$key+1);
-                $currentTab = $tab;
                 break;
             }
             else{
@@ -428,10 +436,15 @@ class SettingController extends Controller
 
 
 
+        if (!$this->user->identified() && !$this->user->hasVerifiedPhone()) {
+            return redirect()->back()->withErrors(['phone' => 'برای ارسال مدارک ابتدا شماره موبایل خود را تایید کنید'])->withInput();
+        }
+
         try {
+            $persian = ['required', 'string', 'max:255', 'regex:/^[\x{0600}-\x{06FF}\x{200C}\s]+$/u'];
             $request->validate([
-                'first_name'    => ['required', 'string', 'max:255'],
-                'last_name'     => ['required', 'string', 'max:255'],
+                'first_name'    => $persian,
+                'last_name'     => $persian,
                 'code_melli'    => [$require_meli_authentication, 'string', 'max:10', 'min:10'],
                 'cart_number'   => [$require_bankCart_authentication, 'string', /*'max:16', 'min:16'*/],
                 'nationalCard'  => [$require_meliPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
@@ -443,6 +456,9 @@ class SettingController extends Controller
                 'clubPicture' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'clubZipcode' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
                 'clubPermit'  => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
+            ], [
+                'first_name.regex' => 'نام باید به فارسی وارد شود',
+                'last_name.regex'  => 'نام خانوادگی باید به فارسی وارد شود',
             ]);
 
             if (!$this->user->identified()) {
@@ -642,6 +658,16 @@ class SettingController extends Controller
         ];
     }
 
+    // a code that never reached the user must not count towards the resend limit
+    private function releaseToken(SmsToken $Sms_Model): void
+    {
+        $row = $Sms_Model->existing_row;
+        if ($row) {
+            $row->count > 1 ? $row->decrement('count') : $row->delete();
+        }
+        Session::forget(OTPService::OTP_TOKEN_SESSION_NAME);
+    }
+
     public function verifyData(Request $request, OTPService $OTPService, SmsToken $Sms_Model)
     {
         $validations['user_device'] = ['required'];
@@ -672,33 +698,47 @@ class SettingController extends Controller
             return redirect()->route('dashboard.settings')->with(['error' => "مقدار وارد شده صحیح نمیباشد"]);
         }
 
+        $taken = User::query()
+            ->where('id', '!=', $this->user->id)
+            ->where($is_mobile ? 'phone' : 'email', $username)
+            ->exists();
+        if ($taken) {
+            return redirect()->route('dashboard.settings')->with(['error' => $is_mobile ? "این شماره همراه قبلا ثبت شده است" : "این ایمیل قبلا ثبت شده است"]);
+        }
+
         $token = $OTPService->create_token()->getToken();
 
 
         if ($is_mobile) {
-            $apiKey = '-OcVHhNApj09whG8b-xo6A-0u8pvDJ6ZZ9Xog3b5Qa4=';
-            $client = new \IPPanel\Client($apiKey);
             $Sms_Model->store_token($username, $token);
             if ($Sms_Model->have_error) {
-                return redirect()->route('register')->with(['error' => $Sms_Model->error_list[0]]);
+                return redirect()->route('dashboard.settings')->with(['error' => $Sms_Model->error_list[0]]);
             }
-            $credit = $client->getCredit();
 
-            if ($credit <= 0) {
-                return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
+            try {
+                $client = new \IPPanel\Client(config('app.IPPanel_sms_key'));
+
+                if ($client->getCredit() <= 0) {
+                    $this->releaseToken($Sms_Model);
+                    return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
+                }
+
+                $messageId = $client->sendPattern(
+                    "dbadw8r90z6og1x",    // pattern code
+                    "+1000300099",        // originator
+                    "$username",          // recipient
+                    ["code" => $token],   // pattern values
+                );
+            } catch (\Throwable $e) {
+                report($e);
+                $this->releaseToken($Sms_Model);
+                return redirect()->route('dashboard.settings')->with(['error' => "ارسال پیامک با مشکل مواجه شد، لطفا دقایقی بعد دوباره تلاش کنید"]);
             }
-            $patternValues = [
-                "code" => $token,
-            ];
-            $messageId = $client->sendPattern(
-                "dbadw8r90z6og1x",    // pattern code
-                "+1000300099",    // originator
-                "$username",      // recipient
-                $patternValues,  // pattern values
-            );
+
             if ($messageId && is_int($messageId)) {
-                return redirect()->route('dashboard.settings.set.token', ['type' => $OTPService->getDeviceType()])->with(['success' => 'پیامک برای شما ارسال شد']);
+                return redirect()->route('dashboard.settings.set.token', ['type' => 'phone'])->with(['success' => 'پیامک برای شما ارسال شد']);
             }
+            $this->releaseToken($Sms_Model);
             return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
         }
 
@@ -721,7 +761,8 @@ class SettingController extends Controller
             return redirect()->route('dashboard.settings')->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
         }
 
-        $data['device']       = $DeviceType;
+        $data['device']       = filter_var($receiver_item, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
+        $data['request_for']  = 'settings';
         $data['countdown']    = 180;
         $data['form_address'] = route('dashboard.settings.token');
         $data['receiver']     = $receiver_item;
@@ -733,40 +774,44 @@ class SettingController extends Controller
     {
         $session_data  = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
         $receiver_item = $session_data['user_phone'] ?? '';
+        $deviceType    = filter_var($receiver_item, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
 
         if (!$receiver_item) {
             return redirect()->route('dashboard.settings')->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
         }
 
-        if ($request->otp) {
-            $otp = implode('', array_reverse($request->otp));
+        // inputs are laid out left to right, so the digits are already in order
+        $otp = implode('', (array) $request->otp);
 
-            $active_token_row = $Sms_Model->check_active_token($receiver_item);
-
-
-            if (!$active_token_row) {
-                return redirect()->route('dashboard.settings')->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
-            }
-
-            if ($otp != $active_token_row->code) {
-                return redirect()->route('dashboard.settings')->with(['error' => "رمز وارد شده صحیح نمیباشد "]);
-            }
-
-            if (filter_var($receiver_item, FILTER_VALIDATE_EMAIL)) {
-                $this->user->email_verified_at = Carbon::now();
-            } else {
-                $this->user->phone_verified_at = Carbon::now();
-            }
-            $this->user->save();
-            $active_token_row->delete();
-            $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
-
-            if (isLogin()) {
-                return redirect()->route('dashboard.settings')->with(['success' => "باموفقیت ثبت شد "]);
-            }
+        if (strlen($otp) !== OTPService::SIZE_OF_TOKEN || !ctype_digit($otp)) {
+            return redirect()->route('dashboard.settings.set.token', ['type' => $deviceType])
+                ->with(['error' => "لطفا کد تایید را کامل وارد کنید"]);
         }
 
-        return redirect()->route('dashboard.settings')->with(['error' => "رمز وارد شده صحیح نمیباشد "]);
+        $active_token_row = $Sms_Model->check_active_token($receiver_item);
+
+        if (!$active_token_row) {
+            return redirect()->route('dashboard.settings')->with(['error' => "کد تایید منقضی شده است، دوباره درخواست دهید"]);
+        }
+
+        if ($otp != $active_token_row->code) {
+            return redirect()->route('dashboard.settings.set.token', ['type' => $deviceType])
+                ->with(['error' => "کد تایید وارد شده صحیح نمیباشد"]);
+        }
+
+        if ($deviceType === 'email') {
+            $this->user->email             = $receiver_item;
+            $this->user->email_verified_at = Carbon::now();
+        } else {
+            $this->user->phone             = '0' . ltrim((string) $receiver_item, '0');
+            $this->user->phone_verified_at = Carbon::now();
+        }
+        $this->user->save();
+        $active_token_row->delete();
+        $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
+
+        return redirect()->route('dashboard.settings', ['tab' => 'phone-verify'])
+            ->with(['success' => $deviceType === 'email' ? "ایمیل شما با موفقیت تایید شد" : "شماره همراه شما با موفقیت تایید شد"]);
     }
 
     public function games()

@@ -94,8 +94,13 @@ class Validator
             'awards.*'      => ['nullable', 'integer'],
             'want_send_sms' => ['nullable', 'boolean'],
             'start_at'      => [!$competition->isStarted() ? 'required' : 'nullable', 'integer', new CompetitionTime($competition), new AfterNow(),
-            'registration_deadline'      => ['nullable', 'integer', new AfterNow(),]
             ],
+            'registration_deadline' => ['nullable', 'integer', new AfterNow(), function ($attribute, $value, $fail) {
+                $start = $this->request->get('start_at');
+                if ($start && (int) $value > (int) $start) {
+                    $fail('مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
+                }
+            }],
         ];
 
         $rules = array_merge($defaultRules, $rules);
@@ -120,6 +125,7 @@ class Validator
 
         $validator->setAttributeNames([
             'start_at'      => 'زمان شروع مسابقه ',
+            'registration_deadline' => 'مهلت ثبت نام',
             'want_send_sms' => 'مایل به ارسال پیامک ',
             'count_of_each_group_members' => 'تعداد شرکت کننده هرگروه',
         ]);

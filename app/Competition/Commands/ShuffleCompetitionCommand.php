@@ -69,7 +69,9 @@ class ShuffleCompetitionCommand implements Command
         }
 
         $forceShuffle = isAdmin() ;
-        return $competition->shuffleAction();
+        $shuffled = $competition->shuffleAction();
+        $competition->autoResolveByes();
+        return $shuffled;
     }
 
 

@@ -36,7 +36,7 @@ class ChatController extends Controller
     {
         $this->createChatWithReceiver($receiver);
 
-        return redirect(url('chats'));
+        return redirect(url('chats') . '?chat_id=User_' . $receiver);
     }
 
     public function chatList(Request $request): array
