@@ -640,14 +640,14 @@ $(function () {
                         <span class="mt-offer__when"><strong>${esc(o.proposal.long)}</strong><span class="mt-pill mt-pill--lg">${esc(o.proposal.time)}</span></span></div>
                     <a class="mt-btn mt-btn--glass mt-btn--edit" href="${esc(o.matchesUrl)}">${o.canPropose ? 'پیشنهاد زمان دیگر' : 'درخواست تعیین زمان توسط برگزارکننده'}</a>
                 </div>
-                <button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-respond="time" data-decision="accept">تایید زمان پیشنهادی</button>`;
+                <button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-respond="time" data-decision="accept">تایید زمان پیشنهادی</button>`;
         } else if (kind === 'result-offer') {
             title = 'تایید نتیجه بازی';
             body = `<p class="mt-lead">حریف شما نتیجه بازی ${comp} را ثبت کرده است. اگر درست است تایید کنید، در غیر این صورت اعتراض ثبت کنید.</p>${opponent}
                 <div class="mt-box"><div class="mt-offer"><span class="mt-offer__label">نتیجه ثبت‌شده</span>
                     <span class="mt-offer__when"><strong>${esc(o.hostScore)} - ${esc(o.guestScore)}</strong></span></div></div>
-                <button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-respond="result" data-decision="accept">تایید نتیجه</button>
-                <button type="button" class="mt-btn mt-btn--glass" data-respond="result" data-decision="reject">رد نتیجه و ثبت اعتراض</button>`;
+                <button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-respond="result" data-decision="accept">تایید نتیجه</button>
+                <button type="button" class="mt-btn mt-btn--danger" data-respond="result" data-decision="reject">رد نتیجه و ثبت اعتراض</button>`;
         } else if (kind === 'organizer-time-task') {
             title = 'تعیین زمان بازی توسط شما';
             const side = p => {
@@ -658,15 +658,15 @@ $(function () {
             const playerRows = (o.players || []).map((p, i) => `<div class="mt-opponent">
                 <span class="mt-opponent__role"><i class="mt-opponent__icon" aria-hidden="true"></i>${roles[i]}</span>${side(p)}</div>`).join('');
             body = `<p class="mt-lead">بازیکنان بازی ${comp} در تعیین زمان به توافق نرسیدند و تعیین زمان به شما ارجاع شده است. زمان بازی را تعیین کنید.</p>${playerRows || players}${more}
-                <a class="mt-btn mt-btn--primary mt-btn--tick" data-go-set-time href="${esc(o.matchesUrl)}">تعیین زمان</a>`;
+                <a class="mt-btn mt-btn--success mt-btn--tick" data-go-set-time href="${esc(o.matchesUrl)}">تعیین زمان</a>`;
         } else if (kind === 'time-task') {
             title = 'تعیین زمان بازی';
             body = `<p class="mt-lead">زمان شروع بازی ${comp} هنوز مشخص نشده است. زمان مناسب خود را پیشنهاد دهید.</p>${opponent}${more}
-                <a class="mt-btn mt-btn--primary mt-btn--tick" href="${esc(o.matchesUrl)}">تعیین زمان</a>`;
+                <a class="mt-btn mt-btn--success mt-btn--tick" href="${esc(o.matchesUrl)}">تعیین زمان</a>`;
         } else {
             title = 'ثبت نتیجه بازی';
             body = `<p class="mt-lead">زمان بازی ${comp} گذشته و هنوز نتیجه‌ای ثبت نشده است. نتیجه را ثبت کنید.</p>${opponent}${more}
-                <a class="mt-btn mt-btn--primary mt-btn--tick" href="${esc(o.matchesUrl)}">ثبت نتیجه</a>`;
+                <a class="mt-btn mt-btn--success mt-btn--tick" href="${esc(o.matchesUrl)}">ثبت نتیجه</a>`;
         }
 
         const $overlay = $(`<div class="support-modal-overlay mt-overlay" aria-hidden="false">

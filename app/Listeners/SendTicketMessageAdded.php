@@ -35,7 +35,8 @@ class SendTicketMessageAdded
         Notification::send($ticket->user, new MessageAddedNotification($announcement,$ticket, true));
 
     }
-    else{
+    elseif (!$ticket->complatint){
+        // a complaint never texts the site admin
         $adminUsers = getAdminUsers();
         $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
         try {

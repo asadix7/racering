@@ -21,10 +21,13 @@ class TicketChangedNotification extends Notification
 
     private bool $shouldSendSms;
 
-    public function __construct($ticket, $shouldSendSms)
+    private bool $onlyProSubscribers;
+
+    public function __construct($ticket, $shouldSendSms, bool $onlyProSubscribers = false)
     {
         $this->ticket  = $ticket;
         $this->shouldSendSms = $shouldSendSms;
+        $this->onlyProSubscribers = $onlyProSubscribers;
 
 
     }
@@ -95,6 +98,10 @@ class TicketChangedNotification extends Notification
     {
         $this->setSenderData(User::query()->where('username','admin')->first());
         $this->setReceiverData($notifiable);
+        // complaint parties: only pro users who turned SMS notifications on
+        if ($this->onlyProSubscribers && (!$notifiable->isVIP() || !$notifiable->receiveSms())) {
+            return false;
+        }
         $this->checkSenderHaveBalanceWallet();
 
 

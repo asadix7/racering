@@ -524,7 +524,7 @@ private User $user;
             ];
             $messageId = $client->sendPattern(
                 "dbadw8r90z6og1x",    // pattern code
-                "+1000300099",    // originator
+                "1000300099",    // originator
                 "$username",      // recipient
                 $patternValues,  // pattern values
             );

@@ -725,7 +725,7 @@ class SettingController extends Controller
 
                 $messageId = $client->sendPattern(
                     "dbadw8r90z6og1x",    // pattern code
-                    "+1000300099",        // originator
+                    "1000300099",        // originator
                     "$username",          // recipient
                     ["code" => $token],   // pattern values
                 );
@@ -930,7 +930,8 @@ class SettingController extends Controller
             });
             return redirect()->route('dashboard.settings.set.token',
                 ['type' => $OTPService->getDeviceType()])->with(['success' => 'ایمیل تاییدیه برای شما ارسال شد']);
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            report($e);
             return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال ایمیل تاییدیه"]);
         }
 

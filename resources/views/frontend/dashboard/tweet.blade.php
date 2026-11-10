@@ -16,7 +16,11 @@
     @if(isset($tweet))
 
         {{-- ===== Main Post ===== --}}
-        <article class="feed-post-card post-card-figma theme-card-bg {{ $tweet->type->value === 'repost' ? 'repost-card' : '' }}">
+        @php
+            $competition = $tweet->type->value === 'competition' ? $tweet->competition() : null;
+            $isEndedPost = $competition && !empty($tweet->content['is_ended']);
+        @endphp
+        <article class="feed-post-card {{ $competition ? '' : 'post-card-figma theme-card-bg' }} {{ $tweet->type->value === 'repost' ? 'repost-card' : '' }} {{ $competition ? ($isEndedPost ? 'champion-post champion-post--detail' : 'competition-post competition-post--detail') : '' }}">
 
             @if($tweet->type->value === 'repost')
                 {{-- ── Repost header ── --}}
@@ -52,7 +56,7 @@
                         </span>
                     </div>
                 </div>
-            @else
+            @elseif(!$competition)
                 {{-- ── Regular post header ── --}}
                 <div class="post-header d-flex justify-content-between align-items-center mb-3">
                     <div class="post-author-info d-flex align-items-center gap-2">
@@ -95,6 +99,13 @@
                 </div>
             @endif
 
+            @if($competition)
+                @if($isEndedPost)
+                    @include('frontend.layouts.tweets.champion-body', ['tweet' => $tweet, 'competition' => $competition])
+                @else
+                    @include('frontend.dashboard.partials.competition-post-body', ['post' => $tweet, 'competition' => $competition])
+                @endif
+            @else
             <div class="post-main-body mb-3">
                 @if($tweet->type->value !== 'repost')
                     <h2 class="feed-post-title theme-text-main">{{ $tweet->title }}</h2>
@@ -174,7 +185,9 @@
                     </div>
                 @endif
             </div>
+            @endif
 
+            @if($isEndedPost ?? false)<div class="champion-post__divider"></div>@endif
             <div class="post-interaction-footer">
                 <div class="left-actions">
                     <span class="stat-item toggleLikeEvent {{ has_like($tweet,'active','like') }}"

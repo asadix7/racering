@@ -223,10 +223,13 @@ class TicketController extends Controller
     // Department and topic a complaint is always filed under
     private function complaintCategories(): array
     {
-        $parent = Category::where('type', morphName(Ticket::class))->find(Ticket::COMPLAIN_CAT_ID);
-        $topic  = $parent
-            ? ($parent->children()->where('name', 'like', '%نتیجه%')->first() ?? $parent->children()->first())
-            : null;
+        $type = morphName(Ticket::class);
+
+        // own department found by slug (never by a fixed id, which collides with other departments such as the competition review one)
+        $parent = Category::where('type', $type)->where('slug', Ticket::COMPLAIN_CAT_SLUG)->whereNull('parent_id')->first()
+            ?? Category::create(['name' => 'اعتراض به نتیجه مسابقه', 'slug' => Ticket::COMPLAIN_CAT_SLUG, 'type' => $type]);
+        $topic = $parent->children()->where('slug', Ticket::COMPLAIN_TOPIC_SLUG)->first()
+            ?? Category::create(['name' => 'اعتراض به نتیجه بازی', 'slug' => Ticket::COMPLAIN_TOPIC_SLUG, 'parent_id' => $parent->id, 'type' => $type]);
 
         return [$parent, $topic];
     }
@@ -282,6 +285,11 @@ class TicketController extends Controller
             ])
         );
 
+        // the complaint must exist before the first message/status change, otherwise listeners treat the ticket as a normal one and text the site admin
+        $complaint = $complaintData
+            ? $this->complaintService->createComplaint($complaintData + ['ticket_id' => $ticket->id])
+            : null;
+
         //Send Ticket Message
         $message = $this->sendTicketMessage($ticket, collect([
             'text'        => $request->message,
@@ -292,12 +300,12 @@ class TicketController extends Controller
 
 
         if (!$message) {
+            $complaint?->delete();
             $ticket->delete();
             return Redirect::back()->withErrors(['مشکلی در ایجاد تیکت رخ داد']);
         }
-        if ($complaintData) {
+        if ($complaint) {
             // goes to the organizer, not the site admin: the admin only sees it once escalated
-            $complaint = $this->complaintService->createComplaint($complaintData + ['ticket_id' => $ticket->id]);
             $this->notifyComplaintParties($complaint, $ticket, $request->get('message'));
 
             return Redirect::route('dashboard.complaints.show', $complaint->id);
@@ -333,7 +341,7 @@ class TicketController extends Controller
     private function loadTicketDepartments(int $mty)
     {
         $departments = Category::where('type', morphName(Ticket::class))
-            ->whereNotIn('slug', ['report'])
+            ->whereNotIn('slug', $mty > 0 ? ['report'] : ['report', Ticket::COMPLAIN_CAT_SLUG, Ticket::COMPLAIN_TOPIC_SLUG, 'competition-review'])
             ->with('children')
             ->get()
             ->groupBy('parent_id');
@@ -341,7 +349,7 @@ class TicketController extends Controller
         $parents = $departments->get(null);
 
         if ($mty > 0) {
-            $parents = $parents->where('id', Ticket::COMPLAIN_CAT_ID);
+            $parents = $parents->where('slug', Ticket::COMPLAIN_CAT_SLUG);
         } else {
             $parents = $parents->where('children', '!=', null);
         }

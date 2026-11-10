@@ -113,7 +113,8 @@ class MatchesController extends Controller
 
         return [
             'id'         => $competition->id,
-            'title'      => $competition->title . " " . $match->getNameOfStep(),
+            'title'      => $competition->title,
+            'step'       => $match->getNameOfStep(),
             'url'        => $competition->url(),
             'statusText' => $statusText,
             'game'       => [
@@ -231,6 +232,18 @@ class MatchesController extends Controller
         ];
     }
 
+    // the score a player submitted, shown on both sides while it is waiting or under dispute
+    private function proposalScores($proposal): array
+    {
+        $proposed = (string) $proposal->winner;
+
+        return [
+            'hostScore'  => (int) $proposal->host_score,
+            'guestScore' => (int) $proposal->guest_score,
+            'winnerSide' => in_array($proposed, ['host', 'guest', 'tie'], true) ? $proposed : null,
+        ];
+    }
+
     private function resultCell($match, Competition $competition, $endTime): array
     {
         $winnerSide = $this->winnerSide($match);
@@ -242,19 +255,27 @@ class MatchesController extends Controller
             return ['mode' => 'confirm', 'cpId' => $competition->id] + $offer;
         }
         if (!$isManager && ($pending = $match->pendingResultProposal())) {
-            return ['mode' => 'waiting'];
+            // the submitted score is shown in the players' score slot until the opponent answers
+            return ['mode' => 'waiting'] + $this->proposalScores($pending);
         }
         // the rejected result is kept for review; only the player who rejected it can file the complaint
         if (!$isManager && ($disputed = $match->disputedResultProposal())) {
+            $scores = $this->proposalScores($disputed);
             if ((int) $disputed->responder_id !== (int) $this->user->id) {
-                return ['mode' => 'disputed'];
+                return ['mode' => 'disputed'] + $scores;
             }
             // once the complaint is filed the button leads to it instead of the empty form
             $filed = $match->latestComplaint($this->user->id);
 
-            return $filed
-                ? ['mode' => 'disputed', 'url' => route('dashboard.complaints.show', $filed->id)]
-                : ['mode' => 'dispute', 'url' => route('dashboard.tickets.create', ['mid' => $match->id, 'mty' => $match->getMatchTypeID(), 'cid' => $competition->id])];
+            if ($filed) {
+                return ['mode' => 'disputed', 'url' => route('dashboard.complaints.show', $filed->id)] + $scores;
+            }
+            // no complaint yet: the player may still confirm the result; the red complaint button stays in its own column
+            $offer = $this->responseService->resultOffer($this->user, $match, true);
+
+            return $offer
+                ? ['mode' => 'confirm', 'rejected' => true, 'cpId' => $competition->id] + $offer
+                : ['mode' => 'none'];
         }
 
         if ($competition->is_online && $match->canSetResult()

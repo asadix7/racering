@@ -47,10 +47,17 @@ $(function () {
     function score(row) {
         var host = row.host ? row.host.score : 0;
         var guest = row.guest ? row.guest.score : 0;
-        if (!row.winnerSide && !host && !guest) return '<span class="cmp-score mt-vs">VS</span>';
+        var winnerSide = row.winnerSide;
+        // a result waiting for the opponent's confirmation is shown in place of the VS
+        if (row.result && row.result.hostScore !== undefined) {
+            host = row.result.hostScore;
+            guest = row.result.guestScore;
+            winnerSide = row.result.winnerSide || (host > guest ? 'host' : guest > host ? 'guest' : null);
+        }
+        if (!winnerSide && !host && !guest) return '<span class="cmp-score mt-vs">VS</span>';
         return '<span class="cmp-score">' +
-            '<span class="' + (row.winnerSide === 'host' ? 'is-winner' : '') + '">' + host + '</span> - ' +
-            '<span class="' + (row.winnerSide === 'guest' ? 'is-winner' : '') + '">' + guest + '</span></span>';
+            '<span class="' + (winnerSide === 'host' ? 'is-winner' : '') + '">' + host + '</span> - ' +
+            '<span class="' + (winnerSide === 'guest' ? 'is-winner' : '') + '">' + guest + '</span></span>';
     }
 
     function profileLink(side, inner, cls) {
@@ -78,7 +85,6 @@ $(function () {
         if (row.result.mode === 'action') return '<button type="button" class="mt-action" data-result="' + index + '">تعیین نتیجه</button>';
         if (row.result.mode === 'confirm') return '<button type="button" class="mt-action mt-action--confirm" data-confirm-result="' + index + '">تایید نتیجه</button>';
         if (row.result.mode === 'waiting') return '<span class="mt-muted mt-waiting">در انتظار تایید حریف</span>';
-        if (row.result.mode === 'dispute') return '<a class="mt-action mt-action--confirm" href="' + esc(row.result.url) + '">ثبت اعتراض</a>';
         if (row.result.mode === 'disputed') {
             return row.result.url
                 ? '<a class="mt-action mt-action--danger" href="' + esc(row.result.url) + '">مشاهده اعتراض</a>'
@@ -104,7 +110,7 @@ $(function () {
                     img(row.image, 'cmp-table__thumb') +
                     '<div class="cmp-table__lines"><a class="cmp-table__title" href="' + esc(row.url) + '">' + esc(row.title) + '</a>' +
                     '<span class="cmp-table__sub">' + esc(row.game.name) + '</span>' +
-                    '<span class="cmp-table__sub mt-table__type">' + esc(row.type) + '</span></div></div>' +
+                    '<span class="cmp-table__sub mt-table__type">' + esc(row.type) + (row.step ? ' · ' + esc(row.step) : '') + '</span></div></div>' +
                 '<div class="support-table__cell mt-table__cell--players">' +
                     player(row.host, 'میزبان ندارد') + score(row) + player(row.guest, 'میهمان ندارد') + '</div>' +
                 '<div class="support-table__cell mt-table__cell--deadline">' + badge(row) + date(row.deadline, false) + '</div>' +
@@ -164,6 +170,11 @@ $(function () {
                     }
                     openOnLoad = null;
                 }
+                if (reopenTime) {
+                    var again = rows.filter(function (r) { return String(r.matchId) === String(reopenTime); })[0];
+                    reopenTime = null;
+                    if (again && again.time.mode === 'action') openTime(again);
+                }
                 $pagination.html(renderPagination(+response.currentPage, response.perPage, response.countAll));
             },
             error: function (xhr) {
@@ -222,7 +233,7 @@ $(function () {
     function openSheet(index) {
         var row = rows[index];
         $('#mt-sheet-values').html(
-            '<span>' + esc(row.title) + '</span>' +
+            '<span>' + esc(row.title) + (row.step ? ' · ' + esc(row.step) : '') + '</span>' +
             '<span>' + img(row.image, 'cmp-sheet__thumb') + esc(row.game.name) + '</span>' +
             '<span class="cmp-sheet__players">' + (row.host ? profileLink(row.host, esc(row.host.name), '') : '<span>-</span>') + score(row) +
                 (row.guest ? profileLink(row.guest, esc(row.guest.name), '') : '<span>-</span>') + '</span>' +
@@ -476,6 +487,7 @@ $(function () {
 
     // ── Set time ──
     var current = null;
+    var reopenTime = null;
 
     function opponentOf(row) {
         var me = String($card.data('user-id') || '');
@@ -517,7 +529,7 @@ $(function () {
         openModal('پیشنهاد زمان بازی', '<p class="mt-lead">زمان جدید مسابقه را پیشنهاد دهید.</p>' + opponentCard(row) +
             '<div class="mt-box mt-box--picker">' + pickerHtml(row.time.deadline) + '</div>' +
             infoNote('پس از تایید، زمان بازی برای هر دو بازیکن ثبت مرشود و امکان تغییر مجدد وجود ندارد.') +
-            '<button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-submit-time>ثبت زمان پیشنهادی</button>');
+            '<button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-submit-time>ثبت زمان پیشنهادی</button>');
         initPicker(row.time.deadline);
     }
 
@@ -528,7 +540,7 @@ $(function () {
                 '<span class="mt-offer__when"><strong>' + esc(proposal.long) + '</strong>' + pill(proposal, true) + '</span></div>' +
                 '<button type="button" class="mt-btn mt-btn--glass mt-btn--edit" data-propose>پیشنهاد زمان دیگر</button>' +
             '</div>' +
-            '<button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-accept-time>تایید زمان پیشنهادی</button>');
+            '<button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-accept-time>تایید زمان پیشنهادی</button>');
     }
 
     function proposalColumn(proposal) {
@@ -555,10 +567,12 @@ $(function () {
             case 3:
             case 4:
                 return proposalsModal(row, 'زمان‌های پیشنهادی با هم یکسان نیست',
-                    '<button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-accept-time>تایید زمان پیشنهادی حریف</button>' +
-                    '<button type="button" class="mt-btn mt-btn--glass" data-ask-owner>درخواست تعیین زمان توسط برگزارکننده</button>');
+                    '<button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-accept-time>تایید زمان پیشنهادی حریف</button>' +
+                    '<button type="button" class="mt-btn mt-btn--danger" data-ask-owner>درخواست تعیین زمان توسط برگزارکننده</button>');
             case 5:
-                return proposalsModal(row, 'در انتظار ثبت زمان توسط برگزارکننده', '<button type="button" class="mt-btn mt-btn--glass" data-mt-close>بستن</button>');
+                return proposalsModal(row, 'در انتظار ثبت زمان توسط برگزارکننده',
+                    (theirs ? '<button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-accept-time>تایید زمان پیشنهادی حریف</button>' : '') +
+                    '<button type="button" class="mt-btn mt-btn--glass" data-mt-close>بستن</button>');
             default:
                 return setTimeModal(row);
         }
@@ -601,13 +615,14 @@ $(function () {
 
     $modal.on('click', '[data-ask-owner]', function () {
         var theirs = current.time.proposals.filter(function (p) { return !p.mine; })[0] || current.time.proposals[0];
+        reopenTime = current.matchId;
         post(timeUrl(current), {
             action: 'set-match-time',
             match_id: current.matchId,
             participantId: current.time.pid || '',
             isThird: 'true',
             start_at: theirs ? theirs.ts : ''
-        }, showAlert);
+        }, function (msg) { reopenTime = null; showAlert(msg); });
     });
 
     // ── Set result ──
@@ -664,15 +679,16 @@ $(function () {
         current = row;
         var r = row.result;
         var winnerText = r.winner === 'tie' ? 'مساوی' : (r.hostScore > r.guestScore ? (row.host || {}).name : (row.guest || {}).name);
+        var rejected = !!r.rejected;
         openModal('تایید نتیجه بازی',
-            '<p class="mt-lead mt-lead--strong">حریف شما نتیجه زیر را برای این بازی ثبت کرده است.</p>' +
+            '<p class="mt-lead mt-lead--strong">' + (rejected ? 'شما نتیجه زیر را رد کرده‌اید.' : 'حریف شما نتیجه زیر را برای این بازی ثبت کرده است.') + '</p>' +
             '<div class="mt-box mt-box--versus">' + confirmSide(row.host, r.hostScore, 'میزبان ندارد') +
                 '<span class="mt-versus" aria-hidden="true"><span>VS</span></span>' +
                 confirmSide(row.guest, r.guestScore, 'میهمان ندارد') + '</div>' +
             (winnerText ? '<p class="mt-status-text">برنده: ' + esc(winnerText) + '</p>' : '') +
-            infoNote('در صورت تایید، نتیجه نهایی می‌شود. در صورت رد، به فرم ثبت اعتراض منتقل می‌شوید.') +
-            '<div class="mt-actions"><button type="button" class="mt-btn mt-btn--glass" data-reject-result>رد و ثبت اعتراض</button>' +
-            '<button type="button" class="mt-btn mt-btn--primary mt-btn--tick" data-accept-result>تایید نتیجه</button></div>', 'result');
+            infoNote(rejected ? 'در صورت تایید، نتیجه نهایی می‌شود. برای اعتراض از دکمه ثبت اعتراض استفاده کنید.' : 'در صورت تایید، نتیجه نهایی می‌شود. در صورت رد، به فرم ثبت اعتراض منتقل می‌شوید.') +
+            '<div class="mt-actions">' + (rejected ? '' : '<button type="button" class="mt-btn mt-btn--danger" data-reject-result>رد و ثبت اعتراض</button>') +
+            '<button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-accept-result>تایید نتیجه</button></div>', 'result');
     }
 
     $body.add('#mt-sheet-values').on('click', '[data-confirm-result]', function () {

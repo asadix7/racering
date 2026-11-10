@@ -248,13 +248,17 @@ body.light-mode .notif-action-btn {
     color: #FFFFFF;
 }
 .notif-action-btn[data-confirm="1"],
-body.light-mode .notif-action-btn[data-confirm="1"] {
+.notif-action-btn[data-decision="accept"],
+body.light-mode .notif-action-btn[data-confirm="1"],
+body.light-mode .notif-action-btn[data-decision="accept"] {
     border: 0;
     background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
     color: #FFFFFF;
 }
 .notif-action-btn[data-confirm="0"],
-body.light-mode .notif-action-btn[data-confirm="0"] {
+.notif-action-btn[data-decision="reject"],
+body.light-mode .notif-action-btn[data-confirm="0"],
+body.light-mode .notif-action-btn[data-decision="reject"] {
     border: 0;
     background: linear-gradient(180deg, #E5383B 0%, #7A0C0F 100%);
     color: #FFFFFF;

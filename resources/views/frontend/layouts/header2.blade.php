@@ -388,6 +388,13 @@
                 </button>
             </form>
 
+            <div class="sidebar-cta-strip">
+                <a href="{{ auth()->check() ? route('dashboard.competitions.create') : route('login', ['redirect' => route('dashboard.competitions.create')]) }}" class="btn-primary">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="flex-shrink:0"><path d="M12 5v14M5 12h14"/></svg>
+                    ایجاد تورنمنت
+                </a>
+            </div>
+
             <nav class="sidebar-nav">
                 @auth
                 <button type="button" class="sidebar-nav-item sidebar-nav-item--icon" id="sidebarNotifBtn" style="background:none; border:none; width:100%; cursor:pointer; text-align:right;">
@@ -533,6 +540,9 @@
             <img src="{{ asset('assets/img/icons/chequered-flag.png') }}" class="gcta-icon" width="16" height="16" alt="" aria-hidden="true">
         </span>
         <span class="gcta-label">مسابقات</span>
+    </a>
+    <a href="{{ route('dashboard.competitions.create') }}" class="glass-cta-create" aria-label="ایجاد تورنمنت">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
     </a>
     <a href="{{ route('chats') }}"
        class="glass-cta-item {{ request()->routeIs('chats*') ? 'active' : '' }}">

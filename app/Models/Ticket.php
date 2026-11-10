@@ -11,7 +11,8 @@ class Ticket extends Model
 {
     use HasFactory;
 
-    public const COMPLAIN_CAT_ID = 17;
+    public const COMPLAIN_CAT_SLUG   = 'match-complaint';
+    public const COMPLAIN_TOPIC_SLUG = 'match-complaint-result';
     protected $table             = 'tickets';
     public $timestamps           = true;
     protected $fillable          = [

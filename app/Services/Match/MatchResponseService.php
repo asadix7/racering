@@ -306,13 +306,20 @@ class MatchResponseService
     }
 
     // The result the opponent submitted that $user still has to accept or reject, or null
-    public function resultOffer(User $user, $match): ?array
+    public function resultOffer(User $user, $match, bool $includeRejected = false): ?array
     {
         /** @var MatchModelTrait $match */
         if (!$match || !$match->isPlayerOfMatch($user->id)) {
             return null;
         }
         $proposal = $match->pendingResultProposal();
+        // a result $user rejected can still be accepted until the complaint is filed
+        if (!$proposal && $includeRejected) {
+            $proposal = $match->disputedResultProposal();
+            if ($proposal && (int) $proposal->responder_id !== (int) $user->id) {
+                $proposal = null;
+            }
+        }
         if (!$proposal || (int) $proposal->user_id === (int) $user->id) {
             return null;
         }
@@ -332,10 +339,10 @@ class MatchResponseService
     public function acceptResult(User $user, $match): string
     {
         /** @var MatchModelTrait $match */
-        if (!$this->resultOffer($user, $match)) {
+        if (!$this->resultOffer($user, $match, true)) {
             throw new Exception('این نتیجه دیگر در انتظار پاسخ شما نیست');
         }
-        $proposal    = $match->pendingResultProposal();
+        $proposal    = $match->pendingResultProposal() ?? $match->disputedResultProposal();
         $competition = $match->competition()->first();
 
         DB::transaction(function () use ($competition, $match, $proposal, $user) {

@@ -44,13 +44,16 @@ class TicketUpdateListener
         try
         {
 
-            Notification::send($user, new TicketChangedNotification($ticket, true));
+            // a complaint never texts the site admin; its parties are texted only if pro with SMS enabled
+            $isComplaint = (bool) $ticket->complatint;
+
+            Notification::send($user, new TicketChangedNotification($ticket, true, $isComplaint));
 
             // دریافت لیست ادمین‌ها
             $adminUsers = getAdminUsers();
 
             // ارسال نوتیفیکیشن به ادمین‌ها
-            if (!empty($adminUsers) && !$currentUser->isAdmin())
+            if (!$isComplaint && !empty($adminUsers) && !$currentUser->isAdmin())
             {
                 $adminUsersCollection = \App\Models\User::whereIn('id', array_column($adminUsers, 'id'))->get();
                 Notification::send($adminUsersCollection, new TicketChangedNotification($ticket, true));

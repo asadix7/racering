@@ -10,7 +10,8 @@
     margin: 0 auto 20px;
     padding: 24px 20px 16px;
     border-radius: 28px;
-    background-color: rgba(28, 26, 26, 0.56);
+    // opaque so the card looks identical on dark and light pages (Figma dark: 56% #1c1a1a over #0c0e12)
+    background-color: #151516;
     font-family: var(--font-family-body, "Yekan Bakh FaNum VF");
     direction: rtl;
     overflow: hidden;
@@ -26,6 +27,14 @@
         backdrop-filter: blur(80px);
         mix-blend-mode: lighten;
         background: radial-gradient(ellipse 880px 480px at 0 0, #f10039 0%, #ce0934 25%, #ac122f 50%, #891c2a 75%, #662525 100%);
+    }
+
+    &__content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
     }
 
     &__confetti {
@@ -186,7 +195,70 @@
     }
 }
 
+// Post detail page: generic interaction bar + comments sheet under the card
+// .feed-post-card / .theme-card-bg set a light `background` shorthand, which hid the white title
+.feed-post-card.champion-post--detail,
+.champion-post--detail.theme-card-bg {
+    background: #151516;
+    padding: 24px 20px 16px;
+}
+
+.feed-post-card.champion-post--detail {
+    display: block;
+    max-width: none;
+    margin: 0;
+    border: 0;
+
+    .champion-post__divider {
+        margin: 8px 0;
+    }
+
+    .post-interaction-footer {
+        width: 100%;
+        margin: 0;
+        padding: 8px 0;
+        border-top: 0;
+    }
+
+    .left-actions,
+    .right-actions {
+        gap: 12px;
+    }
+
+    .stat-item,
+    .stat-item span,
+    .stat-item i {
+        color: #d5d7da;
+    }
+
+    .stat-item {
+        gap: 4px;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 19px;
+
+        span:first-child {
+            font-size: inherit;
+        }
+
+        &.active,
+        &.active span {
+            color: #fff;
+        }
+    }
+
+    .action-btn,
+    .action-btn i,
+    .action-btn span {
+        color: #d5d7da;
+    }
+}
+
 @media (max-width: 767px) {
+    .champion-post--detail {
+        border-radius: 0;
+    }
+
     .champion-post {
         min-height: 0;
         padding: 24px 12px 12px;

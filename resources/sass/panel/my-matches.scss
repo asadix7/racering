@@ -598,6 +598,24 @@ body.light-mode .mt-overlay {
         &:hover { opacity: 0.9; }
     }
 
+    &--success {
+        border: 2px solid #00B442;
+        background: linear-gradient(180deg, #00B442 0%, #007A2D 100%);
+        box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.16), 0 0 1px 0 #B7B7B7, 0 4px 12px 0 rgba(116, 116, 116, 0.24);
+        color: var(--st-on-brand);
+
+        &:hover { opacity: 0.9; }
+    }
+
+    &--danger {
+        border: 2px solid #B86E9F;
+        background: linear-gradient(180deg, #F10039 0%, #8B0021 100%);
+        box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.16), 0 0 1px 0 #B7B7B7, 0 4px 12px 0 rgba(116, 116, 116, 0.24);
+        color: var(--st-on-brand);
+
+        &:hover { opacity: 0.9; }
+    }
+
     &--tick::after { content: ''; @include mt-icon('mt-tick-circle.svg', 20px); }
     &--edit::after { content: ''; @include mt-icon('mt-edit.svg', 20px); }
 }
@@ -861,7 +879,8 @@ a.mt-opponent__player:hover strong,
 .cmp-sheet__players a:hover { color: #F10039; }
 .cmp-sheet__players a { color: inherit; text-decoration: none; }
 
-.mt-waiting { font-size: 12px; line-height: 18px; white-space: nowrap; }
+.mt-waiting { font-size: 12px; font-weight: 600; line-height: 18px; white-space: nowrap; }
+.mt-muted.mt-waiting { color: var(--st-text); }
 
 // green like the accepted-time pill, so a waiting confirmation stands out
 .mt-action--confirm {
