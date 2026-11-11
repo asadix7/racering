@@ -53,6 +53,22 @@ class LoginController extends Controller
     {
         $this->middleware('guest')->except('logout');
     }
+    public function showLoginForm(Request $request)
+    {
+        // Header/guest login links carry no ?redirect — fall back to the page the user came from
+        // (e.g. a competition page) so they return there after logging in.
+        if (!$request->filled('redirect')) {
+            $previous = url()->previous();
+            $path     = parse_url($previous, PHP_URL_PATH) ?: '/';
+            $sameHost = parse_url($previous, PHP_URL_HOST) === $request->getHost();
+            if ($sameHost && $path !== '/' && !preg_match('#^/(login|register|logout|password)#', $path)) {
+                return redirect()->route('login', ['redirect' => $previous]);
+            }
+        }
+
+        return view('auth.login');
+    }
+
     protected function redirectPath()
     {
         if (Auth::user()->type == 1) {

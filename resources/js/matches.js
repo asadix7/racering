@@ -192,6 +192,7 @@ $(function () {
         $(this).addClass('is-active').siblings().removeClass('is-active');
         state.type = +$(this).data('type');
         state.page = 1;
+        state.matchId = 0;
         load();
     });
 
@@ -199,6 +200,7 @@ $(function () {
         $(this).addClass('is-active').siblings().removeClass('is-active');
         state.status = +$(this).data('status');
         state.page = 1;
+        state.matchId = 0;
         load();
     });
 
@@ -209,6 +211,7 @@ $(function () {
 
     $pagination.on('click', '[data-page]:not([disabled])', function () {
         state.page = +$(this).data('page');
+        state.matchId = 0;
         load();
     });
 
@@ -223,6 +226,7 @@ $(function () {
         }
         state.s = $.trim($searchInput.val());
         state.page = 1;
+        state.matchId = 0;
         load();
     });
     if (state.s) $searchForm.addClass('is-open');

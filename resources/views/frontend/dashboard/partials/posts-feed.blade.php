@@ -27,7 +27,7 @@
                         <div class="repost-top-header__right">
                             {{-- Icon first in DOM = visually rightmost in RTL flex --}}
                             <img src="{{ asset('assets/img/icons/repost.svg') }}" alt="بازنشر" class="repost-header-icon" width="20" height="20">
-                            <a href="{{ $post->user->url() }}" class="repost-by-label">بازنشر توسط {{ $post->user->displayName() }}</a>
+                            <a href="{{ $post->user->url() }}" class="repost-by-label">بازنشر توسط {!! $post->user->tickIcon() !!} {{ $post->user->displayName() }}</a>
                         </div>
                         {{-- Left side second in DOM = visually left in RTL --}}
                         <div class="repost-top-header__left">
@@ -66,7 +66,7 @@
                                 <img src="{{ $post->user->avatar() ?? '/assets/img/default.jpg' }}" onerror='this.src="/assets/img/default.jpg"' alt="avatar" class="author-avatar">
                             </a>
                             <div>
-                                <a href="{{ $post->user->url() }}"><h3 class="author-name">{{ $post->user->displayName() }}</h3></a>
+                                <a href="{{ $post->user->url() }}"><h3 class="author-name">{!! $post->user->tickIcon() !!} {{ $post->user->displayName() }}</h3></a>
                                 <a href="{{ route('dashboard.tweets.show', $post->id) }}" class="post-date-link">
                                     <span class="post-date">{{ verta($post->created_at)->format('j F Y ساعت H:i') }}</span>
                                 </a>
@@ -147,7 +147,7 @@
                                     </a>
                                     <div>
                                         <a href="{{ $original->user->url() }}">
-                                            <h3 class="author-name">{{ $original->user->displayName() }}</h3>
+                                            <h3 class="author-name">{!! $original->user->tickIcon() !!} {{ $original->user->displayName() }}</h3>
                                         </a>
                                         <span class="post-date">{{ verta($original->created_at)->format('j F، H:i') }}</span>
                                     </div>

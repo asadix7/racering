@@ -92,7 +92,7 @@
                                         <div class="d-flex flex-wrap">
                                             @foreach($pendingGallery as $meta)
                                                 <div class="ml-2 mb-2 text-center">
-                                                    <img src="{{ $meta->media->pathAsUrl() }}" alt="" style="width: 140px; height: 90px; object-fit: cover; border-radius: 6px">
+                                                    <img src="{{ $meta->media->url() }}" alt="" style="width: 140px; height: 90px; object-fit: cover; border-radius: 6px">
                                                     <div><span class="badge badge-success">تصویر جدید</span></div>
                                                 </div>
                                             @endforeach
@@ -102,7 +102,7 @@
                                                 @php $selected = $revisionMedia[$key] ? \App\Models\Media::find($revisionMedia[$key]) : null; @endphp
                                                 <p class="mb-1">{{ $label }}:
                                                     @if($selected)
-                                                        <a href="{{ $selected->pathAsUrl() }}" target="_blank">تصویر انتخاب شده</a>
+                                                        <a href="{{ $selected->url() }}" target="_blank">تصویر انتخاب شده</a>
                                                     @else
                                                         <span class="text-muted">حذف {{ $label }}</span>
                                                     @endif
@@ -113,7 +113,7 @@
                                             <p class="mb-1">حذف از گالری:</p>
                                             <div class="d-flex flex-wrap">
                                                 @foreach(\App\Models\Media::whereIn('id', $revisionMedia['remove'])->get() as $removed)
-                                                    <img src="{{ $removed->pathAsUrl() }}" alt="" class="ml-2 mb-2" style="width: 100px; height: 64px; object-fit: cover; border-radius: 6px; opacity: .5">
+                                                    <img src="{{ $removed->url() }}" alt="" class="ml-2 mb-2" style="width: 100px; height: 64px; object-fit: cover; border-radius: 6px; opacity: .5">
                                                 @endforeach
                                             </div>
                                         @endif

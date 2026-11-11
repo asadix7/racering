@@ -35,7 +35,7 @@
                 <img src="{{ $authorAvatar }}"
                      onerror='this.src="/assets/img/default.jpg"' alt="" class="cm-avatar {{ $depth > 0 ? 'cm-avatar--sm' : '' }}">
             </a>
-            <a href="{{ $authorUrl }}" class="cm-name">{{ $authorName }}</a>
+            <a href="{{ $authorUrl }}" class="cm-name">{!! $author ? $author->tickIcon() : '' !!} {{ $authorName }}</a>
             <span class="cm-date">{{ $timeAgo }}</span>
         </div>
         <div class="cm-header-left">

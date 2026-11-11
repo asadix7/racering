@@ -614,6 +614,16 @@ class SettingController extends Controller
     // Reset Password
     public function resetPassword(Request $request)
     {
+        // A repeated/double-submitted request carrying the password that was just saved:
+        // report success instead of asking for the (now required) current password.
+        if (!$this->user->allow_change_pass()
+            && !$request->filled('currentPassword')
+            && $request->filled('password')
+            && Hash::check($request->get('password'), $this->user->password)
+        ) {
+            return Redirect::route('dashboard.settings')->with('success', 'رمز عبور با موفقیت تغییر کرد');
+        }
+
         $request->validate([
             'currentPassword' => [Rule::requiredIf(!$this->user->allow_change_pass()), 'nullable', 'string'],
             'password'        => ['required', 'string', 'confirmed', 'min:8'],

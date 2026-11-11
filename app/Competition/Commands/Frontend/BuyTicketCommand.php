@@ -184,66 +184,45 @@ protected ?User $user;
         }
 
 
-        if ($this->WantExtraTicket()) {
-            if (empty($chances)) {
+        // retries = how many extra سهم this order buys on top of the first one of this order.
+        // A user who is already registered has no "first" left: the order buys retries + 1
+        // of their next سهم (e.g. owns 1 -> retries=1 buys the 2nd and 3rd together).
+        $requested_retries = max((int) $this->request->get('retries'), 0);
+        $ticketsInOrder    = $requested_retries + 1;
+        $prices            = array_values(array_map('intval', $chancesPrice));
+        $maxTotalTickets   = count($prices) + 1;
+
+        if (empty($chances)) {
+            if ($requested_retries > 0) {
                 throw new \Exception('برای این مسابقه سهمیه اضافه تعریف نشده است .');
             }
-
-            $requested_retries = (int) $this->request->get('retries');
-
-
-            if ( ($countOfTicketsOrdered + $requested_retries  ) > $maxChances + 1) {
-                throw new \Exception(
-                    sprintf(
-                        'شما فقط می‌توانید %d بار دیگر در این مسابقه ثبت‌نام کنید.',
-                        ( ($maxChances +1 )  - ($countOfTicketsOrdered ))
-                    )
-                );
-            }
-
-
-            // محاسبه قیمت برای تعداد شانس‌ها
-            $remaining_chances = array_slice($chanceKeys, $haveManyExtraTicketBuy);
-            $selected_index = $requested_retries - 1;
-            $priceForNextExtraTicket  = $chancesPrice[$haveManyExtraTicketBuy] ?? 0 ;
-
-            if (!isset($remaining_chances[$selected_index])) {
-                throw new \Exception('سهم  مجدد انتخاب  ‌شده معتبر نیست.');
-            }
-
-
-
-            $price = $competition->price(['retries' => $selected_index]);
-            $this->request->merge([
-                'retries' => $this->request->get('retries'),
-                'data'   => ['retries' => $this->request->get('retries')],
-                'amount' => $price,
-            ]);
-
-            $rules['retries'][] = 'in:' . implode(',', $chanceKeys);
-
-
-
+            $this->request->merge(['amount' => $competition->price(), 'data' => ['retries' => 0]]);
+            return $rules;
         }
-        else {
-            if($countOfTicketsOrdered > 0){
 
-                $priceForNextExtraTicket  = $chancesPrice[$haveManyExtraTicketBuy] ?? 0 ;
-                if (empty($priceForNextExtraTicket))
-                {
-                    throw new \Exception('سهمیه مجدد برا شما به پایان رسیده ');
-                }
-                $this->request->merge([
-                    'amount' =>$priceForNextExtraTicket,
-                ]);
-            }
-            else{
-                // اگر شانس در درخواست وجود ندارد، قیمت پیش‌فرض را تنظیم کنید
-                $this->request->merge([
-                    'amount' => $competition->price(),
-                ]);
-            }
+        if ($countOfTicketsOrdered >= $maxTotalTickets) {
+            throw new \Exception('سهمیه مجدد برا شما به پایان رسیده ');
         }
+
+        if ($countOfTicketsOrdered + $ticketsInOrder > $maxTotalTickets) {
+            throw new \Exception(
+                sprintf('شما فقط می‌توانید %d سهم دیگر در این مسابقه ثبت‌نام کنید.', $maxTotalTickets - $countOfTicketsOrdered)
+            );
+        }
+
+        if ($countOfTicketsOrdered === 0) {
+            // first order: entry price + the first $requested_retries extra prices
+            $amount = $competition->price($requested_retries > 0 ? ['retries' => $requested_retries - 1] : null);
+        } else {
+            // already registered: sum the prices of the next $ticketsInOrder سهم
+            $amount = array_sum(array_slice($prices, $countOfTicketsOrdered - 1, $ticketsInOrder));
+        }
+
+        $this->request->merge([
+            'retries' => $requested_retries,
+            'data'    => ['retries' => $requested_retries],
+            'amount'  => $amount,
+        ]);
 
         return $rules;
     }

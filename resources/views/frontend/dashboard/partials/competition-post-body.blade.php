@@ -21,7 +21,7 @@
         <img src="{{ $post->user->avatar() ?? '/assets/img/default.jpg' }}" onerror='this.src="/assets/img/default.jpg"' alt="{{ $post->user->displayName() }}">
     </a>
     <p class="competition-post__lead">
-        {{ $post->user->displayName() }} تورنمنت
+        {!! $post->user->tickIcon() !!} {{ $post->user->displayName() }} تورنمنت
         <a href="{{ $competition->url() }}" class="competition-post__title-link">{{ $competition->title }}</a>
         را ایجاد کرد
     </p>

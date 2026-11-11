@@ -592,7 +592,7 @@ $(function () {
 
 {{-- Match popups shown on every page until handled, one at a time:
      answer the opponent's time offer, confirm a submitted result, set a start time, submit a result.
-     "بستن"/"بعداً" hides one for this browser session --}}
+     shown again on every page load --}}
 <script>
 $(function () {
     if (window.__matchActionChecked) return;
@@ -603,20 +603,18 @@ $(function () {
     const csrf = $('meta[name="csrf-token"]').attr('content');
     const esc = v => $('<div>').text(v == null ? '' : v).html();
     const toast = (ok, msg) => { if (typeof showDashToast === 'function' && msg) showDashToast(ok ? 'success' : 'error', msg); };
-    const seen = key => { try { return !!sessionStorage.getItem(key); } catch (e) { return false; } };
+    
 
     $.get(`{{ route('dashboard.matches.pendingTimeOffer') }}`, function (res) {
         if (!res || !res.ok) return;
-        let kind = null, o = null, key = null;
+        let kind = null, o = null;
         const order = [['offer', 'time-offer'], ['resultOffer', 'result-offer'], ['organizerTask', 'organizer-time-task'], ['timeTask', 'time-task'], ['resultTask', 'result-task']];
         for (const [field, name] of order) {
             const item = res[field];
             if (!item) continue;
             // the matches page already has the result button on every row
             if (name === 'result-task' && location.pathname.indexOf('/dashboard/matches') === 0) continue;
-            const k = 'mt-popup-dismissed:' + name + ':' + item.type + ':' + item.matchId + (item.proposal ? ':' + item.proposal.ts : '');
-            if (seen(k)) continue;
-            kind = name; o = item; key = k;
+            kind = name; o = item;
             break;
         }
         if (!o) return;
@@ -678,15 +676,13 @@ $(function () {
                 <div class="support-modal__body mt-modal__body">${body}</div>
             </div></div>`).appendTo('body');
 
-        function close(remember) {
-            if (remember !== false) { try { sessionStorage.setItem(key, '1'); } catch (e) {} }
+        function close() {
             $overlay.removeClass('show');
             setTimeout(() => { $overlay.remove(); if (!$('.support-modal-overlay.show').length) $('body').removeClass('support-modal-open'); }, 200);
         }
         $overlay.on('click', '[data-offer-close]', () => close());
         // following the link must not leave the popup waiting on the next page
-        $overlay.on('click', '[data-go-set-time]', () => { try { sessionStorage.setItem(key, '1'); } catch (e) {} });
-        $overlay.on('mousedown', e => { if (e.target === $overlay[0]) close(); });
+                $overlay.on('mousedown', e => { if (e.target === $overlay[0]) close(); });
 
         $overlay.on('click', '[data-respond]', function () {
             const $btn = $(this);
@@ -697,7 +693,7 @@ $(function () {
                 toast(r.ok, r.msg);
                 if (!r.ok) { $overlay.find('[data-respond]').prop('disabled', false); return; }
                 if (r.redirect) { location.href = r.redirect; return; }
-                close(false);
+                close();
             }).fail(function () {
                 toast(false, 'مشکلی پیش آمد');
                 $overlay.find('[data-respond]').prop('disabled', false);

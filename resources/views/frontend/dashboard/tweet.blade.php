@@ -27,7 +27,7 @@
                 <div class="repost-top-header">
                     <div class="repost-top-header__right">
                         <img src="{{ asset('assets/img/icons/repost.svg') }}" alt="بازنشر" class="repost-header-icon" width="20" height="20">
-                        <a href="{{ $tweet->user->url() }}" class="repost-by-label">بازنشر توسط {{ $tweet->user->displayName() }}</a>
+                        <a href="{{ $tweet->user->url() }}" class="repost-by-label">بازنشر توسط {!! $tweet->user->tickIcon() !!} {{ $tweet->user->displayName() }}</a>
                     </div>
                     <div class="repost-top-header__left">
                         <div class="post-more-options" style="position:relative;z-index:9999;">
@@ -66,7 +66,7 @@
                         </a>
                         <div>
                             <a href="{{ $tweet->user->url() }}" style="color:inherit;text-decoration:none;">
-                                <h3 class="author-name theme-text-main">{{ $tweet->user->displayName() }}</h3>
+                                <h3 class="author-name theme-text-main">{!! $tweet->user->tickIcon() !!} {{ $tweet->user->displayName() }}</h3>
                             </a>
                             <span class="post-date theme-text-muted">{{ verta($tweet->created_at)->format('j F، H:i') }}</span>
                         </div>
@@ -151,7 +151,7 @@
                                 </a>
                                 <div>
                                     <a href="{{ $original->user->url() }}" style="color:inherit;text-decoration:none;">
-                                        <h3 class="author-name theme-text-main">{{ $original->user->displayName() }}</h3>
+                                        <h3 class="author-name theme-text-main">{!! $original->user->tickIcon() !!} {{ $original->user->displayName() }}</h3>
                                     </a>
                                     <span class="post-date theme-text-muted">{{ verta($original->created_at)->format('j F، H:i') }}</span>
                                 </div>
@@ -305,6 +305,7 @@ const authorUrl= '{{ route('users.profile.action', $tweet->user->username ?? '')
 const myAvatar = '{{ auth()->user()->avatar() ?? '/assets/img/default.jpg' }}';
 const myName   = '{{ auth()->user()->displayName() }}';
 const myUrl    = '{{ auth()->user()->url() }}';
+const myTick   = {!! json_encode(auth()->user()->tickIcon()) !!};
 
 /* ── Long post "show more" toggle ── */
 $('.feed-post-text-wrapper[data-post-text]').each(function() {
@@ -343,7 +344,7 @@ function buildCommentCard(id, text, isNested, rootId, mention) {
                 <a href="${myUrl}">
                     <img src="${myAvatar}" onerror='this.src="/assets/img/default.jpg"' alt="" class="cm-avatar ${avatarClass}">
                 </a>
-                <a href="${myUrl}" class="cm-name">${myName}</a>
+                <a href="${myUrl}" class="cm-name">${myTick} ${myName}</a>
                 <span class="cm-date">همین الان</span>
             </div>
             <div class="cm-header-left">

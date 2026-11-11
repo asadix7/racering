@@ -16,7 +16,7 @@
     transition: all .3s;
     font-size: 13px;
     font-weight: 500;
-    color: var(--text-primary, #181d27);
+    color: #181d27; // fixed: the toast is always white, the theme var is white in dark mode
     max-width: 320px;
 
     &.show { transform: translateY(0); opacity: 1; }

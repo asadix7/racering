@@ -2355,10 +2355,10 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     const exhaustedMsg  = 'سهمیه شما برای این مسابقه به پایان رسیده است';
 
     // Price of each purchasable جایگاه. A first-time buyer pays the entry price for the first one
-    // and quotaPrices[i] for each extra; someone already registered can only buy their next one.
+    // and quotaPrices[i] for each extra; someone already registered can buy their next ones (any number, together).
     const unitPrices = ownedTickets === 0
         ? [basePrice].concat(quotaPrices)
-        : (quotaPrices[ownedTickets - 1] !== undefined ? [quotaPrices[ownedTickets - 1]] : []);
+        : quotaPrices.slice(ownedTickets - 1);
     let quotaCount = 1;
 
     const fmt = n => Number(n).toLocaleString('en-US');
@@ -2516,7 +2516,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
         const payload = {
             action: 'ticket',
             wallet: useWallet ? 1 : 0,
-            retries: ownedTickets === 0 ? quotaCount - 1 : 0,
+            retries: Math.max(quotaCount - 1, 0),
         };
         if (couponCode) payload.coupon = couponCode;
 

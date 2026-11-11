@@ -531,7 +531,12 @@
 
 
             // come back to the tab that was submitted
-            $card.on('submit', '.acs-pane', function () {
+            $card.on('submit', '.acs-pane', function (e) {
+                // block double submits (the second request would be validated against already-changed state)
+                if (this.dataset.submitting) { e.preventDefault(); return false; }
+                var pane = this;
+                pane.dataset.submitting = '1';
+                setTimeout(function () { delete pane.dataset.submitting; }, 5000);
                 try { sessionStorage.setItem(TAB_KEY, $(this).data('pane')); } catch (e) {}
             });
             try {

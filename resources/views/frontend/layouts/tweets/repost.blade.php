@@ -48,7 +48,7 @@
             </div>
         </div>
         <div class="repost-top-header__right">
-            <span class="repost-by-label">بازنشر توسط {{ $user->displayName() }}</span>
+            <span class="repost-by-label">بازنشر توسط {!! $user->tickIcon() !!} {{ $user->displayName() }}</span>
             <img src="{{ asset('assets/img/icons/repost.svg') }}" alt="بازنشر" class="repost-icon" width="20" height="20">
         </div>
     </div>
@@ -62,7 +62,7 @@
     <div class="repost-inner-card">
         <div class="repost-inner-header">
             <div class="repost-inner-author-meta">
-                <span class="repost-inner-author-name">{{ $origUser->displayName() }}</span>
+                <span class="repost-inner-author-name">{!! $origUser->tickIcon() !!} {{ $origUser->displayName() }}</span>
                 <span class="repost-inner-date">{{ verta($original->created_at)->format('j F، H:i') }}</span>
             </div>
             <a href="{{ $origUser->url() }}">

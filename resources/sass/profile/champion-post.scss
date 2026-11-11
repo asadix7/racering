@@ -262,6 +262,12 @@
         padding: 24px 20px 16px;
         background: #151516;
     }
+
+    // light theme: the comments area follows the page theme instead of staying black
+    body.light-mode .feed-post-card.champion-post--detail .cm-sheet-wrapper,
+    body[data-theme="light"] .feed-post-card.champion-post--detail .cm-sheet-wrapper {
+        background: #ffffff;
+    }
 }
 
 @media (max-width: 767px) {

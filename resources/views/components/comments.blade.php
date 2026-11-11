@@ -32,6 +32,7 @@
     $myAvatar = $currentUser ? ($currentUser->avatar() ?? '/assets/img/default.jpg') : '/assets/img/default.jpg';
     $myName = $currentUser ? $currentUser->displayName() : '';
     $myUrl = $currentUser ? $currentUser->url() : '#';
+    $myTick = $currentUser ? $currentUser->tickIcon() : '';
     $myUsername = $currentUser ? $currentUser->username : '';
 @endphp
 
@@ -747,6 +748,7 @@
     const submitUrl = '{{ $submitUrl }}';
     const deleteUrl = '{{ $deleteUrl }}';
     const currentUserName = '{{ $myName }}';
+    const currentUserTick = {!! json_encode($myTick) !!};
     const currentUserAvatar = '{{ $myAvatar }}';
     const currentUserUrl = '{{ $myUrl }}';
     const currentUsername = '{{ $myUsername }}';
@@ -769,7 +771,7 @@
                     <a href="${currentUserUrl}">
                         <img src="${currentUserAvatar}" onerror='this.src="/assets/img/default.jpg"' alt="" class="cm-avatar ${avatarClass}">
                     </a>
-                    <a href="${currentUserUrl}" class="cm-name">${currentUserName}</a>
+                    <a href="${currentUserUrl}" class="cm-name">${currentUserTick} ${currentUserName}</a>
                     <span class="cm-date">همین الان</span>
                 </div>
                 <div class="cm-header-left">
