@@ -95,6 +95,12 @@ class SettingController extends Controller
         }
 
 
+        // a redirect may ask for a specific tab (e.g. back to verification after OTP)
+        $requestedTab = request('tab') === 'phone-verify' ? 'authentication' : request('tab');
+        if ($requestedTab && (in_array($requestedTab, $activeTabs) || in_array($requestedTab, ['user', 'notifications', 'deactivate']))) {
+            $currentTab = $requestedTab;
+        }
+
         if ($this->user->country_id != 1) {
             $this->user->country_id = 1;
             $this->user->save();
@@ -675,10 +681,10 @@ class SettingController extends Controller
         $is_mobile                  = false;
 
         if ($request->get('device_type') === 'phone' && filter_var($username, FILTER_VALIDATE_EMAIL)) {
-            return redirect()->route('dashboard.settings')->with(['error' => "شماره همراه وارد شده صحیح نمیباشد"]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "شماره همراه وارد شده صحیح نمیباشد"]);
         }
         if ($request->get('device_type') === 'email' && !filter_var($username, FILTER_VALIDATE_EMAIL)) {
-            return redirect()->route('dashboard.settings')->with(['error' => "ایمیل وارد شده صحیح نمیباشد"]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "ایمیل وارد شده صحیح نمیباشد"]);
         }
 
         if (!filter_var($username, FILTER_VALIDATE_EMAIL)) {
@@ -695,7 +701,7 @@ class SettingController extends Controller
         $validator = Validator::make($request->all(), $validations);
 
         if ($validator->fails()) {
-            return redirect()->route('dashboard.settings')->with(['error' => "مقدار وارد شده صحیح نمیباشد"]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "مقدار وارد شده صحیح نمیباشد"]);
         }
 
         $taken = User::query()
@@ -703,7 +709,7 @@ class SettingController extends Controller
             ->where($is_mobile ? 'phone' : 'email', $username)
             ->exists();
         if ($taken) {
-            return redirect()->route('dashboard.settings')->with(['error' => $is_mobile ? "این شماره همراه قبلا ثبت شده است" : "این ایمیل قبلا ثبت شده است"]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => $is_mobile ? "این شماره همراه قبلا ثبت شده است" : "این ایمیل قبلا ثبت شده است"]);
         }
 
         $token = $OTPService->create_token()->getToken();
@@ -712,7 +718,7 @@ class SettingController extends Controller
         if ($is_mobile) {
             $Sms_Model->store_token($username, $token);
             if ($Sms_Model->have_error) {
-                return redirect()->route('dashboard.settings')->with(['error' => $Sms_Model->error_list[0]]);
+                return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => $Sms_Model->error_list[0]]);
             }
 
             try {
@@ -720,7 +726,7 @@ class SettingController extends Controller
 
                 if ($client->getCredit() <= 0) {
                     $this->releaseToken($Sms_Model);
-                    return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
+                    return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "خطا در ارسال پیامک"]);
                 }
 
                 $messageId = $client->sendPattern(
@@ -732,19 +738,19 @@ class SettingController extends Controller
             } catch (\Throwable $e) {
                 report($e);
                 $this->releaseToken($Sms_Model);
-                return redirect()->route('dashboard.settings')->with(['error' => "ارسال پیامک با مشکل مواجه شد، لطفا دقایقی بعد دوباره تلاش کنید"]);
+                return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "ارسال پیامک با مشکل مواجه شد، لطفا دقایقی بعد دوباره تلاش کنید"]);
             }
 
             if ($messageId && is_int($messageId)) {
                 return redirect()->route('dashboard.settings.set.token', ['type' => 'phone'])->with(['success' => 'پیامک برای شما ارسال شد']);
             }
             $this->releaseToken($Sms_Model);
-            return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال پیامک"]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "خطا در ارسال پیامک"]);
         }
 
         $Sms_Model->store_token($username, $token);
         if ($Sms_Model->have_error) {
-            return redirect()->route('dashboard.settings')->with(['error' => $Sms_Model->error_list[0]]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => $Sms_Model->error_list[0]]);
         }
 
         return $this->sendMail($username, $token, $OTPService);
@@ -758,7 +764,7 @@ class SettingController extends Controller
         $receiver_item = $session_data['user_phone'] ?? '';
 
         if (!$receiver_item) {
-            return redirect()->route('dashboard.settings')->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
         }
 
         $data['device']       = filter_var($receiver_item, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
@@ -777,7 +783,11 @@ class SettingController extends Controller
         $deviceType    = filter_var($receiver_item, FILTER_VALIDATE_EMAIL) ? 'email' : 'phone';
 
         if (!$receiver_item) {
-            return redirect()->route('dashboard.settings')->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
+            // a duplicate submit of an already-accepted code lands here after the session was cleared
+            if ($verified = $request->session()->get('settings_verified')) {
+                return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['success' => $verified]);
+            }
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "درخواست شما منقضی شده مجدد تلاش کنید "]);
         }
 
         // inputs are laid out left to right, so the digits are already in order
@@ -791,7 +801,7 @@ class SettingController extends Controller
         $active_token_row = $Sms_Model->check_active_token($receiver_item);
 
         if (!$active_token_row) {
-            return redirect()->route('dashboard.settings')->with(['error' => "کد تایید منقضی شده است، دوباره درخواست دهید"]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "کد تایید منقضی شده است، دوباره درخواست دهید"]);
         }
 
         if ($otp != $active_token_row->code) {
@@ -810,8 +820,10 @@ class SettingController extends Controller
         $active_token_row->delete();
         $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
 
-        return redirect()->route('dashboard.settings', ['tab' => 'phone-verify'])
-            ->with(['success' => $deviceType === 'email' ? "ایمیل شما با موفقیت تایید شد" : "شماره همراه شما با موفقیت تایید شد"]);
+        $message = $deviceType === 'email' ? "ایمیل شما با موفقیت تایید شد" : "شماره همراه شما با موفقیت تایید شد";
+        $request->session()->flash('settings_verified', $message);
+
+        return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['success' => $message]);
     }
 
     public function games()
@@ -932,7 +944,7 @@ class SettingController extends Controller
                 ['type' => $OTPService->getDeviceType()])->with(['success' => 'ایمیل تاییدیه برای شما ارسال شد']);
         } catch (\Throwable $e) {
             report($e);
-            return redirect()->route('dashboard.settings')->with(['error' => "خطا در ارسال ایمیل تاییدیه"]);
+            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "خطا در ارسال ایمیل تاییدیه"]);
         }
 
     }

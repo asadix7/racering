@@ -693,8 +693,65 @@ trait MatchModelTrait
         if (!$this->isPlayerOfMatch($userId)) {
             return false;
         }
+        if ($this->complaintDeadlinePassed()) {
+            return false;
+        }
         return $this->isEnd() || $this->resultProposals()
             ->where(['status' => MatchResultProposal::REJECTED, 'responder_id' => $userId])->exists();
+    }
+
+    // Complaints close this many minutes before the next stage starts
+    public static function complaintCloseMinutes(): int
+    {
+        return 30;
+    }
+
+    public function complaintDeadline(): ?Carbon
+    {
+        $start = $this->nextStageStartAt();
+        return $start ? $start->copy()->subMinutes(static::complaintCloseMinutes()) : null;
+    }
+
+    public function complaintDeadlinePassed(): bool
+    {
+        $deadline = $this->complaintDeadline();
+        return $deadline !== null && Carbon::now()->greaterThanOrEqualTo($deadline);
+    }
+
+    // Earliest scheduled start of the stage that follows this match; null while it is not scheduled (or there is none)
+    public function nextStageStartAt(): ?Carbon
+    {
+        $start = null;
+
+        if ($this instanceof Matches) {
+            // the third-place match is played alongside the final, so the final is not a "next stage" for it
+            $start = Matches::where('competition_id', $this->competition_id)
+                ->where('step', '>', $this->step + ($this->is_third_place ? 1 : 0))
+                ->whereNotNull('start_at')
+                ->min('start_at');
+        } elseif ($this instanceof GroupMatch) {
+            // the group stage is followed by the knockout bracket
+            $start = Matches::where('competition_id', $this->competition_id)
+                ->whereNotNull('start_at')
+                ->min('start_at');
+        } elseif ($this instanceof LeagueMatch) {
+            $week = $this->leagueWeeks;
+            if ($week) {
+                $next = $week->newQuery()
+                    ->where('competition_id', $week->competition_id)
+                    ->where('week', '>', $week->week)
+                    ->orderBy('week')
+                    ->first();
+                if ($next) {
+                    $start = collect([$next->start_at, $next->league_matches()->whereNotNull('start_at')->min('start_at')])
+                        ->filter()
+                        ->map(fn ($t) => Carbon::parse($t))
+                        ->min();
+                }
+            }
+        }
+
+        return $start ? Carbon::parse($start) : null;
     }
 
     public function getMatchTypeID(): string

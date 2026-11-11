@@ -142,9 +142,20 @@
                 }, 1000);
             };
 
+            // paste, autofill, WebOTP and the button can all fire: submit only once
+            const $form = $inputs.closest('form');
+            let submitted = false;
+            $form.on('submit', function (e) {
+                if (submitted) { e.preventDefault(); return; }
+                submitted = true;
+                $form.find('[type="submit"]').prop('disabled', true);
+            });
+
             const trySubmit = () => {
-                if ($inputs.toArray().every(el => el.value.length === 1)) {
-                    $inputs.closest('form').submit();
+                if (!submitted && $inputs.toArray().every(el => el.value.length === 1)) {
+                    submitted = true;
+                    $form.find('[type="submit"]').prop('disabled', true);
+                    $form.get(0).submit();
                 }
             };
 

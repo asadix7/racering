@@ -254,6 +254,16 @@
     }
 }
 
+// Desktop: the comments sheet sits inside the card — cover the red ::before gradient
+// so it ends at the interaction bar (mobile sheet is a fixed overlay, unaffected)
+@media (min-width: 769px) {
+    .feed-post-card.champion-post--detail .cm-sheet-wrapper {
+        margin: 16px -20px -16px;
+        padding: 24px 20px 16px;
+        background: #151516;
+    }
+}
+
 @media (max-width: 767px) {
     .champion-post--detail {
         border-radius: 0;

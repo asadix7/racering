@@ -226,12 +226,28 @@ class TicketController extends Controller
         $type = morphName(Ticket::class);
 
         // own department found by slug (never by a fixed id, which collides with other departments such as the competition review one)
-        $parent = Category::where('type', $type)->where('slug', Ticket::COMPLAIN_CAT_SLUG)->whereNull('parent_id')->first()
-            ?? Category::create(['name' => 'اعتراض به نتیجه مسابقه', 'slug' => Ticket::COMPLAIN_CAT_SLUG, 'type' => $type]);
-        $topic = $parent->children()->where('slug', Ticket::COMPLAIN_TOPIC_SLUG)->first()
-            ?? Category::create(['name' => 'اعتراض به نتیجه بازی', 'slug' => Ticket::COMPLAIN_TOPIC_SLUG, 'parent_id' => $parent->id, 'type' => $type]);
+        // `type` is not mass-assignable, so it is set explicitly; rows saved earlier without it are repaired here
+        $parent = Category::where('slug', Ticket::COMPLAIN_CAT_SLUG)->whereNull('parent_id')
+            ->where(fn ($q) => $q->where('type', $type)->orWhereNull('type'))
+            ->orderByRaw('type IS NULL')->first()
+            ?? new Category(['name' => 'اعتراض به نتیجه مسابقه', 'slug' => Ticket::COMPLAIN_CAT_SLUG]);
+        $this->ensureCategoryType($parent, $type);
+
+        $topic = $parent->children()->where('slug', Ticket::COMPLAIN_TOPIC_SLUG)
+            ->where(fn ($q) => $q->where('type', $type)->orWhereNull('type'))
+            ->orderByRaw('type IS NULL')->first()
+            ?? new Category(['name' => 'اعتراض به نتیجه بازی', 'slug' => Ticket::COMPLAIN_TOPIC_SLUG, 'parent_id' => $parent->id]);
+        $this->ensureCategoryType($topic, $type);
 
         return [$parent, $topic];
+    }
+
+    private function ensureCategoryType(Category $category, string $type): void
+    {
+        if (!$category->exists || $category->type !== $type) {
+            $category->type = $type;
+            $category->save();
+        }
     }
 
     // Data shared by the tickets list and its "new ticket" modal
@@ -365,6 +381,9 @@ class TicketController extends Controller
 
         /** @var MatchModelTrait $match */
         $match = $this->getMatch($competition, $request->get('mid'), $request->participantId);
+        if ($match && $match->isPlayerOfMatch($this->user->id) && $match->complaintDeadlinePassed()) {
+            return 'مهلت ثبت اعتراض (تا ' . $match::complaintCloseMinutes() . ' دقیقه قبل از شروع مرحله بعد) به پایان رسیده است';
+        }
         if (!$match || !$match->canUserComplain($this->user->id)) {
             return 'امکان ثبت اعتراض برای این بازی وجود ندارد';
         }
