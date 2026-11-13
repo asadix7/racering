@@ -1781,6 +1781,58 @@
 </div>
 @endauth
 
+{{-- =================== GAME PLATFORM ID POPUP =================== --}}
+@auth
+@php
+    $needsGameIdView = auth()->user()->dontHaveGameAccount($competition);
+    $needsNameView   = !filled(auth()->user()->displayName) || auth()->user()->displayName == 'کاربرمهمان';
+@endphp
+@if($needsGameIdView || $needsNameView)
+<div id="gameIdModal" class="join-modal-overlay" style="display:none;" onclick="if(event.target===this)closeGameIdModal()">
+    <div class="join-modal-card" dir="rtl">
+        <div class="join-modal-header">
+            <span class="join-modal-title">{{ $needsNameView && $needsGameIdView ? 'تکمیل اطلاعات ثبت‌نام' : ($needsNameView ? 'نام نمایشی شما' : 'آی‌دی شما در بازی') }}</span>
+            <button type="button" class="join-modal-close" onclick="closeGameIdModal()" aria-label="بستن">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </button>
+        </div>
+        <div class="join-modal-body">
+            <div id="gameIdStepInput">
+                @if($needsNameView)
+                <p class="join-modal-desc">نام نمایشی شما در براکت، نتایج و لیست شرکت‌کنندگان به دیگران نشان داده می‌شود.</p>
+                <input type="text" id="displayNameInput" class="join-discount-input" style="width:100%;margin:12px 0;" maxlength="40" autocomplete="off" placeholder="نام نمایشی خود را وارد کنید">
+                @endif
+                @if($needsGameIdView)
+                <div id="gameIdFields">
+                <p class="join-modal-desc">
+                    برای شرکت در این مسابقه آنلاین به آی‌دی خود در
+                    <b>{{ $competition->consoles->pluck('name')->filter()->implode('، ') ?: 'پلتفرم بازی' }}</b>
+                    نیاز داریم. آی‌دی شما در پروفایل ذخیره می‌شود.
+                </p>
+                <input type="text" id="gameIdInput" class="join-discount-input" style="width:100%;margin:12px 0;" maxlength="64" autocomplete="off" placeholder="آی‌دی خود را وارد کنید" dir="ltr">
+                <div class="join-modal-info" style="margin-bottom:12px;">
+                    <span>توجه: آی‌دی باید دقیقاً همان آی‌دی واقعی حساب شما در بازی باشد. آی‌دی غیرواقعی یا اشتباه باعث حذف از مسابقه و از دست رفتن هزینه ورودی می‌شود. هر آی‌دی فقط برای یک کاربر قابل ثبت است.</span>
+                </div>
+                </div>
+                @endif
+                <div id="gameIdError" style="display:none;color:#ff4d4f;font-size:13px;margin-bottom:12px;"></div>
+                <button type="button" id="gameIdNextBtn" class="join-submit-btn" onclick="submitGameIdStep()">ادامه</button>
+            </div>
+            <div id="gameIdStepConfirm" style="display:none;">
+                <p class="join-modal-desc">اطلاعات زیر در پروفایل شما ذخیره می‌شود و پس از ثبت‌نام قابل تغییر نیست. آیا از صحت آن مطمئن هستید؟</p>
+                <div class="join-price-box" style="margin:12px 0;flex-direction:column;align-items:flex-start;gap:6px;">
+                    <span id="nameConfirmRow" style="display:none;">نام نمایشی: <b id="nameConfirmValue"></b></span>
+                    <span id="gameIdConfirmRow" style="display:none;">آی‌دی بازی: <b id="gameIdConfirmValue" dir="ltr"></b></span>
+                </div>
+                <button type="button" class="join-submit-btn" onclick="confirmGameId()">تایید و ادامه ثبت‌نام</button>
+                <button type="button" class="join-discount-cancel" style="width:100%;margin-top:8px;justify-content:center;" onclick="editGameId()">ویرایش اطلاعات</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+@endauth
+
 <style>
 /* ===== Join Competition Button ===== */
 .btn-join-competition {
@@ -2464,7 +2516,91 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
         if (help) help.classList.toggle('show', show);
     };
 
+    // Online competition + no saved platform ID: ask for it (and confirm it) before the payment modal
+    const needsGameId = {{ auth()->user()->dontHaveGameAccount($competition) ? 'true' : 'false' }};
+    const needsDisplayName = {{ (!filled(auth()->user()->displayName) || auth()->user()->displayName == 'کاربرمهمان') ? 'true' : 'false' }};
+    let platformId = '';
+    let displayName = '';
+    let infoConfirmed = false;
+
+    window.closeGameIdModal = function () {
+        const m = document.getElementById('gameIdModal');
+        if (m) m.style.display = 'none';
+        document.body.style.overflow = '';
+    };
+
+    function showGameIdError(msg) {
+        const e = document.getElementById('gameIdError');
+        e.textContent = msg || '';
+        e.style.display = msg ? '' : 'none';
+    }
+
+    function openGameIdModal(errorMsg) {
+        document.getElementById('gameIdStepInput').style.display = '';
+        document.getElementById('gameIdStepConfirm').style.display = 'none';
+        const gi = document.getElementById('gameIdInput'); if (gi) gi.value = platformId;
+        const ni = document.getElementById('displayNameInput'); if (ni) ni.value = displayName;
+        showGameIdError(errorMsg);
+        document.getElementById('gameIdModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+        (document.getElementById('displayNameInput') || document.getElementById('gameIdInput')).focus();
+    }
+
+    window.submitGameIdStep = function () {
+        const nameEl = document.getElementById('displayNameInput');
+        const idEl = document.getElementById('gameIdInput');
+        const name = nameEl ? nameEl.value.trim() : '';
+        const value = needsGameId && idEl ? idEl.value.trim() : '';
+        if (needsDisplayName && (name.length < 2 || name === 'کاربرمهمان')) { showGameIdError('لطفاً یک نام نمایشی معتبر وارد کنید'); return; }
+        if (needsGameId && value.length < 3) { showGameIdError('لطفاً آی‌دی معتبر خود را وارد کنید'); return; }
+
+        const goConfirm = () => {
+            showGameIdError('');
+            document.getElementById('nameConfirmRow').style.display = needsDisplayName ? '' : 'none';
+            document.getElementById('nameConfirmValue').textContent = name;
+            document.getElementById('gameIdConfirmRow').style.display = needsGameId ? '' : 'none';
+            document.getElementById('gameIdConfirmValue').textContent = value;
+            document.getElementById('gameIdStepInput').style.display = 'none';
+            document.getElementById('gameIdStepConfirm').style.display = '';
+        };
+        if (!needsGameId) { goConfirm(); return; }
+
+        const btn = document.getElementById('gameIdNextBtn');
+        btn.disabled = true;
+        fetch('{{ route('competitions.single.platform-id-check', $competition->id) }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json',
+            },
+            body: JSON.stringify({ platformId: value }),
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (!data.ok) { showGameIdError(data.msg || 'آی‌دی معتبر نیست'); return; }
+            goConfirm();
+        })
+        .catch(() => showGameIdError('خطا در اتصال به سرور'))
+        .finally(() => { btn.disabled = false; });
+    };
+
+    window.editGameId = function () {
+        document.getElementById('gameIdStepConfirm').style.display = 'none';
+        document.getElementById('gameIdStepInput').style.display = '';
+        document.getElementById('gameIdInput').focus();
+    };
+
+    window.confirmGameId = function () {
+        platformId = needsGameId ? document.getElementById('gameIdConfirmValue').textContent.trim() : '';
+        displayName = needsDisplayName ? document.getElementById('nameConfirmValue').textContent.trim() : '';
+        infoConfirmed = true;
+        closeGameIdModal();
+        window.openJoinModal();
+    };
+
     window.openJoinModal = function () {
+        if ((needsGameId || needsDisplayName) && !infoConfirmed) { openGameIdModal(); return; }
         document.getElementById('joinCompetitionModal').style.display = 'flex';
         document.body.style.overflow = 'hidden';
         resetModal();
@@ -2543,6 +2679,8 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
             retries: Math.max(quotaCount - 1, 0),
         };
         if (couponCode) payload.coupon = couponCode;
+        if (needsGameId && platformId) payload.platformId = platformId;
+        if (needsDisplayName && displayName) payload.displayName = displayName;
 
         fetch('{{ route('competitions.single.action', $competition->id) }}', {
             method: 'POST',
@@ -2578,6 +2716,11 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
                 }
             } else {
                 showDashToast('error', data.msg || 'خطا در پرداخت');
+                if (needsGameId && /آی‌دی/.test(data.msg || '')) {
+                    infoConfirmed = false;
+                    closeJoinModal();
+                    openGameIdModal(data.msg);
+                }
                 btn.disabled = false;
                 btn.textContent = 'پرداخت و ثبت نام';
             }

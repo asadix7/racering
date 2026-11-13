@@ -307,6 +307,27 @@ class CompetitionController extends Controller
         }
     }
 
+    /**
+     * Pre-check of a platform ID typed in the registration popup (duplicate / empty).
+     */
+    public function checkPlatformId($id, Request $request)
+    {
+        $user = auth()->user();
+        $competition = $this->competitionService->getCompetition(['id' => $id]);
+        $platformId = trim((string) $request->get('platformId'));
+
+        if (!$user) {
+            return ['ok' => false, 'msg' => 'لطفا به حساب کاربری خود وارد شوید'];
+        }
+        if ($platformId === '' || mb_strlen($platformId) < 3 || mb_strlen($platformId) > 64) {
+            return ['ok' => false, 'msg' => 'آی‌دی واردشده معتبر نیست'];
+        }
+        if (\App\Models\UserProfileGame::isTakenByAnother($platformId, $competition->consoles()->pluck('consoles.id'), $user->id)) {
+            return ['ok' => false, 'msg' => 'این آی‌دی قبلاً توسط کاربر دیگری ثبت شده است'];
+        }
+        return ['ok' => true];
+    }
+
     private function logsHandler($competition, $request = null)
     {
         $page = !is_null($request) && $request->filled('page') ? (int)$request->get('page') : 1;

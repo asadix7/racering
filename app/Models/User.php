@@ -912,9 +912,15 @@ class User extends Authenticatable implements JWTSubject
 
     public function allow_change_user_name()
     {
-        $allow = Auth::user()->meta()->firstOrNew(['key' => 'AllowChangeUserName']);
+        $allow = $this->meta()->where('key', 'AllowChangeUserName')->first();
 
-        return $allow->value or Carbon::now()->diffInDays($allow->updated_at) > 60;
+        // Never changed before: allowed.
+        if (!$allow || $allow->value || !$allow->updated_at) {
+            return true;
+        }
+
+        // Locked after a change; unlock once 60 days have passed.
+        return $allow->updated_at->diffInDays(Carbon::now()) >= 60;
     }
 
 

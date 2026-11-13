@@ -24,5 +24,16 @@ class UserProfileGame extends Model
         return $this->belongsTo(Console::class);
     }
 
+    /**
+     * Is this platform ID already registered by another user on any of the given consoles?
+     */
+    public static function isTakenByAnother(string $accountName, $consoleIds, $exceptUserId): bool
+    {
+        return static::where('account_name', $accountName)
+            ->whereIn('console_id', $consoleIds)
+            ->where('user_id', '!=', $exceptUserId)
+            ->exists();
+    }
+
 
 }

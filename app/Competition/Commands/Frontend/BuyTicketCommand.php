@@ -47,13 +47,14 @@ protected ?User $user;
         abort_unless($competition->isVisible(), 404);
 
         $this->intiValidator($competition);
-        $displayName= $this->request->displayName;
-        if (isset($displayName))
+        $displayName= trim((string) $this->request->displayName);
+        $currentName = $this->user->displayName;
+        if ($displayName !== '' && (!filled($currentName) || $currentName == 'کاربرمهمان'))
         {
             $this->user->update(['displayName'=>$displayName]);
         }
-        $id= $this->request->platformId;
-        if (isset($id))
+        $id= trim((string) $this->request->platformId);
+        if ($id !== '')
         {
             $competition_consoles = $competition->consoles()->get()->pluck("id");
 
@@ -94,10 +95,24 @@ protected ?User $user;
 
         }
 
+        // A user without a real display name must provide one at registration
+        $hasName = filled($current_user->displayName) && $current_user->displayName != 'کاربرمهمان';
+        $typedName = trim((string) $this->request->displayName);
+        if (!$hasName && ($typedName === '' || $typedName === 'کاربرمهمان')) {
+            throw new Exception("برای شرکت در مسابقه باید نام نمایشی خود را وارد کنید");
+        }
+
         // Online competitions need the player's platform ID: either already saved in the profile
         // or typed in the registration form (execute() stores it)
         if ($this->dontHaveGameAccount($competition, $current_user) && trim((string) $this->request->platformId) === '') {
             throw new Exception("برای شرکت در این مسابقه آنلاین باید آی‌دی خود را در پلتفرم بازی وارد کنید");
+        }
+
+        // A platform ID typed at registration must not already belong to another player
+        $typedId = trim((string) $this->request->platformId);
+        if ($typedId !== '' && $this->dontHaveGameAccount($competition, $current_user)
+            && \App\Models\UserProfileGame::isTakenByAnother($typedId, $competition->consoles()->pluck('consoles.id'), $current_user->id)) {
+            throw new Exception("این آی‌دی قبلاً توسط کاربر دیگری ثبت شده است. لطفاً آی‌دی صحیح خود را وارد کنید");
         }
 
 

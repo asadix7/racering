@@ -14,6 +14,10 @@
             'notifications'  => ['label' => 'اعلانات', 'open' => true],
             'deactivate'     => ['label' => 'غیرفعال یا حذف اکانت', 'open' => true],
         ];
+        $lockMessages = [];
+        if (!$tabs['authentication']['open'] && $user->allow_change_pass()) {
+            $lockMessages['authentication'] = 'برای احراز هویت ابتدا رمز حساب کاربری را انتخاب کنید.';
+        }
         $requiredLabel = fn ($required) => $required ? '(اجباری)' : '(اختیاری)';
         $bankLocked = $user->identified() || (!is_null($bankAccount) && $bankAccount->status == 1);
         // birthdays are stored in both calendars: a year below 1700 is already Jalali
@@ -49,9 +53,11 @@
             @foreach($tabs as $key => $tab)
                 <button type="button" role="tab" data-tab="{{ $key }}"
                         class="acs-switch__item {{ $key === $activeTab ? 'is-active' : '' }} {{ $tab['open'] ? '' : 'is-locked' }}"
-                        @unless($tab['open']) aria-disabled="true" @endunless>{{ $tab['label'] }}</button>
+                        @unless($tab['open']) aria-disabled="true" @endunless
+                        @if(!$tab['open'] && isset($lockMessages[$key])) data-lock-message="{{ $lockMessages[$key] }}" title="{{ $lockMessages[$key] }}" @endif>{{ $tab['label'] }}</button>
             @endforeach
         </div>
+        <p class="acs-field__note acs-field__note--error acs-lock-note" id="acs-lock-note" role="alert" hidden></p>
 
         {{-- Account --}}
         <form class="acs-pane confirmable-form {{ $activeTab === 'user' ? 'is-active' : '' }}" data-pane="user" method="POST"
@@ -64,7 +70,7 @@
                     <div class="acs-row">
                         <label class="acs-field">
                             <span class="acs-field__label">نام کاربری</span>
-                            @if($user->allow_change_user_name() == 1 or is_null($user->allow_change_user_name()))
+                            @if($user->allow_change_user_name())
                                 <span class="acs-input acs-input--lg">
                                     <input class="acs-input__control" name="username" type="text" placeholder="نام کاربری" value="{{ old('username', $user->username) }}">
                                 </span>
@@ -345,15 +351,6 @@
                                 <button type="button" class="acs-guide__help" id="acs-pledge-open">راهنما و نمونه تعهدنامه</button>
                             </div>
                         </div>
-                        @include('frontend.dashboard.partials.acs-upload', [
-                            'label' => 'تصویر باشگاه', 'name' => 'clubPicture', 'document' => $clubPicture, 'locked' => $user->hasVerifiedClub(),
-                        ])
-                        @include('frontend.dashboard.partials.acs-upload', [
-                            'label' => 'تصویر تاییدیه کد پستی', 'name' => 'clubZipcode', 'document' => $clubZipcode, 'locked' => $user->hasVerifiedClub(),
-                        ])
-                        @include('frontend.dashboard.partials.acs-upload', [
-                            'label' => 'تصویر مجوز یا پروانه فعالیت', 'name' => 'clubPermit', 'document' => $clubPermit, 'locked' => $user->hasVerifiedClub(),
-                        ])
                     </section>
                 </div>
                 <div class="acs-footer">
@@ -526,12 +523,16 @@
             })();
 
             $card.on('click', '.acs-switch__item', function () {
+                var msg = $(this).hasClass('is-locked') ? $(this).attr('data-lock-message') : '';
+                $('#acs-lock-note').text(msg || '').prop('hidden', !msg);
                 showTab($(this).data('tab'));
             });
 
 
             // come back to the tab that was submitted
             $card.on('submit', '.acs-pane', function (e) {
+                // a submit held back for a confirm dialog is not a real submit yet
+                if (e.isDefaultPrevented()) return;
                 // block double submits (the second request would be validated against already-changed state)
                 if (this.dataset.submitting) { e.preventDefault(); return false; }
                 var pane = this;

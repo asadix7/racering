@@ -139,7 +139,7 @@ body.light-mode .acs-card {
 
         &.is-locked {
             opacity: 0.4;
-            pointer-events: none;
+            cursor: not-allowed;
         }
     }
 }

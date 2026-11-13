@@ -483,6 +483,7 @@ Route::prefix('/t')->group(function () {
 
         //Single Tournament Action Handler
         Route::post('/action', [CompetitionController::class, 'actionHandler'])->name('competitions.single.action');
+        Route::post('/platform-id-check', [CompetitionController::class, 'checkPlatformId'])->name('competitions.single.platform-id-check');
 
     });
 

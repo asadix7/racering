@@ -71,16 +71,12 @@ class SettingController extends Controller
         $games    = Game::all();
         $consoles = Console::all();
         $activeTabs = ['user','password','games-id', 'authentication','phone-verify'];
+        // the page always opens on the first tab; later tabs unlock one by one as earlier ones are completed
         $currentTab = 'user';
-        $currentTabSet = false;
         foreach ($activeTabs as $key =>$tab)
         {
             if (!$this->isTabComplete($tab))
             {
-                if (!$currentTabSet) {
-                    $currentTab    = $tab;
-                    $currentTabSet = true;
-                }
                 // the platform IDs tab is optional: it must not keep the identity tab locked
                 if ($tab === 'games-id') {
                     continue;
@@ -204,14 +200,16 @@ class SettingController extends Controller
             $validations['email'] = ['email', 'max:255', Rule::unique('users', 'email')->ignore($this->user->id)];
         }
 
+        // username: a locked field is posted disabled (absent), so only validate it when it was sent
+        // and actually differs, or when the account has no username yet
         $wantChangeUserName = false;
-        if (in_array($this->user->allow_change_user_name(), [1, null]))
+        if ($this->user->allow_change_user_name() && $request->exists('username'))
         {
-            //username
-            if ($this->user->username != $request->get('username') and !$request->has('register'))
+            $newUsername = $request->input('username');
+            if (is_null($this->user->username) || $newUsername !== $this->user->username)
             {
                 $wantChangeUserName = true;
-                $validations['username'] = ['required', 'string', 'max:64', 'min:3', 'unique:users', new Username()];
+                $validations['username'] = ['required', 'string', 'max:64', 'min:3', Rule::unique('users', 'username')->ignore($this->user->id), new Username()];
             }
         }
 
@@ -340,7 +338,7 @@ class SettingController extends Controller
                 return Redirect::to($redirectUrl);
 
             }
-            return Redirect::route('dashboard.settings')->with('message', 'با موفقیت ویرایش شد');
+            return Redirect::route('dashboard.settings')->with('success', 'با موفقیت ویرایش شد');
 
         }
         catch (Exception $exception){
@@ -350,7 +348,7 @@ class SettingController extends Controller
                 'line' => $exception->getLine(),
             ]);
 
-            return Redirect::route('dashboard.settings')->with('message', 'خطا در ثبت ');
+            return Redirect::route('dashboard.settings')->with('error', 'خطا در ثبت ');
 
         }
 
@@ -404,10 +402,11 @@ class SettingController extends Controller
         });
 
 
-        return redirect()->route('dashboard.settings')
-            ->with('message', 'توجه داشته باشید ID ها و پلتفرم های  تکراری ثبت نمیگردن ')
-            ->withErrors($errorAccount)
-        ;
+        if ($errorAccount) {
+            return redirect()->route('dashboard.settings')->withErrors($errorAccount);
+        }
+
+        return redirect()->route('dashboard.settings')->with('success', 'اکانت های بازی با موفقیت ذخیره شد');
     }
 
     public function identify(Request $request)
@@ -504,7 +503,7 @@ class SettingController extends Controller
                 }
             }
 
-            return Redirect::route('dashboard.settings')->with('message', 'مدارک با موفقیت ارسال شد');
+            return Redirect::route('dashboard.settings')->with('success', 'مدارک با موفقیت ارسال شد');
         } catch (ValidationException $e) {
             return redirect()->back()->withErrors($e->validator)->withInput();
         }
@@ -557,7 +556,7 @@ class SettingController extends Controller
             });
         }
 
-        return Redirect::route('dashboard.settings')->with('message', 'مدارک با موفقیت ارسال شد');
+        return Redirect::route('dashboard.settings')->with('success', 'مدارک با موفقیت ارسال شد');
     }
 
     //Private File Uploads
@@ -931,7 +930,7 @@ class SettingController extends Controller
             $this->user->delete();
         }
 
-        return Redirect::route('dashboard.settings')->with('message', 'درخواست با موفقیت ثبت شد');
+        return Redirect::route('dashboard.settings')->with('success', 'درخواست با موفقیت ثبت شد');
     }
 
     private function isGameIDDuplicate(mixed $account_name, int $consoleID)
