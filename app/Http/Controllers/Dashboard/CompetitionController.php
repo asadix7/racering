@@ -429,6 +429,11 @@ protected Options $options;
             $retryChances = json_decode($retryChances);
         }
 
+        // Site admins may change the game of a published competition too
+        if ($competition->publish != 0 && isAdmin()) {
+            $games = Game::where('publish', '1')->get(['id', 'name', 'faName']);
+        }
+
         //Draft
         if ($competition->publish == 0) {
             $games = Game::where('publish', '1')->get(['id', 'name', 'faName']);

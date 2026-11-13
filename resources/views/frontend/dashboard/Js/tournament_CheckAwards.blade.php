@@ -12,7 +12,7 @@
         let maxTotalAwards = $('.addAward').data('maxtotal');
         let totalAwardsAmount = calculateTotalAwards();
         if (totalAwardsAmount > maxTotalAwards) {
-            showDashToast('info', `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`);
+            showDashToast('error', `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`);
             // بازگرداندن مقدار قبلی
             input.val(input.data('previousValue'));
             return false;
@@ -42,10 +42,10 @@
                 // نگهداری مقدار اولیه
                 newInput.data('previousValue', newInput.val());
             } else {
-                showDashToast('info', `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`);
+                showDashToast('error', `مجموع جوایز نمی‌تواند بیشتر از ${maxTotalAwards} تومان باشد`);
             }
         } else {
-            showDashToast('info', `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`);
+            showDashToast('error', `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`);
         }
     }
 

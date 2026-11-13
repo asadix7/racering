@@ -99,7 +99,7 @@
             gap: 12px;
             height: 32px;
             width: 100%;
-            justify-content: flex-end;
+            justify-content: flex-start;
         }
         .mobile-hero-topbar .back-tournament-link span {
             font-size: 14px;
@@ -791,6 +791,12 @@
            dark: node 390:50964 · light: node 391:13804 · frame 390 x 531
            ===================================================================== */
         @media (max-width: 768px) {
+            /* Logged-in layout: .panel-body's desktop 5rem top padding stacked on top of
+               .mobile-hero-topbar's own offset, leaving empty space above the breadcrumb. */
+            .tournament-dashboard-layout .panel-body {
+                padding-top: 0;
+            }
+
             /* --- Section shell: 531px tall, 16px padding all round --- */
             .hero-tournament-section {
                 padding: 16px 0;
@@ -963,6 +969,22 @@
                 margin-top: 0 !important;
             }
 
+            /* Larger participant avatars on mobile (28px, ~half overlapped) */
+            .hero-participants.d-md-none .avatar-stack {
+                height: 30px;
+                min-width: 103px;
+            }
+
+            .hero-participants.d-md-none .avatar-item {
+                width: 28px;
+                height: 28px;
+                flex: 0 0 28px;
+            }
+
+            .hero-participants.d-md-none .avatar-item + .avatar-item {
+                margin-left: -13px;
+            }
+
             /* --- Action rail (Figma 390:50989): 34px pill, stretches to column --- */
             .floating-action-bar {
                 grid-area: actionbar;
@@ -1027,11 +1049,13 @@
                 display: none !important;
             }
 
+            /* The wrapper is rtl, so flex-end packs [تومان][amount] against the LEFT edge
+               of the 137px box (Figma 386:46307), leaving the trophy side clear. */
             .prize-amount-wrapper {
                 width: 137px;
                 flex-direction: row;
                 align-items: center;
-                justify-content: flex-start;
+                justify-content: flex-end;
                 gap: 8px;
             }
 
@@ -1262,8 +1286,8 @@
     {{-- Mobile-only breadcrumb bar: sits ABOVE the hero image (Figma Mobile Frame 391:13798) --}}
     <div class="mobile-hero-topbar d-md-none">
         <a href="{{ route('competitions') }}" class="back-tournament-link text-decoration-none d-inline-flex align-items-center">
-            <span>{{ $competition->title }}</span>
             <i class="fas fa-arrow-right"></i>
+            <span>{{ $competition->title }}</span>
         </a>
     </div>
 

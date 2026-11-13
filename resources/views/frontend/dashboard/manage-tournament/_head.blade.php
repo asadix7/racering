@@ -40,14 +40,21 @@
                 <img src="{{ asset('assets/img/mgt-chequered-flag.png') }}" alt="" width="20" height="20">
             </button>
         @endif
+        @if(!$competition->is_fake && $competition->isNotEnded() && !$competition->isCanceled())
+            <button id="postpone-button" type="button" class="mgt-btn mgt-btn--warning mgt-head__postpone" {{ !$competition->canUpdateStartAt() ? 'disabled' : '' }}>
+                تعویق مسابقه
+            </button>
+        @endif
         @unless($competition->is_fake)
-            <button type="button" class="mgt-btn mgt-btn--success mgt-head__start" data-action="start" onclick="actions(this)" {{ !$competition->canStart() ? 'disabled' : '' }}>
+            <button type="button" class="mgt-btn mgt-btn--success mgt-head__start" data-action="start" {{ !$competition->haveMatches() ? 'data-needs-draw=1' : '' }} onclick="actions(this)" {{-- stays clickable before the draw: the click explains it and takes the organizer to the draw tab --}}{{ !$competition->canChangeStartTime() ? 'disabled' : '' }}>
                 شروع مسابقه
                 <img src="{{ asset('assets/img/mgt-trophy.png') }}" alt="" width="20" height="20">
             </button>
         @endunless
     </div>
 </header>
+
+<h2 class="mgt-section-title" data-mgt-section-title>مسابقات</h2>
 
 <nav class="mgt-tabs" aria-label="بخش‌های مدیریت مسابقه">
     <div class="mgt-tabs__list" role="tablist">

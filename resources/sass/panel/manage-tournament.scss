@@ -14,6 +14,8 @@
     --mgt-dash: #373A41;
     --mgt-alert-bg: rgba(241, 0, 57, 0.15);
     --mgt-menu-bg: #13161B;
+    --mgt-menu-glass: rgba(30, 32, 38, 0.97);
+    --mgt-menu-hover: rgba(255, 255, 255, 0.1);
     --mgt-menu-shadow: 0 12px 24px rgba(0, 0, 0, 0.32);
     --mgt-card-bg: var(--post-card-bg);
 
@@ -39,6 +41,8 @@
         --mgt-chip: #FAFAFA;
         --mgt-dash: #D5D7DA;
         --mgt-menu-bg: #FFFFFF;
+        --mgt-menu-glass: rgba(255, 255, 255, 0.97);
+        --mgt-menu-hover: rgba(24, 29, 39, 0.06);
         --mgt-menu-shadow: 0 12px 24px rgba(10, 13, 18, 0.12);
         --mgt-card-bg: #FAFAFA; // lighter than the #F5F5F5 fields / switch
     }
@@ -87,6 +91,18 @@
 
     p { flex: 1 1 auto; min-width: 0; }
 
+    // inline link-button inside the guidance notes (e.g. «قرعه کشی» / «صفحه مدیریت»)
+    &__link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
     &--inline { align-self: flex-start; }
 }
 
@@ -134,6 +150,17 @@
         background: linear-gradient(180deg, #00B442 0%, #004E1D 100%);
         box-shadow: 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
         &:hover, &:focus-visible { background: linear-gradient(180deg, #00B442 0%, #004E1D 100%); }
+    }
+
+    // postpone button: amber so it stands out from the plain header actions
+    &--warning {
+        padding: 0 20px 0 24px;
+        border: 2px solid #FFD27A;
+        background: linear-gradient(180deg, #F59E0B 0%, #B45309 100%);
+        color: #FFFFFF;
+        box-shadow: 0 0 1px #B7B7B7, 0 4px 12px rgba(116, 116, 116, 0.24);
+        &:hover, &:focus-visible { color: #FFFFFF; background: linear-gradient(180deg, #F59E0B 0%, #B45309 100%); filter: brightness(1.12); }
+        &:active { filter: brightness(.92); }
     }
 
     &--primary {
@@ -260,6 +287,8 @@
 }
 
 // ── Tab switch ──
+.mgt-section-title { display: none; }
+
 .mgt-tabs {
     display: flex;
     padding: 4.482px;
@@ -510,7 +539,6 @@
 }
 
 .mgt-pager:empty { display: none; }
-.mgt-postpone { display: flex; justify-content: flex-start; }
 
 // ── Gallery ──
 .mgt-gallery {
@@ -774,6 +802,40 @@
     gap: 24px;
 }
 
+// glass menus for select boxes + platforms picker (same recipe as the notifications filter menu)
+.mgt .ct-select__menu,
+.mgt .ct-multi__menu {
+    border: 1px solid var(--chat-border);
+    background: var(--mgt-menu-glass);
+    box-shadow: var(--chat-3d-shadow);
+    -webkit-backdrop-filter: blur(40px);
+    backdrop-filter: blur(40px);
+}
+
+.mgt .ct-select__menu {
+    position: absolute;
+    display: none;
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 16px;
+    z-index: 30;
+
+    .ct-select__option {
+        padding: 8px 12px;
+        font-size: 14px;
+        line-height: 20px;
+        transition: background .2s;
+
+        &:hover { background: var(--mgt-menu-hover); }
+        &.is-selected { background: var(--mgt-menu-hover); font-weight: 450; }
+        &.is-placeholder { color: var(--mgt-tertiary); }
+    }
+}
+
+.mgt .ct-multi__menu { padding: 8px; border-radius: 16px; }
+.mgt .ct-multi__option:hover { background: var(--mgt-menu-hover); }
+
 .mgt .ct-select.is-disabled { opacity: .6; }
 .mgt .ct-select.is-disabled select,
 .mgt .ct-select.is-disabled input { cursor: not-allowed; }
@@ -848,7 +910,27 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
         &[data-active="settings"] .mgt__card { gap: 16px; }
     }
 
-    .mgt-tabs { display: none; }
+    .mgt-section-title {
+        display: block;
+        margin: 0;
+        padding: 0 16px;
+        color: var(--mgt-text);
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+    }
+
+    // tab strip: one scrollable row instead of the hidden hamburger-only navigation
+    .mgt-tabs {
+        margin: 0 16px;
+        padding: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        &::-webkit-scrollbar { display: none; }
+        &__list { flex: 0 0 auto; min-width: 100%; gap: 4px; }
+        &__item { flex: 1 0 auto; height: 32px; padding: 4px 12px; font-size: 13px; line-height: 18px; }
+    }
 
     .mgt-head {
         flex-direction: column;
@@ -881,7 +963,7 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
         &__game { font-size: 12px; line-height: 18px; }
         &__menu-list { right: 8px; }
 
-        &__actions { gap: 8px; padding: 0 16px; }
+        &__actions { flex-wrap: wrap; gap: 8px; padding: 0 16px; }
 
         .mgt-btn {
             height: 32px;
@@ -894,9 +976,10 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
             img, .dl-ico { --s: 16px; width: 16px; height: 16px; }
         }
 
-        &__start { order: 1; border: 0; }
+        &__start { order: 1; flex: 1 1 100%; border: 0; }
         &__view { order: 2; flex: 1 1 0; }
-        &__cancel { order: 3; flex: 1 1 0; }
+        &__postpone { order: 3; flex: 1 1 0; }
+        &__cancel { order: 4; flex: 1 1 0; }
     }
 
     .mgt-pane { gap: 16px; padding: 0 16px; }
@@ -965,9 +1048,11 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
 .mgt-btn--glass {
     padding: 0 24px;
     background: var(--dl-glass);
+    font-weight: 500;
+    box-shadow: inset 0 0 0 1px rgba(149, 149, 149, 0.45);
     &:hover, &:focus-visible { background: rgba(255, 255, 255, 0.16); }
     body.light-mode &:hover { background: rgba(65, 70, 81, 0.18); }
-    &:disabled { opacity: 1; color: rgba(149, 149, 149, 0.29); }
+    &:disabled { opacity: 1; color: rgba(149, 149, 149, 0.6); box-shadow: inset 0 0 0 1px rgba(149, 149, 149, 0.25); }
 }
 .mgt-btn--plain { padding: 0 24px; }
 .mgt-btn--block { width: 100%; }
@@ -1394,6 +1479,8 @@ body.light-mode .dash-modal.dash-modal--card.dash-modal--mgt {
         font-size: 12px;
         font-weight: 450 !important;
         line-height: 18px;
+        white-space: nowrap;
+        flex: 0 0 auto;
     }
 }
 
@@ -2035,4 +2122,19 @@ body.mgt-layout .overlay .box-div:has(.mgt-result__vs) { width: 714px; }
         &::before, &::after { content: none; display: none; }
         &:checked { border-color: #00B442; background: #00B442 url('/assets/img/icons/dl-check-big.svg') center / 12px no-repeat; }
     }
+}
+
+// ── Add participant popup: found-users list follows the theme (dark by default, light via body.light-mode) ──
+body.mgt-layout .invite-container ul.invite-list li {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+
+    &:hover { background: rgba(255, 255, 255, 0.16); }
+}
+
+body.mgt-layout.light-mode .invite-container ul.invite-list li {
+    background: #fff;
+    color: #1a1c20;
+
+    &:hover { background: #f5f5f5; }
 }

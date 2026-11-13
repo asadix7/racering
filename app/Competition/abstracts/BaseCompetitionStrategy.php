@@ -177,6 +177,9 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
         $competitionCollect->forget("slug");
         $competitionCollect->forget("country_id");
         $competitionCollect->forget("is_team");
+        if (!isAdmin()) {
+            $competitionCollect->forget("game_id"); // only site admins can change the game
+        }
 
 
         if (isAdmin()) {

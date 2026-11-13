@@ -312,6 +312,30 @@
     </div>
 </div>
 
+<div class="invite-popup" id="invitePopup" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="invitePopupHeading">
+    <div class="invite-popup__backdrop" data-invite-popup-close></div>
+    <div class="invite-popup__panel">
+        <button type="button" class="invite-popup__close" data-invite-popup-close aria-label="بستن"></button>
+        <h3 class="invite-popup__heading" id="invitePopupHeading">دعوت به مسابقه</h3>
+        <div class="invite-popup__inviter">
+            <img class="invite-popup__avatar" id="invitePopupAvatar" src="" alt="" onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}'">
+            <p class="invite-popup__inviter-text"><a class="invite-popup__inviter-name" id="invitePopupName" href="#"></a> شما را به مسابقه زیر دعوت کرده است</p>
+        </div>
+        <div class="invite-popup__card">
+            <img class="invite-popup__thumb" id="invitePopupThumb" src="" alt="">
+            <div class="invite-popup__info">
+                <span class="invite-popup__game" id="invitePopupGame"></span>
+                <span class="invite-popup__title" id="invitePopupTitle"></span>
+            </div>
+        </div>
+        <a class="invite-popup__link" id="invitePopupLink" href="#">مشاهده جزئیات مسابقه</a>
+        <div class="invite-popup__actions">
+            <button type="button" class="invite-popup__btn" data-confirm="1">تایید</button>
+            <button type="button" class="invite-popup__btn" data-confirm="0">رد</button>
+        </div>
+    </div>
+</div>
+
 <div class="mobile-notification-drawer" id="mobileNotifDrawer" aria-hidden="true">
     <div class="mnd-backdrop" id="mndBackdrop"></div>
     <div class="mnd-panel">
@@ -1386,7 +1410,8 @@
                         if (item.invite.isPending) {
                             actionHtml = `
                                 <div class="notif-item-action">
-                                    <button type="button" class="notif-action-btn notif-invite-accept-btn" data-invite-id="${item.invite.id}">تایید</button>
+                                    <button type="button" class="notif-action-btn notif-invite-btn" data-invite-id="${item.invite.id}" data-confirm="1">تایید</button>
+                                    <button type="button" class="notif-action-btn notif-invite-btn" data-invite-id="${item.invite.id}" data-confirm="0">رد</button>
                                 </div>
                             `;
                         } else {
@@ -1427,7 +1452,7 @@
                     }
 
                     const itemHtml = `
-                        <li class="notif-menu-item ${isUnread ? 'unread' : ''}" data-notif-id="${item.id}" ${item.url ? `data-url="${escapeNotifHtml(item.url)}"` : ''} style="${item.url ? 'cursor: pointer;' : ''}">
+                        <li class="notif-menu-item ${isUnread ? 'unread' : ''}" data-notif-id="${item.id}" ${item.invite && item.invite.isPending ? `data-invite-popup="${item.invite.id}"` : ''} ${item.url ? `data-url="${escapeNotifHtml(item.url)}"` : ''} style="${item.url ? 'cursor: pointer;' : ''}">
                             <div class="notif-item-body">
                                 <div class="notif-item-header">
                                     ${isUnread ? '<span class="notif-unread-dot"></span>' : ''}
@@ -1449,6 +1474,129 @@
             if (desktopNotifList) desktopNotifList.innerHTML = html;
             if (mobileNotifList) mobileNotifList.innerHTML = html;
         }
+
+        // ── Invite popup ─────────────────────────────────────────────
+        function findInvite(inviteId) {
+            let found = null;
+            ['personal', 'announcements'].forEach(tab => {
+                (notificationsData[tab] || []).forEach(notif => {
+                    if (notif.invite && String(notif.invite.id) === String(inviteId)) {
+                        found = Object.assign({ notifId: notif.id }, notif.invite);
+                    }
+                });
+            });
+            return found;
+        }
+
+        function openInvitePopup(invite) {
+            const popup = document.getElementById('invitePopup');
+            if (!popup || !invite) return;
+            popup.dataset.inviteId = invite.id;
+            popup.dataset.notifId = invite.notifId || '';
+            document.getElementById('invitePopupAvatar').src = invite.inviterAvatar || '{{ asset('assets/img/default.jpg') }}';
+            const nameEl = document.getElementById('invitePopupName');
+            nameEl.textContent = invite.inviterName || '';
+            if (invite.inviterUrl) nameEl.setAttribute('href', invite.inviterUrl); else nameEl.removeAttribute('href');
+            const thumb = document.getElementById('invitePopupThumb');
+            thumb.src = invite.thumbnail || '';
+            thumb.classList.toggle('d-none', !invite.thumbnail);
+            document.getElementById('invitePopupGame').textContent = invite.gameName || '';
+            document.getElementById('invitePopupTitle').textContent = invite.competitionTitle || '';
+            const link = document.getElementById('invitePopupLink');
+            if (invite.competitionUrl) link.setAttribute('href', invite.competitionUrl); else link.removeAttribute('href');
+            popup.querySelectorAll('.invite-popup__btn').forEach(b => b.disabled = false);
+            popup.classList.add('open');
+            popup.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeInvitePopup() {
+            const popup = document.getElementById('invitePopup');
+            if (!popup) return;
+            popup.classList.remove('open');
+            popup.setAttribute('aria-hidden', 'true');
+        }
+
+        function respondToInvite(inviteId, confirmValue, notifItem) {
+            const popup = document.getElementById('invitePopup');
+            const buttons = [];
+            if (notifItem) notifItem.querySelectorAll('.notif-invite-btn').forEach(b => buttons.push(b));
+            if (popup) popup.querySelectorAll('.invite-popup__btn').forEach(b => buttons.push(b));
+            buttons.forEach(b => b.disabled = true);
+
+            fetch('{{ route('dashboard.notifications.inviteResponse') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ id: inviteId, confirm: confirmValue, _token: csrfToken })
+            })
+            .then(r => r.json())
+            .then(res => {
+                if (res && res.ok) {
+                    const statusHtml = `<span class="notif-action-status">${escapeNotifHtml(res.status || '')}</span>`;
+                    document.querySelectorAll(`[data-invite-popup="${inviteId}"]`).forEach(li => {
+                        const container = li.querySelector('.notif-item-action');
+                        if (container) container.innerHTML = statusHtml;
+                        li.removeAttribute('data-invite-popup');
+                        if (li.classList.contains('unread')) markSingleNotifAsRead(li.getAttribute('data-notif-id'), li);
+                    });
+                    ['personal', 'announcements'].forEach(tab => {
+                        (notificationsData[tab] || []).forEach(notif => {
+                            if (notif.invite && String(notif.invite.id) === String(inviteId)) {
+                                notif.invite.isPending = false;
+                                notif.invite.statusText = res.status || '';
+                            }
+                        });
+                    });
+                    closeInvitePopup();
+                    if (typeof showDashToast === 'function') showDashToast('success', res.msg);
+                } else {
+                    if (typeof showDashToast === 'function') showDashToast('error', (res && res.msg) || 'خطایی رخ داده است');
+                    buttons.forEach(b => b.disabled = false);
+                }
+            })
+            .catch(() => {
+                buttons.forEach(b => b.disabled = false);
+            });
+        }
+
+        (function initInvitePopup() {
+            const popup = document.getElementById('invitePopup');
+            if (!popup) return;
+            popup.addEventListener('click', (e) => {
+                if (e.target.closest('[data-invite-popup-close]')) { closeInvitePopup(); return; }
+                const btn = e.target.closest('.invite-popup__btn');
+                if (btn) respondToInvite(popup.dataset.inviteId, btn.getAttribute('data-confirm'), null);
+            });
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInvitePopup(); });
+
+            // Show a pending, unread invite once automatically after page load
+            fetch('{{ route('dashboard.notifications.menu') }}', {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (!data || !data.ok) return;
+                if (!notifHasFetched) {
+                    notificationsData.personal = data.personal || [];
+                    notificationsData.announcements = data.announcements || [];
+                    notifHasFetched = true;
+                    updateNotifBadges(data.unreadCount, data.unreadPersonalCount);
+                    renderActiveNotifTab();
+                }
+                let seen = [];
+                try { seen = JSON.parse(localStorage.getItem('seenInvitePopups') || '[]'); } catch (e) {}
+                const pending = (data.personal || []).find(n => n.invite && n.invite.isPending && !n.markedAsRead && seen.indexOf(n.invite.id) === -1);
+                if (!pending) return;
+                seen.push(pending.invite.id);
+                try { localStorage.setItem('seenInvitePopups', JSON.stringify(seen.slice(-50))); } catch (e) {}
+                openInvitePopup(Object.assign({ notifId: pending.id }, pending.invite));
+            })
+            .catch(() => {});
+        })();
 
         function handleNotifListClick(e) {
             const matchBtn = e.target.closest('.notif-match-respond-btn');
@@ -1548,55 +1696,11 @@
                 return;
             }
 
-            const inviteBtn = e.target.closest('.notif-invite-accept-btn');
+            const inviteBtn = e.target.closest('.notif-invite-btn');
             if (inviteBtn) {
                 e.preventDefault();
                 e.stopPropagation();
-                const inviteId = inviteBtn.getAttribute('data-invite-id');
-                const notifItem = inviteBtn.closest('.notif-menu-item');
-                const notifId = notifItem ? notifItem.getAttribute('data-notif-id') : null;
-
-                inviteBtn.disabled = true;
-                inviteBtn.textContent = '...';
-
-                fetch('{{ route('dashboard.notifications.inviteResponse') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ id: inviteId, confirm: 1, _token: csrfToken })
-                })
-                .then(r => r.json())
-                .then(res => {
-                    if (res && res.ok) {
-                        const actionContainer = inviteBtn.closest('.notif-item-action');
-                        if (actionContainer) {
-                            actionContainer.innerHTML = `<span class="notif-action-status">${escapeNotifHtml(res.status || 'تایید شد')}</span>`;
-                        }
-                        ['personal', 'announcements'].forEach(tab => {
-                            (notificationsData[tab] || []).forEach(notif => {
-                                if (notif.invite && String(notif.invite.id) === String(inviteId)) {
-                                    notif.invite.isPending = false;
-                                    notif.invite.statusText = res.status || 'تایید شد';
-                                }
-                            });
-                        });
-                        if (notifId) {
-                            markSingleNotifAsRead(notifId, notifItem);
-                        }
-                    } else {
-                        alert(res.msg || 'خطایی رخ داده است');
-                        inviteBtn.disabled = false;
-                        inviteBtn.textContent = 'تایید';
-                    }
-                })
-                .catch(() => {
-                    inviteBtn.disabled = false;
-                    inviteBtn.textContent = 'تایید';
-                });
+                respondToInvite(inviteBtn.getAttribute('data-invite-id'), inviteBtn.getAttribute('data-confirm'), inviteBtn.closest('.notif-menu-item'));
                 return;
             }
 
@@ -1606,6 +1710,15 @@
             const notifId = item.getAttribute('data-notif-id');
             const url = item.getAttribute('data-url');
             const isUnread = item.classList.contains('unread');
+
+            if (item.getAttribute('data-invite-popup') && !e.target.closest('a')) {
+                const pendingInvite = findInvite(item.getAttribute('data-invite-popup'));
+                if (pendingInvite) {
+                    if (isUnread && notifId) markSingleNotifAsRead(notifId, item);
+                    openInvitePopup(pendingInvite);
+                    return;
+                }
+            }
 
             if (isUnread && notifId) {
                 markSingleNotifAsRead(notifId, item);

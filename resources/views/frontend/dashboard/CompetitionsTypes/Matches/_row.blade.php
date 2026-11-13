@@ -25,7 +25,7 @@
     $guest = $side($match->has_guest() ? $match->guest()->first() : null);
 @endphp
 <div class="match-item mgt-match{{ $match->isEnd() ? ' ended' : '' }}" data-id="{{ $match->id }}"
-     data-start="{{ $match->timestamp() }}" data-result="{{ json_encode($match->result()) }}" data-status="{{ $statusGroup }}">
+     data-start="{{ $match->timestamp() }}" data-has-time="{{ $match->start_at ? 1 : 0 }}" data-result="{{ json_encode($match->result()) }}" data-status="{{ $statusGroup }}">
     @foreach([$host, $guest] as $p)
         <div class="mgt-match__cell mgt-match__player">
             @if($p)
@@ -67,8 +67,11 @@
         @if($disputeComplaint = $match->disputeComplaint())
             <a class="mgt-row-dispute" href="{{ route('dashboard.complaints.show', $disputeComplaint->id) }}">دارای اعتراض</a>
         @endif
-        @if($match->canSetResult() || $match->isEnd())
-            <button class="mgt-row-btn set-result{{ $match->canSetResult() ? '' : ' disabled' }}" type="button">{{ $match->isEnd() ? 'تغییر نتیجه' : 'تعیین نتیجه' }}</button>
+        @php $resultLocked = !$match->isEnd() && (is_null($match->start_at) || !$match->canSetResult()); @endphp
+        {{-- Not-yet-playable matches show the button locked; it unlocks by itself when the match time arrives (mgtScheduleMatchTimers) --}}
+        @if($match->canSetResult() || $match->isEnd() || $match->isEditable())
+            <button class="mgt-row-btn set-result{{ $resultLocked ? ' disabled' : '' }}" type="button"
+                    @if($resultLocked) title="{{ is_null($match->start_at) ? 'ابتدا زمان مسابقه را تعیین کنید' : 'ثبت نتیجه بعد از رسیدن زمان مسابقه فعال می‌شود' }}" @endif>{{ $match->isEnd() ? 'تغییر نتیجه' : 'تعیین نتیجه' }}</button>
         @endif
         @if($timeMode === 'conversation' && isset($currentUser) && $match->host)
             <x-match-time-conversation-b-t-n :competition="$competition" :match="$match" :currentUser="$match->host->user"

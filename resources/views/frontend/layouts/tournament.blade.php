@@ -3530,7 +3530,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                                 @if(auth()->user()->dontHaveGameAccount($competition))
 
                                     <input class="off-coupon" style="border: 1px solid;"
-                                           name="platformId" placeholder="آیدی شما در این بازی">
+                                           name="platformId" placeholder="آیدی شما در این بازی" required>
                                 @endif
                             @endauth
                             <input class="off-coupon" style="border: 1px solid;"

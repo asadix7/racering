@@ -653,6 +653,14 @@
             background: transparent;
             color: var(--trn-btn-ghost-text);
         }
+
+        &--danger {
+            color: #F10039;
+        }
+
+        &--success {
+            color: #00B442;
+        }
     }
 
     &__follow {

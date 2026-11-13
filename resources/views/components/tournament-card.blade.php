@@ -7,14 +7,20 @@
     $province  = $competition->province() ? $competition->province()->name : ($competition->city() ? $competition->city()->name : '');
     $price     = $competition->entry_price;
     $statusLabel = null;
+    $statusIcon  = 'status-close-circle.svg';
+    $statusTone  = 'danger';
     if ($status == CompetitionStatus::CANCELED) {
         $statusLabel = 'لغو شده';
     } elseif ($status == CompetitionStatus::FINISHED) {
         $statusLabel = 'مسابقه پایان یافته است';
+        $statusIcon  = null;
     } elseif ($status == CompetitionStatus::IN_PROGRESS) {
         $statusLabel = 'در حال برگزاری';
+        $statusIcon  = 'status-arrow-right-circle.svg';
+        $statusTone  = 'success';
     } elseif ($status == CompetitionStatus::BREAK_TIME) {
         $statusLabel = 'زنگ تفریح';
+        $statusIcon  = 'chequered-flag.png';
     } elseif ($status == CompetitionStatus::SIGNING_UP && $competition->registrationDeadlinePassed()) {
         $statusLabel = 'پایان مهلت ثبت‌نام';
     } elseif ($status == CompetitionStatus::SIGNING_UP && $competition->remainingCapacity() <= 0) {
@@ -72,8 +78,10 @@
         <i class="trn-card__divider"></i>
         <div class="trn-card__actions">
             @if($statusLabel)
-                <span class="trn-card__btn trn-card__btn--ghost">
-                    <img src="{{ asset('assets/img/icons/status-close-circle.svg') }}" width="16" height="16" alt="">
+                <span class="trn-card__btn trn-card__btn--ghost trn-card__btn--{{ $statusTone }}">
+                    @if($statusIcon)
+                        <img src="{{ asset('assets/img/icons/' . $statusIcon) }}" width="16" height="16" alt="">
+                    @endif
                     <span>{{ $statusLabel }}</span>
                 </span>
             @else

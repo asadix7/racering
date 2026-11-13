@@ -242,7 +242,7 @@ $(document).ready(() => {
             $(attachHtml).insertBefore('.attach-desc');
 
         } else {
-            showDashToast('info', 'بیش از 10 مورد نمیتوانید اضافه کنید')
+            showDashToast('error', 'بیش از 10 مورد نمیتوانید اضافه کنید')
         }
     });
 

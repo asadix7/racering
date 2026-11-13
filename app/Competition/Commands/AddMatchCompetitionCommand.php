@@ -22,43 +22,50 @@ class AddMatchCompetitionCommand {
 
 
 
-        $step  = $this->request->get('step');
-        $host_name  = $this->request->get('host_name');
-        $host_score  = $this->request->get('host_score');
-        $guest_name = $this->request->get('guest_name');
-        $guest_score = $this->request->get('guest_score');
+        // Only the names are required; scores and winner are optional so the match
+        // can be created first (bracket forms) and its result entered later.
+        $data = $this->request->only(['step', 'host_name', 'guest_name']);
+        $data['competition_id'] = $competition->id;
+
+        if (trim((string) ($data['host_name'] ?? '')) === '' || trim((string) ($data['guest_name'] ?? '')) === '') {
+            throw new \Exception('نام میزبان و میهمان را وارد کنید');
+        }
+
+        foreach (['host_score', 'guest_score'] as $key) {
+            $score = $this->request->get($key);
+            $data[$key] = ($score === null || trim((string) $score) === '') ? null : (int) $score;
+        }
 
         $winner = $this->request->get('winner');
-
-
-        $data= $this->request->except(['action','token']);
-        $data['status'] = 5;
-        if ( isset($data['winner']) && $data['winner']!='tie')
-        {
-            $data['winner'] = $data['winner'] == 'host' ? $data['host_name'] : $data['guest_name'];
+        if ($data['host_score'] !== null && $data['guest_score'] !== null && $data['host_score'] !== $data['guest_score']) {
+            $winner = $data['host_score'] > $data['guest_score'] ? 'host' : 'guest';
         }
-        $data['end_at'] = Carbon::now();
 
-        // dd($data);
-        if($this->request->get('id')!='undefined'){
-
-            dd( FakeMatch::find($id));
-
-            $match = FakeMatch::find($this->request->get('id'))->update($data);
-
+        if ($winner === 'host') {
+            $data['winner'] = $data['host_name'];
+        } elseif ($winner === 'guest') {
+            $data['winner'] = $data['guest_name'];
+        } elseif ($winner === 'tie') {
+            $data['winner'] = 'tie';
+        } else {
+            $data['winner'] = null;
         }
-        else{
-// dd($this->request->all());
 
+        $data['status']  = $data['winner'] === null ? 1 : 5;
+        $data['end_at']  = $data['winner'] === null ? null : Carbon::now();
+
+        $id = $this->request->get('id');
+        if ($id) {
+            $match = FakeMatch::where('competition_id', $competition->id)->findOrFail($id);
+            unset($data['step']); // keep the match in its original step
+            $match->update($data);
+        } else {
             $match = FakeMatch::create($data);
         }
 
-
-
-
         $results = [
             'ok'     => true,
-            'msg'    => 'مسابقه با موفقیت ساخته شد',
+            'msg'    => $id ? 'نتیجه با موفقیت ثبت شد' : 'مسابقه با موفقیت ساخته شد',
             'result' => $match,
         ];
         return $results;

@@ -1008,7 +1008,7 @@
 
         setInputFilter(document.getElementById("form-capacity-input"), function(value) {
             if(maxCapacity < value){
-                showDashToast('info', `حداکثر ظرفیت مسابقه ${maxCapacity} میباشد`);
+                showDashToast('error', `حداکثر ظرفیت مسابقه ${maxCapacity} میباشد`);
                 return false;
             }
             return /^\d*\.?\d*$/.test(value); // Allow digits and '.' only, using a RegExp
@@ -1074,7 +1074,7 @@
                    <input class="input-text awards-input" name="awards[${awardsCounter}]" type="number" step="1000">
                </label>`);
             }else {
-                showDashToast('info', `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`);
+                showDashToast('error', `امکان افزودن بیشتر از ${maxAwards} آیتم وجود ندارد`);
             }
         }
         function addChance(){
@@ -1085,7 +1085,7 @@
                    <input class="input-text chances-input" name="retryChances[${chanceCounter}]" type="number" step="1000">
                </label>`);
             }else {
-                showDashToast('info', `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`);
+                showDashToast('error', `امکان افزودن بیشتر از ${maxChances} آیتم وجود ندارد`);
             }
         }
         function num2str(num){

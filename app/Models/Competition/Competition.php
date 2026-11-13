@@ -784,7 +784,7 @@ class Competition extends Model {
     public function checkRetries()
     {
          return $this->participants()
-            ->where("participant_type","user")
+            ->where("participant_type", (new \App\Models\User)->getMorphClass())
             ->where("participant_id",auth()->id() )
             ->count();
     }
@@ -1016,6 +1016,14 @@ class Competition extends Model {
             ->count();
 
 
+        // Hard cap: entry + one per extra سهم defined for this competition
+        $chances = $this->retryChances();
+        $maxTickets = 1 + ($chances ? count((array) json_decode($chances->value, true)) : 0);
+        if ($previous_participations + $quota > $maxTickets)
+        {
+            throw new Exception("حداکثر تعداد سهم مجاز در این مسابقه {$maxTickets} است و شما " . $previous_participations . " سهم دارید.");
+        }
+
         if ($this->remainingCapacity() >= $quota)
         {
 
@@ -1023,11 +1031,21 @@ class Competition extends Model {
             {
 
                 /** @var User $user */
-                $this->participants()->firstOrCreate([
+                $participant = $this->participants()->firstOrCreate([
                     'participant_type' => $user->getMorphClass(),
                     'participant_id' => $user->id,
                     'quota' => $previous_participations + $currentQuota,
                 ]);
+
+                // RegisterCompetition (below) logs/notifies once per order; every additional
+                // سهم bought in the same order gets its own «ثبت نام جدید» report entry.
+                if ($currentQuota > 1 && $participant->wasRecentlyCreated) {
+                    \App\Models\Competition\Competition_logs::create([
+                        'competition_id' => $this->id,
+                        'type'           => \App\Enums\CompetitionLogStatus::Register,
+                        'data'           => 'کاربر ' . $user->displayNameWithlink() . ' در  مسابقه ثبت نام کرد ',
+                    ]);
+                }
             }
             RegisterCompetition::dispatch($this, $user);
 

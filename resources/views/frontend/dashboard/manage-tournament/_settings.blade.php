@@ -153,10 +153,21 @@
             <div class="ct-row ct-row--end">
                 <label class="ct-field">
                     <span class="ct-field__label">بازی مورد نظر</span>
-                    <span class="ct-select is-disabled">
-                        <select disabled aria-label="بازی مورد نظر"><option selected>{{ optional($competition->game())->name('en') }}</option></select>
-                        <span class="dl-ico" style="--s:24px;--ico:url('{{ $arrow }}')"></span>
-                    </span>
+                    @if($isAdmin && count($games ?? []))
+                        <span class="ct-select">
+                            <select id="mgt-game" name="game_id" aria-label="بازی مورد نظر">
+                                @foreach($games as $game)
+                                    <option value="{{ $game->id }}" {{ (int) old('game_id', $competition->game_id) === (int) $game->id ? 'selected' : '' }}>{{ $game->name('en') }}</option>
+                                @endforeach
+                            </select>
+                            <span class="dl-ico" style="--s:24px;--ico:url('{{ $arrow }}')"></span>
+                        </span>
+                    @else
+                        <span class="ct-select is-disabled">
+                            <select disabled aria-label="بازی مورد نظر"><option selected>{{ optional($competition->game())->name('en') }}</option></select>
+                            <span class="dl-ico" style="--s:24px;--ico:url('{{ $arrow }}')"></span>
+                        </span>
+                    @endif
                 </label>
                 <label class="ct-field">
                     <span class="ct-field__label">هزینه شرکت در مسابقه (تومان)</span>
@@ -349,7 +360,7 @@
                     <span class="ct-field__label">استان شرکت کننده</span>
                     <span class="ct-select">
                         <select id="mgt-r-province" name="restric_province" data-mgt-province="#mgt-r-city">
-                            <option value="" {{ old('restric_province', $r->province ?? '') ? '' : 'selected' }}>استان را انتخاب کنید</option>
+                            <option value="" {{ old('restric_province', $r->province ?? '') ? '' : 'selected' }}>بدون محدودیت</option>
                             @foreach($provinces as $province)
                                 <option value="{{ $province->id }}" {{ old('restric_province', $r->province ?? 0) == $province->id ? 'selected' : '' }}>{{ $province->name }}</option>
                             @endforeach
@@ -361,7 +372,7 @@
                     <span class="ct-field__label">شهر شرکت کننده</span>
                     <span class="ct-select">
                         <select id="mgt-r-city" name="restric_city" data-selected="{{ old('restric_city', $r->city ?? '') }}">
-                            <option value="" selected>شهر را انتخاب کنید</option>
+                            <option value="" selected>بدون محدودیت</option>
                         </select>
                         <span class="dl-ico" style="--s:24px;--ico:url('{{ $arrow }}')"></span>
                     </span>
@@ -373,7 +384,7 @@
                     <span class="ct-field__label">جنسیت</span>
                     <span class="ct-select">
                         <select name="gender">
-                            <option value="0" {{ $gender === '0' ? 'selected' : '' }}>همه</option>
+                            <option value="0" {{ $gender === '0' ? 'selected' : '' }}>بدون محدودیت</option>
                             <option value="1" {{ $gender === '1' ? 'selected' : '' }}>مرد</option>
                             <option value="2" {{ $gender === '2' ? 'selected' : '' }}>زن</option>
                         </select>
@@ -411,7 +422,7 @@
         @endif
         <button class="mgt-btn mgt-btn--primary mgt-form__submit" type="submit">
             ذخیره تنظیمات
-            <span class="dl-ico" style="--s:20px;--ico:url('{{ $ico('mgt-save.svg') }}')"></span>
+            <span class="dl-ico" style="--s:20px;--ico:url('{{ $ico('mgt-save-disk.svg') }}')"></span>
         </button>
     </div>
 

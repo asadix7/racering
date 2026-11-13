@@ -26,6 +26,9 @@
                 const on = $(this).data('mgt-pane') === tab;
                 $(this).toggleClass('is-active', on).prop('hidden', !on);
             });
+            $root.find('[data-mgt-section-title]').text(tab === 'manage' ? 'مسابقات' : $root.find(`.mgt-tabs__item[data-mgt-tab="${tab}"]`).text().trim());
+            const activeTab = $root.find('.mgt-tabs__item.is-active')[0];
+            if (activeTab && activeTab.scrollIntoView) activeTab.scrollIntoView({block: 'nearest', inline: 'center'});
             if (push && history.replaceState) history.replaceState(null, '', '#' + tab);
             if (tab === 'settings') initMap();
         }
@@ -92,15 +95,35 @@
         window.mgtInitTables($root);
 
         // ── Stage / group chips (matches tab) ──
-        $root.on('click', '[data-mgt-step]', function () {
-            const key = String($(this).data('mgt-step'));
-            const $scope = $(this).closest('[data-mgt-steps]');
-            $(this).addClass('is-active').attr('aria-pressed', 'true').siblings('[data-mgt-step]').removeClass('is-active').attr('aria-pressed', 'false');
+        // The chosen group / stage is remembered per scope (sessionStorage) so a page refresh or a live refresh lands on it again
+        const stepKey = 'mgtSteps:' + @json($competition->id);
+        const stepStore = {
+            all: () => { try { return JSON.parse(sessionStorage.getItem(stepKey)) || {}; } catch (e) { return {}; } },
+            set: (scope, key) => { try { const all = stepStore.all(); all[scope] = key; sessionStorage.setItem(stepKey, JSON.stringify(all)); } catch (e) {} },
+        };
+        function activateStep($btn) {
+            const key = String($btn.data('mgt-step'));
+            const $scope = $btn.closest('[data-mgt-steps]');
+            $btn.addClass('is-active').attr('aria-pressed', 'true').siblings('[data-mgt-step]').removeClass('is-active').attr('aria-pressed', 'false');
             $scope.find('[data-mgt-step-pane]').each(function () {
                 if ($(this).parentsUntil($scope, '[data-mgt-steps]').length) return; // nested stage keeps its own state
                 $(this).prop('hidden', String($(this).data('mgt-step-pane')) !== key);
             });
+            return key;
+        }
+        $root.on('click', '[data-mgt-step]', function () {
+            const $scope = $(this).closest('[data-mgt-steps]');
+            stepStore.set($root.find('[data-mgt-steps]').index($scope), activateStep($(this)));
         });
+        function restoreSteps() {
+            const saved = stepStore.all();
+            $root.find('[data-mgt-steps]').each(function (i) {
+                if (saved[i] == null) return;
+                const $btn = $(this).find('[data-mgt-step]').filter(function () { return String($(this).data('mgt-step')) === String(saved[i]); }).first();
+                if ($btn.length && !$btn.hasClass('is-active')) activateStep($btn);
+            });
+        }
+        restoreSteps();
 
         // ── Inline date picker used by the match / stage time popups ──
         window.mgtInlinePicker = function (popup) {
@@ -157,6 +180,47 @@
         function syncEmpty(el) { $(el).toggleClass('is-empty', !$(el).val()); }
         $form.find('.ct-select select').each(function () { syncEmpty(this); }).on('change', function () { syncEmpty(this); });
 
+        // glass dropdown replacing the native select popup (select stays as the value store)
+        $form.find('.ct-select > select:not(:disabled)').each(function () {
+            const $sel = $(this), $box = $sel.parent();
+            const $btn = $('<button type="button" class="ct-select__value" aria-haspopup="listbox" aria-expanded="false"></button>');
+            const $menu = $('<div class="ct-select__menu" role="listbox"></div>');
+            $box.addClass('is-custom').prepend($btn).append($menu);
+            function label() {
+                const $o = $sel.find('option:selected');
+                const empty = !$sel.val();
+                $btn.toggleClass('is-empty', empty).text($o.length ? $o.text() : '');
+            }
+            function close() { $box.removeClass('is-open'); $btn.attr('aria-expanded', false); }
+            $btn.on('click', function () {
+                const open = !$box.hasClass('is-open');
+                $('.ct-select.is-open').not($box).removeClass('is-open').children('.ct-select__value').attr('aria-expanded', false);
+                if (open) {
+                    $menu.empty();
+                    $sel.find('option').each(function () {
+                        $('<div class="ct-select__option" role="option"></div>')
+                            .text($(this).text()).attr('data-value', this.value)
+                            .toggleClass('is-selected', this.selected && !!this.value)
+                            .toggleClass('is-disabled', this.disabled)
+                            .toggleClass('is-placeholder', !this.value)
+                            .appendTo($menu);
+                    });
+                }
+                $box.toggleClass('is-open', open);
+                $btn.attr('aria-expanded', open);
+            });
+            $menu.on('click', '.ct-select__option:not(.is-disabled)', function () {
+                $sel.val($(this).attr('data-value')).trigger('change');
+                close();
+            });
+            $sel.on('change', label);
+            new MutationObserver(label).observe(this, {childList: true});
+            label();
+        });
+        $(document).on('click', (e) => {
+            if (!$(e.target).closest('.ct-select.is-custom').length) $('.ct-select.is-open').removeClass('is-open').children('.ct-select__value').attr('aria-expanded', false);
+        }).on('keydown', (e) => { if (e.key === 'Escape') $('.ct-select.is-open').removeClass('is-open'); });
+
         function syncPriority() {
             const $p = $form.find('input[name=priority]');
             if (!$p.length) return;
@@ -193,7 +257,7 @@
             const picker = $input.pDatepicker({
                 format: 'HH:mm YYYY/MM/DD',
                 initialValue: false,
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 autoClose: true,
                 toolbox: {calendarSwitch: {enabled: true}},
                 navigator: {scroll: {enabled: false}},
@@ -222,6 +286,23 @@
             $multi.find('[data-mgt-multi-toggle]').toggleClass('is-empty', !names.length).text(names.length ? names.join('، ') : 'انتخاب کنید');
         }
         $multi.on('change', 'input', syncPlatforms);
+        // admin changed the game: load that game's platforms
+        $form.on('change', '#mgt-game', function () {
+            $.get(@json(route('dashboard.competitions.ajaxForm')), {action: 'consoles', game_id: $(this).val()}, (res) => {
+                const $menu = $multi.find('.ct-multi__menu').empty();
+                if (!res.ok || !res.consoles.length) {
+                    $menu.append('<div class="ct-multi__empty">پلتفرمی برای این بازی ثبت نشده است</div>');
+                } else {
+                    res.consoles.forEach((c) => {
+                        $('<label class="ct-multi__option" role="option"></label>')
+                            .append($('<input type="checkbox" name="platforms[]">').val(c.id).attr('data-name', c.name))
+                            .append(document.createTextNode(' ' + c.name))
+                            .appendTo($menu);
+                    });
+                }
+                syncPlatforms();
+            }).fail((xhr) => typeof showError === 'function' && showError(xhr.status));
+        });
         $multi.on('click', '[data-mgt-multi-toggle]', function () {
             const open = !$multi.hasClass('is-open');
             $multi.toggleClass('is-open', open);
@@ -282,19 +363,28 @@
         const awardsTotal = () => $awards.find('input').get().reduce((t, el) => t + (Number(el.value) || 0), 0);
         $form.on('click', '[data-mgt-add-award]', function () {
             const count = $awards.find('input').length;
-            const max = Number($awards.data('max'));
+            const capacity = Number($form.find('[name=capacity]').val()) || Infinity;
+            const max = Math.min(Number($awards.data('max')), capacity);
             const maxTotal = Number($awards.data('maxtotal'));
-            if (count >= max) return toast('info', `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
-            if (awardsTotal() + 1000 > maxTotal) return toast('info', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
+            if (count >= max) return toast('error', capacity < Number($awards.data('max')) ? `تعداد برندگان جوایز نمی‌تواند بیشتر از تعداد شرکت‌کنندگان (${fa(capacity)} نفر) باشد` : `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
+            if (awardsTotal() + 1000 > maxTotal) return toast('error', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
             const label = `جایزه نفر ${ordinals[count + 1] || count + 1}`;
             $awards.append(`<input class="ct-input ct-field--432 awards-input" name="awards[${count}]" type="number" step="1000" min="1000" placeholder="${label}" aria-label="${label}">`);
             $awards.find('input').last().trigger('focus');
+        });
+        // fewer participants than prize ranks: drop the extra ranks
+        $form.on('change', '[name=capacity]', function () {
+            const cap = Number($(this).val()) || 0;
+            const $inputs = $awards.find('input');
+            if (!cap || $inputs.length <= cap) return;
+            $inputs.slice(Math.max(cap, 1)).remove();
+            toast('error', `تعداد برندگان جوایز نمی‌تواند بیشتر از تعداد شرکت‌کنندگان (${fa(cap)} نفر) باشد`);
         });
         $awards.on('focus', 'input', function () { $(this).data('prev', this.value); })
             .on('change', 'input', function () {
                 const maxTotal = Number($awards.data('maxtotal'));
                 if (awardsTotal() > maxTotal) {
-                    toast('info', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
+                    toast('error', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
                     this.value = $(this).data('prev') || '';
                 }
             });
@@ -304,7 +394,7 @@
         $form.on('click', '[data-mgt-add-chance]', function () {
             const count = $chances.find('input').length;
             const max = Number($chances.data('max'));
-            if (count >= max) return toast('info', `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
+            if (count >= max) return toast('error', `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
             const label = `هزینه ${count + 1} تلاش مجدد`;
             $chances.append(`<input class="ct-input ct-field--432 chances-input" name="retryChances[${count}]" type="number" step="1000" placeholder="${label}" aria-label="${label}">`);
             $chances.find('input').last().trigger('focus');
@@ -320,20 +410,54 @@
         window.mgtRememberWeek = (id) => safeStore.set(String(id));
         window.mgtRefresh = function (done) {
             const activeWeek = $('.mgt-chipcard.is-active').data('id') || safeStore.get();
-            $.get(window.location.href.split('#')[0], function (html) {
+            $.ajax({url: window.location.href.split('#')[0], cache: false}).done(function (html) {
                 const doc = new DOMParser().parseFromString(html, 'text/html');
                 ['mgt-pane-manage', 'mgt-pane-matches'].forEach(function (id) {
                     const fresh = doc.getElementById(id);
                     if (fresh) $('#' + id).html(fresh.innerHTML);
                 });
+                // the header (start / cancel buttons) sits outside the panes — sync its enabled state too
+                ['.mgt-head__start', '.mgt-head__cancel'].forEach(function (sel) {
+                    const fresh = doc.querySelector(sel);
+                    if (!fresh) return;
+                    $(sel).prop('disabled', fresh.hasAttribute('disabled'));
+                    if (fresh.hasAttribute('data-needs-draw')) $(sel).attr('data-needs-draw', '1'); else $(sel).removeAttr('data-needs-draw');
+                });
                 window.mgtInitTables($root);
+                restoreSteps();
                 if (activeWeek) {
                     const $chip = $root.find(`.mgt-chipcard[data-id="${activeWeek}"]`);
                     if ($chip.length && !$chip.hasClass('is-active')) actions($chip[0]);
                 }
+                window.mgtScheduleMatchTimers();
                 if (typeof done === 'function') done();
             }).fail(function () { window.location.reload(); });
         };
+
+        // ── Unlock "set result" by itself when a match time (or the competition start) arrives ──
+        const serverOffset = (Number($root.data('now')) * 1000 || Date.now()) - Date.now();
+        const compStart = Number($root.data('comp-start')) * 1000 || 0;
+        const handledDue = {};
+        let compArmed = compStart > Date.now() + serverOffset;
+        let matchTimer = null;
+        window.mgtScheduleMatchTimers = function () {
+            clearTimeout(matchTimer);
+            const now = Date.now() + serverOffset;
+            let next = compArmed ? compStart : Infinity;
+            let due = false;
+            if (compArmed && compStart <= now) { compArmed = false; due = true; }
+            $root.find('.match-item[data-has-time="1"]').each(function () {
+                const $row = $(this);
+                if ($row.hasClass('ended') || !$row.find('.set-result.disabled').length) return;
+                const at = Number($row.data('start')) * 1000;
+                const key = $row.data('id') + ':' + at;
+                if (handledDue[key]) return;
+                if (at <= now) { handledDue[key] = true; due = true; } else next = Math.min(next, at);
+            });
+            if (due) return window.mgtRefresh();
+            if (next < Infinity) matchTimer = setTimeout(window.mgtScheduleMatchTimers, Math.min(next - now + 1500, 3600000));
+        };
+        window.mgtScheduleMatchTimers();
 
         // re-open the week the organizer was on before a page refresh
         (function restoreWeek() {

@@ -11,7 +11,35 @@
         $stats[] = ['icon' => 'mgt-wallet-minus.svg', 'label' => 'مبلغ کل جایزه', 'value' => $allPrize == 0 ? 'بدون جایزه' : $allPrize . ' تومان'];
     }
     $rankColors = [1 => '#FFE63D', 2 => '#AFC8CC', 3 => '#FA953A'];
+    // Start guidance: what the organizer has to do before the competition can start
+    $startNote = null;
+    if (!$competition->is_fake && $competition->isNotEnded() && !$competition->isCanceled()) {
+        if (!$competition->haveMatches()) {
+            $startNote = $competition->isStarted() ? 'started-no-draw' : 'needs-draw';
+        } elseif ($competition->isNotStarted()) {
+            $startNote = 'wait-or-start';
+        }
+    }
 @endphp
+
+@if($startNote)
+    <div class="mgt-alert mgt-startnote" data-mgt-startnote="{{ $startNote }}">
+        <img class="mgt-alert__icon" src="{{ $ico('mgt-info-square.svg') }}" alt="" width="24" height="24">
+        <p>
+            @if($startNote === 'started-no-draw')
+                زمان شروع مسابقه رسیده و مسابقه به صورت خودکار شروع شده است، اما هنوز قرعه‌کشی (یا گروه‌بندی) انجام نشده. برای ادامه، ابتدا در تب
+                <button type="button" class="mgt-alert__link" data-mgt-tab="matches">قرعه کشی</button>
+                قرعه‌کشی را انجام دهید.
+            @elseif($startNote === 'needs-draw')
+                این مسابقه برای شروع نیاز به قرعه‌کشی (یا گروه‌بندی) دارد. ابتدا در تب
+                <button type="button" class="mgt-alert__link" data-mgt-tab="matches">قرعه کشی</button>
+                آن را انجام دهید؛ سپس لطفاً تا زمان شروع مسابقه صبر کنید تا مسابقه خودکار شروع شود، یا با زدن دکمه «شروع مسابقه»، آغاز زودهنگام مسابقه را فعال کنید. این کار غیر قابل بازگشت است.
+            @else
+                قرعه‌کشی انجام شده است. لطفاً تا زمان شروع مسابقه صبر کنید تا مسابقه خودکار شروع شود، یا با زدن دکمه «شروع مسابقه»، آغاز زودهنگام مسابقه را فعال کنید. این کار غیر قابل بازگشت است.
+            @endif
+        </p>
+    </div>
+@endif
 
 <div class="mgt-stats">
     @foreach($stats as $stat)
@@ -54,6 +82,36 @@
 @endif
 
 @unless($competition->is_fake)
+    @if($competition->isNotEnded() && !$competition->isCanceled())
+        <div id="postpone-competition" class="overlay">
+            <div class="popup">
+                <div class="content box-div">
+                    <div class="box-div__header">
+                        <h2>تعویق زمان شروع مسابقه</h2>
+                        <i class="icon-close"></i>
+                    </div>
+                    <div class="box-div__form">
+                        <label>
+                            زمان جدید شروع مسابقه
+                            <input type="text" class="startAt" placeholder="{{ verta($competition->start_at)->format('H:i Y/n/j') }}">
+                            <input type="hidden" class="startAtAlt" name="start_at" value="{{ old('start_at', $competition->timestamp()) }}">
+                        </label>
+                        <div class="mgt-alert mgt-alert--info">
+                            <p>
+                                - زمان جدید باید حداقل ۱ ساعت از زمان فعلی فاصله داشته باشد.<br>
+                                - شما فقط می توانید 3 بار تعویق انجام دهید و این تعویق ها به صورت افزایشی شامل کسر کارمزد از مبلغ بلوکه شده است.<br>
+                                - تا الان {{ $competition->start_at_update_count }} بار درخواست تعویق داده‌اید.<br>
+                                - در صورت نیاز به توضیحات بیشتر، از طریق تیکت اطلاع دهید.
+                            </p>
+                        </div>
+                        <div class="actions">
+                            <button id="postpone" class="success" type="button">ثبت زمان جدید</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
     <section class="mgt-box mgt-players">
         <div class="mgt-box__head">
             <h2 class="mgt-box__title">شرکت کنندگان</h2>
@@ -145,37 +203,4 @@
         </section>
     @endif
 
-    @if($competition->isHaveParticipant() && !auth()->user()->isAdmin())
-        <div class="mgt-postpone">
-            <button id="postpone-button" type="button" class="mgt-text-btn" {{ !$competition->canUpdateStartAt() ? 'disabled' : '' }}>تعویق مسابقه</button>
-        </div>
-        <div id="postpone-competition" class="overlay">
-            <div class="popup">
-                <div class="content box-div">
-                    <div class="box-div__header">
-                        <h2>تعویق زمان شروع مسابقه</h2>
-                        <i class="icon-close"></i>
-                    </div>
-                    <div class="box-div__form">
-                        <label>
-                            زمان جدید شروع مسابقه
-                            <input type="text" class="startAt" placeholder="{{ verta($competition->start_at)->format('H:i Y/n/j') }}">
-                            <input type="hidden" class="startAtAlt" name="start_at" value="{{ old('start_at', $competition->timestamp()) }}">
-                        </label>
-                        <div class="mgt-alert mgt-alert--info">
-                            <p>
-                                - زمان جدید باید حداقل ۱ ساعت از زمان فعلی فاصله داشته باشد.<br>
-                                - شما فقط می توانید 3 بار تعویق انجام دهید و این تعویق ها به صورت افزایشی شامل کسر کارمزد از مبلغ بلوکه شده است.<br>
-                                - تا الان {{ $competition->start_at_update_count }} بار درخواست تعویق داده‌اید.<br>
-                                - در صورت نیاز به توضیحات بیشتر، از طریق تیکت اطلاع دهید.
-                            </p>
-                        </div>
-                        <div class="actions">
-                            <button id="postpone" class="success" type="button">ثبت زمان جدید</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    @endif
 @endunless

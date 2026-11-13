@@ -70,8 +70,9 @@ class SetResultCompetitionCommand implements Command
         }
 
 
-        $host_score  = $this->request->get('host_score');
-        $guest_score = $this->request->get('guest_score');
+        // Scores are optional: an empty field means "not entered" and the chosen winner decides the result
+        $host_score  = $this->normalizeScore($this->request->get('host_score'));
+        $guest_score = $this->normalizeScore($this->request->get('guest_score'));
 
         $winner = $this->request->get('winner');
 
@@ -150,9 +151,9 @@ class SetResultCompetitionCommand implements Command
             'user_id'        => $this->user->id,
         ]);
         $proposal->fill([
-            'host_score'  => $match->has_host() ? (int) $host_score : null,
-            'guest_score' => $match->has_guest() ? (int) $guest_score : null,
-            'winner'      => (int) $host_score === (int) $guest_score ? self::TIE : (string) $winner,
+            'host_score'  => $match->has_host() ? $host_score : null,
+            'guest_score' => $match->has_guest() ? $guest_score : null,
+            'winner'      => $this->isTieResult($host_score, $guest_score, $winner) ? self::TIE : (string) $winner,
             'status'      => MatchResultProposal::PENDING,
         ]);
         $match->resultProposals()->save($proposal);
@@ -195,24 +196,28 @@ class SetResultCompetitionCommand implements Command
 
     public function invokeSetResult($competition, $match, $isEnd, $winner, $host_score, $guest_score)
     {
-        $this->canHaveTieResult($competition, $winner);
+        $this->canHaveTieResult($competition, $winner, $host_score, $guest_score);
 
         /** @var MatchModelTrait $match */
 
-
-        if ($host_score == $guest_score) {
-            $match->winner = $winner ?: self::TIE; // اگر winner در request نباشد، مساوی (TIE) تنظیم می‌شود.
-        } else {
+        if ($host_score !== null && $guest_score !== null && $host_score !== $guest_score) {
+            // Both scores entered and different: the higher score wins
             if ($host_score > $guest_score && $match->has_host()) {
                 $match->winner = $match->host_id;
-                $result = 'A_WIN';
             } elseif ($guest_score > $host_score && $match->has_guest()) {
                 $match->winner = $match->guest_id;
-                $result = 'B_WIN';
             } else {
                 $match->winner = self::TIE;
-                $result = 'DRAW';
             }
+        } elseif ($host_score !== null && $host_score === $guest_score) {
+            $match->winner = $winner ?: self::TIE; // اگر winner در request نباشد، مساوی (TIE) تنظیم می‌شود.
+        } elseif ($winner === 'host' && $match->has_host()) {
+            // Scores not entered: use the selected winner
+            $match->winner = $match->host_id;
+        } elseif ($winner === 'guest' && $match->has_guest()) {
+            $match->winner = $match->guest_id;
+        } else {
+            $match->winner = self::TIE;
         }
 
     /*
@@ -248,11 +253,11 @@ class SetResultCompetitionCommand implements Command
         if ($match->has_host() and $match->has_guest() and $isEnd)
         {
             // Compute 3/1/0 points based on the final score
-            if ((int)$host_score > (int)$guest_score)
+            if ($match->winner == $match->host_id)
             {
                 $pointsHost = 3;
                 $pointsGuest = 0;
-            } elseif ((int)$guest_score > (int)$host_score)
+            } elseif ($match->winner == $match->guest_id)
             {
                 $pointsHost = 0;
                 $pointsGuest = 3;
@@ -294,13 +299,17 @@ class SetResultCompetitionCommand implements Command
     }
 
 
-    private function canHaveTieResult(Competition $competition, $winner)
+    private function normalizeScore($score): ?int
+    {
+        return ($score === null || trim((string) $score) === '') ? null : (int) $score;
+    }
+
+    private function canHaveTieResult(Competition $competition, $winner, $host_score = null, $guest_score = null)
     {
         if (
             $competition->WhatTypeOfMatchingIs() == CompetitionStrategyFactory::EliminationMatches
-            && 
-            $this->isTieResult($winner)
-        
+            &&
+            $this->isTieResult($host_score, $guest_score, $winner)
         ) {
             throw new Exception("شما در این مرحله مجاز به ثبت نتیجه  مساوی نیستید ");
         }
@@ -311,10 +320,12 @@ class SetResultCompetitionCommand implements Command
         SetMatchResult::dispatch($match->competition()->first(), $match);
     }
 
-    private function isTieResult()
+    private function isTieResult($host_score, $guest_score, $winner): bool
     {
-        return   $this->request->host_score ==  $this->request->guest_score;
-
+        if ($host_score !== null && $guest_score !== null) {
+            return $host_score === $guest_score;
+        }
+        return $winner === self::TIE;
     }
 
     // ===== Universal Ranking adapters =====

@@ -27,6 +27,11 @@ class MatchTime implements Rule
      */
     public function passes($attribute, $value)
     {
+        // Unofficial competitions have no official start: any future time is fine
+        if ($this->competition->is_fake) {
+            return true;
+        }
+
         return Carbon::parse($this->competition->start_at)->diffInMinutes(Carbon::createFromTimestamp($value), false) >= 0;
     }
 

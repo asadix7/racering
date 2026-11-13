@@ -35,6 +35,7 @@
 
             const isReview = step === last;
             $form.find('[data-ct-footer-divider]').prop('hidden', step >= last - 1);
+            $form.find('[data-ct-draft-footer]').prop('hidden', !isReview);
             $form.find('[data-ct-prev-icon]').prop('hidden', isReview);
             $form.find('[data-ct-edit-icon]').prop('hidden', !isReview);
             $form.find('[data-ct-prev-label]').text(isReview ? 'ویرایش' : 'مرحله قبل');
@@ -56,8 +57,16 @@
                 if (empty) valid = false;
             });
             if (!valid) toast('error', 'لطفاً تمام فیلدهای الزامی را پر کنید.');
+            const $stepEl = $form.find(`[data-ct-step="${step}"]`);
             const startAt = Number($form.find('input[name=start_at]').val());
             const deadline = Number($form.find('input[name=registration_deadline]').val());
+            const now = Math.floor(Date.now() / 1000);
+            if (valid && $stepEl.find('#ct-start, #ct-deadline').length && ((startAt && startAt <= now) || (deadline && deadline <= now))) {
+                if (startAt && startAt <= now) $('#ct-start').closest('.ct-select').addClass('is-invalid');
+                if (deadline && deadline <= now) $('#ct-deadline').closest('.ct-select').addClass('is-invalid');
+                toast('error', 'ساعت و تاریخ مهلت ثبت‌نام و زمان شروع مسابقه باید پس از زمان حال باشند.');
+                return false;
+            }
             if (valid && startAt && deadline && deadline > startAt) {
                 $('#ct-deadline').closest('.ct-select').addClass('is-invalid');
                 toast('error', 'مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
@@ -144,7 +153,7 @@
         $form.on('input', '#form-game__entry-input', function () {
             const max = Number($(this).data('max'));
             if (max && Number(this.value) > max) {
-                toast('info', `حداکثر هزینه ورودی مسابقه ${fa(max)} میباشد`);
+                toast('error', `حداکثر هزینه ورودی مسابقه ${fa(max)} میباشد`);
                 this.value = max;
             }
         });
@@ -169,7 +178,7 @@
             const picker = $input.pDatepicker({
                 format: 'HH:mm YYYY/MM/DD',
                 initialValue: false,
-                calendarType: 'gregorian',
+                calendarType: 'persian',
                 autoClose: true,
                 toolbox: {calendarSwitch: {enabled: true}},
                 navigator: {scroll: {enabled: false}},
@@ -286,20 +295,30 @@
 
         $form.on('click', '[data-ct-add-award]', function () {
             const count = $awards.find('input').length;
-            const max = Number($awards.data('max'));
+            const cap = capacity() || Infinity;
+            const max = Math.min(Number($awards.data('max')), cap);
             const maxTotal = Number($awards.data('maxtotal'));
-            if (count >= max) return toast('info', `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
-            if (awardsTotal() + 1000 > maxTotal) return toast('info', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
+            if (count >= max) return toast('error', cap < Number($awards.data('max')) ? `تعداد برندگان جوایز نمی‌تواند بیشتر از تعداد شرکت‌کنندگان (${fa(cap)} نفر) باشد` : `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
+            if (awardsTotal() + 1000 > maxTotal) return toast('error', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
             const label = `جایزه نفر ${ordinals[count + 1] || count + 1}`;
             $awards.append(`<input class="ct-input ct-field--432 awards-input" name="awards[${count}]" type="number" step="1000" min="1000" placeholder="${label}" aria-label="${label}">`);
             $awards.find('input').last().trigger('focus');
         });
 
+        // fewer participants than prize ranks: drop the extra ranks
+        $form.on('change', '[name=capacity], input[name=count_of_group], input[name=count_of_each_group_members]', function () {
+            const cap = capacity();
+            if (!cap) return;
+            const $inputs = $awards.find('input');
+            if ($inputs.length <= cap) return;
+            $inputs.slice(Math.max(cap, 1)).remove();
+            toast('error', `تعداد برندگان جوایز نمی‌تواند بیشتر از تعداد شرکت‌کنندگان (${fa(cap)} نفر) باشد`);
+        });
         $awards.on('focus', 'input', function () { $(this).data('prev', this.value); })
             .on('change', 'input', function () {
                 const maxTotal = Number($awards.data('maxtotal'));
                 if (awardsTotal() > maxTotal) {
-                    toast('info', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
+                    toast('error', `مجموع جوایز نمی‌تواند بیشتر از ${fa(maxTotal)} تومان باشد`);
                     this.value = $(this).data('prev') || '';
                 }
             });
@@ -309,7 +328,7 @@
         $form.on('click', '[data-ct-add-chance]', function () {
             const count = $chances.find('input').length;
             const max = Number($chances.data('max'));
-            if (count >= max) return toast('info', `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
+            if (count >= max) return toast('error', `امکان افزودن بیشتر از ${fa(max)} آیتم وجود ندارد`);
             const label = `هزینه ${count + 1} تلاش مجدد`;
             $chances.append(`<input class="ct-input ct-field--432 chances-input" name="retryChances[${count}]" type="number" step="1000" placeholder="${label}" aria-label="${label}">`);
             $chances.find('input').last().trigger('focus');

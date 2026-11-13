@@ -77,6 +77,20 @@ class SetTimeCompetitionCommand implements Command
     {
         //Set time for whole Match should end
         if ($request->match_id == "" . self::SetEndTimeForMatches . "") {
+            if ($competition->is_fake) {
+                // Unofficial: no draw / start; just keep the deadline of the chosen stage
+                MatchesDeadLine::query()->updateOrCreate(
+                    ['competition_id' => $competition->id, 'step' => (int) $request->get('step', 1)],
+                    ['end_at' => $this->selectedTime]
+                );
+                return [
+                    'ok'       => true,
+                    'isLeague' => 0,
+                    'msg'      => 'زمان موردنظر با موفقیت تنظیم شد',
+                    'time'     => verta($this->selectedTime)->format('Y-n-j H:i'),
+                    'match_id' => $request->match_id,
+                ];
+            }
             $this->setEndTimeForMatches($request, $competition);
 
             $previous_id = $competition->isLeague() ? (int)$request->WeekId : 0;

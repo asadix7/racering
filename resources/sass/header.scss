@@ -1624,6 +1624,10 @@ body {
         box-shadow: var(--chat-3d-shadow) !important;
     }
 
+    /* keep the last content (e.g. form footer buttons) clear of the fixed bar: 62px bar + 16px offset + 16px air */
+    body:has(.glass-cta-bottom) { padding-bottom: 94px; }
+    html { scroll-padding-bottom: 94px; }
+
     /* Authenticated bar — Figma node 14:50391 */
     .glass-cta-bottom.authenticated {
         align-items: center;

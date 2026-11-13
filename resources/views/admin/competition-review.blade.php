@@ -51,8 +51,8 @@
                                     <tr><th>ظرفیت</th><td>{{ $competition->capacity }}</td></tr>
                                     <tr><th>هزینه ورودی</th><td>{{ number_format((int)$competition->entry_price) }}</td></tr>
                                     <tr><th>زمان شروع</th><td>{{ $competition->start_at ? verta($competition->start_at)->format('Y/m/d H:i') : '-' }}</td></tr>
-                                    <tr><th>توضیحات</th><td>{!! nl2br(e(strip_tags($competition->content))) !!}</td></tr>
-                                    <tr><th>قوانین</th><td>{!! nl2br(e(strip_tags($competition->rules()))) !!}</td></tr>
+                                    <tr><th>توضیحات</th><td>{!! nl2br(e(html_entity_decode(strip_tags($competition->content), ENT_QUOTES | ENT_HTML5, "UTF-8"))) !!}</td></tr>
+                                    <tr><th>قوانین</th><td>{!! nl2br(e(html_entity_decode(strip_tags($competition->rules()), ENT_QUOTES | ENT_HTML5, "UTF-8"))) !!}</td></tr>
                                     @if($competition->approval_note)
                                         <tr><th>آخرین توضیح مدیریت</th><td>{{ $competition->approval_note }}</td></tr>
                                     @endif
@@ -77,8 +77,8 @@
                                             @foreach($changes as $change)
                                                 <tr>
                                                     <th>{{ $change['label'] }}</th>
-                                                    <td class="text-muted">{!! nl2br(e(\Illuminate\Support\Str::limit(strip_tags($change['current']), 600))) !!}</td>
-                                                    <td class="text-success">{!! nl2br(e(\Illuminate\Support\Str::limit(strip_tags($change['proposed']), 600))) !!}</td>
+                                                    <td class="text-muted">{!! nl2br(e(\Illuminate\Support\Str::limit(html_entity_decode(strip_tags($change['current']), ENT_QUOTES | ENT_HTML5, "UTF-8"), 600))) !!}</td>
+                                                    <td class="text-success">{!! nl2br(e(\Illuminate\Support\Str::limit(html_entity_decode(strip_tags($change['proposed']), ENT_QUOTES | ENT_HTML5, "UTF-8"), 600))) !!}</td>
                                                 </tr>
                                             @endforeach
                                             </tbody>

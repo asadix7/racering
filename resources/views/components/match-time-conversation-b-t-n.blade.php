@@ -80,6 +80,7 @@ font-weight: 600"
 
                 const deadlineText = `آخرین زمان مجاز ثبت نتیجه ` +deadLine;
                 const generalText = `- زمان پیشنهادی برای مسابقه شما تنها یک مرتبه مجاز به مشخص کردن زمان هستید. حتما با حریف خود از طریق چت هماهنگی های لازم رو انجام دهید هرشخص فقط یکبار فرصت مشخص کردن زمان دارد و بعد از آن توسط برگزارکننده مشخص میشود.`;
+                const organizerText = `- شما به عنوان برگزارکننده می‌توانید زمان این مسابقه را مشخص کنید. زمان انتخابی برای هر دو بازیکن ثبت می‌شود و به آن‌ها اطلاع داده خواهد شد.`;
                 const generalOkkText = ` - درصورت موافق بودن با این زمان لطفا دکمه تایید رو برنید
 
                                      حتما با حریف خود از طریق چت هماهنگی های لازم رو انجام دهید`;
@@ -97,9 +98,9 @@ font-weight: 600"
                                      <input type="hidden" name="participantId" value="${pid}">
                                      <input type="hidden" name="lastId" value="${lastid}">
                                 </form>`;
-                const SetTimeForm = `  <form onsubmit="ajaxForm(this)" data-action="set-match-time"  action="${url}" method="POST">
+                const buildSetTimeForm = (message) => `  <form onsubmit="ajaxForm(this)" data-action="set-match-time"  action="${url}" method="POST">
                             <label>
-                                 ${generalText}
+                                 ${message}
                             </label>
                                <label>
                                     <div id="timePicker"></div>
@@ -111,6 +112,8 @@ font-weight: 600"
                              <input type="hidden" name="participantId" value="${pid}">
                              <input class="pickedTime" type="hidden" name="start_at" value="${start_at}">
                         </form>`;
+                const SetTimeForm = buildSetTimeForm(generalText);
+                const SetOrganizerTimeForm = buildSetTimeForm(organizerText);
                 const SetAdminTimeForm = `<form onsubmit="ajaxForm(this)"
                                 data-action="set-match-time" action="${url}" method="POST">
                              <label>
@@ -224,7 +227,7 @@ font-weight: 600"
                                 <div class="box-div__form">
                                     <label> - ${text}  </label>
 
-                                      ${SetTimeForm}
+                                      ${SetOrganizerTimeForm}
                                 </div>
                             </div>
                         </div>`;

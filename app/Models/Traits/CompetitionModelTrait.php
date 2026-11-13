@@ -109,6 +109,11 @@ trait CompetitionModelTrait
         }
 
 
+        // Start time passed but nothing was drawn yet: the competition started by itself, grouping is still possible
+        if ($this->isNotEnded() && !$this->haveMatches()) {
+            return true;
+        }
+
         return  (
             $this->isNotEnded() && $this->isNotStarted()
         );
@@ -118,6 +123,11 @@ trait CompetitionModelTrait
 
         if(isAdmin()){
             return  true;
+        }
+
+        // Start time passed but nothing was drawn yet: the competition started by itself, the draw is still possible
+        if ($this->isNotEnded() && !$this->haveMatches()) {
+            return true;
         }
 
         switch ($this->WhatTypeOfMatchingIs()) {

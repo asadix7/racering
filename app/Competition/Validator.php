@@ -93,9 +93,9 @@ class Validator
             'slug'          => ['nullable', 'string', 'max:255'],
             'awards.*'      => ['nullable', 'integer'],
             'want_send_sms' => ['nullable', 'boolean'],
-            'start_at'      => [!$competition->isStarted() ? 'required' : 'nullable', 'integer', new CompetitionTime($competition), new AfterNow(),
+            'start_at'      => [!$competition->isStarted() ? 'required' : 'nullable', 'integer', new CompetitionTime($competition), new AfterNow('ساعت و تاریخ شروع مسابقه'),
             ],
-            'registration_deadline' => ['nullable', 'integer', new AfterNow(), function ($attribute, $value, $fail) {
+            'registration_deadline' => ['nullable', 'integer', new AfterNow('ساعت و تاریخ مهلت ثبت‌نام'), function ($attribute, $value, $fail) {
                 $start = $this->request->get('start_at');
                 if ($start && (int) $value > (int) $start) {
                     $fail('مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
@@ -147,6 +147,11 @@ class Validator
             $totalAwards = $awards->sum();
 
             $capacity = (int) $this->request->get('capacity', 0);
+
+            // Number of prize ranks can never exceed the number of participants
+            if ($capacity > 0 && $awards->filter(fn ($a) => $a !== null && $a !== '')->count() > $capacity) {
+                $validator->errors()->add('awards', "تعداد برندگان جوایز نمی‌تواند بیشتر از تعداد شرکت‌کنندگان ({$capacity} نفر) باشد.");
+            }
 
             $entryPrice = $competition->entry_price;
             if($this->request->filled('entry_price')){

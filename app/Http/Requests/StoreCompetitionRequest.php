@@ -135,8 +135,8 @@ class StoreCompetitionRequest extends FormRequest
             'max_age'           => ['nullable', 'integer'],
             'ranking_from'      => ['nullable', 'integer'],
             'ranking_to'        => ['nullable', 'integer'],
-            'start_at'          => ['required', 'integer', new AfterNow()],
-            'registration_deadline'          => ['nullable', 'integer', new AfterNow(), function ($attribute, $value, $fail) {
+            'start_at'          => ['required', 'integer', new AfterNow('ساعت و تاریخ شروع مسابقه')],
+            'registration_deadline'          => ['nullable', 'integer', new AfterNow('ساعت و تاریخ مهلت ثبت‌نام'), function ($attribute, $value, $fail) {
                 $start = request()->input('start_at');
                 if ($start && (int) $value > (int) $start) {
                     $fail('مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
@@ -220,6 +220,11 @@ class StoreCompetitionRequest extends FormRequest
 
             $capacity = (int) $this->input('capacity', 0);
             $entryPrice = (int) $this->input('entry_price', 0);
+
+            // Number of prize ranks can never exceed the number of participants
+            if ($capacity > 0 && $awards->filter(fn ($a) => $a !== null && $a !== '')->count() > $capacity) {
+                $validator->errors()->add('awards', "تعداد برندگان جوایز نمی‌تواند بیشتر از تعداد شرکت‌کنندگان ({$capacity} نفر) باشد.");
+            }
 
 
             $SiteCommissionForCreateCompetition = $this->getSiteCommissionForCreateCompetition($capacity);

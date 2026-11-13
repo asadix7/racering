@@ -94,9 +94,11 @@ protected ?User $user;
 
         }
 
-//        if ($this->dontHaveGameAccount($competition, $current_user)) {
-//            throw new Exception("شما برای این بازی در پروفایل خود اکانتی  تعریف نکردید");
-//        }
+        // Online competitions need the player's platform ID: either already saved in the profile
+        // or typed in the registration form (execute() stores it)
+        if ($this->dontHaveGameAccount($competition, $current_user) && trim((string) $this->request->platformId) === '') {
+            throw new Exception("برای شرکت در این مسابقه آنلاین باید آی‌دی خود را در پلتفرم بازی وارد کنید");
+        }
 
 
 
@@ -165,9 +167,11 @@ protected ?User $user;
 
     private function checkRetries(Competition $competition, $current_user, $rules)
     {
-        $countOfTicketsOrdered =$competition->participants()
-            ->where("participant_type","user")
-            ->where("participant_id",$current_user->id )
+        // Same morph type participateAction() writes ('User' alias); a hard-coded "user" would
+        // not match on a case-sensitive collation and the count would always be 0.
+        $countOfTicketsOrdered = $competition->participants()
+            ->where("participant_type", $current_user->getMorphClass())
+            ->where("participant_id", $current_user->id)
             ->count();
 
 

@@ -34,10 +34,9 @@ class Restrictions implements Rule
 
 
 
-        if (!$this->current_user->userAge()) {
-            // اگر محدودیتی یافت نشد، می‌توانید آن را به عنوان معتبر در نظر بگیرید یا خطای مناسبی برگردانید.
-            return false;
-        }
+        // reset the state: the same rule instance may be evaluated more than once
+        $this->isValid = true;
+        $this->message = null;
         // اینجا شما باید محدودیت‌ها را بر اساس مدل Restriction چک کنید
 
         if (!$this->restrictions) {
@@ -51,13 +50,8 @@ class Restrictions implements Rule
         $this->checkCity();
         $this->checkGender();
 
-        $user_age = $this->FetchCurrentUserAge();
-
-        $this->checkMinAge($user_age);
-        $this->checkMaxAge($user_age);
-        $Game_Rank = $this->FetchCurrentUserGameRank();
-
-        $this->checkGameRank($Game_Rank);
+        $this->checkAge();
+        $this->checkGameRank($this->FetchCurrentUserGameRank());
 
 
         return $this->isValid;
@@ -68,19 +62,26 @@ class Restrictions implements Rule
         return  empty($this->message) ? 'محدودیت‌های ورودی معتبر نمی‌باشند.' : $this->message;
     }
 
-    private function checkMinAge($user_age)
+    // Allowed ages: min_age <= age <= max_age (both bounds inclusive, 0 / empty = no bound)
+    private function checkAge()
     {
-        if ($this->restrictions->min_age > 0 && $user_age >= $this->restrictions->min_age) {
-            $this->message = "محدودیت‌های ثبت نام برای سن  وجود دارد";
-            $this->isValid = false;
-        }
-        return true;
-    }
+        $min = (int) $this->restrictions->min_age;
+        $max = (int) $this->restrictions->max_age;
 
-    private function checkMaxAge($user_age)
-    {
-        if ($this->restrictions->max_age > 0 && $user_age < $this->restrictions->max_age) {
-            $this->message = "محدودیت‌های ثبت نام برای سن  وجود دارد";
+        if ($min <= 0 && $max <= 0) {
+            return;
+        }
+
+        $age = $this->FetchCurrentUserAge();
+
+        if (!$age) {
+            $this->message = "برای شرکت در این مسابقه باید تاریخ تولد خود را در پروفایل ثبت کنید";
+            $this->isValid = false;
+            return;
+        }
+
+        if (($min > 0 && $age < $min) || ($max > 0 && $age > $max)) {
+            $this->message = "سن شما در محدوده سنی مجاز این مسابقه (از {$min} تا {$max} سال) نیست";
             $this->isValid = false;
         }
     }
@@ -114,22 +115,48 @@ class Restrictions implements Rule
         }
     }
 
+    // Leaderboard position (1 = best) of the current user in this competition's game.
+    // Mirrors RankingController: users (type <> 0) ordered by Game_Rank_{game} meta value DESC.
+    // Returns 0 when the user is not on that leaderboard.
     private function FetchCurrentUserGameRank()
     {
-        $Game_Rank = Meta::where(['key' => 'Game_Rank_' . $this->competition->game_id,
-            "metable_id"                => $this->current_user->id,
-            "metable_type"              => "User"])->first();
-        return $Game_Rank->value ?? 0;
+        $key  = 'Game_Rank_' . $this->competition->game_id;
+        $meta = Meta::where([
+            'key'          => $key,
+            'metable_id'   => $this->current_user->id,
+            'metable_type' => 'User',
+        ])->first();
+
+        if (!$meta || $meta->value === null || $meta->value === '') {
+            return 0;
+        }
+
+        $score = (int) $meta->value;
+
+        $better = Meta::query()
+            ->where('key', $key)
+            ->where('metable_type', 'User')
+            ->whereRaw('CAST(value AS SIGNED) > ?', [$score])
+            ->whereIn('metable_id', User::where('type', '<>', '0')->select('id'))
+            ->count();
+
+        return $better + 1;
     }
 
-    private function checkGameRank(int $Game_Rank)
+    // Allowed ranks: ranking_from <= rank <= ranking_to (both bounds inclusive, 0 / empty = no bound)
+    private function checkGameRank($Game_Rank)
     {
-        if ($this->restrictions->ranking_from > 0 && $this->restrictions->ranking_from <= $Game_Rank) {
-            $this->message = "محدودیت‌های ثبت نام برای رنک بازی   وجود دارد";
-            $this->isValid = false;
+        $from = (int) $this->restrictions->ranking_from;
+        $to   = (int) $this->restrictions->ranking_to;
+
+        if ($from <= 0 && $to <= 0) {
+            return;
         }
-        if ($this->restrictions->ranking_to > 0 && $Game_Rank <= $this->restrictions->ranking_to) {
-            $this->message = "محدودیت‌های ثبت نام برای رنک بازی  وجود دارد";
+
+        $Game_Rank = (int) $Game_Rank;
+
+        if ($Game_Rank <= 0 || ($from > 0 && $Game_Rank < $from) || ($to > 0 && $Game_Rank > $to)) {
+            $this->message = "رتبه شما در بازی در محدوده رتبه مجاز این مسابقه نیست";
             $this->isValid = false;
         }
     }

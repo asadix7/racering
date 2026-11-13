@@ -14,7 +14,7 @@
     @endphp
     {{-- Manage tournament (Figma Atorit-Website: manage 4038:180149, gallery 4182:183180,
          announcements 4182:186362, settings 5516:222703 / 5516:223520). Dark default, light via body.light-mode. --}}
-    <div class="mgt dl-page" data-mgt data-active="manage">
+    <div class="mgt dl-page" data-mgt data-active="manage" data-now="{{ now()->timestamp }}" data-comp-start="{{ $competition->start_at ? $competition->timestamp() : 0 }}">
         @include('frontend.dashboard.manage-tournament._alerts')
         <div class="mgt__card">
         @include('frontend.dashboard.manage-tournament._head')
@@ -24,6 +24,16 @@
         </div>
         <div class="mgt-pane mgt-pane--matches" id="mgt-pane-matches" role="tabpanel" aria-labelledby="mgt-tab-matches" data-mgt-pane="matches" hidden>
                     @if(!$competition->is_fake)
+                        @if($competition->isNotEnded() && !$competition->isCanceled() && $competition->isNotStarted() && $competition->haveMatches())
+                            <div class="mgt-alert mgt-startnote" data-mgt-startnote="start-first">
+                                <img class="mgt-alert__icon" src="{{ $ico('mgt-info-square.svg') }}" alt="" width="24" height="24">
+                                <p>
+                                    زمان بازی‌ها باید بعد از زمان شروع مسابقه باشد و ثبت نتیجه تنها پس از شروع مسابقه ممکن است. برای شروع، به
+                                    <button type="button" class="mgt-alert__link" data-mgt-tab="manage">صفحه مدیریت</button>
+                                    بروید و دکمه «شروع مسابقه» را بزنید، یا تا رسیدن زمان شروع تنظیم‌شده صبر کنید تا مسابقه خودکار شروع شود.
+                                </p>
+                            </div>
+                        @endif
                         {{-- league / group / knockout views carry their own header actions (Figma 5480:216417, 5480:216420, 4947:281652) --}}
                         {!! $matchesView !!}
                     @else
@@ -75,17 +85,19 @@
                                                 <a href="#">{{$match->host_name}}</a>
                                             </div>
                                             <div class="match-host">
-                                                <a href="#">{{$match->host_score}}</a>
+                                                <a href="#">{{ $match->host_score ?? '-' }}</a>
                                             </div>
                                             <div class="match-guest">
                                                 <a href="#">{{$match->guest_name}}</a>
                                             </div>
                                             <div class="match-guest">
-                                                <a href="#">{{$match->guest_score}}</a>
+                                                <a href="#">{{ $match->guest_score ?? '-' }}</a>
                                             </div>
                                             {{--<div class="match-time">{!! $match->time() !!}</div>--}}
                                             <div class="match-status">
-                                                @if ($match->winner === 'tie')
+                                                @if (is_null($match->winner))
+                                                    ثبت نشده
+                                                @elseif ($match->winner === 'tie')
                                                     مساوی
                                                 @else
                                                     <span class='d-block'>(<a class="winner-name" href="#"> <i class="icon-crown"></i> {{$match->winner}} </a>)</span>
@@ -119,7 +131,8 @@
                             $(document).on('click', '.set-time-grouping', function () {
                                 const match = $(this).parents('.match-item');
                                 const id = $(this).data('id');
-                                const start_at = match.data('start');
+                                const start_at = match.data('start') || '';
+                                const stepNo = $(this).closest('.step-title').data('step') || '';
                                 let popup = '#set-time';
                                 const html = `
     <div class="popup">
@@ -139,6 +152,7 @@
                         <button class="success" type="submit">تنظیم زمان</button>
                     </div>
                      <input type="hidden" name="match_id" value="set-time-grouping">
+                     <input type="hidden" name="step" value="${stepNo}">
 
                 </form>
             </div>
@@ -291,20 +305,44 @@
         });
     </script>
     <script>
+        // Postpone popup: the picker is built when the popup opens (the manage pane is re-rendered after live refreshes)
+        function initPostponePicker() {
+            const $postpone = $('#postpone-competition .startAt');
+            if (!$postpone.length || typeof $postpone.pDatepicker !== 'function' || $postpone.data('ppInit')) return;
+            $postpone.data('ppInit', true);
+            const picker = $postpone.pDatepicker({
+                format: 'HH:mm YYYY/MM/DD',
+                calendarType: 'persian',
+                autoClose: true,
+                toolbox: {calendarSwitch: {enabled: true}},
+                navigator: {scroll: {enabled: false}},
+                maxDate: new persianDate().add('month', 3).valueOf(),
+                minDate: new persianDate().add('hour', 1).valueOf(),
+                timePicker: {enabled: true, meridian: {enabled: false}, second: {enabled: false}},
+                formatter: function (unix) { const p = new persianDate(unix); p.formatPersian = true; return p.format(this.format); },
+                onSelect: function (unix) { $('#postpone-competition .startAtAlt').val(Math.floor(unix / 1000)); },
+            });
+            const current = parseInt($('#postpone-competition .startAtAlt').val());
+            if (current) picker.setDate(current * 1000);
+        }
+
         $(document).on('click', '#postpone-button', function () {
-            let popup = '#postpone-competition';
-            showPopup(popup);
+            initPostponePicker();
+            showPopup('#postpone-competition');
         });
 
         $(document).on('click', '#postpone', function () {
-            let settingsForm = $('#mgt-settings');
-            let formData = settingsForm[0];
-            let startAt = $('input[name="start_at"]').val();
-            settingsForm.append(`<input type="hidden" name="start_at" value=${startAt}>`)
-
-            if (settingsForm.length) {
-                settingsForm.submit();
+            const settingsForm = $('#mgt-settings');
+            const startAt = $('#postpone-competition .startAtAlt').val();
+            if (!settingsForm.length || !startAt) return;
+            // the settings form carries the rest of the competition data; only the start time changes
+            const $start = settingsForm.find('input[name="start_at"]');
+            if ($start.length) {
+                $start.val(startAt);
+            } else {
+                settingsForm.append($('<input type="hidden" name="start_at">').val(startAt));
             }
+            settingsForm[0].submit();
         });
 
 
@@ -381,24 +419,6 @@
                 $(container).hide(100);
             }
         }
-
-        // Postpone popup: new start time picker (manage tab)
-        $(function () {
-            const $postpone = $('#postpone-competition .startAt');
-            if (!$postpone.length || typeof $postpone.pDatepicker !== 'function') return;
-            const picker = $postpone.pDatepicker({
-                format: 'HH:mm YYYY/MM/DD',
-                calendarType: 'gregorian',
-                toolbox: {calendarSwitch: {enabled: true}},
-                navigator: {scroll: {enabled: false}},
-                maxDate: new persianDate().add('month', 3).valueOf(),
-                minDate: new persianDate().add('hour', 1).valueOf(),
-                timePicker: {enabled: true, meridian: {enabled: false}, second: {enabled: false}},
-                formatter: function (unix) { const p = new persianDate(unix); p.formatPersian = this.persianDigit; return p.format(this.format); },
-                onSelect: function (unix) { $('#postpone-competition .startAtAlt').val(Math.floor(unix / 1000)); },
-            });
-            picker.setDate(parseInt($('#postpone-competition .startAtAlt').val()) * 1000);
-        });
 
         // Gallery / Dropzone — the drop box is #dropzone, previews use the Figma media card (#mgtMediaTpl)
         Dropzone.autoDiscover = false;
@@ -752,22 +772,22 @@
         </div>
 
         <div class="box-div__form">
-            <form onsubmit="ajaxForm(this)" data-action="set-result" action="#" method="POST" style="flex-direction: row; flex-wrap:wrap">
+            <form onsubmit="ajaxForm(this)" data-action="add-match" action="{{route('dashboard.competitions.action',$competition->id)}}" method="POST" style="flex-direction: row; flex-wrap:wrap">
                 <input type="hidden" name="step" value="${step}">
                 <input type="hidden" name="competition_id" value="{{$competition->id}}">
 
-                <input type="hidden" name="match_id" value="${result.id}">
+                <input type="hidden" name="id" value="${result.id || ''}">
 
                 <label class="col-lg-11 ml-2">
                     اطلاعات میزبان
                     <input type="text" name="host_name" placeholder="نام میزبان" value="${result?.host_name ?  result.host_name : ''}">
-                    <input class="host_score" type="number" name="host_score" placeholder="امتیاز میزبان" value="${result?.id ?  result.host_score : ''}">
+                    <input class="host_score" type="number" name="host_score" placeholder="امتیاز میزبان" value="${result?.host_score ?? ''}">
                 </label>
 
                 <label class="col-lg-11">
                     اطلاعات میهمان
                     <input type="text" name="guest_name" placeholder="نام میهمان" value="${result?.guest_name ?  result.guest_name : ''}">
-                    <input class="guest_score" type="number" name="guest_score" placeholder="امتیاز میهمان" value="${result?.id ?  result.guest_score : ''}">
+                    <input class="guest_score" type="number" name="guest_score" placeholder="امتیاز میهمان" value="${result?.guest_score ?? ''}">
                 </label>
 
                 <label class="col-lg-24">
@@ -802,6 +822,7 @@
         });
 
         $(document).on('click', '.set-result', function () {
+            if ($(this).hasClass('disabled')) return;
             const match = $(this).parents('.match-item');
             const id = match.data('id');
             const result = JSON.parse(match.attr('data-result'));
@@ -991,12 +1012,7 @@
         };
         const callbacks = {
             start: (elem,data,response) => {
-                if (response.ok) {
-                    setTimeout(() => {
-                        location = "#manage";
-                        location.reload(true);
-                    }, 1000);
-                }
+                if (response.ok) window.mgtRefresh();
             },
             cancel: (elem,data,response) => {
                 if (response.ok) {
@@ -1013,6 +1029,7 @@
             },
             "add-match": (elem, data, response) => {
                 if (response.ok) {
+                    closePopup('#set-result');
                     setTimeout(() => window.mgtRefresh(), 600);
                 }
             },
@@ -1029,21 +1046,17 @@
             // },
             "shuffle": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => window.mgtRefresh(() => drawGuide('bracket')), 600);
+                    showLoader();
+                    setTimeout(() => window.mgtRefresh(() => { closeLoader(); drawGuide('bracket'); }), 600);
                 }
             },
             "drawLeague": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => window.mgtRefresh(() => drawGuide('league')), 600);
+                    showLoader();
+                    setTimeout(() => window.mgtRefresh(() => { closeLoader(); drawGuide('league'); }), 600);
                 }
             },
             "set-time": (elem, data, response) => {
-                if (response.ok) {
-                    closePopup('#set-time');
-                    window.mgtRefresh();
-                }
-            },
-            "set-match-time": (elem, data, response) => {
                 if (response.ok) {
                     closePopup('#set-time');
                     window.mgtRefresh();
@@ -1056,59 +1069,16 @@
                         .siblings('.mgt-chipcard').removeClass('is-active').attr('aria-pressed', 'false');
                     $("#showMatch").html(response.html);
                     if (window.mgtInitTables) window.mgtInitTables($("#showMatch"));
+                    if (window.mgtScheduleMatchTimers) window.mgtScheduleMatchTimers();
                 }
             },
-                "set-result": (elem, data, response) => {
-                    if (response.ok) {
-                        // Close standard popups and SweetAlerts
-                        // if (typeof Swal !== 'undefined') Swal.close();
-
-                        // Close your custom popup UI
-                        if (typeof closePopup === 'function') {
-                            closePopup('#set-result');
-                        } else {
-                            $('.popup').remove(); // Or however you currently close your popup
-                        }
-
-                        // The backend is sending match_id inside data
-                        window.mgtRefresh();
-                        let matchId = response.data.match_id;
-                        let matchContainer = $(`#match-row-${matchId}`).length ? $(`#match-row-${matchId}`) : $(`.match-item[data-id=${matchId}]`);
-
-                        if (matchContainer.length) {
-                            // 1. Update the UI scores dynamically
-                            matchContainer.find('.host-score-display').text(data.get('host_score'));
-                            matchContainer.find('.guest-score-display').text(data.get('guest_score'));
-
-                            // 2. Store the fresh result object back into the DOM so the popup has the latest info if opened again
-                            matchContainer.attr('data-result', JSON.stringify(response.data.result));
-
-                            // 3. Handle the status (since statusText is a number from the backend)
-                            let statusCode = response.data.statusText;
-                            let statusLabel = response.data.is_end ?   'پایان یافته' +"("+ response.data.winner +")" :'در انتظار برگزاری'; // Map status number/state to string
-
-                            matchContainer.find('.match-status').text(statusLabel);
-                            matchContainer.attr('data-status-code', statusCode);
-
-                            // 4. Handle end-of-match state
-                            if (response.data.is_end) {
-                                matchContainer.addClass('ended-match ended');
-                                matchContainer.find('.match-action-result').html('<span class="text-muted">نتیجه ثبت شد</span>');
-
-                                // Logic from your old code to toggle step/shuffle buttons based on remaining matches
-                                if ($(`.match-item:not(.ended):not(:first-child)`).length) {
-                                    $(`button[data-action=new-step]`).prop('disabled', true);
-                                    $(`button[data-action=shuffle]`).prop('disabled', false);
-                                } else {
-                                    $(`button[data-action=new-step]`).prop('disabled', false);
-                                    $(`button[data-action=shuffle]`).prop('disabled', true);
-                                }
-                            } else {
-                                matchContainer.removeClass('ended-match ended');
-                            }
-                        }
-                    }
-                },
+            "set-result": (elem, data, response) => {
+                if (response.ok) {
+                    closePopup('#set-result');
+                    // swap the panes in place: the row, the stage buttons and the start / draw notes all follow the new result
+                    window.mgtRefresh();
+                }
+            },
             makeGroups: (elem, data, response) => {
                 if (response.ok) {
                     showDashConfirm({
@@ -1142,33 +1112,14 @@
             },
             "set-match-time": (elem, data, response) => {
                 if (response.ok) {
-                    // Close standard popups and SweetAlerts
-                    // if (typeof Swal !== 'undefined') Swal.close();
-
-                    // Close the custom popup UI
-                    if (typeof closePopup === 'function') {
-                        closePopup();
-                    } else {
-                        $('.popup').remove(); // Fallback to remove the popup
-                    }
-
-                    // Get the match ID from the submitted form data
-                    let matchId = data.get('match_id');
-                    let matchContainer = $(`#match-row-${matchId}`).length ? $(`#match-row-${matchId}`) : $(`.match-item[data-id=${matchId}]`);
-
-                    if (matchContainer.length) {
-                        // 1. Update the hidden data attribute so the popup knows the new time if clicked again
-                        matchContainer.attr('data-start', data.get('start_at'));
-
-                        // 2. Update the visual time text in the row
-                        // (Assuming your backend returns a formatted time string in response.time)
-                        if (response.time) {
-                            matchContainer.find('.match-time').text(response.time);
-                        } else {
-                            // Fallback visual update just in case backend doesn't return a formatted string
-                            matchContainer.find('.match-time').text('زمان تنظیم شد');
-                        }
-                    }
+                    closePopup('#set-time');
+                    window.mgtRefresh();
+                }
+            },
+            "accept-match-time": (elem, data, response) => {
+                if (response.ok) {
+                    closePopup('#set-time');
+                    window.mgtRefresh();
                 }
             },
             "invite": (elem, data, response) => {
@@ -1277,6 +1228,8 @@
         // Action Buttons
         function actions(elem) {
             let action = $(elem).attr('data-action');
+            // nothing drawn yet: skip the "start early" question, the server answers with the draw guidance popup
+            if (action === 'start' && $(elem).is('[data-needs-draw]')) return actionRequest(elem);
             if (action in confirmables) {
                 showDashConfirm(Object.assign({
                     title: confirmables[action].title || '',
@@ -1391,6 +1344,7 @@
     </script>
     @include('frontend.dashboard.partials.dl-pager-script')
     @include('frontend.dashboard.manage-tournament._script')
+    @include('frontend.dashboard.partials.ct-select-enhance')
 
 
 

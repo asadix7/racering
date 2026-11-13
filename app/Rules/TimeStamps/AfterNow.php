@@ -12,9 +12,14 @@ class AfterNow implements Rule
      *
      * @return void
      */
-    public function __construct()
+    private ?string $label;
+
+    /**
+     * @param  string|null  $label  field name used in the error message (e.g. "ساعت و تاریخ شروع مسابقه")
+     */
+    public function __construct(?string $label = null)
     {
-        //
+        $this->label = $label;
     }
 
     /**
@@ -36,6 +41,8 @@ class AfterNow implements Rule
      */
     public function message()
     {
-        return 'زمان انتخابی باید بعد از زمان حال باشد';
+        return $this->label
+            ? "{$this->label} باید پس از زمان حال باشد"
+            : 'زمان انتخابی باید بعد از زمان حال باشد';
     }
 }

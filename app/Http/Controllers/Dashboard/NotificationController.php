@@ -333,11 +333,28 @@ class NotificationController extends Controller
             if ($notification->type == InvitedNotifications::class) {
                 $invite = Invite::find(@$notification->data['invite_id']);
                 if ($invite) {
+                    $inviter     = $invite->inviter()->first();
+                    $competition = $invite->competition()->first();
+                    $game        = $competition ? $competition->game() : null;
+                    $thumbnail   = null;
+                    if ($game) {
+                        $thumbnail = getImage($game->gamePictures, 0, 'sm-thumb');
+                    }
+                    if (empty($thumbnail) && $competition) {
+                        $thumbnail = $competition->thumbnail();
+                    }
                     $item['invite'] = [
-                        'id'         => $invite->id,
-                        'status'     => $invite->status,
-                        'statusText' => $invite->status(),
-                        'isPending'  => $invite->status === 1,
+                        'id'               => $invite->id,
+                        'status'           => $invite->status,
+                        'statusText'       => $invite->status(),
+                        'isPending'        => $invite->status === 1,
+                        'inviterName'      => $inviter ? (string) $inviter->displayName() : '',
+                        'inviterAvatar'    => $inviter ? $inviter->avatar() : null,
+                        'inviterUrl'       => $inviter ? $inviter->url() : null,
+                        'competitionTitle' => $competition ? $competition->title : '',
+                        'competitionUrl'   => $competition ? $competition->url() : null,
+                        'gameName'         => $game ? $game->name() : '',
+                        'thumbnail'        => $thumbnail ? (string) $thumbnail : null,
                     ];
                 }
             }

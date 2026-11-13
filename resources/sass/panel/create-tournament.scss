@@ -69,7 +69,7 @@ body.light-mode .mgt {
     --ct-sel-bg: rgba(31, 142, 57, 0.76);
     --ct-sel-text: #FFFFFF;
     --ct-sel-sub: #FFFFFF;
-    --ct-warn: #B99C0C;
+    --ct-warn: #D92D20;
     --ct-glass-bg: #FFFFFF;
     --ct-glass-ring: rgba(24, 29, 39, 0.04);
     --ct-glass-placeholder: #535862;
@@ -519,19 +519,38 @@ body.light-mode .mgt {
         -webkit-appearance: none;
         appearance: none;
         cursor: pointer;
-        -moz-appearance: textfield;
 
         &::placeholder { color: var(--ct-glass-placeholder); opacity: 1; }
         &::-webkit-outer-spin-button,
         &::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     }
 
-    input { cursor: text; }
+    input { cursor: text; -moz-appearance: textfield; }
 
     select.is-empty,
     &__value.is-empty { color: var(--ct-glass-placeholder); }
 
-    select option { background: var(--ct-card-bg); color: var(--ct-text); }
+    select,
+    select option,
+    select optgroup {
+        font-family: "Yekan Bakh FaNum VF", sans-serif;
+        font-feature-settings: normal;
+    }
+
+    // native popup list ignores inheritance, so set the typography explicitly
+    select option {
+        padding: 8px 16px;
+        background: var(--ct-card-bg);
+        color: var(--ct-text);
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        direction: rtl;
+        text-align: right;
+
+        &:disabled { color: var(--ct-text-tertiary); }
+        &:checked { background: var(--ct-field-bg); color: var(--ct-text); }
+    }
 
     &__value {
         display: flex;
@@ -551,6 +570,45 @@ body.light-mode .mgt {
     }
 
     &.is-invalid { box-shadow: inset 0 0 0 1px #F10039; }
+
+    // themed replacement for the native popup (select kept hidden for submit/validation)
+    &.is-custom {
+        select {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .ct-select__value { cursor: pointer; }
+        &.is-open { box-shadow: inset 0 0 0 1px #00B442; }
+    }
+
+    &__menu {
+        top: calc(100% + 4px);
+        right: 0;
+        left: 0;
+        z-index: 30;
+    }
+
+    &.is-open &__menu { display: block; }
+
+    &__option {
+        padding: 8px 12px;
+        border-radius: 8px;
+        color: var(--ct-text);
+        font-family: "Yekan Bakh FaNum VF", sans-serif;
+        font-size: 16px;
+        font-weight: 325;
+        line-height: 24px;
+        text-align: right;
+        cursor: pointer;
+
+        &:hover { background: var(--ct-field-bg); }
+        &.is-selected { background: var(--ct-field-bg); font-weight: 500; }
+        &.is-disabled { color: var(--ct-text-tertiary); cursor: not-allowed; }
+    }
 }
 
 // multi select (platforms) dropdown
@@ -672,20 +730,20 @@ body.light-mode .mgt {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    height: 32px;
-    padding: 0 12px 0 8px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
+    height: 40px;
+    padding: 0 16px 0 12px;
+    border: 1px solid rgba(149, 149, 149, 0.5);
+    border-radius: 10px;
+    background: var(--ct-field-bg);
     color: var(--ct-text);
     font-family: inherit;
-    font-size: 12px;
-    font-weight: 450;
-    line-height: 18px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
     cursor: pointer;
-    transition: background-color .2s ease;
+    transition: background-color .2s ease, border-color .2s ease;
 
-    &:hover, &:focus-visible { background: var(--ct-field-bg); outline: none; }
+    &:hover, &:focus-visible { border-color: var(--ct-text); filter: brightness(1.15); outline: none; }
 }
 
 .ct-notice {
@@ -756,6 +814,8 @@ body.light-mode .mgt {
     }
 
     &--cancel { width: 118px; padding: 0 24px; }
+    &--draft { width: auto; padding: 0 16px; }
+    &[hidden] { display: none; }
 
     img { flex: 0 0 auto; width: 20px; height: 20px; }
 }

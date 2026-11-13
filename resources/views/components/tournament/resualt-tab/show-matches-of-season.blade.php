@@ -1,4 +1,4 @@
-@if(!($season instanceof App\Models\FakeMatch))
+@if(!($season->first() instanceof App\Models\FakeMatch))
 
     @if($season->isNotEmpty())
         @foreach($season as $match)

@@ -10,6 +10,12 @@
         ['label' => $competition->haveMatches() ? 'قرعه کشی دوباره' : 'قرعه کشی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()],
         ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
     ];
+    // Knockout stage of a group competition: the header buttons live in the group box, so repeat them here at the bottom.
+    $footButtons = $isGrouping ? [
+        ['label' => 'قرعه کشی چارت حذفی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()],
+        ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
+        ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
+    ] : $buttons;
     $statusOf = function ($matches) {
         if (!count($matches)) return 'در انتظار قرعه کشی';
         return $matches->every(fn ($m) => $m->isEnd()) ? 'پایان یافته' : 'در حال انجام';
@@ -83,7 +89,7 @@
             <div class="mgt-stage__body">
                 @include('frontend.dashboard.CompetitionsTypes.Matches._table', ['matches' => $matches, 'filter' => true, 'timeMode' => 'default'])
             </div>
-            @include('frontend.dashboard.CompetitionsTypes.Matches._stage-foot', ['buttons' => $buttons])
+            @include('frontend.dashboard.CompetitionsTypes.Matches._stage-foot', ['buttons' => $footButtons])
         </div>
     @empty
         <div class="mgt-stage__box">

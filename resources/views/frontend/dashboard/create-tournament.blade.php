@@ -343,7 +343,7 @@
                             <span class="ct-field__label">استان شرکت کننده</span>
                             <span class="ct-select">
                                 <select id="ct-r-province" name="restric_province" data-ct-province="#ct-r-city">
-                                    <option value="" {{ old('restric_province') ? '' : 'selected' }}>استان را انتخاب کنید</option>
+                                    <option value="" {{ old('restric_province') ? '' : 'selected' }}>بدون محدودیت</option>
                                     @foreach($provinces as $province)
                                         <option value="{{ $province->id }}" {{ old('restric_province') == $province->id ? 'selected' : '' }}>{{ $province->name }}</option>
                                     @endforeach
@@ -355,7 +355,7 @@
                             <span class="ct-field__label">شهر شرکت کننده</span>
                             <span class="ct-select">
                                 <select id="ct-r-city" name="restric_city" data-selected="{{ old('restric_city') }}">
-                                    <option value="" selected>شهر را انتخاب کنید</option>
+                                    <option value="" selected>بدون محدودیت</option>
                                 </select>
                                 <span class="dl-ico" style="--s:24px;--ico:url('{{ $ico('dl-arrow-down.svg') }}')"></span>
                             </span>
@@ -367,7 +367,7 @@
                             <span class="ct-field__label">جنسیت</span>
                             <span class="ct-select">
                                 <select name="gender">
-                                    <option value="0" {{ $gender === '0' ? 'selected' : '' }}>همه</option>
+                                    <option value="0" {{ $gender === '0' ? 'selected' : '' }}>بدون محدودیت</option>
                                     <option value="1" {{ $gender === '1' ? 'selected' : '' }}>مرد</option>
                                     <option value="2" {{ $gender === '2' ? 'selected' : '' }}>زن</option>
                                 </select>
@@ -457,6 +457,10 @@
         <div class="ct-actions">
             <a href="{{ route('dashboard.competitions') }}" class="ct-btn ct-btn--cancel">انصراف</a>
             <div class="ct-actions__main">
+                <button type="button" class="ct-btn ct-btn--draft" data-ct-draft data-ct-draft-footer hidden>
+                    پیش نویس
+                    <span class="dl-ico" style="--s:20px;--ico:url('{{ $ico('ct-save.svg') }}')"></span>
+                </button>
                 <button type="button" class="ct-btn ct-btn--back" data-ct-prev>
                     <span class="dl-ico" style="--s:20px;--ico:url('{{ $ico('ct-arrow-right.svg') }}')" data-ct-prev-icon></span>
                     <span class="dl-ico" style="--s:20px;--ico:url('{{ $ico('ct-edit.svg') }}')" data-ct-edit-icon hidden></span>
@@ -498,4 +502,5 @@
 
 @section('script')
     @include('frontend.dashboard.create-tournament._script')
+    @include('frontend.dashboard.partials.ct-select-enhance')
 @endsection
