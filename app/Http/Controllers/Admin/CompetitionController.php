@@ -161,6 +161,9 @@ class CompetitionController extends Controller
 
         $rows = [];
         foreach ((array) $revision->payload as $key => $value) {
+            if ($key === \App\Services\Competition\LimitedSettingsService::LIMITED_FLAG) {
+                continue;
+            }
             $old = $current[$key] ?? null;
             $new = is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value;
             if (in_array($key, ['start_at', 'registration_deadline']) && is_numeric($value)) {

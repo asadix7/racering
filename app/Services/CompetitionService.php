@@ -178,7 +178,7 @@ class CompetitionService
             abort(404);
         }
         // تا قبل از تایید مدیریت فقط سازنده و مدیران سایت مسابقه را می‌بینند
-        if (!$competition->isApproved() && !(auth()->check() && (isAdmin() || $competition->user_id == auth()->id()))) {
+        if (!$competition->isApproved() && !(auth()->check() && $competition->caneEdit())) {
             abort(404);
         }
         return $competition;

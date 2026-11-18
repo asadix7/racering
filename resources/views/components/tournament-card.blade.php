@@ -14,6 +14,9 @@
     } elseif ($status == CompetitionStatus::FINISHED) {
         $statusLabel = 'مسابقه پایان یافته است';
         $statusIcon  = null;
+    } elseif ($competition->is_fake) {
+        $statusLabel = 'مسابقه غیررسمی';
+        $statusIcon  = null;
     } elseif ($status == CompetitionStatus::IN_PROGRESS) {
         $statusLabel = 'در حال برگزاری';
         $statusIcon  = 'status-arrow-right-circle.svg';

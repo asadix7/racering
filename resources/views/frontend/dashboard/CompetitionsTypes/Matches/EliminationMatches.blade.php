@@ -16,6 +16,10 @@
         ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
         ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
     ] : $buttons;
+    // draw / record results belong to the start_end permission of competition admins
+    if (!$competition->canManage('start_end')) {
+        $buttons = $footButtons = [];
+    }
     $statusOf = function ($matches) {
         if (!count($matches)) return 'در انتظار قرعه کشی';
         return $matches->every(fn ($m) => $m->isEnd()) ? 'پایان یافته' : 'در حال انجام';
@@ -56,7 +60,7 @@
                             زمان پایان مرحله
                         </span>
                         <span class="mgt-deadline__value">
-                            <button type="button" class="mgt-icon-btn mgt-icon-btn--label set-time-grouping" data-id="set-time-grouping" aria-label="تعیین زمان پایان بازی های این مرحله">
+                            <button type="button" class="mgt-icon-btn mgt-icon-btn--label set-time-grouping" data-id="set-time-grouping" aria-label="تعیین زمان پایان بازی های این مرحله" {{ $competition->canManage('set_time') ? '' : 'disabled' }}>
                                 <img src="{{ asset('assets/img/icons/mgt-edit.svg') }}" alt="" width="16" height="16">
                                 <span>{{ ($deadlines[$step] ?? false) ? 'تغییر زمان' : 'تعیین زمان' }}</span>
                             </button>

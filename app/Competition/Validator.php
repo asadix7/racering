@@ -63,9 +63,10 @@ class Validator
             throw new Exception('مسابقه تمام شده و شما دسترسی این کار را ندارید');
         }
     }
+    /** the full settings form: owner, site admin or a competition admin with full access */
     public function checkIsOwner(Competition $competition, User $user)
     {
-        if (!$user->isAdmin() && $competition->user_id != $user->id) {
+        if (!$competition->canManage(\App\Enums\CompetitionAdminPermission::FULL->value)) {
             throw new Exception('شما دسترسی این کار را ندارید');
         }
     }

@@ -37,6 +37,15 @@ class ComplaintService implements ComplaintServiceInterface
                     ->orWhere('complaints.competitor_user_id', $user->id)
                     ->orWhereHas('competition', function ($query) use ($user) {
                         $query->where('user_id', $user->id);
+                    })
+                    // competition admins with the complaints permission
+                    ->orWhereHas('competition.competitionAdmins', function ($query) use ($user) {
+                        $query->active()
+                            ->where('user_id', $user->id)
+                            ->where(function ($query) {
+                                $query->whereJsonContains('permissions', \App\Enums\CompetitionAdminPermission::COMPLAINTS->value)
+                                    ->orWhereJsonContains('permissions', \App\Enums\CompetitionAdminPermission::FULL->value);
+                            });
                     });
             });
         }
@@ -47,7 +56,7 @@ class ComplaintService implements ComplaintServiceInterface
     {
         /** @var Competition $competition */
         $competition = $complaint->competition;
-        return $competition->caneEdit();
+        return $competition->canManage(\App\Enums\CompetitionAdminPermission::COMPLAINTS->value);
     }
 
     public function isComplaintOwner(Complaint $complaint, User $user)

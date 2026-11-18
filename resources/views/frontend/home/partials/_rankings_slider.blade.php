@@ -33,7 +33,9 @@
                                         </svg>
                                         <span>{{ verta($competition->start_at)->format('d F') }} – {{ verta($competition->registration_deadline)->format('d F') }}</span>
                                     </div>
-                                    <h2 class="mhc-title">{{ $competition->title }}</h2>
+                                    <h2 class="mhc-title" title="{{ $competition->title }}">
+                                        <span class="mhc-title-text">{{ $competition->title }}</span>
+                                    </h2>
                                     <p class="mhc-desc">{{ $competition->excerpt() }}</p>
                                 </div>
 
@@ -156,7 +158,7 @@
                 <!-- Right Side: Text Content -->
                 <div class="col-lg-6 text-white text-lg-start text-center order-2 order-lg-1">
                     <h1 id="tournament-title" class="mb-3" title="{{ $competitions->first()?->title }}">
-                        {{ $competitions->first()?->title ?? 'عنوان مسابقه' }}
+                        <span class="tournament-title-text">{{ $competitions->first()?->title ?? 'عنوان مسابقه' }}</span>
                     </h1>
                     <div class="d-flex justify-content-lg-start justify-content-center">
                         <div id="tournament-desc" class="small-desc mb-4 text-justify">

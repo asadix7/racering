@@ -235,7 +235,7 @@
                                                                 </td>
 
                                                                 <td >
-                                                                    {{$report->reportable->title}}
+                                                                    {{optional($report->reportable)->title ?? 'آیتم گزارش‌شده حذف شده است'}}
 
                                                                 </td>
                                                                 <td>

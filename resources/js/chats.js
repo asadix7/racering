@@ -214,7 +214,26 @@ $(function () {
         focusComposerIntoView();
     });
     textarea.on("keydown", function (e) {
-        if (e.key === "Enter" && !e.shiftKey && !isTouchDevice()) {
+        if (e.key !== "Enter") {
+            return;
+        }
+
+        if (isTouchDevice()) {
+            // Some mobile keyboards do not commit the newline in a textarea
+            // consistently. Insert it explicitly so the second line is never
+            // swallowed by the form/keyboard handling.
+            e.preventDefault();
+            const el = this;
+            const start = el.selectionStart;
+            const end = el.selectionEnd;
+            const value = el.value;
+            el.value = value.substring(0, start) + "\n" + value.substring(end);
+            el.selectionStart = el.selectionEnd = start + 1;
+            $(el).trigger("input");
+            return;
+        }
+
+        if (!e.shiftKey) {
             e.preventDefault();
             $("#send-message-form").trigger("submit");
         }

@@ -148,6 +148,19 @@ class SettingController extends Controller
             'comments' => [
                 'autoConfirm' => (bool) optional(Options::firstWhere('key', 'commentsAutoConfirm'))->value,
                 'activate'    => (bool)!optional(Options::firstWhere('key', 'commentsActivate'))->value,
+                'antiSpamCommentsMax' => optional(Options::firstWhere('key', 'antiSpamCommentsMax'))->value ?? 5,
+                'antiSpamCommentsDecay' => optional(Options::firstWhere('key', 'antiSpamCommentsDecay'))->value ?? 600,
+                'antiSpamPostsMax' => optional(Options::firstWhere('key', 'antiSpamPostsMax'))->value ?? 5,
+                'antiSpamPostsDecay' => optional(Options::firstWhere('key', 'antiSpamPostsDecay'))->value ?? 600,
+                'antiSpamMessagesMinuteMax' => optional(Options::firstWhere('key', 'antiSpamMessagesMinuteMax'))->value ?? 20,
+                'antiSpamMessagesHourMax' => optional(Options::firstWhere('key', 'antiSpamMessagesHourMax'))->value ?? 100,
+                'antiSpamFollowsMax' => optional(Options::firstWhere('key', 'antiSpamFollowsMax'))->value ?? 30,
+                'antiSpamFollowsDecay' => optional(Options::firstWhere('key', 'antiSpamFollowsDecay'))->value ?? 600,
+                'antiSpamBlockMinutes' => optional(Options::firstWhere('key', 'antiSpamBlockMinutes'))->value ?? 15,
+                'antiSpamCommentsDuplicate' => (bool) (int) (optional(Options::firstWhere('key', 'antiSpamCommentsDuplicate'))->value ?? 1),
+                'antiSpamPostsDuplicate' => (bool) (int) (optional(Options::firstWhere('key', 'antiSpamPostsDuplicate'))->value ?? 1),
+                'antiSpamMessagesDuplicate' => (bool) (int) (optional(Options::firstWhere('key', 'antiSpamMessagesDuplicate'))->value ?? 1),
+                'antiSpamFollowsDuplicate' => (bool) (int) (optional(Options::firstWhere('key', 'antiSpamFollowsDuplicate'))->value ?? 1),
             ],
             'VIP' => $this->fetchVIPOptions(),
 
@@ -188,6 +201,19 @@ class SettingController extends Controller
             'socials'                => 'required|array',
             'commentsAutoConfirm'    => 'nullable|string|in:on,off',
             'commentsActivate'       => 'nullable|string|in:on,off',
+            'antiSpamCommentsMax' => 'required|integer|min:1|max:1000',
+            'antiSpamCommentsDecay' => 'required|integer|min:1|max:86400',
+            'antiSpamPostsMax' => 'required|integer|min:1|max:1000',
+            'antiSpamPostsDecay' => 'required|integer|min:1|max:86400',
+            'antiSpamMessagesMinuteMax' => 'required|integer|min:1|max:10000',
+            'antiSpamMessagesHourMax' => 'required|integer|min:1|max:100000',
+            'antiSpamFollowsMax' => 'required|integer|min:1|max:10000',
+            'antiSpamFollowsDecay' => 'required|integer|min:1|max:86400',
+            'antiSpamBlockMinutes' => 'required|integer|min:1|max:10080',
+            'antiSpamCommentsDuplicate' => 'nullable|string|in:on,off',
+            'antiSpamPostsDuplicate' => 'nullable|string|in:on,off',
+            'antiSpamMessagesDuplicate' => 'nullable|string|in:on,off',
+            'antiSpamFollowsDuplicate' => 'nullable|string|in:on,off',
         ]);
         $results = [];
         if ($validator->fails()) {
@@ -448,6 +474,16 @@ class SettingController extends Controller
 
         $commentsActivate = $request->commentsActivate == 'on' ? 0 : 1;
         $this->updateOrCreateOption("commentsActivate", $commentsActivate);
+
+        foreach ([
+            'antiSpamCommentsMax', 'antiSpamCommentsDecay', 'antiSpamPostsMax', 'antiSpamPostsDecay',
+            'antiSpamMessagesMinuteMax', 'antiSpamMessagesHourMax', 'antiSpamFollowsMax', 'antiSpamFollowsDecay',
+            'antiSpamBlockMinutes',
+            'antiSpamCommentsDuplicate', 'antiSpamPostsDuplicate', 'antiSpamMessagesDuplicate', 'antiSpamFollowsDuplicate',
+        ] as $antiSpamOption) {
+            $value = str_ends_with($antiSpamOption, 'Duplicate') ? ($request->get($antiSpamOption) === 'on' ? 1 : 0) : $request->get($antiSpamOption);
+            $this->updateOrCreateOption($antiSpamOption, $value);
+        }
 
 
         /*    $commentsActivate = Options::firstWhere('key','commentsActivate');

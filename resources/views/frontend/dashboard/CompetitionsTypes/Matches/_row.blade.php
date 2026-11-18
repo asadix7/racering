@@ -69,14 +69,14 @@
         @endif
         @php $resultLocked = !$match->isEnd() && (is_null($match->start_at) || !$match->canSetResult()); @endphp
         {{-- Not-yet-playable matches show the button locked; it unlocks by itself when the match time arrives (mgtScheduleMatchTimers) --}}
-        @if($match->canSetResult() || $match->isEnd() || $match->isEditable())
+        @if(($match->canSetResult() || $match->isEnd() || $match->isEditable()) && $competition->canManage('set_result'))
             <button class="mgt-row-btn set-result{{ $resultLocked ? ' disabled' : '' }}" type="button"
                     @if($resultLocked) title="{{ is_null($match->start_at) ? 'ابتدا زمان مسابقه را تعیین کنید' : 'ثبت نتیجه بعد از رسیدن زمان مسابقه فعال می‌شود' }}" @endif>{{ $match->isEnd() ? 'تغییر نتیجه' : 'تعیین نتیجه' }}</button>
         @endif
         @if($timeMode === 'conversation' && isset($currentUser) && $match->host)
             <x-match-time-conversation-b-t-n :competition="$competition" :match="$match" :currentUser="$match->host->user"
                                              :conversationState="$match->getMatchTimeConversationActionState($currentUser->id)"/>
-        @elseif($timeMode !== 'none')
+        @elseif($timeMode !== 'none' && $competition->canManage('set_time'))
             <button class="mgt-row-btn set-time{{ (!$match->canSetTime() || $match->isEnd()) ? ' disabled' : '' }}" type="button">{{ is_null($match->start_at) ? 'تعیین زمان' : 'تغییر زمان' }}</button>
         @endif
     </div>

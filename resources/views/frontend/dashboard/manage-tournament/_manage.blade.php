@@ -82,7 +82,9 @@
 @endif
 
 @unless($competition->is_fake)
-    @if($competition->isNotEnded() && !$competition->isCanceled())
+    @include('frontend.dashboard.manage-tournament._admins')
+
+    @if($competition->isNotEnded() && !$competition->isCanceled() && $competition->canManage('postpone'))
         <div id="postpone-competition" class="overlay">
             <div class="popup">
                 <div class="content box-div">
@@ -115,10 +117,12 @@
     <section class="mgt-box mgt-players">
         <div class="mgt-box__head">
             <h2 class="mgt-box__title">شرکت کنندگان</h2>
-            <button type="button" class="mgt-text-btn popup-button add-participant" data-show="#add-participant">
-                افزودن
-                <span class="dl-ico" style="--s:16px;--ico:url('{{ $ico('mgt-add.svg') }}')"></span>
-            </button>
+            @if($competition->canManage('invite'))
+                <button type="button" class="mgt-text-btn popup-button add-participant" data-show="#add-participant">
+                    افزودن
+                    <span class="dl-ico" style="--s:16px;--ico:url('{{ $ico('mgt-add.svg') }}')"></span>
+                </button>
+            @endif
         </div>
         @if(count($participants) > 0)
             <div class="mgt-table" data-mgt-paged="10">
@@ -153,7 +157,8 @@
                                 </span>
                             </div>
                             <div class="mgt-col--actions">
-                                @if($participant->isBan())
+                                @if(!$competition->canManage('ban'))
+                                @elseif($participant->isBan())
                                     <button class="mgt-text-btn restriction" type="button" data-player="{{ $participant->id }}" data-action="unrestrict" {{ $competition->isEnd() ? 'disabled' : '' }}>
                                         لغو محرومیت
                                         <span class="dl-ico" style="--s:16px;--ico:url('{{ $ico('mgt-minus-circle.svg') }}')"></span>
@@ -192,7 +197,7 @@
                             <span class="mgt-col--name mgt-player__name">{{ $invite->invited->displayName() }}</span>
                             <span class="mgt-col--status">{{ $invite->status() }}</span>
                             <div class="mgt-col--actions">
-                                @if($invite->status == 1)
+                                @if($invite->status == 1 && $competition->canManage('invite'))
                                     <button type="button" class="mgt-text-btn mgt-text-btn--danger" data-id="{{ $invite->id }}" data-action="cancel-invite" onclick="actions(this)">لغو دعوتنامه</button>
                                 @endif
                             </div>

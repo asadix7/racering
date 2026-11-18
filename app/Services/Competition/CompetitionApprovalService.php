@@ -73,6 +73,25 @@ class CompetitionApprovalService
         return $revision;
     }
 
+    /**
+     * Held settings change from a competition admin without full access.
+     * Merged into the pending revision: into the owner's full payload when there is one, else kept as a limited payload.
+     */
+    public function holdLimitedSettings(Competition $competition, User $user, array $data): CompetitionRevision
+    {
+        $revision = $this->pendingRevision($competition, $user);
+        $payload  = (array) $revision->payload;
+
+        if (empty($payload) || LimitedSettingsService::isLimitedPayload($payload)) {
+            $payload[LimitedSettingsService::LIMITED_FLAG] = 1;
+        }
+
+        $revision->payload = array_merge($payload, $data);
+        $revision->save();
+
+        return $revision;
+    }
+
     /** @param string $key thumbnail | banner */
     public function holdMediaSelection(Competition $competition, User $user, string $key, $mediaId): void
     {
@@ -219,6 +238,13 @@ class CompetitionApprovalService
 
         Auth::setUser($owner);
         try {
+            if (LimitedSettingsService::isLimitedPayload($payload)) {
+                unset($payload[LimitedSettingsService::LIMITED_FLAG]);
+                app(LimitedSettingsService::class)->apply($competition, $payload);
+
+                return;
+            }
+
             $request = new Request($payload);
             $this->competitionService->editCompetition($request, $competition, $owner);
 

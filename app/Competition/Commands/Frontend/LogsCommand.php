@@ -73,7 +73,7 @@ class LogsCommand implements Command
     }
     private function invokeSetTime(Request $request, Competition $competition)
     {
-        if (isAdmin() || $competition->is_owner()) {
+        if ($competition->caneEdit()) {
             $previous_id = $this->FinalTimeForMatchProcess($request, $competition);
         } else {
             $this->setMatchConversionProcess($request, $competition);

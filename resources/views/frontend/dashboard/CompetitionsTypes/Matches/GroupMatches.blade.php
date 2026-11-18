@@ -14,6 +14,9 @@
         ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
         ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
     ];
+    if (!$competition->canManage('start_end')) {
+        $buttons = [];
+    }
 @endphp
 <div class="matches-body mgt-stage" data-competition-type="{{ $competition->step }}">
     <div class="mgt-stage__box">
@@ -27,7 +30,7 @@
                         زمان پایان مرحله
                     </span>
                     <span class="mgt-deadline__value">
-                        <button type="button" class="mgt-icon-btn mgt-icon-btn--label set-time-grouping" data-id="set-time-grouping" data-group-time aria-label="تعیین زمان پایان بازی های گروهی">
+                        <button type="button" class="mgt-icon-btn mgt-icon-btn--label set-time-grouping" data-id="set-time-grouping" data-group-time aria-label="تعیین زمان پایان بازی های گروهی" {{ $competition->canManage('set_time') ? '' : 'disabled' }}>
                             <img src="{{ asset('assets/img/icons/mgt-edit.svg') }}" alt="" width="16" height="16">
                             <span>{{ $endTime ? 'تغییر زمان' : 'تعیین زمان' }}</span>
                         </button>

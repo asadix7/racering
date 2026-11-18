@@ -335,6 +335,8 @@ return [
         'notificationTypes' => [
             CreateCompetition::class, // مسابقه ایجاد شد
             InvitedNotifications::class, // دعوت نامه
+            \App\Notifications\competition\CompetitionAdminInvitedNotification::class, // دعوت ادمین مسابقه
+            \App\Notifications\competition\CompetitionAdminRespondedNotification::class, // پاسخ به دعوت ادمین
             \App\Notifications\NewAnnouncement::class, //اطلاعیه های ادیمن
             \App\Notifications\WithdrawFailed::class, // نتیجه برداشت ناموفق
             \App\Notifications\WithdrawSuccess::class, // نتیجه برداشت موفق

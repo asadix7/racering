@@ -65,7 +65,9 @@ class SetResultCompetitionCommand implements Command
             throw new Exception('نتیجه قبلا ثبت شده است ');
         }
 
-        if (!$match->hasUserParticipation($this->user->id)) {
+        $isManager = $competition->canManage(\App\Enums\CompetitionAdminPermission::SET_RESULT->value);
+        if (!$match->hasUserParticipation($this->user->id)
+            || (!$isManager && !in_array($this->user->id, $match->getPlayerUserIDs()))) {
             throw new Exception('شما مجوز این کار را ندارید ');
         }
 
@@ -81,7 +83,7 @@ class SetResultCompetitionCommand implements Command
 
         // A player's result only becomes final once the opponent accepts it
         $competitor = $match->getCompetitorInMatch($this->user->id);
-        if (!isAdmin() && !$competition->is_owner() && $competitor && $competitor->user) {
+        if (!$isManager && $competitor && $competitor->user) {
             return $this->proposeResult($competition, $match, $competitor, $winner, $host_score, $guest_score);
         }
 

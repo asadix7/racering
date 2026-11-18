@@ -2,6 +2,11 @@
 
 namespace App\Competition\Commands;
 
+use App\Competition\Commands\Admin\CancelAdminInviteCommand;
+use App\Competition\Commands\Admin\InviteAdminCommand;
+use App\Competition\Commands\Admin\RemoveAdminCommand;
+use App\Competition\Commands\Admin\UpdateAdminPermissionsCommand;
+use App\Competition\Commands\Admin\UpdateLimitedSettingsCommand;
 use App\Competition\Commands\Frontend\AddNewCommentCommand;
 use App\Competition\Commands\Frontend\AnnouncementsCommand;
 use App\Competition\Commands\Frontend\BuyTicketCommand;
@@ -45,6 +50,12 @@ class CommandHandler
         $this->commands['drawLeague']      = app()->make(DrawLeagueCompetitionCommand::class);
         $this->commands['showMatches']     = app()->make(ShowMatchesCompetitionCommand::class);
         $this->commands['set-match-time']  = app()->make(SetTimeMatchCommand::class);
+
+        $this->commands['update-settings-limited'] = app()->make(UpdateLimitedSettingsCommand::class);
+        $this->commands['invite-admin']            = app()->make(InviteAdminCommand::class);
+        $this->commands['cancel-admin-invite']     = app()->make(CancelAdminInviteCommand::class);
+        $this->commands['update-admin']            = app()->make(UpdateAdminPermissionsCommand::class);
+        $this->commands['remove-admin']            = app()->make(RemoveAdminCommand::class);
     }
 
     public function registerBaseMatchCommands()

@@ -88,6 +88,10 @@
                 <div class="competition-card__status sc-st sc-st--break">
                     {!! $svgClock !!}  <span>زنگ تفریح</span>
                 </div>
+            @elseif($competition->is_fake)
+                <div class="competition-card__status sc-st sc-st--ended">
+                    <span>مسابقه غیررسمی</span>
+                </div>
             @elseif($compStatus === 1)
                 @if($competition->registrationDeadlinePassed())
                     <div class="competition-card__status sc-st sc-st--ended">

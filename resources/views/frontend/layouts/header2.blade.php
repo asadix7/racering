@@ -319,7 +319,7 @@
         <h3 class="invite-popup__heading" id="invitePopupHeading">دعوت به مسابقه</h3>
         <div class="invite-popup__inviter">
             <img class="invite-popup__avatar" id="invitePopupAvatar" src="" alt="" onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}'">
-            <p class="invite-popup__inviter-text"><a class="invite-popup__inviter-name" id="invitePopupName" href="#"></a> شما را به مسابقه زیر دعوت کرده است</p>
+            <p class="invite-popup__inviter-text"><a class="invite-popup__inviter-name" id="invitePopupName" href="#"></a> <span id="invitePopupText">شما را به مسابقه زیر دعوت کرده است</span></p>
         </div>
         <div class="invite-popup__card">
             <img class="invite-popup__thumb" id="invitePopupThumb" src="" alt="">
@@ -327,6 +327,10 @@
                 <span class="invite-popup__game" id="invitePopupGame"></span>
                 <span class="invite-popup__title" id="invitePopupTitle"></span>
             </div>
+        </div>
+        <div class="invite-popup__permissions d-none" id="invitePopupPermissions">
+            <span class="invite-popup__permissions-label">دسترسی‌ها</span>
+            <ul class="invite-popup__chips"></ul>
         </div>
         <a class="invite-popup__link" id="invitePopupLink" href="#">مشاهده جزئیات مسابقه</a>
         <div class="invite-popup__actions">
@@ -1502,6 +1506,14 @@
             thumb.classList.toggle('d-none', !invite.thumbnail);
             document.getElementById('invitePopupGame').textContent = invite.gameName || '';
             document.getElementById('invitePopupTitle').textContent = invite.competitionTitle || '';
+            const isAdminInvite = invite.kind === 'admin';
+            document.getElementById('invitePopupHeading').textContent = isAdminInvite ? 'دعوت به عنوان ادمین مسابقه' : 'دعوت به مسابقه';
+            document.getElementById('invitePopupText').textContent = isAdminInvite ? 'شما را به عنوان ادمین مسابقه زیر دعوت کرده است' : 'شما را به مسابقه زیر دعوت کرده است';
+            const permsBox = document.getElementById('invitePopupPermissions');
+            permsBox.classList.toggle('d-none', !isAdminInvite);
+            permsBox.querySelector('ul').innerHTML = isAdminInvite
+                ? (invite.permissions || []).map(p => `<li>${escapeNotifHtml(p)}</li>`).join('')
+                : '';
             const link = document.getElementById('invitePopupLink');
             if (invite.competitionUrl) link.setAttribute('href', invite.competitionUrl); else link.removeAttribute('href');
             popup.querySelectorAll('.invite-popup__btn').forEach(b => b.disabled = false);
@@ -1523,7 +1535,11 @@
             if (popup) popup.querySelectorAll('.invite-popup__btn').forEach(b => buttons.push(b));
             buttons.forEach(b => b.disabled = true);
 
-            fetch('{{ route('dashboard.notifications.inviteResponse') }}', {
+            const isAdminInvite = String(inviteId).indexOf('admin-') === 0;
+            const responseUrl = isAdminInvite
+                ? '{{ route('dashboard.notifications.adminInviteResponse') }}'
+                : '{{ route('dashboard.notifications.inviteResponse') }}';
+            fetch(responseUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1531,7 +1547,7 @@
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json'
                 },
-                body: JSON.stringify({ id: inviteId, confirm: confirmValue, _token: csrfToken })
+                body: JSON.stringify({ id: isAdminInvite ? String(inviteId).slice(6) : inviteId, confirm: confirmValue, _token: csrfToken })
             })
             .then(r => r.json())
             .then(res => {

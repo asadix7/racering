@@ -119,7 +119,16 @@ class MatchResponseService
     // and asked the organizer to set it (a third time conversation row)
     public function pendingOrganizerTimeTasks(User $user): ?array
     {
-        $competitionIds = Competition::where('user_id', $user->id)->pluck('id');
+        $competitionIds = Competition::where('user_id', $user->id)
+            ->orWhereHas('competitionAdmins', function ($query) use ($user) {
+                $query->active()
+                    ->where('user_id', $user->id)
+                    ->where(function ($query) {
+                        $query->whereJsonContains('permissions', \App\Enums\CompetitionAdminPermission::SET_TIME->value)
+                            ->orWhereJsonContains('permissions', \App\Enums\CompetitionAdminPermission::FULL->value);
+                    });
+            })
+            ->pluck('id');
         if ($competitionIds->isEmpty()) {
             return null;
         }

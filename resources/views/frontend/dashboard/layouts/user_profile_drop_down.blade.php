@@ -71,7 +71,7 @@
             <img src="/assets/img/icons/ticket-expired.svg" width="20" height="20" alt="" class="udp-icon">
             <span class="udp-label">برنامه مسابقات من</span>
         </a>
-        <a href="#" class="udp-item">
+        <a href="{{route('dashboard.tickets')}}" class="udp-item">
             <img src="/assets/img/icons/user-voice.svg" width="20" height="20" alt="" class="udp-icon">
             <span class="udp-label">پشتیبانی</span>
         </a>

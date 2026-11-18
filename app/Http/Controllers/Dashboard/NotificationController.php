@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Models\CompetitionAdmin;
+use App\Notifications\competition\CompetitionAdminInvitedNotification;
+use App\Notifications\competition\CompetitionAdminRespondedNotification;
 use App\Http\Controllers\Controller;
 use App\Models\Competition\Competition;
 use App\Models\Invite;
@@ -123,6 +126,18 @@ class NotificationController extends Controller
                         $data['status'] = [
                             'code' => $invite->status,
                             'text' => $invite->status(),
+                        ];
+                    }
+                }
+
+                // Status of a competition admin invite
+                if ($notification->type == CompetitionAdminInvitedNotification::class) {
+                    $admin = CompetitionAdmin::find(@$notification->data['admin_invite_id']);
+                    if (!is_null($admin)) {
+                        $data['avatars'] = $this->avatarsOf([$admin->inviter_id]);
+                        $data['status']  = [
+                            'code' => $admin->status,
+                            'text' => $admin->statusText(),
                         ];
                     }
                 }
@@ -251,6 +266,46 @@ class NotificationController extends Controller
         return $result;
     }
 
+    // Accept Or Deny a competition admin invite
+    public function adminInviteResponse(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'id'      => ['required', 'integer'],
+            'confirm' => ['required', 'boolean'],
+        ]);
+        if ($validator->fails()) {
+            return ['ok' => false, 'msg' => $validator->messages()->first()];
+        }
+
+        /** @var CompetitionAdmin|null $admin */
+        $admin = CompetitionAdmin::query()
+            ->where('user_id', $this->user->id)
+            ->find((int) $request->get('id'));
+        if (is_null($admin)) {
+            return ['ok' => false, 'msg' => 'دعوتنامه ای یافت نشد'];
+        }
+        if (!$admin->isPending()) {
+            return ['ok' => false, 'msg' => 'دعوتنامه منقضی شده است', 'status' => $admin->statusText()];
+        }
+
+        $competition = $admin->competition;
+        if (is_null($competition)) {
+            $admin->update(['status' => CompetitionAdmin::STATUS_CANCELED]);
+            return ['ok' => false, 'msg' => 'مسابقه یافت نشد و دعوتنامه منقضی شده است', 'status' => $admin->statusText()];
+        }
+
+        $confirm = (bool) $request->get('confirm');
+        $admin->update(['status' => $confirm ? CompetitionAdmin::STATUS_ACCEPTED : CompetitionAdmin::STATUS_REJECTED]);
+        ($admin->inviter ?? $competition->user)?->notify(new CompetitionAdminRespondedNotification($admin));
+
+        return [
+            'ok'      => true,
+            'msg'     => $confirm ? 'شما ادمین مسابقه شدید' : 'دعوتنامه رد شد',
+            'status'  => $admin->statusText(),
+            'editUrl' => $confirm ? route('dashboard.competitions.edit', $competition->id) : null,
+        ];
+    }
+
     // Accept or deny a follow request on a private profile
     public function followRequestResponse(Request $request)
     {
@@ -329,6 +384,34 @@ class NotificationController extends Controller
                     'friendly' => $timeFormatted,
                 ],
             ];
+
+            if ($notification->type == CompetitionAdminInvitedNotification::class) {
+                $admin = CompetitionAdmin::with(['inviter', 'competition'])->find(@$notification->data['admin_invite_id']);
+                if ($admin && $admin->competition) {
+                    $inviter     = $admin->inviter ?? $admin->competition->user;
+                    $competition = $admin->competition;
+                    $game        = $competition->game();
+                    $thumbnail   = $game ? getImage($game->gamePictures, 0, 'sm-thumb') : null;
+                    if (empty($thumbnail)) {
+                        $thumbnail = $competition->thumbnail();
+                    }
+                    $item['invite'] = [
+                        'id'               => 'admin-' . $admin->id, // player invites use uuids; keep the two apart in the menu
+                        'kind'             => 'admin',
+                        'status'           => $admin->status,
+                        'statusText'       => $admin->statusText(),
+                        'isPending'        => $admin->isPending(),
+                        'permissions'      => $admin->permissionLabels(),
+                        'inviterName'      => $inviter ? (string) $inviter->displayName() : '',
+                        'inviterAvatar'    => $inviter ? $inviter->avatar() : null,
+                        'inviterUrl'       => $inviter ? $inviter->url() : null,
+                        'competitionTitle' => $competition->title,
+                        'competitionUrl'   => $competition->url(),
+                        'gameName'         => $game ? $game->name() : '',
+                        'thumbnail'        => $thumbnail ? (string) $thumbnail : null,
+                    ];
+                }
+            }
 
             if ($notification->type == InvitedNotifications::class) {
                 $invite = Invite::find(@$notification->data['invite_id']);

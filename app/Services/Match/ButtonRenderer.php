@@ -45,7 +45,7 @@ class ButtonRenderer
 
         $currentUserParticipantID = $match->getCurrentUserParticipantID($user->id);
 
-        if ($competition->is_owner()) {
+        if ($competition->canManage(\App\Enums\CompetitionAdminPermission::SET_TIME->value)) {
             $conversationState = 6;
         } else {
             $conversationState = $match->getMatchTimeConversationActionState($user->id);
@@ -72,11 +72,12 @@ class ButtonRenderer
             return "-";
         }
 
-        if ($match->canSetResult() && ($match->hasUserParticipation($user->id) || $competition->is_owner())
+        $isManager = $competition->canManage(\App\Enums\CompetitionAdminPermission::SET_RESULT->value);
+        if ($match->canSetResult() && ($isManager || in_array($user->id, $match->getPlayerUserIDs()))
         ) {
             return view('frontend.dashboard.CompetitionsTypes.SetResultBTN', [
                 'competition' => $competition,
-                'is_owner'    => $competition->is_owner(),
+                'is_owner'    => $isManager,
                 'match'       => $match,
                 'endTime'     => $endTime,
                 'currentUser' => $user,

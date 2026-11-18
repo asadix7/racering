@@ -12,6 +12,7 @@ use App\Models\ReportComment;
 use App\Models\Tweet;
 use App\Models\User;
 use App\Rules\Filtering;
+use App\Services\AntiSpamService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -261,6 +262,11 @@ class BlogController extends Controller
             $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
             return $result;
         }
+
+        $spam = app(AntiSpamService::class)->check('comments', $request, implode('|', [
+            $post->id, $request->get('parent_id'), trim((string) $request->get('title')), trim((string) $request->get('content')),
+        ]));
+        if (!$spam['ok']) return $spam;
 
         try {
             $user = auth()->user();

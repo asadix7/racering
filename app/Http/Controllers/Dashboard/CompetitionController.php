@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Dashboard;
 
+use App\Enums\CompetitionAdminPermission;
 use App\Competition\Commands\CommandHandler;
 use App\Competition\Commands\Traits\CompetitionCrudTrait;
 use App\Competition\Traits\Match\GroupRanking;
@@ -98,7 +99,7 @@ protected Options $options;
             if ($this->user->type == '1') {
                 $competitions = Competition::latest();
             } else {
-                $competitions = $this->user->competitions()->latest();
+                $competitions = $this->managedCompetitions()->latest();
             }
 
             //Search
@@ -138,7 +139,7 @@ protected Options $options;
             $result['countAll'] = $competitions->count();
 
             // Header stats (unfiltered, scoped to the same owner)
-            $statsQuery = $this->user->type == '1' ? Competition::query() : $this->user->competitions();
+            $statsQuery = $this->user->type == '1' ? Competition::query() : $this->managedCompetitions();
             $result['stats'] = [
                 'total'     => (clone $statsQuery)->count(),
                 'canceled'  => (clone $statsQuery)->where('status', 5)->count(),
@@ -181,11 +182,23 @@ protected Options $options;
                         'pendingEdit' => !is_null($competition->pendingRevision),
                     ],
                     'editUrl'   => route('dashboard.competitions.edit', $competition->id),
+                    'isAdmin'   => $competition->user_id != $this->user->id && $this->user->type != '1',
                 ];
             });
         }
 
         return $result;
+    }
+
+    /** competitions the user created plus the ones they accepted as competition admin */
+    private function managedCompetitions()
+    {
+        $userId = $this->user->id;
+
+        return Competition::query()->where(function ($query) use ($userId) {
+            $query->where('user_id', $userId)
+                ->orWhereHas('competitionAdmins', fn ($admins) => $admins->active()->where('user_id', $userId));
+        });
     }
 
     public function createCompetitions()
@@ -777,6 +790,13 @@ protected Options $options;
         $competition = $this->getCompetition($competition_id);
         $action      = $request->get('action');
 
+        if (!$this->canRunAction($competition, (string) $action)) {
+            return [
+                'ok'  => false,
+                'msg' => 'شما به این بخش دسترسی ندارید',
+            ];
+        }
+
         try {
             return $this->commandHandler->handle($action, $competition);
         } catch (Exception $exception) {
@@ -795,8 +815,63 @@ protected Options $options;
 
 
 
+    /**
+     * Permission each manage action needs. Actions not listed here require full access.
+     * `null` means the command authorises the user itself (players also use it).
+     */
+    private const ACTION_PERMISSIONS = [
+        'set-time'            => 'set_time',
+        'set-match-time'      => 'set_time',
+        'set-result'          => null,
+        'add-match'           => 'set_result',
+        'start'               => 'start_end',
+        'new-step'            => 'start_end',
+        'shuffle'             => 'start_end',
+        'makeGroups'          => 'start_end',
+        'drawLeague'          => 'start_end',
+        'showMatches'         => 'any',
+        'cancel'              => 'cancel',
+        'upload-media'        => 'gallery',
+        'remove-media'        => 'gallery',
+        'media-info'          => 'gallery',
+        'restrict'            => 'ban',
+        'unrestrict'          => 'ban',
+        'invite'              => 'invite',
+        'cancel-invite'       => 'invite',
+        'update-settings'         => 'full',
+        'update-settings-limited' => 'any',   // field groups checked in LimitedSettingsService
+        'invite-admin'        => 'full',
+        'cancel-admin-invite' => 'full',
+        'update-admin'        => 'full',
+        'remove-admin'        => 'full',
+    ];
+
+    private function canRunAction(Competition $competition, string $action): bool
+    {
+        if (!array_key_exists($action, self::ACTION_PERMISSIONS)) {
+            return $competition->canManage(CompetitionAdminPermission::FULL->value);
+        }
+
+        $permission = self::ACTION_PERMISSIONS[$action];
+
+        if (is_null($permission)) {
+            return true;
+        }
+
+        if ($permission === 'any') {
+            return $competition->caneEdit();
+        }
+
+        return $competition->canManage($permission);
+    }
+
     public function storeAnnouncement(Request $request)
     {
+        $competition = $this->getCompetition($request->get('competition_id'));
+        if (!$competition->canManage(CompetitionAdminPermission::DESCRIPTION->value)) {
+            abort(403);
+        }
+
         $request->validate([
             'title'       => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', new HTMLContent(), 'max:10240'],
@@ -807,9 +882,6 @@ protected Options $options;
         $announcement->description    = $request->get('description');
         $announcement->competition_id = $request->get('competition_id');
         $announcement->save();
-
-
-        $competition = $this->getCompetition($request->get('competition_id'));
 
         AnnouncementCompetitionEvent::dispatch($competition, $announcement);
 

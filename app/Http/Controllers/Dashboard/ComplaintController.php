@@ -97,7 +97,7 @@ class ComplaintController extends Controller
         return [
             'nameWithLink'         => $senderData->displayNameWithlink(),
             'subject'              => $ticket->subject,
-            'competitionManageUrl' => $competition->is_owner() ? " <a href='{$matchLink}'>{$competition->title}-(مالک)</a>" : $competition->displayNameWithLink(),
+            'competitionManageUrl' => $competition->canManage(\App\Enums\CompetitionAdminPermission::COMPLAINTS->value) ? " <a href='{$matchLink}'>{$competition->title}-(" . ($competition->is_owner() ? 'مالک' : 'ادمین') . ")</a>" : $competition->displayNameWithLink(),
             'matchResult'          => is_null($matchable) ? "-" : $matchable->result(),
             'complaintID'          => $row->id,
             'complaintStatus'      => ComplaintStatus::getStatusName($row->status),

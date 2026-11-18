@@ -11,11 +11,13 @@ use App\Models\Message;
 use App\Models\User;
 use App\Rules\ChatId;
 use App\Rules\ChatTypes;
+use App\Services\AntiSpamService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 use Intervention\Image\Facades\Image;
 
@@ -147,7 +149,7 @@ class ChatController extends Controller
         } else {
             return [
                 'type'    => $lastMessage->contentType,
-                'message' => $lastMessage->message,
+                'message' => $this->publicContent($lastMessage->message),
                 'id' => $lastMessage->id,
                 'seen' => $lastMessage->seen,
                 'Isme' => $this->checkSenderIsCurrentUser($lastMessage),
@@ -294,11 +296,18 @@ class ChatController extends Controller
             return ['ok' => false, 'msg' => 'فایل دریافت نشد؛ احتمالاً حجم آن از حد مجاز سرور بیشتر است'];
         }
 
+        $fingerprint = $sentType === 'text'
+            ? $request->get('chat_id') . '|' . trim((string) $request->get('text'))
+            : $request->get('chat_id') . '|' . $sentType . '|' . optional($request->file($sentType))->getClientOriginalName() . '|' . optional($request->file($sentType))->getSize();
+        $spam = app(AntiSpamService::class)->checkMessage($request, $fingerprint);
+        if (!$spam['ok']) return $spam;
+
         $chat = $this->getChat($request->get('chat_id'));
 
 
 
         $message              = new Message();
+        $message->id          = (string) Str::uuid();
         $message->from_id     = $this->user->id;
         $message->from_type   = $this->user->getMorphClass();
         $message->contentType = $request->get('type');
@@ -312,9 +321,9 @@ class ChatController extends Controller
         }
         // Photo Messages
         elseif ($type == 'photo') {
-            $public        = Storage::disk('public');
+            $public        = Storage::disk('private');
             $file          = request()->file($type);
-            $path          = $file->store("chats/{$type}s", 'public');
+            $path          = $file->store("chats/{$type}s", 'private');
             $width         = 500;
             $height        = 500;
             $originalImage = Image::make($public->path($path));
@@ -339,29 +348,37 @@ class ChatController extends Controller
             $outputPath = "chats/{$type}s/" . $hashName . '-pre.' . $request->file($type)->getClientOriginalExtension();
             $img->save($public->path($outputPath));
             $size             = $file->getSize();
-            $message->message = ['size' => $size, $type => ['preview' => getUploadDir() . $outputPath, 'original' => getUploadDir() . $path]];
+            $message->message = [
+                'size' => $size,
+                $type  => [
+                    'preview' => $this->mediaUrl($message, 'preview'),
+                    'original' => $this->mediaUrl($message, 'original'),
+                ],
+                'path' => $path,
+                'preview_path' => $outputPath,
+            ];
         }
         // Video Messages
         elseif ($type == 'video') {
             $file             = request()->file($type);
-            $path             = $file->store("chats/{$type}s", 'public');
+            $path             = $file->store("chats/{$type}s", 'private');
             $size             = $file->getSize();
-            $message->message = ['size' => $size, 'original' => getUploadDir() . $path];
+            $message->message = ['size' => $size, 'original' => $this->mediaUrl($message, 'original'), 'path' => $path];
         }
         // Audio Messages
         elseif ($type == 'audio') {
             $file             = request()->file($type);
-            $path             = $file->store("chats/{$type}s", 'public');
+            $path             = $file->store("chats/{$type}s", 'private');
             $size             = $file->getSize();
-            $message->message = ['size' => $size, 'original' => getUploadDir() . $path];
+            $message->message = ['size' => $size, 'original' => $this->mediaUrl($message, 'original'), 'path' => $path];
         }
         // Document Messages
         elseif ($type == 'document') {
             $file             = request()->file($type);
-            $path             = $file->store("chats/{$type}s", 'public');
+            $path             = $file->store("chats/{$type}s", 'private');
             $size             = $file->getSize();
             $name             = $file->getClientOriginalName();
-            $message->message = ['size' => $size, 'name' => $name, 'original' => getUploadDir() . $path];
+            $message->message = ['size' => $size, 'name' => $name, 'original' => $this->mediaUrl($message, 'original'), 'path' => $path];
         }
         if ($chat->messages()->save($message)) {
             DB::table('chats')->where('id', $chat->id)->update(['updated_at' => $message->created_at]);
@@ -389,7 +406,7 @@ class ChatController extends Controller
                     'day_label'   => $dayLabel,
                     'created_at'  => optional($message->created_at)->toDateTimeString(),
                     'contentType' => $message->contentType,
-                    'content'     => $message->message,
+                    'content'     => $this->publicContent($message->message),
                 ],
                 'from' => [
                     'chat_id'        => $message->from_type . '_' . $message->from_id,
@@ -408,6 +425,52 @@ class ChatController extends Controller
             $result['msg'] = 'مشکلی در ارسال پیام پیش آمده';
         }
         return $result;
+    }
+
+
+    private function mediaUrl(Message $message, string $variant): string
+    {
+        return route('chat.media', ['message' => $message->id, 'variant' => $variant]);
+    }
+
+    private function publicContent($content)
+    {
+        if (is_array($content)) {
+            unset($content['path'], $content['preview_path']);
+        }
+        return $content;
+    }
+
+    /**
+     * Serve a chat attachment only to participants of the chat it belongs to.
+     */
+    public function media(string $message, string $variant)
+    {
+        $message = Message::findOrFail($message);
+        $chat    = Chat::findOrFail($message->chat_id);
+
+        $isParticipant = $chat->users()->where('users.id', $this->user->id)->exists()
+            || $chat->creator_id == $this->user->id
+            || $chat->receiver_id == $this->user->id;
+        abort_unless($isParticipant, 404);
+
+        $content = $message->message;
+        $key     = $variant === 'preview' ? 'preview_path' : 'path';
+        $path    = $content[$key] ?? null;
+        abort_if(!in_array($variant, ['original', 'preview'], true) || !$path, 404);
+
+        $disk = Storage::disk('private');
+        // Guard against path traversal and files outside the chat folder.
+        abort_unless(Str::startsWith($path, 'chats/') && !Str::contains($path, '..') && $disk->exists($path), 404);
+
+        $headers = [
+            'Cache-Control'          => 'private, max-age=3600',
+            'X-Content-Type-Options' => 'nosniff',
+        ];
+        if ($message->contentType === 'document') {
+            return response()->download($disk->path($path), $content['name'] ?? basename($path), $headers);
+        }
+        return response()->file($disk->path($path), $headers);
     }
 
     private function getChat($chat_id)
@@ -451,7 +514,7 @@ class ChatController extends Controller
             return [
                 'id'          => $message->id,
                 'contentType' => $message->contentType,
-                'message'     => $message->message,
+                'message'     => $this->publicContent($message->message),
                 'seen'        => $message->seen,
                 'Isme'        => $this->checkSenderIsCurrentUser($message),
                 'date'        => $date,

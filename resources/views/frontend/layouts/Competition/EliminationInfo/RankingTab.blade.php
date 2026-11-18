@@ -285,6 +285,11 @@
             min-width: 0;
         }
 
+        .competition-ranking-skin .ranking-mobile-player-link {
+            color: inherit;
+            text-decoration: none;
+        }
+
         .competition-ranking-skin .ranking-mobile-player-info {
             display: flex;
             flex-direction: column;
@@ -524,7 +529,7 @@
                             <span class="ranking-mobile-rank-num">{{ $loop->iteration }}</span>
                             <img class="ranking-mobile-rank-arrow" src="{{ asset('assets/img/arrow-rank-up.svg') }}" alt="">
                         </div>
-                        <div class="ranking-mobile-player">
+                        <a class="ranking-mobile-player ranking-mobile-player-link" href="{{ $participantUser->url() }}" title="{{ $participant->displayName() }}">
                             <img class="ranking-mobile-avatar" src="{{ $participantUser->avatar() }}" alt="{{ $participant->displayName() }}" onerror="this.src='/assets/img/default.jpg'">
                             <div class="ranking-mobile-player-info">
                                 <span class="ranking-mobile-player-name">
@@ -533,7 +538,7 @@
                                 </span>
                                 <span class="ranking-mobile-player-username">{{ '@' . ($participantUser->username ?? '') }}</span>
                             </div>
-                        </div>
+                        </a>
                     </div>
                     <div class="ranking-mobile-points">
                         <div class="ranking-mobile-points-badge">

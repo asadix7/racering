@@ -285,8 +285,15 @@ document.addEventListener("DOMContentLoaded", function () {
         const date           = activeSlide.getAttribute('data-date');
         const capacity       = activeSlide.getAttribute('data-capacity');
         const avatarsJson    = activeSlide.getAttribute('data-avatars');
-        tournamentTitle.innerText = title;
-        tournamentTitle.title     = title;
+        let titleSpan = tournamentTitle.querySelector('.tournament-title-text') || tournamentTitle.querySelector('span');
+        if (!titleSpan) {
+            titleSpan = document.createElement('span');
+            titleSpan.className = 'tournament-title-text';
+            tournamentTitle.textContent = '';
+            tournamentTitle.appendChild(titleSpan);
+        }
+        titleSpan.textContent = title;
+        tournamentTitle.title = title;
         tournamentDesc.innerHTML  = desc;
         prizeAmount.innerText     = prize;
         tournamentDate.innerText  = date;

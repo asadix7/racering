@@ -745,7 +745,22 @@
                     node.scrollIntoView({ block: "nearest", behavior: "smooth" });
                 }, 120);
             }).on("keydown", function (e) {
-                if (e.key === "Enter" && !e.shiftKey && !window.matchMedia("(pointer: coarse)").matches) {
+                if (e.key !== "Enter") {
+                    return;
+                }
+
+                if (window.matchMedia("(pointer: coarse)").matches) {
+                    e.preventDefault();
+                    var node = this;
+                    var start = node.selectionStart;
+                    var end = node.selectionEnd;
+                    node.value = node.value.substring(0, start) + "\n" + node.value.substring(end);
+                    node.selectionStart = node.selectionEnd = start + 1;
+                    $(node).trigger("input");
+                    return;
+                }
+
+                if (!e.shiftKey) {
                     e.preventDefault();
                     els.form.trigger("submit");
                 }

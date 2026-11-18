@@ -183,6 +183,12 @@
         // glass dropdown replacing the native select popup (select stays as the value store)
         $form.find('.ct-select > select:not(:disabled)').each(function () {
             const $sel = $(this), $box = $sel.parent();
+            // edit-tournament also loads the shared select enhancer; mark this control so
+            // the shared enhancer does not create a second button/menu for the same select.
+            if ($box.data('ctEnhanced')) return;
+            $box.data('ctEnhanced', true);
+            // Cache-safe fallback: never display the native and custom controls together.
+            $sel.attr('aria-hidden', 'true').css({position: 'absolute', inset: 0, opacity: 0, pointerEvents: 'none'});
             const $btn = $('<button type="button" class="ct-select__value" aria-haspopup="listbox" aria-expanded="false"></button>');
             const $menu = $('<div class="ct-select__menu" role="listbox"></div>');
             $box.addClass('is-custom').prepend($btn).append($menu);

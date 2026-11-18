@@ -1075,6 +1075,11 @@ body.light-mode .action-btn.savePostBtn.active {
 }
 
 /* ── Post three-dot dropdown ── */
+.post-more-options {
+    position: relative;
+    z-index: 2;
+}
+
 .post-dropdown-menu {
     position: absolute;
     top: calc(100% + 4px);

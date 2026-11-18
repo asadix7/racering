@@ -10,7 +10,7 @@
     $calendar  = $ico('ct-calendar-2.svg');
     // TinyMCE-era content is HTML; the Figma field is a plain textarea → edit it as text, saved back as <p> on submit
     $asText    = fn ($html) => trim(html_entity_decode(strip_tags(preg_replace(['~<br\s*/?>~i', '~</p>\s*~i'], ["\n", "\n\n"], (string) $html)), ENT_QUOTES, 'UTF-8'));
-    $canEditStart = (!$competition->isStarted() && !$competition->isHaveParticipant() && $user->id == $competition->user_id) || $isAdmin;
+    $canEditStart = (!$competition->isStarted() && !$competition->isHaveParticipant() && $competition->canManage('full')) || $isAdmin;
     $winnerRules  = optional($competition->meta()->firstWhere(['key' => 'winnerRules']))->value;
     $winnerRules  = $winnerRules ? json_decode($winnerRules) : null;
     $priority     = old('priority', ($winnerRules && ($winnerRules->face_to_face_game ?? 2) == 1) ? 'face_to_face_game' : 'goal_difference');

@@ -14,6 +14,7 @@ use App\Notifications\TweetReply;
 use App\Rules\CleanHtml;
 use App\Rules\Filtering;
 use App\Services\UserReport\DTO\UserReportDTO;
+use App\Services\AntiSpamService;
 use App\Services\UserReport\Exceptions\InvalidReportStatusException;
 use App\Services\UserReport\Interfaces\UserReportCommandInterface;
 use App\Traits\RegistersViews;
@@ -309,6 +310,11 @@ protected UserReportCommandInterface $userReportCommandService;
     {
         try {
             $this->validateAddTweet($request,$user);
+
+            $spam = app(AntiSpamService::class)->check('posts', $request, implode('|', [
+                $user->id, $request->get('parent_id'), trim((string) $request->get('title')), trim((string) $request->get('text')), json_encode($request->get('hashtags', [])),
+            ]));
+            if (!$spam['ok']) return $spam;
 
             $type    = $request->get('type');
             $user_tags    = $request->get('user_tags');

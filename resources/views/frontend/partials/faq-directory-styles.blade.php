@@ -338,6 +338,18 @@
         text-align: right;
     }
 
+    /* Older TinyMCE content may contain theme-specific inline colours. */
+    .faq-directory__answer :not(a):not(img):not(video):not(iframe) {
+        background-color: transparent !important;
+        color: inherit !important;
+    }
+
+    .faq-directory__answer table,
+    .faq-directory__answer th,
+    .faq-directory__answer td {
+        border-color: rgba(255, 255, 255, 0.12) !important;
+    }
+
     .faq-directory__card.is-open .faq-directory__card-toggle {
         transform: rotate(-90deg);
     }
@@ -702,6 +714,12 @@
 
     body.light-mode .faq-directory__answer a {
         color: #d60032;
+    }
+
+    body.light-mode .faq-directory__answer table,
+    body.light-mode .faq-directory__answer th,
+    body.light-mode .faq-directory__answer td {
+        border-color: #d5d7da !important;
     }
 
     body.light-mode .faq-directory__mobile-toggle {

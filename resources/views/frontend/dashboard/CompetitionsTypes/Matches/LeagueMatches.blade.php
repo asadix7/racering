@@ -8,6 +8,9 @@
         ['label' => $competition->haveMatches() ? 'قرعه کشی و هفته بندی دوباره' : 'قرعه کشی و هفته بندی', 'action' => 'drawLeague', 'primary' => true, 'dice' => true, 'disabled' => !$competition->canDrawing()],
         ['label' => 'ثبت و اتمام لیگ', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
     ];
+    if (!$competition->canManage('start_end')) {
+        $leagueButtons = [];
+    }
 @endphp
 <div class="matches-body mgt-stage" data-competition-type="{{ $competition->type }}">
     <div class="mgt-stage__box">

@@ -275,6 +275,15 @@ Route::view('/moderators', 'frontend.moderators')->name('moderators');
 Route::get('/', ['as' => 'home', 'uses' => 'App\Http\Controllers\Frontend\HomeController@index']); // Home Page
 
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); // Dashboard Home Page
+Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
+    Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');
+    Route::post('/name', [\App\Http\Controllers\ProfileWizardController::class, 'name'])->name('wizard.name');
+    Route::post('/avatar', [\App\Http\Controllers\ProfileWizardController::class, 'avatar'])->name('wizard.avatar');
+    Route::post('/complete', [\App\Http\Controllers\ProfileWizardController::class, 'complete'])->name('wizard.complete');
+    Route::post('/skip', [\App\Http\Controllers\ProfileWizardController::class, 'skip'])->name('wizard.skip');
+    Route::get('/username/check', [\App\Http\Controllers\ProfileWizardController::class, 'checkUsername'])->name('wizard.username.check');
+});
 Route::get('/dashboard/tournament',function (){
     $liked = \auth()->user()->likes()
         ->where(['action' => 'follow', 'likeable_type' => 'User'])
@@ -564,6 +573,7 @@ Route::prefix('/login')->middleware('guest')->group(function () {
 Route::group(['middleware' => ['auth']], function () {
     // Private Storage
     Route::get('/private/{user_id}/{file_name}', ['as' => 'storage.private', 'uses' => 'App\Http\Controllers\PrivateStorageController@index']);
+    Route::get('/chat-media/{message}/{variant}', ['as' => 'chat.media', 'uses' => 'App\Http\Controllers\api\ChatController@media'])->where('variant', 'original|preview'); // Authenticated chat attachments
     Route::get('/chats', ['as' => 'chats', 'uses' => 'App\Http\Controllers\Frontend\ChatController@index']); // Chat Page
 
     //Route::get('/chat',['as'=>'users.chat' , 'uses'=>'App\Http\Controllers\api\ChatController@index']); // سین پیام ها

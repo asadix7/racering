@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use App\Services\AntiSpamService;
 
 class AddNewCommentCommand implements Command
 {
@@ -45,6 +46,14 @@ class AddNewCommentCommand implements Command
 
 
         $this->intiValidator();
+
+        $spam = app(AntiSpamService::class)->check('comments', $this->request, implode('|', [
+            $competition->id, $this->request->get('parent_id'), trim((string) $this->request->get('title')), trim((string) $this->request->get('content')),
+        ]));
+        if (!$spam['ok']) {
+            if ($this->request->ajax()) return $spam;
+            throw new Exception($spam['msg']);
+        }
 
 
         $userTags = [];

@@ -94,7 +94,8 @@ class SetTimeMatchCommand implements Command
         /** @var MatchModelTrait $match */
         $match = $this->getMatch($competition, $match_id);
 
-        if (!$match->hasUserParticipation($this->user->id)) {
+        if (!$match->hasUserParticipation($this->user->id)
+            || (!$competition->canManage(\App\Enums\CompetitionAdminPermission::SET_TIME->value) && !in_array($this->user->id, $match->getPlayerUserIDs()))) {
             throw new Exception('شما مجوز انجام این فعالیت رو ندارید ');
         }
         return $match;
@@ -102,7 +103,7 @@ class SetTimeMatchCommand implements Command
 
     private function invokeSetTime(Request $request, Competition $competition)
     {
-        if (isAdmin() || $competition->is_owner()) {
+        if ($competition->canManage(\App\Enums\CompetitionAdminPermission::SET_TIME->value)) {
             $previous_id = $this->FinalTimeForMatchProcess($request, $competition);
         } else {
             $this->setMatchConversionProcess($request, $competition);
@@ -130,7 +131,7 @@ class SetTimeMatchCommand implements Command
                 new AfterNow(), new MatchTimeBeforeEndTime($competition, $match)],
         ];
 
-        if (!isAdmin() && !$competition->is_owner()) {
+        if (!$competition->canManage(\App\Enums\CompetitionAdminPermission::SET_TIME->value)) {
             $rules['participantId'] = ['required', 'string'];
         }
 
@@ -214,7 +215,7 @@ class SetTimeMatchCommand implements Command
     }
     private function IsAllowSetTime(Competition $competition)
     {
-        if (isAdmin() || $competition->is_owner()) {
+        if ($competition->canManage(\App\Enums\CompetitionAdminPermission::SET_TIME->value)) {
             return true;
         }
         if (!$this->checkOwnerParticipantId($this->request->participantId, $this->user->id)) {

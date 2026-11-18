@@ -75,10 +75,11 @@
 
             function item(n) {
                 var read = n.markedAsRead;
-                var isInvite = n.type === 'App\\Notifications\\InvitedNotifications';
+                var isAdminInvite = n.type === 'App\\Notifications\\competition\\CompetitionAdminInvitedNotification';
+                var isInvite = isAdminInvite || n.type === 'App\\Notifications\\InvitedNotifications';
                 var isFollow = n.type === 'App\\Notifications\\User\\FollowRequestNotification';
                 var avatars = n.avatars || [];
-                var html = '<div class="ntf-item' + (read ? ' is-read' : '') + (avatars.length ? '' : ' ntf-item--plain') + '" data-marked="' + read + '" data-id="' + n.id + '"' + (isInvite ? ' data-invite-id="' + n.data.invite_id + '"' : '') + (isFollow ? ' data-requester-id="' + n.requesterId + '"' : '') + '>';
+                var html = '<div class="ntf-item' + (read ? ' is-read' : '') + (avatars.length ? '' : ' ntf-item--plain') + '" data-marked="' + read + '" data-id="' + n.id + '"' + (isInvite ? ' data-invite-id="' + (isAdminInvite ? n.data.admin_invite_id : n.data.invite_id) + '" data-invite-kind="' + (isAdminInvite ? 'admin' : 'player') + '"' : '') + (isFollow ? ' data-requester-id="' + n.requesterId + '"' : '') + '>';
                 html += '<div class="ntf-item__row">';
                 html += '<div class="ntf-item__main"><span class="ntf-item__dot"></span><div class="ntf-item__who">' + (avatars.length ? '<span class="ntf-item__avatars' + (avatars.length > 1 ? ' is-stack' : '') + '">' + avatars.slice(0, 3).map(function (src) { return '<img class="ntf-item__avatar" src="' + src + '" alt="" onerror="this.onerror=null;this.src=\'/assets/img/default.jpg\'">'; }).join('') + '</span>' : '') + '<div class="ntf-item__title">' + n.data.title + '</div></div></div>';
                 html += '<div class="ntf-item__side">';
@@ -320,11 +321,14 @@
             $list.on('click', '.invite-btn:not(.follow-request-btn)', function () {
                 var $button = $(this);
                 var $container = $button.closest('.ntf-actions');
+                var $item = $button.closest('.ntf-item');
                 $.ajax({
-                    url: `{{ route('dashboard.notifications.inviteResponse') }}`,
+                    url: $item.data('invite-kind') === 'admin'
+                        ? `{{ route('dashboard.notifications.adminInviteResponse') }}`
+                        : `{{ route('dashboard.notifications.inviteResponse') }}`,
                     type: 'POST',
                     data: {
-                        id: $button.closest('.ntf-item').data('invite-id'),
+                        id: $item.data('invite-id'),
                         confirm: $button.data('value'),
                         _token: $('meta[name="csrf-token"]').attr('content')
                     },

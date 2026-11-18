@@ -35,7 +35,7 @@ else
 fi
 
 # Never ship these. public/index.php on the server is patched to point at ../atorit.
-grep -Ev '^(\.env|\.env\..*|storage/logs/|storage/framework/(cache|sessions|views)/|\.claude/|\.agents/|\.gemini/|\.config/|\.idea/|deploy/|node_modules/|tests/|atorit\.zip$|guide\.txt$|styles\.css$|liara\.json$|Procfile$|public/index\.php$|public/uploads/)' "$LIST" \
+grep -Ev '^(\.env|\.env\..*|storage/logs/|storage/framework/(cache|sessions|views)/|storage/app/private/chats/|\.claude/|\.agents/|\.gemini/|\.config/|\.idea/|deploy/|node_modules/|tests/|atorit\.zip$|guide\.txt$|styles\.css$|liara\.json$|Procfile$|public/index\.php$|public/uploads/)' "$LIST" \
   | while read -r f; do [[ -f "$f" ]] && echo "$f"; done > "$LIST.tmp" || true
 mv "$LIST.tmp" "$LIST"
 

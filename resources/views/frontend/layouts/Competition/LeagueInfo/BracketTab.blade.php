@@ -240,7 +240,7 @@
 
 
 
-        function printBracket(){
+        function legacyLeaguePrintBracket(){
             showLoader();
             const size = [400,600];
             let bracketWindow = window.open('', 'PRINT', `width=${size[0]},height=${size[1]},resizable=0`);

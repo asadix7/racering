@@ -204,6 +204,7 @@
                                             <span class="mycomp__status-stack">
                                                 <span class="mycomp__badge ${badge}">${competition.status.name}</span>
                                                 ${approvalBadges(competition.approval)}
+                                                ${competition.isAdmin ? `<span class="mycomp__badge mycomp__badge--purple" title="شما ادمین این مسابقه هستید">ادمین</span>` : ''}
                                             </span>
                                         </span>
                                         <span class="mycomp__cell mycomp__cell--members">
@@ -236,7 +237,7 @@
                                         </div>
                                         <div class="mycomp__gcard__head">
                                             <a class="mycomp__gcard__title" href="${competition.url}">${competition.title}</a>
-                                            <span class="mycomp__gcard__badge"><span class="mycomp__badge ${badge}">${competition.status.name}</span></span>
+                                            <span class="mycomp__gcard__badge"><span class="mycomp__badge ${badge}">${competition.status.name}</span>${competition.isAdmin ? `<span class="mycomp__badge mycomp__badge--purple">ادمین</span>` : ''}</span>
                                         </div>
                                         ${competition.approval ? `<div class="mycomp__status-stack mycomp__status-stack--card">${approvalBadges(competition.approval)}</div>` : ''}
                                         <div class="mycomp__gcard__progress"><span class="mycomp__progress-track"><span class="mycomp__progress-fill" style="width:${percent}%"></span></span></div>

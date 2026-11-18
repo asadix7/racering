@@ -223,7 +223,7 @@ class MatchesController extends Controller
 
         return [
             'mode'      => 'action',
-            'state'     => $competition->is_owner() ? 6 : $match->getMatchTimeConversationActionState($this->user->id),
+            'state'     => $competition->canManage(\App\Enums\CompetitionAdminPermission::SET_TIME->value) ? 6 : $match->getMatchTimeConversationActionState($this->user->id),
             'cpId'      => $competition->id,
             'pid'       => $match->getCurrentUserParticipantID($this->user->id),
             'lastId'    => optional($match->getMatchTimeConversation()->whereNotNull('start_at')->first())->id ?? 0,
@@ -248,7 +248,7 @@ class MatchesController extends Controller
     {
         $winnerSide = $this->winnerSide($match);
         $winnerName = $winnerSide === 'tie' ? 'مساوی' : optional($this->matchSide($match, $winnerSide ?? 'host'))['name'];
-        $isManager  = isAdmin() || $competition->is_owner();
+        $isManager  = $competition->canManage(\App\Enums\CompetitionAdminPermission::SET_RESULT->value);
 
         // a result one player submitted waits for the other player's answer
         if (!$isManager && ($offer = $this->responseService->resultOffer($this->user, $match))) {
@@ -279,8 +279,8 @@ class MatchesController extends Controller
         }
 
         if ($competition->is_online && $match->canSetResult()
-            && ($match->hasUserParticipation($this->user->id) || $competition->is_owner())
-            && (!$match->isEnd() || $competition->is_owner())) {
+            && ($isManager || in_array($this->user->id, $match->getPlayerUserIDs()))
+            && (!$match->isEnd() || $isManager)) {
             return [
                 'mode'   => 'action',
                 'cpId'   => $competition->id,

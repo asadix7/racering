@@ -210,6 +210,14 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
 
     }
 
+    /** update only the awards of a competition (used by competition admins with the entry_prizes permission) */
+    public function updateAwardsProcess(Competition $competition, array $data, User $creator): void
+    {
+        $this->data = $data;
+        $this->setCreateCompetition($competition);
+        $this->handleAwards($creator);
+    }
+
     private function generateCompetitionCollection(array $data, User $user)
     {
         $retryChances = $this->fetchRetryChancesRequest($data);

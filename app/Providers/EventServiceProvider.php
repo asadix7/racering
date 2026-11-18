@@ -62,6 +62,8 @@ use App\Observers\CompetitionMetaObserver;
 use App\Observers\CompetitionObserver;
 use App\Observers\FrozenAssetsObserver;
 use App\Observers\InviteObserver;
+use App\Observers\CompetitionAdminObserver;
+use App\Models\CompetitionAdmin;
 use App\Observers\LikeablesObserver;
 use App\Observers\MatchTimeConversationObserver;
 use App\Observers\MedalObserver;
@@ -167,6 +169,7 @@ class EventServiceProvider extends ServiceProvider
     {
         //Define Observers
         Invite::observe(InviteObserver::class);
+        CompetitionAdmin::observe(CompetitionAdminObserver::class);
         Participant::observe(ParticipateObserver::class);
         // Medal::observe(MedalObserver::class);
         Order::observe(OrderObserver::class);

@@ -2249,14 +2249,24 @@
         font-size: 64px;
         font-weight: 725;
         line-height: normal;
+        color: #fff;
+        /* Keep long competition names visible without letting them overlap the slider. */
+        white-space: normal;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        min-height: 2.35em;
+        max-width: 100%;
+    }
+
+    #tournament-title .tournament-title-text,
+    #tournament-title > span {
         background: linear-gradient(to right, #fff 0%, #868686 100%);
         background-clip: text;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        /* one line for every slide, so the hero block (and the prize card centred next to it) keeps its height */
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
     }
 
     .small-desc {
@@ -3554,12 +3564,25 @@
         font-weight: 600;
         line-height: 38px;
         text-align: center;
+        color: #fff;
+        margin: 0;
+        font-family: "Yekan Bakh FaNum VF", var(--font-family);
+        max-width: 100%;
+        white-space: normal;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        min-height: 76px;
+    }
+
+    .mhc-title .mhc-title-text,
+    .mhc-title > span {
         background: linear-gradient(90deg, #fff 0%, #868686 100%);
         background-clip: text;
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
-        margin: 0;
-        font-family: "Yekan Bakh FaNum VF", var(--font-family);
     }
 
     /* Description: Figma Text xs/Regular, max 3 lines at card width */

@@ -226,7 +226,7 @@
                     </a>
 
                     <div class="auth-verify-token-v2__frame">
-                        <h1 class="auth-verify-token-v2__title">Fکد تایید را وارد کنید</h1>
+                        <h1 class="auth-verify-token-v2__title">کد تایید را وارد کنید</h1>
                         <p class="auth-verify-token-v2__subtitle">
                             @if($device == 'phone')
                                 کد تایید برای شماره {{ censorText($receiver) }} پیامک شد

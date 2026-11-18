@@ -44,7 +44,7 @@ mix
         [
             "node_modules/aos/dist/aos.js",
             "node_modules/tilt.js/src/tilt.jquery.js",
-         //   "resources/js/tinymce.min.js",
+            "resources/js/tinymce.min.js",
             "node_modules/selectize/dist/js/standalone/selectize.min.js",
             "node_modules/sweetalert2/dist/sweetalert2.all.min.js",
             "node_modules/persian-date/dist/persian-date.js",

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use App\Services\AntiSpamService;
 
 class LikeController extends Controller
 {
@@ -186,6 +187,8 @@ class LikeController extends Controller
             $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
             return $result;
         }
+        $spam = app(AntiSpamService::class)->check('follows', $request, $request->type . '|' . $request->id . '|toggle');
+        if (!$spam['ok']) return $spam;
         if ($request->type == "User") {
             if ($request->id == auth()->user()->id) {
                 $result['ok']  = false;
@@ -232,6 +235,8 @@ class LikeController extends Controller
             $result['msg'] = $validator->messages()->first(); // نمایش اخرین خطا
             return $result;
         }
+        $spam = app(AntiSpamService::class)->check('follows', $request, $request->type . '|' . $request->id . '|unfollow');
+        if (!$spam['ok']) return $spam;
         if (is_null($request->id)) {
             try {
                 $result = auth()->user()->unfollowAll($request->type);

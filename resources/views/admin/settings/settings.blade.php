@@ -469,7 +469,7 @@
                                                         <div class="row" data-id="social-{{$index}}">
                                                             <div class="col-xl-2 my-1">
                                                                 <input name="socials[{{$index}}][id]"
-                                                                       value="{{$social['id']}}" type="text"
+                                                                       value="{{$social['id'] ?? ''}}" type="text"
                                                                        class="form-control ltr" placeholder="ID"
                                                                        required>
                                                                 <small class="form-text text-muted">آیدی برای مثال
@@ -477,17 +477,17 @@
                                                             </div>
                                                             <div class="col-xl-2 my-1">
                                                                 <input type="text" name="socials[{{$index}}][name]"
-                                                                       value="{{$social['name']}}" class="form-control"
+                                                                       value="{{$social['name'] ?? ''}}" class="form-control"
                                                                        placeholder="Name" required>
                                                                 <small class="form-text text-muted">نام فارسی</small>
                                                             </div>
                                                             <div class="col-xl-2 my-1">
                                                                 <select name="socials[{{$index}}][type]"
                                                                         class="form-control" required>
-                                                                    <option value="social" {{$social['type'] == "social"?'selected':''}}>
+                                                                    <option value="social" {{($social['type'] ?? 'social') == "social"?'selected':''}}>
                                                                         شبکه اجتماعی
                                                                     </option>
-                                                                    <option value="gamePlatform" {{$social['type'] == "gamePlatform"?'selected':''}}>
+                                                                    <option value="gamePlatform" {{($social['type'] ?? '') == "gamePlatform"?'selected':''}}>
                                                                         پلتفرم گیمینگ
                                                                     </option>
                                                                 </select>
@@ -496,7 +496,7 @@
                                                             </div>
                                                             <div class="col-xl-2 my-1">
                                                                 <input type="text" name="socials[{{$index}}][url]"
-                                                                       value="{{$social['url']}}"
+                                                                       value="{{$social['url'] ?? ''}}"
                                                                        class="form-control ltr" placeholder="URL"
                                                                        required>
                                                                 <small class="form-text text-muted">دقت کنید که آدرسی که
@@ -504,7 +504,7 @@
                                                             </div>
                                                             <div class="col-xl-3 my-1">
                                                                 <input type="text" name="socials[{{$index}}][icon]"
-                                                                       value="{{$social['icon']}}"
+                                                                       value="{{$social['icon'] ?? ''}}"
                                                                        class="form-control ltr selector-icon-input"
                                                                        placeholder="icon" required>
                                                                 <small class="form-text text-muted">آیکن موردنظر را
@@ -715,6 +715,22 @@
                                                 </label>
                                                 <small class="form-text text-dark">در صورت غیرفعال سازی، کاربران اجازه ثبت کامنت نخواهند داشت</small>
                                             </div>
+                                            <hr>
+                                            <h5>محدودیت ضداسپم</h5>
+                                            <div class="row">
+                                                <div class="col-md-6 form-group"><label>حد نظر در پنجره زمانی</label><input type="number" name="antiSpamCommentsMax" class="form-control" min="1" value="{{$settings['comments']['antiSpamCommentsMax']}}"></div>
+                                                <div class="col-md-6 form-group"><label>پنجره نظر (ثانیه)</label><input type="number" name="antiSpamCommentsDecay" class="form-control" min="1" value="{{$settings['comments']['antiSpamCommentsDecay']}}"></div>
+                                                <div class="col-md-6 form-group"><label>حد پست در پنجره زمانی</label><input type="number" name="antiSpamPostsMax" class="form-control" min="1" value="{{$settings['comments']['antiSpamPostsMax']}}"></div>
+                                                <div class="col-md-6 form-group"><label>پنجره پست (ثانیه)</label><input type="number" name="antiSpamPostsDecay" class="form-control" min="1" value="{{$settings['comments']['antiSpamPostsDecay']}}"></div>
+                                                <div class="col-md-6 form-group"><label>حد پیام در دقیقه</label><input type="number" name="antiSpamMessagesMinuteMax" class="form-control" min="1" value="{{$settings['comments']['antiSpamMessagesMinuteMax']}}"></div>
+                                                <div class="col-md-6 form-group"><label>حد پیام در ساعت</label><input type="number" name="antiSpamMessagesHourMax" class="form-control" min="1" value="{{$settings['comments']['antiSpamMessagesHourMax']}}"></div>
+                                                <div class="col-md-6 form-group"><label>حد فالو/آنفالو</label><input type="number" name="antiSpamFollowsMax" class="form-control" min="1" value="{{$settings['comments']['antiSpamFollowsMax']}}"></div>
+                                                <div class="col-md-6 form-group"><label>پنجره فالو/آنفالو (ثانیه)</label><input type="number" name="antiSpamFollowsDecay" class="form-control" min="1" value="{{$settings['comments']['antiSpamFollowsDecay']}}"></div>
+                                                <div class="col-md-6 form-group"><label>مدت مسدودی (دقیقه)</label><input type="number" name="antiSpamBlockMinutes" class="form-control" min="1" value="{{$settings['comments']['antiSpamBlockMinutes']}}"></div>
+                                                @foreach(['Comments'=>'نظرات','Posts'=>'پست‌ها','Messages'=>'پیام‌ها','Follows'=>'فالو/آنفالو'] as $spamKey => $spamLabel)
+                                                    <div class="col-md-6 form-group"><label>{{$spamLabel}}: جلوگیری از تکرار</label><label class="custom-switch d-block"><input type="checkbox" name="antiSpam{{$spamKey}}Duplicate" {{$settings['comments']['antiSpam'.$spamKey.'Duplicate'] ? 'checked' : ''}} class="custom-switch-input"><span class="custom-switch-indicator"></span></label></div>
+                                                @endforeach
+                                            </div>
                                         </div>
 
                                         <div class="tab-pane fade  " id="CancelSettings" role="tabpanel"
@@ -848,7 +864,7 @@
                 `<small class="form-text text-muted">دقت کنید که آدرسی که قبل از نام کاربری وارد میشود را درج کنید</small>` +
                 `</div>` +
                 `<div class="col-xl-3 my-1">` +
-                `<input type="text" name="socials[${socialCounter}][icon]" class="form-control selector-icon-input ltr" placeholder="icon" required>` +
+                `<input type="text" name="socials[n${socialCounter}][icon]" class="form-control selector-icon-input ltr" placeholder="icon" required>` +
                 `<small class="form-text text-muted">آیکن موردنظر را بصورت html وارد کنید</small>` +
                 `</div>` +
                 `<div class="col-xl-1 my-1">` +

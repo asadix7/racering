@@ -195,15 +195,25 @@
 
                     @endif
         </div>
+        @if($competition->canManage('gallery'))
         <div class="mgt-pane" id="mgt-pane-gallery" role="tabpanel" aria-labelledby="mgt-tab-gallery" data-mgt-pane="gallery" hidden>
             @include('frontend.dashboard.manage-tournament._gallery')
         </div>
+        @endif
+        @if($competition->canManage('description'))
         <div class="mgt-pane" id="mgt-pane-announcements" role="tabpanel" aria-labelledby="mgt-tab-announcements" data-mgt-pane="announcements" hidden>
             @include('frontend.dashboard.manage-tournament._announcements')
         </div>
+        @endif
+        @if($competition->canManageAdmins())
         <div class="mgt-pane" id="mgt-pane-settings" role="tabpanel" aria-labelledby="mgt-tab-settings" data-mgt-pane="settings" hidden>
             @include('frontend.dashboard.manage-tournament._settings')
         </div>
+        @elseif($competition->canManage('description') || $competition->canManage('postpone') || $competition->canManage('entry_prizes'))
+        <div class="mgt-pane" id="mgt-pane-settings" role="tabpanel" aria-labelledby="mgt-tab-settings" data-mgt-pane="settings" hidden>
+            @include('frontend.dashboard.manage-tournament._settings-limited')
+        </div>
+        @endif
         </div>
     </div>
     <div id="add-participant" class="overlay">
@@ -268,6 +278,44 @@
             </div>
         </div>
     </div>
+    @if($competition->canUseAdminFeature())
+        <div id="add-admin" class="overlay">
+            <div class="popup">
+                <div class="content box-div">
+                    <div class="box-div__header">
+                        <h2 data-mgt-admin-title>افزودن ادمین</h2>
+                        <i class="icon-close"></i>
+                    </div>
+                    <div class="box-div__form">
+                        <form method="POST" data-action="invite-admin" onsubmit="ajaxForm(this)" action="{{ route('dashboard.competitions.action', $competition->id) }}">
+                            <input type="hidden" name="id" value="">
+                            <div class="invite-container" data-mgt-admin-search>
+                                <label>
+                                    ارسال دعوت نامه ادمین به کاربر
+                                    <input id="admin_invite_input" class="js-user-search" name="invite_to" placeholder="username" type="text" autocomplete="off">
+                                </label>
+                                <ul class="invite-list"></ul>
+                            </div>
+                            <p class="mgt-admin-form__name" data-mgt-admin-name hidden></p>
+                            <fieldset class="mgt-perm-grid">
+                                <legend>دسترسی‌ها</legend>
+                                @foreach(\App\Enums\CompetitionAdminPermission::cases() as $permission)
+                                    <label class="mgt-perm-option{{ $permission === \App\Enums\CompetitionAdminPermission::FULL ? ' mgt-perm-option--full' : '' }}">
+                                        <input type="checkbox" name="permissions[]" value="{{ $permission->value }}"
+                                               {!! $permission === \App\Enums\CompetitionAdminPermission::FULL ? 'data-mgt-perm-full' : '' !!}>
+                                        <span>{{ $permission->label() }}</span>
+                                    </label>
+                                @endforeach
+                            </fieldset>
+                            <div class="actions">
+                                <button class="success" type="submit" data-mgt-admin-submit>ارسال دعوت نامه</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
     <div id="set-time" class="overlay"></div>
     <div id="set-result" class="overlay"></div>
     <div id="set-media-info" class="overlay"></div>
@@ -354,32 +402,34 @@
 
 
 
-        //Invite Exists Users
-        let container = ".invite-list";
+        //Invite Exists Users (player invite and admin invite share the search)
         let typingTimer;
         let doneTypingInterval = 500;
-        const invite_input = "#invite_input";
+        const userListOf = (input) => $(input).closest('.invite-container').find('.invite-list');
 
-        $(invite_input).on('keyup', function () {
+        $(document).on('keyup', '#invite_input, #admin_invite_input', function () {
+            const input = this;
+            const $list = userListOf(input);
             clearTimeout(typingTimer);
             typingTimer = setTimeout(function () {
-                let textContent = $(invite_input).val();
+                let textContent = $(input).val();
                 if (textContent.length > 0) {
                     let usernameRegex = /^[a-zA-Z0-9]+$/;
                     if (usernameRegex.test(textContent)) {
-                        searchUsers(invite_input);
-                    } else if ($(container).is(":visible")) {
-                        $(container).hide(100);
+                        searchUsers(input);
+                    } else if ($list.is(":visible")) {
+                        $list.hide(100);
                     }
-                } else if ($(container).is(":visible")) {
-                    $(container).hide(100);
+                } else if ($list.is(":visible")) {
+                    $list.hide(100);
                 }
             }, doneTypingInterval);
-        }).on('keydown', function () {
+        }).on('keydown', '#invite_input, #admin_invite_input', function () {
             clearTimeout(typingTimer);
         });
 
         function searchUsers(element) {
+            const container = userListOf(element);
             let value = $(element).val();
             let data = {'username': value};
             $.ajax({
@@ -414,11 +464,55 @@
 
         function setUserContent(elem) {
             let data = JSON.parse(decodeURIComponent($(elem).data('value')));
-            $(invite_input).val(data.username);
-            if ($(container).is(":visible")) {
-                $(container).hide(100);
-            }
+            const $wrap = $(elem).closest('.invite-container');
+            $wrap.find('input[name="invite_to"]').val(data.username);
+            $wrap.find('.invite-list').hide(100);
         }
+
+        // Competition admins: one modal for inviting (invite-admin) and editing permissions (update-admin)
+        (function () {
+            const $modal = $('#add-admin');
+            if (!$modal.length) return;
+            const $form = $modal.find('form');
+            const $full = $form.find('[data-mgt-perm-full]');
+            const $others = $form.find('input[name="permissions[]"]').not($full);
+
+            function syncFull() {
+                const full = $full.prop('checked');
+                $others.prop('disabled', full);
+                if (full) $others.prop('checked', true);
+            }
+            $full.on('change', function () {
+                if (!this.checked) $others.prop('checked', false);
+                syncFull();
+            });
+
+            function open(mode, data) {
+                $form[0].reset();
+                $form.find('.invite-list').hide();
+                const editing = mode === 'edit';
+                $form.attr('data-action', editing ? 'update-admin' : 'invite-admin');
+                $form.find('input[name="id"]').val(editing ? data.id : '');
+                $form.find('[data-mgt-admin-search]').prop('hidden', editing);
+                $form.find('[data-mgt-admin-name]').prop('hidden', !editing).text(editing ? data.name : '');
+                $modal.find('[data-mgt-admin-title]').text(editing ? 'ویرایش دسترسی ادمین' : 'افزودن ادمین');
+                $form.find('[data-mgt-admin-submit]').text(editing ? 'ذخیره دسترسی‌ها' : 'ارسال دعوت نامه');
+                (editing ? data.permissions : []).forEach((value) => {
+                    $form.find(`input[name="permissions[]"][value="${value}"]`).prop('checked', true);
+                });
+                syncFull();
+                showPopup('#add-admin');
+            }
+
+            $(document).on('click', '[data-mgt-admin-open]', function () { open('invite'); });
+            $(document).on('click', '[data-mgt-admin-edit]', function () {
+                open('edit', {
+                    id: $(this).attr('data-id'),
+                    name: $(this).attr('data-name'),
+                    permissions: JSON.parse($(this).attr('data-permissions') || '[]'),
+                });
+            });
+        })();
 
         // Gallery / Dropzone — the drop box is #dropzone, previews use the Figma media card (#mgtMediaTpl)
         Dropzone.autoDiscover = false;
@@ -1008,7 +1102,20 @@
             "cancel-invite": {
                 icon: 'info',
                 title: 'آیا از لغو این دعوتنامه اطمینان دارید ؟'
+            },
+            "cancel-admin-invite": {
+                icon: 'info',
+                title: 'آیا از لغو دعوتنامه این ادمین اطمینان دارید ؟'
+            },
+            "remove-admin": {
+                icon: 'info',
+                title: 'آیا از حذف این ادمین اطمینان دارید ؟'
             }
+        };
+        const reloadAfterAdminChange = (response) => {
+            if (!response.ok) return;
+            closePopup('#add-admin');
+            setTimeout(() => location.reload(), 700);
         };
         const callbacks = {
             start: (elem,data,response) => {
@@ -1125,6 +1232,10 @@
             "invite": (elem, data, response) => {
                 $(elem)[0].reset();
             },
+            "invite-admin": (elem, data, response) => reloadAfterAdminChange(response),
+            "update-admin": (elem, data, response) => reloadAfterAdminChange(response),
+            "cancel-admin-invite": (elem, data, response) => reloadAfterAdminChange(response),
+            "remove-admin": (elem, data, response) => reloadAfterAdminChange(response),
             // "set-result": (elem, data, response) => {
             //     setTimeout(() => {
             //         location = "#matches";
@@ -1344,12 +1455,9 @@
     </script>
     @include('frontend.dashboard.partials.dl-pager-script')
     @include('frontend.dashboard.manage-tournament._script')
-    @include('frontend.dashboard.partials.ct-select-enhance')
 
 
 
 @endsection
-
-
 
 

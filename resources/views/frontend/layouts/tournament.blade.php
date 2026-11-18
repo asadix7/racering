@@ -3472,6 +3472,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
     </div>
 </div>
 
+@if(!$competition->is_fake)
 <div id="register" class="overlay">
     <div class="popup">
         <div class="content box-div">
@@ -3601,6 +3602,7 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
         </div>
     </div>
 </div>
+@endif
 @section('script')
     <link rel="stylesheet" href="{{ asset('assets/css/leaderboard.css') }}">
     <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.env.js"></script>
@@ -4135,66 +4137,99 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                 document.documentElement.msRequestFullscreen();
             }
         }
-        function printBracket(){
+        async function printBracket(){
+            const bracketTab = document.querySelector('[data-tabc="bracketTab"]')
+                || document.querySelector('.competition-bracket-tab');
+            const bracket = bracketTab?.querySelector('.brackets') || document.querySelector('.brackets');
+            if (!bracket) {
+                if (typeof showDashToast === 'function') showDashToast('error', 'براکتی برای چاپ وجود ندارد');
+                return;
+            }
             showLoader();
-            const size = [400,600];
-            let bracketWindow = window.open('', 'PRINT', `width=${size[0]},height=${size[1]},resizable=0`);
-            bracketWindow.document.write(`<html>
-                                            <head>
-                                                ${document.querySelector('head').innerHTML}
-                                                <style type="text/css" media="print">
-                                                    @media print {
-                                                        body {
-                                                            print-color-adjust: exact;
-                                                            -webkit-print-color-adjust: exact;
-                                                        }
-                                                    }
-                                                    @page {
-    size: 3000px auto;
-    margin-left: 0px;
-                                                        margin-right: 0px;
-                                                        margin-top: 0px;
-                                                        margin-bottom: 0px;
-                                                        margin: 0;
-                                                        print-color-adjust: exact;
-                                                        -webkit-print-color-adjust: exact;
-                                                    }
-                                                </style>
-                                            </head>
-                                            <body class="print-bracket">
-                                                <div class="tournament">
-                                                    <div class="container">
-                                                        <div class="head">
-                                                            <div id="qrcode"></div>
-                                                            <div class="competition-title"><a href="{{$competition->url()}}" title="{{$competition->title}}">{{$competition->title}}</a></div>
-                                                        </div>
-                                                        ${document.querySelector('.brackets').outerHTML}
-                                                    </div>
-                                                </div>
-                                            </body>
-                                        </html>`);
-            bracketWindow.focus(); // necessary for IE >= 10*/
-            const domListener = setInterval(function(){
-                if (document.getElementsByClassName("print-bracket")){
-                    try{
-                        new QRCode(bracketWindow.document.getElementById('qrcode'), {
-                            text: `{{$competition->url()}}`,
-                            width: 128,
-                            height: 128,
-                            colorDark : "#000000",
-                            colorLight : "#ffffff",
-                            correctLevel : QRCode.CorrectLevel.H
-                        });
-                        closeLoader();
-                        bracketWindow.print();
-                        bracketWindow.document.close(); // necessary for IE >= 10
-                        bracketWindow.close();
-                    }catch (e){
-                        //err
+            const bracketClone = bracket.cloneNode(true);
+            bracketClone.querySelectorAll('[hidden]').forEach((element) => element.removeAttribute('hidden'));
+            document.querySelector('.competition-print-root')?.remove();
+
+            const printRoot = document.createElement('section');
+            printRoot.className = 'competition-print-root tournament competition-bracket-tab';
+            printRoot.setAttribute('dir', 'rtl');
+            printRoot.innerHTML = `
+                <header class="competition-print-header">
+                    <div class="competition-print-qr" aria-hidden="true"></div>
+                    <h1>{{$competition->title}}</h1>
+                </header>
+                <div class="competition-print-stage"></div>`;
+            printRoot.querySelector('.competition-print-stage').appendChild(bracketClone);
+            document.body.appendChild(printRoot);
+
+            let printStyle = document.getElementById('competition-print-style');
+            if (!printStyle) {
+                printStyle = document.createElement('style');
+                printStyle.id = 'competition-print-style';
+                printStyle.textContent = `
+                    .competition-print-root {
+                        display: block; position: fixed; top: 0; left: -100000px;
+                        width: max-content; visibility: hidden; pointer-events: none;
                     }
-                    clearTimeout(domListener);
+                    @media print {
+                        @page { size: A3 landscape; margin: 10mm; }
+                        html, body { margin: 0 !important; background: #fff !important; }
+                        body { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+                        body > *:not(.competition-print-root) { display: none !important; }
+                        .competition-print-root {
+                            display: block !important; position: static !important; width: 100% !important;
+                            visibility: visible !important; pointer-events: auto !important;
+                            overflow: visible !important; direction: rtl; color: #181d27;
+                            font-family: YekanBakh, Tahoma, sans-serif !important;
+                        }
+                        .competition-print-header {
+                            display: flex; align-items: center; justify-content: center; gap: 24px;
+                            min-height: 110px; margin-bottom: 20px; break-inside: avoid;
+                        }
+                        .competition-print-header h1 { margin: 0; color: #181d27; font-size: 30px; font-weight: 700; }
+                        .competition-print-qr img, .competition-print-qr canvas { width: 96px !important; height: 96px !important; }
+                        .competition-print-stage { transform-origin: top right; overflow: visible !important; }
+                        .competition-print-root .brackets {
+                            display: flex !important; flex-direction: row !important;
+                            width: max-content !important; overflow: visible !important; margin: 0 !important;
+                        }
+                        .competition-print-root .brackets > div,
+                        .competition-print-root .brackets > div[hidden] { display: flex !important; }
+                        .competition-print-root .team-name { direction: rtl; unicode-bidi: plaintext; font-weight: 500 !important; }
+                        .competition-print-root .online-play,
+                        .competition-print-root .competition-bracket-tab__stage-switch { display: none !important; }
+                    }`;
+                document.head.appendChild(printStyle);
+            }
+
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                await Promise.all(Array.from(printRoot.querySelectorAll('img')).map((image) => image.complete
+                    ? Promise.resolve()
+                    : new Promise((resolve) => {
+                        image.addEventListener('load', resolve, {once: true});
+                        image.addEventListener('error', resolve, {once: true});
+                    })));
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(printRoot.querySelector('.competition-print-qr'), {
+                        text: `{{$competition->url()}}`, width: 96, height: 96,
+                        colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H
+                    });
                 }
-            },300);
+                const stage = printRoot.querySelector('.competition-print-stage');
+                await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+                const contentWidth = bracketClone.scrollWidth;
+                stage.style.zoom = contentWidth > 0 ? Math.min(1, 1480 / contentWidth) : 1;
+                closeLoader();
+                const cleanup = () => printRoot.remove();
+                window.addEventListener('afterprint', cleanup, {once: true});
+                window.print();
+                setTimeout(cleanup, 60000);
+            } catch (error) {
+                printRoot.remove();
+                closeLoader();
+                alert('آماده‌سازی چاپ با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
+            }
         }
     </script>
     <script>
@@ -4242,10 +4277,9 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
             }
         });
     </script>
-    <script src="https://unpkg.com/dom-to-image-more/dist/dom-to-image-more.min.js"></script>
     <script>
 
-        function takeScreenshot() {
+        async function takeScreenshot() {
             showLoader();
             const div1 = document.querySelector('.hero-tournament-section');
 
@@ -4257,12 +4291,15 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
 
 // temp container
             const temp = document.createElement('div');
-            temp.classList.add('tournament')
-            temp.style.background = '#fff';
-            temp.style.padding = '30px';      // ✅ offset
-            // temp.style.display = 'inline-block';
-            // temp.style.direction = 'rtl';
-            // temp.style.fontFamily = 'Vazirmatn, Tahoma, sans-serif';
+            temp.classList.add('tournament', 'tournament-capture');
+            temp.style.position = 'fixed';
+            temp.style.left = '-100000px';
+            temp.style.top = '0';
+            temp.style.width = Math.min(Math.max(document.documentElement.clientWidth, 390), 1440) + 'px';
+            temp.style.background = getComputedStyle(document.body).backgroundColor || '#0a0b0d';
+            temp.style.padding = '30px';
+            temp.style.direction = 'rtl';
+            temp.style.fontFamily = 'YekanBakh, Tahoma, sans-serif';
 
 // Clone divs (hero without its action rail, then the active tab)
             if (div1) {
@@ -4276,19 +4313,112 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
 // must be in DOM
             document.body.appendChild(temp);
 
-            domtoimage.toPng(temp,{  copyStyle: true}).then(dataUrl => {
-                const link = document.createElement('a');
-                link.download = 'screenshot.png';
-
-                link.href = dataUrl;
-                link.click();
-
-                document.body.removeChild(temp); // cleanup
-                closeLoader();
-            }).catch(() => {
-                document.body.removeChild(temp);
-                closeLoader();
+            temp.querySelectorAll('.team-name, .competition-title, .hero-tournament-title, .tournament-awards-figma__name').forEach((element) => {
+                element.style.fontFamily = 'YekanBakh, Tahoma, sans-serif';
+                element.style.fontWeight = '500';
+                element.style.direction = 'rtl';
+                element.style.unicodeBidi = 'plaintext';
             });
+            const captureTitle = temp.querySelector('.hero-tournament-title');
+            if (captureTitle) {
+                captureTitle.style.setProperty('font-family', 'YekanBakh, Tahoma, sans-serif', 'important');
+                captureTitle.style.setProperty('font-weight', '700', 'important');
+                captureTitle.style.setProperty('font-size', '42px', 'important');
+                captureTitle.style.setProperty('line-height', '1.5', 'important');
+                captureTitle.style.setProperty('letter-spacing', '0', 'important');
+                captureTitle.style.setProperty('word-spacing', '0', 'important');
+                captureTitle.style.setProperty('white-space', 'normal', 'important');
+                captureTitle.style.setProperty('overflow-wrap', 'anywhere', 'important');
+                captureTitle.style.setProperty('max-width', '100%', 'important');
+            }
+            const capturePrizeCard = temp.querySelector('.prize-card-glass');
+            const capturePrizeLabel = temp.querySelector('.prize-label-title');
+            const capturePrizeAmount = temp.querySelector('.prize-amount-wrapper');
+            const capturePrizeNumber = temp.querySelector('.prize-number');
+            const capturePrizeCurrency = temp.querySelector('.prize-currency');
+            if (capturePrizeCard) capturePrizeCard.style.setProperty('font-family', 'YekanBakh, Tahoma, sans-serif', 'important');
+            if (capturePrizeLabel) {
+                capturePrizeLabel.style.setProperty('font-family', 'YekanBakh, Tahoma, sans-serif', 'important');
+                capturePrizeLabel.style.setProperty('font-size', '28px', 'important');
+                capturePrizeLabel.style.setProperty('font-weight', '700', 'important');
+                capturePrizeLabel.style.setProperty('line-height', '42px', 'important');
+                capturePrizeLabel.style.setProperty('letter-spacing', '0', 'important');
+                capturePrizeLabel.style.setProperty('word-spacing', '0', 'important');
+                capturePrizeLabel.style.setProperty('color', '#f7f7f7', 'important');
+            }
+            if (capturePrizeAmount) {
+                capturePrizeAmount.style.setProperty('display', 'inline-flex', 'important');
+                capturePrizeAmount.style.setProperty('width', 'auto', 'important');
+                capturePrizeAmount.style.setProperty('direction', 'rtl', 'important');
+                capturePrizeAmount.style.setProperty('gap', '8px', 'important');
+                capturePrizeAmount.style.setProperty('align-items', 'baseline', 'important');
+            }
+            if (capturePrizeNumber) {
+                capturePrizeNumber.style.setProperty('font-family', 'YekanBakh, Tahoma, sans-serif', 'important');
+                capturePrizeNumber.style.setProperty('font-size', '40px', 'important');
+                capturePrizeNumber.style.setProperty('font-weight', '700', 'important');
+                capturePrizeNumber.style.setProperty('line-height', '52px', 'important');
+                capturePrizeNumber.style.setProperty('letter-spacing', '0', 'important');
+                capturePrizeNumber.style.setProperty('direction', 'ltr', 'important');
+                capturePrizeNumber.style.setProperty('unicode-bidi', 'isolate', 'important');
+                capturePrizeNumber.style.setProperty('color', '#d5e64e', 'important');
+            }
+            if (capturePrizeCurrency) {
+                capturePrizeCurrency.style.setProperty('font-family', 'YekanBakh, Tahoma, sans-serif', 'important');
+                capturePrizeCurrency.style.setProperty('font-size', '16px', 'important');
+                capturePrizeCurrency.style.setProperty('font-weight', '400', 'important');
+                capturePrizeCurrency.style.setProperty('direction', 'rtl', 'important');
+                capturePrizeCurrency.style.setProperty('unicode-bidi', 'isolate', 'important');
+                capturePrizeCurrency.style.setProperty('white-space', 'nowrap', 'important');
+            }
+            // html2canvas does not reliably support background-clip:text and
+            // otherwise paints a rectangle behind Persian titles.
+            temp.querySelectorAll('*').forEach((element) => {
+                const style = getComputedStyle(element);
+                if (style.backgroundClip === 'text' || style.webkitBackgroundClip === 'text') {
+                    element.style.setProperty('background', 'none', 'important');
+                    element.style.setProperty('background-image', 'none', 'important');
+                    element.style.setProperty('-webkit-background-clip', 'border-box', 'important');
+                    element.style.setProperty('background-clip', 'border-box', 'important');
+                    element.style.setProperty('-webkit-text-fill-color', style.color === 'rgba(0, 0, 0, 0)' ? '#f7f7f7' : style.color, 'important');
+                    if (style.color === 'rgba(0, 0, 0, 0)') element.style.setProperty('color', '#f7f7f7', 'important');
+                }
+            });
+
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                await Promise.all(Array.from(temp.querySelectorAll('img')).map((image) => {
+                    if (image.complete) return Promise.resolve();
+                    return new Promise((resolve) => {
+                        image.addEventListener('load', resolve, {once: true});
+                        image.addEventListener('error', resolve, {once: true});
+                    });
+                }));
+                // Give the browser one paint after fonts and images settle.
+                await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+                const captureOptions = {
+                    backgroundColor: getComputedStyle(document.body).backgroundColor || '#0a0b0d',
+                    useCORS: true,
+                    allowTaint: false,
+                    scale: Math.min(Math.max(window.devicePixelRatio || 1, 2.5), 3),
+                    logging: false,
+                    onclone: (clonedDocument) => {
+                        const capture = clonedDocument.querySelector('.tournament-capture');
+                        if (capture) capture.style.fontFamily = 'YekanBakh, Tahoma, sans-serif';
+                    }
+                };
+                const canvas = await html2canvas(temp, captureOptions);
+                const link = document.createElement('a');
+                link.download = @json('competition-' . $competition->slug . '.png');
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            } catch (error) {
+                alert('ساخت تصویر با خطا مواجه شد. لطفاً دوباره تلاش کنید.');
+            } finally {
+                temp.remove();
+                closeLoader();
+            }
 
         }
     </script>

@@ -13,7 +13,7 @@
             @foreach($steps as $step => $matches)
                 <div class="step-title mb-3">
                     <hr>
-                    <button data-id="set-time-grouping" class="set-time-grouping" type="button">
+                    <button data-id="set-time-grouping" class="set-time-grouping" type="button" {{ $competition->canManage('set_time') ? '' : 'disabled' }}>
                         O�O1UOUOU+ O�U.OU+ U_OUOOU+ O"OO�UO U�OUO OUOU+ U.O�O-U,U�
                         @if($eliminationMatchesDeadLine[$step] ?? false)
                             &nbsp;<strong>{{  Pdate($eliminationMatchesDeadLine[$step]) }}</strong>

@@ -729,6 +729,41 @@ body.light-mode .invite-popup__card {
 body.light-mode .invite-popup__title {
     color: #181D27;
 }
+/* permissions of a competition admin invite */
+.invite-popup__permissions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.invite-popup__permissions-label {
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 18px;
+    color: #94979C;
+}
+.invite-popup__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.invite-popup__chips li {
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 450;
+    line-height: 20px;
+    color: #CECFD2;
+    background: #13161B;
+    box-shadow: inset 0 0 0 1px #22262F;
+}
+body.light-mode .invite-popup__chips li {
+    color: #414651;
+    background: #FAFAFA;
+    box-shadow: inset 0 0 0 1px #E9EAEB;
+}
 .invite-popup__link {
     font-size: 13px;
     font-weight: 450;

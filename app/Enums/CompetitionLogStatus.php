@@ -21,6 +21,7 @@ class CompetitionLogStatus
     public const SetMedal            = 12;
 
     public const SetTimeForMatch = 13;
+    public const AdminInvite     = 14;
 
     public const CANCELING_KEY_ACTION = "canceled";
     public const ENDING_KEY_ACTION    = "ending";
@@ -57,6 +58,8 @@ class CompetitionLogStatus
                 return 'برندگان';
             case self::SetTimeForMatch:
                 return 'زمان برگزاری مسابقه';
+            case self::AdminInvite:
+                return 'دعوت از ادمین';
             default:
                 return 'وضعیت نامعتبر';
         }

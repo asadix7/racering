@@ -151,7 +151,7 @@ body.light-mode .up-btn-follow.blocked:hover {
 .up-btn-action img { width: 16px; height: 16px; }
 
 /* Social icons */
-.up-social-icons { display: flex;justify-content: flex-end; gap: 4.704px; align-items: center; }
+.up-social-icons { display: flex; justify-content: flex-end; gap: 4.704px; align-items: center; flex-wrap: wrap; }
 .up-social-icon {
     width: 28.222px; height: 28.222px; border-radius: 100.794px;
     background: var(--primary-cont, rgba(241,0,57,.15));
@@ -1313,7 +1313,7 @@ body.light-mode .up-block-modal p { color: #2d3748; }
             @endif
           </div>
           <div class="up-social-icons">
-            @php $socials = $user->socials(true, true)->take(4); @endphp
+            @php $socials = $user->socials(true, true); @endphp
             @foreach($socials as $social)
               <a class="up-social-icon" href="{{ $social['profileUrl'] ?? $social['url'] ?? '#' }}" target="_blank" rel="noopener" title="{{ $social['name'] ?? '' }}">
                 {!! $social['icon'] ?? '' !!}

@@ -3,6 +3,7 @@
 use App\Competition\CompetitionStrategyFactory;
 
 ?>
+@if($competition->canManage('start_end'))
 
 
 
@@ -48,5 +49,4 @@ use App\Competition\CompetitionStrategyFactory;
     </button>
 
 @endif
-
-
+@endif

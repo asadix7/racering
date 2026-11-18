@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Frontend;
 
+use App\Enums\CompetitionStatus;
 use App\Enums\StatisticsReports;
 use App\Http\Controllers\Controller;
 use App\Models\BlogPost;
@@ -56,7 +57,7 @@ class HomeController extends Controller
         // اسلایدر صفحه اصلی: مسابقات انتخاب شده توسط مدیریت، در غیر این صورت جدیدترین‌ها
         $sliderBase = fn () => Competition::visible()
                 ->where('is_public', '1')
-                ->where('status', '<>', '4')
+                ->where('status', '!=', CompetitionStatus::CANCELED)
                 ->with(['participants.user']);
 
         $competitions = $sliderBase()

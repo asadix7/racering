@@ -62,6 +62,7 @@ body.light-mode .acs-card {
 // ── Card shell ──
 .acs-card {
     position: relative;
+    z-index: 1; // keep dropdowns above the footer, which is rendered later in the page
     display: flex;
     flex-direction: column;
     gap: 8px;

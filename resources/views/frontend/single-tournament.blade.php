@@ -801,7 +801,9 @@
             .hero-tournament-section {
                 padding: 16px 0;
                 min-height: 531px;
+                height: auto;
                 align-items: stretch;
+                overflow: visible;
             }
 
             .hero-content-wrapper {
@@ -845,9 +847,10 @@
                     "footer    footer";
                 grid-template-rows: auto 1fr auto;
                 column-gap: 8px;
-                row-gap: 0;
+                row-gap: 16px;
                 margin: 0;
                 min-height: 499px;
+                height: auto;
                 align-items: start;
                 justify-items: center;
             }
@@ -860,7 +863,7 @@
                 display: flex;
                 flex-direction: column;
                 align-items: flex-start;
-                gap: 8px;
+                gap: 14px;
                 min-width: 0;
             }
 
@@ -915,10 +918,14 @@
             .hero-tournament-title {
                 flex: 1 1 0;
                 min-width: 0;
+                max-width: 100%;
                 text-align: right;
                 font-size: 24px;
                 line-height: 34px;
                 font-weight: 725;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                word-break: normal;
                 background: linear-gradient(to right, #ffffff 0%, #868686 100%);
                 -webkit-background-clip: text;
                 -webkit-text-fill-color: transparent;
@@ -954,10 +961,16 @@
                 backdrop-filter: blur(4px) !important;
                 -webkit-backdrop-filter: blur(4px) !important;
                 border-radius: 100px;
-                padding: 4px 9.058px;
-                gap: 6.794px;
-                font-size: 12px;
-                line-height: 19px;
+                min-height: 38px;
+                padding: 7px 13px;
+                gap: 8px;
+                font-size: 14px;
+                line-height: 22px;
+            }
+
+            .date-badge-icon {
+                width: 19px;
+                height: 19px;
             }
 
             body.light-mode .date-badge-box {
@@ -967,22 +980,29 @@
 
             .hero-participants.d-md-none {
                 margin-top: 0 !important;
+                gap: 7px !important;
             }
 
-            /* Larger participant avatars on mobile (28px, ~half overlapped) */
+            .hero-participants.d-md-none .fs-7 {
+                font-size: 14px;
+                line-height: 20px;
+            }
+
+            /* Keep the participant stack clearly visible on the photo. */
             .hero-participants.d-md-none .avatar-stack {
-                height: 30px;
-                min-width: 103px;
+                height: 36px;
+                min-width: 124px;
             }
 
             .hero-participants.d-md-none .avatar-item {
-                width: 28px;
-                height: 28px;
-                flex: 0 0 28px;
+                width: 34px;
+                height: 34px;
+                flex: 0 0 34px;
+                border-width: 2px;
             }
 
             .hero-participants.d-md-none .avatar-item + .avatar-item {
-                margin-left: -13px;
+                margin-left: -16px;
             }
 
             /* --- Action rail (Figma 390:50989): 34px pill, stretches to column --- */
@@ -1011,14 +1031,14 @@
                 object-fit: contain;
             }
 
-            /* --- Prize pill (Figma 390:50995): 198x47, trophy overflowing right --- */
+            /* Larger prize pill: readable at real mobile scale. */
             .prize-card-glass {
                 align-self: end;
-                margin-bottom: 16px;
-                width: 198px;
-                height: 47px;
-                min-height: 47px;
-                padding: 0 21px;
+                margin-bottom: 12px;
+                width: 240px;
+                height: 64px;
+                min-height: 64px;
+                padding: 0 26px;
                 border-radius: 37px;
                 flex-direction: row;
                 align-items: center;
@@ -1030,18 +1050,18 @@
 
             .prize-badge-icon {
                 position: absolute;
-                left: 168px;
+                left: 202px;
                 top: 50%;
                 transform: translateY(-50%);
-                width: 49.421px;
-                height: 57.622px;
+                width: 62px;
+                height: 72px;
                 margin: 0 !important;
                 filter: drop-shadow(0 5.767px 6.689px rgba(0, 0, 0, 0.25));
             }
 
             .prize-badge-icon img {
-                width: 49.421px !important;
-                height: 57.622px !important;
+                width: 62px !important;
+                height: 72px !important;
                 object-fit: contain;
             }
 
@@ -1049,10 +1069,9 @@
                 display: none !important;
             }
 
-            /* The wrapper is rtl, so flex-end packs [تومان][amount] against the LEFT edge
-               of the 137px box (Figma 386:46307), leaving the trophy side clear. */
+            /* The wrapper is rtl, so flex-end keeps the amount away from the trophy. */
             .prize-amount-wrapper {
-                width: 137px;
+                width: 170px;
                 flex-direction: row;
                 align-items: center;
                 justify-content: flex-end;
@@ -1060,8 +1079,8 @@
             }
 
             .prize-number {
-                font-size: 20px;
-                line-height: 30px;
+                font-size: 27px;
+                line-height: 38px;
                 font-weight: 700;
                 letter-spacing: 0;
                 background: linear-gradient(to right, #e3f071 0%, #b9cd07 100%);
@@ -1070,8 +1089,8 @@
             }
 
             body.light-mode .prize-number {
-                font-size: 20px;
-                line-height: 30px;
+                font-size: 27px;
+                line-height: 38px;
                 background: none;
                 -webkit-text-fill-color: #e3f071;
                 color: #e3f071;
@@ -1079,14 +1098,14 @@
 
             .prize-currency,
             body.light-mode .prize-currency {
-                flex: 0 0 14px;
-                width: 14px;
-                height: 28px;
+                flex: 0 0 18px;
+                width: 18px;
+                height: 34px;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-size: 11px;
-                line-height: 14px;
+                font-size: 13px;
+                line-height: 17px;
                 color: #ffffff;
             }
 
@@ -1096,26 +1115,36 @@
                 white-space: nowrap;
             }
 
-            /* --- CTA row (Figma 390:51000): centred, gap 8 --- */
+            /* --- CTA row: centred with enough separation for touch targets --- */
             .hero-info-footer {
                 justify-self: center;
+                max-width: 100%;
             }
 
             .hero-cta-row {
                 justify-content: center !important;
-                gap: 8px !important;
+                gap: 16px !important;
                 margin-bottom: 0 !important;
             }
 
-            /* Padding/colour already match Figma from the base rules; only the
-               44px fixed height is mobile-specific. */
+            /* Larger mobile touch target and label. */
             .btn-join-competition {
-                height: 44px;
+                min-width: 142px;
+                height: 54px;
+                padding: 12px 24px 12px 28px;
+                font-size: 17px;
+            }
+
+            .btn-join-competition img {
+                width: 22px;
+                height: 22px;
             }
 
             .btn-rules-tag {
                 border: none;
-                padding: 0 12px;
+                height: 44px;
+                padding: 0 16px;
+                font-size: 15px;
             }
 
             /* --- Stats bar (Figma 390:51003): 3 x 2, gap 16, no chrome --- */
@@ -1268,8 +1297,6 @@
         }
 
         @media (max-width: 576px) {
-            .map-modal-card { border-radius: 20px 20px 0 0; }
-            .map-modal-overlay { align-items: flex-end; padding: 0; }
             #mapContainer { height: 320px; }
         }
     </style>
@@ -1326,6 +1353,10 @@
                             <span class="competition-status-badge status-badge--finished">
                                 پایان یافته
                                 <span class="status-icon"><img src="{{ asset('assets/img/competition-status/finished.svg') }}" alt=""></span>
+                            </span>
+                        @elseif($competition->is_fake)
+                            <span class="competition-status-badge status-badge--break">
+                                غیررسمی
                             </span>
                         @elseif($statusNum == CompetitionStatus::IN_PROGRESS)
                             <span class="competition-status-badge status-badge--in-progress">
@@ -1406,7 +1437,11 @@
                             <path d="M0.666668 4.66667H11.3333M0.666668 4.66667V10.5335C0.666668 11.2802 0.666668 11.6534 0.811992 11.9386C0.939824 12.1895 1.14365 12.3937 1.39453 12.5215C1.67947 12.6667 2.05266 12.6667 2.79794 12.6667H9.20206C9.94734 12.6667 10.32 12.6667 10.6049 12.5215C10.8558 12.3937 11.0603 12.1895 11.1882 11.9386C11.3333 11.6537 11.3333 11.281 11.3333 10.5357V4.66667M0.666668 4.66667V4.13346C0.666668 3.38673 0.666668 3.01308 0.811992 2.72786C0.939824 2.47698 1.14365 2.27316 1.39453 2.14532C1.67975 2 2.05339 2 2.80013 2H3.33333M11.3333 4.66667V4.13127C11.3333 3.386 11.3333 3.0128 11.1882 2.72786C11.0603 2.47698 10.8558 2.27316 10.6049 2.14532C10.3197 2 9.94687 2 9.20013 2H8.66667M8.66667 0.666667V2M8.66667 2H3.33333M3.33333 0.666667V2" stroke="currentColor" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/>
                         </svg>
                         <span>
-                            {{ verta($competition->start_at)->format('d F') }} - {{ verta($competition->registration_deadline)->format('d F') }}
+                            @if($competition->is_fake || empty($competition->registration_deadline))
+                                {{ verta($competition->start_at)->format('d F') }}
+                            @else
+                                {{ verta($competition->start_at)->format('d F') }} - {{ verta($competition->registration_deadline)->format('d F') }}
+                            @endif
                         </span>
                     </div>
 
@@ -1431,7 +1466,9 @@
                 <!-- Footer part: CTA, Rules, Participants (desktop) -->
                 <div class="hero-info-footer">
                     <div class="hero-cta-row d-flex align-items-center justify-content-start gap-3 mb-3 flex-wrap">
-                        @if(!$competition->registrationDeadlinePassed() && $competition->status == 1 && $competition->remainingCapacity() > 0)
+                        @if($competition->is_fake)
+                            <button class="btn btn-secondary btn-lg rounded-pill px-4" disabled>مسابقه غیررسمی</button>
+                        @elseif(!$competition->registrationDeadlinePassed() && $competition->status == 1 && $competition->remainingCapacity() > 0)
                             @auth
                                 <button type="button" onclick="openJoinModal()" class="btn-join-competition">
                                     <img src="{{ asset('assets/img/icons/chequered-flag.png') }}" alt=""> ثبت نام
@@ -1501,7 +1538,7 @@
                         <img class="action-icon--dark" src="{{ asset('assets/img/share-icons/camera-dark.svg') }}" alt="" aria-hidden="true">
                         <img class="action-icon--light" src="{{ asset('assets/img/share-icons/camera-light.svg') }}" alt="" aria-hidden="true">
                     </a>
-                    @if($matches->count() > 0)
+                    @if(!empty($bracketTabView))
                         <a href="javascript:void(0)" class="action-btn" onclick="printBracket()" title="چاپ براکت">
                             <img class="action-icon--dark" src="{{ asset('assets/img/share-icons/printer-dark.svg') }}" alt="" aria-hidden="true">
                             <img class="action-icon--light" src="{{ asset('assets/img/share-icons/printer-light.svg') }}" alt="" aria-hidden="true">
@@ -1552,7 +1589,7 @@
                     </span>
                 </div>
                 <div class="trn-stat-item trn-stat-item--pad">
-                    <span class="trn-stat-val">{{ $competition->entry_price > 0 ? number_format($competition->entry_price) : 'رایگان' }}</span>
+                    <span class="trn-stat-val">{{ $competition->is_fake ? 'غیررسمی' : ($competition->entry_price > 0 ? number_format($competition->entry_price) : 'رایگان') }}</span>
                     <span class="trn-stat-lbl">
                         <img src="{{ asset('assets/img/icons/stat-tag.svg') }}" width="12" height="12" alt="">
                         ورودی
@@ -1587,6 +1624,12 @@
         </style>
     @endif
     <div class="container tournament-content-wrapper">
+        @if($competition->is_fake)
+            <div class="alert alert-info d-flex align-items-center gap-2 mb-3" style="background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); color: #93c5fd; border-radius: 12px; padding: 12px 16px;">
+                <i class="fas fa-info-circle fs-5"></i>
+                <span>این مسابقه به صورت <strong>غیررسمی</strong> برگزار می‌شود و امکان ثبت‌نام ندارد. شرکت‌کنندگان فقط توسط برگزارکننده تعیین می‌شوند.</span>
+            </div>
+        @endif
         @include('frontend.layouts.tournament')
         <div class="similar-competitions-tournoment">
             <div class="similar-competitions-tournoment__header">
@@ -1617,7 +1660,7 @@
 
 
 {{-- =================== COMPETITION JOIN MODAL =================== --}}
-@auth
+@if(auth()->check() && !$competition->is_fake)
 @php
     $quotaMeta   = $competition->retryChances();
     $quotaPrices = $quotaMeta ? array_values(array_map('intval', (array) json_decode($quotaMeta->value, true))) : [];
@@ -1831,7 +1874,7 @@
     </div>
 </div>
 @endif
-@endauth
+@endif
 
 <style>
 /* ===== Join Competition Button ===== */
@@ -2413,8 +2456,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
 }
 
 @media (max-width: 576px) {
-    .join-modal-card:not(.join-modal-card--quota) { border-radius: 20px 20px 0 0; }
-    .join-modal-overlay:not(:has(.join-modal-card--quota)) { align-items: flex-end; padding: 0; }
+    .join-modal-card:not(.join-modal-card--quota) { border-radius: 20px; }
     .join-price-number { font-size: 22px; }
 }
 </style>

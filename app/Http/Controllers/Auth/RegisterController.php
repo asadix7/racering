@@ -16,6 +16,7 @@ use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -245,10 +246,11 @@ class RegisterController extends Controller
             Auth::loginUsingId($user_collection->id);
 
             $message = " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست ";
-            if ($request->redirect) {
-                return redirect()->route($request->redirect)->with(['success' => $message]);
+            if ($user_collection->meta()->where('key', 'profile_wizard_required')->exists()) {
+                session(['profile_wizard_redirect' => $request->redirect]);
+                return redirect()->route('profile.wizard');
             }
-            return redirect()->route('onboarding.games')->with(['success' => $message]);
+            return $this->redirectAfterRegistration($request->redirect, $message);
         }
 
         if ($request->otp) {
@@ -276,16 +278,28 @@ class RegisterController extends Controller
             if ($request_for == OTPService::request_for_register) {
                 Auth::loginUsingId($user_collection->id);
                 $message = " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست ";
+                if ($user_collection->meta()->where('key', 'profile_wizard_required')->exists()) {
+                    session(['profile_wizard_redirect' => $request->redirect]);
+                    return redirect()->route('profile.wizard');
+                }
             } else {
                 return $this->redirectToPasswordResetForm($user_collection);
             }
-            $redirectUrl = request()->redirect; // Get the value of the 'redirect' query parameter
-            if ($redirectUrl){
-                return redirect()->route($redirectUrl)->with(['success' => $message]);
-
-            }
-            return redirect()->route('onboarding.games')->with(['success' => $message]);
+            return $this->redirectAfterRegistration($request->redirect, $message);
         }
+    }
+
+    private function redirectAfterRegistration(?string $redirectUrl, string $message)
+    {
+        if ($redirectUrl) {
+            if (Route::has($redirectUrl)) {
+                return redirect()->route($redirectUrl)->with(['success' => $message]);
+            }
+
+            return redirect()->to($redirectUrl)->with(['success' => $message]);
+        }
+
+        return redirect()->route('onboarding.games')->with(['success' => $message]);
     }
 
 

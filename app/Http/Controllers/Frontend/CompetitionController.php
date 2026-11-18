@@ -319,6 +319,9 @@ class CompetitionController extends Controller
         if (!$user) {
             return ['ok' => false, 'msg' => 'لطفا به حساب کاربری خود وارد شوید'];
         }
+        if ($competition->is_fake) {
+            return ['ok' => false, 'msg' => 'این مسابقه غیررسمی است و امکان ثبت‌نام ندارد'];
+        }
         if ($platformId === '' || mb_strlen($platformId) < 3 || mb_strlen($platformId) > 64) {
             return ['ok' => false, 'msg' => 'آی‌دی واردشده معتبر نیست'];
         }
@@ -365,10 +368,7 @@ class CompetitionController extends Controller
     private function creatEditRoute(Competition $competition)
     {
         $edit_route = "";
-        if (
-            auth()->id() == $competition->user_id
-            || isAdmin()
-        ) {
+        if (auth()->check() && $competition->caneEdit()) {
             $edit_route = route('dashboard.competitions.edit', $competition->id);
         }
         return  $edit_route;

@@ -38,6 +38,7 @@ Route::prefix('/notifications')->group(function () {
     Route::patch('/mark', ['as' => 'dashboard.notifications.mark', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@markAsRead']); // Mark Notifications as Read
     Route::post('/followRequestResponse', [NotificationController::class, 'followRequestResponse'])->name('dashboard.notifications.followRequestResponse'); // Accept or Deny Follow Request
     Route::post('/inviteResponse', ['as' => 'dashboard.notifications.inviteResponse', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@inviteResponse']); // Accept or Deny Invite Request
+    Route::post('/adminInviteResponse', ['as' => 'dashboard.notifications.adminInviteResponse', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@adminInviteResponse']); // Accept or Deny competition admin invite
 });
 
 Route::get('/wallet', [WalletController::class, 'myWallet'])->name('dashboard.wallet');

@@ -4,6 +4,7 @@ namespace App\Models\Competition;
 
 use App\Competition\CompetitionStrategyFactory;
 use App\Competition\Traits\CancellationAssets;
+use App\Enums\CompetitionAdminPermission;
 use App\Enums\CompetitionStatus;
 use App\Enums\FrozenAssetTypes;
 use App\Enums\SiteEarnTypesEnum;
@@ -58,6 +59,9 @@ class Competition extends Model {
     use Notifiable;
     use CancellationAssets;
 
+
+    /** @var array<int, CompetitionAdmin|null> */
+    private array $adminRecordCache = [];
 
     public const HOURS_BEFORE_ALLOW_CANSEL = 48;
     public const FIRST_STEP = 1;
@@ -380,12 +384,55 @@ class Competition extends Model {
 
     public function canSetMatchesResult()
     {
-        return $this->caneEdit();
+        return $this->canManage(CompetitionAdminPermission::SET_RESULT->value);
     }
 
+    /** can open the manage page (owner, site admin or an accepted competition admin) */
     public function caneEdit()
     {
-        return ($this->is_owner() || isAdmin());
+        return ($this->is_owner() || isAdmin() || $this->isCompetitionAdmin());
+    }
+
+    /** accepted competition-admin row of the current user (memoised per request) */
+    public function adminRecord(): ?CompetitionAdmin
+    {
+        $userId = auth()->id();
+        if (!$userId) {
+            return null;
+        }
+        if (!array_key_exists($userId, $this->adminRecordCache)) {
+            $this->adminRecordCache[$userId] = $this->competitionAdmins()
+                ->active()
+                ->where('user_id', $userId)
+                ->first();
+        }
+
+        return $this->adminRecordCache[$userId];
+    }
+
+    public function isCompetitionAdmin(): bool
+    {
+        return !is_null($this->adminRecord());
+    }
+
+    public function canManage(string $permission): bool
+    {
+        if ($this->is_owner() || isAdmin()) {
+            return true;
+        }
+
+        return (bool)$this->adminRecord()?->has($permission);
+    }
+
+    public function canManageAdmins(): bool
+    {
+        return $this->canManage(CompetitionAdminPermission::FULL->value);
+    }
+
+    /** Admin assignment is a Pro feature, even for users with full competition access. */
+    public function canUseAdminFeature(): bool
+    {
+        return $this->canManageAdmins() && (bool) auth()->user()?->isVIP();
     }
 
     public function isStarted()
@@ -419,6 +466,10 @@ class Competition extends Model {
 
     public function allowToPlayerRegister()
     {
+        if ($this->is_fake) {
+            return false;
+        }
+
         return ($this->canChangeStartTime()) && $this->hasCapacity();
     }
 
@@ -551,6 +602,9 @@ class Competition extends Model {
 
     public function purchasable()
     {
+        if ($this->is_fake) {
+            return false;
+        }
 
         return in_array($this->status, [CompetitionStatus::SIGNING_UP]) && $this->hasCapacity();
     }
@@ -631,10 +685,12 @@ class Competition extends Model {
 
         if (is_null($thumbnail) || is_null($thumbnail->media))
         {
-            $thumbnail = getImage($this->game()->gamePictures, 0, $size);
+            $game = $this->game();
+            $thumbnail = $game ? getImage($game->gamePictures, 0, $size) : null;
             if (empty($thumbnail))
             {
-                $thumbnail = Media::firstWhere(['id' => 'default-competitions']);
+                $defaultThumbnail = Media::firstWhere(['id' => 'default-competitions']);
+                $thumbnail = $defaultThumbnail ? $defaultThumbnail->url($size) : '/assets/img/default-hero.jpg';
             }
         } else
         {
@@ -836,6 +892,10 @@ class Competition extends Model {
     public function displayStatus()
     {
         $status = $this->status();
+        if ($this->is_fake && !in_array((int) $this->status, [\App\Enums\CompetitionStatus::FINISHED, \App\Enums\CompetitionStatus::CANCELED])) {
+            $status['name'] = 'غیررسمی';
+            return $status;
+        }
         if ((int) $this->status === \App\Enums\CompetitionStatus::SIGNING_UP) {
             if ($this->registrationDeadlinePassed()) {
                 $status['name'] = 'پایان مهلت ثبت‌نام';
@@ -987,12 +1047,16 @@ class Competition extends Model {
     //Competition Action's
     public function canCancelAction()
     {
+        if (!$this->canManage(CompetitionAdminPermission::CANCEL->value))
+        {
+            return false;
+        }
         if (isAdmin() || ($this->filledCapacity() == 0))
         {
             return true;
         }
         if (
-            $this->isEnd() || $this->isStarted() || !$this->is_owner() || !$this->checkDeadLineForCancel()
+            $this->isEnd() || $this->isStarted() || !$this->checkDeadLineForCancel()
         )
         {
             return false;
@@ -1009,6 +1073,10 @@ class Competition extends Model {
 
     public function participateAction($user, $quota = 1)
     {
+        if ($this->is_fake) {
+            throw new Exception("این مسابقه غیررسمی است و امکان ثبت‌نام ندارد.");
+        }
+
         // بررسی تعداد ثبت‌نام‌های قبلی
         $previous_participations = $this->participants()
             ->where('participant_type', $user->getMorphClass())

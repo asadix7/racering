@@ -46,6 +46,10 @@ protected ?User $user;
         // مسابقات تایید نشده توسط مدیریت قابل ثبت نام نیستند (درگاه پرداخت هم همین را بررسی می‌کند)
         abort_unless($competition->isVisible(), 404);
 
+        if ($competition->is_fake) {
+            throw new Exception("این مسابقه غیررسمی است و امکان ثبت‌نام ندارد.");
+        }
+
         $this->intiValidator($competition);
         $displayName= trim((string) $this->request->displayName);
         $currentName = $this->user->displayName;

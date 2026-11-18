@@ -405,7 +405,7 @@ trait MatchModelTrait
     public function hasUserParticipation($user_id = 0)
     {
         return(
-            $this->competition->is_owner() || isAdmin() || in_array($user_id, $this->getPlayerUserIDs())
+            $this->competition->caneEdit() || in_array($user_id, $this->getPlayerUserIDs())
         );
     }
 

@@ -94,6 +94,10 @@
                     <span>زنگ تفریح</span>
                     <i class="icon-close-circle"></i>
                 </div>
+            @elseif($competition->is_fake)
+                <div class="competition-card__status status--ended">
+                    <span>مسابقه غیررسمی</span>
+                </div>
             @elseif($cardStatus == CompetitionStatus::SIGNING_UP && $competition->registrationDeadlinePassed())
                 <div class="competition-card__status status--ended">
                     <span>پایان مهلت ثبت‌نام</span>

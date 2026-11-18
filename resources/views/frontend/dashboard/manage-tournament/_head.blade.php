@@ -8,6 +8,10 @@
         'announcements' => 'اطلاع رسانی',
         'settings'      => 'تنظیمات',
     ];
+    // competition admins only see the tabs their permissions cover
+    if (!$competition->canManage('gallery')) unset($mgtTabs['gallery']);
+    if (!$competition->canManage('description')) unset($mgtTabs['announcements']);
+    if (!$competition->canManage('full') && !$competition->canManage('description') && !$competition->canManage('postpone') && !$competition->canManage('entry_prizes')) unset($mgtTabs['settings']);
 @endphp
 
 <header class="mgt-head">
@@ -40,17 +44,17 @@
                 <img src="{{ asset('assets/img/mgt-chequered-flag.png') }}" alt="" width="20" height="20">
             </button>
         @endif
-        @if(!$competition->is_fake && $competition->isNotEnded() && !$competition->isCanceled())
+        @if(!$competition->is_fake && $competition->isNotEnded() && !$competition->isCanceled() && $competition->canManage('postpone'))
             <button id="postpone-button" type="button" class="mgt-btn mgt-btn--warning mgt-head__postpone" {{ !$competition->canUpdateStartAt() ? 'disabled' : '' }}>
                 تعویق مسابقه
             </button>
         @endif
-        @unless($competition->is_fake)
+        @if(!$competition->is_fake && $competition->canManage('start_end'))
             <button type="button" class="mgt-btn mgt-btn--success mgt-head__start" data-action="start" {{ !$competition->haveMatches() ? 'data-needs-draw=1' : '' }} onclick="actions(this)" {{-- stays clickable before the draw: the click explains it and takes the organizer to the draw tab --}}{{ !$competition->canChangeStartTime() ? 'disabled' : '' }}>
                 شروع مسابقه
                 <img src="{{ asset('assets/img/mgt-trophy.png') }}" alt="" width="20" height="20">
             </button>
-        @endunless
+        @endif
     </div>
 </header>
 

@@ -287,6 +287,7 @@
 		&--amber  { background: #F59E0B; }
 		&--pink   { background: #EC4899; }
 		&--grey   { background: var(--su-badge-bg); color: var(--more-color); }
+		&--purple { background: #7C3AED; } // competition admin (not the creator)
 	}
 
 	/* --- Admin review state (status cell / mobile card) ------------------ */

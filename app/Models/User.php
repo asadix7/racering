@@ -114,11 +114,13 @@ class User extends Authenticatable implements JWTSubject
     // Like Actions
     public function socials($onlySocials = true, $onlyFilled = false)
     {
-        $userSocials = collect($this->socials);
-        $options     = collect(json_decode(Options::firstWhere('key', 'socials')->value));
+        $userSocials = collect($this->socials ?? []);
+        $socialOptions = optional(Options::firstWhere('key', 'socials'))->value;
+        $options     = collect(json_decode($socialOptions ?: '[]'))
+            ->filter(fn ($option) => is_object($option) && !empty($option->id));
         if ($onlySocials) {
             $options = $options->filter(function ($option) {
-                return $option->type == 'social';
+                return ($option->type ?? 'social') == 'social';
             });
         }
         if ($onlyFilled) {
@@ -130,17 +132,17 @@ class User extends Authenticatable implements JWTSubject
         return $options->map(function ($option) use ($userSocials) {
             $data = [
                 'on'     => $option->id,
-                'name'   => $option->name,
-                'url'    => $option->url,
-                'icon'   => $option->icon,
-                'domain' => getDomain($option->url),
+                'name'   => $option->name ?? $option->id,
+                'url'    => $option->url ?? '',
+                'icon'   => $option->icon ?? '<i class="icon-link"></i>',
+                'domain' => getDomain($option->url ?? ''),
             ];
             $user = $userSocials->first(function ($social) use ($option) {
-                return $social['on'] == $option->id;
+                return is_array($social) && ($social['on'] ?? null) == $option->id;
             });
             if (!is_null($user)) {
-                $data['username']   = $user['username'];
-                $data['profileUrl'] = $option->url . $user['username'];
+                $data['username']   = $user['username'] ?? '';
+                $data['profileUrl'] = ($option->url ?? '') . ($user['username'] ?? '');
             }
             return $data;
         });
@@ -953,6 +955,8 @@ class User extends Authenticatable implements JWTSubject
         $user->meta()->create(['key' => "AllowChangeUserName", 'value' => true]);
         $user->meta()->create(['key' => "RegisterWithOTP", 'value' => true]);
         $user->meta()->create(['key' => "AllowChangePass", 'value' => true]);
+        $user->meta()->create(['key' => "profile_wizard_required", 'value' => true]);
+        $user->meta()->create(['key' => "new_registration_user", 'value' => true]);
 
         return $user;
     }
