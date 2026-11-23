@@ -4,6 +4,7 @@ namespace App\View\Components;
 
 use App\Competition\Traits\Match\GroupRanking;
 use App\Models\Competition\Competition;
+use App\Models\Enums\CompetitionStatus;
 use App\Services\WinnerRulesManager;
 use Illuminate\View\Component;
 
@@ -23,17 +24,16 @@ class TournamentAwardTab extends Component
 
         $rankedIds = $this->computeRankedParticipantIds();
 
-        $this->medals = $this->competition->medals()->with('participant.participant')
+        $this->medals = $this->competition->isEnd(CompetitionStatus::FINISHED)
+            ? $this->competition->medals()->with('participant.participant')
             ->get()
             ->sortBy(function ($medal) use ($rankedIds) {
                 return $rankedIds[$medal->participant_id] ?? PHP_INT_MAX;
             })
-            ->values();
+            ->values()
+            : collect([]);
 
-        $prizes       = $this->competition->prizes();
-        $this->awards = (is_null($prizes) || empty(json_decode($prizes->value)))
-            ? collect([])
-            : collect(json_decode($prizes->value, true));
+        $this->awards = collect($this->competition->normalizedPrizes());
     }
 
     /**

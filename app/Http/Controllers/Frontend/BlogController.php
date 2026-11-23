@@ -145,9 +145,9 @@ class BlogController extends Controller
                 $data['saved'] = true;
             }
         }
-        $thumbnail = str_contains($post->thumbnail()->url('lg-thumb'), "default-thumbnail") ?
-            getImage($post->postPictures, 0, $type = 'lg-thumb') :
-            $post->thumbnail()->url('lg-thumb');
+        $thumbnail = str_contains($post->thumbnail()->url('default-thumbnail'), "default-thumbnail") ?
+            getImage($post->postPictures, 0, $type = 'default-thumbnail') :
+            $post->thumbnail()->url('default-thumbnail');
         //  $post->thumbnail()->url('lg-thumb') sing
 
 

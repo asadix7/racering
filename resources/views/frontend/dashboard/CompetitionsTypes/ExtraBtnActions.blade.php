@@ -3,7 +3,7 @@
 use App\Competition\CompetitionStrategyFactory;
 
 ?>
-@if($competition->canManage('start_end'))
+@if($competition->canManage('draw'))
 
 
 

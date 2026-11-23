@@ -10,6 +10,7 @@ use App\Enums\FrozenAssetTypes;
 use App\Enums\SiteEarnTypesEnum;
 use App\Events\Competition\RegisterCompetition;
 use App\Events\Competition\SetMedalEvent;
+use App\Events\Match\SetMatchResult;
 use App\Models\City;
 use App\Models\Comment;
 use App\Models\Competition\Elimination\MatchesDeadLine;
@@ -432,7 +433,15 @@ class Competition extends Model {
     /** Admin assignment is a Pro feature, even for users with full competition access. */
     public function canUseAdminFeature(): bool
     {
-        return $this->canManageAdmins() && (bool) auth()->user()?->isVIP();
+        if (!$this->canManageAdmins()) {
+            return false;
+        }
+
+        $organizer = $this->user_id === auth()->id()
+            ? auth()->user()
+            : $this->user()->first();
+
+        return (bool) $organizer?->isVIP();
     }
 
     public function isStarted()
@@ -849,6 +858,21 @@ class Competition extends Model {
         return (optional($this->meta()->firstWhere(['key' => 'Prizes'])));
     }
 
+    /**
+     * Return prizes in rank order. Form submissions may contain sparse keys
+     * when an award input is removed; those keys must not become rank gaps.
+     */
+    public function normalizedPrizes(): array
+    {
+        $prizes = $this->prizes();
+        $decoded = $prizes ? json_decode($prizes->value, true) : [];
+
+        return collect(is_array($decoded) ? $decoded : [])
+            ->filter(fn ($prize) => (int) data_get($prize, 'amount', 0) > 0)
+            ->values()
+            ->all();
+    }
+
     public function coupons()
     {
         return $this->meta()->where('key', 'like', 'Coupon_%');
@@ -1159,8 +1183,11 @@ class Competition extends Model {
             $match->winner   = $match->host_id ?: $match->guest_id;
             $match->status   = \App\Enums\MatchStatus::FINISHED->value;
             $match->end_at   = now();
-            $match->start_at = $match->start_at ?: now();
+            $match->start_at = $match->start_at ?: $match->end_at;
             $match->save();
+            // A bye is a completed result too. Keep the same event-driven
+            // side effects as a result entered through the normal flow.
+            SetMatchResult::dispatch($this, $match);
             $count++;
         }
         return $count;
@@ -1178,6 +1205,11 @@ class Competition extends Model {
                 $q->whereNull('host_id')->orWhereNull('guest_id');
             })->get()
             ->each(function ($match) {
+                // autoResolveByes supplies a start time when none was set. Do not
+                // carry that synthetic time over to the reshuffled pairing.
+                if ($match->start_at && $match->end_at && Carbon::parse($match->start_at)->equalTo(Carbon::parse($match->end_at))) {
+                    $match->start_at = null;
+                }
                 $match->winner = null;
                 $match->status = \App\Enums\MatchStatus::SCHEDULE_PENDING->value;
                 $match->end_at = null;
@@ -1224,8 +1256,53 @@ class Competition extends Model {
         $this->save();
     }
 
+    public function isEliminationFinalMatch(\App\Models\Competition\Elimination\Matches $match): bool
+    {
+        if ($match->isFinal()) {
+            return true;
+        }
+
+        if ($match->is_third_place || $match->host_id === null || $match->guest_id === null) {
+            return false;
+        }
+
+        // Legacy draws may omit the final flag, including after a third-place match.
+        // A lone match in the latest step is a final only when the preceding
+        // bracket supplied two finalists (or the whole draw has two players).
+        $matches = $this->matches()->get();
+        if ((int) $match->step !== (int) $matches->max('step') || $matches->where('step', $match->step)->count() !== 1) {
+            return false;
+        }
+
+        return $matches->count() === 1
+            || $matches->where('step', (int) $match->step - 1)->count() >= 2
+            || $matches->contains(fn ($previous) => $previous->is_third_place && (int) $previous->step === (int) $match->step - 1);
+    }
+
     public function endAction()
     {
+        // An elimination tournament must not be finalized merely because a
+        // non-final step happens to have one winner (for example after a bye).
+        // Finalization creates placements, medals and wallet transactions, so
+        // it is only safe after the explicitly created final is complete.
+        if ($this->WhatTypeOfMatchingIs() === CompetitionStrategyFactory::EliminationMatches) {
+            $finalMatches = $this->matches()->get()->filter(fn ($match) => $this->isEliminationFinalMatch($match));
+            $lastMatchStep = $this->matches()->max('step');
+
+            // A stale is_final flag must not be enough to finalize the
+            // competition. The final must belong to the latest generated
+            // step, and every match must already have a result. Otherwise
+            // awards can be recorded while later rounds still remain.
+            if (
+                $finalMatches->isEmpty()
+                || $finalMatches->contains(fn ($match) => $match->end_at === null)
+                || (int) $finalMatches->max('step') !== (int) $lastMatchStep
+                || $this->matches()->whereNull('end_at')->exists()
+            ) {
+                return false;
+            }
+        }
+
         DB::transaction(function () {
 
             $this->setRanks();
@@ -1247,34 +1324,34 @@ class Competition extends Model {
 
     public function placementCalculator()
     {
-        //Placements Calculator
-        $placements = collect();
-        $thirdMatch = null;
         $participants = $this->participants()->get();
-        foreach ($participants as $participant)
-        {
-            if ($thirdMatch = $participant->matches->where('is_third_place',1)->first()){
-                if ($thirdMatch->winner())
-                {
-                    $thirdMatch->winner()->update(['placement' => 3]);
-                    Participant::where('id', $thirdMatch->loser()['participant_id'])->first()->update(['placement' => 4]);
-                    continue;
+        $thirdMatch = $this->matches()->where('is_third_place', 1)->whereNotNull('end_at')->first();
+        $thirdWinner = $thirdMatch ? $thirdMatch->winner() : null;
+        $thirdLoser = $thirdMatch ? $thirdMatch->loser() : null;
+        $reserved = [];
 
+        if ($thirdWinner instanceof Participant && isset($thirdLoser['participant_id'])) {
+            $reserved = [$thirdWinner->id => 3, $thirdLoser['participant_id'] => 4];
+            foreach ($reserved as $participantId => $rank) {
+                if ($participant = $participants->firstWhere('id', $participantId)) {
+                    $participant->placement = $rank;
+                    $participant->save();
                 }
             }
-            $placements->push([
+        }
+
+        $placements = $participants->reject(fn ($participant) => isset($reserved[$participant->id]))
+            ->map(fn ($participant) => [
                 'id' => $participant->id,
                 'placementValue' => $participant->countWins(),
-            ]);
-        }
-        $placements = $placements->sortByDesc('placementValue');
+            ])->sortByDesc('placementValue');
 
         $placementIndex = 1;
         foreach ($placements as $placement)
         {
-            if ($thirdMatch and (in_array($placementIndex,[3,4]))){
-                continue;
-                }
+            while (in_array($placementIndex, $reserved, true)) {
+                $placementIndex++;
+            }
             $participant = $participants->firstWhere('id', '=', $placement['id']);
             $participant->placement = $placementIndex;
             $participant->save();
@@ -1383,9 +1460,7 @@ class Competition extends Model {
         $prizes = $this->prizes();
 
         // استخراج تعداد جوایز و تبدیل آن به اندیس‌ها
-        $decodedPrizes = (!is_null($prizes) && !empty(json_decode($prizes->value)))
-            ? json_decode($prizes->value, true)
-            : [];
+        $decodedPrizes = $this->normalizedPrizes();
 
         // اگر تعداد جوایز کمتر از ۳ بود، حداقل ۳ نفر را در نظر بگیریم
         $indexes = collect(array_keys($decodedPrizes));
@@ -1659,7 +1734,8 @@ class Competition extends Model {
             try
             {
                 // 1. گرفتن بازی‌های دو طرف خالی و دو طرف پر
-                $nullMatches = $this->getBothSideNull();
+                $nullMatches = $this->getBothSideNull()
+                    ->whereNull('end_at');
                 if ($nullMatches->isEmpty())
                 {
                     return true;
@@ -1668,6 +1744,7 @@ class Competition extends Model {
                 $filledMatches = $this->matches()
                     ->whereNotNull('host_id')
                     ->whereNotNull('guest_id')
+                    ->whereNull('end_at')
                     ->take($nullMatches->count())
                     ->get();
 
@@ -1730,7 +1807,7 @@ class Competition extends Model {
         return $this->matches()
             ->whereNull('host_id')
             ->whereNull('guest_id')
-            ->where('step', 1)// Focus on first step matches
+            ->where('step', $this->currentStep())
             ->get();
     }
 

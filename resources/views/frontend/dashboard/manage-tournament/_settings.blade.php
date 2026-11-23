@@ -10,7 +10,8 @@
     $calendar  = $ico('ct-calendar-2.svg');
     // TinyMCE-era content is HTML; the Figma field is a plain textarea → edit it as text, saved back as <p> on submit
     $asText    = fn ($html) => trim(html_entity_decode(strip_tags(preg_replace(['~<br\s*/?>~i', '~</p>\s*~i'], ["\n", "\n\n"], (string) $html)), ENT_QUOTES, 'UTF-8'));
-    $canEditStart = (!$competition->isStarted() && !$competition->isHaveParticipant() && $competition->canManage('full')) || $isAdmin;
+    $canEditStart = !$competition->isStarted() && ((!$competition->isHaveParticipant() && $competition->canManage('full')) || $isAdmin);
+    $canEditDeadline = !$competition->isStarted();
     $winnerRules  = optional($competition->meta()->firstWhere(['key' => 'winnerRules']))->value;
     $winnerRules  = $winnerRules ? json_decode($winnerRules) : null;
     $priority     = old('priority', ($winnerRules && ($winnerRules->face_to_face_game ?? 2) == 1) ? 'face_to_face_game' : 'goal_difference');
@@ -197,11 +198,18 @@
                 </label>
                 <label class="ct-field">
                     <span class="ct-field__label">مهلت ثبت نام</span>
-                    <span class="ct-select">
-                        <input type="text" id="mgt-deadline" readonly placeholder="مهلت ثبت نام را انتخاب کنید" autocomplete="off" data-alt="registration_deadline">
-                        <span class="dl-ico" style="--s:24px;--ico:url('{{ $calendar }}')"></span>
-                    </span>
-                    <input type="hidden" name="registration_deadline" value="{{ old('registration_deadline', $competition->registration_deadline ? verta($competition->registration_deadline)->timestamp : '') }}">
+                    @if($canEditDeadline)
+                        <span class="ct-select">
+                            <input type="text" id="mgt-deadline" readonly placeholder="مهلت ثبت نام را انتخاب کنید" autocomplete="off" data-alt="registration_deadline">
+                            <span class="dl-ico" style="--s:24px;--ico:url('{{ $calendar }}')"></span>
+                        </span>
+                        <input type="hidden" name="registration_deadline" value="{{ old('registration_deadline', $competition->registration_deadline ? verta($competition->registration_deadline)->timestamp : '') }}">
+                    @else
+                        <span class="ct-select is-disabled">
+                            <input type="text" readonly disabled value="{{ $competition->registration_deadline ? convert2persian(verta($competition->registration_deadline)->format('H:i Y/m/d')) : 'ثبت‌نام بسته شده است' }}">
+                            <span class="dl-ico" style="--s:24px;--ico:url('{{ $calendar }}')"></span>
+                        </span>
+                    @endif
                 </label>
             </div>
         </div>

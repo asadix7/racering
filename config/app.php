@@ -133,7 +133,7 @@ return [
         'games' => [
             'disk'        => 'public',
             'storeIn'     => 'games',
-            'validMimes'  => ['jpg',"JPG", 'jpeg', 'png', 'mp4', 'mp3', 'avi', 'mkv', 'mov'],
+            'validMimes'  => ['jpg', "JPG", 'jpeg', 'png', 'webp', 'mp4', 'mp3', 'avi', 'mkv', 'mov'],
             'maxFiles'    => 20,
             'maxFileSize' => 20480,
             'cropSizes'   => [
@@ -162,7 +162,7 @@ return [
         'blogPosts' => [
             'disk'        => 'public',
             'storeIn'     => 'blog',
-            'validMimes'  => ['jpg', 'jpeg', 'png', 'mp4', 'mp3', 'avi', 'mkv', 'mov'],
+            'validMimes'  => ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mp3', 'avi', 'mkv', 'mov'],
             'maxFiles'    => 20,
             'maxFileSize' => 20480,
             'cropSizes'   => [

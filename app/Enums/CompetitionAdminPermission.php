@@ -9,6 +9,7 @@ enum CompetitionAdminPermission: string
     case SET_RESULT   = 'set_result';
     case DESCRIPTION  = 'description';
     case START_END    = 'start_end';
+    case DRAW         = 'draw';
     case POSTPONE     = 'postpone';
     case CANCEL       = 'cancel';
     case GALLERY      = 'gallery';
@@ -27,6 +28,7 @@ enum CompetitionAdminPermission: string
             self::SET_RESULT   => 'تعیین نتایج',
             self::DESCRIPTION  => 'توضیحات',
             self::START_END    => 'شروع و پایان مسابقات',
+            self::DRAW         => 'قرعه‌کشی و گروه‌بندی',
             self::POSTPONE     => 'تعویق مسابقات',
             self::CANCEL       => 'لغو مسابقات',
             self::GALLERY      => 'گالری مسابقات',

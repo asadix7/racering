@@ -128,7 +128,10 @@ class Participant extends Model
             'key'          => 'Prizes',
         ]);
         if (!is_null($prizes)) {
-            $prizes = json_decode($prizes->value, true);
+            $prizes = collect(json_decode($prizes->value, true) ?: [])
+                ->filter(fn ($prize) => (int) data_get($prize, 'amount', 0) > 0)
+                ->values()
+                ->all();
 
             $prize = @$prizes[$this->placement - 1];
             if (is_null($prize)) {

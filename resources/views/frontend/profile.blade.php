@@ -328,6 +328,7 @@
                                 <div class="row p28">
                                     @if(($userParticipations = $user->participatedCompetitions)->isNotEmpty())
                                         @foreach($userParticipations as $competition)
+                                            @php($creator = $competition->creator())
                                             <div class="col-xl-6 col-lg-8 col-md-12 col-24">
                                                 <div class="competitions-item competitions-item--@@games-modifier">
                                                     <a href="{{$competition->url()}}">
@@ -339,8 +340,9 @@
                                                         <div class="competitions-item__shadow">
 
                                                             <div class="competitions-item__title">
-                                                                <img src="{{$competition->creator()->avatar()}}"
-                                                                     alt="">
+                                                                <img src="{{ $creator ? $creator->avatar() : asset('assets/img/default.jpg') }}"
+                                                                     onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}';"
+                                                                     alt="{{ $creator ? $creator->displayName(false) : '' }}">
                                                                 <div>
                                                                     <h3><a href="{{$competition->url()}}">{{ $competition->title }}</a></h3>
                                                                     <span>{{ $competition->slug }}</span>
@@ -453,6 +455,7 @@
                                 <div class="row p28">
                                     @if(($userCompetitions = $user->competitions)->isNotEmpty())
                                         @foreach($userCompetitions as $competition)
+                                            @php($creator = $competition->creator())
                                             <div class="col-xl-6 col-lg-8 col-md-12 col-24">
                                                 <div class="competitions-item competitions-item--@@games-modifier">
                                                     <a href="{{$competition->url()}}">
@@ -464,8 +467,9 @@
                                                         <div class="competitions-item__shadow">
 
                                                             <div class="competitions-item__title">
-                                                                <img src="{{$competition->creator()->avatar()}}"
-                                                                     alt="">
+                                                                <img src="{{ $creator ? $creator->avatar() : asset('assets/img/default.jpg') }}"
+                                                                     onerror="this.onerror=null;this.src='{{ asset('assets/img/default.jpg') }}';"
+                                                                     alt="{{ $creator ? $creator->displayName(false) : '' }}">
                                                                 <div>
                                                                     <h3><a href="{{$competition->url()}}">{{ $competition->title }}</a></h3>
                                                                     <span>{{ $competition->slug }}</span>

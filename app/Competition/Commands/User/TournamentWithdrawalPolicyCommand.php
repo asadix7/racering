@@ -69,13 +69,13 @@ class TournamentWithdrawalPolicyCommand implements Command
 
     protected function withDrawBeforeStart($competition, $participants)
     {
-        $competition_id = $competition->id;
-
-
+        // Check before deleting the participant: foreign keys can delete their
+        // matches along with them, hiding an already existing draw.
+        $hadDraw = $competition->matches()->exists();
 
         $this->refundRegistrationFee($this->user, $competition);
         $this->cancelParticipant($participants);
-        $this->ManageShuffleCompetition($competition);
+        $this->ManageShuffleCompetition($competition, $hadDraw);
     }
 
 
@@ -98,9 +98,9 @@ class TournamentWithdrawalPolicyCommand implements Command
     }
 
 
-    private function ManageShuffleCompetition(Competition $competition)
+    private function ManageShuffleCompetition(Competition $competition, bool $hadDraw)
     {
-        if ($competition->canShuffle()) {
+        if ($hadDraw && $competition->canShuffle()) {
             switch ($competition->type) {
                 case CompetitionStrategyFactory::LEAGUE_TYPE_NUMBER:
                     $ShuffleCompetitionCommand = app()->make(DrawLeagueCompetitionCommand::class);

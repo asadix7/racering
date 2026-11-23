@@ -4,7 +4,7 @@
 <div class="mgt-mtable" data-mgt-mtable>
     @if($filter)
         <div class="mgt-filter" role="tablist" aria-label="فیلتر وضعیت مسابقات">
-            @foreach(['all' => 'همه', 'ended' => 'پایان یافته', 'running' => 'در حال برگزاری', 'pending' => 'منتظر تعیین زمان'] as $key => $text)
+            @foreach(['all' => 'همه', 'running' => 'در حال برگزاری', 'schedule_pending' => 'در انتظار تعیین زمان', 'result_pending' => 'در انتظار ثبت نتیجه', 'ended' => 'پایان یافته'] as $key => $text)
                 <button type="button" class="mgt-filter__item{{ $key === 'all' ? ' is-active' : '' }}" data-mgt-filter="{{ $key }}">{{ $text }}</button>
             @endforeach
         </div>
@@ -19,7 +19,7 @@
     @forelse($matches as $match)
         @include('frontend.dashboard.CompetitionsTypes.Matches._row')
     @empty
-        <p class="mgt-empty mgt-mtable__empty">مسابقه ای وجود ندارد</p>
+        <p class="mgt-empty mgt-mtable__empty" hidden>مسابقه ای وجود ندارد</p>
     @endforelse
     <div class="dl-pager mgt-pager" data-mgt-pager></div>
 </div>

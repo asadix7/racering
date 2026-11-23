@@ -45,13 +45,15 @@ class CompetitionAnnouncements extends Notification
      */
     public function via($notifiable)
     {
-        if (($this->shouldSendSms) && $this->senderAllowsSms()) {
-            $Channels[] = SmsChannel::class;
-        } else {
-            $Channels = ['database'];
+        // Always persist the announcement. SMS is an additional delivery
+        // channel and must not replace the in-app notification.
+        $channels = ['database'];
+
+        if ($this->shouldSendSms && $this->senderAllowsSms()) {
+            $channels[] = SmsChannel::class;
         }
 
-        return $Channels;
+        return $channels;
     }
 
     /**

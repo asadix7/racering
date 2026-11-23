@@ -94,9 +94,18 @@ class Validator
             'slug'          => ['nullable', 'string', 'max:255'],
             'awards.*'      => ['nullable', 'integer'],
             'want_send_sms' => ['nullable', 'boolean'],
-            'start_at'      => [!$competition->isStarted() ? 'required' : 'nullable', 'integer', new CompetitionTime($competition), new AfterNow('ساعت و تاریخ شروع مسابقه'),
+            // The start field is disabled once the competition has started. In that
+            // case it is not submitted, so an existing start time must not become
+            // required again while updating unrelated settings.
+            'start_at'      => [$competition->start_at && !$this->request->has('start_at') ? 'nullable' : (!$competition->isStarted() ? 'required' : 'nullable'), 'integer', new CompetitionTime($competition), new AfterNow('ساعت و تاریخ شروع مسابقه'),
             ],
-            'registration_deadline' => ['nullable', 'integer', new AfterNow('ساعت و تاریخ مهلت ثبت‌نام'), function ($attribute, $value, $fail) {
+            'registration_deadline' => ['nullable', 'integer', new AfterNow('ساعت و تاریخ مهلت ثبت‌نام'), function ($attribute, $value, $fail) use ($competition) {
+                // Once a competition has started, its start time is no longer part of
+                // the edit form. Do not compare a still-open registration deadline
+                // with that historical start time and reject unrelated edits.
+                if ($competition->isStarted()) {
+                    return;
+                }
                 $start = $this->request->get('start_at');
                 if ($start && (int) $value > (int) $start) {
                     $fail('مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');

@@ -315,7 +315,10 @@ protected Options $options;
                 $input[$key] = $group[$key];
             }
         }
-        request()->session()->flashInput(array_filter($input, fn ($v) => !is_null($v)));
+        request()->session()->flashInput(array_merge(
+            array_filter($input, fn ($v) => !is_null($v)),
+            request()->session()->getOldInput()
+        ));
 
         return $this->createCustomCompetitions($this->competitionService->competitionTypesToSlug($competition->type), $competition);
     }
@@ -357,7 +360,7 @@ protected Options $options;
         try {
             $competition = $competitionService->storeCompetition(array_merge($request->validated(),['is_fake'=>$request->is_fake]), $this->user);
         } catch (\Exception $exception) {
-            return Redirect::back()->withErrors([$exception->getMessage()]);
+            return Redirect::back()->withInput()->withErrors([$exception->getMessage()]);
         }
         return Redirect::route('dashboard.competitions.edit', $competition->id);
     }
@@ -826,9 +829,9 @@ protected Options $options;
         'add-match'           => 'set_result',
         'start'               => 'start_end',
         'new-step'            => 'start_end',
-        'shuffle'             => 'start_end',
-        'makeGroups'          => 'start_end',
-        'drawLeague'          => 'start_end',
+        'shuffle'             => 'draw',
+        'makeGroups'          => 'draw',
+        'drawLeague'          => 'draw',
         'showMatches'         => 'any',
         'cancel'              => 'cancel',
         'upload-media'        => 'gallery',

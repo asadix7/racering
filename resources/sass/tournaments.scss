@@ -493,19 +493,33 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        width: 32px;
+        min-width: 32px;
         height: 32px;
-        padding: 0;
+        padding: 0 4px;
         border: 0;
         border-radius: 8px;
         background: transparent;
         color: #F10039;
         cursor: pointer;
+        gap: 3px;
 
         i {
             font-size: 16px;
             line-height: 1;
         }
+    }
+
+    &__followers-count {
+        margin-right: 3px;
+        display: inline-flex;
+        align-items: center;
+        direction: rtl;
+        font-size: 11px;
+        font-weight: 450;
+        line-height: 18px;
+        white-space: nowrap;
+        color: var(--trn-subtle);
+        color: var(--text-primary);
     }
 
     &__game {
@@ -764,7 +778,10 @@ body.light-mode .trn-page .app-page-nav .app-page-link {
     }
 
     .trn-container {
-        padding: 73px 16px 0;
+        // The fixed mobile header is taller for guests (search + login actions).
+        // Keep the hero title/status row clear of it on the first paint as well;
+        // relying on the guest-mode class would allow a brief overlap before JS runs.
+        padding: 88px 16px 0;
     }
 
     .trn-head {

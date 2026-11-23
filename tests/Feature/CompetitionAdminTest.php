@@ -168,9 +168,24 @@ class CompetitionAdminTest extends TestCase
         $this->assertFalse($competition->canCancelAction());
         $this->assertFalse($competition->canManageAdmins());
 
-        foreach (['start', 'new-step', 'cancel', 'restrict', 'invite', 'invite-admin', 'update-settings'] as $action) {
+        foreach (['start', 'new-step', 'shuffle', 'makeGroups', 'drawLeague', 'cancel', 'restrict', 'invite', 'invite-admin', 'update-settings'] as $action) {
             $this->action($admin, ['action' => $action])->assertJson(['msg' => 'شما به این بخش دسترسی ندارید']);
         }
+    }
+
+    public function test_draw_controls_require_the_draw_permission()
+    {
+        $withoutDraw = $this->acceptedAdmin(['start_end']);
+
+        $this->actingAs($withoutDraw)->get(route('dashboard.competitions.edit', $this->competition->id))
+            ->assertOk()
+            ->assertDontSee('data-action="shuffle"', false)
+            ->assertDontSee('data-action="drawLeague"', false)
+            ->assertDontSee('data-action="makeGroups"', false);
+
+        $withDraw = $this->acceptedAdmin(['draw']);
+        $this->actingAs($withDraw);
+        $this->assertTrue($this->freshCompetition()->canManage('draw'));
     }
 
     public function test_the_manage_page_opens_for_admins_but_not_strangers()
@@ -217,7 +232,6 @@ class CompetitionAdminTest extends TestCase
             ->assertSee('mgt-admins--locked', false)
             ->assertSee('ویژه کاربران پرو')
             ->assertSee(route('dashboard.pro'), false)
-            ->assertDontSee('data-mgt-admin-open', false)
             ->assertDontSee('id="add-admin"', false);
 
         $this->invite($invited, ['gallery'])

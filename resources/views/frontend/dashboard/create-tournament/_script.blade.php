@@ -21,6 +21,16 @@
         const esc = (s) => $('<div>').text(s == null ? '' : String(s)).html();
         const toast = (type, msg) => (typeof showDashToast === 'function' ? showDashToast(type, msg) : alert(msg));
 
+        // Older drafts and submissions contain HTML; the new form uses plain textareas.
+        [['#ct-description', '_description_text'], ['#ct-rules', '_rules_text']].forEach(([selector, original]) => {
+            const $field = $(selector);
+            const value = $field.val();
+            if ($form.find(`[name=${original}]`).val() || !/<\/?[a-z][\s\S]*>/i.test(value)) return;
+            const container = document.createElement('div');
+            container.innerHTML = value.replace(/<br\s*\/?\s*>/gi, '\n').replace(/<\/(p|div|li|h[1-6])\s*>/gi, '\n\n');
+            $field.val(container.textContent.replace(/\n+$/, ''));
+        });
+
         // ── Steps ─────────────────────────────────────────────
         function showStep(step) {
             current = step;
@@ -43,7 +53,7 @@
             $form.find('[data-ct-next-icon]').attr('src', isReview ? icons.rocket : icons.next);
 
             if (isReview) buildSummary();
-            if (map && step === last - 1) setTimeout(() => map.map.invalidateSize(), 50);
+            if (step === last - 1) initMap();
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
 
@@ -385,6 +395,8 @@
         }
         function submit(publish) {
             $('#set_draft_type').val(publish ? '1' : '0');
+            $form.find('[name=_description_text]').val($('#ct-description').val());
+            $form.find('[name=_rules_text]').val($('#ct-rules').val());
             ['#ct-description', '#ct-rules'].forEach((id) => $(id).val(textToHtml($(id).val())));
             $form.find('[data-ct-publish], [data-ct-draft], [data-ct-next]').prop('disabled', true);
             $form[0].submit();
@@ -421,6 +433,13 @@
             window.location.href = this.href;
         });
 
-        showStep(first);
+        const errorFields = $form.data('error-fields') || [];
+        const locationFields = ['address', 'province', 'city', 'latitude', 'longitude', 'is_presence', 'have_restrictions', 'restric_province', 'restric_city', 'min_age', 'max_age', 'ranking_from', 'ranking_to', 'gender'];
+        const settingsFields = ['game_id', 'entry_price', 'start_at', 'registration_deadline', 'platforms'];
+        const infoFields = ['title', 'slug', 'description', 'rules', 'capacity', 'count_of_group', 'count_of_each_group_members', 'count_of_each_group_goNext', 'elimination_mode'];
+        const hasError = (fields) => errorFields.some((field) => fields.includes(field.split('.')[0]));
+        const errorStep = hasError(infoFields) ? first : hasError(settingsFields) ? first + 1 :
+            hasError(locationFields) ? last - 1 : hasError(['awards', 'retryChances', 'hasRetryChances']) ? first + 2 : last;
+        showStep(errorFields.length ? errorStep : first);
     });
 </script>

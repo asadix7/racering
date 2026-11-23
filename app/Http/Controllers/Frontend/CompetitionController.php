@@ -147,7 +147,9 @@ class CompetitionController extends Controller
             });
         }
 
-        return $presentable;
+        return $presentable->withCount([
+            'likes as followers_count' => fn ($query) => $query->where('action', 'follow'),
+        ]);
     }
 
     private function getCompetition($whereQuery)
@@ -242,9 +244,20 @@ class CompetitionController extends Controller
         $commentsActivate = Options::firstWhere('key', 'commentsActivate');
         $user = auth()->user();
         $giftWallet = $userWallet = 0;
+        $needsGameIdView = false;
+        $needsNameView = false;
+        $mapLat = 35.6892;
+        $mapLng = 51.3890;
         if($user){
             [$userWallet ,$giftWallet ] =   $this->getTotalWalletsBalance($user);
+            $needsGameIdView = $user->dontHaveGameAccount($competition);
+            $needsNameView = !filled($user->displayName) || $user->displayName == 'کاربرمهمان';
 
+        }
+        if (!$competition->is_online) {
+            $location = $competition->getLocation();
+            $mapLat = !empty($location['latitude']) ? $location['latitude'] : $mapLat;
+            $mapLng = !empty($location['longitude']) ? $location['longitude'] : $mapLng;
         }
         $walletBalance =    $giftWallet +$userWallet ;
 
@@ -259,6 +272,10 @@ class CompetitionController extends Controller
             'userWallet'   => $userWallet,
             'walletBalance'   => $walletBalance,
             'giftWallet'   => $giftWallet,
+            'needsGameIdView' => $needsGameIdView,
+            'needsNameView' => $needsNameView,
+            'mapLat' => $mapLat,
+            'mapLng' => $mapLng,
             'canPayedWithWallet'   => $this->canPayedWithWallet($competition, $walletBalance, $userWallet),
             'edit_route'      => $edit_route,
             'likes'           => $likes,
@@ -290,6 +307,15 @@ class CompetitionController extends Controller
             'rankingTabView' => $rankingTabView,
 
         ]);
+    }
+
+    // Legacy lowercase short links such as /t/at1239 should render the
+    // tournament directly instead of being treated as a slug.
+    public function singleById($id)
+    {
+        $competition = $this->getCompetition(['id' => $id]);
+
+        return $this->single($competition->slug);
     }
 
     public function actionHandler($id, Request $request)

@@ -130,57 +130,118 @@ class CompetitionController extends Controller
     /** list of [label, current, proposed] for the fields the revision would change */
     private function describeRevision(Competition $competition, $revision): array
     {
-        $labels = [
-            'title'                 => 'عنوان',
-            'description'           => 'توضیحات',
-            'rules'                 => 'قوانین',
-            'capacity'              => 'ظرفیت',
-            'entry_price'           => 'هزینه ورودی',
-            'start_at'              => 'زمان شروع',
-            'registration_deadline' => 'مهلت ثبت نام',
-            'is_public'             => 'نوع دسترسی',
-            'is_online'             => 'آنلاین / حضوری',
-            'want_send_sms'         => 'ارسال پیامک',
-            'third_place'           => 'رده سوم',
-            'chances'               => 'شانس مجدد',
-        ];
+        $restriction = $competition->restrictions()->first();
+        $prizes = json_decode(optional($competition->prizes())->value ?: '[]', true) ?: [];
+        $chances = json_decode(optional($competition->retryChances())->value ?: '[]', true) ?: [];
+        $group = app(\App\Services\CompetitionService::class)->getDependencies()->getWinnerRulesManager()->getGroupCompetitionData($competition);
+        $group = (array) $group;
+        $meta = $competition->meta()->whereIn('key', ['latitude', 'longitude', 'winnerRules'])->pluck('value', 'key');
+        $winnerRules = json_decode($meta['winnerRules'] ?? '{}', true) ?: [];
+        $restrictionFields = ['province', 'city', 'gender', 'min_age', 'max_age', 'ranking_from', 'ranking_to'];
+        $hasRestrictions = collect($restrictionFields)->contains(fn ($field) => !empty($restriction->$field));
         $current = [
-            'title'                 => $competition->title,
-            'description'           => $competition->content,
-            'rules'                 => $competition->rules(),
-            'capacity'              => $competition->capacity,
-            'entry_price'           => $competition->entry_price,
-            'start_at'              => $competition->start_at ? verta($competition->start_at)->format('Y/m/d H:i') : null,
-            'registration_deadline' => $competition->registration_deadline ? verta($competition->registration_deadline)->format('Y/m/d H:i') : null,
-            'is_public'             => $competition->is_public,
-            'is_online'             => $competition->is_online,
-            'want_send_sms'         => $competition->want_send_sms,
-            'third_place'           => $competition->third_place,
-            'chances'               => optional($competition->retryChances())->value,
+            'title' => $competition->title, 'slug' => $competition->slug,
+            'description' => $competition->content, 'rules' => $competition->rules(),
+            'game_id' => $competition->game_id, 'game_type' => $competition->type,
+            'capacity' => $competition->capacity, 'entry_price' => $competition->entry_price,
+            'start_at' => $competition->start_at ? \Carbon\Carbon::parse($competition->start_at)->timestamp : null,
+            'registration_deadline' => $competition->registration_deadline ? \Carbon\Carbon::parse($competition->registration_deadline)->timestamp : null,
+            'is_private' => !$competition->is_public, 'is_presence' => !$competition->is_online,
+            'want_send_sms' => $competition->want_send_sms, 'third_place' => $competition->third_place,
+            'is_fake' => $competition->is_fake, 'elimination_mode' => $competition->elimination_mode,
+            'address' => $competition->address, 'province' => $competition->province_id, 'city' => $competition->city_id,
+            'latitude' => $meta['latitude'] ?? null, 'longitude' => $meta['longitude'] ?? null,
+            'platforms' => $competition->consoles()->pluck('consoles.id')->all(),
+            'awards' => array_map(fn ($prize) => is_array($prize) ? ($prize['amount'] ?? null) : $prize, $prizes),
+            'hasRetryChances' => !empty($chances), 'retryChances' => $chances,
+            'have_restrictions' => $hasRestrictions,
+            'restric_province' => $restriction->province ?? null, 'restric_city' => $restriction->city ?? null,
+            'gender' => $restriction->gender ?? 0, 'min_age' => $restriction->min_age ?? null,
+            'max_age' => $restriction->max_age ?? null, 'ranking_from' => $restriction->ranking_from ?? null,
+            'ranking_to' => $restriction->ranking_to ?? null,
+            'count_of_group' => $group['count_of_group'] ?? null,
+            'count_of_each_group_members' => $group['count_of_each_group_members'] ?? null,
+            'count_of_each_group_goNext' => $group['count_of_each_group_goNext'] ?? null,
+            'goal_difference' => $winnerRules['goal_difference'] ?? null,
+            'face_to_face_game' => $winnerRules['face_to_face_game'] ?? null,
         ];
-
+        $labels = [
+            'title' => 'عنوان', 'slug' => 'آدرس مسابقه', 'description' => 'توضیحات', 'rules' => 'قوانین',
+            'game_id' => 'بازی', 'game_type' => 'نوع مسابقه', 'capacity' => 'ظرفیت', 'entry_price' => 'هزینه ورودی',
+            'start_at' => 'زمان شروع', 'registration_deadline' => 'مهلت ثبت‌نام', 'is_private' => 'دسترسی خصوصی',
+            'is_presence' => 'مسابقه حضوری', 'want_send_sms' => 'ارسال پیامک', 'third_place' => 'رده سوم',
+            'is_fake' => 'مسابقه آزمایشی', 'elimination_mode' => 'نوع حذف', 'address' => 'آدرس',
+            'province' => 'استان', 'city' => 'شهر', 'latitude' => 'عرض جغرافیایی', 'longitude' => 'طول جغرافیایی',
+            'platforms' => 'پلتفرم‌ها', 'awards' => 'جوایز', 'hasRetryChances' => 'امکان تلاش مجدد',
+            'retryChances' => 'هزینه تلاش مجدد', 'have_restrictions' => 'محدودیت شرکت',
+            'restric_province' => 'محدودیت استان', 'restric_city' => 'محدودیت شهر', 'gender' => 'جنسیت',
+            'min_age' => 'حداقل سن', 'max_age' => 'حداکثر سن', 'ranking_from' => 'حداقل رتبه', 'ranking_to' => 'حداکثر رتبه',
+            'count_of_group' => 'تعداد گروه‌ها', 'count_of_each_group_members' => 'تعداد اعضای هر گروه',
+            'count_of_each_group_goNext' => 'تعداد صعودکنندگان هر گروه', 'goal_difference' => 'اولویت تفاضل گل',
+            'face_to_face_game' => 'اولویت بازی رودررو',
+        ];
+        $payload = (array) $revision->payload;
         $rows = [];
-        foreach ((array) $revision->payload as $key => $value) {
-            if ($key === \App\Services\Competition\LimitedSettingsService::LIMITED_FLAG) {
+        foreach ($labels as $key => $label) {
+            if (!array_key_exists($key, $payload)) {
                 continue;
             }
-            $old = $current[$key] ?? null;
-            $new = is_array($value) ? json_encode($value, JSON_UNESCAPED_UNICODE) : $value;
-            if (in_array($key, ['start_at', 'registration_deadline']) && is_numeric($value)) {
-                $new = verta(\Carbon\Carbon::createFromTimestamp($value))->format('Y/m/d H:i');
-            }
-            $oldString = is_array($old) ? json_encode($old, JSON_UNESCAPED_UNICODE) : (string) $old;
-            if ((string) $new === $oldString) {
+            if (in_array($key, ['latitude', 'longitude', 'address', 'province', 'city']) && empty($payload['is_presence']) && $competition->is_online) {
                 continue;
             }
-            $rows[] = [
-                'label'    => $labels[$key] ?? $key,
-                'current'  => $oldString,
-                'proposed' => (string) $new,
-            ];
+            if ($key === 'retryChances' && empty($payload['hasRetryChances']) && empty($current['hasRetryChances'])) {
+                continue;
+            }
+            $old = $this->normalizeReviewValue($key, $current[$key]);
+            $newValue = $key === 'retryChances' && array_key_exists('hasRetryChances', $payload) && empty($payload['hasRetryChances']) ? [] : $payload[$key];
+            $new = $this->normalizeReviewValue($key, $newValue);
+            if ($old === $new) {
+                continue;
+            }
+            $rows[] = ['label' => $label, 'current' => $this->formatReviewValue($key, $old), 'proposed' => $this->formatReviewValue($key, $new)];
         }
 
         return $rows;
+    }
+
+    private function normalizeReviewValue(string $key, $value)
+    {
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+        if (in_array($key, ['platforms', 'awards', 'retryChances'])) {
+            $values = array_values(array_map('strval', array_filter((array) $value, fn ($item) => $item !== null && $item !== '')));
+            if ($key === 'platforms') {
+                sort($values, SORT_NATURAL);
+            }
+            return $values;
+        }
+        if (in_array($key, ['description', 'rules'])) {
+            return trim(html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+        return $value === null || $value === '' ? '' : (string) $value;
+    }
+
+    private function formatReviewValue(string $key, $value): string
+    {
+        if (is_array($value)) {
+            if ($key === 'platforms') {
+                $names = \App\Models\Console::whereIn('id', $value)->get()->map(fn ($console) => $console->name())->all();
+                return $names ? implode('، ', $names) : 'ندارد';
+            }
+            return $value ? implode('، ', array_map(fn ($amount) => number_format((int) $amount) . ' تومان', $value)) : 'ندارد';
+        }
+        if ($value === '') return 'ندارد';
+        if (in_array($key, ['start_at', 'registration_deadline']) && is_numeric($value)) return verta(\Carbon\Carbon::createFromTimestamp($value))->format('Y/m/d H:i');
+        if (in_array($key, ['is_private', 'is_presence', 'want_send_sms', 'third_place', 'is_fake', 'hasRetryChances', 'have_restrictions'])) return $value == '1' ? 'بله' : 'خیر';
+        if ($key === 'gender') return ['0' => 'بدون محدودیت', '1' => 'مرد', '2' => 'زن'][$value] ?? $value;
+        if ($key === 'game_type') return ['1' => 'حذفی', '2' => 'لیگ', '3' => 'گروهی'][$value] ?? $value;
+        if ($key === 'elimination_mode') return ['single' => 'تک حذفی', 'double' => 'دو حذفی'][$value] ?? $value;
+        if ($key === 'game_id') return optional(\App\Models\Game::find($value))->name ?? $value;
+        if (in_array($key, ['province', 'restric_province'])) return optional(\App\Models\Province::find($value))->name ?? $value;
+        if (in_array($key, ['city', 'restric_city'])) return optional(\App\Models\City::find($value))->name ?? $value;
+        if ($key === 'entry_price') return number_format((int) $value) . ' تومان';
+        return $value;
     }
 
     public function delete(Request $request, $id)

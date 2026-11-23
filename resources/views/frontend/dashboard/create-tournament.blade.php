@@ -21,11 +21,14 @@
     @endphp
 
     <form id="com_form" class="ct" method="post" action="{{ route('dashboard.competitions.store') }}" novalidate
-          data-commission="{{ $commission }}" data-step-first="{{ $sInfo }}" data-step-last="{{ $sReview }}">
+          data-commission="{{ $commission }}" data-step-first="{{ $sInfo }}" data-step-last="{{ $sReview }}"
+          data-error-fields='@json(array_keys($errors->messages()))'>
         @csrf
         <input type="hidden" name="game_type" value="{{ $type_id }}">
         <input type="hidden" name="is_fake" value="{{ $isFake ? 1 : 0 }}">
         <input type="hidden" name="publish" value="1" id="set_draft_type">
+        <input type="hidden" name="_description_text" value="{{ old('_description_text', '') }}">
+        <input type="hidden" name="_rules_text" value="{{ old('_rules_text', '') }}">
         @if(!empty($draft))
             <input type="hidden" name="draft" value="{{ $draft->id }}">
         @endif
@@ -67,11 +70,11 @@
             </div>
 
             <textarea class="ct-textarea" id="ct-description" name="description" placeholder="توضیحات مسابقه"
-                      aria-label="توضیحات مسابقه" required>{{ old('description') }}</textarea>
+                      aria-label="توضیحات مسابقه" required>{{ old('_description_text', old('description')) }}</textarea>
 
             <div class="ct-field">
                 <textarea class="ct-textarea" id="ct-rules" name="rules" placeholder="قوانین مسابقه"
-                          aria-label="قوانین مسابقه">{{ old('rules') }}</textarea>
+                          aria-label="قوانین مسابقه">{{ old('_rules_text', old('rules')) }}</textarea>
                 <p class="ct-warn">(در صورت خالی گذاشتن، از قوانین پیش فرض سایت استفاده می‌شود.)</p>
             </div>
 

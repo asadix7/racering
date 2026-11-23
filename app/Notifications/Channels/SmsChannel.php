@@ -32,6 +32,8 @@ class SmsChannel
 
     public function send($notifiable, Notification $notification)
     {
+        $messageData = [];
+
         try {
 
             $cost =  $this->options->getSMSCommission();
@@ -73,7 +75,11 @@ class SmsChannel
                 ]
             );
 
-            throw  $e ;
+            // SMS is a best-effort channel. The notification has already
+            // been delivered through its primary channel (usually database),
+            // so an outage or invalid recipient must not discard it or break
+            // the user's request.
+            return false;
         }
 
 

@@ -179,6 +179,7 @@
 </style>
 
 <div data-tabc="rankingTab" data-parent="popular" class="competition-ranking-skin">
+    @php $rankingPrizes = $competition->normalizedPrizes(); @endphp
     @if( count($participants) > 0)
         <table class="ranking-tables">
             <tr>
@@ -223,7 +224,7 @@
                     <td class="num-oflosses-tbl">{{$participant->countLoses()}}</td>
                     <td class="num-of-draws-tbl">{{$participant->countDraws()}}</td>
                     <td class="goal-diff-tbl">{{ $goalDiff > 0 ? '+' . $goalDiff : $goalDiff }}</td>
-                    <td><span class="prize-money-tbl">{!! ($prize = $participant->prize()) !== 0?$prize." <em>تومان</em>":"<em>ندارد</em>" !!}</span></td>
+                    <td><span class="prize-money-tbl">{!! ($prize = (int) data_get($rankingPrizes, ($loop->iteration - 1).'.amount', 0)) !== 0?$prize." <em>تومان</em>":"<em>ندارد</em>" !!}</span></td>
                     <td class="earn-points-tbl">
                         <div class="points-badge">
                             <span class="coin-value">{{ number_format($participant_item["points"]) }}</span>

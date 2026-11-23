@@ -6,8 +6,9 @@
     $timeMode = $timeMode ?? 'default';
     $code     = (int) $match->status;
     $statusGroup = match (true) {
-        $code === \App\Enums\MatchStatus::SCHEDULE_PENDING->value => 'pending',
-        in_array($code, [\App\Enums\MatchStatus::FINISHED->value, \App\Enums\MatchStatus::CANCELED->value]) => 'ended',
+        $code === \App\Enums\MatchStatus::SCHEDULE_PENDING->value => 'schedule_pending',
+        $code === \App\Enums\MatchStatus::RESULT_PENDING->value => 'result_pending',
+        $match->isEnd() || in_array($code, [\App\Enums\MatchStatus::FINISHED->value, \App\Enums\MatchStatus::CANCELED->value]) => 'ended',
         default => 'running',
     };
     $label  = \App\Enums\MatchStatus::tryFrom($code)?->label() ?? 'وضعیت نامعتبر';
@@ -60,7 +61,7 @@
                 {{ \Illuminate\Support\Str::limit($winner->displayName(false), 18) }}
             </span>
         @else
-            <span class="mgt-chip{{ $statusGroup === 'pending' ? ' mgt-chip--pending' : '' }}">{{ $label }}</span>
+            <span class="mgt-chip{{ in_array($statusGroup, ['schedule_pending', 'result_pending']) ? ' mgt-chip--pending' : '' }}">{{ $label }}</span>
         @endif
     </div>
     <div class="mgt-match__cell mgt-match__actions match-action-result">

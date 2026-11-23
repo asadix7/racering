@@ -138,7 +138,9 @@
             var switcher = container.querySelector('.competition-bracket-tab__stage-switch');
             var panels = Array.from(container.querySelectorAll('.brackets > div'));
 
-            if (!switcher || panels.length < 2) {
+            // On mobile, the CSS only shows the active stage. Initialize even
+            // when the bracket currently contains just the first round.
+            if (!switcher || panels.length === 0) {
                 return;
             }
 

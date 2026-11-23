@@ -6,19 +6,24 @@
     $deadlines  = $eliminationMatchesDeadLine ?? [];
     $steps      = collect($matchesList);
     $current    = $steps->keys()->last();
-    $buttons    = $isGrouping ? [] : [
-        ['label' => $competition->haveMatches() ? 'قرعه کشی دوباره' : 'قرعه کشی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()],
-        ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
-    ];
+    $buttons = [];
+    if (!$isGrouping && $competition->canManage('draw')) {
+        $buttons[] = ['label' => $competition->haveMatches() ? 'قرعه کشی دوباره' : 'قرعه کشی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()];
+    }
+    if (!$isGrouping && $competition->canManage('start_end')) {
+        $buttons[] = ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()];
+    }
     // Knockout stage of a group competition: the header buttons live in the group box, so repeat them here at the bottom.
-    $footButtons = $isGrouping ? [
-        ['label' => 'قرعه کشی چارت حذفی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()],
-        ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
-        ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
-    ] : $buttons;
-    // draw / record results belong to the start_end permission of competition admins
-    if (!$competition->canManage('start_end')) {
-        $buttons = $footButtons = [];
+    $footButtons = $buttons;
+    if ($isGrouping) {
+        $footButtons = [];
+        if ($competition->canManage('draw')) {
+            $footButtons[] = ['label' => 'قرعه کشی چارت حذفی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$competition->canShuffle()];
+            $footButtons[] = ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()];
+        }
+        if ($competition->canManage('start_end')) {
+            $footButtons[] = ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()];
+        }
     }
     $statusOf = function ($matches) {
         if (!count($matches)) return 'در انتظار قرعه کشی';
@@ -102,7 +107,7 @@
                 @include('frontend.dashboard.CompetitionsTypes.Matches._empty', [
                     'title' => 'هیچ مسابقه ای وجود ندارد',
                     'text' => 'برای شروع مسابقه قرعه کشی انجام بدید',
-                    'action' => $isGrouping ? null : $competition->ShuffleActionType(),
+                    'action' => (!$isGrouping && $competition->canManage('draw')) ? $competition->ShuffleActionType() : null,
                     'actionLabel' => 'قرعه کشی',
                     'disabled' => !$competition->canShuffle(),
                 ])

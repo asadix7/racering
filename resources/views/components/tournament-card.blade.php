@@ -54,6 +54,9 @@
                 data-type="{{ $competition->getMorphClass() }}"
                 data-id="{{ $competition->id }}"
                 aria-label="دنبال کردن مسابقه">
+            <span class="trn-card__followers-count" data-followers-count="{{ $competition->followers_count ?? 0 }}">
+                {{ number_format($competition->followers_count ?? 0) }}
+            </span>
             <i class="{{ $liked ? 'icon-heart' : 'icon-heart1' }}"></i>
         </button>
         <span class="trn-card__game">

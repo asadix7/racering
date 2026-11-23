@@ -1131,7 +1131,7 @@
             },
             "new-step": (elem, data, response) => {
                 if (response.ok) {
-                    setTimeout(() => window.mgtRefresh(), 600);
+                    setTimeout(() => window.location.reload(), 600);
                 }
             },
             "add-match": (elem, data, response) => {

@@ -5,6 +5,9 @@
 
     RewriteEngine On
 
+    # Local development servers usually do not provide TLS. Keep localhost on
+    # HTTP; force HTTPS only for real hosts.
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
     RewriteCond %{HTTPS} !on
     RewriteRule (.*) https://%{HTTP_HOST}%{REQUEST_URI}
 
@@ -22,4 +25,10 @@
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
+</IfModule>
+
+# Some shared-hosting Apache configurations do not know WebP by default.
+# Explicitly serve uploaded WebP originals and generated thumbnails as images.
+<IfModule mod_mime.c>
+    AddType image/webp .webp
 </IfModule>

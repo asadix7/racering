@@ -66,8 +66,19 @@
             });
             const pages = Math.max(1, Math.ceil($rows.length / per));
             const n = Math.min(Number($table.data('mgt-page')) || 1, pages);
-            $table.find('.mgt-table__row, .mgt-match').hide();
-            $rows.each(function (i) { $(this).toggle(i >= (n - 1) * per && i < n * per); });
+            const $allRows = $table.find('.mgt-table__row, .mgt-match');
+            $allRows.each(function () {
+                this.hidden = true;
+                this.style.setProperty('display', 'none', 'important');
+                $(this).addClass('is-mgt-filter-hidden');
+            });
+            $rows.each(function (i) {
+                if (i >= (n - 1) * per && i < n * per) {
+                    this.hidden = false;
+                    this.style.removeProperty('display');
+                    $(this).removeClass('is-mgt-filter-hidden');
+                }
+            });
             $table.find('.mgt-mtable__empty').prop('hidden', !!$rows.length);
             if (typeof dlPagination === 'function') dlPagination($pager, n, per, $rows.length);
         }
@@ -75,7 +86,6 @@
             $scope.find('[data-mgt-paged], [data-mgt-mtable]').each(function () {
                 const $table = $(this);
                 const per = $table.is('[data-mgt-mtable]') ? 10 : undefined;
-                if (!$table.find('.mgt-table__row, .mgt-match').length) return;
                 if (!$table.find('.mgt-mtable__empty').length && $table.is('[data-mgt-mtable]')) {
                     $table.find('[data-mgt-pager]').before('<p class="mgt-empty mgt-mtable__empty" hidden>مسابقه ای با این وضعیت وجود ندارد</p>');
                 }

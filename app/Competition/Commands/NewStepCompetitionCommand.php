@@ -133,9 +133,13 @@ protected CompetitionService  $competitionService;
 
 
         //Check Game finish  Create New Matches
-        if ($winners->count() === 1) {
+        $isFinalStep = $sortedMatches->contains(fn (Matches $match) => $competition->isEliminationFinalMatch($match));
+
+        if ($winners->count() === 1 && $isFinalStep) {
             // end tournament action
-            $competition->endAction();
+            if ($competition->endAction() === false) {
+                throw new Exception('شرایط پایان مسابقه برقرار نیست. وضعیت بازی فینال را بررسی کنید.');
+            }
             //    $this->setCompetitionLogsForEnding($competition);
         } else {
             //Save Records with proper bracket pairing

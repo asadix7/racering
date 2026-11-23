@@ -211,12 +211,18 @@ class CreateEliminationMatch
 //                'bracket_round'  => 1,
                 'host_id'        => $host_id, // تبدیل Bye به null
                 'guest_id'       => $guest_id, // تبدیل Bye به null
+                'is_final'       => count($groups) === 1 && $host_id !== null && $guest_id !== null,
                 "created_at"     =>  $baseTime->copy()->addSeconds($index),
                 "updated_at"     =>  $baseTime,
             ];
         }
 
         $competition->matches()->insert($matchData);
+
+        // Complete the bracket before resolving byes. Resolving first can
+        // leave an empty match behind and the later first-step repair may
+        // move players out of an already resolved match.
+        $competition->fixNullMatches();
         $competition->autoResolveByes();
         //dd($groups,$matchData);
 

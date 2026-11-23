@@ -71,12 +71,24 @@ class ProfileWizardController extends Controller
     {
         $this->ensureNewUser($request->user());
         $user = $request->user();
-        $data = session(self::DATA_KEY, []);
+        // The display name is entered only on the final wizard screen, so it
+        // arrives with this request rather than the data saved by prior steps.
+        $displayName = $request->validate(
+            ['displayName' => ['required', 'string', 'max:255']],
+            [
+                'displayName.required' => 'وارد کردن نام نمایشی الزامی است.',
+                'displayName.string' => 'نام نمایشی معتبر نیست.',
+                'displayName.max' => 'نام نمایشی نمی‌تواند بیشتر از :max کاراکتر باشد.',
+            ],
+            ['displayName' => 'نام نمایشی']
+        );
+        $data = array_merge(session(self::DATA_KEY, []), $displayName);
         $validator = Validator::make($data, [
             'username' => ['required', 'string', 'min:3', 'max:255', new Username(), 'unique:users,username,' . $user->id],
             'password' => ['required', 'string', 'min:8'],
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],
+            'displayName' => ['required', 'string', 'max:255'],
         ]);
         if ($validator->fails()) {
             return response()->json(['ok' => false, 'message' => $validator->errors()->first()], 422);
@@ -85,6 +97,7 @@ class ProfileWizardController extends Controller
         $user->password = Hash::make($data['password']);
         $user->fname = $data['first_name'];
         $user->lname = $data['last_name'];
+        $user->displayName = $data['displayName'];
         $user->save();
         if (!empty($data['avatar_id'])) {
             $user->meta()->updateOrCreate(['key' => 'avatar'], ['value' => $data['avatar_id']]);

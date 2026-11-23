@@ -2034,7 +2034,18 @@ body.mgt-layout .overlay .box-div:has(.mgt-result__vs) { width: 714px; }
 
     .mgt-matches { padding: 15px; }
     .mgt-mtable__head { display: none; }
-    .mgt-filter { overflow-x: auto; scrollbar-width: none; }
+    .mgt-filter {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        touch-action: auto;
+    }
+    .mgt-filter__item {
+        flex: 0 0 auto;
+        user-select: none;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
     .mgt-match {
         display: grid;
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -2064,6 +2075,9 @@ body.mgt-layout .overlay .box-div:has(.mgt-result__vs) { width: 714px; }
 
     &:nth-child(1) { color: var(--mgt-text); }
 }
+
+// Must win over the mobile grid rule so client-side filters can actually hide rows.
+.mgt .mgt-match.is-mgt-filter-hidden { display: none !important; }
 
 @media (max-width: 767.98px) {
     .mgt .matches-body .mgt-match.match-item {

@@ -46,6 +46,16 @@ function autoResizeTextarea() {
     el.style.height = Math.min(el.scrollHeight, 120) + "px";
 }
 
+function insertTextareaLineBreak(el) {
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const value = el.value;
+
+    el.value = value.substring(0, start) + "\n" + value.substring(end);
+    el.selectionStart = el.selectionEnd = start + 1;
+    $(el).trigger("input");
+}
+
 function closeAttachPanel() {
     const { attachContainer, composerPanel, fileInput } = composerElements();
     composerPanel.removeClass("is-dragover attach-open");
@@ -209,6 +219,17 @@ $(function () {
     autoResizeTextarea();
 
     textarea.on("input", autoResizeTextarea);
+    textarea.on("beforeinput", function (e) {
+        const originalEvent = e.originalEvent || e;
+
+        // Mobile virtual keyboards commonly emit beforeinput instead of a
+        // keydown event for their return key. Keep the newline in the
+        // textarea so it is not interpreted as form submission.
+        if (isTouchDevice() && ["insertLineBreak", "insertParagraph"].includes(originalEvent.inputType)) {
+            e.preventDefault();
+            insertTextareaLineBreak(this);
+        }
+    });
     textarea.on("focus", function () {
         syncViewportOffset();
         focusComposerIntoView();
@@ -223,13 +244,7 @@ $(function () {
             // consistently. Insert it explicitly so the second line is never
             // swallowed by the form/keyboard handling.
             e.preventDefault();
-            const el = this;
-            const start = el.selectionStart;
-            const end = el.selectionEnd;
-            const value = el.value;
-            el.value = value.substring(0, start) + "\n" + value.substring(end);
-            el.selectionStart = el.selectionEnd = start + 1;
-            $(el).trigger("input");
+            insertTextareaLineBreak(this);
             return;
         }
 

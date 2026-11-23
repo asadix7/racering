@@ -469,6 +469,7 @@
         line-height: 20px !important;
         padding: 6px 0 !important;
     }
+    .chat-card .message { white-space: pre-wrap; }
 
     .send-message-button:disabled { opacity: .4 !important; cursor: not-allowed; }
 </style>
@@ -512,6 +513,14 @@
             }
             textarea.style.height = "auto";
             textarea.style.height = Math.min(textarea.scrollHeight, 120) + "px";
+        }
+
+        function insertTextareaLineBreak(textarea) {
+            var start = textarea.selectionStart;
+            var end = textarea.selectionEnd;
+            textarea.value = textarea.value.substring(0, start) + "\n" + textarea.value.substring(end);
+            textarea.selectionStart = textarea.selectionEnd = start + 1;
+            $(textarea).trigger("input");
         }
 
 
@@ -738,7 +747,14 @@
                 closeAttachPanel();
             });
 
-            els.textarea.off("input keydown focus").on("input", resizeTextarea).on("focus", function () {
+            els.textarea.off("input beforeinput keydown focus").on("input", resizeTextarea).on("beforeinput", function (e) {
+                var originalEvent = e.originalEvent || e;
+                if (window.matchMedia("(pointer: coarse)").matches &&
+                    ["insertLineBreak", "insertParagraph"].indexOf(originalEvent.inputType) !== -1) {
+                    e.preventDefault();
+                    insertTextareaLineBreak(this);
+                }
+            }).on("focus", function () {
                 setKeyboardOffset();
                 var node = this;
                 window.setTimeout(function () {
@@ -752,11 +768,7 @@
                 if (window.matchMedia("(pointer: coarse)").matches) {
                     e.preventDefault();
                     var node = this;
-                    var start = node.selectionStart;
-                    var end = node.selectionEnd;
-                    node.value = node.value.substring(0, start) + "\n" + node.value.substring(end);
-                    node.selectionStart = node.selectionEnd = start + 1;
-                    $(node).trigger("input");
+                    insertTextareaLineBreak(node);
                     return;
                 }
 

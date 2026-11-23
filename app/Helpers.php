@@ -210,7 +210,11 @@ function isImage($path)
     }
     $fileDetails = getimagesize(array_key_first(config('filesystems.links')) . '/' . $path);
     $fileType    = $fileDetails[2];
-    if (!in_array($fileType, [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_BMP, IMAGETYPE_WBMP])) {
+    $imageTypes = [IMAGETYPE_GIF, IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_BMP, IMAGETYPE_WBMP];
+    if (defined('IMAGETYPE_WEBP')) {
+        $imageTypes[] = IMAGETYPE_WEBP;
+    }
+    if (!in_array($fileType, $imageTypes, true)) {
         return false;
     }
     return true;

@@ -10,7 +10,7 @@
             {{-- Panel Sidebar (right) --}}
             @include('frontend.dashboard.layouts.sidebar')
             <div class="panel-body">
-                @if($user->meta()->where('key', 'new_registration_user')->exists() && (!$user->fname || !$user->lname || !$user->identified()))
+                @if(auth()->id() === $user->id && $user->meta()->where('key', 'new_registration_user')->exists() && (!$user->fname || !$user->lname || !$user->identified()))
                     <div style="margin:0 0 18px;padding:14px 18px;border-radius:12px;background:#fff3cd;color:#664d03;border:1px solid #ffecb5;display:flex;align-items:center;justify-content:space-between;gap:12px;">
                         <span>حساب کاربری شما هنوز کامل یا احراز هویت نشده است.</span>
                         <a href="{{ $user->meta()->where('key', 'profile_wizard_required')->exists() ? route('profile.wizard') : route('dashboard.settings') }}" style="color:#b4002d;font-weight:bold;white-space:nowrap;">تکمیل حساب</a>

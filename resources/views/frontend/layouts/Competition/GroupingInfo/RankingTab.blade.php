@@ -193,6 +193,8 @@
 
             $rank_data  = $overallRank ?? [];
             $rank_data_by_participant_id =         array_column($rank_data,null ,"participant_id");
+            $rankingPrizes = $competition->normalizedPrizes();
+            $overallPositions = array_flip(array_column($rank_data, 'participant_id'));
         @endphp
         <table class="ranking-tables">
             <tr>
@@ -210,7 +212,7 @@
             @php
                 $participantUser = $participant['participant']->user;
                 $followersCount = method_exists($participantUser, 'countFollowers') ? $participantUser->countFollowers() : 0;
-                $overallPrize = method_exists($participant['participant'], 'prize') ? $participant['participant']->prize() : 0;
+                $overallPrize = (int) data_get($rankingPrizes, ($loop->iteration - 1).'.amount', 0);
                 $goalDiff = $participant['goalDifference'] ?? 0;
             @endphp
                 <tr class="the-first-winners-tbl">
@@ -349,7 +351,7 @@
                         <td class="num-oflosses-tbl">{{$participant->countGroupingLoses()}}</td>
                         <td class="num-of-draws-tbl">{{$participant->countGroupingDraws()}}</td>
                         <td class="goal-diff-tbl">{{ $goalDifference > 0 ? '+' . $goalDifference : $goalDifference }}</td>
-                        <td><span class="prize-money-tbl">{!! ($prize = $participant->prize()) !== 0 ? $prize." <em>تومان</em>" : "<em>ندارد</em>" !!}</span></td>
+                        <td><span class="prize-money-tbl">{!! ($prize = isset($overallPositions[$participant->id]) ? (int) data_get($rankingPrizes, $overallPositions[$participant->id].'.amount', 0) : 0) !== 0 ? $prize." <em>تومان</em>" : "<em>ندارد</em>" !!}</span></td>
                         <td class="earn-points-tbl">
                             <div class="points-badge">
                                 <span class="coin-value">{{ number_format($points) }}</span>

@@ -19,6 +19,7 @@
         .hero-tournament-section {
             position: relative;
             min-height: 585px;
+            margin-top: 0;
             background-position: center center;
             background-size: cover;
             background-repeat: no-repeat;
@@ -26,6 +27,12 @@
             align-items: center;
             direction: rtl;
             font-family: "Yekan Bakh FaNum VF", YekanBakh, Tahoma, sans-serif;
+        }
+
+        /* Guests do not have the authenticated panel-body top offset, while the
+           site header remains fixed. Keep the whole hero below that header. */
+        .hero-tournament-section.guest-hero {
+            margin-top: 100px;
         }
 
         .hero-overlay {
@@ -164,6 +171,15 @@
             border-color: rgba(241, 0, 57, 0.5);
             background: rgba(241, 0, 57, 0.15);
             color: #f10039;
+        }
+
+        .tournament-followers-count {
+            color: #aaa;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        body.light-mode .tournament-followers-count {
+            color: #666;
         }
 
         .hero-content-grid {
@@ -799,11 +815,16 @@
 
             /* --- Section shell: 531px tall, 16px padding all round --- */
             .hero-tournament-section {
+                margin-top: 0;
                 padding: 16px 0;
                 min-height: 531px;
                 height: auto;
                 align-items: stretch;
                 overflow: visible;
+            }
+
+            .hero-tournament-section.guest-hero {
+                margin-top: 0;
             }
 
             .hero-content-wrapper {
@@ -1318,7 +1339,7 @@
         </a>
     </div>
 
-    <div class="hero-tournament-section" style="background-image: url('{{ $competition->thumbnail('original') ?? '/assets/img/default-hero.jpg' }}');">
+    <div class="hero-tournament-section @guest guest-hero @endguest" style="background-image: url('{{ $competition->thumbnail('original') ?? '/assets/img/default-hero.jpg' }}');">
         <div class="hero-overlay"></div>
         <div class="container hero-content-wrapper position-relative text-white py-4">
             <div class="hero-top-row d-flex justify-content-between align-items-center mb-4">
@@ -1403,12 +1424,7 @@
                                     @endphp
                                     {{ implode(' ، ', $locationParts) ?: 'حضوری' }}
                                 </span>
-                                @php
-                                    $locData = $competition->getLocation();
-                                    $lat = !empty($locData['latitude']) ? $locData['latitude'] : ($competition->meta()->where('key', 'latitude')->first()?->value ?? 35.6892);
-                                    $lng = !empty($locData['longitude']) ? $locData['longitude'] : ($competition->meta()->where('key', 'longitude')->first()?->value ?? 51.3890);
-                                @endphp
-                                <button type="button" class="inperson-map-btn" onclick="openMapModal({{ $lat }}, {{ $lng }})">
+                                <button type="button" class="inperson-map-btn" onclick="openMapModal({{ $mapLat }}, {{ $mapLng }})">
                                     نمایش روی نقشه
                                 </button>
                             </div>
@@ -1417,12 +1433,19 @@
 
                     <div class="hero-title-row d-flex align-items-center gap-3 mb-3 flex-wrap">
                         <h1 class="hero-tournament-title">{{ $competition->title }}</h1>
+                        <div class="d-flex flex-column align-items-center">
                         <button class="tournament-follow-btn toggleFollowEvent {{ has_like($competition, 'active') ? 'active' : '' }}"
                                 data-type="{{ $competition->getMorphClass() }}"
                                 data-id="{{ $competition->id }}">
                             <i class="{{ has_like($competition, 'active') ? 'fas fa-heart text-danger' : 'far fa-heart' }}"></i>
                             <span>{{ has_like($competition, 'active') ? 'دنبال شده' : 'دنبال کردن' }}</span>
                         </button>
+                        <span class="tournament-followers-count" aria-live="polite"
+                              data-competition-followers-count="{{ $competition->likes->where('action', 'follow')->count() }}"
+                              data-type="{{ $competition->getMorphClass() }}" data-id="{{ $competition->id }}">
+                            {{ number_format($competition->likes->where('action', 'follow')->count()) }} دنبال‌کننده
+                        </span>
+                        </div>
                     </div>
 
                     <div class="creator-avatar mb-3">
@@ -1660,12 +1683,14 @@
 
 
 {{-- =================== COMPETITION JOIN MODAL =================== --}}
-@if(auth()->check() && !$competition->is_fake)
 @php
-    $quotaMeta   = $competition->retryChances();
+    // The authenticated-page script below is rendered for every logged-in user,
+    // including unofficial competitions where the join modal is omitted.
+    $quotaMeta   = !$competition->is_fake ? $competition->retryChances() : null;
     $quotaPrices = $quotaMeta ? array_values(array_map('intval', (array) json_decode($quotaMeta->value, true))) : [];
-    $hasQuota    = !empty($quotaPrices);
 @endphp
+@if(auth()->check() && !$competition->is_fake)
+@php($hasQuota = !empty($quotaPrices))
 <div id="joinCompetitionModal" class="join-modal-overlay" style="display:none;" onclick="handleOverlayClick(event)">
     <div class="join-modal-card {{ $hasQuota ? 'join-modal-card--quota' : '' }}" dir="rtl">
         {{-- Header --}}
@@ -1826,10 +1851,6 @@
 
 {{-- =================== GAME PLATFORM ID POPUP =================== --}}
 @auth
-@php
-    $needsGameIdView = auth()->user()->dontHaveGameAccount($competition);
-    $needsNameView   = !filled(auth()->user()->displayName) || auth()->user()->displayName == 'کاربرمهمان';
-@endphp
 @if($needsGameIdView || $needsNameView)
 <div id="gameIdModal" class="join-modal-overlay" style="display:none;" onclick="if(event.target===this)closeGameIdModal()">
     <div class="join-modal-card" dir="rtl">
@@ -1874,7 +1895,7 @@
     </div>
 </div>
 @endif
-@endif
+@endauth
 
 <style>
 /* ===== Join Competition Button ===== */
@@ -2559,8 +2580,8 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     };
 
     // Online competition + no saved platform ID: ask for it (and confirm it) before the payment modal
-    const needsGameId = {{ auth()->user()->dontHaveGameAccount($competition) ? 'true' : 'false' }};
-    const needsDisplayName = {{ (!filled(auth()->user()->displayName) || auth()->user()->displayName == 'کاربرمهمان') ? 'true' : 'false' }};
+    const needsGameId = {{ $needsGameIdView ? 'true' : 'false' }};
+    const needsDisplayName = {{ $needsNameView ? 'true' : 'false' }};
     let platformId = '';
     let displayName = '';
     let infoConfirmed = false;
@@ -2796,11 +2817,6 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
 @endauth
 
 @if(!$competition->is_online)
-@php
-    $locData = $competition->getLocation();
-    $mapLat = !empty($locData['latitude']) ? $locData['latitude'] : ($competition->meta()->where('key', 'latitude')->first()?->value ?? 35.6892);
-    $mapLng = !empty($locData['longitude']) ? $locData['longitude'] : ($competition->meta()->where('key', 'longitude')->first()?->value ?? 51.3890);
-@endphp
 <div id="mapModal" class="map-modal-overlay" style="display:none;" onclick="if(event.target===this)closeMapModal()">
     <div class="map-modal-card">
         <div class="map-modal-header">

@@ -19,7 +19,7 @@ class AwardsManager
                 [
                     'value' => $awards->filter(function ($price) {
                         return $price > 0;
-                    })->map(function ($price, $id) {
+                    })->values()->map(function ($price, $id) {
                         return [
                             'name'   => 'جایزه نفر ' . number2string($id + 1),
                             'amount' => (int) $price,

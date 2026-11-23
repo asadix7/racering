@@ -1152,11 +1152,6 @@
         let province_id = document.profileForm.province_id.value;
         let city_id = document.profileForm.city_id.value;
         let illegalChars = /\W/;
-        if((username.length < 5) || (username.length > 64)){
-            showErrMessage('نام کاربری باید بین 3 - 64 کاراکتر باشد');
-            document.profileForm.username.focus();
-            return false;
-        }
         if(illegalChars.test(username)){
             showErrMessage('نام کاربری باید شامل حروف a-zA-Z و زیرخط باشد');
             document.profileForm.username.focus();

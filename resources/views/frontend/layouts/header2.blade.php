@@ -156,7 +156,7 @@
                             <img src="{{asset('assets/img/icons/ticket-expired.svg')}}" width="20" height="20" alt="" class="udp-icon">
                             <span class="udp-label">برنامه مسابقات من</span>
                         </a>
-                        <a href="#" class="udp-item">
+                        <a href="{{ route('dashboard.tickets') }}" class="udp-item">
                             <img src="{{asset('assets/img/icons/user-voice.svg')}}" width="20" height="20" alt="" class="udp-icon">
                             <span class="udp-label">پشتیبانی</span>
                         </a>
@@ -284,7 +284,7 @@
             <img src="{{ asset('assets/img/icons/ticket-expired.svg') }}" width="20" height="20" alt="" class="mud-icon">
             <span class="mud-label">برنامه مسابقات من</span>
         </a>
-        <a href="#" class="mud-item">
+        <a href="{{ route('dashboard.tickets') }}" class="mud-item">
             <img src="{{ asset('assets/img/icons/user-voice.svg') }}" width="20" height="20" alt="" class="mud-icon">
             <span class="mud-label">پشتیبانی</span>
         </a>

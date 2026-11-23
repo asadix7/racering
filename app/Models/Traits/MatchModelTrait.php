@@ -51,7 +51,7 @@ trait MatchModelTrait
         }
 
         return $this->isEditable()
-            && $this->hasValidStartTime();
+            && ($this->competition()->first()->canManage('set_time') || $this->hasValidStartTime());
     }
 
 

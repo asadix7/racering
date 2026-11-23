@@ -496,6 +496,9 @@ Route::prefix('/t')->group(function () {
 
     });
 
+    Route::get('/at{id}', [CompetitionController::class, 'singleById'])
+        ->name('competitions.show.lowercase');
+
     // Single Tournament
     Route::prefix('/{slug}')->group(function () {
         Route::get('/', [CompetitionController::class, 'single'])->name('competitions.single');

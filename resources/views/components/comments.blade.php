@@ -474,6 +474,13 @@
         .user-comments-component .cm-reaction-copy {
             white-space: nowrap;
         }
+        /* Keep dislike on the left and like on the right in the RTL comment UI. */
+        .user-comments-component .cm-reaction-btn.toggleDislikeEvent {
+            order: 1;
+        }
+        .user-comments-component .cm-reaction-btn.toggleLikeEvent {
+            order: 2;
+        }
         .user-comments-component .dislike-count.is-zero {
             display: none;
         }

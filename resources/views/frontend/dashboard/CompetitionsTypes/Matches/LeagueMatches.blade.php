@@ -4,12 +4,12 @@
     $rankColors = [1 => 'gold', 2 => 'silver', 3 => 'bronze'];
     $firstWeek  = count($leagueWeeks) ? $leagueWeeks->first() : null;
     $ordinals   = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم', 'شانزدهم', 'هفدهم', 'هجدهم', 'نوزدهم', 'بیستم'];
-    $leagueButtons = [
-        ['label' => $competition->haveMatches() ? 'قرعه کشی و هفته بندی دوباره' : 'قرعه کشی و هفته بندی', 'action' => 'drawLeague', 'primary' => true, 'dice' => true, 'disabled' => !$competition->canDrawing()],
-        ['label' => 'ثبت و اتمام لیگ', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
-    ];
-    if (!$competition->canManage('start_end')) {
-        $leagueButtons = [];
+    $leagueButtons = [];
+    if ($competition->canManage('draw')) {
+        $leagueButtons[] = ['label' => $competition->haveMatches() ? 'قرعه کشی و هفته بندی دوباره' : 'قرعه کشی و هفته بندی', 'action' => 'drawLeague', 'primary' => true, 'dice' => true, 'disabled' => !$competition->canDrawing()];
+    }
+    if ($competition->canManage('start_end')) {
+        $leagueButtons[] = ['label' => 'ثبت و اتمام لیگ', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()];
     }
 @endphp
 <div class="matches-body mgt-stage" data-competition-type="{{ $competition->type }}">
@@ -64,7 +64,7 @@
                 @include('frontend.dashboard.CompetitionsTypes.Matches._empty', [
                     'title' => 'لیگ تشکیل نشده است',
                     'text' => 'برای شروع مسابقه قرعه کشی انجام بدید',
-                    'action' => 'drawLeague',
+                    'action' => $competition->canManage('draw') ? 'drawLeague' : null,
                     'actionLabel' => 'قرعه کشی و هفته بندی',
                     'disabled' => !$competition->canDrawing(),
                 ])

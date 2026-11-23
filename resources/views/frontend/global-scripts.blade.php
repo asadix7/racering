@@ -389,6 +389,31 @@ if (typeof showDashConfirm === 'undefined') {
                             .toggleClass('icon-heart', isFollowed)
                             .toggleClass('icon-heart1', !isFollowed);
 
+                        relatedButtons.filter('.trn-card__heart').each(function () {
+                            const count = $(this).find('[data-followers-count]');
+                            if (count.length) {
+                                const current = parseInt(count.attr('data-followers-count'), 10) || 0;
+                                const next = Math.max(0, current + (isFollowed ? 1 : -1));
+                                count.attr('data-followers-count', next)
+                                    .text(new Intl.NumberFormat('fa-IR').format(next));
+                            }
+                        });
+
+                        $('[data-competition-followers-count]').filter(function () {
+                            return String($(this).data('type')) === targetType
+                                && String($(this).data('id')) === targetId;
+                        }).each(function () {
+                            const count = $(this);
+                            const current = parseInt(count.attr('data-competition-followers-count'), 10) || 0;
+                            const next = Math.max(0, current + (isFollowed ? 1 : -1));
+                            count.attr('data-competition-followers-count', next)
+                                .text(new Intl.NumberFormat('fa-IR').format(next) + ' دنبال‌کننده');
+                        });
+
+                        relatedButtons.filter('.tournament-follow-btn').find('i')
+                            .toggleClass('fas text-danger', isFollowed)
+                            .toggleClass('far', !isFollowed);
+
                         relatedButtons.find('.tournament-awards-figma__action-icon')
                             .toggleClass('is-active', isFollowed)
                             .attr('fill', isFollowed ? 'currentColor' : 'none');

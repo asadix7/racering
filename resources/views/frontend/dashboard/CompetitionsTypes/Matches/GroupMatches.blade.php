@@ -9,13 +9,13 @@
     $allMatches   = $matchesByGrp->pluck('matches')->flatten();
     $chip         = !$groupsList->count() ? 'در انتظار گروه بندی'
                   : ($allMatches->count() && $allMatches->every(fn ($m) => $m->isEnd()) ? 'پایان یافته' : 'در حال انجام');
-    $buttons = [
-        ['label' => 'قرعه کشی چارت حذفی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$knockoutOpen || !$competition->canShuffle()],
-        ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()],
-        ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()],
-    ];
-    if (!$competition->canManage('start_end')) {
-        $buttons = [];
+    $buttons = [];
+    if ($competition->canManage('draw')) {
+        $buttons[] = ['label' => 'قرعه کشی چارت حذفی', 'action' => $competition->ShuffleActionType(), 'primary' => true, 'dice' => true, 'disabled' => !$knockoutOpen || !$competition->canShuffle()];
+        $buttons[] = ['label' => $competition->CompetitionGroups()->exists() ? 'گروه بندی دوباره' : 'گروه بندی', 'action' => 'makeGroups', 'disabled' => !$competition->canGrouping()];
+    }
+    if ($competition->canManage('start_end')) {
+        $buttons[] = ['label' => 'ثبت نتایج', 'action' => 'new-step', 'disabled' => !$competition->canMakeNewStep()];
     }
 @endphp
 <div class="matches-body mgt-stage" data-competition-type="{{ $competition->step }}">
@@ -66,7 +66,7 @@
                 @include('frontend.dashboard.CompetitionsTypes.Matches._empty', [
                     'title' => 'گروه بندی انجام نشده است',
                     'text' => 'برای شروع مسابقه گروه بندی را انجام بدید',
-                    'action' => 'makeGroups',
+                    'action' => $competition->canManage('draw') ? 'makeGroups' : null,
                     'actionLabel' => 'گروه بندی',
                     'disabled' => !$competition->canGrouping(),
                 ])
