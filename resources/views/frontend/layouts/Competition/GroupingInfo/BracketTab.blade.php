@@ -1,17 +1,17 @@
 <style>
-    .competition-bracket-tab--finished .match .rank-first {
+    .competition-bracket-tab .match--decided .rank-first {
         border-right: 4px solid #EDB70C !important;
     }
 
-    .competition-bracket-tab--finished .match .rank-second {
+    .competition-bracket-tab .match--decided .rank-second {
         border-right: 4px solid #B3C0CE !important;
     }
 
-    .competition-bracket-tab--finished .match .rank-third {
+    .competition-bracket-tab .match--decided .rank-third {
         border-right: 4px solid #F19D55 !important;
     }
 
-    .competition-bracket-tab--finished .match .rank-fourth {
+    .competition-bracket-tab .match--decided .rank-fourth {
         border-right: 4px solid #808080 !important;
     }
 </style>
@@ -85,7 +85,7 @@
                         <ul>
                             @foreach($step as $match)
                                 <li class="matchItem{{$isFinalStep ? ' final' : ($isThirdPlaceStep ? ' third-place' : ($isSemiFinalStep ? ' semi-final' : ''))}}{{$match->isRunning()?' playing':''}}" data-id="{{$match->id}}" data-number="{{$isThirdPlaceStep ? '' : $counter}}">
-                                    <div class="match">
+                                    <div class="match{{ !empty($match->winner) ? ' match--decided' : '' }}">
                                         @if($match->has_host())
                                             <div class="{{ $match->winner === $match->host_id ? ($isFinalStep ? 'winner-brackt final-winner rank-first' : ($isThirdPlaceStep ? 'winner-brackt rank-third' : 'winner-brackt')) : ($isFinalStep ? 'loser-brackt rank-second' : ($isThirdPlaceStep ? 'loser-brackt rank-fourth' : 'loser-brackt')) }} {{ $isFinalStep || $isThirdPlaceStep ? ($rankClasses[(int) $match->host->placement] ?? '') : '' }}">
                                                 <div class="team-info">

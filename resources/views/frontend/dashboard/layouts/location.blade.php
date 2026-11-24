@@ -72,8 +72,8 @@
 </div>
 
 
-<script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.env.js"></script>
-<script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.min.js"></script>
+<script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.env.js"></script>
+<script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.min.js"></script>
 
 <script>
     $(document).ready(function(){

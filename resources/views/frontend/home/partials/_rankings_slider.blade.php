@@ -150,7 +150,7 @@
                         </div>
                         <div class="trophy-container ms-auto">
                             <img src="{{ asset('assets/img/home/cup-1.svg') }}" alt="Trophy" class="trophy-img"
-                                 onerror="this.src='https://cdni.iconscout.com/illustration/premium/thumb/golden-trophy-5691167-4741315.png'">
+                                 onerror="this.onerror=null;this.src='{{ asset('assets/img/champion-trophy.png') }}'">
                         </div>
                     </div>
                 </div>

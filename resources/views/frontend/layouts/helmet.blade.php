@@ -1,5 +1,5 @@
     <head>
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+        <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
         <style>
             :root {
                 --bg-color: #0c0c0e;
@@ -299,21 +299,21 @@
         {{-- Header Scripts --}}
         <script src="{{asset('assets/js/header.js')}}"></script>
     {{--    <script src="{{asset('assets/admin/plugins/bootstrap/js/bootstrap.min.js')}}"></script>--}}
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 
         <link href="{{ asset('assets/css/dropzone.css') }}" rel="stylesheet" type="text/css">
         <script src="{{ asset('assets/js/dropzone.js') }}" type="text/javascript"></script>
 
         <link rel="stylesheet" type="text/css"
-        href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+        href="{{ asset('assets/vendor/toastr/toastr.min.css') }}">
 
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/js/toastr.min.js"></script>
+        <script src="{{ asset('assets/vendor/toastr/toastr.min.js') }}"></script>
         <!-- Global site tag (gtag.js) - Google Analytics -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=UA-229607839-1"></script>
 
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css">
-        <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700;900&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/css/bootstrap.rtl.min.css') }}">
+        <link href="{{ asset('assets/vendor/vazirmatn/Vazirmatn-font-face.css') }}" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('assets/vendor/fontawesome/css/all.min.css') }}">
         <link href="{{mix('assets/css/style.css')}}" rel="stylesheet">
         <!--  Google Search console -->
             {!! get_search_console_meta() !!}
@@ -3022,7 +3022,7 @@
 
             gtag('config', 'UA-229607839-1');
         </script>
-        <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+        <script src="{{ asset('assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
 
         <style>
 

@@ -5,7 +5,7 @@
     <link href="{{asset('admin/plugins/bootstrap/css/bootstrap.min.css')}}" rel="stylesheet"/>
     <script src="{{asset('admin/plugins/bootstrap/js/bootstrap-rtl.js')}}"></script>
     <script src="{{asset('admin/plugins/jquery/jquery.min.js')}}"></script>
-    <script src="https://js.pusher.com/7.0/pusher.min.js"></script>
+    <script src="{{ asset('assets/js/pusher.min.js') }}"></script>
 </head>
 <body>
 <h1>Pusher Test</h1>

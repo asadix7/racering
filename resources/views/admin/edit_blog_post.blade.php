@@ -59,7 +59,7 @@
     }
 
     .rte-autocomplete > li.loading {
-        background: url("https://www.ajaxload.info/cache/FF/FF/FF/00/00/00/1-0.gif") center no-repeat;
+        background: url("{{ asset('assets/img/loader.gif') }}") center no-repeat;
         height: 16px;
     }
 

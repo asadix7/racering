@@ -2,8 +2,8 @@
 @section('title','ایجاد مسابقه جدید')
 @section('body-class','dl-layout ct-layout')
 @section('head')
-    <link rel="stylesheet" href="https://cdn.map.ir/web-sdk/1.4.2/css/mapp.min.css">
-    <link rel="stylesheet" href="https://cdn.map.ir/web-sdk/1.4.2/css/fa/style.css">
+    <link rel="stylesheet" href="{{ asset('assets/vendor/mapir') }}/css/mapp.min.css">
+    <link rel="stylesheet" href="{{ asset('assets/vendor/mapir') }}/css/fa/style.css">
 @endsection
 @section('content')
     @php

@@ -5,7 +5,7 @@
 @foreach(($tweet->content['userTags'] ?? []) as $userNameTaged)
 
         <div class=col-lg-1>
-            <a href="/u/{{ $userNameTaged }}" class="mr-2" style="color:orangered">
+            <a href="{{ route('dashboard.user.profile', $userNameTaged) }}" class="mr-2" style="color:orangered">
                 <b>@ {{ $userNameTaged }}</b>
             </a>
         </div>

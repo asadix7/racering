@@ -855,7 +855,8 @@
                 const title = !nested && comment.title != null ? `<b>${escapeHtml(comment.title)}</b> ` : '';
                 const mention = parent ? `<a href="${parent.user.url}" class="cm-reply-mention">@${escapeHtml(parent.user.name)}</a> ` : '';
                 const tags = (comment.user_tags || []).map(function (item) {
-                    return `<a href="/u/${encodeURIComponent(item)}" class="cm-reply-mention">@${escapeHtml(item)}</a>`;
+                    const url = `{{ route('dashboard.user.profile', '__USERNAME__') }}`.replace('__USERNAME__', encodeURIComponent(item));
+                    return `<a href="${url}" class="cm-reply-mention">@${escapeHtml(item)}</a>`;
                 }).join(' ');
                 const repliesCount = flatReplies ? flatReplies.length : 0;
                 const threadButton = repliesCount > 0 ? `

@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>چرا آتوریت؟ - استایل اختصاصی</title>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+    <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap/css/bootstrap.rtl.min.css') }}">
 
     <style>
         /* ایمپورت فونت رسمی پروژه بر اساس فایگما */
-        @import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+        @import url('{{ asset('assets/vendor/vazirmatn/Vazirmatn-font-face.css') }}');
 
         :root {
             /* تنظیم مستقیم فونت درخواستی شما برای تمامی کامپوننت‌های دیسپلی */

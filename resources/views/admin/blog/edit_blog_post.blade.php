@@ -59,7 +59,7 @@
     }
 
     .rte-autocomplete > li.loading {
-        background: url("https://www.ajaxload.info/cache/FF/FF/FF/00/00/00/1-0.gif") center no-repeat;
+        background: url("{{ asset('assets/img/loader.gif') }}") center no-repeat;
         height: 16px;
     }
 
@@ -413,6 +413,18 @@
             min_height: 500,
             plugins: 'anchor autolink charmap codesample emoticons image link lists media searchreplace table visualblocks wordcount  advlist  print preview code fullscreen insertdatetime   paste help imagetools ',
             toolbar: 'undo redo | blocks fontfamily fontsize | bold italic underline strikethrough | link image media table | align lineheight | numlist bullist indent outdent | emoticons charmap | removeformat | ',
+            // TinyMCE 7 adds sandbox="" to iframes from unlisted hosts, which blocks the Aparat player's scripts.
+            sandbox_iframes_exclusions: ['youtube.com', 'youtu.be', 'vimeo.com', 'player.vimeo.com', 'dailymotion.com', 'embed.music.apple.com', 'open.spotify.com', 'giphy.com', 'dai.ly', 'codepen.io', 'aparat.com'],
+            // Aparat watch pages (aparat.com/v/{hash}) refuse framing; embed via the official embed URL instead.
+            media_url_resolver: (data) => new Promise((resolve) => {
+                const match = data.url.match(/aparat\.com\/(?:v|video\/video\/embed\/videohash)\/([A-Za-z0-9]+)/);
+                if (!match) {
+                    resolve({html: ''});
+                    return;
+                }
+                const src = `https://www.aparat.com/video/video/embed/videohash/${match[1]}/vt/frame`;
+                resolve({html: `<div class="h_iframe-aparat_embed_frame" style="position:relative;padding-top:56.25%;"><iframe src="${src}" style="position:absolute;top:0;right:0;width:100%;height:100%;border:0;" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe></div>`});
+            }),
         });
 
 

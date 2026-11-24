@@ -3605,9 +3605,9 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
 @endif
 @section('script')
     <link rel="stylesheet" href="{{ asset('assets/css/leaderboard.css') }}">
-    <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.env.js"></script>
-    <script type="text/javascript" src="https://cdn.map.ir/web-sdk/1.4.2/js/mapp.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.env.js"></script>
+    <script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.min.js"></script>
+    <script src="{{ asset('assets/vendor/html2canvas/html2canvas.min.js') }}"></script>
     <script>
         // Keep .theme-dependent-img elements (e.g. the podium medal icons) in sync
         // with the site's dark/light theme, the same way leaderboard.blade.php does
