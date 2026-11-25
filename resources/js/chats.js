@@ -1237,6 +1237,7 @@ function sendMessage(
                 $("#input-message-text").focus();
             }
             callback(result);
+            bumpChatCardToTop(chat_id);
         },
         error: function (xhr) {
             window.activeUploadXhr = null;
@@ -1356,9 +1357,35 @@ function playNotificationSound() {
     } catch (e) {}
 }
 
+function bumpChatCardToTop(chatId) {
+    // Keep the cached list in the same order, so re-renders (search clear, Escape) don't revert it
+    const cachedIndex = Array.isArray(userListChats)
+        ? userListChats.findIndex((u) => u.chat_id === chatId)
+        : -1;
+    if (cachedIndex > 0) {
+        userListChats.unshift(userListChats.splice(cachedIndex, 1)[0]);
+    }
+    const card = $(`ul.user-all .user-card[data-id="${chatId}"]`).first();
+    if (!card.length) {
+        // Conversation not in the list yet (new contact) — reload the list from server
+        afterLoadChatsMain(getUserChatListStatus());
+        return;
+    }
+    const separator = card.next("svg");
+    const list = card.parent();
+    if (card.is(list.children().first())) {
+        return;
+    }
+    list.prepend(separator.length ? separator : "");
+    list.prepend(card);
+}
+
 function handleNewMessagePusher({ result }) {
     const { message } = result;
     message.Isme = message.from == "User_" + getMeID();
+
+    // Reorder first so a rendering error below can never leave the list stale
+    bumpChatCardToTop(message.from);
 
     if (!message.Isme) {
         playNotificationSound();

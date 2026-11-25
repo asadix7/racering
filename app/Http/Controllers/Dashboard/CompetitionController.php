@@ -9,6 +9,7 @@ use App\Competition\Traits\Match\GroupRanking;
 use App\Enums\CompetitionTypes;
 use App\Events\Competition\AnnouncementCompetitionEvent;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PrepayCompetitionRequest;
 use App\Http\Requests\StoreCompetitionRequest;
 use App\Models\Announcement;
 use App\Models\Competition\Competition;
@@ -23,10 +24,12 @@ use App\Services\CompetitionService;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 class CompetitionController extends Controller
 {
@@ -42,6 +45,8 @@ class CompetitionController extends Controller
     public const MAX_RETRIES = 3;
 
     public const DRAFT_COMPETITION_STATUS = 6;
+    public const PREPAY_CACHE_PREFIX      = 'competition_prepay:';
+    public const PREPAY_ORDER_PREFIX      = 'competition_prepay:';
     public const MIN_RETRY_PRICE          = 1000;
     public const MAX_RETRY_PRICE          = 100000;
 
@@ -353,6 +358,31 @@ protected Options $options;
             }
         }
         return $result;
+    }
+
+    /**
+     * Step before publishing: validates the whole form and tells the wizard whether the wallet covers the cost.
+     * When it does not, the validated form is kept (cache, 2h) under a token the wallet-charge order carries,
+     * so CallbackController can create the competition once the gateway payment is verified.
+     */
+    public function prepayCompetition(PrepayCompetitionRequest $request)
+    {
+        $cost      = $request->costBreakdown();
+        $balance   = (int) $this->user->wallet;
+        $shortfall = max(0, $cost['total'] - $balance);
+
+        $response = ['ok' => true, 'need_payment' => $shortfall > 0, 'cost' => $cost, 'balance' => $balance, 'shortfall' => $shortfall];
+
+        if ($shortfall > 0) {
+            $token = Str::random(40);
+            Cache::put(self::PREPAY_CACHE_PREFIX . $token, [
+                'user_id' => $this->user->id,
+                'data'    => array_merge($request->validated(), ['is_fake' => $request->is_fake]),
+            ], now()->addHours(2));
+            $response['token'] = self::PREPAY_ORDER_PREFIX . $token;
+        }
+
+        return response()->json($response);
     }
 
     public function storeCompetitions(StoreCompetitionRequest $request, CompetitionService $competitionService)
@@ -742,6 +772,10 @@ protected Options $options;
                         'url'          => $game->url(),
                         'image'        => getImage($game->gamePictures, 0, 'thumb') ?: asset('/assets/img/default.jpg'),
                         'cansel_route' => $cansel_route,
+                        'active_quota' => $participants->can_cansel() ? $competition->participants
+                            ->where('participant_id', $this->user->id)
+                            ->where('status', '!=', \App\Enums\ParticipantStatus::CANCELED)
+                            ->count() : 0,
                         'placement'    => $participants->placement ?? 0,
 
                     ],

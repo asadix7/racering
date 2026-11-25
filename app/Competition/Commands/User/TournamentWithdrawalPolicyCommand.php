@@ -42,10 +42,14 @@ class TournamentWithdrawalPolicyCommand implements Command
         /** @var Competition $competition */
         $this->validator($competition);
         $participants = $this->getParticipantData($competition);
+        // Share of the user's active slots being withdrawn (all of them when no count was requested)
+        $activeCount  = $participants->count();
+        $participants = $this->selectParticipantsToWithdraw($participants);
+        $isPartial    = $participants->count() < $activeCount;
 
         if ($competition->isParticipantAllowRefund()) {
-            DB::transaction(function () use ($competition, $participants) {
-                $this->withDrawBeforeStart($competition, $participants);
+            DB::transaction(function () use ($competition, $participants, $activeCount, $isPartial) {
+                $this->withDrawBeforeStart($competition, $participants, $activeCount, $isPartial);
             });
         } else {
             DB::transaction(function () use ($competition, $participants) {
@@ -67,13 +71,13 @@ class TournamentWithdrawalPolicyCommand implements Command
         }
     }
 
-    protected function withDrawBeforeStart($competition, $participants)
+    protected function withDrawBeforeStart($competition, $participants, int $activeCount = 1, bool $isPartial = false)
     {
         // Check before deleting the participant: foreign keys can delete their
         // matches along with them, hiding an already existing draw.
         $hadDraw = $competition->matches()->exists();
 
-        $this->refundRegistrationFee($this->user, $competition);
+        $this->refundRegistrationFee($this->user, $competition, $participants->count(), $activeCount, $isPartial);
         $this->cancelParticipant($participants);
         $this->ManageShuffleCompetition($competition, $hadDraw);
     }
@@ -122,16 +126,31 @@ class TournamentWithdrawalPolicyCommand implements Command
         }
     }
 
-    private function refundRegistrationFee(User $user, Competition $competition)
+    private function refundRegistrationFee(User $user, Competition $competition, int $withdrawCount = 1, int $activeCount = 1, bool $isPartial = false)
     {
         $orders = $competition->orders()->where('payed', '>', 0)
             ->where('status', '=', PaymentStatuses::CONFIRMED->value)
             ->where('user_id', '=', $user->id)->get();
 
+        // Partial withdrawal: refund the withdrawn slots' proportional share of what was paid,
+        // taken from the newest orders first.
+        $remainingToRefund = $isPartial
+            ? (int) floor($orders->sum('payed') * $withdrawCount / max($activeCount, 1))
+            : null;
+        if ($isPartial) {
+            $orders = $orders->sortByDesc('created_at');
+        }
 
         foreach ($orders as $order) {
 
             $payedAmount = $order->payed; // مبلغ پرداختی در این سفارش
+            if ($isPartial) {
+                if ($remainingToRefund <= 0) {
+                    break;
+                }
+                $payedAmount = min($payedAmount, $remainingToRefund);
+                $remainingToRefund -= $payedAmount;
+            }
 
             // 1. تغییر موجودی کیف پول کاربر
             $user->wallet += $payedAmount;
@@ -149,7 +168,12 @@ class TournamentWithdrawalPolicyCommand implements Command
             ]);
 
 
-            $order->status = PaymentStatuses::REFUNDED->value;
+            if ($isPartial && $payedAmount < $order->payed) {
+                // Keep the order confirmed for the slots that stay; reduce what is still refundable
+                $order->payed -= $payedAmount;
+            } else {
+                $order->status = PaymentStatuses::REFUNDED->value;
+            }
             $order->save();
         }
 
@@ -157,6 +181,21 @@ class TournamentWithdrawalPolicyCommand implements Command
     }
 
 
+
+    /**
+     * Narrow the user's active slots to the number requested through ?count=N
+     * (newest slots first). Missing/invalid/too-large values withdraw all slots.
+     */
+    private function selectParticipantsToWithdraw($participants)
+    {
+        $count = (int) $this->request->query('count', 0);
+
+        if ($count < 1 || $count >= $participants->count()) {
+            return $participants;
+        }
+
+        return $participants->sortByDesc('quota')->take($count)->values();
+    }
 
     private function getParticipantData(Competition $competition)
     {

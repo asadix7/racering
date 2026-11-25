@@ -42,6 +42,11 @@
                                         <span class="icon-alert-tiangle"></span> گزارش تخلف
                                     </button>
                                 @endif
+                                @if(auth()->id() === $tweet->from_id && is_null($tweet->parent_id))
+                                    <button type="button" class="post-dropdown-item" onclick="toggleComments({{ $tweet->id }})">
+                                        <span class="icon-message"></span> {{ $tweet->comments_closed ? 'باز کردن نظرات' : 'بستن نظرات' }}
+                                    </button>
+                                @endif
                                 @if(auth()->id() === $tweet->from_id || auth()->id() === $tweet->to_id)
                                     <button type="button" class="post-dropdown-item text-danger"
                                             onclick="deletePost({{ $tweet->id }}, '{{ ($tweet->to_user ?? $tweet->user)->username ?? '' }}')">
@@ -86,6 +91,11 @@
                             @if(auth()->id() !== $tweet->from_id)
                                 <button type="button" class="post-dropdown-item text-danger" onclick="reportPost({{ $tweet->id }}, '{{ $tweet->user->username ?? '' }}')">
                                     <span class="icon-alert-tiangle"></span> گزارش تخلف
+                                </button>
+                            @endif
+                            @if(auth()->id() === $tweet->from_id && is_null($tweet->parent_id))
+                                <button type="button" class="post-dropdown-item" onclick="toggleComments({{ $tweet->id }})">
+                                    <span class="icon-message"></span> {{ $tweet->comments_closed ? 'باز کردن نظرات' : 'بستن نظرات' }}
                                 </button>
                             @endif
                             @if(auth()->id() === $tweet->from_id || auth()->id() === $tweet->to_id)
@@ -233,9 +243,19 @@
                 {{-- dark overlay — click to close on mobile --}}
                 <div class="cm-backdrop" id="cmBackdrop"></div>
 
-                <div class="cm-sheet" id="cmSheet">
+                @php $commentsClosed = $tweet->commentsClosed(); @endphp
+                <div class="cm-sheet {{ $commentsClosed ? 'is-comments-closed' : '' }}" id="cmSheet">
                     {{-- Drag handle (mobile only) --}}
                     <button type="button" class="cm-drag-handle" aria-label="تغییر ارتفاع کامنت‌ها"><span class="cm-drag-bar"></span></button>
+
+                    @if($commentsClosed)
+                        <style>
+                            #cmSheet.is-comments-closed .cm-input-area,
+                            #cmSheet.is-comments-closed .reply-trigger-btn { display: none !important; }
+                            #cmSheet .cm-closed-notice { text-align: right; direction: rtl; padding: 12px 16px; font-size: 13px; opacity: .7; }
+                        </style>
+                        <p class="cm-closed-notice">نظرات این پست بسته شده است</p>
+                    @endif
 
                     {{-- Comment input --}}
                     <div id="cmComposerHome"></div>
@@ -619,6 +639,17 @@ $(function() {
     }
     tryFind();
 });
+
+function toggleComments(id) {
+    $('.post-dropdown-menu').hide();
+    $.post(authorUrl, { _token: token, action: 'toggle-comments', id: id },
+        function(res) {
+            if (res.ok) {
+                showDashToast('success', res.msg);
+                setTimeout(function() { window.location.reload(); }, 800);
+            } else { showDashToast('error', res.msg ?? 'خطا'); }
+        }).fail(function() { showDashToast('error', 'خطا در ارتباط با سرور'); });
+}
 
 async function deletePost(id, ownerUsername) {
     $('.post-dropdown-menu').hide();

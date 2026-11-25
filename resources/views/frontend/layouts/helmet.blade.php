@@ -2852,7 +2852,7 @@
                 color: var(--field-text);
                 font-size: 14px;
                 line-height: 20px;
-                text-align: right;
+                text-align: center;
                 /*text-shadow: 0 0 16px #fff;*/
             }
 
@@ -2869,6 +2869,27 @@
             .form-check { min-height: 20px; padding: 0; }
             .form-check-input { float: none; width: 16px; height: 16px; border-color: #a4a7ae; border-radius: 2px !important; }
             .form-check-input:checked { border-color: var(--primary); background-color: var(--primary); }
+            /* Scoped to the auth panes: beats the site-wide input[type=checkbox] skin (login.scss) */
+            .auth-pane .form-check-input[type="checkbox"] {
+                -webkit-appearance: none;
+                appearance: none;
+                flex: 0 0 16px;
+                width: 16px;
+                height: 16px;
+                margin: 0;
+                border: 1.5px solid #a4a7ae;
+                border-radius: 4px !important;
+                background: transparent;
+                box-shadow: none;
+                cursor: pointer;
+            }
+            .auth-pane .form-check-input[type="checkbox"]::after { content: none; }
+            .auth-pane .form-check-input[type="checkbox"]:checked {
+                border-color: var(--primary);
+                background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+            }
+            .auth-pane .form-check-input[type="checkbox"]:focus-visible { box-shadow: 0 0 0 .2rem rgba(241,0,57,.14); }
+            .auth-pane .form-check-label { margin: 0; color: var(--text); font-weight: 600; cursor: pointer; }
             .form-check-label { font-size: 14px; font-weight: 600; line-height: 20px; color: var(--text); }
 
             .forgot-link { color: var(--muted); font-size: 13px; text-decoration: none; }

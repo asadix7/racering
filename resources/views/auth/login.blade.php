@@ -53,7 +53,7 @@
 
                     <div class="d-flex align-items-center justify-content-between mb-4">
                         <div class="form-check d-flex align-items-center gap-2">
-                            <input class="form-check-input m-0" id="remember" name="remember" type="checkbox" value="1">
+                            <input class="form-check-input m-0" id="remember" name="remember" type="checkbox">
                             <label class="form-check-label" for="remember">مرا به خاطر بسپار</label>
                         </div>
                     </div>
@@ -89,13 +89,6 @@
                             @else
                                 لطفاً شماره موبایل یا پست الکترونیک را وارد کنید.
                             @enderror
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-center justify-content-start mb-4">
-                        <div class="form-check d-flex align-items-center gap-2">
-                            <input class="form-check-input m-0" id="register-remember" type="checkbox">
-                            <label class="form-check-label" for="register-remember">مرا به خاطر بسپار</label>
                         </div>
                     </div>
 

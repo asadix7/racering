@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend;
 
 use App\Enums\PaymentStatuses;
 use App\Http\Controllers\api\WalletController;
+use App\Http\Controllers\Dashboard\CompetitionController;
 use App\Http\Controllers\Controller;
 use App\Models\Competition\Competition;
 use App\Models\Options;
@@ -11,6 +12,7 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\CompetitionService;
 use App\Services\DiscountService;
 use App\Services\IncomeService;
 use App\Services\Order\OrderService;
@@ -18,6 +20,7 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Shetabit\Multipay\Exceptions\InvalidPaymentException;
@@ -108,12 +111,18 @@ class CallbackController extends Controller
 
             $this->orderService->handelOrderWithDiscount($order);
 
+            // wallet charged from the "create competition" wizard: the payment is final, now create the competition
+            $competitionResult = $payed_for === OrderService::INCREASE_WALLET ? $this->createPrepaidCompetition($order) : null;
 
 
 
             $result['payedForMessage'] =$actionResult["details"] ?? "" ;
             $result['ok']       = true;
             $result['msg'] = "پرداخت با موفقیت انجام شد";
+
+            if ($competitionResult) {
+                $result['competition'] = $competitionResult;
+            }
 
             return $result;
 
@@ -124,6 +133,40 @@ class CallbackController extends Controller
 
         }
 
+    }
+
+    /**
+     * Creates the competition whose form was kept by CompetitionController::prepayCompetition().
+     * Never throws: the payment is already confirmed and the money is in the wallet either way.
+     */
+    private function createPrepaidCompetition($order): ?array
+    {
+        $details = $order->invoice_details;
+        $prefix  = CompetitionController::PREPAY_ORDER_PREFIX;
+        if (!is_string($details) || !str_starts_with($details, $prefix)) {
+            return null;
+        }
+
+        $cacheKey = CompetitionController::PREPAY_CACHE_PREFIX . substr($details, strlen($prefix));
+        $pending  = Cache::get($cacheKey);
+        if (!$pending || (int) ($pending['user_id'] ?? 0) !== (int) $order->user_id) {
+            return ['ok' => false, 'msg' => 'اطلاعات مسابقه یافت نشد؛ مبلغ پرداختی به کیف پول شما اضافه شد. لطفا مسابقه را دوباره ایجاد کنید.'];
+        }
+        Cache::forget($cacheKey); // one payment creates one competition
+
+        try {
+            $user        = $order->user(); // fresh copy, wallet already increased
+            $competition = app(CompetitionService::class)->storeCompetition($pending['data'], $user);
+
+            return ['ok' => true, 'url' => route('dashboard.competitions.edit', $competition->id), 'msg' => 'مسابقه با موفقیت ایجاد شد.'];
+        } catch (\Throwable $e) {
+            Log::channel('debug')->error('Prepaid competition creation failed: ' . $e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return ['ok' => false, 'msg' => 'پرداخت انجام شد و مبلغ به کیف پول شما اضافه شد، اما ایجاد مسابقه با خطا روبرو شد: ' . $e->getMessage()];
+        }
     }
 
     private function dispatcherMethod(int $payFor,$order)

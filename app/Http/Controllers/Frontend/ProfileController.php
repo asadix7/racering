@@ -125,7 +125,7 @@ protected UserReportCommandInterface $userReportCommandService;
 
 
         $validator = Validator::make($request->all(), [
-            'action' => ['required', 'string', 'in:tweets,new-tweet,delete-tweet,upload-tweet-media,upload-banner,upload-avatar,accept-tweet,add-report'],
+            'action' => ['required', 'string', 'in:tweets,new-tweet,delete-tweet,upload-tweet-media,upload-banner,upload-avatar,accept-tweet,add-report,toggle-comments'],
             'page'   => ['nullable', 'integer'],
 
         ]);
@@ -154,6 +154,10 @@ protected UserReportCommandInterface $userReportCommandService;
                 case "delete-tweet":
                     $this->action_for_wall = true;
                     return $this->deleteTweetHandler($request, $user);
+                    break;
+                case "toggle-comments":
+                    $this->action_for_wall = true;
+                    return $this->toggleCommentsHandler($request);
                     break;
                 case "upload-tweet-media":
                     $this->action_for_wall = true;
@@ -311,6 +315,13 @@ protected UserReportCommandInterface $userReportCommandService;
         try {
             $this->validateAddTweet($request,$user);
 
+            if ($request->get('parent_id')) {
+                $replyTarget = Tweet::find($request->get('parent_id'));
+                if ($replyTarget && $replyTarget->commentsClosed()) {
+                    return ['ok' => false, 'msg' => 'نظرات این پست بسته شده است'];
+                }
+            }
+
             $spam = app(AntiSpamService::class)->check('posts', $request, implode('|', [
                 $user->id, $request->get('parent_id'), trim((string) $request->get('title')), trim((string) $request->get('text')), json_encode($request->get('hashtags', [])),
             ]));
@@ -328,6 +339,7 @@ protected UserReportCommandInterface $userReportCommandService;
                 'title'   => strip_tags($request->get('title')),
                 'type'    => $type ?? 'text',
                 'publish' => $publish,
+                'comments_closed' => !$request->get('parent_id') && $request->boolean('comments_closed'),
             ]);
 
             $content['text'] = $request->get('text');
@@ -401,6 +413,31 @@ protected UserReportCommandInterface $userReportCommandService;
         return  $results ;
 
 
+    }
+
+    private function toggleCommentsHandler($request)
+    {
+        if (!auth()->check()) {
+            return ['ok' => false, 'msg' => 'ابتدا وارد حساب کاربری خود شوید'];
+        }
+        $validator = Validator::make($request->all(), [
+            'id' => ['required', 'integer', 'exists:tweets,id'],
+        ]);
+        if ($validator->fails()) {
+            return ['ok' => false, 'msg' => $validator->errors()->first()];
+        }
+        $tweet = Tweet::find($request->get('id'));
+        if (is_null($tweet) || $tweet->parent_id || (int) $tweet->from_id !== (int) auth()->id()) {
+            return ['ok' => false, 'msg' => 'شما دسترسی تغییر نظرات این پست را ندارید'];
+        }
+        $tweet->comments_closed = !$tweet->comments_closed;
+        $tweet->save();
+
+        return [
+            'ok'     => true,
+            'closed' => $tweet->comments_closed,
+            'msg'    => $tweet->comments_closed ? 'نظرات این پست بسته شد' : 'نظرات این پست باز شد',
+        ];
     }
 
     private function deleteTweetHandler($request, $user)

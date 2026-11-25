@@ -1,5 +1,15 @@
 # Project: Atorit — Front-End Development Rules
 
+## MANDATORY: Impact Assessment on EVERY Change
+
+This applies to every request, every agent and subagent, with no exceptions (CSS, JS, Blade, PHP, routes, migrations, config — anything).
+
+Before editing, and again before reporting done, follow the `impact-check` skill (`.claude/skills/impact-check/SKILL.md`). In short:
+1. **Find every consumer** of what you touch (grep for the class, id, selector, SCSS variable/mixin, Blade partial/component, JS function, route name, model method, config key) — do not assume a change is local.
+2. **Scope the change** to the target component. Never edit shared/global code (`general.scss`, `styles.scss`, `responsive.scss`, shared partials, layouts, base JS, models, middleware) without checking every page that uses it. Prefer a new scoped class over modifying a shared one.
+3. **Verify** visually (all affected pages, desktop + mobile, RTL) and functionally (forms, AJAX, modals, auth/permissions, redirects) — and rebuild assets with `npm run dev`.
+4. **Report** in your final message: what you touched, what else uses it, what you checked, and anything unverified. If you could not verify something, say so — never claim "no side effects" without evidence.
+
 ## MANDATORY: Figma-to-Code Workflow
 
 **Before implementing ANY Figma design**, you MUST invoke the `figma-pixel-perfect` skill:

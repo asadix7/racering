@@ -501,6 +501,32 @@
             </div>
         </div>
     </div>
+
+    {{-- Insufficient wallet balance: cost breakdown + pay through the gateway --}}
+    <div class="ct-modal" id="ct-pay-modal" role="dialog" aria-modal="true" aria-labelledby="ct-pay-title" aria-describedby="ct-pay-desc">
+        <div class="ct-modal__overlay" data-ct-pay-close></div>
+        <div class="ct-modal__box">
+            <div class="ct-modal__header">
+                <button type="button" class="ct-modal__close" data-ct-pay-close aria-label="بستن">
+                    <span class="dl-ico" style="--s:24px;--ico:url('{{ $ico('dl-modal-x-close.svg') }}')"></span>
+                </button>
+            </div>
+            <div class="ct-modal__content">
+                <span class="ct-modal__icon">
+                    <span class="dl-ico" style="--s:24px;--ico:url('{{ $ico('ct-info-circle.svg') }}')"></span>
+                </span>
+                <div class="ct-modal__text">
+                    <p class="ct-modal__title" id="ct-pay-title">هزینه ایجاد مسابقه</p>
+                    <p class="ct-modal__desc" id="ct-pay-desc">موجودی کیف پول شما برای پوشش جوایز و کارمزد ایجاد مسابقه کافی نیست. با پرداخت مبلغ کمبود موجودی از طریق درگاه، مبلغ به کیف پول شما اضافه می‌شود، مسابقه ایجاد می‌شود و به صفحه مدیریت مسابقه منتقل می‌شوید.</p>
+                </div>
+                <div class="ct-modal__costs" data-ct-pay-costs></div>
+                <div class="ct-modal__actions">
+                    <button type="button" class="ct-btn ct-btn--primary" data-ct-pay-submit>پرداخت</button>
+                    <button type="button" class="ct-btn ct-modal__secondary" data-ct-pay-close>ویرایش</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('script')

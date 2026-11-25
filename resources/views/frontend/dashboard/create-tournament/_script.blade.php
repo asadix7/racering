@@ -266,22 +266,40 @@
         }).on('change', function () { loadCities($(this), false); });
 
         // ── Map (map.ir) — only built once the "حضوری" section is visible ──
-        function initMap() {
-            if (map || typeof Mapp === 'undefined' || !$('#map').is(':visible')) {
-                if (map) setTimeout(() => map.map.invalidateSize(), 50);
-                return;
-            }
-            const lat = $form.find('input[name=latitude]').val();
-            const lng = $form.find('input[name=longitude]').val();
-            map = new Mapp({element: '#map', presets: {latlng: {lat, lng}, zoom: 12}, apiKey: @json(config('app.map_api_key'))});
-            map.addLayers();
-            map.addMarker({name: 'advanced-marker', latlng: {lat, lng}, icon: map.icons.red, popup: false});
-            map.map.on('click', function (e) {
-                map.addMarker({name: 'advanced-marker', latlng: e.latlng, icon: map.icons.red, popup: false});
-                $form.find('input[name=latitude]').val(e.latlng.lat);
-                $form.find('input[name=longitude]').val(e.latlng.lng);
-            });
-            setTimeout(() => map.map.invalidateSize(), 300);
+        function initMap(retries) {
+            retries = retries === undefined ? 5 : retries;
+            // Wait for layout: the step / presence section has just been un-hidden.
+            requestAnimationFrame(() => setTimeout(() => {
+                if (map) { map.map.invalidateSize(); return; }
+                if (typeof Mapp === 'undefined' || typeof $.env !== 'function') return;
+                const $map = $('#map');
+                if (!$map.is(':visible') || !$map.height()) {
+                    if (retries > 0 && $form.find('input[name=is_presence]:checked').val() === '1') setTimeout(() => initMap(retries - 1), 200);
+                    return;
+                }
+                let lat = parseFloat($form.find('input[name=latitude]').val());
+                let lng = parseFloat($form.find('input[name=longitude]').val());
+                if (!isFinite(lat) || !isFinite(lng)) { lat = 35.6997021054039; lng = 51.33811120184514; }
+                let instance = null;
+                try {
+                    instance = new Mapp({element: '#map', presets: {latlng: {lat, lng}, zoom: 12}, apiKey: @json(config('app.map_api_key'))});
+                    instance.addLayers();
+                    instance.addMarker({name: 'advanced-marker', latlng: {lat, lng}, icon: instance.icons.red, popup: false});
+                    instance.map.on('click', function (e) {
+                        instance.addMarker({name: 'advanced-marker', latlng: e.latlng, icon: instance.icons.red, popup: false});
+                        $form.find('input[name=latitude]').val(e.latlng.lat);
+                        $form.find('input[name=longitude]').val(e.latlng.lng);
+                    });
+                    map = instance;
+                    map.map.invalidateSize();
+                    setTimeout(() => map && map.map.invalidateSize(), 300);
+                } catch (err) {
+                    console.error('map.ir init failed', err);
+                    if (instance && instance.map && instance.map.remove) { try { instance.map.remove(); } catch (e) {} }
+                    $map.empty().removeClass('leaflet-container');
+                    map = null; // allow a retry on the next step show / presence toggle
+                }
+            }, 50));
         }
 
         function flyTo(text, type, province) {
@@ -416,9 +434,92 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && $modal.hasClass('is-open')) closeModal();
         }, true);
+        // ── Publish: validate + check the wallet first; a shortfall is paid through the gateway ──
+        const $payModal = $('#ct-pay-modal');
+        const prepayUrl = @json(route('dashboard.competitions.prepay'));
+        const payUrl = @json(route('api.pay'));
+        let pay = null;
+
+        function formPayload() {
+            $('#set_draft_type').val('1');
+            return $form.serializeArray()
+                .filter((f) => f.name !== 'description' && f.name !== 'rules')
+                .concat([
+                    {name: 'description', value: textToHtml($('#ct-description').val())},
+                    {name: 'rules', value: textToHtml($('#ct-rules').val())},
+                ]);
+        }
+
+        function openPayModal(res) {
+            const cost = res.cost;
+            const line = (label, value, mod) => `<div class="ct-modal__cost${mod ? ' ct-modal__cost--' + mod : ''}"><span>${label}</span><span>${fa(value)} تومان</span></div>`;
+            let html = '';
+            if (cost.awards) html += line('مجموع جوایز', cost.awards);
+            html += line('کارمزد ایجاد مسابقه', cost.commission);
+            if (cost.cancellation) html += line('هزینه کنسلی', cost.cancellation);
+            html += line('هزینه کل ایجاد مسابقه', cost.total, 'total');
+            html += line('موجودی کیف پول شما', res.balance);
+            html += line('مبلغ قابل پرداخت', res.shortfall, 'pay');
+            $payModal.find('[data-ct-pay-costs]').html(html);
+            pay = {token: res.token, amount: res.shortfall};
+            $payModal.find('[data-ct-pay-submit]').prop('disabled', false);
+            closeModal();
+            $payModal.addClass('is-open');
+            $('body').addClass('ct-modal-open');
+        }
+
+        function closePayModal() {
+            $payModal.removeClass('is-open');
+            $('body').removeClass('ct-modal-open');
+        }
+
+        $payModal.on('click', '[data-ct-pay-close]', closePayModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && $payModal.hasClass('is-open')) closePayModal();
+        }, true);
+
         $modal.on('click', '[data-ct-publish]', function () {
-            $(this).prop('disabled', true);
-            submit(true);
+            const $btn = $(this).prop('disabled', true);
+            $.ajax({url: prepayUrl, type: 'POST', data: formPayload(), dataType: 'json'})
+                .done((res) => {
+                    if (res.need_payment) {
+                        $btn.prop('disabled', false);
+                        openPayModal(res);
+                    } else {
+                        submit(true);
+                    }
+                })
+                .fail((xhr) => {
+                    $btn.prop('disabled', false);
+                    closeModal();
+                    const errors = xhr.responseJSON && xhr.responseJSON.errors;
+                    if (xhr.status === 422 && errors) {
+                        toast('error', Object.values(errors)[0][0]);
+                        showStep(stepForFields(Object.keys(errors)));
+                    } else {
+                        toast('error', 'مشکلی در بررسی اطلاعات مسابقه رخ داد. لطفا دوباره تلاش کنید.');
+                    }
+                });
+        });
+
+        $payModal.on('click', '[data-ct-pay-submit]', function () {
+            if (!pay) return;
+            const $btn = $(this).prop('disabled', true);
+            $.ajax({
+                url: payUrl, type: 'POST', dataType: 'json',
+                data: {_token: $form.find('input[name=_token]').val(), amount: pay.amount, data: pay.token},
+            }).done((res) => {
+                if (res.ok && res.result && res.result.action) {
+                    toast('success', 'در حال انتقال به درگاه پرداخت ...');
+                    window.location.href = res.result.action;
+                } else {
+                    $btn.prop('disabled', false);
+                    toast('error', res.error || res.msg || 'مشکلی در انتقال به درگاه رخ داد');
+                }
+            }).fail(() => {
+                $btn.prop('disabled', false);
+                toast('error', 'مشکلی در انتقال به درگاه رخ داد');
+            });
         });
 
         $form.on('click', '[data-ct-draft]', () => submit(false));
@@ -437,9 +538,12 @@
         const locationFields = ['address', 'province', 'city', 'latitude', 'longitude', 'is_presence', 'have_restrictions', 'restric_province', 'restric_city', 'min_age', 'max_age', 'ranking_from', 'ranking_to', 'gender'];
         const settingsFields = ['game_id', 'entry_price', 'start_at', 'registration_deadline', 'platforms'];
         const infoFields = ['title', 'slug', 'description', 'rules', 'capacity', 'count_of_group', 'count_of_each_group_members', 'count_of_each_group_goNext', 'elimination_mode'];
-        const hasError = (fields) => errorFields.some((field) => fields.includes(field.split('.')[0]));
-        const errorStep = hasError(infoFields) ? first : hasError(settingsFields) ? first + 1 :
-            hasError(locationFields) ? last - 1 : hasError(['awards', 'retryChances', 'hasRetryChances']) ? first + 2 : last;
+        function stepForFields(fields) {
+            const hasError = (list) => fields.some((field) => list.includes(field.split('.')[0]));
+            return hasError(infoFields) ? first : hasError(settingsFields) ? first + 1 :
+                hasError(locationFields) ? last - 1 : hasError(['awards', 'retryChances', 'hasRetryChances']) ? first + 2 : last;
+        }
+        const errorStep = stepForFields(errorFields);
         showStep(errorFields.length ? errorStep : first);
     });
 </script>

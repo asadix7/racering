@@ -216,31 +216,39 @@ class StoreCompetitionRequest extends FormRequest
             $user = auth()->user(); // کاربر جاری
 
             $awards = collect($this->input('awards', [])); // جوایز مسابقه
-            $totalAwards = $awards->sum();
-
             $capacity = (int) $this->input('capacity', 0);
-            $entryPrice = (int) $this->input('entry_price', 0);
 
             // Number of prize ranks can never exceed the number of participants
             if ($capacity > 0 && $awards->filter(fn ($a) => $a !== null && $a !== '')->count() > $capacity) {
                 $validator->errors()->add('awards', "تعداد برندگان جوایز نمی‌تواند بیشتر از تعداد شرکت‌کنندگان ({$capacity} نفر) باشد.");
             }
 
-
-            $SiteCommissionForCreateCompetition = $this->getSiteCommissionForCreateCompetition($capacity);
-
-
-            $cancellationPrice = $this->getCancellationPrice($capacity, $entryPrice);
-
-
-            $balanceMustHave = $totalAwards + $SiteCommissionForCreateCompetition + $cancellationPrice ;
-
             // بررسی موجودی برای هزینه‌های مختلف
-            $this->validateBalanceWalletForCreateCompetition($user, $balanceMustHave, $validator);
+            $this->validateBalanceWalletForCreateCompetition($user, $this->costBreakdown()['total'], $validator);
 
         });
     }
-    private function validateBalanceWalletForCreateCompetition(User $user, $balanceMustHave, $validator)
+
+    /**
+     * What the creator must have in the wallet to publish: prizes + site commission + cancellation fee.
+     */
+    public function costBreakdown(): array
+    {
+        $awards   = (int) collect($this->input('awards', []))->sum();
+        $capacity = (int) $this->input('capacity', 0);
+
+        $commission   = (int) $this->getSiteCommissionForCreateCompetition($capacity);
+        $cancellation = (int) $this->getCancellationPrice($capacity, (int) $this->input('entry_price', 0));
+
+        return [
+            'awards'       => $awards,
+            'commission'   => $commission,
+            'cancellation' => $cancellation,
+            'total'        => $awards + $commission + $cancellation,
+        ];
+    }
+
+    protected function validateBalanceWalletForCreateCompetition(User $user, $balanceMustHave, $validator)
     {
         if ($this->input('publish') && $user->wallet < $balanceMustHave) {
             $validator->errors()->add('wallet', 'موجودی شما برای پوشش هزینه های ایجاد مسابقه کافی نیست.');

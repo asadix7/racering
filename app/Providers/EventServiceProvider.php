@@ -167,6 +167,8 @@ class EventServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        \App\Support\CompetitionLive::register();
+
         //Define Observers
         Invite::observe(InviteObserver::class);
         CompetitionAdmin::observe(CompetitionAdminObserver::class);

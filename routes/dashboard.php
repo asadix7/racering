@@ -164,6 +164,7 @@ Route::prefix('/tournaments')
         Route::get('/create', [CompetitionController::class, 'createCompetitions'])->name('dashboard.competitions.create');
         Route::get('/create/{type}', [CompetitionController::class, 'createCustomCompetitions'])->name('dashboard.competitions.create.custom');
         Route::get('/ajaxForm', [CompetitionController::class, 'ajaxCompetitionForm'])->name('dashboard.competitions.ajaxForm');
+        Route::post('/prepay', [CompetitionController::class, 'prepayCompetition'])->name('dashboard.competitions.prepay');
         Route::post('/store', [CompetitionController::class, 'storeCompetitions'])->name('dashboard.competitions.store');
         Route::post('/announcement', [CompetitionController::class, 'storeAnnouncement'])->name('dashboard.competitions.announcement');
         Route::post('/terms', [CompetitionController::class, 'storeTerms'])->name('dashboard.competitions.terms');

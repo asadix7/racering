@@ -1463,3 +1463,153 @@ body.light-mode .mycomp--created .mycomp__stats {
 		}
 	}
 }
+
+// Withdraw popup: choose how many سهم to withdraw (history-game.blade.php).
+// Built on the shared confirm card (--dmc-* tokens), so it follows dark/light mode.
+.dash-modal.dash-modal--card.withdraw-quota {
+	--wq-opt-bg: rgba(148, 151, 156, 0.1);
+	--wq-opt-border: rgba(255, 255, 255, 0.08);
+	--wq-opt-label: #F7F7F7;
+	--wq-radio-border: #94979C;
+	--wq-select-bg: #0A0B0D;
+
+	.withdraw-quota__options {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		width: 100%;
+	}
+
+	.withdraw-quota__opt {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 0;
+		padding: 12px 16px;
+		min-height: 56px;
+		border-radius: 12px;
+		background: var(--wq-opt-bg);
+		box-shadow: inset 0 0 0 1px var(--wq-opt-border);
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--wq-opt-label);
+		cursor: pointer;
+		transition: box-shadow 0.2s, background-color 0.2s;
+
+		&:has(input:checked) {
+			background: rgba(241, 0, 57, 0.08);
+			box-shadow: inset 0 0 0 1px #F10039;
+		}
+
+		&:has(input:focus-visible) {
+			outline: 2px solid #F10039;
+			outline-offset: 2px;
+		}
+
+		// Visually hidden native radio; the circle below is drawn instead
+		input[type="radio"] {
+			position: absolute;
+			opacity: 0;
+			width: 1px;
+			height: 1px;
+			margin: 0;
+			pointer-events: none;
+
+			&::after { content: none; }
+		}
+	}
+
+	.withdraw-quota__radio {
+		flex: none;
+		position: relative;
+		width: 20px;
+		height: 20px;
+		border-radius: 50%;
+		box-shadow: inset 0 0 0 2px var(--wq-radio-border);
+		transition: box-shadow 0.2s;
+
+		&::after {
+			content: '';
+			position: absolute;
+			inset: 5px;
+			border-radius: 50%;
+			background: #F10039;
+			transform: scale(0);
+			transition: transform 0.2s;
+		}
+	}
+
+	.withdraw-quota__opt input:checked + .withdraw-quota__radio {
+		box-shadow: inset 0 0 0 2px #F10039;
+
+		&::after { transform: scale(1); }
+	}
+
+	.withdraw-quota__label {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.withdraw-quota__select-wrap {
+		position: relative;
+		flex: none;
+		margin-inline-start: auto;
+
+		// Chevron
+		&::after {
+			content: '';
+			position: absolute;
+			left: 12px;
+			top: 50%;
+			width: 7px;
+			height: 7px;
+			border-right: 2px solid var(--dmc-text);
+			border-bottom: 2px solid var(--dmc-text);
+			transform: translateY(-70%) rotate(45deg);
+			pointer-events: none;
+		}
+	}
+
+	.withdraw-quota__select {
+		appearance: none;
+		-webkit-appearance: none;
+		min-width: 72px;
+		margin: 0;
+		padding: 6px 14px 6px 32px;
+		direction: rtl;
+		text-align: right;
+		border: 0;
+		border-radius: 8px;
+		background: var(--wq-select-bg);
+		box-shadow: inset 0 0 0 1px var(--wq-opt-border);
+		font-size: 14px;
+		line-height: 24px;
+		overflow: visible;
+		color: var(--wq-opt-label);
+		cursor: pointer;
+
+		&:focus-visible {
+			outline: 2px solid #F10039;
+			outline-offset: 2px;
+		}
+
+		&:disabled {
+			opacity: 0.4;
+			cursor: default;
+		}
+
+		option {
+			background: var(--wq-select-bg);
+			color: var(--wq-opt-label);
+		}
+	}
+}
+
+body.light-mode .dash-modal.dash-modal--card.withdraw-quota {
+	--wq-opt-bg: rgba(65, 70, 81, 0.05);
+	--wq-opt-border: #E9EAEB;
+	--wq-opt-label: #181D27;
+	--wq-radio-border: #A4A7AE;
+	--wq-select-bg: #FFFFFF;
+}

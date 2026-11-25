@@ -20,7 +20,7 @@
                 {{ $hint ?? 'فرمت‌های مجاز: jpg, png' }}
             @endif
         </span>
-        <span class="acs-upload__size">(حداکثر ۲ مگابایت)</span>
+        <span class="acs-upload__size">(حداکثر ۵ مگابایت)</span>
         <input class="acs-upload__input" type="file" name="{{ $name }}" accept="{{ $accept ?? '.jpg,.jpeg,.png' }}" @if($locked) disabled @endif>
     </span>
 </label>

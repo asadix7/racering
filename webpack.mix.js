@@ -77,6 +77,7 @@ mix
             "resources/js/support.js",
             "resources/js/complaints.js",
             "resources/js/matches.js",
+            "resources/js/tournament-live.js",
         ],
         "public/assets/js/app.js"
     )

@@ -1108,6 +1108,31 @@ body.light-mode .mgt {
 
         &:hover, &:focus-visible { color: var(--ct-modal-secondary-text); background: var(--ct-modal-secondary-bg); filter: brightness(1.2); }
     }
+
+    // insufficient-balance popup: cost breakdown
+    &__costs {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 100%;
+        padding: 16px;
+        border-radius: 12px;
+        background: var(--ct-modal-secondary-bg);
+        color: var(--ct-text);
+        font-size: 14px;
+        font-weight: 325;
+        line-height: 20px;
+    }
+
+    &__cost {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+
+        &--total { padding-top: 12px; border-top: 1px solid var(--ct-line); font-size: 16px; font-weight: 450; line-height: 24px; }
+        &--pay { font-weight: 450; }
+    }
 }
 
 body.ct-modal-open { overflow: hidden; }

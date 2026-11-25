@@ -17,7 +17,15 @@
             @if(!empty($result['payedForMessage'][0]))
                 <p class="pay-result__line">{{ $result['payedForMessage'][0] }}</p>
             @endif
-            <a class="wlt-submit pay-result__button" href="{{ route('dashboard.wallet') }}">انتقال به کیف پول</a>
+            @if(!empty($result['competition']))
+                <p class="pay-result__line">{{ $result['competition']['msg'] }}</p>
+            @endif
+            @if(!empty($result['competition']['ok']))
+                <a class="wlt-submit pay-result__button" href="{{ $result['competition']['url'] }}">انتقال به مدیریت مسابقه</a>
+                <script>setTimeout(function () { window.location.href = @json($result['competition']['url']); }, 4000);</script>
+            @else
+                <a class="wlt-submit pay-result__button" href="{{ route('dashboard.wallet') }}">انتقال به کیف پول</a>
+            @endif
         @else
             @if(!empty($result['order']->transaction_id))
                 <p class="pay-result__line"><span>کد پیگیری:</span><strong>{{ $result['order']->transaction_id }}</strong></p>

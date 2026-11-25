@@ -25,8 +25,10 @@ class Tweet extends Model
         'updated_at',
         'parent_id',
         'repost_id',
+        'comments_closed',
     ];
     protected $casts = [
+        'comments_closed' => 'boolean',
         'content' => 'array',
             'type' => TweetTypes::class,
     ];
@@ -165,6 +167,26 @@ class Tweet extends Model
     public function parent()
     {
         return $this->belongsTo(Tweet::class, 'parent_id');
+    }
+
+    /** The top-level post this tweet belongs to (itself when it is not a reply). */
+    public function rootTweet(): Tweet
+    {
+        $root = $this;
+        $guard = 0;
+        while ($root->parent_id && $guard++ < 20) {
+            $parent = Tweet::find($root->parent_id);
+            if (!$parent) {
+                break;
+            }
+            $root = $parent;
+        }
+        return $root;
+    }
+
+    public function commentsClosed(): bool
+    {
+        return (bool) $this->rootTweet()->comments_closed;
     }
 
     public function getReplies($repliesPerPage = 30)

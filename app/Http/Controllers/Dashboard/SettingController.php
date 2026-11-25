@@ -441,8 +441,23 @@ class SettingController extends Controller
 
 
 
+        // An already-approved document must not be requested again (e.g. when only the bank card was rejected)
+        if (optional($this->user->nationalCard())->status == 1) {
+            $require_meliPic_authentication = "nullable";
+        }
+        if (optional($this->user->selfiePicture())->status == 1) {
+            $require_selfiPic_authentication = "nullable";
+        }
+
         if (!$this->user->identified() && !$this->user->hasVerifiedPhone()) {
             return redirect()->back()->withErrors(['phone' => 'برای ارسال مدارک ابتدا شماره موبایل خود را تایید کنید'])->withInput();
+        }
+
+        foreach (['nationalCard', 'selfiePicture', 'clubPicture', 'clubZipcode', 'clubPermit'] as $field) {
+            $file = $request->file($field);
+            if ($file && !$file->isValid()) {
+                return redirect()->back()->withErrors([$field => 'بارگذاری تصویر انجام نشد؛ حجم فایل نباید بیشتر از ۵ مگابایت باشد'])->withInput();
+            }
         }
 
         try {
@@ -452,18 +467,25 @@ class SettingController extends Controller
                 'last_name'     => $persian,
                 'code_melli'    => [$require_meli_authentication, 'string', 'max:10', 'min:10'],
                 'cart_number'   => [$require_bankCart_authentication, 'string', /*'max:16', 'min:16'*/],
-                'nationalCard'  => [$require_meliPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
-                'selfiePicture' => [$require_selfiPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
+                'nationalCard'  => [$require_meliPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
+                'selfiePicture' => [$require_selfiPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
                 'bank_name'     => [$require_bankName_authentication, 'string', 'max:32'],
                 'bank_account'  => [$require_bankAccountNumber_authentication, 'numeric', /*'digits_between:30,35'*/],
                 'bank_iban'     => [$require_bankSheba_authentication, 'numeric', /*'digits_between:15,32'*/],
 
-                'clubPicture' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
-                'clubZipcode' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
-                'clubPermit'  => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:4096'],
+                'clubPicture' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
+                'clubZipcode' => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
+                'clubPermit'  => ['nullable', 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
             ], [
                 'first_name.regex' => 'نام باید به فارسی وارد شود',
                 'last_name.regex'  => 'نام خانوادگی باید به فارسی وارد شود',
+                'nationalCard.max'  => 'حجم تصویر کارت ملی نباید بیشتر از ۵ مگابایت باشد',
+                'selfiePicture.max' => 'حجم تصویر سلفی نباید بیشتر از ۵ مگابایت باشد',
+                'clubPicture.max'   => 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد',
+                'clubZipcode.max'   => 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد',
+                'clubPermit.max'    => 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد',
+                'nationalCard.mimes'  => 'تصویر کارت ملی باید با فرمت jpg یا png باشد',
+                'selfiePicture.mimes' => 'تصویر سلفی باید با فرمت jpg یا png باشد',
             ]);
 
             if (!$this->user->identified()) {
@@ -475,19 +497,32 @@ class SettingController extends Controller
                     $this->user->cart_number = $request->get('cart_number');
 
                     // Upload Documents
-                    $this->uploadDocument($request, 'nationalCard');
-                    $this->uploadDocument($request, 'selfiePicture');
+                    if (optional($this->user->nationalCard())->status != 1) {
+                        $this->uploadDocument($request, 'nationalCard');
+                    }
+                    if (optional($this->user->selfiePicture())->status != 1) {
+                        $this->uploadDocument($request, 'selfiePicture');
+                    }
                     $this->uploadDocument($request, 'clubPicture');
                     $this->uploadDocument($request, 'clubZipcode');
                     $this->uploadDocument($request, 'clubPermit');
 
                     // Bank Account
                     if ($request->filled(['bank_iban', 'bank_account'])) {
-                        $this->user->cards()->firstOrCreate([
+                        $bankData = [
                             'name'           => $request->get('bank_name'),
-                            'iban'           => "IR" . $request->get('bank_iban'),
+                            'iban'           => "IR" . preg_replace('/^IR/i', '', trim($request->get('bank_iban'))),
                             'account_number' => $request->get('bank_account'),
-                        ]);
+                        ];
+                        // An approved account is locked; otherwise the pending/rejected one is replaced and sent for review again
+                        $card = $this->user->cards()->where('status', '!=', 1)->latest()->first();
+                        if ($card) {
+                            $card->fill($bankData);
+                            $card->status = 0;
+                            $card->save();
+                        } elseif (!$this->user->cards()->where($bankData)->exists()) {
+                            $this->user->cards()->create($bankData);
+                        }
                     }
 
                     $this->user->save();

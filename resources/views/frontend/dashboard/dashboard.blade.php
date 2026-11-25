@@ -53,6 +53,11 @@
                     <button type="button" class="media-remove-btn" onclick="removeMedia()">✕ حذف</button>
                 </div>
 
+                <label class="theme-text-muted" style="display:flex;align-items:center;gap:8px;margin:8px 0;font-size:13px;cursor:pointer;">
+                    <input type="checkbox" name="comments_closed" value="1" id="postCommentsClosed">
+                    <span>بستن نظرات این پست</span>
+                </label>
+
                 <div class="post-actions-footer">
                     <div class="media-attachments">
                         <button type="button" class="attach-btn" title="عکس" onclick="triggerFileInput('photo')">

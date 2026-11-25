@@ -3608,6 +3608,18 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
     <script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.env.js"></script>
     <script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.min.js"></script>
     <script src="{{ asset('assets/vendor/html2canvas/html2canvas.min.js') }}"></script>
+    <script src="{{ asset('assets/js/pusher.min.js') }}"></script>
+    <script>
+        $(function () {
+            if (window.initCompetitionLive) {
+                window.initCompetitionLive({
+                    id: {{ (int) $competition->id }},
+                    key: @json(config('broadcasting.connections.pusher.key')),
+                    cluster: @json(config('broadcasting.connections.pusher.options.cluster'))
+                });
+            }
+        });
+    </script>
     <script>
         // Keep .theme-dependent-img elements (e.g. the podium medal icons) in sync
         // with the site's dark/light theme, the same way leaderboard.blade.php does

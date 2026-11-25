@@ -75,8 +75,72 @@
         //Withdraw from a tournament
         $(document).on('click','.cansel_route',function(e){
             e.preventDefault();
-            const link = $(this).attr('href');
+            let link = $(this).attr('href');
+            const quota = parseInt($(this).data('quota'), 10) || 1;
 
+            // With several سهم in one competition, ask how many to withdraw first
+            const pickCount = quota > 1 ? askWithdrawQuota(quota) : Promise.resolve(0);
+
+            pickCount.then((count) => {
+                if (count === null) return;
+                if (count > 0 && count < quota) {
+                    link += (link.indexOf('?') === -1 ? '?' : '&') + 'count=' + count;
+                }
+                confirmWithdraw(link);
+            });
+        });
+
+        function askWithdrawQuota(quota){
+            return new Promise((resolve) => {
+                let options = '';
+                for (let i = 1; i < quota; i++) options += `<option value="${i}">${i}</option>`;
+
+                const $overlay = $(`<div class="dash-modal-overlay dash-modal-overlay--card">
+                  <div class="dash-modal dash-modal--card withdraw-quota" role="dialog" aria-modal="true">
+                    <div class="dash-modal__header">
+                      <button type="button" class="dash-modal__close" aria-label="بستن"></button>
+                    </div>
+                    <div class="dash-modal__body">
+                      <span class="dash-modal__icon" aria-hidden="true"></span>
+                      <div class="dash-modal__texts">
+                        <h4 class="dash-modal__title">شما با ${quota} سهم در این مسابقه ثبت‌نام کرده‌اید</h4>
+                        <div class="dash-modal__desc"><p class="dash-modal__text">می‌خواهید از همه سهم‌ها انصراف دهید یا از تعداد مشخصی از آن‌ها؟</p></div>
+                      </div>
+                      <div class="withdraw-quota__options">
+                        <label class="withdraw-quota__opt">
+                          <input type="radio" name="withdraw_mode" value="all" checked>
+                          <span class="withdraw-quota__radio" aria-hidden="true"></span>
+                          <span class="withdraw-quota__label">انصراف از همه سهم‌ها (${quota})</span>
+                        </label>
+                        <label class="withdraw-quota__opt">
+                          <input type="radio" name="withdraw_mode" value="some">
+                          <span class="withdraw-quota__radio" aria-hidden="true"></span>
+                          <span class="withdraw-quota__label">انصراف از تعداد مشخص:</span>
+                          <span class="withdraw-quota__select-wrap"><select class="withdraw-quota__select" disabled>${options}</select></span>
+                        </label>
+                      </div>
+                      <div class="dash-modal__actions">
+                        <button type="button" class="dash-modal__btn dash-modal__btn--ghost">لغو</button>
+                        <button type="button" class="dash-modal__btn dash-modal__btn--danger">ادامه</button>
+                      </div>
+                    </div>
+                  </div></div>`).appendTo('body');
+
+                const $select = $overlay.find('.withdraw-quota__select');
+                $overlay.on('change', 'input[name=withdraw_mode]', function(){
+                    $select.prop('disabled', $(this).val() !== 'some');
+                });
+                function close(v){ $overlay.removeClass('show'); setTimeout(() => $overlay.remove(), 200); resolve(v); }
+                $overlay.find('.dash-modal__btn--danger').on('click', () => {
+                    close($overlay.find('input[name=withdraw_mode]:checked').val() === 'some' ? parseInt($select.val(), 10) : 0);
+                });
+                $overlay.find('.dash-modal__btn--ghost, .dash-modal__close').on('click', () => close(null));
+                $overlay.on('click', e => { if (e.target === $overlay[0]) close(null); });
+                setTimeout(() => $overlay.addClass('show'), 10);
+            });
+        }
+
+        function confirmWithdraw(link){
             showDashConfirm({
                 variant: 'card',
                 title: 'آیا از انصراف بازی مطمئن هستید؟',
@@ -90,7 +154,7 @@
                     window.location.href = link;
                 }
             });
-        });
+        }
 
         function playBadgeModifier(statusId){
             switch (statusId) {
@@ -134,7 +198,7 @@
                         competitions.forEach(function(competition, index){
                             const badge = playBadgeModifier(competition.status.status_id);
                             const cancel = competition.game.cansel_route
-                                ? `<a class="mycomp__action-btn cansel_route" href="${competition.game.cansel_route}">انصراف</a>`
+                                ? `<a class="mycomp__action-btn cansel_route" data-quota="${competition.game.active_quota || 1}" href="${competition.game.cansel_route}">انصراف</a>`
                                 : '';
 
                             if (index > 0) html += `<li class="mycomp__divider"></li>`;

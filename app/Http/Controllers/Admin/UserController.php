@@ -497,7 +497,8 @@ class UserController extends Controller
             if ($user->code_melli != $request->get('code-melli')) {
                 $user->code_melli = $request->get('code-melli');
             }
-            if ($user->cart_number != $request->get('cart-number')) {
+            // The admin settings form has no card-number input; only change it when one is actually sent
+            if ($request->has('cart-number') && $user->cart_number != $request->get('cart-number')) {
                 $user->cart_number = $request->get('cart-number');
             }
 

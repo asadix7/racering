@@ -339,12 +339,12 @@
                         <h3 class="acs-section__subtitle">مدارک</h3>
                         @include('frontend.dashboard.partials.acs-upload', [
                             'label' => 'تصویر کارت ملی ' . $requiredLabel($require_meliPic_authentication),
-                            'name' => 'nationalCard', 'document' => $nationalCard, 'locked' => $user->identified(),
+                            'name' => 'nationalCard', 'document' => $nationalCard, 'locked' => $user->identified() || optional($nationalCard)->status == 1,
                         ])
                         <div class="acs-row acs-row--end acs-row--guide">
                             @include('frontend.dashboard.partials.acs-upload', [
                                 'label' => 'تصویر سلفی با تعهدنامه و کارت ملی',
-                                'name' => 'selfiePicture', 'document' => $selfiePicture, 'locked' => $user->identified(),
+                                'name' => 'selfiePicture', 'document' => $selfiePicture, 'locked' => $user->identified() || optional($selfiePicture)->status == 1,
                             ])
                             <div class="acs-guide">
                                 <p>یک تصویر سلفی واضح بارگذاری کنید که در آن چهره شما، کارت ملی و تعهدنامه امضاشده در دستتان دیده شود. اطلاعات کارت ملی و متن تعهدنامه باید کاملاً خوانا باشند و تصویر بدون ویرایش، فیلتر یا بُرش باشد.</p>
@@ -657,6 +657,13 @@
             $card.on('change', '.acs-upload__input', function () {
                 var file = this.files && this.files[0];
                 var $box = $(this).closest('.acs-upload__box');
+                if (file && file.size > 5 * 1024 * 1024) {
+                    this.value = '';
+                    $box.find('.acs-upload__btn').text('انتخاب تصویر');
+                    $box.find('.acs-upload__preview').remove();
+                    showDashToast('error', 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد');
+                    return;
+                }
                 $box.find('.acs-upload__btn').text(file ? file.name : 'انتخاب تصویر');
                 $box.find('.acs-upload__preview').remove();
                 if (file && /^image\//.test(file.type)) {
