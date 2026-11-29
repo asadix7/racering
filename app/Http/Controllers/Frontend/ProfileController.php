@@ -317,7 +317,7 @@ protected UserReportCommandInterface $userReportCommandService;
 
             if ($request->get('parent_id')) {
                 $replyTarget = Tweet::find($request->get('parent_id'));
-                if ($replyTarget && $replyTarget->commentsClosed()) {
+                if ($replyTarget && $replyTarget->commentsClosed() && !$request->user()->isSuperAdmin()) {
                     return ['ok' => false, 'msg' => 'نظرات این پست بسته شده است'];
                 }
             }
@@ -568,7 +568,7 @@ protected UserReportCommandInterface $userReportCommandService;
         }
         $currentUser = Auth::id();
 
-        if ($currentUser === $user->id) {
+        if ($currentUser === $user->id || Auth::user()->isSuperAdmin()) {
             return  false;
         }
 

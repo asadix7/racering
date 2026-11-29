@@ -424,7 +424,7 @@
             set: (v) => { try { sessionStorage.setItem(weekKey, v); } catch (e) {} },
         };
         window.mgtRememberWeek = (id) => safeStore.set(String(id));
-        window.mgtRefresh = function (done) {
+        window.mgtRefresh = function (done, onFail) {
             const activeWeek = $('.mgt-chipcard.is-active').data('id') || safeStore.get();
             $.ajax({url: window.location.href.split('#')[0], cache: false}).done(function (html) {
                 const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -447,8 +447,29 @@
                 }
                 window.mgtScheduleMatchTimers();
                 if (typeof done === 'function') done();
-            }).fail(function () { window.location.reload(); });
+            }).fail(onFail || function () { window.location.reload(); });
         };
+
+        // ── Changes made elsewhere (sign-ups, draw, results) arrive over Pusher ──
+        (function watchLiveChanges() {
+            const key = @json(config('broadcasting.connections.pusher.key'));
+            if (typeof Pusher === 'undefined' || !key) return;
+            let timer = null;
+            // never swap the panes under an open dialog or a field being edited
+            const busy = () => $('#set-time:visible, #set-result:visible, #add-admin:visible, .dash-modal-overlay:visible, .swal2-container:visible').length > 0
+                || $(document.activeElement).is('#mgt-pane-manage :input:not(button), #mgt-pane-matches :input:not(button)');
+            const schedule = (delay) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => (busy() ? schedule(3000) : window.mgtRefresh(null, () => {})), delay);
+            };
+            try {
+                new Pusher(key, {cluster: @json(config('broadcasting.connections.pusher.options.cluster'))})
+                    .subscribe('competition.' + @json((int) $competition->id))
+                    .bind('competition.updated', (data) => {
+                        if (((data && data.sections) || []).some((s) => s !== 'announcements')) schedule(1500);
+                    });
+            } catch (e) { /* realtime is optional */ }
+        })();
 
         // ── Unlock "set result" by itself when a match time (or the competition start) arrives ──
         const serverOffset = (Number($root.data('now')) * 1000 || Date.now()) - Date.now();

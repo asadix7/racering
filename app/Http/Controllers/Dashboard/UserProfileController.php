@@ -31,7 +31,7 @@ class UserProfileController extends Controller
         $isPrivate = false;
         if (!auth()->check()) {
             $isPrivate = true;
-        } elseif (auth()->id() !== $user->id) {
+        } elseif (auth()->id() !== $user->id && !auth()->user()->isSuperAdmin()) {
             if (isset($user->profile_visibility) && $user->profile_visibility === \App\Models\User::PRIVATE_PROFILE && !$isFollowing) {
                 $isPrivate = true;
             }

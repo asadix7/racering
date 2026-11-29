@@ -274,10 +274,14 @@
             border-radius: 18px 18px 0 0;
         }
 
-        iframe {
-            display: block;
-            width: 100%;
-            height: auto;
+        // Editor-saved iframes carry fixed inline px sizes (e.g. height: 514px); override them
+        // so the video scales with its width. Absolutely-positioned ratio-box embeds keep their own sizing.
+        iframe:not([style*="position"]) {
+            display: block !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            height: auto !important;
+            margin: 0 !important;
             aspect-ratio: 16 / 9;
             border: 0;
         }

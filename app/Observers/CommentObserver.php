@@ -18,7 +18,7 @@ class CommentObserver
         // بررسی محدودیت‌های کاربر
         $fullBlockRestrictions = $currentUser->userRestrictions->where("restriction_type", UserRestrictionType::COMMENT_BLOCK->value)->isNotEmpty();
 
-        if ($fullBlockRestrictions) {
+        if ($fullBlockRestrictions && !$currentUser->isSuperAdmin()) {
             // اگر کاربر مسدود است، خطا برگردانید
             throw new Exception('حساب شما برای ثبت نظر مسدود شده است ، لطفا با پشتیبانی در تماس باشید .');
         }

@@ -39,7 +39,7 @@
                     <span class="icon-alert-tiangle"></span> گزارش تخلف
                 </button>
             @endif
-            @if(auth()->id() === $post->from_id || auth()->id() === $post->to_id)
+            @if(auth()->check() && $post->canDelete())
                 <button type="button" class="post-dropdown-item text-danger"
                         onclick="deletePost({{ $post->id }}, '{{ ($post->to_user ?? $post->user)->username ?? '' }}')">
                     <span class="icon-trash"></span> حذف پست

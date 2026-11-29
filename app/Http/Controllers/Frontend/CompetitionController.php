@@ -311,9 +311,12 @@ class CompetitionController extends Controller
 
     // Legacy lowercase short links such as /t/at1239 should render the
     // tournament directly instead of being treated as a slug.
+    // The auto-generated slug ("AT" . (last id + 1)) can differ from the real id
+    // (e.g. slug at1446 but id 1447), so an exact slug match wins over the id lookup.
     public function singleById($id)
     {
-        $competition = $this->getCompetition(['id' => $id]);
+        $bySlug = Competition::whereRaw('LOWER(slug) = ?', ["at{$id}"])->first();
+        $competition = $bySlug ?: $this->getCompetition(['id' => $id]);
 
         return $this->single($competition->slug);
     }

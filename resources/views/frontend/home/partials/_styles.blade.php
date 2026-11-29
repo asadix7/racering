@@ -3388,8 +3388,9 @@
             justify-content: center;
         }
         .btn-best-players-cta {
-            width: 180px;
+            min-width: 180px;
             justify-content: center;
+            white-space: nowrap;
         }
     }
 

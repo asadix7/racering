@@ -916,6 +916,10 @@ class Competition extends Model {
     public function displayStatus()
     {
         $status = $this->status();
+        // an unpublished competition is a draft even if its stored status says otherwise
+        if ($this->isDraft() && (int) $this->status !== \App\Enums\CompetitionStatus::CANCELED) {
+            return config('app.competitionStatuses.' . \App\Enums\CompetitionStatus::DRAFT);
+        }
         if ($this->is_fake && !in_array((int) $this->status, [\App\Enums\CompetitionStatus::FINISHED, \App\Enums\CompetitionStatus::CANCELED])) {
             $status['name'] = 'غیررسمی';
             return $status;
@@ -1168,8 +1172,8 @@ class Competition extends Model {
             return 0;
         }
 
-        $count   = 0;
-        $matches = $this->matches()
+        $resolved = [];
+        $matches  = $this->matches()
             ->where('step', $this->currentStep())
             ->whereNull('end_at')
             ->where(function ($q) {
@@ -1185,12 +1189,20 @@ class Competition extends Model {
             $match->end_at   = now();
             $match->start_at = $match->start_at ?: $match->end_at;
             $match->save();
-            // A bye is a completed result too. Keep the same event-driven
-            // side effects as a result entered through the normal flow.
-            SetMatchResult::dispatch($this, $match);
-            $count++;
+            $resolved[] = $match;
         }
-        return $count;
+
+        // A bye is a completed result too. Keep the same event-driven side
+        // effects as a normal result, but only after every bye is saved: a
+        // failing log or notification must not leave the others unresolved.
+        foreach ($resolved as $match) {
+            try {
+                SetMatchResult::dispatch($this, $match);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        }
+        return count($resolved);
     }
 
     /** Undo the automatic bye wins of the current step so a re-draw can place those players again. */
@@ -1229,17 +1241,21 @@ class Competition extends Model {
         $matches = $matches->get();
         if (!$matches->isEmpty())
         {
-            $shuffledPlayers = $matches->pluck('host_id')
+            $players = $matches->pluck('host_id')
                 ->merge($matches->pluck('guest_id'))
-                ->values()
+                ->filter()
                 ->shuffle()
-                ->chunk(2)
-                ->toArray();
-            foreach ($matches as $index => $match)
+                ->values();
+            // Spread the byes: every match gets one player before any match
+            // gets an opponent, so no match is left with both sides empty.
+            $paired = max(0, $players->count() - $matches->count());
+            $pairs  = $matches->keys()
+                ->map(fn ($i) => [$players->shift(), $i < $paired ? $players->shift() : null])
+                ->shuffle()
+                ->values();
+            foreach ($matches->values() as $index => $match)
             {
-                $players = array_values((array)@$shuffledPlayers[$index]);
-                $match->host_id = @$players[0];
-                $match->guest_id = @$players[1];
+                [$match->host_id, $match->guest_id] = $pairs[$index];
                 $match->save();
             }
 

@@ -59,7 +59,7 @@ trait NotifiableSmsTrait
     public function checkSenderHaveBalanceWallet()
     {
         if ($this->senderData->wallet <= 0) {
-            Log::channel('debug')->error('Send SMS :', "درخواست ثبت شد.ولی شارژ کیف پول شما برای ارسال پیامک کافی نیست");
+            Log::channel('debug')->error('Send SMS : درخواست ثبت شد.ولی شارژ کیف پول شما برای ارسال پیامک کافی نیست');
 
             throw  new Exception("درخواست ثبت شد.ولی شارژ کیف پول شما برای ارسال پیامک کافی نیست");
         }

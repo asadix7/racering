@@ -124,10 +124,14 @@ protected Options $options;
             if ($status) {
                 if ($status == 6) {
                     $competitions->when($status > 0, function ($query) {
-                        return $query->where('publish', 0);
+                        return $query->where('publish', 0)->where('status', '!=', 5);
                     });
                 } else {
                     $competitions->when($status > 0, function ($query) use ($status) {
+                        // unpublished ones are drafts, whatever status is stored (canceled excluded)
+                        if ($status != 5) {
+                            $query->where('publish', 1);
+                        }
                         return $query->where('status', $status);
                     });
                 }
@@ -149,16 +153,12 @@ protected Options $options;
                 'total'     => (clone $statsQuery)->count(),
                 'canceled'  => (clone $statsQuery)->where('status', 5)->count(),
                 'finished'  => (clone $statsQuery)->where('status', 4)->count(),
-                'waiting'   => (clone $statsQuery)->where('status', 1)->count(),
-                'active'    => (clone $statsQuery)->whereIn('status', [2, 3])->count(),
+                'waiting'   => (clone $statsQuery)->where('publish', 1)->where('status', 1)->count(),
+                'active'    => (clone $statsQuery)->where('publish', 1)->whereIn('status', [2, 3])->count(),
             ];
 
             $result['competitions'] = $competitions->with('pendingRevision')->skip($skip)->take(self::COMPETITION_PER_PAGE)->get()->map(function ($competition) {
                 $game   = $competition->game();
-                $status = $competition->status;
-                if ($competition->publish == 0 and $status != 5) {
-                    $status = 6;
-                }
                 $allPrizes = $competition->allPrizes() == 0 ? "ندارد" : $competition->allPrizes();
 
 

@@ -47,7 +47,7 @@
                                         <span class="icon-message"></span> {{ $tweet->comments_closed ? 'باز کردن نظرات' : 'بستن نظرات' }}
                                     </button>
                                 @endif
-                                @if(auth()->id() === $tweet->from_id || auth()->id() === $tweet->to_id)
+                                @if(auth()->check() && $tweet->canDelete())
                                     <button type="button" class="post-dropdown-item text-danger"
                                             onclick="deletePost({{ $tweet->id }}, '{{ ($tweet->to_user ?? $tweet->user)->username ?? '' }}')">
                                         <span class="icon-trash"></span> حذف پست
@@ -98,7 +98,7 @@
                                     <span class="icon-message"></span> {{ $tweet->comments_closed ? 'باز کردن نظرات' : 'بستن نظرات' }}
                                 </button>
                             @endif
-                            @if(auth()->id() === $tweet->from_id || auth()->id() === $tweet->to_id)
+                            @if(auth()->check() && $tweet->canDelete())
                                 <button type="button" class="post-dropdown-item text-danger"
                                         onclick="deletePost({{ $tweet->id }}, '{{ ($tweet->to_user ?? $tweet->user)->username ?? '' }}')">
                                     <span class="icon-trash"></span> حذف پست
@@ -243,7 +243,7 @@
                 {{-- dark overlay — click to close on mobile --}}
                 <div class="cm-backdrop" id="cmBackdrop"></div>
 
-                @php $commentsClosed = $tweet->commentsClosed(); @endphp
+                @php $commentsClosed = $tweet->commentsClosed() && !auth()->user()?->isSuperAdmin(); @endphp
                 <div class="cm-sheet {{ $commentsClosed ? 'is-comments-closed' : '' }}" id="cmSheet">
                     {{-- Drag handle (mobile only) --}}
                     <button type="button" class="cm-drag-handle" aria-label="تغییر ارتفاع کامنت‌ها"><span class="cm-drag-bar"></span></button>

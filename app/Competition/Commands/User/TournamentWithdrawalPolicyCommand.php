@@ -51,6 +51,12 @@ class TournamentWithdrawalPolicyCommand implements Command
             DB::transaction(function () use ($competition, $participants, $activeCount, $isPartial) {
                 $this->withDrawBeforeStart($competition, $participants, $activeCount, $isPartial);
             });
+        } elseif (!$competition->matches()->exists()) {
+            // Inside the no-refund window but nothing is drawn yet: there is no match to forfeit,
+            // so free the slots (otherwise they stay in the participant list and capacity).
+            DB::transaction(function () use ($participants) {
+                $this->cancelParticipant($participants);
+            });
         } else {
             DB::transaction(function () use ($competition, $participants) {
                 $this->withDrawlAfterStart($competition, $participants);

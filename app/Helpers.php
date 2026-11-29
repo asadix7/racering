@@ -489,7 +489,7 @@ function showme($object, $kill = true)
 
 function is_phone_active()
 {
-    return auth()->user()->phone_verified_at;
+    return auth()->user()->phone_verified_at ?: auth()->user()->isSuperAdmin();
 }
 function is_email_active()
 {

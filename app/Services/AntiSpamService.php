@@ -21,6 +21,8 @@ class AntiSpamService
 
     public function check(string $action, Request $request, ?string $fingerprint = null): array
     {
+        if ($request->user()?->isSuperAdmin()) return ['ok' => true];
+
         $settings = $this->settings($action);
         $user = $request->user();
         $identity = $user ? 'user:' . $user->getAuthIdentifier() : 'guest';
@@ -58,7 +60,7 @@ class AntiSpamService
     {
         $settings = $this->settings('messages');
         $result = $this->check('messages', $request, $fingerprint);
-        if (!$result['ok']) return $result;
+        if (!$result['ok'] || $request->user()?->isSuperAdmin()) return $result;
 
         $user = $request->user();
         $ip = $request->ip();

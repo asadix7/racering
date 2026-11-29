@@ -27,7 +27,7 @@ class TweetObserver
 
             $fullBlockRestrictions = $currentUser->userRestrictions->where("restriction_type", UserRestrictionType::POST_ON_WALL_BLOCK->value)->isNotEmpty();
 
-            if ($fullBlockRestrictions) {
+            if ($fullBlockRestrictions && !$currentUser->isSuperAdmin()) {
                 // اگر کاربر مسدود است، خطا برگردانید
                 throw new Exception('حساب شما برای ثبت بر روی دیوار مسدود شده است ، لطفا با پشتیبانی در تماس باشید .');
             }
@@ -35,7 +35,7 @@ class TweetObserver
         else{
             $fullBlockRestrictions = $currentUser->userRestrictions->where("restriction_type", UserRestrictionType::POST_ON_ANY_WALL_BLOCK->value)->isNotEmpty();
 
-            if ($fullBlockRestrictions) {
+            if ($fullBlockRestrictions && !$currentUser->isSuperAdmin()) {
                 // اگر کاربر مسدود است، خطا برگردانید
                 throw new Exception('حساب شما برای ثبت بر روی دیوار دیگران مسدود شده است ، لطفا با پشتیبانی در تماس باشید .');
             }

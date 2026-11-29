@@ -1219,6 +1219,16 @@ body.ct-modal-open { overflow: hidden; }
         &__main .ct-btn { flex: 1 1 100%; width: auto; }
         > .ct-btn { flex-basis: 50%; }
         .ct-btn--back { display: none; }
+
+        // Review step adds «پیش نویس»: three buttons don't fit one row, so publish takes its own
+        &:has([data-ct-draft-footer]:not([hidden])) {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+
+            .ct-actions__main { display: contents; }
+            .ct-btn--primary { grid-column: 1 / -1; order: -1; }
+        }
     }
 
     .ct-confirm__fee { flex-wrap: wrap; gap: 8px; }

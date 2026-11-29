@@ -237,7 +237,7 @@ class User extends Authenticatable implements JWTSubject
                     return ['ok' => false, 'msg' => 'امکان دنبال کردن کاربر مسدود شده وجود ندارد'];
                 }
                 // Private profiles: follow needs the owner's approval
-                if ($post->profile_visibility == self::PRIVATE_PROFILE) {
+                if ($post->profile_visibility == self::PRIVATE_PROFILE && !$this->isSuperAdmin()) {
                     $pending = $post->likes()->firstWhere(['user_id' => $this->id, 'action' => Like::FOLLOW_REQUEST]);
                     if (!is_null($pending)) {
                         $pending->delete();
@@ -247,6 +247,10 @@ class User extends Authenticatable implements JWTSubject
                     $post->notify(new \App\Notifications\User\FollowRequestNotification($this));
                     return ['ok' => true, 'status' => 'requested', 'count' => $post->countFollowers(), 'msg' => 'درخواست دنبال کردن ارسال شد و پس از تایید کاربر دنبال می‌شود'];
                 }
+            }
+            if ($post instanceof User && $this->isSuperAdmin()) {
+                // A request sent earlier would otherwise stay pending beside the direct follow
+                $post->likes()->where(['action' => Like::FOLLOW_REQUEST, 'user_id' => $this->id])->delete();
             }
             $post->likes()->create(['action' => 'follow', 'user_id' => $this->id]); // Like
             return ['ok' => true, 'status' => 'followed', 'count' => $post->likes()->where('action', 'follow')->count(), 'msg' => 'به دنبال شده ها اضافه شد'];
@@ -855,6 +859,12 @@ class User extends Authenticatable implements JWTSubject
         return  in_array($this->type, UserTypes::adminCases() ) ;
     }
 
+    // General manager (مدیرکل): exempt from follow, comment and message limits
+    public function isSuperAdmin(): bool
+    {
+        return $this->type == UserTypes::GOD->value;
+    }
+
     public function participateAction($competition)
     {
         return $competition->participateAction($this);
@@ -878,6 +888,10 @@ class User extends Authenticatable implements JWTSubject
 
     public function iAmInHisBlockList($user_id)
     {
+        if ($this->isSuperAdmin()) {
+            return false;
+        }
+
         return !!Block::where('blocked_id', $this->id)->where('blocker_id', $user_id)->first();
     }
 
@@ -892,8 +906,9 @@ class User extends Authenticatable implements JWTSubject
      */
     public function getBlockedRelationIds()
     {
+        // Other users' blocks do not apply to the general manager; only their own block list does
         return Block::where('blocker_id', $this->id)
-            ->orWhere('blocked_id', $this->id)
+            ->when(!$this->isSuperAdmin(), fn ($query) => $query->orWhere('blocked_id', $this->id))
             ->get()
             ->map(fn ($block) => $block->blocker_id == $this->id ? $block->blocked_id : $block->blocker_id)
             ->unique()

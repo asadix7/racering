@@ -444,6 +444,15 @@
         </div>
     </div>
 
+    {{-- shown while the identity documents upload; outside the card for the same reason as the pledge popup --}}
+    <div class="acs-loading" id="acs-loading" role="status" tabindex="-1" hidden>
+        <div class="acs-loading__box">
+            <span class="acs-loading__spinner" aria-hidden="true"></span>
+            <p class="acs-loading__title">در حال ارسال و ذخیره اطلاعات…</p>
+            <p class="acs-loading__text">بارگذاری تصاویر ممکن است کمی طول بکشد. لطفاً تا پایان عملیات صفحه را نبندید.</p>
+        </div>
+    </div>
+
     <div class="overlay {{ request()->has('register') ? 'd-block' : 'd-none' }}">
         <div class="popup">
             <div class="content box-div ">
@@ -537,8 +546,19 @@
                 if (this.dataset.submitting) { e.preventDefault(); return false; }
                 var pane = this;
                 pane.dataset.submitting = '1';
-                setTimeout(function () { delete pane.dataset.submitting; }, 5000);
+                if ($(pane).data('pane') === 'authentication') {
+                    // uploads can take long: block the page until the response replaces it
+                    $('#acs-loading').prop('hidden', false).trigger('focus');
+                } else {
+                    setTimeout(function () { delete pane.dataset.submitting; }, 5000);
+                }
                 try { sessionStorage.setItem(TAB_KEY, $(this).data('pane')); } catch (e) {}
+            });
+            // the back button can restore this page from cache with the loader still open
+            $(window).on('pageshow', function (e) {
+                if (!e.originalEvent.persisted) return;
+                $('#acs-loading').prop('hidden', true);
+                $card.find('.acs-pane').removeAttr('data-submitting');
             });
             try {
                 var savedTab = sessionStorage.getItem(TAB_KEY);
