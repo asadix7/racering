@@ -458,6 +458,11 @@ trait MatchModelTrait
 
         $competition = $this->competition()->first();
 
+        // once the stage deadline is over the organizer can record a result even if no time was ever set
+        if ($competition->canManage('set_result') && $this->isPastDeadline() && $this->isEditable()) {
+            return true;
+        }
+
         return $this->isEditable() &&
                $this->hasStarted() &&
             (
@@ -523,14 +528,28 @@ trait MatchModelTrait
         } elseif ($this->league_weeks_id) {
             return is_null($this->LeagueWeeks->end_at) ? null : $this->LeagueWeeks->end_at;
         } else {
-            $competition = $this->competition()->first();
-            $step =  $this->competition()->first()->countSteps();
-            $MatchesDeadLine =  MatchesDeadLine::query()->where([
-                "step"=>$step,
-                "competition_id"=>$competition->id,
-            ])->first();
+            $MatchesDeadLine = $this->stepDeadLine((int) $this->step);
+            // the third-place match is played alongside the final, whose step holds the deadline
+            if (is_null($MatchesDeadLine) && $this->is_third_place) {
+                $MatchesDeadLine = $this->stepDeadLine((int) $this->step + 1);
+            }
             return is_null($MatchesDeadLine) ? null : $MatchesDeadLine->end_at;
         }
+    }
+
+    private function stepDeadLine(int $step): ?MatchesDeadLine
+    {
+        return MatchesDeadLine::query()
+            ->where(['competition_id' => $this->competition_id, 'step' => $step])
+            ->first();
+    }
+
+    // The stage (round, group or week) this match belongs to is over
+    public function isPastDeadline(): bool
+    {
+        $deadline = $this->getEndTime();
+
+        return !is_null($deadline) && Carbon::now()->greaterThanOrEqualTo(Carbon::parse($deadline));
     }
 
     public function getMatchIsOnline()

@@ -46,11 +46,12 @@
         const hash = window.location.hash.replace('#', '');
         const [hashTab, hashQuery] = hash.split('?');
         const qs = new URLSearchParams(window.location.search);
-        const openTimeMatch = qs.get('open') === 'time' ? qs.get('matchId') : null;
-        showTab(openTimeMatch ? 'matches' : (hashTab || 'manage'), false);
-        // arriving from the "set the match time" popup: open that match's time picker right away
-        if (openTimeMatch) {
-            setTimeout(() => $(`.match-item[data-id="${openTimeMatch}"] .set-time:not(.disabled)`).first().trigger('click'), 500);
+        const openAction = ['time', 'result'].includes(qs.get('open')) ? qs.get('open') : null;
+        const openMatch = openAction ? qs.get('matchId') : null;
+        showTab(openMatch ? 'matches' : (hashTab || 'manage'), false);
+        // arriving from the "set the match time / result" popup: open that match's dialog right away
+        if (openMatch) {
+            setTimeout(() => $(`.match-item[data-id="${openMatch}"] .set-${openAction}:not(.disabled)`).first().trigger('click'), 500);
         }
         if (hashTab === 'matches' && hashQuery && hashQuery.indexOf('id=') === 0) {
             setTimeout(() => $(`[data-id="${hashQuery.slice(3)}"]`).trigger('click'), 400);

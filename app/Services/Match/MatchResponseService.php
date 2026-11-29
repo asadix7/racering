@@ -5,11 +5,14 @@ namespace App\Services\Match;
 use App\Competition\CompetitionStrategyFactory;
 use App\Competition\Commands\SetResultCompetitionCommand;
 use App\Competition\Commands\Traits\CompetitionMatchesTrait;
+use App\Enums\CompetitionAdminPermission;
+use App\Enums\CompetitionStatus;
 use App\Models\Competition\Competition;
 use App\Models\Competition\Elimination\Matches;
 use App\Models\Competition\Grouping\GroupMatch;
 use App\Models\Competition\Leauge\LeagueMatch;
 use App\Models\MatchResultProposal;
+use App\Models\MatchTimeConversation;
 use App\Models\Traits\MatchModelTrait;
 use App\Models\User;
 use App\Notifications\Match\MatchResultAnswered;
@@ -96,13 +99,19 @@ class MatchResponseService
         return null;
     }
 
-    // Every site-wide popup the user owes an answer to, most urgent first:
-    // answer a time offer, confirm a result, set a time, submit a result
+    // Every site-wide popup the user owes an answer to, most urgent first: answer a time offer,
+    // confirm a result, organizer: set a time / record a result, set a time, submit a result
     public function pendingActions(User $user): array
     {
         $participantIds = $user->participations()->pluck('id');
-        $actions        = ['offer' => null, 'resultOffer' => null, 'organizerTask' => $this->pendingOrganizerTimeTasks($user),
-                           'timeTask' => null, 'resultTask' => null];
+        $actions        = [
+            'offer'               => null,
+            'resultOffer'         => null,
+            'organizerTask'       => $this->pendingOrganizerTimeTasks($user),
+            'organizerResultTask' => $this->pendingOrganizerResultTasks($user),
+            'timeTask'            => null,
+            'resultTask'          => null,
+        ];
         if ($participantIds->isEmpty()) {
             return $actions;
         }
@@ -115,54 +124,200 @@ class MatchResponseService
         ]);
     }
 
-    // Matches of the organizer's competitions where the players could not agree on a time
-    // and asked the organizer to set it (a third time conversation row)
+    // Matches of the organizer's competitions that only the organizer can schedule now: the players asked
+    // for it (a third time conversation row), or the stage ends soon and nothing can be confirmed automatically
     public function pendingOrganizerTimeTasks(User $user): ?array
     {
-        $competitionIds = Competition::where('user_id', $user->id)
-            ->orWhereHas('competitionAdmins', function ($query) use ($user) {
-                $query->active()
-                    ->where('user_id', $user->id)
-                    ->where(function ($query) {
-                        $query->whereJsonContains('permissions', \App\Enums\CompetitionAdminPermission::SET_TIME->value)
-                            ->orWhereJsonContains('permissions', \App\Enums\CompetitionAdminPermission::FULL->value);
-                    });
-            })
-            ->pluck('id');
+        $competitionIds = $this->managedCompetitionIds($user, CompetitionAdminPermission::SET_TIME->value);
         if ($competitionIds->isEmpty()) {
             return null;
         }
 
         $tasks = [];
         foreach ($this->competitionTypeIds() as $type) {
-            $matches = $this->ListOfAllMatches($type)
+            $matches = $this->openMatches($type)
                 ->whereIn('competition_id', $competitionIds)
                 ->whereNull('start_at')
-                ->whereNull('end_at')
-                ->has('matchTimeConversations', '>=', 3)
-                ->take(50)
                 ->get();
 
             foreach ($matches as $match) {
                 /** @var MatchModelTrait $match */
-                $competition = $match->competition()->first();
-                if (!$competition || $competition->isEnd() || !$match->has_host() || !$match->has_guest()) {
+                $competition = $match->competition;
+                if (!$competition || !$match->has_host() || !$match->has_guest()) {
                     continue;
                 }
-                $tasks[] = [
-                    'kind'        => 'organizer-time-task',
-                    'matchId'     => (string) $match->id,
-                    'type'        => (int) $match->getMatchTypeID(),
-                    'competition' => $this->competitionLink($match),
-                    'host'        => $match->host->displayName(false),
-                    'guest'       => $match->guest->displayName(false),
-                    'players'     => [$this->playerCard($match->host), $this->playerCard($match->guest)],
-                    'matchesUrl'  => route('dashboard.competitions.edit', ['id' => $competition->id, 'open' => 'time', 'matchId' => $match->id]),
-                ];
+
+                $reason = $this->organizerTimeReason($competition, $match);
+                if (!$reason) {
+                    continue;
+                }
+                $tasks[] = $this->organizerTask('organizer-time-task', 'time', $match) + ['reason' => $reason];
             }
         }
 
         return $tasks ? $tasks[0] + ['count' => count($tasks)] : null;
+    }
+
+    // Matches whose stage is over and where neither player submitted a result (a rejected one is left to the complaint)
+    public function pendingOrganizerResultTasks(User $user): ?array
+    {
+        $competitionIds = $this->managedCompetitionIds($user, CompetitionAdminPermission::SET_RESULT->value);
+        if ($competitionIds->isEmpty()) {
+            return null;
+        }
+
+        $overdue = [];
+        foreach ($this->competitionTypeIds() as $type) {
+            $matches = $this->openMatches($type)
+                ->whereIn('competition_id', $competitionIds)
+                ->whereDoesntHave('resultProposals', function ($query) {
+                    $query->whereIn('status', [MatchResultProposal::PENDING, MatchResultProposal::REJECTED]);
+                })
+                ->get();
+
+            foreach ($matches as $match) {
+                /** @var MatchModelTrait $match */
+                $competition = $match->competition;
+                if (!$competition || !$this->followsDeadlines($competition) || !$match->isPastDeadline()
+                    || !$match->has_host() || !$match->has_guest()) {
+                    continue;
+                }
+                $overdue[] = ['deadline' => Carbon::parse($match->getEndTime())->timestamp, 'match' => $match];
+            }
+        }
+        if (!$overdue) {
+            return null;
+        }
+        // oldest stage first: league results have to be entered week by week
+        usort($overdue, fn ($a, $b) => $a['deadline'] <=> $b['deadline']);
+
+        return $this->organizerTask('organizer-result-task', 'result', $overdue[0]['match']) + ['count' => count($overdue)];
+    }
+
+    // Official online competitions that are still running are the ones stage deadlines are enforced on
+    public function followsDeadlines(Competition $competition): bool
+    {
+        return $competition->is_online && !$competition->is_fake && !$competition->isEnd();
+    }
+
+    // The time proposal to confirm on its own: only one player proposed (in time), the other never answered,
+    // and less than an hour is left of the stage
+    public function autoConfirmableTimeProposal($match): ?MatchTimeConversation
+    {
+        /** @var MatchModelTrait $match */
+        $deadline = $match->getEndTime();
+        if (is_null($deadline) || $match->haveStartTime() || $match->isEnd() || !$match->has_host() || !$match->has_guest()) {
+            return null;
+        }
+        $deadline = Carbon::parse($deadline);
+        $cutoff   = $deadline->copy()->subMinutes(static::timeConfirmMinutes());
+        if (Carbon::now()->lessThan($cutoff)) {
+            return null;
+        }
+
+        $rows = $match->getMatchTimeConversation()->whereNotNull('start_at')->get();
+        if ($rows->pluck('user_id')->unique()->count() !== 1) {
+            return null;
+        }
+        $proposal = $rows->first();
+        if ((int) $proposal->status !== 0 || $proposal->created_at->greaterThan($cutoff)
+            || Carbon::parse($proposal->start_at)->greaterThan($deadline)) {
+            return null;
+        }
+
+        return $proposal;
+    }
+
+    // A one-sided time proposal is confirmed this many minutes before the stage ends
+    public static function timeConfirmMinutes(): int
+    {
+        return 60;
+    }
+
+    // The result to confirm on its own: submitted before the stage ended and never answered
+    public function autoConfirmableResultProposal($match): ?MatchResultProposal
+    {
+        /** @var MatchModelTrait $match */
+        if ($match->isEnd() || !$match->isPastDeadline() || $match->disputedResultProposal()) {
+            return null;
+        }
+        $proposal = $match->pendingResultProposal();
+        // one sent (or edited) after the deadline still waits for the opponent
+        if (!$proposal || $proposal->updated_at->greaterThan(Carbon::parse($match->getEndTime()))) {
+            return null;
+        }
+
+        return $proposal;
+    }
+
+    // Why the organizer has to set the time of this match, or null when it is not their turn
+    private function organizerTimeReason(Competition $competition, $match): ?string
+    {
+        /** @var MatchModelTrait $match */
+        if ($competition->isEnd()) {
+            return null;
+        }
+        if ($match->matchTimeConversations()->count() >= 3) {
+            return 'referred';
+        }
+
+        $deadline = $match->getEndTime();
+        if (!$this->followsDeadlines($competition) || is_null($deadline)
+            || Carbon::now()->lessThan(Carbon::parse($deadline)->subMinutes(static::timeConfirmMinutes()))
+            || $this->autoConfirmableTimeProposal($match)) {
+            return null;
+        }
+
+        $proposers = $match->getMatchTimeConversation()->whereNotNull('start_at')->get()->pluck('user_id')->unique()->count();
+
+        return match (true) {
+            $proposers === 0 => 'none',
+            $proposers === 1 => 'unconfirmed',
+            default          => 'disagreed',
+        };
+    }
+
+    // Running competitions the user organizes, or administers with $permission
+    private function managedCompetitionIds(User $user, string $permission)
+    {
+        return Competition::whereNotIn('status', [CompetitionStatus::FINISHED, CompetitionStatus::CANCELED])
+            ->where(function ($query) use ($user, $permission) {
+                $query->where('user_id', $user->id)
+                    ->orWhereHas('competitionAdmins', function ($query) use ($user, $permission) {
+                        $query->active()
+                            ->where('user_id', $user->id)
+                            ->where(function ($query) use ($permission) {
+                                $query->whereJsonContains('permissions', $permission)
+                                    ->orWhereJsonContains('permissions', CompetitionAdminPermission::FULL->value);
+                            });
+                    });
+            })
+            ->pluck('id');
+    }
+
+    // Unfinished matches with both sides known
+    private function openMatches(int $type)
+    {
+        return $this->ListOfAllMatches($type)
+            ->with('competition')
+            ->whereNull('end_at')
+            ->whereNotNull('host_id')
+            ->whereNotNull('guest_id');
+    }
+
+    private function organizerTask(string $kind, string $open, $match): array
+    {
+        /** @var MatchModelTrait $match */
+        return [
+            'kind'        => $kind,
+            'matchId'     => (string) $match->id,
+            'type'        => (int) $match->getMatchTypeID(),
+            'competition' => $this->competitionLink($match),
+            'host'        => $match->host->displayName(false),
+            'guest'       => $match->guest->displayName(false),
+            'players'     => [$this->playerCard($match->host), $this->playerCard($match->guest)],
+            'matchesUrl'  => route('dashboard.competitions.edit', ['id' => $match->competition_id, 'open' => $open, 'matchId' => $match->id]),
+        ];
     }
 
     // The first result the opponent submitted that $user has not answered yet
@@ -301,17 +456,33 @@ class MatchResponseService
         $offer       = $match->getMatchTimeConversation()->whereNotNull('start_at')->first();
         $competition = $match->competition()->first();
 
-        DB::transaction(function () use ($match, $offer) {
-            $match->start_at = $offer->start_at;
-            $match->save();
-
-            $offer->status = 1;
-            $offer->save();
-        });
+        if (!$this->confirmTime($match, $offer)) {
+            throw new Exception('این پیشنهاد زمان دیگر در انتظار پاسخ شما نیست');
+        }
 
         optional($offer->user)->notify(new MatchTimeSet($competition, $offer->start_at, $match));
 
         return 'زمان بازی تایید و ثبت شد';
+    }
+
+    // Makes a pending time proposal final; false when the match got a time or a result in the meantime
+    public function confirmTime($match, MatchTimeConversation $offer): bool
+    {
+        return DB::transaction(function () use ($match, $offer) {
+            $locked = $match->newQuery()->lockForUpdate()->find($match->getKey());
+            $fresh  = MatchTimeConversation::query()->lockForUpdate()->find($offer->id);
+            if (!$locked || $locked->haveStartTime() || $locked->isEnd() || !$fresh || (int) $fresh->status !== 0) {
+                return false;
+            }
+
+            $locked->start_at = $fresh->start_at;
+            $locked->save();
+
+            $fresh->status = 1;
+            $fresh->save();
+
+            return true;
+        });
     }
 
     // The result the opponent submitted that $user still has to accept or reject, or null
@@ -354,18 +525,37 @@ class MatchResponseService
         $proposal    = $match->pendingResultProposal() ?? $match->disputedResultProposal();
         $competition = $match->competition()->first();
 
-        DB::transaction(function () use ($competition, $match, $proposal, $user) {
-            // invokeSetResult reads the scores from the request for its tie check
-            request()->merge(['host_score' => $proposal->host_score, 'guest_score' => $proposal->guest_score]);
-            app(SetResultCompetitionCommand::class)->invokeSetResult(
-                $competition, $match, true, $proposal->winner, $proposal->host_score, $proposal->guest_score
-            );
-            $proposal->update(['status' => MatchResultProposal::ACCEPTED, 'responder_id' => $user->id]);
-        });
+        if (!$this->confirmResult($match, $proposal, $user)) {
+            throw new Exception('این نتیجه دیگر در انتظار پاسخ شما نیست');
+        }
 
         optional($proposal->user)->notify(new MatchResultAnswered($competition, $match, true, $user->displayName()));
 
         return 'نتیجه بازی تایید و ثبت شد';
+    }
+
+    // Makes a submitted result final ($responder is null when the deadline confirms it);
+    // false when the match ended or the proposal changed in the meantime, so ranks are applied only once
+    public function confirmResult($match, MatchResultProposal $proposal, ?User $responder = null): bool
+    {
+        $competition = $match->competition()->first();
+
+        return DB::transaction(function () use ($competition, $match, $proposal, $responder) {
+            $locked = $match->newQuery()->lockForUpdate()->find($match->getKey());
+            $fresh  = MatchResultProposal::query()->lockForUpdate()->find($proposal->id);
+            if (!$locked || $locked->isEnd() || !$fresh || (int) $fresh->status !== (int) $proposal->status) {
+                return false;
+            }
+
+            // invokeSetResult reads the scores from the request for its tie check
+            request()->merge(['host_score' => $fresh->host_score, 'guest_score' => $fresh->guest_score]);
+            app(SetResultCompetitionCommand::class)->invokeSetResult(
+                $competition, $locked, true, $fresh->winner, $fresh->host_score, $fresh->guest_score
+            );
+            $fresh->update(['status' => MatchResultProposal::ACCEPTED, 'responder_id' => $responder?->id]);
+
+            return true;
+        });
     }
 
     // Returns the complaint form address for this match

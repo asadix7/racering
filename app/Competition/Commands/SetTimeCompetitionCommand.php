@@ -107,15 +107,16 @@ class SetTimeCompetitionCommand implements Command
 
     private function setEndTimeForMatches(Request $request, Competition $competition)
     {
-        switch ($competition->type) {
-            case CompetitionStrategyFactory::LEAGUE_TYPE_NUMBER:
+        // a group competition that reached its knockout phase keeps deadlines per elimination step
+        switch ($competition->WhatTypeOfMatchingIs()) {
+            case CompetitionStrategyFactory::LeagueMatches:
                 $this->setEndTimeForLeagueMatches($request, $competition);
                 break;
-            case CompetitionStrategyFactory::GROUP_TYPE_NUMBER:
+            case CompetitionStrategyFactory::GroupingMatches:
                 $this->setTimeEndForGroupingMatches($competition);
                 break;
             default:
-            case CompetitionStrategyFactory::ELIMINATION_TYPE_NUMBER:
+            case CompetitionStrategyFactory::EliminationMatches:
                 $this->setTimeEndForEliminationMatches($competition);
                 break;
         }
@@ -124,10 +125,6 @@ class SetTimeCompetitionCommand implements Command
     private function setTimeEndForGroupingMatches(Competition $competition)
     {
         $competition->CompetitionGroups()->update(['end_at' => $this->selectedTime]);
-
-        if ($competition->is_online) {
-            $competition->CompetitionGroupMatches()->update(['start_at' => $this->selectedTime, "status" => 7]);
-        }
     }
 
     private function setEndTimeForLeagueMatches(Request $request, Competition $competition)
@@ -136,10 +133,6 @@ class SetTimeCompetitionCommand implements Command
         $this->weekData         = $competition->LeagueWeeks()->where(["id" => $weekdId])->first();
         $this->weekData->end_at = $this->selectedTime;
         $this->weekData->save();
-
-        if ($competition->is_online) {
-            $competition->matches()->update(['start_at' => $this->selectedTime, "status" => 7]);
-        }
     }
 
     private function SentNotifForALlParticipants(Request $request, Competition $competition)

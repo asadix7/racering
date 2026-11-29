@@ -623,7 +623,7 @@ $(function () {
     if (window.__matchActionChecked) return;
     window.__matchActionChecked = true;
     // the matches page opens its own popup when it was asked to
-    if (new URLSearchParams(location.search).get('open') === 'time') return;
+    if (['time', 'result'].includes(new URLSearchParams(location.search).get('open'))) return;
 
     const csrf = $('meta[name="csrf-token"]').attr('content');
     const esc = v => $('<div>').text(v == null ? '' : v).html();
@@ -633,7 +633,7 @@ $(function () {
     $.get(`{{ route('dashboard.matches.pendingTimeOffer') }}`, function (res) {
         if (!res || !res.ok) return;
         let kind = null, o = null;
-        const order = [['offer', 'time-offer'], ['resultOffer', 'result-offer'], ['organizerTask', 'organizer-time-task'], ['timeTask', 'time-task'], ['resultTask', 'result-task']];
+        const order = [['offer', 'time-offer'], ['resultOffer', 'result-offer'], ['organizerTask', 'organizer-time-task'], ['organizerResultTask', 'organizer-result-task'], ['timeTask', 'time-task'], ['resultTask', 'result-task']];
         for (const [field, name] of order) {
             const item = res[field];
             if (!item) continue;
@@ -671,8 +671,7 @@ $(function () {
                     <span class="mt-offer__when"><strong>${esc(o.hostScore)} - ${esc(o.guestScore)}</strong></span></div></div>
                 <button type="button" class="mt-btn mt-btn--success mt-btn--tick" data-respond="result" data-decision="accept">تایید نتیجه</button>
                 <button type="button" class="mt-btn mt-btn--danger" data-respond="result" data-decision="reject">رد نتیجه و ثبت اعتراض</button>`;
-        } else if (kind === 'organizer-time-task') {
-            title = 'تعیین زمان بازی توسط شما';
+        } else if (kind === 'organizer-time-task' || kind === 'organizer-result-task') {
             const side = p => {
                 const inner = `<img class="mt-avatar" src="${esc(p.avatar)}" alt="" onerror="this.src='/assets/img/default.jpg'"><strong>${esc(p.name)}</strong>`;
                 return p.url ? `<a class="mt-opponent__player" href="${esc(p.url)}">${inner}</a>` : `<span class="mt-opponent__player">${inner}</span>`;
@@ -680,8 +679,19 @@ $(function () {
             const roles = ['میزبان', 'میهمان'];
             const playerRows = (o.players || []).map((p, i) => `<div class="mt-opponent">
                 <span class="mt-opponent__role"><i class="mt-opponent__icon" aria-hidden="true"></i>${roles[i]}</span>${side(p)}</div>`).join('');
-            body = `<p class="mt-lead">بازیکنان بازی ${comp} در تعیین زمان به توافق نرسیدند و تعیین زمان به شما ارجاع شده است. زمان بازی را تعیین کنید.</p>${playerRows || players}${more}
-                <a class="mt-btn mt-btn--success mt-btn--tick" data-go-set-time href="${esc(o.matchesUrl)}">تعیین زمان</a>`;
+            const isResult = kind === 'organizer-result-task';
+            title = isResult ? 'ثبت نتیجه بازی توسط شما' : 'تعیین زمان بازی توسط شما';
+            const leads = {
+                referred: `بازیکنان بازی ${comp} در تعیین زمان به توافق نرسیدند و تعیین زمان به شما ارجاع شده است.`,
+                disagreed: `مهلت این مرحله رو به پایان است و بازیکنان بازی ${comp} روی زمان پیشنهادی توافق نکرده‌اند.`,
+                none: `مهلت این مرحله رو به پایان است و هیچ‌یک از بازیکنان بازی ${comp} زمانی پیشنهاد نداده‌اند.`,
+                unconfirmed: `مهلت این مرحله رو به پایان است و زمان بازی ${comp} هنوز نهایی نشده است.`
+            };
+            const lead = isResult
+                ? `مهلت این مرحله تمام شده و هیچ‌یک از بازیکنان نتیجه بازی ${comp} را ثبت نکرده‌اند. نتیجه بازی را ثبت کنید.`
+                : `${leads[o.reason] || leads.unconfirmed} زمان بازی را تعیین کنید.`;
+            body = `<p class="mt-lead">${lead}</p>${playerRows || players}${more}
+                <a class="mt-btn mt-btn--success mt-btn--tick" href="${esc(o.matchesUrl)}">${isResult ? 'ثبت نتیجه' : 'تعیین زمان'}</a>`;
         } else if (kind === 'time-task') {
             title = 'تعیین زمان بازی';
             body = `<p class="mt-lead">زمان شروع بازی ${comp} هنوز مشخص نشده است. زمان مناسب خود را پیشنهاد دهید.</p>${opponent}${more}

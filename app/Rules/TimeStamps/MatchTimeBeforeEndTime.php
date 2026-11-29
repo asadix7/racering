@@ -2,6 +2,7 @@
 
 namespace App\Rules\TimeStamps;
 
+use App\Enums\CompetitionAdminPermission;
 use App\Models\Competition\Competition;
 use App\Models\Traits\MatchModelTrait;
 use Carbon\Carbon;
@@ -16,7 +17,6 @@ class MatchTimeBeforeEndTime implements Rule
      */
     public Competition  $competition;
 
-    private $competitionType;
     private  $match;
     /**
      * @var \Illuminate\Database\Eloquent\HigherOrderBuilderProxy|mixed
@@ -27,8 +27,6 @@ class MatchTimeBeforeEndTime implements Rule
     {
         $this->competition = $competition;
         $this->match = $match;
-
-        $this->competitionType = $competition->type;
     }
 
     /**
@@ -40,18 +38,13 @@ class MatchTimeBeforeEndTime implements Rule
      */
     public function passes($attribute, $value)
     {
-        if ($this->competitionType == 3) {
+        /** @var MatchModelTrait $match */
+        $match        = $this->match;
+        $deadLineTime = $match->getWhenMatchMustFinished();
 
-            $deadLineTime = $this->competition->CompetitionGroups()->first()->end_at;
-           /* if (Carbon::createFromTimestamp(now())->lessThanOrEqualTo(Carbon::parse($deadLineTime))) {
-                return Carbon::createFromTimestamp($value)->lessThanOrEqualTo(Carbon::parse($deadLineTime));
-            }*/
-        }
-        else{
-            /** @var MatchModelTrait $match */
-            $match = $this->match ;
-            $deadLineTime = $match->getWhenMatchMustFinished();
-
+        // the organizer still has to schedule a match whose stage deadline is over
+        if ($this->competition->canManage(CompetitionAdminPermission::SET_TIME->value) && $match->isPastDeadline()) {
+            return true;
         }
 
 
