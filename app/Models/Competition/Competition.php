@@ -633,6 +633,30 @@ class Competition extends Model {
         return $this->participateAction($user, $quota);
     }
 
+    /** Bookkeeping of a confirmed ticket order, whichever way it was paid. */
+    public function completePurchase(\App\Models\Order $order): void
+    {
+        $this->freezeEntrance($order);
+    }
+
+    /** Holds a paid ticket's money for the organizer until the competition ends. */
+    public function freezeEntrance(\App\Models\Order $order): void
+    {
+        $amount = $order->netAmount();
+        $creator = $this->creator();
+
+        if ($amount <= 0 || is_null($creator)) {
+            return;
+        }
+
+        $creator->frozenAssets()->create([
+            'amount'         => $amount,
+            'type'           => \App\Enums\FrozenAssetTypes::AS_ENTER,
+            'status'         => 1,
+            'competition_id' => $this->id,
+        ]);
+    }
+
     /* end of Payment Functions */
 
 
@@ -1101,6 +1125,16 @@ class Competition extends Model {
 
     public function participateAction($user, $quota = 1)
     {
+        return DB::transaction(function () use ($user, $quota) {
+            // concurrent registrations of the same competition wait here
+            static::query()->whereKey($this->id)->lockForUpdate()->first();
+
+            return $this->registerParticipant($user, $quota);
+        });
+    }
+
+    private function registerParticipant($user, $quota)
+    {
         if ($this->is_fake) {
             throw new Exception("این مسابقه غیررسمی است و امکان ثبت‌نام ندارد.");
         }
@@ -1120,7 +1154,10 @@ class Competition extends Model {
             throw new Exception("حداکثر تعداد سهم مجاز در این مسابقه {$maxTickets} است و شما " . $previous_participations . " سهم دارید.");
         }
 
-        if ($this->remainingCapacity() >= $quota)
+        // locking read: sees rows committed after this transaction started
+        $remaining = $this->capacity - $this->participants()->lockForUpdate()->count();
+
+        if ($remaining >= $quota)
         {
 
             for ($currentQuota = 1; $currentQuota <= $quota; $currentQuota++)
@@ -1319,7 +1356,13 @@ class Competition extends Model {
             }
         }
 
-        DB::transaction(function () {
+        return DB::transaction(function () {
+
+            // never pay the prizes twice
+            $locked = static::query()->whereKey($this->id)->lockForUpdate()->first();
+            if ($locked && !is_null($locked->end_at)) {
+                return false;
+            }
 
             $this->setRanks();
 
@@ -1330,11 +1373,14 @@ class Competition extends Model {
             $this->SetMedals();
 
             $this->SetAwards();
+            $this->returnUnawardedPrizes();
             $this->returnFrozenAssetsForEntrance();
 
             $this->end_at = Carbon::now();
             $this->status = 4;
             $this->save();
+
+            return true;
         });
     }
 
@@ -1388,7 +1434,9 @@ class Competition extends Model {
             return false;
         }
 
+        // only users have a wallet: other participant types must never be matched by id
         $participants = $this->participants()
+            ->where('participant_type', morphName(User::class))
             ->orderBy('placement', 'ASC')
             ->whereIn(
                 'placement',
@@ -1411,9 +1459,9 @@ class Competition extends Model {
             ]);
 
             $awardPrice = $participant->prize();
-            if ($awardPrice > 0)
+            $user = $awardPrice > 0 ? User::query()->lockForUpdate()->find($participant->participant_id) : null;
+            if ($user)
             {
-                $user = User::find($participant->participant_id);
                 $user->wallet += $awardPrice;
                 $user->save();
 
@@ -1433,6 +1481,86 @@ class Competition extends Model {
 
         $this->returnFrozenAssetsForCancellation();
 
+    }
+
+    public const UNAWARDED_PRIZE_DESCRIPTION = 'بازگشت وجه جوایز بدون برنده مسابقه';
+
+    /**
+     * Returns to the organizer the held prizes of ranks nobody finished in
+     * (e.g. seven prizes but six participants). Each competition is settled once.
+     * With $apply = false it only reports the amount.
+     */
+    public function returnUnawardedPrizes(bool $apply = true): int
+    {
+        return DB::transaction(function () use ($apply) {
+            static::query()->whereKey($this->id)->lockForUpdate()->first();
+
+            $placements = $this->participants()->pluck('placement');
+            $creator = User::query()->lockForUpdate()->find($this->user_id);
+
+            // without a complete ranking there is no telling which prizes were won
+            if (is_null($creator) || $placements->isEmpty() || $placements->contains(null)) {
+                return 0;
+            }
+
+            $alreadyReturned = WalletTransaction::query()->where([
+                'transactionable_id'   => $this->id,
+                'transactionable_type' => morphName($this),
+                'description'          => self::UNAWARDED_PRIZE_DESCRIPTION,
+            ])->exists();
+
+            if ($alreadyReturned) {
+                return 0;
+            }
+
+            [$won, $vacant] = collect($this->normalizedPrizes())
+                ->partition(fn ($prize, $index) => $placements->contains($index + 1));
+
+            $assets = $creator->frozenAssets()
+                ->where('type', FrozenAssetTypes::AS_AWARD)
+                ->where('status', 1)
+                ->where('competition_id', $this->id)
+                ->lockForUpdate()
+                ->get();
+
+            // never more than what is still held beyond the prizes that have a winner
+            $amount = (int) max(0, min($vacant->sum('amount'), $assets->sum('amount') - $won->sum('amount')));
+
+            if ($amount === 0 || !$apply) {
+                return $amount;
+            }
+
+            $remaining = $amount;
+            foreach ($assets as $asset) {
+                $part = min($remaining, $asset->amount);
+                if ($part <= 0) {
+                    break;
+                }
+                $remaining -= $part;
+
+                if ($part == $asset->amount) {
+                    $asset->delete();
+                } else {
+                    $asset->amount -= $part;
+                    $asset->save();
+                }
+            }
+
+            $creator->wallet += $amount;
+            $creator->save();
+
+            WalletTransaction::create([
+                'data' => json_encode(["walletBalance" => $creator->wallet]),
+                'user_id' => $creator->id,
+                'amount' => $amount,
+                'description' => self::UNAWARDED_PRIZE_DESCRIPTION,
+                'type' => WalletTransaction::CREDIT,
+                'transactionable_id' => $this->id,
+                'transactionable_type' => morphName($this),
+            ]);
+
+            return $amount;
+        });
     }
 
     public function returnFrozenAssetsForCancellation()

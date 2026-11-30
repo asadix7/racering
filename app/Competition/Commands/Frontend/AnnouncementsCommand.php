@@ -39,7 +39,7 @@ class AnnouncementsCommand implements Command
         $page            = !is_null($this->request) && $this->request->filled('page') ? (int)$this->request->get('page') : 1;
         $skip            = $page * $perPage - $perPage;
         $results         = ['ok' => true];
-        $results['data'] = $competition->announcements()->skip($skip)->take($perPage)->get()
+        $results['data'] = $competition->announcements()->latest()->skip($skip)->take($perPage)->get()
             ->map(function ($item) {
                 return [
                     'id'         => $item->id,

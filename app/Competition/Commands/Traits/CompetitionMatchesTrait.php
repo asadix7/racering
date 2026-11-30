@@ -58,7 +58,11 @@ trait CompetitionMatchesTrait
 
     public function checkOwnerParticipantId($ParticipantId, $userId)
     {
-        return Participant::where(['id' => $ParticipantId, 'participant_id' => $userId])->exists();
+        return Participant::where([
+            'id'               => $ParticipantId,
+            'participant_type' => morphName(\App\Models\User::class),
+            'participant_id'   => $userId,
+        ])->exists();
     }
 
     public function getMatch(Competition $competition, $match_id, $participantId = null)

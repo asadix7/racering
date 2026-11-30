@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Frontend;
 
+use App\Enums\CompetitionStatus;
 use App\Enums\PaymentStatuses;
-use App\Http\Controllers\api\WalletController;
 use App\Http\Controllers\Dashboard\CompetitionController;
 use App\Http\Controllers\Controller;
 use App\Models\Competition\Competition;
@@ -61,20 +61,41 @@ class CallbackController extends Controller
         $this->target_order = $order;
         $user = $order->user();
 
+        $receipt = null;
+
         try {
 
-            $receipt                = $this->check_Payment($order);
-            $result                 = $this->Do_action_after_payed($order, $receipt, $request);
+            $receipt = $this->check_Payment($order);
+
+            $result = DB::transaction(function () use ($order, $receipt, $request) {
+                // a repeated callback waits here and then finds the order already processed
+                $locked = Order::query()->lockForUpdate()->find($order->id);
+                if ((int) $locked->getRawOriginal('status') !== PaymentStatuses::PENDING->value) {
+                    return ['ok' => false, 'msg' => 'سفارش شما قبلا پردازش شده است'];
+                }
+                $this->target_order = $locked;
+
+                return $this->Do_action_after_payed($locked, $receipt, $request);
+            });
             $result['reference_id'] = $receipt->getReferenceId();
-            $result['order'] = $order;
+            $result['order'] = $order->refresh();
 
         } catch (InvalidPaymentException $e) {
+            $this->target_order = $order;
             $result = $this->handel_catch_error($e);
         } catch (\Exception $e) {
+            Log::channel('debug')->error('Payment callback failed: ' . $e->getMessage(), ['order' => $order->id]);
+            $order->refresh();
             $order->status = 0;
             $order->save();
             $this->refundWalletUsed($order);
             $result = ['ok' => false, 'msg' => 'مشکلی در پردازش پرداخت پیش آمد'];
+
+            // the bank already confirmed the money, so it must not be lost
+            if ($receipt && (int) $order->payed > 0) {
+                $this->creditFailedPurchase($order);
+                $result['msg'] = 'خرید انجام نشد و مبلغ پرداختی به کیف پول شما اضافه شد';
+            }
         }
 
         return view('frontend.dashboard.callback', [
@@ -272,61 +293,59 @@ class CallbackController extends Controller
 
     public function completeCompetitionBuyTicket($order, $user)
     {
-        $payed = $order->payed;
-        $real_amount = $order->real_amount;
+        $orderable = $this->findOrderable($order);
 
-        try {
-            $orderable = $this->findOrderable($order);
-
-            if (!$orderable) {
-                return $this->handleOrderableNotFound($payed, $user , $order);
-            }
-           // $this->isCorrectAmountPaid($orderable, $order, $user);
-
-            $res =  $this->runProcessPurchase($orderable, $order, $user, $real_amount);
-
-            return  $res;
-
-        } catch (\Exception $e) {
-
-            Log::channel('debug')->error('Error: ' . $e->getMessage(), [
-                'file' => $e->getFile(),
-                'line' => $e->getLine(),
-            ]);
-
-
-            throw $e;
-
-            // مدیریت خطاهای جدی
-            // $this->handleCriticalError($e);
+        if (!$orderable) {
+            throw new \Exception('محصول مورد نظر وجود نداشت');
         }
 
+        return $this->runProcessPurchase($orderable, $order, $user);
     }
+
     /**
      * پردازش عملیات خرید محصول
      */
-    private function runProcessPurchase($orderable,Order $order, $user, $mustPayed)
+    private function runProcessPurchase($orderable, Order $order, $user)
     {
-
         /** @var Competition $orderable */
 
-
-        $real_amount = $order->real_amount;
-
-
-        if ($orderable->purchaseAction($user, $order->invoice_details)) {
-
-            $this->attachOrder($orderable, $order);
-
-            $isMoreThanPricePayed = $real_amount - $mustPayed;
-
-            $this->handleMoreThanPayed($isMoreThanPricePayed,$user);
-
-            return ['details' => [$orderable->title . ' با موفقیت خریداری شد']];
+        // the competition may have been canceled or started while the user was at the bank
+        if ((int) $orderable->status !== CompetitionStatus::SIGNING_UP) {
+            throw new \Exception('ثبت‌نام این مسابقه فعال نیست.');
         }
 
-        return ['details' => ['مشکلی در خرید ' . $orderable->title . ' بوجود آمد']];
+        if (!$orderable->purchaseAction($user, $order->invoice_details)) {
+            throw new \Exception('مشکلی در خرید ' . $orderable->title . ' بوجود آمد');
+        }
+
+        $this->attachOrder($orderable, $order);
+        $orderable->completePurchase($order);
+
+        return ['details' => [$orderable->title . ' با موفقیت خریداری شد']];
     }
+
+    /** Puts the gateway part of an order whose purchase failed into the buyer's wallet. */
+    private function creditFailedPurchase(Order $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $user = User::query()->lockForUpdate()->find($order->user_id);
+            $amount = (int) $order->payed;
+
+            $user->wallet += $amount;
+            $user->save();
+
+            WalletTransaction::create([
+                'data'                 => json_encode(['walletBalance' => $user->wallet]),
+                'user_id'              => $user->id,
+                'amount'               => $amount,
+                'description'          => 'واریز مبلغ پرداختی به کیف پول (خرید ناموفق)',
+                'type'                 => WalletTransaction::CREDIT,
+                'transactionable_id'   => $order->id,
+                'transactionable_type' => morphName($order),
+            ]);
+        });
+    }
+
     /**
      * پیدا کردن محصول موردنظر
      */
@@ -345,55 +364,6 @@ class CallbackController extends Controller
         return $model->find($order->payed_for_id);
     }
 
-
-    /*
-     * محاسبه مبلغ نهایی مورد نیاز
-     */
-    private function calculateTotalPrice($orderable, $order)
-    {
-        $mustPayed = (int) $orderable->price($order->invoice_details);
-
-        if (!is_null($order->discount)) {
-            /** @var WalletController $payment */
-            $payment = app()->make(WalletController::class);
-            $payFor =  $this->handePayFor($request->get('orderable_type'));
-
-            $mustPayed -= $order->discount;
-        }
-
-        return $mustPayed;
-    }
-
-    /**
-     * مدیریت محصولی که پیدا نشد
-     */
-    private function handleOrderableNotFound($payed, $user ,$order)
-    {
-        $this->increaseWallet($payed, $user);
-
-        if(!empty($order->payed_for_id)){
-            return ['details' => ['محصول مورد نظر وجود نداشت (موجودی به کیف پول اضافه شد)']];
-        }
-        return ['details' => ['مبلغ به کیف پول اضافه شد']];
-    }
-    /**
-     * مدیریت واریز کمتر از مبلغ محصول
-     */
-    private function handleInsufficientFunds($payed, $user)
-    {
-        $this->increaseWallet($payed, $user);
-        return ['details' => ['مبلغ واریز شده کمتر از قیمت محصول است (مبلغ به کیف پول افزوده شد)']];
-    }
-    private function handleMoreThanPayed($isMoreThanPricePayed, $user)
-    {
-        if($isMoreThanPricePayed<=0){
-            return  false;
-        }
-
-        $this->increaseWallet($isMoreThanPricePayed, $user);
-
-        return ['details' => ['مبلغ واریز شده بیشتر  از قیمت محصول است (مبلغ اضافی به کیف پول افزوده شد)']];
-    }
 
     /**
      * اتصال سفارش به محصول
@@ -446,10 +416,11 @@ class CallbackController extends Controller
             return;
         }
 
-        // Prevent double-refund: check no credit transaction already exists for this order
+        // Prevent double-refund: check this order's wallet part wasn't returned already
         $alreadyRefunded = WalletTransaction::where('transactionable_type', morphName($order))
             ->where('transactionable_id', $order->id)
             ->where('type', WalletTransaction::CREDIT)
+            ->where('description', 'برگشت مبلغ کیف پول (پرداخت ترکیبی ناموفق)')
             ->exists();
 
         if ($alreadyRefunded) {
@@ -471,53 +442,6 @@ class CallbackController extends Controller
     }
 
 
-
-    private function completeProductOrderOLD($order,$user)
-    {
-        // افزودن محصول برای کاربر
-        $payed = $order->payed;
-
-        try {
-
-            if (!empty($order->payed_for) && !empty($order->payed_for_id)) {
-                $morphMap  = Relation::getMorphedModel($order->payed_for);
-                $model     = new $morphMap();
-                $orderable = $model->find($order->payed_for_id);
-                if (is_null($orderable)) {
-                    $result['details'][] = 'محصول مورد نظر وجود نداشت (موجودی به کیف پول اضافه شد)';
-                }
-                else {
-                    //احتساب مجدد مبلغ نیاز به پرداخت
-                    $mustPayed = (int)$orderable->price($order->invoice_details);
-                    if (!is_null($order->discount)) {
-                        $mustPayed -= $order->discount;
-                    }
-                    if ($payed < $mustPayed) {
-                        $result['details'][] = 'مبلغ واریز شده کمتر از قیمت محصول موردنظر است (مبلغ به کیف پول افزوده شد)';
-                    }
-                    else {
-                        if ($orderable->purchaseAction($user, $order->invoice_details)) {
-                            $payed -= $mustPayed;
-                            $orderable->orders()->attach(['order_id' => $order->id]);
-                            $result['details'][] = $orderable->title . ' با موفقیت خریداری شد';
-                        }
-                        else {
-                            $result['details'][] = $orderable->title . 'مشکلی در خرید محصول بوجود آمد';
-                        }
-                    }
-                }
-            }
-        }
-        catch (\Exception $e) {
-            //important err
-        }
-
-        // افزودن باقیمانده به کیف پول
-        $this->increaseWallet($payed,$user);
-
-
-
-    }
 
     private function isValidOrder($order)
     {
@@ -547,20 +471,4 @@ class CallbackController extends Controller
 
         return  $result;
     }
-
-
-
-    private function isCorrectAmountPaid($orderable, $order , $user)
-    {
-        $payed = $order->payed;
-        $real_amount = $order->real_amount;
-
-        $mustPayed = $this->calculateTotalPrice($orderable, $order);
-        if ($real_amount < $mustPayed) {
-            return $this->handleInsufficientFunds($payed, $user);
-        }
-
-    }
-
-
 }

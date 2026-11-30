@@ -243,47 +243,50 @@
 </script>
 <script>
     // JavaScript to handle dragging
-    const draggable = document.getElementById('draggable');
-    let isDragging = false;
-    let currentX;
-    let currentY;
-    let initialX;
-    let initialY;
+    // Wrapped so tournament-live.js can run it again after replacing the bracket.
+    (function bracketDragInit() {
+        const draggable = document.getElementById('draggable');
+        let isDragging = false;
+        let currentX;
+        let currentY;
+        let initialX;
+        let initialY;
 
-    if (draggable && window.innerWidth > 991) {
-        draggable.addEventListener('mousedown', startDragging);
-        currentX = 0;
-        currentY = 0;
-        draggable.style.left = '0px';
-        draggable.style.top = '0px';
-    }
-
-    function startDragging(e) {
-        initialX = e.clientX - currentX;
-        initialY = e.clientY - currentY;
-        isDragging = true;
-
-        // Add event listeners for dragging and stopping
-        document.addEventListener('mousemove', drag);
-        document.addEventListener('mouseup', stopDragging);
-    }
-
-    function drag(e) {
-        if (isDragging) {
-            e.preventDefault(); // Prevent default behaviors like text selection
-            currentX = e.clientX - initialX;
-            currentY = e.clientY - initialY;
-
-            // Update the element's position
-            draggable.style.left = currentX + 'px';
-            // draggable.style.top = currentY + 'px';
+        if (draggable && window.innerWidth > 991) {
+            draggable.addEventListener('mousedown', startDragging);
+            currentX = 0;
+            currentY = 0;
+            draggable.style.left = '0px';
+            draggable.style.top = '0px';
         }
-    }
 
-    function stopDragging() {
-        isDragging = false;
-        // Remove event listeners when dragging stops
-        document.removeEventListener('mousemove', drag);
-        // document.removeEventListener('mouseup', stopDragging);
-    }
+        function startDragging(e) {
+            initialX = e.clientX - currentX;
+            initialY = e.clientY - currentY;
+            isDragging = true;
+
+            // Add event listeners for dragging and stopping
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDragging);
+        }
+
+        function drag(e) {
+            if (isDragging) {
+                e.preventDefault(); // Prevent default behaviors like text selection
+                currentX = e.clientX - initialX;
+                currentY = e.clientY - initialY;
+
+                // Update the element's position
+                draggable.style.left = currentX + 'px';
+                // draggable.style.top = currentY + 'px';
+            }
+        }
+
+        function stopDragging() {
+            isDragging = false;
+            // Remove event listeners when dragging stops
+            document.removeEventListener('mousemove', drag);
+            // document.removeEventListener('mouseup', stopDragging);
+        }
+    })();
 </script>

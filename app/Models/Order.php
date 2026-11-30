@@ -40,6 +40,17 @@ class Order extends Model implements FinancialableInterface
     ];
 
 
+    /** Price of the purchase after discount, without the gateway fee, whatever sources paid it. */
+    public function netAmount(): int
+    {
+        $paid = (int) $this->payed;
+        if ($this->driver !== 'wallet' && $paid > 0) {
+            $paid -= (int) round(app(\App\Services\Order\OrderService::class)->get_site_earn_from_transaction($paid));
+        }
+
+        return $paid + (int) $this->wallet_used + (int) $this->gift_withdraw;
+    }
+
     public function siteEarn()
     {
         return $this->morphMany(SiteEarn::class, 'earnable');

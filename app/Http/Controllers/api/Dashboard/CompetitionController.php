@@ -158,14 +158,15 @@ class CompetitionController extends Controller
 
             // Extra details that index() doesn’t return but we want in show()
             'likes'         => $competition->likes->count(),
-            'announcements' => Announcement::where("competition_id", $competition->id)->get(),
+            'announcements' => Announcement::where("competition_id", $competition->id)->latest()->get(),
             'matches'       => $competition->matches()
                 ->when($competition->HasStepAble(), function ($query) {
                     return $query->orderBy('step', 'asc');
                 })
                 ->orderBy('created_at', 'asc')
                 ->with(['host', 'guest'])
-                ->get(),
+                ->get()
+                ->each(fn ($match) => $this->hidePrivateParticipantData($match)),
             'suggestions'   => $competition->suggestions(),
             'consoles'      => $competition->consoles()->get(),
             'categories'    => $competition->categories()->get(),
@@ -187,6 +188,17 @@ class CompetitionController extends Controller
         ];
     }
 
+
+    /** A match is public: its players must be serialized without contact, wallet or identity fields. */
+    private function hidePrivateParticipantData($match): void
+    {
+        foreach (['host', 'guest'] as $side) {
+            $participant = $match->relationLoaded($side) ? optional($match->getRelation($side))->participant : null;
+            if ($participant instanceof \App\Models\User) {
+                $participant->setVisible(['id', 'username', 'displayName']);
+            }
+        }
+    }
 
     private function logsHandler($competition, $request = null)
     {

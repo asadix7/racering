@@ -60,18 +60,21 @@
                         }
                         var stageIndex = -1;
                         if (section === 'bracket') {
-                            // The bracket's mobile stage switcher is built by an inline script
-                            // that runs once per container, so rebuild the container and re-run it.
+                            // The bracket's mobile stage switcher and desktop dragging come from inline
+                            // scripts bound to the container, so rebuild it and re-run them.
                             var buttons = live.querySelectorAll('.competition-bracket-tab__stage-button');
                             for (var b = 0; b < buttons.length; b++) {
                                 if (buttons[b].classList.contains('is-active')) { stageIndex = b; }
                             }
                             fresh.className = live.className;
+                            // Tabs are hidden with an inline display:none, which the fetched
+                            // pane lacks; without this the bracket shows above every tab.
+                            fresh.style.display = live.style.display;
                             live.parentNode.replaceChild(fresh, live);
                             live = fresh;
                             fresh = null;
                             Array.prototype.forEach.call(doc.querySelectorAll('script'), function (old) {
-                                if (old.textContent.indexOf('stageSwitchInitialized') === -1) { return; }
+                                if (!/stageSwitchInitialized|bracketDragInit/.test(old.textContent)) { return; }
                                 var run = document.createElement('script');
                                 run.textContent = old.textContent;
                                 document.body.appendChild(run);

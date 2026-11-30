@@ -36,8 +36,8 @@
 <script>
     // Enable pusher logging - don't include this in production
     Pusher.logToConsole = true;
-    const pusher = new Pusher('634db8939f809db260ff',{
-        cluster: 'eu',
+    const pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')),{
+        cluster: @json(config('broadcasting.connections.pusher.options.cluster')),
         authEndpoint: '/broadcasting/auth',
         auth: {
             headers: {

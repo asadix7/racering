@@ -108,6 +108,18 @@ class Participant extends Model
         return $this->belongsTo(Unregistered::class, 'participant_id', 'id');
     }
 
+    // participant_id is shared by every participant type: without these guards a non-user
+    // participant would resolve to the user that happens to have the same id.
+    public function getUserAttribute()
+    {
+        return $this->participant_type === morphName(User::class) ? $this->getRelationValue('user') : null;
+    }
+
+    public function getUnregisteredAttribute()
+    {
+        return $this->participant_type === morphName(Unregistered::class) ? $this->getRelationValue('unregistered') : null;
+    }
+
 
     /*   public function isRestricted(){
            return $this->status == 0;

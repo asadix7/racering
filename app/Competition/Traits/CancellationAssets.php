@@ -89,7 +89,7 @@ trait CancellationAssets
             'user_id' => $creator->id,
             'data' => json_encode(["walletBalance"=>$creator->wallet]),
             'amount' => $oldFreezeAsset,
-            'description' => 'بازگشت وجه بلاک شده برای ورودی مسابقه',
+            'description' => 'واریز درآمد ورودی مسابقه',
             'type' => WalletTransaction::CREDIT, // افزودن به کیف پول
             'transactionable_id' => $competition->id,
             'transactionable_type' => morphName($competition),
@@ -120,6 +120,33 @@ trait CancellationAssets
             throw new Exception('مشکلی در ایجاد مسابقه رخ داد');
         }
     }
+    /** Drops the entrance money held for the organizer when (part of) a ticket is refunded. */
+    public function releaseEntranceFreeze($competition, User $creator, int $amount): void
+    {
+        $assets = $creator->frozenAssets()
+            ->where('type', FrozenAssetTypes::AS_ENTER)
+            ->where('status', 1)
+            ->where('competition_id', $competition->id)
+            ->orderByDesc('id')
+            ->lockForUpdate()
+            ->get();
+
+        foreach ($assets as $asset) {
+            if ($amount <= 0) {
+                return;
+            }
+
+            if ($asset->amount <= $amount) {
+                $amount -= $asset->amount;
+                $asset->delete();
+            } else {
+                $asset->amount -= $amount;
+                $asset->save();
+                return;
+            }
+        }
+    }
+
     public function FrozenAssetsForEntrance($competition, $creator, $price){
 
         $freezeAsset = $creator->frozenAssets()->create([

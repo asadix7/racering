@@ -10,6 +10,7 @@ use App\Models\Order;
 use App\Models\Plan;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\Competition\TicketPurchaseGuard;
 use App\Rules\api\itsFirstOrder;
 use App\Services\DiscountService;
 use App\Services\Payment\GatewayPayment;
@@ -48,6 +49,22 @@ class OrderService
         DB::beginTransaction();
 
         try {
+                // never trust the client for what was already taken from the wallet: a failed
+                // payment refunds this value
+                $request->merge(['wallet_used' => 0]);
+
+                // serialize one user's payments so the wallet balance can't be spent twice
+                $user = User::query()->lockForUpdate()->findOrFail($user->id);
+
+                // price and eligibility of a ticket are decided here, not by the client
+                if ($request->get('orderable_type') === 'Competitions') {
+                    $request->request->remove('tariffId');
+                    $request->query->remove('tariffId');
+                    $request->json()->remove('tariffId');
+                    $competition = Competition::query()->findOrFail((int) $request->get('orderable_id'));
+                    app(TicketPurchaseGuard::class)->prepare($request, $competition, $user);
+                }
+
                 $this->orderValidator->validateRequest($request, $user);
 
                 $amount = isset($request->tariffId) ? Plan::find($request->tariffId)->amount : $request->get('amount');

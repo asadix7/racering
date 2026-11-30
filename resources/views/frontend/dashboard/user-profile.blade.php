@@ -85,7 +85,7 @@ body.light-mode .up-center {
     position: relative;
 }
 .up-header-actions { display: flex; flex-direction: column; gap: 10px; }
-.up-btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.up-btn-row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
 
 /* Buttons */
 .up-btn-more {
@@ -602,6 +602,13 @@ body.light-mode .up-empty-text {
 @media (max-width: 560px) {
     .up-honors-grid { grid-template-columns: 1fr; }
     .up-btn-row { flex-wrap: wrap; }
+}
+
+/* Narrow desktop: keep the action buttons on one line, truncate a long name / handle instead */
+@media (min-width: 769px) {
+    .up-header-actions { flex-shrink: 0; }
+    .up-header-user, .up-user-info { min-width: 0; }
+    .up-user-name > span, .up-user-info .up-user-handle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 /* ─── Mobile (≤ 768px) ─── */
@@ -1227,6 +1234,9 @@ body.light-mode .up-block-modal p { color: #2d3748; }
             </svg>
         </a>
         {{ $user->displayName(false) }}
+        @auth
+            <a class="ms-auto" href="{{ route('dashboard.head-to-head', ['players' => [$user->id]]) }}">Head to Head</a>
+        @endauth
     </div>
 
     {{-- Header --}}

@@ -94,6 +94,7 @@ class User extends Authenticatable implements JWTSubject
         'is_VIP',
     ];
     protected $hidden = [
+        'password',
         'remember_token',
     ];
     protected $dates = ['deleted_at'];

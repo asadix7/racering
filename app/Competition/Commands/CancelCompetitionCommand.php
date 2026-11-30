@@ -5,10 +5,12 @@ namespace App\Competition\Commands;
 use App\Competition\Interfaces\Command;
 use App\Competition\Traits\CancellationAssets;
 use App\Enums\FrozenAssetTypes;
+use App\Enums\PaymentStatuses;
 use App\Models\Competition\Competition;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Services\IncomeService;
+use App\Services\Order\OrderRefundService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -68,9 +70,7 @@ class CancelCompetitionCommand implements Command
     {
         try {
             return DB::transaction(function () use ($competition, $calcPenalty) {
-                if ($competition->isHaveParticipant()) {
-                    $this->refundParticipantsRegistration($competition);
-                }
+                $this->refundParticipantsRegistration($competition);
 
                 $this->refundAwardsFrozen($competition);
 
@@ -92,31 +92,24 @@ class CancelCompetitionCommand implements Command
 
     public function refundParticipantsRegistration(Competition $competition)
     {
-        $orders = $competition->orders()->where('payed', '>', 0)
-            ->where('status', '<', 3)
+        $refunds = app(OrderRefundService::class);
+
+        // pending and failed orders were never paid (their wallet part is returned by the gateway callback)
+        $orders = $competition->orders()
+            ->where('status', PaymentStatuses::CONFIRMED->value)
+            ->lockForUpdate()
             ->get();
 
-        if (!$orders->isEmpty()) {
-            foreach ($orders as $order) {
-                $user        = $order->user(); // کاربر مرتبط با سفارش
-                $payedAmount = $order->payed; // مبلغ پرداختی در این سفارش
+        foreach ($orders as $order) {
+            $refunds->refund($order, 'بازگشت وجه ثبت ‌نام مسابقه بخاطر کنسل شدن مسابقه');
+        }
 
-                $user->wallet += $payedAmount;
-                $user->save();
-
-                WalletTransaction::create([
-                    'data' => json_encode(["walletBalance"=>$user->wallet]),
-                    'user_id' => $user->id,
-                    'amount' => $payedAmount,
-                    'description' => 'بازگشت وجه ثبت ‌نام مسابقه بخاطر کنسل شدن مسابقه',
-                    'type' => WalletTransaction::CREDIT, // افزودن به کیف پول
-                    'transactionable_id' => $order->id,
-                    'transactionable_type' => morphName($order),
-                ]);
-
-                $order->status = 3;
-                $order->save();
-            }
+        // every ticket was refunded, so nothing stays held for the organizer
+        if ($creator = $competition->creator()) {
+            $creator->frozenAssets()
+                ->where('type', FrozenAssetTypes::AS_ENTER)
+                ->where('competition_id', $competition->id)
+                ->delete();
         }
     }
 

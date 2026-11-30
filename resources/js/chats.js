@@ -1288,9 +1288,9 @@ function getMeID() {
     return $('input[name="_me"]').val();
 }
 
-if ($(".chat-main").length) {
-    const pusher = new Pusher("634db8939f809db260ff", {
-        cluster: "eu",
+if ($(".chat-main").attr("data-pusher-key")) {
+    const pusher = new Pusher($(".chat-main").attr("data-pusher-key"), {
+        cluster: $(".chat-main").attr("data-pusher-cluster"),
         authEndpoint: "/broadcasting/auth",
         auth: {
             headers: {

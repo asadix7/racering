@@ -224,7 +224,7 @@ class CompetitionController extends Controller
             ->with(['host', 'guest'])
             ->get();
 
-        $announcements = Announcement::where("competition_id", $competition->id)->get();
+        $announcements = Announcement::where("competition_id", $competition->id)->latest()->get();
 
 
         $edit_route = $this->creatEditRoute($competition);

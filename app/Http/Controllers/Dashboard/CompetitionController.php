@@ -743,6 +743,7 @@ protected Options $options;
 
                 $participants = $competition->participants
                     ->where('competition_id', $competition->id)
+                    ->where('participant_type', $this->user->getMorphClass())
                     ->where('participant_id', $this->user->id)
                     ->first();
 
@@ -773,6 +774,7 @@ protected Options $options;
                         'image'        => getImage($game->gamePictures, 0, 'thumb') ?: asset('/assets/img/default.jpg'),
                         'cansel_route' => $cansel_route,
                         'active_quota' => $participants->can_cansel() ? $competition->participants
+                            ->where('participant_type', $this->user->getMorphClass())
                             ->where('participant_id', $this->user->id)
                             ->where('status', '!=', \App\Enums\ParticipantStatus::CANCELED)
                             ->count() : 0,

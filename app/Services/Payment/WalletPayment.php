@@ -45,6 +45,11 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
             [$mustPaid, $withdrawFromGiftWallet] = $this->deductFromGiftWallet($user, $mustPaid, $giftWalletBalance);
         }
 
+        // the gift share may not have applied, so the cash part must still be covered by the wallet
+        if ($mustPaid > $user->wallet) {
+            throw new Exception('موجودی کیف پول کافی نیست.');
+        }
+
         return $this->finalizeWalletPayment($user, $request, $mustPaid,$withdrawFromGiftWallet);
 
 
@@ -123,6 +128,10 @@ $orderData['status']  = PaymentStatuses::CONFIRMED->value;
             }
 
             $orderable->orders()->attach(['order_id' => $order->id]);
+
+            if ($orderable instanceof Competition) {
+                $orderable->completePurchase($order);
+            }
 
             $this->orderService->handelOrderWithDiscount($order);
 

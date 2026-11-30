@@ -5,6 +5,7 @@ use App\Http\Controllers\Dashboard\CompetitionController;
 use App\Http\Controllers\Dashboard\CompetitionCouponController;
 use App\Http\Controllers\Dashboard\ComplaintController;
 use App\Http\Controllers\Dashboard\FollowingController;
+use App\Http\Controllers\Dashboard\HeadToHeadController;
 use App\Http\Controllers\Dashboard\MatchesController;
 use App\Http\Controllers\Dashboard\NotificationController;
 use App\Http\Controllers\Dashboard\PaymentsController;
@@ -18,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 ////
 
 
+
+Route::get('/head-to-head/players', [HeadToHeadController::class, 'search'])->name('dashboard.head-to-head.players');
+Route::get('/head-to-head', [HeadToHeadController::class, 'show'])->name('dashboard.head-to-head');
 
 Route::get('/checkout/request/{user}', [\App\Http\Controllers\Dashboard\CheckoutController::class, 'checkoutRequest'])->name('dashboard.users.checkout.request');
 

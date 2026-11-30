@@ -9,6 +9,8 @@ use App\Competition\Commands\ShuffleCompetitionCommand;
 use App\Competition\Commands\Traits\CompetitionCommandsTrait;
 use App\Competition\CompetitionStrategyFactory;
 use App\Competition\Interfaces\Command;
+use App\Competition\Traits\CancellationAssets;
+use App\Services\Order\OrderRefundService;
 use App\Enums\ParticipantStatus;
 use App\Enums\PaymentStatus;
 use App\Enums\PaymentStatuses;
@@ -17,7 +19,6 @@ use App\Models\Competition\Competition;
 use App\Models\Participant;
 use App\Models\Traits\MatchModelTrait;
 use App\Models\User;
-use App\Models\WalletTransaction;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\DB;
 class TournamentWithdrawalPolicyCommand implements Command
 {
     use CompetitionCommandsTrait;
+    use CancellationAssets;
 
     protected User $user;
     protected $request;
@@ -134,56 +136,37 @@ class TournamentWithdrawalPolicyCommand implements Command
 
     private function refundRegistrationFee(User $user, Competition $competition, int $withdrawCount = 1, int $activeCount = 1, bool $isPartial = false)
     {
-        $orders = $competition->orders()->where('payed', '>', 0)
+        $refunds = app(OrderRefundService::class);
+
+        $orders = $competition->orders()
             ->where('status', '=', PaymentStatuses::CONFIRMED->value)
-            ->where('user_id', '=', $user->id)->get();
+            ->where('user_id', '=', $user->id)
+            ->lockForUpdate()
+            ->get();
 
         // Partial withdrawal: refund the withdrawn slots' proportional share of what was paid,
         // taken from the newest orders first.
-        $remainingToRefund = $isPartial
-            ? (int) floor($orders->sum('payed') * $withdrawCount / max($activeCount, 1))
-            : null;
+        $remainingToRefund = null;
         if ($isPartial) {
-            $orders = $orders->sortByDesc('created_at');
+            $total             = $orders->sum(fn ($order) => $refunds->refundable($order));
+            $remainingToRefund = (int) floor($total * $withdrawCount / max($activeCount, 1));
+            $orders            = $orders->sortByDesc('created_at');
         }
 
+        $released = 0;
         foreach ($orders as $order) {
-
-            $payedAmount = $order->payed; // مبلغ پرداختی در این سفارش
-            if ($isPartial) {
-                if ($remainingToRefund <= 0) {
-                    break;
-                }
-                $payedAmount = min($payedAmount, $remainingToRefund);
-                $remainingToRefund -= $payedAmount;
+            if ($isPartial && $remainingToRefund <= 0) {
+                break;
             }
 
-            // 1. تغییر موجودی کیف پول کاربر
-            $user->wallet += $payedAmount;
-            $user->save();
-
-
-            WalletTransaction::create([
-                'data' => json_encode(["walletBalance"=>$user->wallet]),
-                'user_id' => $user->id,
-                'amount' => $payedAmount,
-                'description' => 'بازگشت وجه ثبت‌نام مسابقه',
-                'type' => WalletTransaction::CREDIT, // افزودن به کیف پول
-                'transactionable_id' => $order->id,
-                'transactionable_type' => morphName($order),
-            ]);
-
-
-            if ($isPartial && $payedAmount < $order->payed) {
-                // Keep the order confirmed for the slots that stay; reduce what is still refundable
-                $order->payed -= $payedAmount;
-            } else {
-                $order->status = PaymentStatuses::REFUNDED->value;
-            }
-            $order->save();
+            $amount = $isPartial ? min($refunds->refundable($order), $remainingToRefund) : null;
+            $released += $refunds->refund($order, 'بازگشت وجه ثبت‌نام مسابقه', $amount);
+            $remainingToRefund -= (int) $amount;
         }
 
-
+        if ($released > 0 && ($creator = $competition->creator())) {
+            $this->releaseEntranceFreeze($competition, $creator, $released);
+        }
     }
 
 
@@ -207,6 +190,7 @@ class TournamentWithdrawalPolicyCommand implements Command
     {
         $participants = $competition->participants
             ->where('competition_id', $competition->id)
+            ->where('participant_type', $this->user->getMorphClass())
             ->where('participant_id', $this->user->id)
             ->where('status', '!=', ParticipantStatus::CANCELED);
 
