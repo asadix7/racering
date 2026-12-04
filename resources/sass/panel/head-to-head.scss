@@ -99,7 +99,17 @@
             background: radial-gradient(circle at 50% 45%, #ffc653 0 40%, #ffd57f 41% 100%);
             img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
         }
-        &-reflect { position: absolute; inset: 9.71% 8.74% 6.04% 7.77%; width: auto; height: auto; pointer-events: none; }
+        // same heptagon mask + box as the portrait, so the glass band is cut exactly at the outline
+        &-reflect {
+            position: absolute;
+            top: 2.5%;
+            left: 2.5%;
+            width: 95%;
+            height: 92.24%;
+            pointer-events: none;
+            -webkit-mask: url('/assets/img/icons/dl-hex-mask.svg') center / 100% 100% no-repeat;
+            mask: url('/assets/img/icons/dl-hex-mask.svg') center / 100% 100% no-repeat;
+        }
     }
     &-purple &-hex::before { background: #7a1c85; }
     &-blue &-hex::before { background: #1f5fae; }
@@ -470,6 +480,9 @@
         overflow-x: auto;
         scrollbar-width: thin;
         .dl-champion { flex: 0 0 260px; width: 260px; }
+        // centre the row when it fits; margin:auto keeps overflow scrollable from the start
+        .dl-champion:first-child { margin-inline-start: auto; }
+        .dl-champion:last-child { margin-inline-end: auto; }
         &-empty { color: var(--h2h-muted); padding: 16px; }
     }
 

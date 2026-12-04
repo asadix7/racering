@@ -76,7 +76,7 @@
         }).join('')}</div>`;
     }
     function rankTable(list) {
-        const labels = [['world.svg', 'رنکینگ جهانی'], ['flag.svg', 'رنکینگ کشوری']];
+        const labels = [['flag.svg', 'رنکینگ کشوری'], ['world.svg', 'رنکینگ استانی']];
         return `<div class="h2h-rank" style="--cols:${list.length}">
             <div class="h2h-rank-labels"><span class="h2h-rank-gap"></span>${labels.map(([file, label]) => `<span>${icon(file)}${label}</span>`).join('')}</div>
             ${list.map((p, index) => `<div class="h2h-rank-col"><span class="h2h-rank-avatar">${avatar(p)}</span><div class="h2h-panel h2h-${colors[index]}">${[0, 1].map(i => `<span>${p.ranks[i] == null ? '—' : '<bdi>#' + fa(p.ranks[i]) + '</bdi>'}</span>`).join('')}</div></div>`).join('')}
