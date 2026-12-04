@@ -47,4 +47,10 @@ return [
         'client_secret' => 'DISCORD_CLIENT_SECRET',
         'redirect'      => 'DISCORD_CLIENT_REDIRECT',
     ],
+
+    'webpush' => [
+        'public_key'  => env('VAPID_PUBLIC_KEY'),
+        'private_key' => env('VAPID_PRIVATE_KEY'),
+        'subject'     => env('VAPID_SUBJECT', 'mailto:support@atorit.ir'),
+    ],
 ];

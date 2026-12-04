@@ -282,7 +282,7 @@
         <title>{{config('app.name')}} - @yield('title',config('app.excerpt'))</title>
         <meta name="description" content="{{config('app.description')}}" />
         <meta name="csrf-token" content="{{csrf_token()}}" />
-        <link rel="manifest" href="./manifest.json" />
+        <link rel="manifest" href="/manifest.json" />
         <link rel="shortcut icon" href="{{config('app.favicon')}}" type="image/x-icon" />
         <link rel="apple-touch-icon" sizes="512x512" href="{{asset('assets/img/icon-512.png')}}" />
         <link rel="apple-touch-icon" sizes="192x192" href="{{asset('assets/img/icon-192.png')}}" />

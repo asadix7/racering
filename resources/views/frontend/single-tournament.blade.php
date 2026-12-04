@@ -29,10 +29,15 @@
             font-family: "Yekan Bakh FaNum VF", YekanBakh, Tahoma, sans-serif;
         }
 
-        /* Guests do not have the authenticated panel-body top offset, while the
-           site header remains fixed. Keep the whole hero below that header. */
-        .hero-tournament-section.guest-hero {
-            margin-top: 100px;
+        /* Guests have no panel-body top offset and the site header is fixed and
+           translucent. Let the cover run full-bleed from the very top of the page
+           (under the header) and push only the hero content below the header. */
+        @media (min-width: 769px) {
+            .hero-tournament-section.guest-hero {
+                margin-top: 0;
+                padding-top: 100px;
+                min-height: 685px;
+            }
         }
 
         .hero-overlay {

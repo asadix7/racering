@@ -516,6 +516,54 @@
                             <img class="benefit-icon"
                                  src="{{asset('assets/img/dashboard/pro-check.svg')}}"
                                  alt="✓" />
+                            <span class="benefit-text">سقف بالاتر مجموع جوایز مسابقه</span>
+                        </div>
+                        <div class="benefit-divider"></div>
+
+                        <div class="benefit-row">
+                            <img class="benefit-icon"
+                                 src="{{asset('assets/img/dashboard/pro-check.svg')}}"
+                                 alt="✓" />
+                            <span class="benefit-text">برگزاری مسابقات بیشتر در هر ماه</span>
+                        </div>
+                        <div class="benefit-divider"></div>
+
+                        <div class="benefit-row">
+                            <img class="benefit-icon"
+                                 src="{{asset('assets/img/dashboard/pro-check.svg')}}"
+                                 alt="✓" />
+                            <span class="benefit-text">کمیسیون کمتر در مسابقات پولی</span>
+                        </div>
+                        <div class="benefit-divider"></div>
+
+                        <div class="benefit-row">
+                            <img class="benefit-icon"
+                                 src="{{asset('assets/img/dashboard/pro-check.svg')}}"
+                                 alt="✓" />
+                            <span class="benefit-text">افزودن ادمین به مسابقه (تا ۳ ادمین)</span>
+                        </div>
+                        <div class="benefit-divider"></div>
+
+                        <div class="benefit-row">
+                            <img class="benefit-icon"
+                                 src="{{asset('assets/img/dashboard/pro-check.svg')}}"
+                                 alt="✓" />
+                            <span class="benefit-text">دریافت پیامک شکایت‌ها و رسیدگی به آن‌ها</span>
+                        </div>
+                        <div class="benefit-divider"></div>
+
+                        <div class="benefit-row">
+                            <img class="benefit-icon"
+                                 src="{{asset('assets/img/dashboard/pro-check.svg')}}"
+                                 alt="✓" />
+                            <span class="benefit-text">آپلود فایل‌های صوتی، تصویری و عکس با حجم بیشتر در توییت‌ها</span>
+                        </div>
+                        <div class="benefit-divider"></div>
+
+                        <div class="benefit-row">
+                            <img class="benefit-icon"
+                                 src="{{asset('assets/img/dashboard/pro-check.svg')}}"
+                                 alt="✓" />
                             <span class="benefit-text">پشتیبانی سریعتر</span>
                         </div>
                         <div class="benefit-divider"></div>

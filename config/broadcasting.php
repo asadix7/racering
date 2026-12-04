@@ -34,10 +34,24 @@ return [
             'key'     => env('PUSHER_APP_KEY'),
             'secret'  => env('PUSHER_APP_SECRET'),
             'app_id'  => env('PUSHER_APP_ID'),
-            'options' => [
+            'options' => array_filter([
                 'cluster'   => env('PUSHER_APP_CLUSTER'),
                 'encrypted' => true,
-            ],
+                // Self-hosted Pusher-compatible server (Soketi). Unset PUSHER_HOST = hosted Pusher.
+                'host'      => env('PUSHER_HOST'),
+                'port'      => env('PUSHER_HOST') ? (int) env('PUSHER_PORT', 443) : null,
+                'scheme'    => env('PUSHER_HOST') ? env('PUSHER_SCHEME', 'https') : null,
+                'useTLS'    => env('PUSHER_HOST') ? env('PUSHER_SCHEME', 'https') === 'https' : null,
+            ], fn ($v) => $v !== null),
+            // Extra pusher-js options for browsers (empty for hosted Pusher).
+            'client' => env('PUSHER_HOST') ? [
+                'wsHost'            => env('PUSHER_HOST'),
+                'wsPort'            => (int) env('PUSHER_PORT', 443),
+                'wssPort'           => (int) env('PUSHER_PORT', 443),
+                'forceTLS'          => env('PUSHER_SCHEME', 'https') === 'https',
+                'enabledTransports' => ['ws', 'wss'],
+                'disableStats'      => true,
+            ] : [],
         ],
         'ably' => [
             'driver' => 'ably',

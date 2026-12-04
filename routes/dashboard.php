@@ -45,6 +45,9 @@ Route::prefix('/notifications')->group(function () {
     Route::post('/adminInviteResponse', ['as' => 'dashboard.notifications.adminInviteResponse', 'uses' => 'App\Http\Controllers\Dashboard\NotificationController@adminInviteResponse']); // Accept or Deny competition admin invite
 });
 
+Route::post('/push/subscribe', [\App\Http\Controllers\Dashboard\PushSubscriptionController::class, 'store'])->name('dashboard.push.subscribe');
+Route::post('/push/unsubscribe', [\App\Http\Controllers\Dashboard\PushSubscriptionController::class, 'destroy'])->name('dashboard.push.unsubscribe');
+
 Route::get('/wallet', [WalletController::class, 'myWallet'])->name('dashboard.wallet');
 
 Route::get('/checkoff', [WalletController::class, 'checkoff'])->name('dashboard.checkoff');

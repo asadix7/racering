@@ -116,6 +116,9 @@
                         </select>
                         <span class="dl-ico" style="--s:24px;--ico:url('{{ $ico('dl-arrow-down.svg') }}')"></span>
                     </span>
+                    @if(!$user->is_VIP && ($proMaxCapacity ?? 0) > $maxCapacity)
+                        @include('frontend.dashboard.partials.pro-lock', ['text' => 'ظرفیت بیشتر برای کاربران پرو', 'note' => 'کاربران پرو می‌توانند تا ' . $proMaxCapacity . ' نفر ظرفیت تعیین کنند.'])
+                    @endif
                 </label>
             @endif
 
@@ -223,6 +226,7 @@
                     <p class="ct-sub">مبالغ جایزه از موجودی حساب شما کم میشود.</p>
                     @if(!$user->is_VIP)
                         <p class="ct-warn">حداکثر مجموع جوایز برابراست با {{ number_format($MaxTotalAwards) }}</p>
+                        @include('frontend.dashboard.partials.pro-lock', ['text' => 'سقف جوایز بیشتر برای کاربران پرو', 'note' => 'کاربران پرو می‌توانند مجموع جوایز بالاتری تعیین کنند.'])
                     @endif
                     <p class="ct-warn">در صورت خالی گذاشتن فیلد جایزه ای برای فرد درنظر گرفته نمیشود</p>
                 </div>
@@ -424,14 +428,22 @@
                 </div>
             </div>
 
-            @if($allowSentSMSToParticipants && !$isFake)
+            @if(!$isFake)
                 @php $sms = (string) old('want_send_sms', '0'); @endphp
                 <div class="ct-group">
                     <span class="ct-label">مایل به ارسال پیامک به شرکت کننده و کسر آن از حسابم هستم</span>
-                    <div class="ct-chips">
-                        <label class="ct-chip ct-chip--sel-thin"><input type="radio" name="want_send_sms" value="1" {{ $sms === '1' ? 'checked' : '' }}>بله</label>
-                        <label class="ct-chip ct-chip--sel-thin"><input type="radio" name="want_send_sms" value="0" {{ $sms !== '1' ? 'checked' : '' }}>خیر</label>
-                    </div>
+                    @if($allowSentSMSToParticipants)
+                        <div class="ct-chips">
+                            <label class="ct-chip ct-chip--sel-thin"><input type="radio" name="want_send_sms" value="1" {{ $sms === '1' ? 'checked' : '' }}>بله</label>
+                            <label class="ct-chip ct-chip--sel-thin"><input type="radio" name="want_send_sms" value="0" {{ $sms !== '1' ? 'checked' : '' }}>خیر</label>
+                        </div>
+                    @else
+                        <div class="ct-chips pro-locked-field" aria-disabled="true">
+                            <label class="ct-chip ct-chip--sel-thin"><input type="radio" disabled>بله</label>
+                            <label class="ct-chip ct-chip--sel-thin"><input type="radio" disabled checked>خیر</label>
+                        </div>
+                        @include('frontend.dashboard.partials.pro-lock', ['text' => 'ارسال پیامک ویژه کاربران پرو', 'note' => 'ارسال پیامک به شرکت‌کنندگان فقط برای کاربران پرو فعال است.'])
+                    @endif
                 </div>
             @endif
         </section>

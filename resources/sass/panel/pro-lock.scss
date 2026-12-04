@@ -1,0 +1,47 @@
+// Pro-only lock badge/note (partials/pro-lock.blade.php). Fully scoped under .pro-lock; adds no global rules.
+.pro-lock {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: linear-gradient(180deg, #f5bd33 0%, #c27a08 100%);
+        color: #17130a;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 18px;
+        text-decoration: none;
+
+        &:hover { color: #17130a; filter: brightness(1.06); }
+    }
+
+    &__lock { opacity: 0.85; }
+
+    &__note {
+        color: #94979C;
+        font-size: 12px;
+        line-height: 18px;
+
+        a { color: #f5bd33; font-weight: 700; white-space: nowrap; }
+    }
+}
+
+// Disabled control wrapper: dims the locked control and blocks interaction.
+.pro-locked-field {
+    opacity: 0.55;
+    pointer-events: none;
+    user-select: none;
+}
+
+// Spacing when the lock sits inside tournament form fields / warnings.
+.ct-field .pro-lock,
+.ct-warn + .pro-lock,
+.pro-locked-field + .pro-lock { margin-top: 6px; }
+.ct .pro-lock { margin-bottom: 12px; }

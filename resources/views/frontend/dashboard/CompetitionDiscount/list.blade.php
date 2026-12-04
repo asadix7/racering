@@ -23,6 +23,8 @@
                             <span class="dl-ico" style="--s:16px;{{ $icon('plus-light') }}"></span>
                             <span>ایجاد کد تخفیف</span>
                         </button>
+                    @else
+                        @include('frontend.dashboard.partials.pro-lock', ['text' => 'ویژه کاربران پرو', 'note' => 'ساخت کد تخفیف برای شرکت‌کنندگان فقط برای کاربران پرو فعال است.'])
                     @endif
                     <button type="button" class="mycomp__icon-btn mycomp__search-toggle" aria-label="جستجو" aria-expanded="false">
                         <span class="mycomp__icon mycomp__icon--search"></span>
@@ -30,6 +32,7 @@
                 </div>
             </div>
 
+            <div class="{{ $canCreate ? '' : 'pro-locked-field' }}">
             <form class="mycomp__search" id="cdm-search" action="" onsubmit="return false;">
                 <input class="mycomp__search-input" name="s" type="search" placeholder="جستجوی کد تخفیف" autocomplete="off">
             </form>
@@ -64,6 +67,7 @@
 
             <div class="matches-body__table"></div>
             <div class="matches-body__pagination mycomp__pagination"></div>
+            </div>
         </div>
     </div>
 
@@ -162,7 +166,9 @@
                     .filter(`[data-status="${urlParams.get('type')}"]`).addClass('is-active');
                 codesData.status = urlParams.get('type');
             }
+            @if($canCreate)
             ajaxCodes();
+            @endif
             if (urlParams.has('create')) $('#cdm-open').trigger('click');
         });
 

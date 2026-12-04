@@ -310,6 +310,7 @@
     var defaultAvatar    = '{{ asset("assets/img/default.jpg") }}';
     var pusherKey        = '{{ config("broadcasting.connections.pusher.key") }}';
     var pusherCluster    = '{{ config("broadcasting.connections.pusher.options.cluster") }}';
+    var pusherExtra      = @json(config('broadcasting.connections.pusher.client'));
     var csrfToken        = $('meta[name="csrf-token"]').attr('content');
 
     var FILE_ACCEPT = {
@@ -982,12 +983,12 @@
         try {
             if (!window.Pusher || !currentUserId) return;
             if (panelPusher) return; // already initialised
-            panelPusher = new Pusher(pusherKey, {
+            panelPusher = new Pusher(pusherKey, Object.assign({
                 cluster: pusherCluster,
                 encrypted: true,
                 authEndpoint: '/broadcasting/auth',
                 auth: { headers: { 'X-CSRF-TOKEN': csrfToken } }
-            });
+            }, pusherExtra));
             var channel = panelPusher.subscribe('private-iChat.' + currentUserId);
             channel.bind('messageSeen', function(data) {
                 var messageId = data && data.messageId;

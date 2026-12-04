@@ -36,7 +36,7 @@
 <script>
     // Enable pusher logging - don't include this in production
     Pusher.logToConsole = true;
-    const pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')),{
+    const pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')), Object.assign({
         cluster: @json(config('broadcasting.connections.pusher.options.cluster')),
         authEndpoint: '/broadcasting/auth',
         auth: {
@@ -44,7 +44,7 @@
                 'X-CSRF-TOKEN': '{{ csrf_token() }}',
             }
         }
-    });
+    }, @json(config('broadcasting.connections.pusher.client'))));
     const privateChannel = pusher.subscribe('private-iChat.{{auth()->id()}}');
     privateChannel.bind('newMessage', function(data){
         console.info("Socket says : ");

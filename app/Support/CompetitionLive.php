@@ -8,6 +8,8 @@ use App\Models\Competition\Competition_logs;
 use App\Models\Competition\Elimination\Matches;
 use App\Models\Competition\Grouping\GroupMatch;
 use App\Models\Competition\Leauge\LeagueMatch;
+use App\Models\Medal;
+use App\Models\Meta;
 use App\Models\Participant;
 use Illuminate\Support\Facades\Log;
 
@@ -22,6 +24,7 @@ class CompetitionLive
     const RANKING       = 'ranking';
     const ANNOUNCEMENTS = 'announcements';
     const LOGS          = 'logs';
+    const AWARDS        = 'awards';
 
     protected static $pending = [];
     protected static $hooked  = false;
@@ -51,6 +54,22 @@ class CompetitionLive
         });
         Announcement::deleted(function ($a) {
             static::touch($a->competition_id, [self::ANNOUNCEMENTS]);
+        });
+
+        // Prize amounts live in the competition's "Prizes" meta row
+        $prizeMeta = function ($meta) {
+            if ($meta->key === 'Prizes' && $meta->metable_type === 'Competitions') {
+                static::touch($meta->metable_id, [self::AWARDS]);
+            }
+        };
+        Meta::saved($prizeMeta);
+        Meta::deleted($prizeMeta);
+
+        Medal::saved(function ($m) {
+            static::touch($m->competition_id, [self::AWARDS]);
+        });
+        Medal::deleted(function ($m) {
+            static::touch($m->competition_id, [self::AWARDS]);
         });
 
         Competition_logs::created(function ($l) {

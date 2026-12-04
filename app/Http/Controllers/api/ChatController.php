@@ -419,6 +419,16 @@ class ChatController extends Controller
             // do not wait on network I/O to the broadcaster.
             app()->terminating(function () use ($receiver, $result) {
                 event(new messageSent($receiver['id'], $result));
+                if ($receiver['type'] === $this->user->getMorphClass()) {
+                    $text = $result['result']['message']['content']['text'] ?? null;
+                    \App\Services\WebPushService::sendToUser(
+                        $receiver['id'],
+                        $result['result']['from']['displayName'] ?? 'پیام جدید',
+                        is_string($text) && $text !== '' ? $text : 'یک پیام جدید برای شما ارسال شد',
+                        route('chats'),
+                        'chat-' . $result['result']['message']['from']
+                    );
+                }
             });
         } else {
             $result['ok']  = false;

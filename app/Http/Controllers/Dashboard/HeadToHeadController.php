@@ -27,10 +27,13 @@ class HeadToHeadController extends Controller
     {
         $request->validate(['q' => 'nullable|string|max:100']);
         $term = trim($request->input('q', ''));
+        // Like the invite search: nothing is listed until a username is typed.
+        if (mb_strlen($term) < 2) {
+            return [];
+        }
         return $this->visiblePlayers($request->user())
-            ->when($term !== '', fn ($users) => $users->where(fn ($q) => $q
-                ->where('username', 'like', "%{$term}%")->orWhere('displayName', 'like', "%{$term}%")))
-            ->orderBy('username')->limit(30)->get(['id', 'displayName', 'username'])
+            ->where('username', 'like', '%' . addcslashes($term, '%_\\') . '%')
+            ->orderBy('username')->limit(10)->get(['id', 'displayName', 'username'])
             ->map(fn ($user) => ['id' => $user->id, 'label' => $user->displayName() . ' (@' . $user->username . ')']);
     }
 
@@ -45,19 +48,25 @@ class HeadToHeadController extends Controller
         $cards = $players->map(function (User $player) {
             $awards = Medal::where('type', 'winner')
                 ->whereIn('participant_id', $player->participations()->select('id'))
-                ->with('competition:id,title')->orderByDesc('created_at')->get();
+                ->with('competition.gameAw')->orderByDesc('created_at')->get();
             $leaders = User::where('inactive', 0)->where('type', '<>', '0')
                 ->whereRaw('CAST(`rank` AS SIGNED) > ?', [(int) $player->rank]);
-            $ranked = $player->type != 0 && $player->rank !== null;
+            // Rank 0 means no ranking points yet: showing "#7" for the ~90 players tied at 0 would be misleading.
+            $ranked = $player->type != 0 && (int) $player->rank > 0;
             return [
                 'id' => $player->id, 'name' => $player->displayName(), 'username' => $player->username,
                 'avatar' => $player->avatar('original'), 'city' => $player->city->name ?? null,
-                'country' => $player->country->name ?? null, 'age' => $player->userAge() ?: null,
+                'country' => $player->country->name ?? null, 'country_code' => strtoupper($player->country->code ?? ''), 'age' => $player->userAge() ?: null,
                 'followers' => $player->countFollowers(), 'bio' => $player->biography(),
                 'verified' => (bool) $player->tickType(), 'rating' => $player->rateAverage() ?: null,
                 'titles' => $awards->where('placement', 1)->count(),
-                'awards' => $awards->map(fn ($medal) => [
-                    'title' => $medal->competition->title ?? 'افتخار', 'place' => $medal->placement,
+                'awards' => $awards->filter(fn ($medal) => $medal->competition && in_array((int) $medal->placement, [1, 2, 3], true))->map(fn ($medal) => [
+                    'place' => (int) $medal->placement,
+                    'title' => $medal->competition->title,
+                    'url' => $medal->competition->url(),
+                    'thumbnail' => $medal->competition->thumbnail(),
+                    'game' => optional($medal->competition->gameAw)->name('fa'),
+                    'participants' => $medal->competition->filledCapacity(),
                 ])->values(),
                 'ranks' => [
                     $ranked ? 1 + (clone $leaders)->count() : null,

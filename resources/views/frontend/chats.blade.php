@@ -38,7 +38,8 @@
 
 <section class="chat-main" style="padding-top:5rem"
          data-pusher-key="{{ config('broadcasting.connections.pusher.key') }}"
-         data-pusher-cluster="{{ config('broadcasting.connections.pusher.options.cluster') }}">
+         data-pusher-cluster="{{ config('broadcasting.connections.pusher.options.cluster') }}"
+ data-pusher-extra="{{ json_encode(config('broadcasting.connections.pusher.client')) }}">
     <div class="container" style="margin-top: 4rem;">
 {{--        <div class="chat-main__header">--}}
 {{--            <div class="chat-main__header-right">--}}

@@ -2,13 +2,14 @@
  * Live updates for the public tournament page.
  * The server broadcasts "competition.updated" with the changed sections on the
  * public channel competition.{id}; we refetch the page and swap only those panes.
- * Usage: window.initCompetitionLive({ id, key, cluster })
+ * Usage: window.initCompetitionLive({ id, key, cluster, extra })
  */
 (function () {
     var PANES = {
         bracket: 'apps-b',
         results: 'apps-b2',
         ranking: 'rankingTab',
+        awards: 'apps-b1',
         announcements: 'apps-b3',
         logs: 'apps-b4'
     };
@@ -108,7 +109,7 @@
         }
 
         try {
-            var pusher = new Pusher(cfg.key, { cluster: cfg.cluster });
+            var pusher = new Pusher(cfg.key, Object.assign({ cluster: cfg.cluster }, cfg.extra || {}));
             var channel = pusher.subscribe('competition.' + cfg.id);
             channel.bind('competition.updated', function (data) {
                 ((data && data.sections) || []).forEach(function (s) { queued[s] = true; });

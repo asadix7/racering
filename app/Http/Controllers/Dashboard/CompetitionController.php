@@ -228,7 +228,7 @@ protected Options $options;
         if (!$draft && !$this->competitionService->canCreateMoreCompetitions()) {
             $maxCount = $this->competitionService->getMaxCompetitionsCanCreate();
             return redirect()->route('dashboard.competitions.create')
-                ->with(['error' => "تعداد مجاز برای ایجاد مسابقه در ماه $maxCount میباشد "]);
+                ->with(['error' => "تعداد مجاز برای ایجاد مسابقه در ماه $maxCount میباشد ", 'proLockCount' => !$this->user->is_VIP]);
         }
 
 
@@ -253,6 +253,7 @@ protected Options $options;
             'provinces'                  => $provinces ?? [],
             'ExtraData'                  => $this->competitionService->generateExtraData($tournamentType, $params),
             'maxCapacity'                => $params['maxCapacity'],
+            'proMaxCapacity'             => $this->getProMaxCapacity($typeId),
             'maxChances'                 => self::MAX_RETRIES,
             'maxEntryPrice'              => $this->competitionService->getMaxEntryPrice(),
             'MaxTotalAwards'             => $this->competitionService->getMaxTotalAwards(),
@@ -567,6 +568,7 @@ protected Options $options;
             'matchesView'                => $matchesView,
             'location'                   => $competition->getLocation(),
             'maxCapacity'                => $maxCapacity,
+            'proMaxCapacity'             => $this->getProMaxCapacity((int) $competition->type),
             'MaxTotalAwards'             => $this->competitionService->getMaxTotalAwards(),
             'allowSentSMSToParticipants' => $this->competitionService->getAllowSentSMSToParticipants(),
             'maxChances'                 => self::MAX_RETRIES,
@@ -948,6 +950,19 @@ protected Options $options;
         } catch (Exception $exception) {
             return redirect()->back()->with('error', $exception->getMessage());
         }
+    }
+
+    /** Pro-only capacity ceiling shown as a locked upsell to non-Pro users; null for Pro users. */
+    private function getProMaxCapacity(int $typeId): ?int
+    {
+        if ($this->user->isVIP()) {
+            return null;
+        }
+        return (int) match ($typeId) {
+            CompetitionTypes::LEAGUE_ID => $this->options->getMaxLeagueCapacity(),
+            CompetitionTypes::GROUP_ID  => $this->options->getMaxGroupCapacity(),
+            default                     => $this->options->getMaxEliminationCapacity(),
+        };
     }
 
     private function canCreateThisType($tournamentType): bool

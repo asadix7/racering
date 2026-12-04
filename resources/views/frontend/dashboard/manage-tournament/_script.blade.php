@@ -464,7 +464,7 @@
                 timer = setTimeout(() => (busy() ? schedule(3000) : window.mgtRefresh(null, () => {})), delay);
             };
             try {
-                new Pusher(key, {cluster: @json(config('broadcasting.connections.pusher.options.cluster'))})
+                new Pusher(key, Object.assign({cluster: @json(config('broadcasting.connections.pusher.options.cluster'))}, @json(config('broadcasting.connections.pusher.client'))))
                     .subscribe('competition.' + @json((int) $competition->id))
                     .bind('competition.updated', (data) => {
                         if (((data && data.sections) || []).some((s) => s !== 'announcements')) schedule(1500);

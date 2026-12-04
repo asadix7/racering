@@ -120,6 +120,9 @@
                     </select>
                     <span class="dl-ico" style="--s:24px;--ico:url('{{ $arrow }}')"></span>
                 </span>
+                @if(!$user->is_VIP && ($proMaxCapacity ?? 0) > $maxCapacity)
+                    @include('frontend.dashboard.partials.pro-lock', ['text' => 'ظرفیت بیشتر برای کاربران پرو', 'note' => 'کاربران پرو می‌توانند تا ' . $proMaxCapacity . ' نفر ظرفیت تعیین کنند.'])
+                @endif
             </label>
         @endif
     </section>
@@ -242,6 +245,7 @@
             <p class="ct-sub">مبالغ جایزه از موجودی حساب شما کم میشود.</p>
             @if(!$user->is_VIP)
                 <p class="ct-warn">حداکثر مجموع جوایز برابراست با {{ number_format($MaxTotalAwards) }}</p>
+                @include('frontend.dashboard.partials.pro-lock', ['text' => 'سقف جوایز بیشتر برای کاربران پرو', 'note' => 'کاربران پرو می‌توانند مجموع جوایز بالاتری تعیین کنند.'])
             @endif
             <p class="ct-warn">در صورت خالی گذاشتن فیلد جایزه ای برای فرد درنظر گرفته نمیشود</p>
         </div>
@@ -427,6 +431,14 @@
                 <input type="checkbox" name="want_send_sms" value="1" {{ old('want_send_sms', $competition->want_send_sms) ? 'checked' : '' }}>
                 <span>مایل به ارسال پیامک به شرکت کننده و کسر آن از حسابم هستم</span>
             </label>
+        @elseif(!$competition->is_fake)
+            <div class="pro-locked-field" aria-disabled="true">
+                <label class="ct-check">
+                    <input type="checkbox" disabled>
+                    <span>مایل به ارسال پیامک به شرکت کننده و کسر آن از حسابم هستم</span>
+                </label>
+            </div>
+            @include('frontend.dashboard.partials.pro-lock', ['text' => 'ارسال پیامک ویژه کاربران پرو', 'note' => 'ارسال پیامک به شرکت‌کنندگان فقط برای کاربران پرو فعال است.'])
         @endif
         <button class="mgt-btn mgt-btn--primary mgt-form__submit" type="submit">
             ذخیره تنظیمات

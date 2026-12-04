@@ -144,14 +144,15 @@
                     </a>
                 </li>
 
-                @if(auth()?->user()?->isVIP())
-                    <li class="nav-item {{request()->routeIs('dashboard.competitionCoupon.*') ? 'active' : ''}}">
-                        <a href="{{route('dashboard.competitionCoupon.list')}}">
-                            <span class="icon icon-paper"></span>
-                            <span class="text">کد تخفیف شرکت‌کنندگان</span>
-                        </a>
-                    </li>
-                @endif
+                <li class="nav-item {{request()->routeIs('dashboard.competitionCoupon.*') ? 'active' : ''}}">
+                    <a href="{{route('dashboard.competitionCoupon.list')}}">
+                        <span class="icon icon-paper"></span>
+                        <span class="text">کد تخفیف شرکت‌کنندگان</span>
+                        @unless(auth()?->user()?->isVIP())
+                            <img src="{{ asset('assets/img/icons/support-lock.svg') }}" alt="ویژه کاربران پرو" title="ویژه کاربران پرو" width="14" height="14" style="margin-inline-start:6px;vertical-align:middle">
+                        @endunless
+                    </a>
+                </li>
 
                 <li class="nav-item {{request()->routeIs('dashboard.banUsers*') ? 'active' : ''}}">
                     <a href="{{route('dashboard.banUsers')}}">

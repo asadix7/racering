@@ -1,0 +1,13 @@
+{
+    "name": "اتوریت",
+    "short_name": "اتوریت",
+    "start_url": "/",
+    "display": "browser",
+    "dir": "rtl",
+    "lang": "fa",
+    "background_color": "#ffffff",
+    "theme_color": "#ffffff",
+    "icons": [
+        { "src": "/uploads/assets/favicon.ico", "sizes": "48x48", "type": "image/x-icon" }
+    ]
+}

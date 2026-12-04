@@ -16,6 +16,13 @@
     <div class="ct" data-ct-type-page>
         @include('frontend.dashboard.create-tournament._head', ['current' => 1, 'fake' => false])
 
+        @if(session('proLockCount'))
+            @include('frontend.dashboard.partials.pro-lock', [
+                'text' => 'ویژه کاربران پرو',
+                'note' => 'کاربران پرو می‌توانند در هر ماه مسابقات بیشتری برگزار کنند.',
+            ])
+        @endif
+
         <div class="ct-intro">
             <div class="ct-intro__text">
                 <h2 class="ct-heading">چه نوع مسابقه‌ای می‌سازید؟</h2>
