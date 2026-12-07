@@ -51,10 +51,10 @@ trait CompetitionRequestCollection
 
 
         if ($data['start_at'] ?? 0) {
-            $competition_data['start_at'] = Carbon::createFromTimestamp($data['start_at'])->toDateTimeString();
+            $competition_data['start_at'] = Carbon::createFromTimestamp($data['start_at'], date_default_timezone_get())->toDateTimeString();
         }
         if ($data['registration_deadline'] ?? 0) {
-            $competition_data['registration_deadline'] = Carbon::createFromTimestamp($data['registration_deadline'])->toDateTimeString();
+            $competition_data['registration_deadline'] = Carbon::createFromTimestamp($data['registration_deadline'], date_default_timezone_get())->toDateTimeString();
         }
         if ((int)$data['game_type'] === CompetitionStrategyFactory::ELIMINATION_TYPE_NUMBER) {
             $data['elimination_mode'] = $data['elimination_mode'] ?? \App\Models\Competition\Competition::ELIMINATION_SINGLE;

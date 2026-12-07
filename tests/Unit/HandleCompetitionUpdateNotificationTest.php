@@ -7,7 +7,6 @@ use App\Enums\CompetitionStatus;
 use App\Events\Competition\CompetitionUpdated;
 use App\Listeners\Competition\HandleCompetitionUpdateNotification;
 use App\Models\Competition\Competition;
-use App\Models\Participant;
 use App\Models\User;
 use App\Notifications\competition\CompetitionChangedNotification;
 use App\Services\CompetitionLogger;
@@ -17,79 +16,52 @@ use Tests\TestCase;
 
 class HandleCompetitionUpdateNotificationTest extends TestCase
 {
-    public function testHandleCallsCorrectMethods()
+    public function test_notifies_participants_and_followers_and_logs_a_reschedule()
     {
-        // ایجاد یک Mockery جدید برای user
-        $userMock = Mockery::mock(User::class);
-        $userMock->shouldReceive('getAttribute')->with('name')->andReturn('John Doe');
+        $competition = Mockery::mock(Competition::class);
+        $changes = ['start_at' => '2024-01-01'];
+        $this->expectNotifications($competition, $changes);
 
-        // ایجاد یک Mockery برای participants
-        $participantsMock = Mockery::mock(Participant::class);
+        $logger = Mockery::mock(CompetitionLogger::class);
+        $logger->shouldReceive('setCompetitionLogChanges')->once()->with($competition, $changes, []);
 
-        // ایجاد Mockery برای competition
-        $competitionMock = Mockery::mock(Competition::class);
-        $competitionMock->shouldReceive('isCanceled')->andReturn(false);
-        $competitionMock->shouldReceive('isEnd')->andReturn(false);
-        $competitionMock->shouldReceive('participants')->andReturn($participantsMock);
-
-        // ایجاد Mockery برای followers
-        $followersMock = Mockery::mock(Follower::class);
-
-        // ایجاد listener با استفاده از Mockery برای competitionLogger
-        $competitionLoggerMock = Mockery::mock(CompetitionLogger::class);
-        $listener              = new HandleCompetitionUpdateNotification($competitionLoggerMock);
-
-        // ایجاد Mockery برای eventMock
-        $eventMock              = Mockery::mock(CompetitionUpdated::class);
-        $eventMock->changes     = ['start_at' => '2024-01-01'];
-        $eventMock->competition = $competitionMock;
-
-        // Expectation برای notifyParticipants
-        Notification::fake();
-        $participantsMock->shouldReceive('pluck')->with('user')->andReturn(collect([$userMock]));
-        Notification::shouldReceive('send')
-            ->once()
-            ->with(collect([$userMock]), new CompetitionChangedNotification($competitionMock, ['start_at' => '2024-01-01'], true));
-
-        // Expectation برای notifyFollowers
-        $followersMock->shouldReceive('pluck')->with('user')->andReturn(collect([$userMock]));
-        Notification::shouldReceive('send')
-            ->once()
-            ->with(collect([$userMock]), new CompetitionChangedNotification($competitionMock, ['start_at' => '2024-01-01'], false));
-
-        // فراخوانی متد handle در listener با استفاده از eventMock
-        $listener->handle($eventMock);
-
-        // اعلام اطمینان از ارسال Notification مناسب به کاربران
-        Notification::assertSentTo(collect([$userMock]), CompetitionChangedNotification::class);
+        (new HandleCompetitionUpdateNotification($logger))->handle(new CompetitionUpdated($competition, $changes));
     }
-    public function testHandleWithCanceledStatus()
+
+    public function test_notifies_participants_and_followers_and_logs_a_cancellation()
     {
-        $competitionLoggerMock = Mockery::mock(CompetitionLogger::class);
-        $listener              = new HandleCompetitionUpdateNotification($competitionLoggerMock);
+        $competition = Mockery::mock(Competition::class);
+        $competition->shouldReceive('isCanceled')->once()->with(CompetitionStatus::CANCELED)->andReturnTrue();
+        $changes = [CompetitionLogStatus::CANCELING_KEY_ACTION => CompetitionStatus::CANCELED];
+        $oldData = ['status' => CompetitionStatus::IN_PROGRESS];
+        $this->expectNotifications($competition, $changes);
 
-        $competitionMock = Mockery::mock(Competition::class);
-        $competitionMock->shouldReceive('isCanceled')->andReturn(true);
-        $competitionMock->shouldReceive('isEnd')->andReturn(false);
+        $logger = Mockery::mock(CompetitionLogger::class);
+        $logger->shouldReceive('setCompetitionLogChanges')->once()->with($competition, $changes, $oldData);
 
-        $eventMock = Mockery::mock(CompetitionUpdated::class, [
-            'competition' => $competitionMock,
-            'changes'     => ['start_at' => '2024-01-01'],
-            'oldData'     => ['start_at' => '2023-01-01'],
-        ]);
+        (new HandleCompetitionUpdateNotification($logger))->handle(
+            new CompetitionUpdated($competition, ['status' => CompetitionStatus::CANCELED], $oldData)
+        );
+    }
 
+    private function expectNotifications(Competition $competition, array $changes): void
+    {
+        $participant = new User();
+        $participant->id = 1;
+        $follower = new User();
+        $follower->id = 2;
 
-        $competitionLoggerMock->shouldReceive('setCompetitionLogChanges')
-            ->once()
-            ->with($competitionMock, [CompetitionLogStatus::CANCELING_KEY_ACTION => CompetitionStatus::CANCELED], ['status' => CompetitionStatus::IN_PROGRESS]);
+        $competition->shouldReceive('participants->with->get')->andReturn(collect([(object) ['user' => $participant]]));
+        $competition->shouldReceive('followers->get')->andReturn(collect([(object) ['user' => $follower]]));
 
-        Notification::fake();
+        $this->expectNotification($participant, new CompetitionChangedNotification($competition, $changes, true));
+        $this->expectNotification($follower, new CompetitionChangedNotification($competition, $changes, false));
+    }
 
-        $listener->handle($eventMock);
-
-        Notification::assertSentTo(
-            $competitionMock->participants()->with('user')->get()->pluck('user'),
-            CompetitionChangedNotification::class
+    private function expectNotification(User $user, CompetitionChangedNotification $expected): void
+    {
+        Notification::shouldReceive('send')->once()->withArgs(
+            fn ($recipients, $notification) => $recipients->all() === [$user] && $notification == $expected
         );
     }
 }

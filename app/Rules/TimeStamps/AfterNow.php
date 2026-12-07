@@ -31,7 +31,7 @@ class AfterNow implements Rule
      */
     public function passes($attribute, $value)
     {
-        return Carbon::now()->diffInMinutes(Carbon::createFromTimestamp((int)$value), false) >= 0;
+        return (int) Carbon::now()->diffInMinutes(Carbon::createFromTimestamp((int)$value, date_default_timezone_get()), false) >= 0;
     }
 
     /**

@@ -27,7 +27,7 @@
 --}}
 
 
-    <script src="{{asset('assets/js/app.js')}}"></script>
+    <script src="{{mix('assets/js/app.js')}}"></script>
     @include('frontend.global-scripts')
     <script>
         $('input#search1').on('keyup', function(){

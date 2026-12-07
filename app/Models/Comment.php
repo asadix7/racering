@@ -135,7 +135,7 @@ class Comment extends Model
 
         switch ($this->commentable_type) {
             case "BlogPost":
-                $link = route('blog.single', $commentable->slug ?? "");
+                $link = filled($commentable->slug ?? null) ? route('blog.single', $commentable->slug) : '#';
                 break;
             case "Competitions":
                 $link = route('competitions.single', $commentable->slug ?? "");

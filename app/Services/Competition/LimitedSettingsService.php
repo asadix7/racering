@@ -106,7 +106,7 @@ class LimitedSettingsService
                 $competition->content = $data['description'];
             }
             if (!empty($data['start_at'])) {
-                $competition->start_at = Carbon::createFromTimestamp($data['start_at'])->toDateTimeString();
+                $competition->start_at = Carbon::createFromTimestamp($data['start_at'], date_default_timezone_get())->toDateTimeString();
             }
             $competition->save();
 

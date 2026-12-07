@@ -65,7 +65,7 @@ trait MatchModelTrait
 
     private function hasValidStartTime(): bool
     {
-        return is_null($this->start_at) || Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) >= 0;
+        return is_null($this->start_at) || (int) Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) >= 0;
     }
 
     private function competitionHasEnded(): bool
@@ -173,7 +173,7 @@ trait MatchModelTrait
             return MatchStatus::BREAK->value;
         }
 
-        $diff = Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false);
+        $diff = (int) Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false);
 
         if ($diff > 0) {
             return $diff < 30
@@ -474,7 +474,7 @@ trait MatchModelTrait
     private function hasStarted(): bool
     {
         return !is_null($this->start_at)
-            && Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) <= 0;
+            && (int) Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) <= 0;
     }
 
     private function isCurrentStepOfCompetition($competition): bool

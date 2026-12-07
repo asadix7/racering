@@ -909,7 +909,7 @@ class SettingController extends Controller
         if ($request->has('birthday')) {
             if (!$this->user->change_age) {
                 $today = Carbon::today();
-                $selectedDate = Carbon::createFromTimestamp($request->get('birthday'))->startOfDay();
+                $selectedDate = Carbon::createFromTimestamp($request->get('birthday'), date_default_timezone_get())->startOfDay();
 
 
 

@@ -253,7 +253,7 @@ return [
         'asanpardakht' => \Shetabit\Multipay\Drivers\Asanpardakht\Asanpardakht::class,
         'behpardakht'  => \Shetabit\Multipay\Drivers\Behpardakht\Behpardakht::class,
         'digipay'      => \Shetabit\Multipay\Drivers\Digipay\Digipay::class,
-        'idpay'        => \Shetabit\Multipay\Drivers\Idpay\Idpay::class,
+        'idpay'        => \App\Services\Payment\Drivers\Idpay::class,
         'irankish'     => \Shetabit\Multipay\Drivers\Irankish\Irankish::class,
         'nextpay'      => \Shetabit\Multipay\Drivers\Nextpay\Nextpay::class,
         'parsian'      => \Shetabit\Multipay\Drivers\Parsian\Parsian::class,

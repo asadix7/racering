@@ -3,9 +3,10 @@
 return [
 
     /*
-     * The view id of which you want to display data.
+     * The GA4 property id (numeric) of which you want to display data.
+     * spatie/laravel-analytics v5 uses GA4 and no longer supports the old Universal Analytics view id.
      */
-    'view_id' => env('ANALYTICS_VIEW_ID'),
+    'property_id' => env('ANALYTICS_PROPERTY_ID'),
 
     /*
      * Path to the client secret json file. Take a look at the README of this package

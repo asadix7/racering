@@ -39,7 +39,7 @@ class CompetitionDiscountCode extends Model
 
     public function getStatusAttribute()
     {
-        $diff = Carbon::parse($this->updated_at)->diffInMinutes(Carbon::now()) ;
+        $diff = (int) Carbon::parse($this->updated_at)->diffInMinutes(Carbon::now(), true) ;
 
         if ($diff > 1) {
             if ($this->attributes['status'] == CompetitionDiscountCodeStatus::RESERVED->value) {

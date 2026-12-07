@@ -33,9 +33,9 @@ class CreateComplaintsTable extends Migration
 
 
 
-            $table->foreign('user_id', 'fk_complaints_user')->references('id')->on('users')->onDelete('cascade')->index();
-            $table->foreign('competitor_user_id', 'fk_competitor_user')->references('id')->on('users')->onDelete('cascade')->index();
-            $table->foreign('competition_id', 'fk_complaints_competition')->references('id')->on('competitions')->onDelete('cascade')->index();
+            $table->foreign('user_id', 'fk_complaints_user')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('competitor_user_id', 'fk_competitor_user')->references('id')->on('users')->onDelete('cascade');
+            $table->foreign('competition_id', 'fk_complaints_competition')->references('id')->on('competitions')->onDelete('cascade');
             $table->foreign('ticket_id', 'fk_complaints_ticket')->references('id')->on('tickets')->onDelete('set null');
         });
     }

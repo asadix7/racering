@@ -28,7 +28,7 @@ class InviteRegisteredUserStrategy implements InviteStrategy, Invitable
         try {
             return   $this->inviteUser($existingUser, $this->competition, $this->loggedUser);
 
-        } catch (\Swift_TransportException $e) {
+        } catch (\Symfony\Component\Mailer\Exception\TransportExceptionInterface $e) {
             Log::error('خطا در ارسال ایمیل', [
                 'error' => $e->getMessage(),
             ]);

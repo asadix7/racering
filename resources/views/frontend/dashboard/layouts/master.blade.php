@@ -199,7 +199,7 @@
 <script src="{{asset('assets/js/tinymce/tinymce.min.js')}}" referrerpolicy="origin"></script>
 
 <script src="{{ asset('assets/js/pusher.min.js') }}"></script>
-<script src="{{asset('assets/js/app.js')}}"></script>
+<script src="{{mix('assets/js/app.js')}}"></script>
 @include('frontend.global-scripts')
 {{-- Dashboard Custom Scripts --}}
 <script>

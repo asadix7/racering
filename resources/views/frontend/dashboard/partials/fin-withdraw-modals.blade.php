@@ -1,7 +1,7 @@
 {{-- Withdraw (درخواست تسویه): amount step + SMS confirmation step. Figma 3875:100894 --}}
 @php
     $finOtp = Session::get(\App\Services\OTPService::OTP_TOKEN_SESSION_NAME);
-    $finOtpSeconds = $finOtp ? max(0, now()->diffInSeconds(\Illuminate\Support\Carbon::parse($finOtp['exp_time']), false)) : 0;
+    $finOtpSeconds = $finOtp ? max(0, (int) now()->diffInSeconds(\Illuminate\Support\Carbon::parse($finOtp['exp_time']), false)) : 0;
     $finSmsAmount = $finOtpSeconds > 0 && ($finOtp['create_for'] ?? null) == \App\Services\OTPService::request_for_withdraw
         ? (int) ($finOtp['withdraw_value'] ?? 0) : 0;
 @endphp

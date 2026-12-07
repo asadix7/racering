@@ -26,7 +26,7 @@ class EliminationFinalMatchTest extends TestCase
         $this->assertTrue($competition->isEliminationFinalMatch($final));
     }
 
-    /** @dataProvider finalMatchCases */
+    #[\PHPUnit\Framework\Attributes\DataProvider('finalMatchCases')]
     public function test_identifies_final_and_legacy_two_player_draws($final, $step, $host, $guest, $count, $expected)
     {
         $match = new Matches();
@@ -51,7 +51,7 @@ class EliminationFinalMatchTest extends TestCase
         $this->assertSame($expected, $competition->isEliminationFinalMatch($match));
     }
 
-    public function finalMatchCases(): array
+    public static function finalMatchCases(): array
     {
         return [
             'marked final' => [1, 3, 1, 2, 5, true],

@@ -150,25 +150,19 @@ function getBanner($key): string // example Key : blog.first
         return '';
     }
 }
-function createThumbnail($path, $width, $height, $outPath, $canvas = false, $increaseSize = false): \Intervention\Image\Image
+function createThumbnail($path, $width, $height, $outPath, $canvas = false, $increaseSize = false): \Intervention\Image\Interfaces\ImageInterface
 {
+    $manager = \Intervention\Image\ImageManager::gd(autoOrientation: false);
+    $img = $manager->read($path);
     if ($canvas) {
-        $originalImage = Intervention\Image\Facades\Image::make($path);
-        $img           = Intervention\Image\Facades\Image::canvas($originalImage->width(), $originalImage->height());
-        $img->fill('#ffffff');
-        $img->insert($path);
-    } else {
-        $img = Intervention\Image\Facades\Image::make($path);
+        $img = $manager->create($img->width(), $img->height())->fill('#ffffff')->place($img);
     }
-    if (!$increaseSize) {
-        $img->fit($width, $height, function ($constraint) {
-            $constraint->upsize();
-        });
-    } else {
-        $img->fit($width, $height);
-    }
+
+    $img = $increaseSize ? $img->cover($width, $height) : $img->coverDown($width, $height);
+
     return $img->save($outPath);
 }
+
 function morphName($morphableType)
 {
     return (new $morphableType())->getMorphClass();

@@ -4,7 +4,7 @@
 @section('content')
     @php
         $giftConfirm = !empty($requestGiftWithdrawSessionData);
-        $giftSeconds = $giftConfirm ? max(0, now()->diffInSeconds(\Illuminate\Support\Carbon::parse($requestGiftWithdrawSessionData['exp_time']), false)) : 0;
+        $giftSeconds = $giftConfirm ? max(0, (int) now()->diffInSeconds(\Illuminate\Support\Carbon::parse($requestGiftWithdrawSessionData['exp_time']), false)) : 0;
         $openTab = request('tab') === 'withdraw' ? 'withdraw' : 'charge';
         $defaultAmount = !empty($amount) ? (int) $amount : 100000;
     @endphp

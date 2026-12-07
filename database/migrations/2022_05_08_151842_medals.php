@@ -17,12 +17,12 @@ class Medals extends Migration
             $table->charset = 'utf8mb4'; // نوع جدول
             $table->id();
             $table->unsignedBigInteger('competition_id'); // آیدی مسابقه
-            $table->foreign('competition_id')->index()->references('id')->on('competitions')->onDelete('cascade');
+            $table->foreign('competition_id')->references('id')->on('competitions')->onDelete('cascade');
             $table->uuid('participant_id'); //آیدی برنده
-            $table->foreign('participant_id')->index()->references('id')->on('participants')->onDelete('cascade');
+            $table->foreign('participant_id')->references('id')->on('participants')->onDelete('cascade');
             $table->string('type')->nullable();
             $table->unsignedInteger('placement');
-            $table->unsigedInteger('has_prize');
+            $table->unsignedInteger('has_prize');
             $table->timestamps();
             $table->index(["placement", "has_prize"]);
         });

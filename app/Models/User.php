@@ -97,11 +97,11 @@ class User extends Authenticatable implements JWTSubject
         'password',
         'remember_token',
     ];
-    protected $dates = ['deleted_at'];
 
 
 
     protected $casts = [
+        'deleted_at' => 'datetime',
         'socials'           => 'array',
         'email_verified_at' => 'timestamp',
         'phone_verified_at' => 'timestamp',
@@ -458,11 +458,12 @@ class User extends Authenticatable implements JWTSubject
 
     public function url()
     {
-        return route('dashboard.user.profile', $this->username);
+        // Laravel 13 rejects empty route parameters; users who have not set a username yet have no profile URL.
+        return filled($this->username) ? route('dashboard.user.profile', $this->username) : '#';
     }
     public function wallUrl($queryString="")
     {
-        return route('users.profile', $this->username . $queryString."#wall");
+        return filled($this->username) ? route('users.profile', $this->username . $queryString."#wall") : '#';
     }
 
     public function financials()
@@ -938,7 +939,7 @@ class User extends Authenticatable implements JWTSubject
         }
 
         // Locked after a change; unlock once 60 days have passed.
-        return $allow->updated_at->diffInDays(Carbon::now()) >= 60;
+        return (int) $allow->updated_at->diffInDays(Carbon::now(), true) >= 60;
     }
 
 
