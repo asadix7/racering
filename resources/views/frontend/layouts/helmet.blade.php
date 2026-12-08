@@ -297,7 +297,7 @@
         <meta property="article:author" content="https://atorit.com" />
         <!-- Main Style -->
         {{-- Header Scripts --}}
-        <script src="{{asset('assets/js/header.js')}}"></script>
+        <script src="{{mix('assets/js/header.js')}}"></script>
     {{--    <script src="{{asset('assets/admin/plugins/bootstrap/js/bootstrap.min.js')}}"></script>--}}
         <script src="{{ asset('assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 

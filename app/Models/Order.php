@@ -92,7 +92,7 @@ class Order extends Model implements FinancialableInterface
 
             // بررسی اینکه آیا وضعیت سفارش PENDING است و آیا 2 ساعت گذشته است
             if ($status == PaymentStatuses::PENDING->value
-                && $createdAt->diffInHours(Carbon::now()) > PaymentStatuses::CONFIRMED->value) {
+                && (int) $createdAt->diffInHours(Carbon::now(), true) > PaymentStatuses::CONFIRMED->value) {
                 $status = PaymentStatuses::FAILED->value;
             }
 

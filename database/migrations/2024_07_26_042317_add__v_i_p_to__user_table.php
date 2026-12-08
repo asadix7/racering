@@ -14,7 +14,7 @@ class AddVIPToUserTable extends Migration
     public function up()
     {
         if (!Schema::hasColumn("users", "is_VIP")) {
-            Schema::table('user', function (Blueprint $table) {
+            Schema::table('users', function (Blueprint $table) {
                 $table->boolean('is_VIP')->default(0)->index();
             });
         }
@@ -27,8 +27,8 @@ class AddVIPToUserTable extends Migration
      */
     public function down()
     {
-        Schema::table('user', function (Blueprint $table) {
-            $table->boolean('is_VIP')->default(0)->index();
+        Schema::table('users', function (Blueprint $table) {
+            $table->dropColumn('is_VIP');
         });
     }
 }

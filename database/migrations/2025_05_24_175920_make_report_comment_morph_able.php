@@ -14,8 +14,7 @@ class MakeReportCommentMorphAble extends Migration
     public function up()
     {
         Schema::table('comment_report', function (Blueprint $table) {
-            // Add morphable columns
-            $table->morphs('reportable');
+            $table->nullableMorphs('reportable');
         });
     }
 

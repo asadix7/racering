@@ -52,7 +52,7 @@ class MatchTimeBeforeEndTime implements Rule
 
             $this->deadLineTime = $deadLineTime;
 
-            return Carbon::createFromTimestamp($value)->lessThanOrEqualTo(Carbon::parse($deadLineTime));
+            return Carbon::createFromTimestamp($value, date_default_timezone_get())->lessThanOrEqualTo(Carbon::parse($deadLineTime));
         }
 
 

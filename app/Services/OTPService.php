@@ -244,7 +244,7 @@ private string $sessionName = "opt_token";
 
             $startDate = Carbon::now();
             $endDate   = Carbon::parse($session_time);
-            return $startDate->diffInMinutes($endDate, false);
+            return (int) $startDate->diffInMinutes($endDate, false);
 
         }
     }

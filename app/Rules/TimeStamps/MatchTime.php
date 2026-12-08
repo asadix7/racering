@@ -32,7 +32,7 @@ class MatchTime implements Rule
             return true;
         }
 
-        return Carbon::parse($this->competition->start_at)->diffInMinutes(Carbon::createFromTimestamp($value), false) >= 0;
+        return (int) Carbon::parse($this->competition->start_at)->diffInMinutes(Carbon::createFromTimestamp($value, date_default_timezone_get()), false) >= 0;
     }
 
     /**

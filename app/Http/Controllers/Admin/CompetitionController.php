@@ -232,7 +232,7 @@ class CompetitionController extends Controller
             return $value ? implode('، ', array_map(fn ($amount) => number_format((int) $amount) . ' تومان', $value)) : 'ندارد';
         }
         if ($value === '') return 'ندارد';
-        if (in_array($key, ['start_at', 'registration_deadline']) && is_numeric($value)) return verta(\Carbon\Carbon::createFromTimestamp($value))->format('Y/m/d H:i');
+        if (in_array($key, ['start_at', 'registration_deadline']) && is_numeric($value)) return verta(\Carbon\Carbon::createFromTimestamp($value, date_default_timezone_get()))->format('Y/m/d H:i');
         if (in_array($key, ['is_private', 'is_presence', 'want_send_sms', 'third_place', 'is_fake', 'hasRetryChances', 'have_restrictions'])) return $value == '1' ? 'بله' : 'خیر';
         if ($key === 'gender') return ['0' => 'بدون محدودیت', '1' => 'مرد', '2' => 'زن'][$value] ?? $value;
         if ($key === 'game_type') return ['1' => 'حذفی', '2' => 'لیگ', '3' => 'گروهی'][$value] ?? $value;

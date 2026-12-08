@@ -24,7 +24,7 @@
 {{--    @include('frontend.layouts.footer')--}}
 
 </div>
-<script src="{{asset('assets/js/app.js')}}"></script>
+<script src="{{mix('assets/js/app.js')}}"></script>
 <script>
     $(function () {
         $(document).on('click', '[data-auth-modal-close]', function () {

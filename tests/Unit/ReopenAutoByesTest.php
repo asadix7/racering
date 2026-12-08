@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class ReopenAutoByesTest extends TestCase
 {
-    /** @dataProvider byeTimes */
+    #[\PHPUnit\Framework\Attributes\DataProvider('byeTimes')]
     public function test_reopening_a_bye_only_clears_its_automatic_start_time($start, $expected)
     {
         $match = $this->getMockBuilder(Matches::class)->onlyMethods(['save'])->getMock();
@@ -33,7 +33,7 @@ class ReopenAutoByesTest extends TestCase
         $this->assertNull($match->winner);
     }
 
-    public function byeTimes(): array
+    public static function byeTimes(): array
     {
         return [
             ['2026-11-23 10:00:00', null],

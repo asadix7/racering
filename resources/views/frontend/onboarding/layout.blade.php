@@ -7,7 +7,7 @@
 <div class="wrapper">
     @yield('content')
 
-    <script src="{{ asset('assets/js/app.js') }}"></script>
+    <script src="{{ mix('assets/js/app.js') }}"></script>
     @include('frontend.global-scripts')
     @yield('script', '')
 </div>

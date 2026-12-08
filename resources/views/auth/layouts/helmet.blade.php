@@ -18,5 +18,5 @@
     <!-- Main Style -->
     <link href="{{asset('assets/css/styles.css')}}" rel="stylesheet">
     @yield('head','')
-    <script src="{{asset('assets/js/header.js')}}"></script>
+    <script src="{{mix('assets/js/header.js')}}"></script>
 </head>

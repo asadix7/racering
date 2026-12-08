@@ -19,8 +19,8 @@ class CreateCompetitionAdminsTable extends Migration
                 $table->unsignedBigInteger('competition_id');
                 $table->unsignedBigInteger('user_id');
 
-                $table->foreign('competition_id')->references('id')->on('competitions')->onDelete('cascade')->index();
-                $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade')->index();
+                $table->foreign('competition_id')->references('id')->on('competitions')->onDelete('cascade');
+                $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
 
                 $table->timestamps();
             });

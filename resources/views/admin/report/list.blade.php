@@ -119,7 +119,7 @@
                                                 @endphp
                                                 <tr>
                                                     <td>
-                                                        <a href="{{route('users.profile',$user['username'])}}">
+                                                        <a href="{{filled($user['username']) ? route('users.profile',$user['username']) : '#'}}">
                                                             <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$user->avatar()}}"  onerror="this.src='/assets/img/default.jpg'">
                                                         </a>
                                                         <a class="mr-2" href="{{route('admin.users.edit',$user['id'])}}">
@@ -127,7 +127,7 @@
                                                         </a>
                                                     </td>
                                                     <td>
-                                                        <a href="{{route('users.profile',$reportedUser['username'])}}">
+                                                        <a href="{{filled($reportedUser['username']) ? route('users.profile',$reportedUser['username']) : '#'}}">
                                                             <img alt="آواتار" class="rounded-circle avatar-md mr-2" src="{{$reportedUser->avatar()}}"  onerror="this.src='/assets/img/default.jpg'">
                                                         </a>
                                                         <a class="mr-2" href="{{route('admin.users.edit',$reportedUser['id'])}}">

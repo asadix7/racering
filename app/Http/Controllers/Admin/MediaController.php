@@ -96,7 +96,7 @@ class MediaController extends Controller
     {
         // Your logic to create a thumbnail
         // You can use Intervention Image or any other library to resize images
-        return Image::make($source)->resize($width, $height)->save($destination);
+        return \Intervention\Image\ImageManager::gd(autoOrientation: false)->read($source)->resize($width, $height)->save($destination);
     }
 
 }

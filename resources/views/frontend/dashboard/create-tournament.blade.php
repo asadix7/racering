@@ -62,7 +62,7 @@
                         <div class="ct-slug">
                             <input class="ct-input" id="ct-slug" name="slug" type="text" value="{{ old('slug') }}"
                                    placeholder="آدرس" aria-label="آدرس">
-                            <span class="ct-slug__domain">{{ route('competitions.single', '') }}/</span>
+                            <span class="ct-slug__domain">{{ url('/t') }}/</span>
                         </div>
                         <span class="ct-slug__status" data-ct-slug-status aria-live="polite"></span>
                     </div>

@@ -11,7 +11,7 @@ use ReflectionMethod;
 
 class TournamentWithdrawalDrawTest extends TestCase
 {
-    /** @dataProvider competitionTypes */
+    #[\PHPUnit\Framework\Attributes\DataProvider('competitionTypes')]
     public function test_withdrawal_does_not_draw_an_undrawn_competition($type)
     {
         $competition = $this->getMockBuilder(Competition::class)
@@ -27,7 +27,7 @@ class TournamentWithdrawalDrawTest extends TestCase
         $method->invoke($command, $competition, false);
     }
 
-    public function competitionTypes(): array
+    public static function competitionTypes(): array
     {
         return [
             [CompetitionStrategyFactory::ELIMINATION_TYPE_NUMBER],

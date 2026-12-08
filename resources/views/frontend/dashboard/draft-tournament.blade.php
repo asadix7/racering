@@ -84,7 +84,7 @@
                                 <div class="slug-available"></div>
                                 <input id="form-match__address" value="{{old('slug',$competition->slug)}}" name="slug" type="text">
                                 <div class="form-match__address-domain">
-                                    <span>{{route('competitions.single','')}}/</span>
+                                    <span>{{url('/t')}}/</span>
                                 </div>
                                 <div class="form-match__address-domain"
                                      style="background-color: white;">

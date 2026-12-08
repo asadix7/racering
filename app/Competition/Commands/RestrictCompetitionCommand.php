@@ -77,7 +77,7 @@ class RestrictCompetitionCommand implements Command
             if (empty($this->fromDate)) {
                 throw new Exception('تاریخ نمیتواند خالی باشد ');
             }
-            $date = Carbon::createFromTimestamp($this->fromDate)->toDateTimeString();
+            $date = Carbon::createFromTimestamp($this->fromDate, date_default_timezone_get())->toDateTimeString();
         } else {
             $permanent = 1;
         }

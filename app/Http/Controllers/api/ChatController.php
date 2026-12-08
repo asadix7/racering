@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\ImageManager;
 
 class ChatController extends Controller
 {
@@ -326,22 +326,15 @@ class ChatController extends Controller
             $path          = $file->store("chats/{$type}s", 'private');
             $width         = 500;
             $height        = 500;
-            $originalImage = Image::make($public->path($path));
-            $img           = Image::canvas($originalImage->width(), $originalImage->height());
-            $img->fill('#ffffff');
-            $img->insert($public->path($path));
+            $manager = ImageManager::gd(autoOrientation: false);
+            $originalImage = $manager->read($public->path($path));
+            $img = $manager->create($originalImage->width(), $originalImage->height())
+                ->fill('#ffffff')
+                ->place($originalImage);
             if ($width < $img->width() && $height < $img->height()) {
-                $img->fit($width, $height);
-            }
-            if ($width < $img->width()) {
-                $img->resize(null, $height, function ($constraint) {
-                    $constraint->aspectRatio();
-                });
-            }
-            if ($height < $img->height()) {
-                $img->resize($width, null, function ($constraint) {
-                    $constraint->aspectRatio();
-                });
+                $img->cover($width, $height);
+            } else {
+                $img->scaleDown(width: $width, height: $height);
             }
             $img->blur(15);
             $hashName   = getFileName(request()->file($type)->hashName()); // Remove extension from file name

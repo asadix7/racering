@@ -2,22 +2,14 @@
 
 namespace Tests\Feature;
 
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class RouteTest extends TestCase
 {
-    /**
-     * A basic feature test example.
-     *
-     * @return void
-     */
-    public function test_dashboard_route()
+    public function test_dashboard_redirects_guests_to_login()
     {
-        $response = $this->get('/dashboard');
+        $dashboard = route('dashboard');
 
-        $response->assertStatus(200);
-        $response->assertViewIs('dashboard.home'); // Assuming the dashboard home view name is 'dashboard.home'
+        $this->get($dashboard)->assertRedirect(route('login', ['redirect' => $dashboard]));
     }
-
-    // Add more tests for other routes here
 }

@@ -57,7 +57,7 @@ class SetTimeCompetitionCommand implements Command
      */
     public function setStartAt($start_at): void
     {
-        $this->selectedTime = Carbon::createFromTimestamp($start_at)->toDateTimeString();
+        $this->selectedTime = Carbon::createFromTimestamp($start_at, date_default_timezone_get())->toDateTimeString();
     }
     private function validator(Competition $competition)
     {

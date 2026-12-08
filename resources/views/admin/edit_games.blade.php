@@ -73,7 +73,7 @@
                                                         <button type="button" onclick="editButton()" id="editLink" class="btn btn-sm float-right btn-info">ویرایش</button>
                                                         <div class="d-flex mt-md-0 mt-sm-2 ltr">
                                                             <div class="link-preview" ondblclick="editButton()">
-                                                                <span class="text-muted ltr float-left text-left">{{route('games.single','')}}/<span id="slug"></span></span>
+                                                                <span class="text-muted ltr float-left text-left">{{url('/g')}}/<span id="slug"></span></span>
                                                             </div>
                                                             <div>
                                                                 <input class="form-control input-sm ltr" maxlength="255" style="display:none;margin-top:-3px;" value="{{!empty(old('slug'))?old('slug'):(isset($game)?$game->slug:'')}}" placeholder="لینک" onkeydown="event.keyCode === 13 && editButton()" name="slug" type="text">

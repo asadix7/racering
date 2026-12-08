@@ -447,7 +447,7 @@ class Competition extends Model {
     public function isStarted()
     {
         return !is_null($this->start_at) &&
-            Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) < 0;
+            (int) Carbon::now()->diffInMinutes(Carbon::parse($this->start_at), false) < 0;
     }
 
     public function isNotStarted(): bool
@@ -534,7 +534,7 @@ class Competition extends Model {
     public function isParticipantAllowRefund()
     {
         $tournamentStartTime = Carbon::parse($this->start_at);
-        $hoursDifference = Carbon::now()->diffInHours($tournamentStartTime);
+        $hoursDifference = (int) Carbon::now()->diffInHours($tournamentStartTime, true);
 
         return $hoursDifference > self::HOURS_BEFORE_ALLOW_CANSEL;
     }
@@ -555,7 +555,7 @@ class Competition extends Model {
         }
 
         $tournamentStartTime = Carbon::parse($this->start_at);
-        $hoursDifference = Carbon::now()->diffInHours($tournamentStartTime);
+        $hoursDifference = (int) Carbon::now()->diffInHours($tournamentStartTime, true);
 
         return $hoursDifference > $cansel_time_range;
     }
@@ -1982,7 +1982,7 @@ class Competition extends Model {
     public function registrationDeadlinePassed()
     {
         return !is_null($this->registration_deadline) &&
-            Carbon::now()->diffInSeconds(Carbon::parse($this->registration_deadline), false) < 0;
+            (int) Carbon::now()->diffInSeconds(Carbon::parse($this->registration_deadline), false) < 0;
 
     }
 

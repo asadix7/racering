@@ -52,7 +52,7 @@
                     @else
                         <input class="ct-input" type="text" dir="ltr" value="{{ $competition->slug }}" aria-label="آدرس" readonly>
                     @endif
-                    <span class="ct-slug__domain">{{ route('competitions.single', '') }}/</span>
+                    <span class="ct-slug__domain">{{ url('/t') }}/</span>
                 </div>
                 @if($isAdmin)<span class="ct-slug__status" data-mgt-slug-status aria-live="polite"></span>@endif
             </div>

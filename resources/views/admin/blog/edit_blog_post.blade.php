@@ -173,7 +173,7 @@
                                                         </button>
                                                         <div class="d-flex mt-md-0 mt-sm-2 ltr">
                                                             <div class="link-preview" ondblclick="editButton()">
-                                                                <span class="text-muted ltr float-left text-left">{{route('blog.single','')}}/<span
+                                                                <span class="text-muted ltr float-left text-left">{{url('/blog')}}/<span
                                                                         id="slug"></span></span>
                                                             </div>
                                                             <div>

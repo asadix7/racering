@@ -37,7 +37,7 @@ class UpdateCompetitionStatusJob implements ShouldQueue
 
         /** @var Competition $competition */
         foreach ($competitions as $competition) {
-            $diff = Carbon::now()->diffInMinutes(Carbon::parse($competition->start_at), false);
+            $diff = (int) Carbon::now()->diffInMinutes(Carbon::parse($competition->start_at), false);
 
             if (is_null($competition->end_at) && !is_null($competition->start_at)) {
                 if ($diff > 0) {
