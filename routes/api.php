@@ -67,19 +67,19 @@ Route::prefix('/competitions')->group(function(){
         Route::get('/{slug}', [ 'as' => 'api.competitions.show', 'uses' => 'App\Http\Controllers\api\Dashboard\CompetitionController@show']); // دریافت اطلاعات مسابقه
 
     });
-Route::post('/blog/{slug}/comments', ['as' => 'blog.single.comments.new', 'uses' => 'App\Http\Controllers\api\BlogController@newComment']); // Post New Comment
+Route::post('/blog/{slug}/comments', ['as' => 'api.blog.comments.new', 'uses' => 'App\Http\Controllers\api\BlogController@newComment']); // Post New Comment
 Route::any('/blog/{slug}/report', [App\Http\Controllers\api\BlogController::class, 'reportComment'])->name('api.report.comment'); // لایک
-Route::delete('blog/delete/{commentId}', [BlogController::class, 'deleteComment'])->name('blog.single.comment.delete');
+Route::delete('blog/delete/{commentId}', [BlogController::class, 'deleteComment'])->name('api.blog.comment.delete');
 
 
 });
 Route::prefix('/blog')->group(function () {
-    Route::get('/', ['as' => 'blog', 'uses' => 'App\Http\Controllers\api\BlogController@index']); // Blog Page
-    Route::get('/{slug}/comments', ['as' => 'blog.single.comments', 'uses' => 'App\Http\Controllers\api\BlogController@comments']); // Post Get Comments
+    Route::get('/', ['as' => 'api.blog', 'uses' => 'App\Http\Controllers\api\BlogController@index']); // Blog Page
+    Route::get('/{slug}/comments', ['as' => 'api.blog.comments', 'uses' => 'App\Http\Controllers\api\BlogController@comments']); // Post Get Comments
 //
     Route::get('/{slug}', [BlogController::class, 'single'])->name('api.blog.single');
 //    Route::get('/category/{slug}', [BlogController::class, 'category'])->name('blog.category');
 
 });
-Route::get('/{slug}', ['as' => 'pages', 'uses' => 'App\Http\Controllers\api\PageController@index']); // مشاهده برگه
+Route::get('/{slug}', ['as' => 'api.pages', 'uses' => 'App\Http\Controllers\api\PageController@index']); // مشاهده برگه
 
