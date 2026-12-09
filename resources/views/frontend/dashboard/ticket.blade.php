@@ -56,7 +56,7 @@
                     <div class="chat-msg__body">
                         <span class="chat-msg__name">{{ $sender['name'] }}</span>
                     @foreach($attachments as $attach)
-                        @php $isImage = in_array(strtolower(pathinfo($attach['name'], PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg']); @endphp
+                        @php $isImage = ($attach['type'] ?? '') === 'photo' || in_array(strtolower(pathinfo($attach['path'], PATHINFO_EXTENSION)), ['png', 'jpg', 'jpeg']); @endphp
                         @if($isImage)
                             <a class="chat-bubble chat-bubble--image" href="{{ getUploadDir().$attach['path'] }}" target="_blank" rel="noopener">
                                 <img src="{{ getUploadDir().$attach['path'] }}" alt="{{ $attach['name'] }}">

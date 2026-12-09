@@ -44,7 +44,7 @@ class SearchController extends Controller
 
 
         // Blog Posts
-        $blogs = BlogPost::where(function ($query) use ($searchText) {
+        $blogs = BlogPost::where('publish', 1)->where(function ($query) use ($searchText) {
             $query->where('title', 'LIKE', "%$searchText%")
                 ->orWhere('content', 'LIKE', "%$searchText%")
                 ->orWhere('user_tags', 'LIKE', "%$searchText%");

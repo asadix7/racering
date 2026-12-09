@@ -27,7 +27,7 @@ class TicketPurchaseGuard
      */
     public function prepare(Request $request, Competition $competition, User $user): void
     {
-        abort_unless($competition->isVisible(), 404);
+        abort_unless($competition->isVisible() && $competition->canViewPrivateCompetition($user), 404);
 
         if ($competition->is_fake) {
             throw new Exception("این مسابقه غیررسمی است و امکان ثبت‌نام ندارد.");
@@ -37,7 +37,7 @@ class TicketPurchaseGuard
             throw new Exception("ثبت‌نام این مسابقه فعال نیست.");
         }
 
-        if ($user->userRestrictions->where("restriction_type", UserRestrictionType::COMPETITION_BLOCK->value)->isNotEmpty()) {
+        if ($user->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
             throw new Exception("حساب این شما  برای شرکت در مسابقات مسدود شده است ، لطفا با پشتیبانی در تماس باشید .");
         }
 

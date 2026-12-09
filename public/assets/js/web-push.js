@@ -60,6 +60,12 @@
     }
 
     function showPrompt() {
+        // never on top of an open popup: try again once it is closed
+        if (document.querySelector('.support-modal-overlay.show, .dash-modal-overlay.show')) {
+            setTimeout(showPrompt, 3000);
+            return;
+        }
+
         var css = document.createElement('style');
         css.textContent =
             '.wp-optin{position:fixed;bottom:16px;right:16px;left:16px;max-width:360px;margin-inline-start:auto;z-index:99999;' +

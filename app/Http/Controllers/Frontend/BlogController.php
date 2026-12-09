@@ -44,7 +44,7 @@ class BlogController extends Controller
             'oldest'  => 'قدیمی ترین ها',
         ];
 
-        $blogSliders  = BlogPost::query()->where('active_slider', '1')->get();
+        $blogSliders  = BlogPost::where('publish', 1)->where('active_slider', '1')->get();
         $settingSliders = config('app.theme.sliders.blog') ?? [] ;
 
         foreach ($blogSliders as $blogSlider){
@@ -91,7 +91,7 @@ class BlogController extends Controller
         $featuredPosts           = BlogPost::where('publish', '1')->where('active_slider', '1')->latest()->take(5)->get();
         $showPostsFrom           = $categories->whereIn('id', config('app.theme')['blog']['showPostsFrom']);
         $popularPosts            = BlogPost::where('publish', '1')->withCount('comments')->orderByDesc('comments_count')->take(4)->get();
-        $suggestedCompetitions   = Competition::isPublish()->latest()->take(8)->get();
+        $suggestedCompetitions   = Competition::isPublish()->where('is_public', 1)->latest()->take(8)->get();
         $videoPosts              = BlogPost::videos()->where('publish', '1')->with('categories')->latest()->take(5)->get();
         $videoCategory           = $categories->firstWhere('id', config('app.theme.blog.videoCategory'));
 
@@ -435,7 +435,7 @@ class BlogController extends Controller
             'categories'         => $categories,
             'selectedCategories' => $selectedCategories,
             'searchSorts'        => $searchSorts,
-            'suggestedCompetitions' => Competition::isPublish()->latest()->take(8)->get(),
+            'suggestedCompetitions' => Competition::isPublish()->where('is_public', 1)->latest()->take(8)->get(),
         ]);
     }
 
@@ -471,7 +471,7 @@ class BlogController extends Controller
             'categories'         => $categories,
             'selectedCategories' => $selectedCategories,
             'searchSorts'        => $searchSorts,
-            'suggestedCompetitions' => Competition::isPublish()->latest()->take(8)->get(),
+            'suggestedCompetitions' => Competition::isPublish()->where('is_public', 1)->latest()->take(8)->get(),
         ]);
     }
 

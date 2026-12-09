@@ -97,7 +97,7 @@ class BlogController extends Controller
         //Set Excerpt
         if (empty($request['excerpt'])) {
             if (!empty($request['content'])) {
-                $post->excerpt = Str::limit(strip_tags($request['content']), BlogPost::EXCERPT_LENGTH);
+                $post->excerpt = Str::limit(BlogPost::plainText($request['content']), BlogPost::EXCERPT_LENGTH);
             }
         } else {
             $post->excerpt = $request['excerpt'];
@@ -227,7 +227,7 @@ class BlogController extends Controller
         //Set Excerpt
         if (empty($request['excerpt'])) {
             if (!empty($request['content'])) {
-                $post->excerpt = Str::limit(strip_tags($request['content']), BlogPost::EXCERPT_LENGTH);
+                $post->excerpt = Str::limit(BlogPost::plainText($request['content']), BlogPost::EXCERPT_LENGTH);
             }
         } else {
             $post->excerpt = $request['excerpt'];

@@ -503,7 +503,7 @@ function allow_to_create_tournaments()
 }
 function generateNDigitRandomNumber($length)
 {
-    return mt_rand(pow(10, ($length - 1)), pow(10, $length) - 1);
+    return random_int((int) pow(10, $length - 1), (int) pow(10, $length) - 1);
 }
 
 

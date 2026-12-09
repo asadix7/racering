@@ -10,6 +10,7 @@ use App\Services\OTPService;
 use App\Services\SMSService;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
+use App\Support\LocalRedirect;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -233,11 +234,12 @@ class LoginController extends Controller
                 $session['dataType'] => $session['data'],
                 'password'           => $request->password,
             ];
-            if (Auth::attempt($credentials, $session['remember'])) {
+            if (!User::isLegacyOtpPassword($request->password)
+                && Auth::attempt($credentials, $session['remember'])) {
                 // Logged In
                 $request->session()->forget('credentials');
                 $defaultPath = Auth::user()->type == '1' ? route('admin.home') : route('dashboard');
-                if ($redirect = $request->redirect) {
+                if ($redirect = LocalRedirect::target($request, $request->query('redirect') ?? $request->input('redirect'))) {
                     return Redirect::to($redirect);
                 }
                 return redirect()->intended($defaultPath);
@@ -257,13 +259,19 @@ class LoginController extends Controller
                     // Code Expired
                     return Redirect::route('login.confirm', $request->only(['confirmWith', 'device']))->withErrors([__('auth.otp_expired')]);
                 } else {
+                    // the code reached this phone / email, so entering it also verifies it
+                    $verifiedColumn = "{$request->device}_verified_at";
+                    if (is_null($user->{$verifiedColumn})) {
+                        $user->{$verifiedColumn} = now();
+                        $user->save();
+                    }
                     // Logged In
                     Auth::login($user, $session['remember']);
                     $metaOTP->value = null;
                     $metaOTP->save();
                     $request->session()->forget('credentials');
                     $defaultPath = Auth::user()->type == '1' ? route('admin.home') : route('dashboard');
-                    if ($redirect = $request->redirect) {
+                    if ($redirect = LocalRedirect::target($request, $request->query('redirect') ?? $request->input('redirect'))) {
                         return Redirect::to($redirect);
                     }
                     return redirect()->intended($defaultPath);
@@ -343,10 +351,13 @@ class LoginController extends Controller
             }
         }
 
-        $user = User::firstOrCreate(
-            ['email' => $email],
-            $data
-        );
+        // A deleted account gives its email up to a new one; a deactivated account is reactivated by this login
+        $user = User::withTrashed()->firstWhere('email', $email);
+        if ($user?->trashed()) {
+            abort_if(User::findForRegistration('email', $email), 403);
+            $user = null;
+        }
+        $user ??= User::create(['email' => $email] + $data);
 
         Auth::login($user, $remember);
     }

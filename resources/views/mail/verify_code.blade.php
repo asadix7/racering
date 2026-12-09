@@ -56,7 +56,7 @@
                                     <table border="0" cellpadding="5" cellspacing="0" class="image_block" role="presentation" style="mso-table-lspace: 0pt; mso-table-rspace: 0pt;" width="100%">
                                         <tr>
                                             <td>
-                                                <div align="center" style="line-height:10px"><a href="{{route('home')}}"><img src="{{config('app.url').config('app.logo')}}" style="display: block; height: auto; border: 0; width: 122px; max-width: 100%;" width="122"/></a></div>
+                                                <div align="center" style="line-height:10px"><a href="{{route('home')}}"><img src="{{ url(config('app.logo')) }}" style="display: block; height: auto; border: 0; width: 122px; max-width: 100%;" width="122"/></a></div>
                                             </td>
                                         </tr>
                                     </table>

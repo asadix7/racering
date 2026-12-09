@@ -408,11 +408,11 @@ private User $user;
         if ($request->hasFile($file_id)) {
             $userId = $this->user->id;
             $folder = "identify/{$userId}";
-            $originalFile = $request->file($file_id)->store($folder, "public");
+            $originalFile = $request->file($file_id)->store($folder, "private");
             $hashName  = getFileName($request->file($file_id)->hashName());
             $extension = $request->file($file_id)->getClientOriginalExtension();
             $thumbnail = "{$folder}/{$hashName}-thumbnail.{$extension}";
-            $storage = Storage::disk("public");
+            $storage = Storage::disk("private");
             createThumbnail(
                 $storage->path($originalFile),
                 227,

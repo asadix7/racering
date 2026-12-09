@@ -112,7 +112,14 @@
         })).join('');
         const history = section('سابقه تقابل رو در رو', record);
         const resultLabels = {W: 'برد', L: 'باخت', D: 'مساوی'};
-        const recent = section('عملکرد اخیر', '<p>آخرین ۱۰ مسابقه</p>' + list.map((p, index) => `<div class="h2h-recent h2h-${colors[index]}">${avatar(p)}${stats[p.id].recent.map(v => `<b class="result-${v}" title="${resultLabels[v]}">${v}</b>`).join('') || '<span>هنوز مسابقه‌ای ثبت نشده است</span>'}</div>`).join('<div class="h2h-divider">VS</div>'));
+        const recentRows = list.map((p, index) => {
+            const badges = stats[p.id].recent.map(v => `<b class="result-${v}" title="${resultLabels[v]}">${v}</b>`).join('');
+            const outcomes = badges
+                ? `<div class="h2h-recent-badges">${badges}</div>`
+                : '<span>هنوز مسابقه‌ای ثبت نشده است</span>';
+            return `<div class="h2h-recent h2h-${colors[index]}">${avatar(p)}${outcomes}</div>`;
+        });
+        const recent = section('عملکرد اخیر', '<p>آخرین ۱۰ مسابقه</p>' + recentRows.join('<div class="h2h-divider">VS</div>'));
         const rank = section('رنکینگ', rankTable(list));
         const honors = section('افتخارات', list.map((p, index) => `<div class="h2h-award-head h2h-${colors[index]}">${avatar(p)}<span>${escapeText(p.name)}</span></div>
             <div class="h2h-awards">${p.awards.map(award => awardCard(p, award)).join('') || '<span class="h2h-awards-empty">افتخاری ثبت نشده است</span>'}</div>`).join(''), 'h2h-honors');

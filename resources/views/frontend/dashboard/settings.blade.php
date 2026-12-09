@@ -20,6 +20,8 @@
         }
         $requiredLabel = fn ($required) => $required ? '(اجباری)' : '(اختیاری)';
         $bankLocked = $user->identified() || (!is_null($bankAccount) && $bankAccount->status == 1);
+        // the card number is reviewed together with the bank account; an empty one can still be filled in
+        $cardLocked = $user->identified() || ($bankLocked && filled($user->cart_number));
         // birthdays are stored in both calendars: a year below 1700 is already Jalali
         $birthdate = old('birthday', $user->getRawOriginal('birthday'));
         $birthdateText = '';
@@ -324,7 +326,7 @@
                         <span class="acs-section__divider"></span>
                         <h3 class="acs-section__subtitle">اطلاعات بانکی</h3>
                         <div class="acs-row">
-                            @include('frontend.dashboard.partials.acs-text-field', ['label' => 'شماره کارت بانکی ' . $requiredLabel($require_bankCart_authentication), 'name' => 'cart_number', 'value' => old('cart_number', $user->cart_number), 'locked' => $user->identified(), 'numeric' => true, 'ltr' => true])
+                            @include('frontend.dashboard.partials.acs-text-field', ['label' => 'شماره کارت بانکی ' . $requiredLabel($require_bankCart_authentication), 'name' => 'cart_number', 'value' => $cardLocked ? $user->cart_number : old('cart_number', $user->cart_number), 'locked' => $cardLocked, 'numeric' => true, 'ltr' => true])
                             @include('frontend.dashboard.partials.acs-text-field', ['label' => 'شماره حساب بانکی ' . $requiredLabel($require_bankAccountNumber_authentication), 'name' => 'bank_account', 'value' => old('bank_account', optional($bankAccount)->account_number), 'locked' => $bankLocked, 'numeric' => true, 'ltr' => true, 'maxlength' => 32])
                         </div>
                         <div class="acs-row">

@@ -48,6 +48,13 @@ class Identity extends Model
             return $this->value;
         }
     }
+    public function protectedMediaUrl(string $variant = 'original'): ?string
+    {
+        return $this->mediaUrl($variant)
+            ? route('identity.media', ['identity' => $this, 'variant' => $variant])
+            : null;
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);

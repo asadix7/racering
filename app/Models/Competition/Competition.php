@@ -181,6 +181,17 @@ class Competition extends Model {
         return !$this->isDraft() && $this->isApproved();
     }
 
+    public function canViewPrivateCompetition(?User $viewer): bool
+    {
+        return (bool) $this->is_public || ($viewer && (
+            (int) $this->user_id === (int) $viewer->id
+            || $viewer->isAdmin()
+            || $this->competitionAdmins()->active()->where('user_id', $viewer->id)->exists()
+            || $this->hasPlayer($viewer)
+            || $viewer->invites()->where('competition_id', $this->id)->whereIn('status', [1, 3])->exists()
+        ));
+    }
+
     public function isApproved(): bool
     {
         return (int) $this->approval_status === CompetitionApprovalStatus::APPROVED;

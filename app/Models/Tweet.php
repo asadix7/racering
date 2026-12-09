@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Competition\Competition;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use App\Enums\TweetTypes;
@@ -32,6 +33,27 @@ class Tweet extends Model
         'content' => 'array',
             'type' => TweetTypes::class,
     ];
+
+    public function scopeVisibleOnWallTo(Builder $query, User $viewer): Builder
+    {
+        $blockedIds = $viewer->getBlockedRelationIds();
+
+        $query->whereNotIn('from_id', $blockedIds)
+            ->whereNotIn('to_id', $blockedIds)
+            ->where(fn (Builder $post) => $post->where('publish', 1)->orWhere('to_id', $viewer->id));
+
+        if (!$viewer->isSuperAdmin()) {
+            $query->whereHas('to_user', function (Builder $wall) use ($viewer) {
+                $wall->where('profile_visibility', '<>', User::PRIVATE_PROFILE)
+                    ->orWhereNull('profile_visibility')
+                    ->orWhere('users.id', $viewer->id)
+                    ->orWhereHas('likes', fn (Builder $follows) => $follows
+                        ->where('user_id', $viewer->id)->where('action', 'follow'));
+            });
+        }
+
+        return $query;
+    }
 
     public function repostOf()
     {

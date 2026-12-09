@@ -2,9 +2,7 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\UserRestrictionType;
 use App\Models\User;
-use App\Models\userRestriction;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,11 +22,7 @@ class CheckBanned
             /** @var User $currentUser */
             $currentUser = auth()->user();
 
-            $hasFullBlockRestriction = $currentUser->userRestrictions()->where('restriction_type', UserRestrictionType::FULL_BLOCK->value)->exists();
-
-
-            if( $hasFullBlockRestriction || ($currentUser->type == 0)){
-
+            if ($currentUser->isFullyBlocked()) {
                 Auth::logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();

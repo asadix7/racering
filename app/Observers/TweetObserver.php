@@ -25,7 +25,7 @@ class TweetObserver
 
         if($toID==$currentUser->id ){
 
-            $fullBlockRestrictions = $currentUser->userRestrictions->where("restriction_type", UserRestrictionType::POST_ON_WALL_BLOCK->value)->isNotEmpty();
+            $fullBlockRestrictions = $currentUser->hasActiveRestriction(UserRestrictionType::POST_ON_WALL_BLOCK);
 
             if ($fullBlockRestrictions && !$currentUser->isSuperAdmin()) {
                 // اگر کاربر مسدود است، خطا برگردانید
@@ -33,7 +33,7 @@ class TweetObserver
             }
         }
         else{
-            $fullBlockRestrictions = $currentUser->userRestrictions->where("restriction_type", UserRestrictionType::POST_ON_ANY_WALL_BLOCK->value)->isNotEmpty();
+            $fullBlockRestrictions = $currentUser->hasActiveRestriction(UserRestrictionType::POST_ON_ANY_WALL_BLOCK);
 
             if ($fullBlockRestrictions && !$currentUser->isSuperAdmin()) {
                 // اگر کاربر مسدود است، خطا برگردانید

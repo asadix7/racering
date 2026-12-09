@@ -33,6 +33,14 @@ class JwtMiddleware extends BaseMiddleware
             }
         }
 
+        if (!$user) {
+            return response()->json(['status' => 'User not found'], 401);
+        }
+
+        if ($user->isFullyBlocked()) {
+            return response()->json(['error' => 'Account is blocked'], 403);
+        }
+
         return $next($request);
     }
 }

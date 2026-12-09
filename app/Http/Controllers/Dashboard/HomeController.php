@@ -36,7 +36,7 @@ class HomeController extends Controller
 
         $page = max(1, (int) request('page', 1));
         $posts = Tweet::whereIn('from_id', $followedUserIds->push($this->user->id)->unique()->values())
-            ->whereNotIn('from_id', $blockedRelationIds)
+            ->visibleOnWallTo($this->user)
             ->whereNull('parent_id')
             ->withCount('views')
             ->latest('id')
@@ -97,16 +97,9 @@ class HomeController extends Controller
     public function showTweet($id)
     {
         $user = $this->user;
-        $tweet = Tweet::with(['user', 'to_user'])
+        $tweet = Tweet::visibleOnWallTo($user)->with(['user', 'to_user'])
             ->withCount('views')
             ->findOrFail($id);
-
-        if (
-            $tweet->from_id != $user->id
-            && ($user->isOnYourBlockList($tweet->from_id) || $user->iAmInHisBlockList($tweet->from_id))
-        ) {
-            abort(404);
-        }
 
         $page     = max(1, (int) request('page', 1));
         $replies  = $tweet->replies()

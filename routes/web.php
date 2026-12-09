@@ -22,7 +22,6 @@ use App\Models\Console;
 use App\Models\Game;
 use App\Models\Tweet;
 use App\Models\User;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Route;
@@ -172,78 +171,6 @@ $out example:
 //   new_today_gain = max(0, old_today_gain) + max(0, delta)
 
 });
-Route::get('/ca', static function () {
-
-    #DB_DATABASE=sdfarshid_senrest
-   # DB_USERNAME=sdfarshid_senrestc
-    #DB_PASSWORD=Q?]dn}fmBZgh
-
-
-/*    $servername = "127.0.0.1";  // آدرس سرور پایگاه داده
-    $username = "sdfarshid_senrestc";  // نام کاربری پایگاه داده
-    $password = "Q?]dn}fmBZgh";  // رمز عبور پایگاه داده
-    $dbname = "sdfarshid_atorOnline";  // نام پایگاه داده
-
-// تلاش برای اتصال به دیتابیس
-    $conn = new mysqli($servername, $username, $password, $dbname);
-
-// بررسی اتصال
-    if ($conn->connect_error) {
-        die("Connection failed: " . $conn->connect_error);
-    }
-    echo "Connected successfully to the database.";*/
-
-  // Artisan::call('storage:link');
-    Artisan::call('cache:clear');
-    Artisan::call('config:clear');
-    Artisan::call('route:clear');
-    Artisan::call('view:clear');
-    Artisan::call('optimize:clear');
-
-    return 'DONE'; //Return anything
-});
-
-Route::get('/sync-route', function () {
-
-    Artisan::call('sync:routes');
-
-});
-Route::get('/test-email', function () {
- /*   Mail::raw('This is a test email!', function ($message) {
-        $message->to('sdfarshidmousavi@gmail.com')
-            ->subject('Test Email');
-    });
-
-    return 'Email sent!';*/
-});
-
-
-Route::get('/run-schedule', function () {
-    return 'DONE'; //Return anything
-
-    Artisan::call('schedule:run');
-    return 'DONE'; //Return anything
-});
-
-
-Route::get('/mm', static function () {
-    Artisan::call('make:migration createSmsToken');
-    return 'DONE'; //Return anything
-});
-Route::get('/crq/{any?}', static function ($any = null) {
-    if ($any) {
-        // حذف کاراکترهای اضافی مانند `/`
-        $name = trim($any, '/');
-        $name = ucwords(strtolower($name), '/');
-        $name = $name . "Request";
-        // اجرای دستور Artisan با نام
-        Artisan::call('make:request ' . $name);
-        return 'DONE'; // Return anything
-    } else {
-        return 'No name provided';
-    }
-})->where('any', '.*');
-
 //New
 Route::get('/VerifyToken', ['as' => 'register.verify.token',
     'uses'                       => 'App\Http\Controllers\Auth\RegisterController@VerifyToken']);
@@ -574,6 +501,8 @@ Route::prefix('/login')->middleware('guest')->group(function () {
 //ورود اجباری
 ////
 Route::group(['middleware' => ['auth']], function () {
+    Route::get('/identity-media/{identity}/{variant}', [\App\Http\Controllers\PrivateStorageController::class, 'identity'])
+        ->where('variant', 'original|thumb')->name('identity.media');
     // Private Storage
     Route::get('/private/{user_id}/{file_name}', ['as' => 'storage.private', 'uses' => 'App\Http\Controllers\PrivateStorageController@index']);
     Route::get('/chat-media/{message}/{variant}', ['as' => 'chat.media', 'uses' => 'App\Http\Controllers\api\ChatController@media'])->where('variant', 'original|preview'); // Authenticated chat attachments

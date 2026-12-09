@@ -712,10 +712,11 @@ trait MatchModelTrait
         if (!$this->isPlayerOfMatch($userId)) {
             return false;
         }
-        if ($this->complaintDeadlinePassed()) {
-            return false;
+        if ($this->isEnd()) {
+            return !$this->complaintDeadlinePassed();
         }
-        return $this->isEnd() || $this->resultProposals()
+        // no deadline while the match has no final result: the complaint is the only way to settle a rejected one
+        return $this->resultProposals()
             ->where(['status' => MatchResultProposal::REJECTED, 'responder_id' => $userId])->exists();
     }
 

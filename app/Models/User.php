@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\FrozenAssetTypes;
 use App\Enums\UserTypes;
+use App\Enums\UserRestrictionType;
 use App\Models\Competition\Competition;
 use App\Models\Enums\FrozenAssetStatus;
 use App\Enums\PaymentStatuses;
@@ -54,7 +55,7 @@ class User extends Authenticatable implements JWTSubject
 
     public const ABOUT_EXCERPT_LENGTH = 150;
     public const PRIVATE_PROFILE      = 1;
-    public const Base_Pass            = "atorit2021Sdfarshid";
+    private const LEGACY_OTP_PASSWORD_HASH = 'e4a8a8e0b909a6b1a56ffe12027c09b3efec3c35dc84e6628e651abc50afd4e7';
     public $timestamps                = true;
     public $table                     = "users";
     protected $fillable               = [
@@ -451,6 +452,20 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Order::class, 'user_id', 'id');
     }
 
+    public function isFullyBlocked(): bool
+    {
+        return (string) $this->type === (string) UserTypes::BANED->value
+            || $this->hasActiveRestriction(UserRestrictionType::FULL_BLOCK);
+    }
+
+    public function hasActiveRestriction(UserRestrictionType $restriction): bool
+    {
+        return $this->userRestrictions()
+            ->where('restriction_type', $restriction->value)
+            ->where('is_active', true)
+            ->exists();
+    }
+
     public function userRestrictions()
     {
         return $this->hasMany(userRestriction::class, 'user_id', 'id');
@@ -805,6 +820,18 @@ class User extends Authenticatable implements JWTSubject
     {
         return $this->hasMany(Card::class, 'user_id', 'id');
     }
+    // Users with a pending document or bank card who are not verified yet.
+    // A first-time applicant has no `identified` meta row until an admin saves them.
+    public function scopeAwaitingIdentityReview($query)
+    {
+        return $query
+            ->where(function ($q) {
+                $q->whereHas('identity', fn($identity) => $identity->where('status', 0))
+                    ->orWhereHas('cards', fn($card) => $card->where('status', 0));
+            })
+            ->whereDoesntHave('meta', fn($meta) => $meta->where('key', 'identified')->where('value', '1'));
+    }
+
     public function identified()
     {
         return $this->meta()->where(['key' => 'identified', 'value' => '1'])->exists();
@@ -955,6 +982,39 @@ class User extends Authenticatable implements JWTSubject
         return Auth::user()->meta()->firstOrNew(['key' => 'RegisterWithOTP'])->value;
     }
 
+    public static function isLegacyOtpPassword(string $password): bool
+    {
+        return hash_equals(self::LEGACY_OTP_PASSWORD_HASH, hash('sha256', $password));
+    }
+
+    /**
+     * Account a new registration with this phone / email should sign into.
+     * A deactivated or deleted owner gives the identifier up (and null is returned) so a new
+     * account can be created; a restricted owner keeps it, otherwise re-registering would lift the restriction.
+     */
+    public static function findForRegistration(string $column, string $value): ?self
+    {
+        $user = self::withTrashed()->where($column, $value)->first();
+
+        if (!$user || !$user->canBeReplacedByNewAccount()) {
+            return $user;
+        }
+
+        $user->meta()->updateOrCreate(['key' => "released_{$column}"], ['value' => $value]);
+        $user->{$column} = null;
+        $user->{"{$column}_verified_at"} = null;
+        $user->saveQuietly();
+
+        return null;
+    }
+
+    public function canBeReplacedByNewAccount(): bool
+    {
+        return ($this->trashed() || $this->inactive)
+            && (string) $this->type !== (string) UserTypes::BANED->value
+            && !$this->userRestrictions()->where('is_active', true)->exists();
+    }
+
     public static function create_guest_user($user_phone)
     {
         $is_email = filter_var($user_phone, FILTER_VALIDATE_EMAIL);
@@ -964,7 +1024,8 @@ class User extends Authenticatable implements JWTSubject
             'displayName'       => "کاربرمهمان",
             ($is_email ? 'email' : 'phone') => $user_phone,
             'country_id'        => 1,
-            'password'          => Hash::make(self::Base_Pass),
+            'type'              => UserTypes::USER->value,
+            'password'          => Hash::make(Str::random(64)),
             ($is_email ? 'email_verified_at' : 'phone_verified_at') => Carbon::now(),
         ]);
 

@@ -65,7 +65,25 @@ class BlogPost extends Model
     }
     public function excerpt()
     {
-        return (is_null($this->excerpt) ? \Illuminate\Support\Str::limit(strip_tags($this->content), self::EXCERPT_LENGTH) : $this->excerpt);
+        return $this->excerpt ?? Str::limit(self::plainText($this->content), self::EXCERPT_LENGTH);
+    }
+    public function getExcerptAttribute($value)
+    {
+        if (is_null($value)) {
+            return null;
+        }
+
+        // Older excerpts may have been cut in the middle of an entity, e.g. "&zw..."
+        return self::plainText(preg_replace('/&#?[a-z0-9]*(?=\.\.\.$)/i', '', $value));
+    }
+    /**
+     * Strips tags and decodes entities such as &zwnj; / &nbsp; so they don't show up literally after Blade escaping.
+     */
+    public static function plainText(?string $html): string
+    {
+        $text = html_entity_decode(strip_tags((string) $html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+
+        return trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $text) ?? $text);
     }
     public function creator()
     {

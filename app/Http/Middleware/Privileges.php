@@ -2,65 +2,39 @@
 
 namespace App\Http\Middleware;
 
-use App\Enums\UserTypes;
-use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 
 class Privileges
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
-     */
     public function handle(Request $request, Closure $next)
     {
-
-        if (!auth()->check()) {
+        $user = $request->user();
+        if (!$user) {
             return redirect()->route('login')->withErrors(['error' => 'ابتدا وارد حساب خود شوید.']);
         }
 
-        if (! in_array(Auth::user()->type, UserTypes::adminCases())){
+        $route = $request->route();
+        $name = $route->getName();
+        if (!$user->isAdmin() || $user->isSuperAdmin() || $name === 'admin.home') {
             return $next($request);
         }
 
         try {
-
-            /** @var User $user */
-            $user = auth()->user();
-
-            if($user->type == UserTypes::GOD->value){
+            if ($name && $user->hasPermissionTo($name)) {
+                return $next($request);
+            }
+        } catch (PermissionDoesNotExist $exception) {
+            // Unlabelled dashboard routes are also available to regular users.
+            if ($request->is('dashboard', 'dashboard/*') && !isset($route->defaults['roleLabel'])) {
                 return $next($request);
             }
 
-            $currentRouteName = Route::currentRouteName();
-            if($currentRouteName=='admin.home'){
-                return $next($request);
-            }
-
-
-            if (!$user->hasPermissionTo($currentRouteName)) {
-                return redirect()->route('admin.home')->withErrors(['error' => 'شما دسترسی لازم را ندارید.']);
-            }
-
-
-
-        } catch (PermissionDoesNotExist $e) {
-            // ذخیره مسیر ناشناخته در لاگ اختصاصی
-            Log::channel('missing_permissions')->info("Missing permission: {$currentRouteName}");
-
+            Log::channel('missing_permissions')->info("Missing permission: {$name}");
         }
 
-        return $next($request);
-
-
+        return redirect()->route('admin.home')->withErrors(['error' => 'شما دسترسی لازم را ندارید.']);
     }
-
 }

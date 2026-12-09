@@ -146,7 +146,7 @@ class CommentController extends Controller
         $from = $request->from ?? 0; // مقدار user_id مورد نظر
         $to   = $request->to   ?? 0; // مقد
 
-        $reports = ReportComment::with(['reportable', 'user'])->orderBy('created_at', 'ASC');
+        $reports = ReportComment::with(['reportable', 'user'])->latest()->orderByDesc('id');
         $rows = $reports->paginate(config('app.admin.pagination_limit'))->withQueryString();
 
 

@@ -278,8 +278,9 @@ private string $sessionName = "opt_token";
 
         Session::put($this->sessionName, [
             'create_for' => $this->request_for,
-            'user_phone' => $email,  // this can be email too
+            'user_phone' => $email,
             'token'      => $this->token,
+            'exp_time'   => Carbon::now()->addMinutes(3),
         ]);
 
         if ($this->request_for === self::request_for_forget) {

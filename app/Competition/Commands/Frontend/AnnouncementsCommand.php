@@ -46,7 +46,7 @@ class AnnouncementsCommand implements Command
                     'title'      => @$item->data['title'],
                     'content'    => (string)@$item->data['content'],
                     'excerpt'    => \Illuminate\Support\Str::limit((string)@$item->data['content'], 100),
-                    'created_at' => verta($item->created_at)->format('l n %B Y'),
+                    'created_at' => verta($item->created_at)->format('l j %B Y'),
                 ];
             })->toArray();
         return $results;

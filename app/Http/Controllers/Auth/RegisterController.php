@@ -12,6 +12,7 @@ use App\Rules\Username;
 use App\Services\OTPService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use App\Support\LocalRedirect;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -237,7 +238,10 @@ class RegisterController extends Controller
                 return redirect()->route('dashboard.settings')->with(['error' => "رمز وارد شده صحیح نمیباشد "]);
             }
             $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
-            $user_collection = $this->getExistOrCreateGuestUser($receiver_item);
+            $user_collection = $this->getExistOrCreateGuestUser($receiver_item, $request_for);
+            if (!$user_collection) {
+                return $this->redirectBlockedAccount();
+            }
 
             if ($request_for == OTPService::request_for_forget) {
                 return $this->redirectToPasswordResetForm($user_collection);
@@ -270,10 +274,14 @@ class RegisterController extends Controller
                 }
             }
 
-            $user_collection = $this->getExistOrCreateGuestUser($receiver_item);
+            $user_collection = $this->getExistOrCreateGuestUser($receiver_item, $request_for);
 
             $active_token_row->delete();
             $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
+
+            if (!$user_collection) {
+                return $this->redirectBlockedAccount();
+            }
 
             if ($request_for == OTPService::request_for_register) {
                 Auth::loginUsingId($user_collection->id);
@@ -296,7 +304,10 @@ class RegisterController extends Controller
                 return redirect()->route($redirectUrl)->with(['success' => $message]);
             }
 
-            return redirect()->to($redirectUrl)->with(['success' => $message]);
+            $target = LocalRedirect::target(request(), $redirectUrl);
+            if ($target !== null) {
+                return redirect()->to($target)->with(['success' => $message]);
+            }
         }
 
         return redirect()->route('onboarding.games')->with(['success' => $message]);
@@ -323,10 +334,20 @@ class RegisterController extends Controller
         ], static fn ($value) => !is_null($value) && $value !== ''));
     }
 
-    private function getExistOrCreateGuestUser($user_phone)
+    // null: the phone / email belongs to a deleted account that is not allowed to be replaced
+    private function getExistOrCreateGuestUser($user_phone, $request_for)
     {
         $is_email = filter_var($user_phone, FILTER_VALIDATE_EMAIL);
-        $user_exist_row = User::where($is_email ? 'email' : 'phone', $user_phone)->first();
+        $column = $is_email ? 'email' : 'phone';
+        // Password recovery must reach the existing (possibly deactivated) account
+        $user_exist_row = $request_for == OTPService::request_for_forget
+            ? User::where($column, $user_phone)->first()
+            : null;
+        $user_exist_row ??= User::findForRegistration($column, $user_phone);
+
+        if ($user_exist_row?->trashed()) {
+            return null;
+        }
 
         if ($user_exist_row) {
             $is_email ? $user_exist_row->email_verified_at = Carbon::now() : $user_exist_row->phone_verified_at = Carbon::now();
@@ -335,6 +356,11 @@ class RegisterController extends Controller
         }
 
         return  User::create_guest_user($user_phone);
+    }
+
+    private function redirectBlockedAccount()
+    {
+        return redirect()->route('login')->with(['error' => 'حساب شما مسدود شده است ، لطفا با پشتیبانی در تماس باشید .']);
     }
 
     private function manage_redirect($request_for)

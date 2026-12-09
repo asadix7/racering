@@ -25,6 +25,12 @@
                 <button class="auth-tab flex-fill {{ $authTab === 'register' ? 'active' : '' }}" type="button" role="tab" aria-selected="{{ $authTab === 'register' ? 'true' : 'false' }}" data-auth-tab-trigger="register">عضویت</button>
             </div>
 
+            @foreach (['success' => 'success', 'error' => 'danger'] as $flashKey => $flashStyle)
+                @if (session($flashKey))
+                    <div class="alert alert-{{ $flashStyle }} mt-3 mb-3 text-center" role="alert">{{ session($flashKey) }}</div>
+                @endif
+            @endforeach
+
             <div class="auth-pane {{ $authTab === 'login' ? 'active' : '' }}" data-auth-tab-panel="login" @if($authTab !== 'login') hidden @endif>
                 <h1 class="auth-title">ورود به آتوریت</h1>
                 <p class="auth-description">نام کاربری و رمز عبور خود را وارد کنید</p>

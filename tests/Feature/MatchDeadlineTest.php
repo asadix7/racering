@@ -288,6 +288,69 @@ class MatchDeadlineTest extends TestCase
         $this->assertNotNull($this->match->fresh()->start_at);
     }
 
+    // ── popup order ─────────────────────────────────────────────
+
+    public function test_the_next_league_week_is_not_asked_about_before_the_current_one_is_over()
+    {
+        $this->competition->forceFill(['type' => 2])->saveQuietly();
+        $this->match->delete();
+        $first  = $this->competition->LeagueWeeks()->create(['week' => 1, 'end_at' => $this->deadline]);
+        $second = $this->competition->LeagueWeeks()->create(['week' => 2, 'end_at' => $this->deadline->copy()->addWeek()]);
+        $make   = fn ($week) => \App\Models\Competition\Leauge\LeagueMatch::forceCreate([
+            'competition_id'  => $this->competition->id,
+            'league_weeks_id' => $week->id,
+            'host_id'         => $this->match->host_id,
+            'guest_id'        => $this->match->guest_id,
+        ]);
+        $later   = $make($second);
+        $current = $make($first);
+
+        $task = $this->popups($this->host)['timeTask'];
+        $this->assertSame((string) $current->id, $task['matchId']);
+        $this->assertSame(1, $task['count']);
+
+        $current->forceFill(['end_at' => now()])->save();
+        $this->assertSame((string) $later->id, $this->popups($this->host)['timeTask']['matchId']);
+    }
+
+    public function test_an_expired_league_week_does_not_hold_back_the_next_one()
+    {
+        $this->competition->forceFill(['type' => 2])->saveQuietly();
+        $this->match->delete();
+        $first  = $this->competition->LeagueWeeks()->create(['week' => 1, 'end_at' => now()->subHour()]);
+        $second = $this->competition->LeagueWeeks()->create(['week' => 2, 'end_at' => $this->deadline]);
+        foreach ([$first, $second] as $week) {
+            \App\Models\Competition\Leauge\LeagueMatch::forceCreate([
+                'competition_id'  => $this->competition->id,
+                'league_weeks_id' => $week->id,
+                'host_id'         => $this->match->host_id,
+                'guest_id'        => $this->match->guest_id,
+            ]);
+        }
+
+        $this->assertSame(2, $this->popups($this->host)['timeTask']['count']);
+    }
+
+    public function test_the_next_group_match_waits_for_the_scheduled_one_to_have_a_result()
+    {
+        $this->competition->forceFill(['type' => 3])->saveQuietly();
+        $this->match->delete();
+        $group = $this->competition->CompetitionGroups()->create(['group_name' => 'A', 'competition_id' => $this->competition->id]);
+        $make  = fn (array $attributes = []) => \App\Models\Competition\Grouping\GroupMatch::forceCreate($attributes + [
+            'competition_id'       => $this->competition->id,
+            'group_competition_id' => $group->id,
+            'host_id'              => $this->match->host_id,
+            'guest_id'             => $this->match->guest_id,
+        ]);
+        $scheduled = $make(['start_at' => now()->addHour()]);
+        $next      = $make();
+
+        $this->assertNull($this->popups($this->host)['timeTask']);
+
+        $scheduled->forceFill(['end_at' => now()])->save();
+        $this->assertSame((string) $next->id, $this->popups($this->host)['timeTask']['matchId']);
+    }
+
     // ── helpers ─────────────────────────────────────────────────
 
     private function confirm(): void

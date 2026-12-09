@@ -16,7 +16,7 @@ trait UserInviter
             ];
         }
 
-        $fullBlockRestrictions = $user->userRestrictions->where("restriction_type", UserRestrictionType::COMPETITION_BLOCK->value)->isNotEmpty();
+        $fullBlockRestrictions = $user->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK);
         if ($fullBlockRestrictions) {
             return [
                 'ok'  => false,

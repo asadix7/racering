@@ -50,7 +50,7 @@
                                 مرحله {{ $isFinalSeason ? 'فینال' : ($isThirdPlaceSeason ? 'رده‌بندی' : $season->first()->step) }}
                             </h2>
                             <p class="round-period">
-                                {{ verta($season->first()->created_at)->format('l n %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
+                                {{ verta($season->first()->created_at)->format('l j %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
                             </p>
                         </header>
 
@@ -91,7 +91,7 @@
                                 مرحله {{ $isFinalSeason ? 'فینال' : ($isThirdPlaceSeason ? 'رده‌بندی' : $season->first()->step) }}
                             </h2>
                             <p class="round-period">
-                                {{ verta($season->first()->created_at)->format('l n %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
+                                {{ verta($season->first()->created_at)->format('l j %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
                             </p>
                         </header>
 

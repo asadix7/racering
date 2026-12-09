@@ -858,7 +858,7 @@
         const $card = $(this).closest('.cm-card');
         const username = $card.attr('data-username') || '';
         const cid = $card.attr('data-id') || '';
-        replyMention = { username: username, url: '/u/' + encodeURIComponent(username) };
+        replyMention = { username: username, url: $card.find('.cm-name').first().attr('href') || '#' };
         $('#replyTargetUser').text('@' + username);
         $('#replyStatusBox').removeClass('d-none');
         positionCommentComposer($card);

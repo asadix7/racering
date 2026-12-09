@@ -2,7 +2,7 @@
 @php
     $allEarned = $competition->allEarned();
     $allPrize  = $competition->allPrizes();
-    $stats = [['icon' => 'mgt-notification-circle.svg', 'label' => 'وضعیت مسابقه', 'value' => @$competition->status()['name']],
+    $stats = [['icon' => 'mgt-notification-circle.svg', 'label' => 'وضعیت مسابقه', 'value' => @$competition->displayStatus()['name']],
               ['icon' => 'mgt-cup.svg', 'label' => 'نوع مسابقه', 'type' => true]];
     if (!$competition->is_fake) {
         $stats[] = ['icon' => 'mgt-user-tag.svg', 'label' => 'ظرفیت کلی', 'value' => $competition->capacity];
@@ -18,6 +18,10 @@
             $startNote = $competition->isStarted() ? 'started-no-draw' : 'needs-draw';
         } elseif ($competition->isNotStarted()) {
             $startNote = 'wait-or-start';
+            // draw is done but the stored status is still "signing up": show the real state
+            if ((int) $competition->status === \App\Enums\CompetitionStatus::SIGNING_UP && !$competition->isDraft()) {
+                $stats[0]['value'] = 'قرعه‌کشی شده؛ در انتظار شروع';
+            }
         }
     }
 @endphp

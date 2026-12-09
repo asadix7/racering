@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\FrozenAssetTypes;
 use App\Http\Controllers\Controller;
 use App\Models\FrozenAssets;
 use App\Models\Order;
@@ -48,26 +49,25 @@ class CheckoutController extends Controller
     public function action(Request $request)
     {
         $request->validate([
+            'id'      => ['required', 'integer'],
             'status'  => ['required', 'integer', 'in:0,2'],
             'details' => ['nullable', 'string'],
         ]);
 
-        $checkout = FrozenAssets::find($request->get('id'));
+        $status = (int) $request->input('status');
 
+        [$checkout, $user] = DB::transaction(function () use ($request, $status) {
+            $checkout = FrozenAssets::where('type', FrozenAssetTypes::WITHDRAW_REQUEST)
+                ->where('status', 1)
+                ->lockForUpdate()
+                ->findOrFail($request->input('id'));
+            $user = $checkout->user()->lockForUpdate()->firstOrFail();
 
-        if (is_null($checkout) || $checkout->status != 1) {
-            abort(404);
-        }
-
-        $status = (int)$request->get('status');
-        $user   = $checkout->user()->first();
-
-        DB::transaction(function () use ($user, $request, $status, $checkout) {
             $checkout->status = $status;
             $checkout->save();
             if ($status == 0) {
                 //Failed
-                $user->update(['wallet' => $checkout->user->wallet + $checkout->amount]);
+                $user->update(['wallet' => $user->wallet + $checkout->amount]);
 
                 WalletTransaction::create([
                     'data' => json_encode(["walletBalance"=>$user->wallet]),
@@ -98,7 +98,9 @@ class CheckoutController extends Controller
                 'key'   => 'result',
                 'value' => json_encode($result),
             ]);
-        });
+
+            return [$checkout, $user];
+        }, 3);
 
         //ُSend Notification
         if ($status == 0) {

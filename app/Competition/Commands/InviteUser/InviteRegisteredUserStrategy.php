@@ -5,8 +5,8 @@ namespace App\Competition\Commands\InviteUser;
 use App\Competition\Commands\InviteUser\Interfaces\Invitable;
 use App\Competition\Commands\InviteUser\Interfaces\InviteStrategy;
 use App\Competition\Commands\InviteUser\Traits\UserInviter;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Log;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class InviteRegisteredUserStrategy implements InviteStrategy, Invitable
 {

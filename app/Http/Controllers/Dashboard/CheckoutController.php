@@ -9,7 +9,9 @@ class CheckoutController extends Controller
 {
     public function checkoutRequest(User $user)
     {
-        if ($user && $user->wallet > 0 && !$user->hasUserActiveCheckout()) {
+        abort_unless((string) auth()->id() === (string) $user->id, 404);
+
+        if ($user->wallet > 0 && !$user->hasUserActiveCheckout()) {
             $user->frozenAssets()->create([
                 'amount' => $user->wallet,
                 'status' => 1,

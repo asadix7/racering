@@ -3,7 +3,10 @@
 namespace App\Observers;
 
 use App\Events\LikeTableCreateNewActionEvent;
+use App\Models\Comment;
 use App\Models\like;
+use App\Models\User;
+use App\Notifications\BlogCommentInteraction;
 
 class LikeablesObserver
 {
@@ -21,6 +24,15 @@ class LikeablesObserver
             $action      = $like->action;
             $likeable_id = $like->likeable_id;
             event(new LikeTableCreateNewActionEvent($like));
+        }
+
+        if ($like->likeable_type === 'Comment' && $like->action === 'like') {
+            $comment = Comment::find($like->likeable_id);
+            $actor   = User::find($like->user_id);
+
+            if ($comment && $actor) {
+                BlogCommentInteraction::send(BlogCommentInteraction::LIKE, $actor, $comment, $comment);
+            }
         }
     }
 

@@ -44,7 +44,7 @@
                     && $season->count() === 1
                     && ($hasExplicitFinal || $seasonIndex === $resultFinalSeasonIndex);
 
-                $DeadLineDate = is_null($weekDeadLine) ? "-" : verta($weekDeadLine)->format('l n %B Y');
+                $DeadLineDate = is_null($weekDeadLine) ? "-" : verta($weekDeadLine)->format('l j %B Y');
                 $DeadLineTime = is_null($weekDeadLine) ? "-" : verta($weekDeadLine)->format('H:i');
             @endphp
 

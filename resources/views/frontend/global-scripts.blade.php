@@ -533,9 +533,15 @@ if (typeof showDashConfirm === 'undefined') {
 $(function () {
     if (window.__competitionRatingChecked) return;
     window.__competitionRatingChecked = true;
+    // match popups come first; this one waits until there is none left on screen
+    window.__matchPopupDone = window.__matchPopupDone || $.Deferred();
 
     $.get(`{{ route('api.competition-rating.pending') }}`, function (res) {
         if (!res.ok || !res.competition) return;
+        window.__matchPopupDone.done(() => showRating(res));
+    });
+
+    function showRating(res) {
         const c = res.competition;
         let value = 0;
 
@@ -611,17 +617,19 @@ $(function () {
         });
 
         setTimeout(() => $overlay.addClass('show'), 10);
-    });
+    }
 });
 </script>
 
-{{-- Match popups shown on every page until handled, one at a time:
-     answer the opponent's time offer, confirm a submitted result, set a start time, submit a result.
+{{-- Match popups shown on every page until handled. Only one per page load, in this priority:
+     results first (confirm, organizer record, submit), then times (answer offer, organizer set, propose).
      shown again on every page load --}}
 <script>
 $(function () {
     if (window.__matchActionChecked) return;
     window.__matchActionChecked = true;
+    window.__matchPopupDone = window.__matchPopupDone || $.Deferred();
+    const done = () => window.__matchPopupDone.resolve();
     // the matches page opens its own popup when it was asked to
     if (['time', 'result'].includes(new URLSearchParams(location.search).get('open'))) return;
 
@@ -631,9 +639,9 @@ $(function () {
     
 
     $.get(`{{ route('dashboard.matches.pendingTimeOffer') }}`, function (res) {
-        if (!res || !res.ok) return;
+        if (!res || !res.ok) return done();
         let kind = null, o = null;
-        const order = [['offer', 'time-offer'], ['resultOffer', 'result-offer'], ['organizerTask', 'organizer-time-task'], ['organizerResultTask', 'organizer-result-task'], ['timeTask', 'time-task'], ['resultTask', 'result-task']];
+        const order = [['resultOffer', 'result-offer'], ['organizerResultTask', 'organizer-result-task'], ['resultTask', 'result-task'], ['offer', 'time-offer'], ['organizerTask', 'organizer-time-task'], ['timeTask', 'time-task']];
         for (const [field, name] of order) {
             const item = res[field];
             if (!item) continue;
@@ -642,7 +650,7 @@ $(function () {
             kind = name; o = item;
             break;
         }
-        if (!o) return;
+        if (!o) return done();
 
         const opp = o.opponent || {};
         const players = o.host ? `<div class="mt-box"><div class="mt-offer"><span class="mt-offer__label">بازیکنان</span><span class="mt-offer__when"><strong>${esc(o.host)} - ${esc(o.guest)}</strong></span></div></div>` : '';
@@ -713,7 +721,7 @@ $(function () {
 
         function close() {
             $overlay.removeClass('show');
-            setTimeout(() => { $overlay.remove(); if (!$('.support-modal-overlay.show').length) $('body').removeClass('support-modal-open'); }, 200);
+            setTimeout(() => { $overlay.remove(); if (!$('.support-modal-overlay.show').length) $('body').removeClass('support-modal-open'); done(); }, 200);
         }
         $overlay.on('click', '[data-offer-close]', () => close());
         // following the link must not leave the popup waiting on the next page
@@ -738,7 +746,7 @@ $(function () {
         $overlay.addClass('is-visible');
         $('body').addClass('support-modal-open');
         requestAnimationFrame(() => $overlay.addClass('show'));
-    });
+    }).fail(done);
 });
 </script>
 @endauth

@@ -37,7 +37,8 @@ trait CancellationAssets
         $cancellationPrice = $this->calcCancellationFee($capacity, $entry_price, $cancellationSiteCommission);
 
         //Decrease and Freeze Prize Amount
-        if($cancellationPrice >0){
+        // an unchanged fee stays blocked as it is, so no refund/block rows are added on every save
+        if($cancellationPrice >0 && $creator->fetchOldFrozenAssetsForCancellation($competition->id) != $cancellationPrice){
             $this->fetchAndWithdrawOldFrozenAssetsForCancellation($competition, $creator, $cancellationPrice);
             $this->FrozenAssetsForCancellation($competition, $creator, $cancellationPrice);
 

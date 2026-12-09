@@ -11,6 +11,7 @@ use App\Models\Competition\Competition;
 use App\Models\Competition\Elimination\Matches;
 use App\Models\Competition\Grouping\GroupMatch;
 use App\Models\Competition\Leauge\LeagueMatch;
+use App\Models\Competition\Leauge\LeagueWeek;
 use App\Models\MatchResultProposal;
 use App\Models\MatchTimeConversation;
 use App\Models\Traits\MatchModelTrait;
@@ -86,11 +87,12 @@ class MatchResponseService
                 ->whereHas('matchTimeConversations', function ($query) use ($user) {
                     $query->where('status', 0)->where('user_id', '!=', $user->id)->where('start_at', '>', Carbon::now());
                 })
-                ->take(10)
+                ->reorder('created_at')
+                ->take(50)
                 ->get();
 
             foreach ($matches as $match) {
-                if ($offer = $this->timeOffer($user, $match)) {
+                if (!$this->isTooEarlyToSchedule($match, $participantIds) && ($offer = $this->timeOffer($user, $match))) {
                     return $offer;
                 }
             }
@@ -99,8 +101,7 @@ class MatchResponseService
         return null;
     }
 
-    // Every site-wide popup the user owes an answer to, most urgent first: answer a time offer,
-    // confirm a result, organizer: set a time / record a result, set a time, submit a result
+    // Every site-wide popup the user owes an answer to; the popup script shows one, by its own priority
     public function pendingActions(User $user): array
     {
         $participantIds = $user->participations()->pluck('id');
@@ -352,17 +353,18 @@ class MatchResponseService
                 ->whereNull('end_at')
                 ->whereNotNull('host_id')
                 ->whereNotNull('guest_id')
+                ->reorder('created_at')
                 ->take(50)
                 ->get();
 
             foreach ($matches as $match) {
-                if ($task = $this->timeTask($user, $match)) {
-                    $tasks[] = $task;
+                if (!$this->isTooEarlyToSchedule($match, $participantIds) && ($task = $this->timeTask($user, $match))) {
+                    $tasks[] = ['order' => $this->stageOrder($match), 'task' => $task];
                 }
             }
         }
 
-        return $tasks ? $tasks[0] + ['count' => count($tasks)] : null;
+        return $this->earliestTask($tasks);
     }
 
     // $user still has to propose a start time for $match
@@ -406,6 +408,7 @@ class MatchResponseService
                 ->whereNotNull('start_at')
                 ->where('start_at', '<=', Carbon::now())
                 ->whereNull('end_at')
+                ->reorder('created_at')
                 ->take(50)
                 ->get();
 
@@ -413,21 +416,86 @@ class MatchResponseService
                 /** @var MatchModelTrait $match */
                 $competition = $match->competition()->first();
                 if (!$competition || !$competition->is_online || $competition->isEnd()
-                    || !$match->isPlayerOfMatch($user->id) || $match->pendingResultProposal() || $match->disputedResultProposal() || !$match->canSetResult()) {
+                    || !$match->isPlayerOfMatch($user->id) || $match->pendingResultProposal() || $match->disputedResultProposal() || !$match->canSetResult()
+                    // league results are entered week by week, so a later week would only be refused
+                    || $this->hasEarlierUnfinishedWeek($match)) {
                     continue;
                 }
-                $tasks[] = [
+                $tasks[] = ['order' => $this->stageOrder($match), 'task' => [
                     'kind'        => 'result-task',
                     'matchId'     => (string) $match->id,
                     'type'        => (int) $match->getMatchTypeID(),
                     'competition' => $this->competitionLink($match),
                     'opponent'    => $this->opponent($match, $user),
                     'matchesUrl'  => $this->matchesUrl($match),
-                ];
+                ]];
             }
         }
 
-        return $tasks ? $tasks[0] + ['count' => count($tasks)] : null;
+        return $this->earliestTask($tasks);
+    }
+
+    // The next stage is not asked about while the current one is still being played: an earlier league week
+    // that is not over, or (a group has no weeks) another scheduled match of the player still waiting for its result
+    private function isTooEarlyToSchedule($match, $participantIds): bool
+    {
+        if ($match instanceof LeagueMatch) {
+            return $this->hasEarlierUnfinishedWeek($match, true);
+        }
+        if (!($match instanceof GroupMatch)) {
+            return false;
+        }
+
+        return GroupMatch::where('group_competition_id', $match->group_competition_id)
+            ->whereKeyNot($match->getKey())
+            ->where(function ($query) use ($participantIds) {
+                $query->whereIn('host_id', $participantIds)->orWhereIn('guest_id', $participantIds);
+            })
+            ->whereNotNull('start_at')
+            ->whereNull('end_at')
+            ->whereDoesntHave('resultProposals', function ($query) {
+                $query->whereIn('status', [MatchResultProposal::PENDING, MatchResultProposal::REJECTED]);
+            })
+            ->exists();
+    }
+
+    // With $skipExpired a week whose deadline has passed counts as over even if some results are missing
+    private function hasEarlierUnfinishedWeek($match, bool $skipExpired = false): bool
+    {
+        if (!($match instanceof LeagueMatch) || !$match->leagueWeeks) {
+            return false;
+        }
+
+        return LeagueWeek::where('competition_id', $match->competition_id)
+            ->where('week', '<', $match->leagueWeeks->week)
+            ->when($skipExpired, fn ($query) => $query->where(function ($query) {
+                $query->whereNull('end_at')->orWhere('end_at', '>', Carbon::now());
+            }))
+            ->whereHas('league_matches', fn ($query) => $query->whereNull('end_at'))
+            ->exists();
+    }
+
+    // Sort key: the stage that ends first, then the earlier league week
+    private function stageOrder($match): array
+    {
+        /** @var MatchModelTrait $match */
+        $deadline = $match->getEndTime();
+
+        return [
+            $deadline ? Carbon::parse($deadline)->timestamp : PHP_INT_MAX,
+            $match instanceof LeagueMatch ? (int) optional($match->leagueWeeks)->week : 0,
+        ];
+    }
+
+    // The most urgent task, together with how many there are
+    private function earliestTask(array $tasks): ?array
+    {
+        if (!$tasks) {
+            return null;
+        }
+        usort($tasks, fn ($a, $b) => $a['order'] <=> $b['order']);
+
+        return $tasks[0]['task'] + ['count' => count($tasks)];
     }
 
     private function competitionTypeIds(): array

@@ -99,6 +99,8 @@ class ProfileWizardController extends Controller
         $user->lname = $data['last_name'];
         $user->displayName = $data['displayName'];
         $user->save();
+        // The account now has a password chosen by the user, so settings must treat it as set.
+        $user->meta()->updateOrCreate(['key' => 'AllowChangePass'], ['value' => 0]);
         if (!empty($data['avatar_id'])) {
             $user->meta()->updateOrCreate(['key' => 'avatar'], ['value' => $data['avatar_id']]);
         }

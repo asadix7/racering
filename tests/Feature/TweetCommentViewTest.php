@@ -48,7 +48,7 @@ class TweetCommentViewTest extends TestCase
                     public $username = 'test-user';
                     public function url() { return '/@test-user'; }
                     public function avatar() { return '/assets/img/default.jpg'; }
-                    public function tickIcon() { return ''; }
+                    public function tickIcon(): string { return ''; }
                     public function displayName() { return 'کاربر آزمایشی'; }
                 };
             }

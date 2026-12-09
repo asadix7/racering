@@ -25,6 +25,7 @@ use Hekmatinasser\Verta\Facades\Verta;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Redirect;
@@ -665,12 +666,31 @@ class UserController extends Controller
     {
 
 
-        $validations['wallet'] = ['required', 'integer', 'min:0'];
-        $validator = Validator::make($request->all(), $validations);
-        if ($validator->fails()) {
-            throw new Exception($validator->messages()->first());
-        }
+        $validated = $request->validate([
+            'wallet' => ['required', 'integer', 'min:0'],
+            'backToWallet' => ['nullable', 'array'],
+            'backToWallet.*' => ['required', 'integer', 'distinct'],
+        ]);
 
+        DB::transaction(function () use ($user, $request, $validated) {
+            $lockedUser = User::lockForUpdate()->findOrFail($user->id);
+            $assetIds = $validated['backToWallet'] ?? [];
+            $assets = $lockedUser->frozenAssets()
+                ->where('type', FrozenAssetTypes::ADMINBLOCK)
+                ->whereIn('id', $assetIds)
+                ->lockForUpdate()
+                ->get();
+
+            if ($assets->count() !== count($assetIds)) {
+                throw new Exception('دارایی مسدودشده برای این حساب معتبر نیست.');
+            }
+
+            $this->updateWalletAndReleaseAssets($request, $lockedUser, $assets);
+        }, 3);
+    }
+
+    private function updateWalletAndReleaseAssets(Request $request, User $user, $assets): void
+    {
         $user->wallet = $request->get('wallet');
         $adminBlock = $request->get('adminBlock');
 
@@ -694,28 +714,20 @@ class UserController extends Controller
 
         }
 
-        if ($request->filled('backToWallet')) {
-
-            foreach ($request->get('backToWallet') as $frozenId) {
-                $asset = FrozenAssets::find($frozenId);
-                $assetAmount = $asset->amount;
-                $user->wallet += $assetAmount;
-                $asset->delete();
-                WalletTransaction::create([
-                    'data' => json_encode(["walletBalance"=> $user->wallet - $assetAmount ]),
-                    'user_id' => $user->id,
-                    'amount' => $assetAmount,
-                    'description' => 'آزاد شدن  توسط ادمین',
-                    'type' => WalletTransaction::CREDIT, // برداشت از کیف پول
-                    'transactionable_id' => $asset->id,
-                    'transactionable_type' => morphName($asset),
-                ]);
-
-            }
-
+        foreach ($assets as $asset) {
+            $assetAmount = $asset->amount;
+            $user->wallet += $assetAmount;
+            $asset->delete();
+            WalletTransaction::create([
+                'data' => json_encode(["walletBalance"=> $user->wallet - $assetAmount ]),
+                'user_id' => $user->id,
+                'amount' => $assetAmount,
+                'description' => 'آزاد شدن  توسط ادمین',
+                'type' => WalletTransaction::CREDIT, // برداشت از کیف پول
+                'transactionable_id' => $asset->id,
+                'transactionable_type' => morphName($asset),
+            ]);
         }
-
-
 
         $user->save();
 

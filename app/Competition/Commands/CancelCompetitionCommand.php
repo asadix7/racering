@@ -9,6 +9,7 @@ use App\Enums\PaymentStatuses;
 use App\Models\Competition\Competition;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Notifications\competition\CompetitionCancelledOrganizerNotification;
 use App\Services\IncomeService;
 use App\Services\Order\OrderRefundService;
 use Illuminate\Http\Request;
@@ -23,6 +24,7 @@ class CancelCompetitionCommand implements Command
      */
     protected $user;
     protected $request;
+    protected int $cancellationPenalty = 0;
 
     public function __construct(
         Request $request,
@@ -46,9 +48,15 @@ class CancelCompetitionCommand implements Command
         }
 
 
+        $this->cancellationPenalty = 0;
         $dependenciesProcessResult = $this->invokeCancelCompetition($competition, true);
-        if ($dependenciesProcessResult) {
-            $this->changeCompetitionToCansel($competition);
+        if (!$dependenciesProcessResult) {
+            throw new \Exception('لغو مسابقه انجام نشد، دوباره تلاش کنید');
+        }
+        $this->changeCompetitionToCansel($competition);
+
+        if ($creator = $competition->creator()) {
+            $creator->notify(new CompetitionCancelledOrganizerNotification($competition, $this->cancellationPenalty));
         }
 
 
@@ -75,15 +83,15 @@ class CancelCompetitionCommand implements Command
                 $this->refundAwardsFrozen($competition);
 
                 if ($calcPenalty) {
-                    if (!$competition->is_online) {
-                        $this->cancelWithPenaltyProcess($competition);
-                    }
+                    $this->cancellationPenalty = $this->cancelWithPenaltyProcess($competition);
                 }
 
                 return true; // بازگرداندن true در صورت موفقیت
             });
         } catch (\Exception $e) {
             // مدیریت خطا
+            report($e);
+
             return false; // بازگرداندن false در صورت بروز خطا
         }
     }
@@ -147,11 +155,17 @@ class CancelCompetitionCommand implements Command
 
 
 
-    private function cancelWithPenaltyProcess(Competition $competition)
+    /** online competitions have no cancellation fee: the whole blocked amount goes back to the organizer */
+    private function cancelWithPenaltyProcess(Competition $competition): int
     {
-        $countOfParticipants = $competition->filledCapacity();
-        $cancellationPrice   = $this->calcCancellationFee($countOfParticipants, $competition->entry_price, $this->getCancellationSiteCommission());
+        $cancellationPrice = 0;
+        if (!$competition->is_online) {
+            $countOfParticipants = $competition->filledCapacity();
+            $cancellationPrice   = (int) $this->calcCancellationFee($countOfParticipants, $competition->entry_price, $this->getCancellationSiteCommission());
+        }
         $this->refundCancellationFrozenAssets($competition, $cancellationPrice);
+
+        return $cancellationPrice;
     }
 
 
@@ -172,21 +186,26 @@ class CancelCompetitionCommand implements Command
             /** @var User $creator */
 
             $mustWithdrawPrice = $freezeCancellation->amount - $cancellationPrice;
-            $creator->wallet += $mustWithdrawPrice;
-            $creator->save();
+            if ($mustWithdrawPrice > 0) {
+                $creator->wallet += $mustWithdrawPrice;
+                $creator->save();
 
-            WalletTransaction::create([
-                'data' => json_encode(["walletBalance"=>$creator->wallet]),
-                'user_id' => $creator->id,
-                'amount' => $mustWithdrawPrice,
-                'description' => 'بازگشت وجه بلاک شده پس از کسر کمسیون لغو مسابقه بخاطر کنسل شدن مسابقه',
-                'type' => WalletTransaction::CREDIT, // افزودن به کیف پول
-                'transactionable_id' => $competition->id,
-                'transactionable_type' => morphName($competition),
-            ]);
+                WalletTransaction::create([
+                    'data' => json_encode(["walletBalance"=>$creator->wallet]),
+                    'user_id' => $creator->id,
+                    'amount' => $mustWithdrawPrice,
+                    'description' => $cancellationPrice > 0
+                        ? 'بازگشت وجه بلاک شده پس از کسر کمسیون لغو مسابقه بخاطر کنسل شدن مسابقه'
+                        : 'بازگشت وجه بلاک شده کمسیون لغو بخاطر کنسل شدن مسابقه',
+                    'type' => WalletTransaction::CREDIT, // افزودن به کیف پول
+                    'transactionable_id' => $competition->id,
+                    'transactionable_type' => morphName($competition),
+                ]);
+            }
 
-
-            $this->incomeService->setIncomeFromCommissionOFCancellation($competition, $cancellationPrice);
+            if ($cancellationPrice > 0) {
+                $this->incomeService->setIncomeFromCommissionOFCancellation($competition, $cancellationPrice);
+            }
 
         }
 

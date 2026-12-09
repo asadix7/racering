@@ -6,7 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Resources\AuthenticatedUserResource;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 class LoginController extends Controller
@@ -34,21 +35,26 @@ class LoginController extends Controller
 
         $validations['password'] = ['required', 'string'];
 
-        $validator = Validator::make($request->all(), $validations);
+        $validator = Validator::make($credentials + ['password' => $request->input('password')], $validations);
         if ($validator->fails()) {
             return response()->json(['errors' => $validator->messages()], 422);
         }
 
         $credentials['password'] = $request->password;
 
-        if (!$token = JWTAuth::attempt($credentials)) {
+        if (User::isLegacyOtpPassword($request->password) || !Auth::once($credentials)) {
             return response()->json(['error' => 'Invalid credentials'], 401);
         }
 
+        $user = Auth::user();
+        if ($user->isFullyBlocked()) {
+            return response()->json(['error' => 'Account is blocked'], 403);
+        }
+
         return response()->json([
-            'access_token' => $token,
+            'access_token' => JWTAuth::fromUser($user),
             'token_type'   => 'bearer',
-            'user'         => auth()->user(),
+            'user'         => new AuthenticatedUserResource($user),
         ]);
     }
 
@@ -66,6 +72,6 @@ class LoginController extends Controller
      */
     public function me()
     {
-        return response()->json(auth()->user());
+        return response()->json(new AuthenticatedUserResource(auth()->user()));
     }
 }

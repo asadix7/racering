@@ -235,7 +235,11 @@
                                                                 </td>
 
                                                                 <td >
-                                                                    {{optional($report->reportable)->title ?? 'آیتم گزارش‌شده حذف شده است'}}
+                                                                    @if($report->reportable instanceof \App\Models\Comment)
+                                                                        {{ $report->reportable->title() }}
+                                                                    @else
+                                                                        {{optional($report->reportable)->title ?? 'آیتم گزارش‌شده حذف شده است'}}
+                                                                    @endif
 
                                                                 </td>
                                                                 <td>
@@ -598,7 +602,7 @@
                                                                 <td >
                                                                     بررسی نشده
                                                                 <td>
-                                                                    {{ PdateFormat($request->meta->first()->updated_at )}}
+                                                                    {{ PdateFormat($request->identity->concat($request->cards)->max('updated_at')) }}
                                                                 </td>
 
                                                             </tr>

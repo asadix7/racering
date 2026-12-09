@@ -306,18 +306,7 @@
             <li class="nav-item">
                 <a class="nav-link" href="{{route('admin.identify.all')}}"><span class="shape1"></span><span
                             class="shape2"></span><i class="fas fa-bell sidemenu-icon"></i><span class="sidemenu-label">احراز هویت ها</span>
-                    @if(($count = \App\Models\User::withCount([
-                            'cards' => function($q){$q->where(['status' => 0]);},
-                            'identity' => function($q){$q->where(['status' => 0]);}
-                        ])
-                        ->having('identity_count', '>', 0)
-                        ->orHaving('cards_count', '>', 0)
-                        ->leftJoin('meta',function($join){
-                            $join->on('users.id','=','meta.metable_id')
-                                ->where([
-                                    'meta.metable_type' => morphName(\App\Models\User::class),
-                                    'meta.key' => 'identified',
-                                ]);})->whereIn('meta.value',["0",null])->count()))
+                    @if(($count = \App\Models\User::awaitingIdentityReview()->count()))
                         <span class="badge badge-info side-badge">{{$count}}</span>
                     @endif
                 </a>

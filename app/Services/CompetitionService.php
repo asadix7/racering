@@ -181,6 +181,8 @@ class CompetitionService
         if (!$competition->isApproved() && !(auth()->check() && $competition->caneEdit())) {
             abort(404);
         }
+        abort_unless($competition->canViewPrivateCompetition(auth()->user()), 404);
+
         return $competition;
     }
     public function getAvailableTypes(): array

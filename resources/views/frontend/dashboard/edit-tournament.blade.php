@@ -541,8 +541,12 @@
             thumbnailWidth: 364,
             thumbnailHeight: 242,
             init: loadGallery,
+            // Reject before queueing: cancelling inside `sending` only shows Dropzone's "Upload canceled."
+            accept: function (file, done) {
+                done({!! $competition->canUpload() ? '' : "'آپلود رسانه برای مسابقه تمام‌شده یا لغوشده امکان‌پذیر نیست'" !!});
+            },
             sending: function (file, xhr, formData) {
-                {!! !$competition->canUpload() ? 'this.removeFile(file);' : 'formData.append("_token", token);' !!}
+                formData.append("_token", token);
             },
             success: function (file, response) {
                 mgtMarkMedia(file.previewElement, response.result);

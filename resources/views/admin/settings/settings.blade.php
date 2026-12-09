@@ -189,9 +189,8 @@
                                                 </div>
                                                 <div class="form-group col-3">
                                                     <label for="aaa" class="form-label">SMTP پسورد</label>
-                                                    <input type="text" name="smtp_pass" id=""
-                                                           class="form-control"
-                                                           value="{{$settings['app']['smtp_pass']}}">
+                                                    <input type="password" name="smtp_pass" class="form-control"
+                                                           autocomplete="new-password">
                                                 </div>
                                                 <div class="form-group col-3">
                                                     <label for="aaa" class="form-label">SMTP پورت</label>

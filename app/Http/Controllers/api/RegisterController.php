@@ -1,20 +1,18 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers\api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\AuthenticatedUserResource;
 use App\Models\Options;
 use App\Models\SmsToken;
 use App\Models\User;
 use App\Rules\PhoneNumber;
-use App\Rules\Username;
 use App\Services\OTPService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Validator;
+use Tymon\JWTAuth\Facades\JWTAuth;
 
 class RegisterController extends Controller
 {
@@ -34,12 +32,12 @@ class RegisterController extends Controller
             'email_phone' => ['required', 'string'],
         ];
 
-        if (is_numeric($data['email_phone'])) {
-            $rules['phone'] = ['required', new PhoneNumber(), 'unique:users,phone'];
+        if (is_numeric($request->input('email_phone'))) {
+            $rules['phone'] = ['required', new PhoneNumber(), $this->identifierIsFree('phone')];
             $collection->put('phone', $collection->get('email_phone'));
 
         } else {
-            $rules['email'] = ['required', 'email:rfc,dns', 'unique:users,email'];
+            $rules['email'] = ['required', 'email:rfc,dns', $this->identifierIsFree('email')];
             $collection->put('email', $collection->get('email_phone'));
 
         }
@@ -66,7 +64,7 @@ class RegisterController extends Controller
             ->setToken(generateNDigitRandomNumber(4))
             ->set_for($OTPService::request_for_register)
             ->setCallBackRouteName('auth.register')
-            ->set_otp_type(Options::firstWhere('key', 'OTPtype')->value)
+            ->set_otp_type(Options::firstWhere('key', 'OTPtype')?->value ?? OTPService::SEND_OTP)
             ->handel_OTP();
 
         if ($res) {
@@ -88,33 +86,32 @@ class RegisterController extends Controller
      */
     public function verifyOtp(Request $request, SmsToken $Sms_Model)
     {
-        $session_data  = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
-        $receiver_item = $session_data['user_phone'] ?? '';
-        $active_token  = $session_data['token'] ?? '';
-
-        if (!$receiver_item) {
-            return response()->json([
-                'status'  => false,
-                'message' => 'OTP session expired'
-            ], 400);
+        $sessionData = $request->session()->get(OTPService::OTP_TOKEN_SESSION_NAME, []);
+        $receiver = $sessionData['user_phone'] ?? null;
+        $expectedCode = $sessionData['token'] ?? null;
+        if (!$receiver || !$expectedCode || empty($sessionData['exp_time'])
+            || Carbon::parse($sessionData['exp_time'])->isPast()
+            || ($sessionData['create_for'] ?? null) !== OTPService::request_for_register) {
+            return response()->json(['status' => false, 'message' => 'OTP session expired'], 400);
         }
 
-        $type_of_otp = Options::firstWhere('key', 'OTPtype')->value;
-        $active_token_row = $Sms_Model->check_active_token($receiver_item);
+        $isEmail = filter_var($receiver, FILTER_VALIDATE_EMAIL);
+        $usesIncomingSms = !$isEmail
+            && $this->isGetOTP(Options::firstWhere('key', 'OTPtype')?->value ?? OTPService::SEND_OTP);
+        $activeToken = $isEmail ? null : $Sms_Model->check_active_token($receiver);
 
-        if (!$active_token_row) {
-            return response()->json([
-                'status'  => false,
-                'message' => 'No active OTP token'
-            ], 400);
+        if (!$isEmail && (!$activeToken || !hash_equals((string) $expectedCode, (string) $activeToken->code))) {
+            return response()->json(['status' => false, 'message' => 'No active OTP token'], 400);
         }
 
-        $otp = implode('', $request->otp ?? []);
-
-        if ($this->isGetOTP($type_of_otp)) {
-            $is_correct_token = $this->handelGetOTPFromUser($active_token_row, $receiver_item);
+        if ($usesIncomingSms) {
+            $is_correct_token = $this->handelGetOTPFromUser($activeToken, $receiver);
         } else {
-            $is_correct_token = ($otp == $active_token_row->code);
+            $validated = $request->validate([
+                'otp' => ['required', 'array', 'size:4'],
+                'otp.*' => ['required', 'regex:/^[0-9]$/D'],
+            ]);
+            $is_correct_token = hash_equals((string) $expectedCode, implode('', $validated['otp']));
         }
 
         if (!$is_correct_token) {
@@ -124,28 +121,38 @@ class RegisterController extends Controller
             ], 400);
         }
 
-        // Create or update user
-        $user = $this->getExistOrCreateGuestUser($receiver_item);
+        $user = $this->getExistOrCreateGuestUser($receiver);
+        if ($user->trashed() || $user->isFullyBlocked()) {
+            return response()->json(['error' => 'Account is blocked'], 403);
+        }
 
-        Auth::loginUsingId($user->id);
-        $active_token_row->delete();
+        $token = JWTAuth::fromUser($user);
+        $activeToken?->delete();
         $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
-
-        // Generate API token (Sanctum)
-        $token = $user->createToken('API Token')->plainTextToken;
 
         return response()->json([
             'status'  => true,
             'message' => 'Registration successful',
             'token'   => $token,
-            'user'    => $user
+            'user'    => new AuthenticatedUserResource($user)
         ]);
+    }
+
+    // Like unique:users, but a deactivated or deleted account does not hold on to its phone / email
+    private function identifierIsFree(string $column): \Closure
+    {
+        return function ($attribute, $value, $fail) use ($column) {
+            $owner = User::withTrashed()->where($column, $value)->first();
+            if ($owner && !$owner->canBeReplacedByNewAccount()) {
+                $fail(__('validation.unique', ['attribute' => $column]));
+            }
+        };
     }
 
     private function getExistOrCreateGuestUser($user_phone)
     {
         $is_email = filter_var($user_phone, FILTER_VALIDATE_EMAIL);
-        $user_exist_row = User::where($is_email ? 'email' : 'phone', $user_phone)->first();
+        $user_exist_row = User::findForRegistration($is_email ? 'email' : 'phone', $user_phone);
 
         if ($user_exist_row) {
             $is_email ? $user_exist_row->email_verified_at = Carbon::now() : $user_exist_row->phone_verified_at = Carbon::now();

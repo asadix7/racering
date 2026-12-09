@@ -3673,13 +3673,36 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
                 '#comment': 'apps-b7',
                 '#rules': 'apps-b5',
                 '#results': 'apps-b2',
-                '#participants': 'rankingTab'
+                '#participants': 'rankingTab',
+                '#bracket': 'apps-b',
+                '#awards': 'apps-b1',
+                '#announcements': 'apps-b3',
+                '#reports': 'apps-b4',
+                '#gallery': 'apps-b6'
             };
+
+            function tabForHash(hash) {
+                return hash.indexOf('#comment-') === 0 ? 'apps-b7' : tournamentHashTabs[hash];
+            }
+
+            // Keep the open tab in the URL so a refresh returns to it.
+            // The default tab (apps-b8) has no hash.
+            $('#tabs [data-tab]').on('click', function () {
+                const tabName = $(this).attr('data-tab');
+                // A hash already pointing at this tab stays (e.g. #comment-12).
+                if (tabForHash(window.location.hash) === tabName) {
+                    return;
+                }
+                const hash = Object.keys(tournamentHashTabs).find(function (key) {
+                    return tournamentHashTabs[key] === tabName;
+                }) || '';
+                history.replaceState(history.state, '', window.location.pathname + window.location.search + hash);
+            });
 
             function openTournamentHashTab(shouldScroll) {
                 const hash = window.location.hash;
                 const isCommentLink = hash.indexOf('#comment-') === 0;
-                const tabName = isCommentLink ? 'apps-b7' : tournamentHashTabs[hash];
+                const tabName = tabForHash(hash);
                 const $tab = tabName ? $('[data-tab="' + tabName + '"]') : $();
 
                 if (!$tab.length) {

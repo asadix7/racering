@@ -398,6 +398,12 @@
         padding: 8px 16px 8px 8px;
         border-radius: 12px;
         > .h2h-avatar { margin-inline-end: 8px; }
+        &-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            min-width: 0;
+        }
         b {
             display: grid;
             flex: 0 0 32px;
@@ -406,9 +412,10 @@
             height: 32px;
             border-radius: 50%;
             color: #fff;
+            font-family: Arial, sans-serif;
             font-size: 18px;
             font-weight: 600;
-            line-height: 28px;
+            line-height: 1;
         }
         span { color: var(--h2h-muted); }
         .result-W { background: var(--h2h-win); }
@@ -668,7 +675,13 @@ body.light-mode .h2h-picker {
         &-results { display: flex; flex-direction: column; gap: 16px; padding-inline: 0; > div { display: contents; } }
         &-box { width: 100%; border-radius: 20px; }
         &-quick-row { font-size: 16px; line-height: 24px; }
-        &-recent { padding: 8px; gap: 4px; b { flex-basis: 22px; width: 22px; height: 22px; font-size: 10px; line-height: 14px; } .h2h-avatar { flex-basis: 32px; width: 32px; height: 32px; margin-inline-end: 4px; } }
+        &-recent {
+            padding: 8px;
+            gap: 4px;
+            &-badges { gap: 4px; }
+            b { flex-basis: 22px; width: 22px; height: 22px; font-size: 10px; }
+            .h2h-avatar { flex-basis: 32px; width: 32px; height: 32px; margin-inline-end: 4px; }
+        }
         &-rank { grid-template-columns: minmax(96px, 110px) repeat(var(--cols), minmax(0, 1fr)); }
         &-rank-labels span:not(.h2h-rank-gap) { font-size: 12px; }
         &-awards { padding-bottom: 12px; }

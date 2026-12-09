@@ -1,7 +1,11 @@
 {
-    "/assets/css/style.css": "/assets/css/style.css?id=fd9b050a914805712a2ba3628450d2db",
+    "/mix.js.map": "/mix.js.map?id=3b985e82eba0a2d6107dbb255548c34b",
+    "/assets/css/style.css": "/assets/css/style.css?id=3efc66d6a097d9dda822d67dd8435934",
+    "/assets/css/style.css.map": "/assets/css/style.css.map?id=2af5c945ceeb76f8734333846f78c2aa",
     "/assets/css/panel-tinymce-styles.css": "/assets/css/panel-tinymce-styles.css?id=847a1d63b5592f5e7ac5963106377051",
+    "/assets/css/panel-tinymce-styles.css.map": "/assets/css/panel-tinymce-styles.css.map?id=f115de61eb48a9fac6b598f330004a9d",
     "/assets/css/tiny-content.css": "/assets/css/tiny-content.css?id=c7117e601716b230e64c06982957374f",
+    "/assets/css/tiny-content.css.map": "/assets/css/tiny-content.css.map?id=d3f73745689acfa8a9510577c2b04b73",
     "/assets/js/header.js": "/assets/js/header.js?id=cdc393bdaead2c10287afc8866332c17",
     "/assets/js/app.js": "/assets/js/app.js?id=280ae04efd9349e2b3b48bf42a7bc3ec"
 }

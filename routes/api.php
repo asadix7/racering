@@ -17,8 +17,6 @@ use Illuminate\Support\Facades\Route;
 | is assigned the "api" middleware group. Enjoy building your API!
 |
 */
-// Test =>>>> TODO: Remove this route
-Route::post('upload', [\App\Http\Controllers\TestAPI::class, 'upload'])->name('api.upload');
 Route::get('/',[HomeController::class,'index']);
 Route::prefix('tournaments')->group(function () {
     Route::get('/', [CompetitionController::class, 'index']);
@@ -29,19 +27,22 @@ Route::prefix('tournaments')->group(function () {
 
 
 
-Route::post('/register', [RegisterController::class, 'register']);       // Step 1: Send OTP
-Route::post('/register/verify', [RegisterController::class, 'verifyOtp']); // Step 2: Verify OTP & create account
+Route::middleware([
+    \App\Http\Middleware\EncryptCookies::class,
+    \Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse::class,
+    \Illuminate\Session\Middleware\StartSession::class,
+    'throttle:api-auth',
+])->group(function () {
+    Route::post('/register', [RegisterController::class, 'register'])->block();
+    Route::post('/register/verify', [RegisterController::class, 'verifyOtp'])->block();
+});
 
 // Login
-Route::post('/login', [LoginController::class, 'login']);                 // Login with email/phone + password
+Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:api-auth');                 // Login with email/phone + password
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('jwt.verify'); // Logout
 
 // Protected routes (auth required)
-Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', function () {
-        return auth()->user();
-    });
-});
+Route::get('/user', [LoginController::class, 'me'])->middleware('jwt.verify');
 // Public API's
 Route::any('countries', [App\Http\Controllers\api\CountriesController::class, 'index'])->name('api.countries');
 Route::any('provinces', [App\Http\Controllers\api\ProvincesController::class, 'index'])->name('api.provinces');

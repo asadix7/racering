@@ -96,7 +96,6 @@ class SettingController extends Controller
                 'favicon'                   => Options::firstWhere('key', 'appFavicon')->value,
                 'smtp_server'               => Options::firstWhere('key', 'smtp_server')->value,
                 'smtp_user'                 => Options::firstWhere('key', 'smtp_user')->value,
-                'smtp_pass'                 => Options::firstWhere('key', 'smtp_pass')->value,
                 'smtp_port'                 => Options::firstWhere('key', 'smtp_port')->value,
                 'cansel_time_range_offline' => Options::firstWhere('key', 'cansel_time_range_offline')->value ?? 0,
                 'cansel_time_range_online'  => Options::firstWhere('key', 'cansel_time_range_online')->value  ?? 0,
@@ -391,19 +390,15 @@ class SettingController extends Controller
 
         //
         //
-        //Username:	mail@atorit.ivahid.com
-        //Password:	963963@#Sd
-        //POP/IMAP Server:	mail.atorit.ivahid.com
-        //SMTP Server:	mail.atorit.ivahid.com port 587
 
 
         $smtp_user        = Options::firstWhere('key', 'smtp_user');
         $smtp_user->value = $request->smtp_user;
         $smtp_user->update();
 
-        $smtp_pass        = Options::firstWhere('key', 'smtp_pass');
-        $smtp_pass->value = $request->smtp_pass;
-        $smtp_pass->update();
+        if ($request->filled('smtp_pass')) {
+            Options::updateOrCreate(['key' => 'smtp_pass'], ['value' => $request->input('smtp_pass')]);
+        }
 
 
 

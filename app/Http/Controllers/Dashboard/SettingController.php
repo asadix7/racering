@@ -449,6 +449,18 @@ class SettingController extends Controller
             $require_selfiPic_authentication = "nullable";
         }
 
+        // An approved bank account is locked in the form, together with the card number once it has one
+        $bankApproved = optional($this->user->bankAccount())->status == 1;
+        $cardLocked   = $bankApproved && filled($this->user->cart_number);
+        if ($bankApproved) {
+            $require_bankAccountNumber_authentication = "nullable";
+            $require_bankName_authentication          = "nullable";
+            $require_bankSheba_authentication         = "nullable";
+        }
+        if ($cardLocked) {
+            $require_bankCart_authentication = "nullable";
+        }
+
         if (!$this->user->identified() && !$this->user->hasVerifiedPhone()) {
             return redirect()->back()->withErrors(['phone' => 'برای ارسال مدارک ابتدا شماره موبایل خود را تایید کنید'])->withInput();
         }
@@ -489,12 +501,14 @@ class SettingController extends Controller
             ]);
 
             if (!$this->user->identified()) {
-                DB::transaction(function () use ($request) {
+                DB::transaction(function () use ($request, $bankApproved, $cardLocked) {
                     // Real Name
                     $this->user->fname       = $request->get('first_name');
                     $this->user->lname       = $request->get('last_name');
                     $this->user->code_melli  = $request->get('code_melli');
-                    $this->user->cart_number = $request->get('cart_number');
+                    if (!$cardLocked) {
+                        $this->user->cart_number = $request->get('cart_number');
+                    }
 
                     // Upload Documents
                     if (optional($this->user->nationalCard())->status != 1) {
@@ -508,7 +522,7 @@ class SettingController extends Controller
                     $this->uploadDocument($request, 'clubPermit');
 
                     // Bank Account
-                    if ($request->filled(['bank_iban', 'bank_account'])) {
+                    if (!$bankApproved && $request->filled(['bank_iban', 'bank_account'])) {
                         $bankData = [
                             'name'           => $request->get('bank_name'),
                             'iban'           => "IR" . preg_replace('/^IR/i', '', trim($request->get('bank_iban'))),
@@ -600,11 +614,11 @@ class SettingController extends Controller
         if ($request->hasFile($file_id)) {
             $userId = $this->user->id;
             $folder = "identify/{$userId}";
-            $originalFile = $request->file($file_id)->store($folder, "public");
+            $originalFile = $request->file($file_id)->store($folder, "private");
             $hashName  = getFileName($request->file($file_id)->hashName());
             $extension = $request->file($file_id)->getClientOriginalExtension();
             $thumbnail = "{$folder}/{$hashName}-thumbnail.{$extension}";
-            $storage = Storage::disk("public");
+            $storage = Storage::disk("private");
             createThumbnail(
                 $storage->path($originalFile),
                 227,
@@ -958,14 +972,23 @@ class SettingController extends Controller
             'deactivateAccount' => ['required', 'integer'],
         ]);
 
+        $user = $this->user;
+        // Log out first: logging out saves the user model, and the account must end up closed
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         if ($request->deactivateAccount) {
-            $this->user->inactive = 1;
-            $this->user->save();
+            $user->inactive = 1;
+            $user->save();
+            $message = 'حساب شما غیرفعال شد. با ورود دوباره، حساب فعال می‌شود.';
         } else {
-            $this->user->delete();
+            $user->delete();
+            $message = 'حساب شما حذف شد.';
         }
 
-        return Redirect::route('dashboard.settings')->with('success', 'درخواست با موفقیت ثبت شد');
+        // The redirect parameter keeps the login page from bouncing once more and dropping the message
+        return Redirect::route('login', ['redirect' => route('dashboard')])->with('success', $message);
     }
 
     private function isGameIDDuplicate(mixed $account_name, int $consoleID)

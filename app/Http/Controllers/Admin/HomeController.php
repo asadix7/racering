@@ -132,23 +132,14 @@ class HomeController extends Controller
             ->take(10)
             ->get();
         //    Latest 10 identify requests
-            $usersQuery = User::query()
-                // گروه کردن شرط‌ها برای مدارک هویتی و کارت‌های بانکی
-                ->where(function ($query) {
-                    $query->whereHas('identity', function ($q) {
-                        $q->where('status', '=', 0);  // فیلتر مدارک هویتی با وضعیت 0
-                    })
-                        ->orWhereHas('cards', function ($q) {
-                            $q->where('status', '=', 0);  // فیلتر کارت‌های بانکی با وضعیت 0
-                        });
-                })->whereHas('meta',function ($q){
-                    $q->where('key','identified')->where('value','0');
-                })->with('meta',function ($q){
-                    $q->where('key','identified')->where('value','0');
-                }
-                );
-
-        $identifyRequests = $usersQuery->latest()->get();
+        $identifyRequests = User::query()
+            ->awaitingIdentityReview()
+            ->with([
+                'identity' => fn($q) => $q->where('status', 0),
+                'cards'    => fn($q) => $q->where('status', 0),
+            ])
+            ->latest()
+            ->get();
 //    Latest 10 tickets
     $tickets = Ticket::visibleToAdmin()->where('status',1)->latest()->take(10)->get();
 

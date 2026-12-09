@@ -35,6 +35,11 @@ class AwardsManager
         //Decrease and Freeze Prize Amount
         $oldFreezeAsset = $this->fetchOldFreezePrizeForAwards($user , $competition) ;
 
+        // saving the settings with unchanged prizes must not add refund/block rows to the wallet report
+        if ($oldFreezeAsset == $totalAwards) {
+            return;
+        }
+
         if ($oldFreezeAsset > 0 ) {
             $this->withdrawFreezePrizeForAwards($user , $oldFreezeAsset , $competition );
         }

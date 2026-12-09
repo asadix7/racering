@@ -40,9 +40,8 @@ class RouteServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        //Artisan::call('optimize');
-        //        $this->configureRateLimiting();
-        //
+        $this->configureRateLimiting();
+
         $this->routes(function () {
             Route::prefix('api')
                 ->middleware('api')
@@ -72,9 +71,10 @@ class RouteServiceProvider extends ServiceProvider
      */
     protected function configureRateLimiting()
     {
-        //        RateLimiter::for('api', function (Request $request) {
-        //            return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
-        //        });
+        RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
+        RateLimiter::for('api-auth', fn (Request $request) => Limit::perMinute(5)
+            ->by($request->path() . '|' . $request->ip()));
 
         //        RateLimiter::for('login_attempt', function (Request $request){
         //            return Limit::perMinutes(10,5)->response(function ($sas,$rer) use($request){

@@ -381,10 +381,10 @@ class TicketController extends Controller
 
         /** @var MatchModelTrait $match */
         $match = $this->getMatch($competition, $request->get('mid'), $request->participantId);
-        if ($match && $match->isPlayerOfMatch($this->user->id) && $match->complaintDeadlinePassed()) {
-            return 'مهلت ثبت اعتراض (تا ' . $match::complaintCloseMinutes() . ' دقیقه قبل از شروع مرحله بعد) به پایان رسیده است';
-        }
         if (!$match || !$match->canUserComplain($this->user->id)) {
+            if ($match && $match->isPlayerOfMatch($this->user->id) && $match->complaintDeadlinePassed()) {
+                return 'مهلت ثبت اعتراض (تا ' . $match::complaintCloseMinutes() . ' دقیقه قبل از شروع مرحله بعد) به پایان رسیده است';
+            }
             return 'امکان ثبت اعتراض برای این بازی وجود ندارد';
         }
 
