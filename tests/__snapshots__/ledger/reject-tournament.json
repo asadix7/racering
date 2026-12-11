@@ -1,0 +1,88 @@
+{
+    "features": [
+        "TRN-03",
+        "TRN-02"
+    ],
+    "data": {
+        "competitions": {
+            "created": {
+                "approval_status": 2,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "organizer <- FrozenAssets:deleted",
+            "organizer <- transaction#1",
+            "organizer <- FrozenAssets:deleted",
+            "organizer <- transaction#2",
+            "organizer <- transaction#3",
+            "organizer <- transaction#4",
+            "organizer <- transaction#5",
+            "organizer <- transaction#6"
+        ],
+        "frozen_assets": [],
+        "orderables": [],
+        "orders": [],
+        "participants": [],
+        "site_earn_log": [],
+        "users": {
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 2000000
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 500000,
+                "balance_after": 1500000,
+                "description": "بلاک شدن  جوایز بخاطر تغییر جوایز مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 40000,
+                "balance_after": 1460000,
+                "description": "بلاک شدن کمسیون لغو مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 80,
+                "balance_after": 1459920,
+                "description": "کسر کمیسیون سایت برای ایجاد یا ویرایش مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 500000,
+                "balance_after": 1959920,
+                "description": "بازگشت وجه بلاک شده جوایز مسابقه بخاطر کنسل شدن مسابقه",
+                "for": "created",
+                "type": "credit",
+                "user": "organizer"
+            },
+            {
+                "amount": 40000,
+                "balance_after": 1999920,
+                "description": "بازگشت وجه بلوکه شده لغو مسابقه به دلیل رد مسابقه توسط مدیریت",
+                "for": "created",
+                "type": "credit",
+                "user": "organizer"
+            },
+            {
+                "amount": 80,
+                "balance_after": 2000000,
+                "description": "بازگشت کمیسیون سایت به دلیل رد مسابقه توسط مدیریت",
+                "for": "created",
+                "type": "credit",
+                "user": "organizer"
+            }
+        ]
+    }
+}

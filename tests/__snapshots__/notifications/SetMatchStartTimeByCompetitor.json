@@ -1,0 +1,31 @@
+{
+    "features": [
+        "MAT-02"
+    ],
+    "data": {
+        "toArray": {
+            "competition_id": 6,
+            "match_id": "00000000-0000-4000-8000-000000000601",
+            "match_type": 1,
+            "text": "زمان بازی برای مسابقه <a href='{url}/t/test-elimination'>مسابقه حذفی - مرحله 1</a> بین شما و <a href='{url}/dashboard/matches?type=1'>حریف</a> توسط حریف شما در تاریخ <a href='{url}/dashboard/matches?matchId=00000000-0000-4000-8000-000000000601&type=1'>18:30-1404/11/14</a> پیشنهاد شد. در صورت عدم تایید یا مشخص نکردن یک زمان پیشنهادی دیگر ,بازیکنی که زمان رو تایید نکرده باشد بازنده حساب میشود. حتما و حتما با حریف خود در چت به توافق زمانی برسید . هرشخص فقط یکبار فرصت مشخص کردن زمان دارد وبعد از آن توسط برگزارکننده مشخص میشود. تنها یک فرصت تغییر زمان باقیست",
+            "title": "زمان بازی توسط حریف اعلام شد مسابقه حذفی",
+            "type": "زمان بازی توسط حریف اعلام شد"
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

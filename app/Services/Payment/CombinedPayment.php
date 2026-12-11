@@ -30,7 +30,7 @@ class CombinedPayment extends BasePaymentStrategy implements PaymentStrategy
     public function pay(Request $request, User $user): array|\Shetabit\Multipay\RedirectionForm
     {
         $totalAmount  = (int) $request->get('amount');
-        $giftAmount   = $this->usableGiftAmount($request, $user, $totalAmount);
+        $giftAmount   = $user->usableGiftAmount($this->orderService->getOrderable($request), $totalAmount);
         $walletAmount = min((int) $user->wallet, $totalAmount - $giftAmount);
         $gatewayAmount = $totalAmount - $giftAmount - $walletAmount;
 
@@ -88,25 +88,6 @@ class CombinedPayment extends BasePaymentStrategy implements PaymentStrategy
             ]);
             throw $e;
         }
-    }
-
-    /**
-     * Gift wallet share of a combined payment, under the same limits as WalletPayment
-     * (30% of capacity can use the gift wallet, weekly cap per user).
-     */
-    private function usableGiftAmount(Request $request, User $user, int $totalAmount): int
-    {
-        $giftBalance = (int) $user->getGiftWallet();
-        if ($giftBalance <= 0) {
-            return 0;
-        }
-
-        $orderable = $this->orderService->getOrderable($request);
-        if ($orderable->orders()->where('gift_withdraw', '!=', 0)->count() + 1 > (30 * $orderable->capacity / 100)) {
-            return 0;
-        }
-
-        return max(0, min($giftBalance, $user->amountPayFromGiftWallet(), $totalAmount));
     }
 
     protected function execPayment($driver, Invoice $invoice, $order)

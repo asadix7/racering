@@ -1,0 +1,15 @@
+{
+    "features": [
+        "TRN-01"
+    ],
+    "data": {
+        "active_authentication= / unverified": false,
+        "active_authentication= / verified": true,
+        "active_authentication=0 / unverified": false,
+        "active_authentication=0 / verified": true,
+        "active_authentication=1 / unverified": true,
+        "active_authentication=1 / verified": true,
+        "active_authentication=2 / unverified": true,
+        "active_authentication=2 / verified": true
+    }
+}

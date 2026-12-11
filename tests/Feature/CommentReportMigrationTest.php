@@ -11,9 +11,13 @@ use Tests\TestCase;
 
 class CommentReportMigrationTest extends TestCase
 {
+    private string $previousConnection;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        $this->previousConnection = DB::getDefaultConnection();
 
         config(['database.connections.comment_report_test' => [
             'driver' => 'sqlite',
@@ -24,6 +28,14 @@ class CommentReportMigrationTest extends TestCase
         require_once database_path('migrations/2025_05_24_175920_make_report_comment_morph_able.php');
         require_once database_path('migrations/2026_09_10_015035_add_morphable_to_comment_report_table.php');
         require_once database_path('migrations/2026_09_11_025746_make_comment_id_nullable_in_comment_report.php');
+    }
+
+    protected function tearDown(): void
+    {
+        DB::setDefaultConnection($this->previousConnection);
+        DB::purge('comment_report_test');
+
+        parent::tearDown();
     }
 
     public function test_it_backfills_legacy_comment_reports_and_preserves_existing_associations()

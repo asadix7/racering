@@ -1,0 +1,34 @@
+{
+    "features": [
+        "TRN-07"
+    ],
+    "data": {
+        "toArray": {
+            "invite_id": "00000000-0000-4000-8000-000000000f01",
+            "text": "شما توسط <a href=\"{url}/@test_organizer\">کاربر test_organizer</a> به مسابقه <a href=\"{url}/t/test-open\">مسابقه رایگان</a> دعوت شده اید لطفا از گزینه های زیر تایید و یا رد کنید",
+            "title": "دعوت به مسابقه مسابقه رایگان",
+            "type": "دعوت نامه"
+        },
+        "toLog": {
+            "competition_id": 3,
+            "data": "کاربر <a style='color: red' href=\"{url}/@test_member\">کاربر test_member</a> به مسابقه دعوت شد",
+            "type": 3
+        },
+        "toMail": {
+            "action": {
+                "text": "ورود",
+                "url": "{url}/login"
+            },
+            "greeting": "سلام کاربر test_member",
+            "lines": [
+                "شما توسط <a href=\"{url}/@test_organizer\">کاربر test_organizer</a> به مسابقه <a href=\"{url}/t/test-open\">مسابقه رایگان</a> دعوت شده اید لطفا از گزینه های زیر تایید و یا رد کنید"
+            ],
+            "rendered": "آتوریت سلام کاربر test_member شما توسط <a href=\"{url}/@test_organizer\">کاربر test_organizer</a> به مسابقه <a href=\"{url}/t/test-open\">مسابقه رایگان</a> دعوت شده اید لطفا از گزینه های زیر تایید و یا رد کنید ورود Regards, آتوریت If you're having trouble clicking the \"ورود \" button, copy and paste the URL below into your web browser: {url}/login © 2026 آتوریت. All rights reserved.",
+            "subject": "دعوت به مسابقه مسابقه رایگان"
+        },
+        "via": [
+            "App\\Notifications\\Channels\\LogChannel",
+            "database"
+        ]
+    }
+}

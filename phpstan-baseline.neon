@@ -1,0 +1,4015 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Access to an undefined property App\\Competition\\Commands\\AcceptMatchTimeCommand\:\:\$selectedTime\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^Access to property \$start_at on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^Call to method getCompetitorInMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^Call to method haveStartTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^Call to method isEnd\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^Call to method matchTimeConversations\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^Call to method save\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 3
+			path: app/Competition/Commands/AcceptMatchTimeCommand.php
+
+		-
+			message: '#^PHPDoc tag @var does not specify variable name\.$#'
+			identifier: varTag.noVariable
+			count: 1
+			path: app/Competition/Commands/CancelInviteCompetitionCommand.php
+
+		-
+			message: '#^Variable \$week_way might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Competition/Commands/DrawLeagueCompetitionCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/AddNewCommentCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/AnnouncementsCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/CommentsCommand.php
+
+		-
+			message: '#^Undefined variable\: \$competition$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Competition/Commands/Frontend/CommentsCommand.php
+
+		-
+			message: '#^Variable \$competition in PHPDoc tag @var does not match assigned variable \$comments\.$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: app/Competition/Commands/Frontend/CommentsCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/DeleteCommentCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/GalleryCommand.php
+
+		-
+			message: '#^Call to an undefined method App\\Competition\\Commands\\Frontend\\LogsCommand\:\:FinalTimeForMatchProcess\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/LogsCommand.php
+
+		-
+			message: '#^Call to an undefined method App\\Competition\\Commands\\Frontend\\LogsCommand\:\:setMatchConversionProcess\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/LogsCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/Frontend/LogsCommand.php
+
+		-
+			message: '#^Access to an undefined property App\\Competition\\Commands\\InviteUser\\InviteRequestValidator\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Competition/Commands/InviteUser/InviteRequestValidator.php
+
+		-
+			message: '#^Property App\\Competition\\Commands\\InviteUser\\InviteUnregisteredUserStrategy\:\:\$competition has unknown class App\\CompetitionCommands\\InviteUser\\Co as its type\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/InviteUser/InviteUnregisteredUserStrategy.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$participants with type App\\Models\\Participant is incompatible with native type Illuminate\\Database\\Eloquent\\Collection\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Competition/Commands/MakeGroupsCompetitionCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/MakeGroupsCompetitionCommand.php
+
+		-
+			message: '#^Method App\\Models\\Competition\\Competition\:\:currentStep\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Competition/Commands/NewStepCompetitionCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$request$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/NewStepCompetitionCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$user$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/NewStepCompetitionCommand.php
+
+		-
+			message: '#^Relation ''league_matches'' is not found in App\\Models\\Competition\\Leauge\\LeagueWeek model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Competition/Commands/NewStepCompetitionCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$request$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/RestrictCompetitionCommand.php
+
+		-
+			message: '#^Variable \$player in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Competition/Commands/RestrictCompetitionCommand.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$leagueWeeks\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$end_at on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$guest on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$guest_id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$guest_score on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$host on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$host_id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$host_score on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$start_at on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$status on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$third on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$winner on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 16
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method canSetResult\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method disputedResultProposal\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method getCompetitorInMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method getPlayerUserIDs\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method hasUserParticipation\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method has_guest\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method has_host\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method isEnd\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method pendingResultProposal\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method result\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method resultProposals\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method save\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Call to method winner\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 3
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Relation ''league_matches'' is not found in App\\Models\\Competition\\Leauge\\LeagueWeek model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Relation ''participants'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Variable \$type might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Competition/Commands/SetResultCompetitionCommand.php
+
+		-
+			message: '#^Access to property \$start_at on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Access to property \$status on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method allowSetTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method getCompetitorInMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method getMatchTimeConversation\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method getNameOfStep\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method getPlayerUserIDs\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method getUserRoleInMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method hasUserParticipation\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method matchTimeConversations\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Call to method save\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$competition$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 6
+			path: app/Competition/Commands/SetTimeMatchCommand.php
+
+		-
+			message: '#^Method App\\Models\\Competition\\Competition\:\:currentStep\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Competition/Commands/ShuffleCompetitionCommand.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$participants\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Competition/Commands/User/TournamentWithdrawalPolicyCommand.php
+
+		-
+			message: '#^Access to property \$host_id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Competition/Commands/User/TournamentWithdrawalPolicyCommand.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Competition/Commands/User/TournamentWithdrawalPolicyCommand.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$end_at\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Competition/Strategies/GroupBaseCompetitionStrategy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$group_name\.$#'
+			identifier: property.notFound
+			count: 5
+			path: app/Competition/Strategies/GroupBaseCompetitionStrategy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Competition/Strategies/GroupBaseCompetitionStrategy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$matches\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Competition/Strategies/GroupBaseCompetitionStrategy.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$participants\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Competition/Strategies/GroupBaseCompetitionStrategy.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:participants\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Competition/Strategies/GroupBaseCompetitionStrategy.php
+
+		-
+			message: '#^Variable \$groups on left side of \?\? is never defined\.$#'
+			identifier: nullCoalesce.variable
+			count: 2
+			path: app/Competition/Strategies/LeagueBaseCompetitionStrategy.php
+
+		-
+			message: '#^Relation ''allFrozenAssets'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Console/Commands/ReturnUnawardedPrizes.php
+
+		-
+			message: '#^Method App\\Console\\Commands\\SyncRoutesToTable\:\:handle\(\) should return int but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Console/Commands/SyncRoutesToTable.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$plans\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Console/Kernel.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Enums/StatisticsReports.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Medal\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Events/Competition/SetMedalEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Medal\:\:\$participant\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Events/Competition/SetMedalEvent.php
+
+		-
+			message: '#^Access to an undefined property App\\Events\\LikeTableCreateNewActionEvent\:\:\$likeable_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Events/LikeTableCreateNewActionEvent.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$user$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Events/Match/SetMatchResult.php
+
+		-
+			message: '#^Access to an undefined property App\\Events\\TicketNewMessageAdded\:\:\$announcement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Events/TicketNewMessageAdded.php
+
+		-
+			message: '#^Access to an undefined property App\\Events\\TicketNewMessageAdded\:\:\$notifyUser\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Events/TicketNewMessageAdded.php
+
+		-
+			message: '#^Access to an undefined property App\\Events\\TicketNewMessageAdded\:\:\$ticket\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Events/TicketNewMessageAdded.php
+
+		-
+			message: '#^Access to an undefined property App\\Events\\TicketSaved\:\:\$announcement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Events/TicketSaved.php
+
+		-
+			message: '#^Access to an undefined property App\\Events\\TicketSaved\:\:\$ticket\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Events/TicketSaved.php
+
+		-
+			message: '#^Class App\\Models\\Comment referenced with incorrect case\: App\\Models\\comment\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: app/Events/UserTaged.php
+
+		-
+			message: '#^Attribute class App\\Exceptions\\LanguageLevelTypeAware does not exist\.$#'
+			identifier: attribute.notFound
+			count: 4
+			path: app/Exceptions/OTPErrors.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Category\:\:\$depth\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Helpers.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Menu\:\:\$depth\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Helpers.php
+
+		-
+			message: '#^Relation ''blogPosts'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/BlogController.php
+
+		-
+			message: '#^Relation ''categories'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/BlogController.php
+
+		-
+			message: '#^Relation ''commentable'' is not found in App\\Models\\Comment model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/CommentController.php
+
+		-
+			message: '#^Relation ''reportable'' is not found in App\\Models\\ReportComment model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/CommentController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Comment model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/CommentController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ReportComment model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/CommentController.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\Game model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/CompetitionController.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/CompetitionController.php
+
+		-
+			message: '#^Relation ''gameData'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/CompetitionController.php
+
+		-
+			message: '#^Relation ''revisions'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/CompetitionController.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Http/Controllers/Admin/FinancialController.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\Order model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/FinancialController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\FrozenAssets model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/FinancialController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\WalletTransaction model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/FinancialController.php
+
+		-
+			message: '#^Relation ''categories'' is not found in App\\Models\\Game model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/GameController.php
+
+		-
+			message: '#^Relation ''games'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/GameController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Order\:\:\$fee\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/HomeController.php
+
+		-
+			message: '#^Relation ''cards'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/HomeController.php
+
+		-
+			message: '#^Relation ''identity'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/HomeController.php
+
+		-
+			message: '#^Relation ''reportable'' is not found in App\\Models\\ReportComment model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/HomeController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\FrozenAssets model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/HomeController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\ReportComment model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/HomeController.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Controllers\\Admin\\IdentifyController\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/IdentifyController.php
+
+		-
+			message: '#^Relation ''cards'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/IdentifyController.php
+
+		-
+			message: '#^Relation ''identity'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Admin/IdentifyController.php
+
+		-
+			message: '#^Anonymous function has an unused use \$themeOptions\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Http/Controllers/Admin/ThemeOptions.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Ticket\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Ticket\>\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/TicketController.php
+
+		-
+			message: '#^Relation ''categories'' is not found in App\\Models\\Ticket model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Admin/TicketController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Ticket model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Admin/TicketController.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Controllers\\Admin\\UserController\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Access to an undefined property Hekmatinasser\\Verta\\Facades\\Verta\:\:\$year\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Call to protected method identity\(\) of class Illuminate\\Support\\Collection\<int,App\\Models\\User\>\.$#'
+			identifier: method.protected
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Relation ''meta'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Relation ''profileGames'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Static method Hekmatinasser\\Jalali\\Jalali\:\:createJalali\(\) invoked with 3 parameters, 6\-7 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Undefined variable\: \$isVIP$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Http/Controllers/Admin/UserController.php
+
+		-
+			message: '#^Undefined variable\: \$request$#'
+			identifier: variable.undefined
+			count: 4
+			path: app/Http/Controllers/Auth/ForgotPasswordController.php
+
+		-
+			message: '#^Undefined variable\: \$token$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Http/Controllers/Auth/ForgotPasswordController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Medal\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dashboard/AwardsController.php
+
+		-
+			message: '#^Call to an undefined static method Hekmatinasser\\Verta\\Verta\:\:getGregorian\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 2
+			path: app/Http/Controllers/Dashboard/AwardsController.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\Medal model\.$#'
+			identifier: larastan.relationExistence
+			count: 5
+			path: app/Http/Controllers/Dashboard/AwardsController.php
+
+		-
+			message: '#^Relation ''gameAw'' is not found in App\\Models\\Medal model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/AwardsController.php
+
+		-
+			message: '#^Relation ''participant'' is not found in App\\Models\\Medal model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Dashboard/AwardsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$participants\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dashboard/CompetitionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Competition\\Competition\>\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/CompetitionController.php
+
+		-
+			message: '#^PHPDoc tag @var has invalid value \(\)\: Unexpected token "\\n     \* ", expected type at offset 15 on line 2$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: app/Http/Controllers/Dashboard/CompetitionController.php
+
+		-
+			message: '#^Relation ''allFrozenAssets'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/CompetitionController.php
+
+		-
+			message: '#^Relation ''competitionAdmins'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/CompetitionController.php
+
+		-
+			message: '#^Relation ''consoles'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/CompetitionController.php
+
+		-
+			message: '#^Variable \$participants in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/CompetitionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompetitionDiscountCode\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Dashboard/CompetitionCouponController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$subject\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:avatar\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:canManage\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayNameWithLink\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayNameWithlink\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:game\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:is_owner\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:messages\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:result\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:url\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Variable \$competition in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Variable \$matchable in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Variable \$senderData in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Variable \$ticket in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/ComplaintController.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/FollowingController.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\Tweet model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/FollowingController.php
+
+		-
+			message: '#^Relation ''views'' is not found in App\\Models\\Tweet model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/FollowingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Medal\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 6
+			path: app/Http/Controllers/Dashboard/HeadToHeadController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/HeadToHeadController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/HeadToHeadController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:displayName\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/HeadToHeadController.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\Medal model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/HeadToHeadController.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/HeadToHeadController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Tweet\>\:\:\$views_count\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/HomeController.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/HomeController.php
+
+		-
+			message: '#^Relation ''to_user'' is not found in App\\Models\\Tweet model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/HomeController.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Tweet model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/HomeController.php
+
+		-
+			message: '#^Relation ''views'' is not found in App\\Models\\Tweet model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Dashboard/HomeController.php
+
+		-
+			message: '#^Access to property \$competition on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Access to property \$status on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Call to method competition\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Call to method getEndTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Call to method getMatchTypeID\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Call to method getNameOfStep\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Call to method latestComplaint\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Call to method result\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Call to method status\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Variable \$setComplaintBtn on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Variable \$setMatchResultBtn on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Variable \$setMatchTimeBtn on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Http/Controllers/Dashboard/MatchesController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompetitionAdmin\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/NotificationController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompetitionAdmin\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\CompetitionAdmin\>\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/NotificationController.php
+
+		-
+			message: '#^Class App\\Notifications\\CompetitionAnnouncements not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/NotificationController.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\CompetitionAdmin model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/NotificationController.php
+
+		-
+			message: '#^Relation ''inviter'' is not found in App\\Models\\CompetitionAdmin model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/NotificationController.php
+
+		-
+			message: '#^Anonymous function has an unused use \$orderService\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Http/Controllers/Dashboard/PaymentsController.php
+
+		-
+			message: '#^Called ''count'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 2
+			path: app/Http/Controllers/Dashboard/PaymentsController.php
+
+		-
+			message: '#^Variable \$sessionData in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 2
+			path: app/Http/Controllers/Dashboard/PaymentsController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$profileGames\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/Dashboard/SettingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Ticket\:\:\$categories\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Call to method canUserComplain\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Call to method complaintDeadlinePassed\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Call to method getCompetitorInMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Call to method isPlayerOfMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Call to static method complaintCloseMinutes\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Relation ''children'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Dashboard/TicketController.php
+
+		-
+			message: '#^Relation ''participant'' is not found in App\\Models\\Medal model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/Dashboard/UserProfileController.php
+
+		-
+			message: '#^Variable \$sendGiftModalRoute on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: app/Http/Controllers/Dashboard/WalletController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BlogPost\:\:\$categories\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BlogPost\:\:\$tags\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Relation ''blogPosts'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Relation ''categories'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Relation ''comments'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Relation ''relatedGames'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Relation ''tags'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Frontend/BlogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$likes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/CompetitionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$max_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/CompetitionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$min_price\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/CompetitionController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:views\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/CompetitionController.php
+
+		-
+			message: '#^PHPDoc tag @var for property App\\Http\\Controllers\\Frontend\\CompetitionController\:\:\$competitionService with type mixed is not subtype of native type App\\Services\\CompetitionService\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Controllers/Frontend/CompetitionController.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Frontend/HomeController.php
+
+		-
+			message: '#^Relation ''participants'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Frontend/HomeController.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 4
+			path: app/Http/Controllers/Frontend/ModeratorController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Tweet\>\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/ProfileController.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:views\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/Frontend/ProfileController.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Http/Controllers/Frontend/ProfileController.php
+
+		-
+			message: '#^Relation ''participant'' is not found in App\\Models\\Medal model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Frontend/ProfileController.php
+
+		-
+			message: '#^Class Illuminate\\Http\\Request referenced with incorrect case\: Illuminate\\Http\\request\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: app/Http/Controllers/Frontend/SearchController.php
+
+		-
+			message: '#^Relation ''gameRelation'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/Frontend/SearchController.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\Participant model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Http/Controllers/OnboardingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BlogPost\:\:\$categories\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BlogPost\:\:\$tags\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Call to an undefined method App\\Http\\Controllers\\Api\\BlogController\:\:loadPageWithFilters\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Relation ''blogPosts'' is not found in App\\Models\\Category model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Relation ''categories'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Relation ''comments'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Relation ''tags'' is not found in App\\Models\\BlogPost model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/BlogController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Chat\:\:\$creator_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Chat\:\:\$receiver_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$contentType\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$created_at\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$message\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$seen\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^Class Illuminate\\Http\\Request referenced with incorrect case\: Illuminate\\Http\\request\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: app/Http/Controllers/api/ChatController.php
+
+		-
+			message: '#^PHPDoc tag @var for property App\\Http\\Controllers\\api\\CompetitionController\:\:\$competitionService with type mixed is not subtype of native type App\\Services\\CompetitionService\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: app/Http/Controllers/api/CompetitionController.php
+
+		-
+			message: '#^Relation ''consoles'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/CompetitionController.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/CompetitionRatingController.php
+
+		-
+			message: '#^Relation ''participants'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Http/Controllers/api/CompetitionRatingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$likes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/Dashboard/CompetitionController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$country\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Controllers/api/Dashboard/SettingController.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$profileGames\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Http/Controllers/api/Dashboard/SettingController.php
+
+		-
+			message: '#^Function option not found\.$#'
+			identifier: function.notFound
+			count: 8
+			path: app/Http/Controllers/api/Dashboard/SettingController.php
+
+		-
+			message: '#^Function competitionLevelCalculation not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: app/Http/Controllers/api/GameController.php
+
+		-
+			message: '#^Method App\\Http\\Middleware\\Authenticate\:\:redirectTo\(\) should return string\|null but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Http/Middleware/Authenticate.php
+
+		-
+			message: '#^Call to an undefined method Tymon\\JWTAuth\\Contracts\\JWTSubject\:\:isFullyBlocked\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Middleware/JwtMiddleware.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Contracts\\Validation\\Validator\:\:messages\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Http/Requests/Dashboard/ComplaintListRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$displayName\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$fname\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$lname\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Access to an undefined property App\\Http\\Resources\\AuthenticatedUserResource\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Http/Resources/AuthenticatedUserResource.php
+
+		-
+			message: '#^Method Carbon\\Carbon\:\:subDay\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Jobs/SendInactiveUserNotificationJob.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$inactive\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/ActiveUserAfterLogin.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$event with type object is not subtype of native type Illuminate\\Auth\\Events\\Login\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Listeners/ActiveUserAfterLogin.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$participantsWithUser\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/Competition/AnnouncementCompetitionListener.php
+
+		-
+			message: '#^Method App\\Listeners\\Competition\\HandleCompetitionUpdateNotification\:\:notifyFollowers\(\) invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Listeners/Competition/HandleCompetitionUpdateNotification.php
+
+		-
+			message: '#^Method App\\Listeners\\Competition\\HandleCompetitionUpdateNotification\:\:notifyParticipants\(\) invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Listeners/Competition/HandleCompetitionUpdateNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Events\\LikeTableCreateNewActionEvent\:\:\$likeable_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Listeners/LikeTableListener.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\:\:\$to_user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/LikeTableListener.php
+
+		-
+			message: '#^Method App\\Models\\Competition\\Competition\:\:currentStep\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Listeners/Match/CreateEliminationMatch.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$event with type App\\Events\\Competition\\CompetitionSaved is incompatible with native type App\\Events\\CreateEliminationMatches\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Listeners/Match/CreateEliminationMatch.php
+
+		-
+			message: '#^Variable \$competition in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Listeners/Match/CreateEliminationMatch.php
+
+		-
+			message: '#^Variable \$competition in PHPDoc tag @var does not match assigned variable \$participants\.$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: app/Listeners/Match/CreateEliminationMatch.php
+
+		-
+			message: '#^Variable \$participant in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Listeners/Match/CreateEliminationMatch.php
+
+		-
+			message: '#^Variable \$guestUser might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Listeners/Match/SendNotificationAndSelCompetitionLogToParticipants.php
+
+		-
+			message: '#^Variable \$hostUser might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Listeners/Match/SendNotificationAndSelCompetitionLogToParticipants.php
+
+		-
+			message: '#^Call to method update\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Listeners/Match/UpdateFinalTimeForMatch.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$event with type App\\Events\\Competition\\CompetitionSaved is incompatible with native type App\\Events\\Match\\MatchTimeConversationStatusUpdatedToAccept\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Listeners/Match/UpdateFinalTimeForMatch.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$matchable has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Listeners/Match/UpdateFinalTimeForMatch.php
+
+		-
+			message: '#^Variable \$text might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Listeners/SendNotif.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\:\:\$to_user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/TweetTagedSendNotif.php
+
+		-
+			message: '#^Variable \$tweet in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Listeners/TweetTagedSendNotif.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Ticket\:\:\$complatint\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Listeners/User/TicketUpdateListener.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Activity\:\:\$commentable_type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Activity.php
+
+		-
+			message: '#^Class App\\Models\\Tweet referenced with incorrect case\: App\\Models\\tweet\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: app/Models/Activity.php
+
+		-
+			message: '#^Class App\\Models\\User referenced with incorrect case\: App\\Models\\user\.$#'
+			identifier: class.nameCase
+			count: 2
+			path: app/Models/Activity.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\BlogPost\:\:\$categories\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/BlogPost.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Comment\:\:\$commentable\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Comment.php
+
+		-
+			message: '#^Anonymous function has an unused use \$competition\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Anonymous function has an unused use \$usersMorph\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isVIP\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Relation ''competitionGroup'' is not found in App\\Models\\Competition\\Grouping\\GroupMatch model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Relation ''leagueWeeks'' is not found in App\\Models\\Competition\\Leauge\\LeagueMatch model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Relation ''participants'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Participant model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Variable \$ranksAreSet might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: app/Models/Competition/Competition.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$LeagueWeeks\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$competitionGroup\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$group_competition_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$guest\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$host\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$league_weeks_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$matchTimeConversations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$participant\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Relation ''participant'' is not found in App\\Models\\Participant model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Models/Competition/Elimination/Matches.php
+
+		-
+			message: '#^Relation ''user'' is not found in App\\Models\\Participant model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Competition/Grouping/CompetitionGroup.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$LeagueWeeks\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$competitionGroup\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$guest\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$host\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$is_third_place\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$league_weeks_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$matchTimeConversations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$participant\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$step\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Relation ''participant'' is not found in App\\Models\\Participant model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Models/Competition/Grouping/GroupMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$LeagueWeeks\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$competitionGroup\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$group_competition_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$guest\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$host\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$is_third_place\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$leagueWeeks\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$matchTimeConversations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$participant\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$step\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$start_at\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Relation ''participant'' is not found in App\\Models\\Participant model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Models/Competition/Leauge/LeagueMatch.php
+
+		-
+			message: '#^Access to undefined constant App\\Models\\Enums\\OrderStatus\:\:FAILED\.$#'
+			identifier: classConstant.notFound
+			count: 5
+			path: app/Models/Enums/OrderStatus.php
+
+		-
+			message: '#^Relation ''meta'' is not found in App\\Models\\User model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Game.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 9
+			path: app/Models/Participant.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$participant\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Models/Participant.php
+
+		-
+			message: '#^Call to method IsCountableWinne\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Models/Participant.php
+
+		-
+			message: '#^Call to method winner\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Models/Participant.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Models/Participant.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Ticket\:\:\$complatint\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Ticket.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\:\:\$action_for_wall\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Tweet.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\:\:\$replies\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Tweet.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\:\:\$repostOf\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Tweet.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Tweet\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/Tweet.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\Tweet model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/Tweet.php
+
+		-
+			message: '#^Call to an undefined method App\\Models\\Unregistered\:\:competitions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Unregistered.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$profileGames\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Class App\\Models\\Checkout not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Relation ''complaints'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\Admin\\IdentifyRequestAcceptedNotification\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/Admin/IdentifyRequestAcceptedNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/Admin/IdentifyRequestAcceptedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\Admin\\WithdrawRequest\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/Admin/WithdrawRequest.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/Admin/WithdrawRequest.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Comment\:\:\$commentable\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/BlogCommentInteraction.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Comment\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/BlogCommentInteraction.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Notifications\\Notification\:\:toLog\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Notifications/Channels/LogChannel.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\Channels\\SmsChannel\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/Channels/SmsChannel.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Notifications\\Notification\:\:AfterSendMessageProcess\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Notifications/Channels/SmsChannel.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Notifications\\Notification\:\:toSms\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Notifications/Channels/SmsChannel.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/Channels/SmsChannel.php
+
+		-
+			message: '#^Call to method getNameOfStep\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/MatchResultAnswered.php
+
+		-
+			message: '#^Parameter \$match of method App\\Notifications\\Match\\MatchResultAnswered\:\:__construct\(\) has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: parameter.trait
+			count: 1
+			path: app/Notifications/Match/MatchResultAnswered.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/MatchResultProposed.php
+
+		-
+			message: '#^Call to method getMatchTypeID\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/MatchResultProposed.php
+
+		-
+			message: '#^Call to method getNameOfStep\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/MatchResultProposed.php
+
+		-
+			message: '#^Call to method has_guest\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/MatchResultProposed.php
+
+		-
+			message: '#^Call to method has_host\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/MatchResultProposed.php
+
+		-
+			message: '#^Parameter \$match of method App\\Notifications\\Match\\MatchResultProposed\:\:__construct\(\) has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: parameter.trait
+			count: 1
+			path: app/Notifications/Match/MatchResultProposed.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/Match/MatchTimeSet.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Notifications/Match/MatchTimeSet.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$matchable has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Notifications/Match/MatchTimeSet.php
+
+		-
+			message: '#^Variable \$matchable in PHPDoc tag @var does not match assigned variable \$matchLink\.$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: app/Notifications/Match/MatchTimeSet.php
+
+		-
+			message: '#^Access to property \$guest on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^Access to property \$host on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^Call to method getNameOfStep\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^Call to method has_guest\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^Call to method has_host\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^Constructor of class App\\Notifications\\Match\\SetMatchStartTimeByOwnerNotification has an unused parameter \$matchTimeConversation\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^PHPDoc tag @var with type App\\Models\\MatchTimeConversation is not subtype of native type Illuminate\\Database\\Eloquent\\Collection\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: app/Notifications/Match/SetMatchStartTimeByOwnerNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/Match/SetResultCompetitionNotification.php
+
+		-
+			message: '#^Constructor of class App\\Notifications\\NewTweetProfileFlowers has an unused parameter \$userProfile\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: app/Notifications/NewTweetProfileFlowers.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/SetMatchStartTimeByCompetitor.php
+
+		-
+			message: '#^Call to method getMatchLink\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/SetMatchStartTimeByCompetitor.php
+
+		-
+			message: '#^Call to method getMatchTypeID\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/SetMatchStartTimeByCompetitor.php
+
+		-
+			message: '#^Call to method getNameOfStep\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Notifications/SetMatchStartTimeByCompetitor.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Notifications/SetMatchStartTimeByCompetitor.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Notifications/SetMatchStartTimeByCompetitor.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\User\\FAQChangedNotification\:\:\$original\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/User/FAQChangedNotification.php
+
+		-
+			message: '#^Constructor of class App\\Notifications\\User\\LikeDislikeNotifications has an unused parameter \$Tweet\.$#'
+			identifier: constructor.unusedParameter
+			count: 1
+			path: app/Notifications/User/LikeDislikeNotifications.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\User\\TicketChangedNotification\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/User/TicketChangedNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/User/TicketChangedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\User\\UserIdentifiedNotification\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/User/UserIdentifiedNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/User/UserIdentifiedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\WithdrawFailed\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/WithdrawFailed.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/WithdrawFailed.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\WithdrawSuccess\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/WithdrawSuccess.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/WithdrawSuccess.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompetitionAdmin\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/competition/CompetitionAdminInvitedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompetitionAdmin\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/competition/CompetitionAdminRespondedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompetitionAdmin\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/competition/CompetitionAdminRespondedNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/competition/CompetitionAnnouncements.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/competition/CompetitionApprovalNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/competition/CompetitionChangedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\competition\\RegisteredCompetitionNotification\:\:\$invite_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/competition/RegisteredCompetitionNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/competition/RegisteredCompetitionNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\competition\\WithdrawCompetitionNotification\:\:\$invite_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/competition/WithdrawCompetitionNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/competition/WithdrawCompetitionNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\ticket\\MessageAddedNotification\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ticket/MessageAddedNotification.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/ticket/MessageAddedNotification.php
+
+		-
+			message: '#^Access to an undefined property App\\Notifications\\ticket\\TicketSavedAnnouncement\:\:\$competition\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Notifications/ticket/TicketSavedAnnouncement.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$notifiable$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Notifications/ticket/TicketSavedAnnouncement.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Comment\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Observers/CommentObserver.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\CompetitionAdmin\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Observers/CompetitionAdminObserver.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Meta\:\:\$metable\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Observers/CompetitionMetaObserver.php
+
+		-
+			message: '#^Class App\\Models\\Like referenced with incorrect case\: App\\Models\\like\.$#'
+			identifier: class.nameCase
+			count: 11
+			path: app/Observers/LikeablesObserver.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$matches$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Observers/MatchesObserver.php
+
+		-
+			message: '#^Variable \$competition in PHPDoc tag @var does not exist\.$#'
+			identifier: varTag.variableNotFound
+			count: 1
+			path: app/Observers/ParticipateObserver.php
+
+		-
+			message: '#^Variable \$currentUser in PHPDoc tag @var does not match assigned variable \$toID\.$#'
+			identifier: varTag.differentVariable
+			count: 1
+			path: app/Observers/TweetObserver.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$card with type App\\Models\\Card is incompatible with native type App\\Models\\User\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/Observers/UserObserver.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$card$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Observers/UserObserver.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$walletTransaction$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Observers/WalletTransactionObserver.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Foundation\\Application\:\:\$request\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^PHPDoc tag @var above a method has no effect\.$#'
+			identifier: varTag.misplaced
+			count: 1
+			path: app/Providers/RouteServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Contracts\\Auth\\Authenticatable\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: app/Providers/ViewComposerServiceProvider.php
+
+		-
+			message: '#^Access to an undefined property App\\Rules\\CheckDisplayName\:\:\$current_user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Rules/CheckDisplayName.php
+
+		-
+			message: '#^Called ''pluck'' on Laravel collection, but could have been retrieved as a query\.$#'
+			identifier: larastan.noUnnecessaryCollectionCall
+			count: 1
+			path: app/Rules/Filtering.php
+
+		-
+			message: '#^Call to method getWhenMatchMustFinished\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Rules/TimeStamps/MatchTimeBeforeEndTime.php
+
+		-
+			message: '#^Call to method isPastDeadline\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Rules/TimeStamps/MatchTimeBeforeEndTime.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Rules/TimeStamps/MatchTimeBeforeEndTime.php
+
+		-
+			message: '#^Method App\\Rules\\ValidateAdminDicounts\:\:passes\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Rules/ValidateAdminDicounts.php
+
+		-
+			message: '#^Method App\\Rules\\api\\isLikeable\:\:passes\(\) should return bool but return statement is missing\.$#'
+			identifier: return.missing
+			count: 1
+			path: app/Rules/api/isLikeable.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ACL/ACLService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$type\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/ACL/ACLService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:removeRole\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ACL/ACLService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:roles\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/ACL/ACLService.php
+
+		-
+			message: '#^Relation ''privilege'' is not found in App\\Models\\ACL\\Permission model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/ACL/ACLService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\User\:\:\$profileGames\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Competition/TicketPurchaseGuard.php
+
+		-
+			message: '#^Static method App\\Enums\\CompetitionLogStatus\:\:generateStartTimeChangeText\(\) invoked with 3 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Services/CompetitionLogger.php
+
+		-
+			message: '#^Anonymous function has an unused use \$user\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Services/CompetitionService.php
+
+		-
+			message: '#^Call to an undefined method App\\Competition\\abstracts\\BaseCompetitionStrategy\:\:renderBracketView\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/CompetitionService.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Complaint/ComplaintService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Complaint/ComplaintService.php
+
+		-
+			message: '#^Call to method canUserComplain\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Complaint/ComplaintService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Services/Complaint/ComplaintService.php
+
+		-
+			message: '#^Relation ''competitions'' is not found in App\\Models\\Discount model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/DiscountService.php
+
+		-
+			message: '#^Relation ''earnable'' is not found in App\\Models\\SiteEarn model\.$#'
+			identifier: larastan.relationExistence
+			count: 3
+			path: app/Services/IncomeService.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Access to property \$start_at on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method allowSetTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method canSetResult\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method getCurrentUserParticipantID\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method getMatchTimeConversation\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method getMatchTimeConversationActionState\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method getMatchTypeID\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method getPlayerUserIDs\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Call to method haveStartTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 3
+			path: app/Services/Match/ButtonRenderer.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MatchResultProposal\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Match/MatchDeadlineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Match\\MatchDeadlineService\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Match/MatchDeadlineService.php
+
+		-
+			message: '#^Call to method getEndTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/MatchDeadlineService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 1
+			path: app/Services/Match/MatchDeadlineService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$leagueWeeks\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\MatchResultProposal\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Match\\MatchResponseService\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to property \$competition on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to property \$competition_id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to property \$guest on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to property \$host on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to property \$host_id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 8
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Competition\\Competition\>\:\:active\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method canSetResult\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method competition\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 6
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method disputedResultProposal\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method getCompetitorInMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method getEndTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method getMatchTimeConversation\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method getMatchTypeID\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 7
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method getNameOfStep\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method has_guest\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method has_host\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method haveStartTime\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 3
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method isEnd\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method isPastDeadline\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 2
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method isPlayerOfMatch\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method matchTimeConversations\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Call to method pendingResultProposal\(\) on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: class.notFound
+			count: 5
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
+			identifier: varTag.trait
+			count: 15
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Relation ''competitionAdmins'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Relation ''league_matches'' is not found in App\\Models\\Competition\\Leauge\\LeagueWeek model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Relation ''resultProposals'' is not found in App\\Models\\Competition\\Grouping\\GroupMatch model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Match/MatchResponseService.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Match\\MatchService\:\:\$user\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Match/MatchService.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$sms_port$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Services/OTPService.php
+
+		-
+			message: '#^Method App\\Services\\DiscountService\:\:getDiscountData\(\) invoked with 3 parameters, 2 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Services/OrderService.php
+
+		-
+			message: '#^Variable \$result might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Services/OrderService.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Payment\\BasePaymentStrategy\:\:\$defaultDriver\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Payment/BasePaymentStrategy.php
+
+		-
+			message: '#^PHPDoc tag @return with type mixed is not subtype of native type Shetabit\\Multipay\\Contracts\\ReceiptInterface\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: app/Services/Payment/Drivers/Idpay.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Payment\\PaymentDTO\:\:\$color\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Payment/PaymentDTO.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Payment\\PaymentDTO\:\:\$discount\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Payment/PaymentDTO.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Payment\\PaymentDTO\:\:\$titleLink\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Payment/PaymentDTO.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Payment\\PaymentDTO\:\:\$user_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Payment/PaymentDTO.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Payment\\PaymentDTO\:\:\$walletBalance\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/Payment/PaymentDTO.php
+
+		-
+			message: '#^Method App\\Models\\WalletTransaction\:\:getWalletBalanceLog\(\) invoked with 1 parameter, 0 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Services/Payment/PaymentDTO.php
+
+		-
+			message: '#^Variable \$retryChances in empty\(\) always exists and is not falsy\.$#'
+			identifier: empty.variable
+			count: 1
+			path: app/Services/RetryChancesManager.php
+
+		-
+			message: '#^Binary operation "/" between string and 100 results in an error\.$#'
+			identifier: binaryOp.invalid
+			count: 1
+			path: app/Services/SMSService.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$lastMessageCost$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Services/SMSService.php
+
+		-
+			message: '#^Call to an undefined static method App\\Models\\SiteEarn\:\:creat\(\)\.$#'
+			identifier: staticMethod.notFound
+			count: 1
+			path: app/Services/SiteEarnService.php
+
+		-
+			message: '#^Access to property \$created_at on an unknown class App\\Services\\SocialContent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Access to property \$id on an unknown class App\\Services\\SocialContent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Access to property \$image_url on an unknown class App\\Services\\SocialContent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Access to property \$updated_at on an unknown class App\\Services\\SocialContent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Access to property \$video_url on an unknown class App\\Services\\SocialContent\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Call to an undefined method App\\Services\\SitemapService\:\:socialQuery\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Method Spatie\\Sitemap\\Tags\\Url\:\:addVideo\(\) invoked with 1 parameter, 3\-9 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Parameter \$s of anonymous function has invalid type App\\Services\\SocialContent\.$#'
+			identifier: class.notFound
+			count: 4
+			path: app/Services/SitemapService.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\UserReport\\DTO\\UserReportDTO\:\:\$reporterId\.$#'
+			identifier: property.notFound
+			count: 4
+			path: app/Services/UserReport/Command/UserReportCommandService.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\UserReport\\DTO\\UserReportDTO\:\:\$reporterId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/UserReport/DTO/UserReportDTO.php
+
+		-
+			message: '#^Call to method toCarbon\(\) on an unknown class App\\Services\\UserReport\\Repository\\Jalalian\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserReport/Repository/UserReportRepository.php
+
+		-
+			message: '#^Instantiated class App\\Services\\UserReport\\Repository\\Jalalian not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/UserReport/Repository/UserReportRepository.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\UserReport\\UserReportDTO\:\:\$reporterId\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Services/UserReport/UserReportDTO.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Vip\\CompetitionVIPFeatures\:\:\$currentMonthCompetitionCount\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Vip/CompetitionVIPFeatures.php
+
+		-
+			message: '#^Access to an undefined property App\\Services\\Vip\\CompetitionVIPFeatures\:\:\$maxCompetitions\.$#'
+			identifier: property.notFound
+			count: 2
+			path: app/Services/Vip/CompetitionVIPFeatures.php
+
+		-
+			message: '#^Call to static method where\(\) on an unknown class App\\Services\\Vip\\DiscountCode\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/Services/Vip/DiscountCodeService.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\CompetitionDiscountCode model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Vip/DiscountCodeService.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\CompetitionDiscountCode model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: app/Services/Vip/DiscountCodeVIPService.php
+
+		-
+			message: '#^PHPDoc tag @method for method App\\UniversalRanking\\Facades\\UniversalRanking\:\:processMatch\(\) parameter \#1 \$match contains unknown class Saadat\\UniversalRanking\\Match\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/UniversalRanking/Facades/UniversalRanking.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Competition\\Competition\:\:\$matches\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/View/Components/TournamentAwardTab.php
+
+		-
+			message: '#^Call to method links\(\) on an unknown class App\\View\\Components\\blog\\LengthAwarePaginator\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/View/Components/blog/itemList.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$posts with type Illuminate\\Pagination\\LengthAwarePaginator is not subtype of native type App\\View\\Components\\blog\\LengthAwarePaginator\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: app/View/Components/blog/itemList.php
+
+		-
+			message: '#^Parameter \$posts of method App\\View\\Components\\blog\\itemList\:\:__construct\(\) has invalid type App\\View\\Components\\blog\\LengthAwarePaginator\.$#'
+			identifier: class.notFound
+			count: 1
+			path: app/View/Components/blog/itemList.php
+
+		-
+			message: '#^Class Shetabit\\Multipay\\Drivers\\Payir\\Payir not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: config/payment.php
+
+		-
+			message: '#^Class Shetabit\\Multipay\\Drivers\\Walleta\\Walleta not found\.$#'
+			identifier: class.notFound
+			count: 1
+			path: config/payment.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2014_10_12_100000_create_password_resets_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2014_10_12_100000_create_password_resets_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2019_08_19_000000_create_failed_jobs_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2019_08_19_000000_create_failed_jobs_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_20_071804_countries.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_20_071804_countries.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_20_071835_provinces.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_20_071835_provinces.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_20_071843_cities.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_20_071843_cities.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_074429_users.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_074429_users.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_083114_meta.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_083114_meta.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_084429_unregistered_users.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_084429_unregistered_users.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_101148_games.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_101148_games.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_102013_categories.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_102013_categories.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_102014_categorizables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_102014_categorizables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_124900_events.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_124900_events.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_125000_competitions.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_125000_competitions.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_125010_participants.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_125010_participants.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_140000_orders.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_22_140000_orders.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_23_034121_orderables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_23_034121_orderables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_23_044627_tickets.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_23_044627_tickets.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_23_052736_ticket_messages.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_23_052736_ticket_messages.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_100146_clans.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_100146_clans.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_103545_frozen_assets.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_103545_frozen_assets.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_105304_email_feed.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_105304_email_feed.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_112957_pages.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_05_30_112957_pages.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_06_01_101926_options.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_06_01_101926_options.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_06_13_093144_chart_data.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_06_13_093144_chart_data.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_07_15_053611_tags.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_07_15_053611_tags.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_07_17_050840_taggables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_07_17_050840_taggables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_07_31_135626_chats.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_07_31_135626_chats.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_074855_blog_posts.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_074855_blog_posts.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_074877_blog_postables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_074877_blog_postables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_075041_tweets.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_075041_tweets.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_114300_comments.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_114300_comments.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_114556_commentables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_08_29_114556_commentables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_08_120251_lists.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_08_120251_lists.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_13_105303_faq.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_13_105303_faq.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_16_111409_consoles.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_16_111409_consoles.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_16_111422_consoleables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_09_16_111422_consoleables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_10_30_065527_shortlinks.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_10_30_065527_shortlinks.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_10_30_123800_create_visits_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_10_30_123800_create_visits_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_11_01_080224_create_notifications_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_11_01_080224_create_notifications_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_11_02_085114_likeables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_11_02_085114_likeables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_11_16_063703_rules.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_11_16_063703_rules.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_12_07_085954_matches.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2021_12_07_085954_matches.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_02_13_093157_invites.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_02_13_093157_invites.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_03_28_095357_media.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_03_28_095357_media.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_07_145116_chatables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_07_145116_chatables.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_08_151842_medals.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_08_151842_medals.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_15_150935_updated_orders_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_15_150935_updated_orders_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_15_152610_create_plans_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_15_152610_create_plans_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_21_155745_financials.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_21_155745_financials.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_23_062300_messages.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_23_062300_messages.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_26_113755_create_blocks_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_26_113755_create_blocks_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_30_143923_create_bad_words_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_05_30_143923_create_bad_words_table.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_06_11_034637_cards.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_06_11_034637_cards.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 53 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_06_11_034806_identity.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2022_06_11_034806_identity.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(//\$table\-\>foreign\)\: Unexpected token "//\$table\-\>foreign", expected type at offset 57 on line 4$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: database/migrations/2023_11_01_060539_edit_blog_posts.php
+
+		-
+			message: '#^Call to static method create\(\) on an unknown class App\\Models\\Cat\.$#'
+			identifier: class.notFound
+			count: 3
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Call to static method create\(\) on an unknown class App\\Models\\Movie\.$#'
+			identifier: class.notFound
+			count: 2
+			path: database/seeders/DatabaseSeeder.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 3
+			path: database/seeders/NotificationsDemoSeeder.php
+
+		-
+			message: '#^Class App\\Http\\Controllers\\Api\\BlogController referenced with incorrect case\: App\\Http\\Controllers\\api\\BlogController\.$#'
+			identifier: class.nameCase
+			count: 1
+			path: routes/api.php
+
+		-
+			message: '#^Relation ''competition'' is not found in App\\Models\\Participant model\.$#'
+			identifier: larastan.relationExistence
+			count: 1
+			path: routes/web.php
+
+		-
+			message: '#^Relation ''likes'' is not found in App\\Models\\Competition\\Competition model\.$#'
+			identifier: larastan.relationExistence
+			count: 2
+			path: routes/web.php

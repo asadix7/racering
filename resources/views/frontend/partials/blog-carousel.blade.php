@@ -3,7 +3,7 @@
     <div class="container">
         <h2 class="blog__carousel-title">تازه‌ترین‌ها</h2>
         <div class="blog__carousel-wrap">
-            <div class="swiper-container blog-carousel-swiper">
+            <div class="swiper swiper-container blog-carousel-swiper">
                 <div class="swiper-wrapper">
                     @foreach($latestPosts as $post)
                         <div class="swiper-slide">

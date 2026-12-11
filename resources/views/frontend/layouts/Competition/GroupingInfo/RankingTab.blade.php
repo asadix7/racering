@@ -238,7 +238,7 @@
                     <td class="num-oflosses-tbl">{{$participant['participant']->countLoses()}}</td>
                     <td class="num-of-draws-tbl">{{$participant['participant']->countDraws()}}</td>
                     <td class="goal-diff-tbl">{{ $goalDiff > 0 ? '+' . $goalDiff : $goalDiff }}</td>
-                    <td><span class="prize-money-tbl">{!! $overallPrize !== 0 ? $overallPrize." <em>تومان</em>" : "<em>ندارد</em>" !!}</span></td>
+                    <td><span class="prize-money-tbl">{!! !$competition->isFinished() ? "<em>-</em>" : ($overallPrize !== 0 ? $overallPrize." <em>تومان</em>" : "<em>ندارد</em>") !!}</span></td>
                     <td class="earn-points-tbl">
                         <div class="points-badge">
                             <span class="coin-value">{{ number_format($participant['points']) }}</span>
@@ -351,7 +351,7 @@
                         <td class="num-oflosses-tbl">{{$participant->countGroupingLoses()}}</td>
                         <td class="num-of-draws-tbl">{{$participant->countGroupingDraws()}}</td>
                         <td class="goal-diff-tbl">{{ $goalDifference > 0 ? '+' . $goalDifference : $goalDifference }}</td>
-                        <td><span class="prize-money-tbl">{!! ($prize = isset($overallPositions[$participant->id]) ? (int) data_get($rankingPrizes, $overallPositions[$participant->id].'.amount', 0) : 0) !== 0 ? $prize." <em>تومان</em>" : "<em>ندارد</em>" !!}</span></td>
+                        <td><span class="prize-money-tbl">{!! !$competition->isFinished() ? "<em>-</em>" : (($prize = isset($overallPositions[$participant->id]) ? (int) data_get($rankingPrizes, $overallPositions[$participant->id].'.amount', 0) : 0) !== 0 ? $prize." <em>تومان</em>" : "<em>ندارد</em>") !!}</span></td>
                         <td class="earn-points-tbl">
                             <div class="points-badge">
                                 <span class="coin-value">{{ number_format($points) }}</span>

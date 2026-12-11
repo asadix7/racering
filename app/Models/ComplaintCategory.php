@@ -9,4 +9,3 @@ class ComplaintCategory extends Model
 {
     use HasFactory;
 }
-\

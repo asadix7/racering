@@ -1,0 +1,36 @@
+{
+    "features": [
+        "MAT-05",
+        "JOB-02"
+    ],
+    "data": {
+        "1 one minute before the deadline": {
+            "ended": false,
+            "guest_rank": "1000",
+            "host_rank": "1000",
+            "proposal": 0,
+            "winner": null
+        },
+        "2 after the deadline, dry run": {
+            "ended": false,
+            "guest_rank": "1000",
+            "host_rank": "1000",
+            "proposal": 0,
+            "winner": null
+        },
+        "3 after the deadline": {
+            "ended": true,
+            "guest_rank": "983.5",
+            "host_rank": "1016.5",
+            "proposal": 1,
+            "winner": "host"
+        },
+        "4 run again": {
+            "ended": true,
+            "guest_rank": "983.5",
+            "host_rank": "1016.5",
+            "proposal": 1,
+            "winner": "host"
+        }
+    }
+}

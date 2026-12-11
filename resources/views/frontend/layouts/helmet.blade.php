@@ -3043,7 +3043,6 @@
 
             gtag('config', 'UA-229607839-1');
         </script>
-        <script src="{{ asset('assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
 
         <style>
 

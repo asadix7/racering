@@ -1,0 +1,19 @@
+{
+    "features": [
+        "AUTH-02",
+        "AUTH-03",
+        "NOT-04"
+    ],
+    "data": {
+        "links": [
+            "https://fonts.googleapis.com/css?family=Roboto",
+            "{url}",
+            "{url}/uploads/assets/logo.png"
+        ],
+        "text": [
+            "کد تایید شما برای ورود به آتوریت:",
+            "1234",
+            "این کد تا چند دقیقه دیگر منقضی می‌شود. درصورتی که شما این درخواست را نداده اید لازم به کاری نیست."
+        ]
+    }
+}

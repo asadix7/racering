@@ -1,0 +1,85 @@
+{
+    "features": [
+        "TRN-15",
+        "COM-06",
+        "INF-05"
+    ],
+    "data": {
+        "authorised_channels": [
+            "App.Models.User.{id}",
+            "iChat.{userId}",
+            "online"
+        ],
+        "declare_a_channel_but_never_broadcast": [
+            "App\\Events\\Competition\\AnnouncementCompetitionEvent",
+            "App\\Events\\Competition\\CompetitionUpdated",
+            "App\\Events\\Competition\\InvitedToCompetitionEvent",
+            "App\\Events\\Competition\\RegisterCompetition",
+            "App\\Events\\Competition\\SetMedalEvent",
+            "App\\Events\\Competition\\WithdrawCompetition",
+            "App\\Events\\CreateEliminationMatches",
+            "App\\Events\\CreateParticipants",
+            "App\\Events\\LikeTableCreateNewActionEvent",
+            "App\\Events\\Match\\MatchTimeConversationStatusUpdatedToAccept",
+            "App\\Events\\Match\\SetFinalTimeForMatchEvent",
+            "App\\Events\\Match\\SetMatchResult",
+            "App\\Events\\PostUserTaged",
+            "App\\Events\\TicketNewMessageAdded",
+            "App\\Events\\TicketSaved",
+            "App\\Events\\UserTaged",
+            "App\\Events\\User\\ChangeSettings",
+            "App\\Events\\User\\ChangeTicketStatusEvent",
+            "App\\Events\\User\\FollowActions",
+            "App\\Events\\User\\UserTweetTaged",
+            "App\\Events\\updateBracket"
+        ],
+        "events": {
+            "App\\Events\\CompetitionUpdated": {
+                "channels": [
+                    "competition.3"
+                ],
+                "name": "competition.updated",
+                "payload": {
+                    "sections": {
+                        "list of": "string"
+                    }
+                },
+                "queued": false
+            },
+            "App\\Events\\MessageSeen": {
+                "channels": [
+                    "private-iChat.2"
+                ],
+                "name": "messageSeen",
+                "payload": {
+                    "chatId": "string",
+                    "messageId": "string"
+                },
+                "queued": true
+            },
+            "App\\Events\\messageSent": {
+                "channels": [
+                    "private-iChat.3"
+                ],
+                "name": "newMessage",
+                "payload": {
+                    "message": {
+                        "chat_id": "string",
+                        "contentType": "string",
+                        "created_at": "string",
+                        "from_id": "int",
+                        "from_type": "string",
+                        "id": "string",
+                        "message": {
+                            "text": "string"
+                        },
+                        "reply_id": "null",
+                        "seen": "int",
+                        "updated_at": "string"
+                    }
+                },
+                "queued": true
+            }
+        }
+    }
+}

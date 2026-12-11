@@ -495,7 +495,12 @@ class UserController extends Controller
                 $validations['password'] = ['required', 'string', 'min:8', 'max:128', 'confirmed'];
             }
 
+            // checked only when changed, so accounts that already share a code can still be edited
             if ($user->code_melli != $request->get('code-melli')) {
+                if ($request->filled('code-melli')) {
+                    $request->merge(['code-melli' => convert2english($request->input('code-melli'))]);
+                    $validations['code-melli'] = [new \App\Rules\UniqueNationalCode($user->id)];
+                }
                 $user->code_melli = $request->get('code-melli');
             }
             // The admin settings form has no card-number input; only change it when one is actually sent

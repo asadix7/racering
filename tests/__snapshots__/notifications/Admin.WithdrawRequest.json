@@ -1,0 +1,80 @@
+{
+    "features": [
+        "PAY-08",
+        "NOT-02"
+    ],
+    "data": {
+        "toArray": {
+            "freeze_id": 1,
+            "text": "کاربر <a href='{url}/@test_member'>کاربر test_member</a> درخواست تسویه ای به مبلغ 150.000 ثبت کرد",
+            "title": "درخواست تسویه",
+            "type": "درخواست تسویه",
+            "user_id": 2
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "toSms": {
+            "pattern": "mwpkegabnq0g6k0",
+            "patternValues": {
+                "name-and-lastname": "کاربر آزمایشی"
+            },
+            "receiverNumber": 9000000002,
+            "senderData": {
+                "User with": [
+                    "allowSocialActivities",
+                    "allowTournamentsActivities",
+                    "birthday",
+                    "cart_number",
+                    "change_age",
+                    "change_city",
+                    "change_gender",
+                    "change_state",
+                    "city_id",
+                    "code_melli",
+                    "country_id",
+                    "created_at",
+                    "deleted_at",
+                    "displayName",
+                    "email",
+                    "email_verified_at",
+                    "fname",
+                    "gender",
+                    "id",
+                    "inactive",
+                    "is_VIP",
+                    "joined_teams",
+                    "last_seen",
+                    "lname",
+                    "phone",
+                    "phone_verified_at",
+                    "profile_visibility",
+                    "provider",
+                    "province_id",
+                    "rank",
+                    "receive_sms",
+                    "socials",
+                    "status",
+                    "type",
+                    "updated_at",
+                    "username",
+                    "wallet"
+                ]
+            }
+        },
+        "via": [
+            "App\\Notifications\\Channels\\SmsChannel",
+            "database"
+        ]
+    }
+}

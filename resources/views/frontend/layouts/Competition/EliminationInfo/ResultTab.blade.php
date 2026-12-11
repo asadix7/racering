@@ -44,13 +44,14 @@
                             && $season->count() === 1
                             && ($season->first()->isFinal() || $seasonIndex === $resultFinalSeasonIndex);
                     @endphp
+                    @php $stageEnd = $season->first()->getEndTime(); @endphp
                     <section class="round-block">
                         <header class="round-heading">
                             <h2 class="round-title">
                                 مرحله {{ $isFinalSeason ? 'فینال' : ($isThirdPlaceSeason ? 'رده‌بندی' : $season->first()->step) }}
                             </h2>
                             <p class="round-period">
-                                {{ verta($season->first()->created_at)->format('l j %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
+                                {{ $stageEnd ? verta($stageEnd)->format('l j %B Y - H:i') : '- - -' }}
                             </p>
                         </header>
 
@@ -85,13 +86,14 @@
                             && $season->count() === 1
                             && ((bool) data_get($season->first(), 'is_final', false) || $seasonIndex === $resultFinalSeasonIndex);
                     @endphp
+                    @php $stageEnd = $competition->eliminationMatchesDeadLine()->where('step', $season->first()->step)->value('end_at'); @endphp
                     <section class="round-block">
                         <header class="round-heading">
                             <h2 class="round-title">
                                 مرحله {{ $isFinalSeason ? 'فینال' : ($isThirdPlaceSeason ? 'رده‌بندی' : $season->first()->step) }}
                             </h2>
                             <p class="round-period">
-                                {{ verta($season->first()->created_at)->format('l j %B Y') }} - {{ verta($season->first()->created_at)->format('H:i') }}
+                                {{ $stageEnd ? verta($stageEnd)->format('l j %B Y - H:i') : '- - -' }}
                             </p>
                         </header>
 

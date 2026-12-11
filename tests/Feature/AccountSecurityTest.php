@@ -91,6 +91,20 @@ class AccountSecurityTest extends TestCase
         $this->actingAs($owner)->get($url)->assertOk();
     }
 
+    public function test_identity_document_not_yet_moved_is_still_served_to_authorized_users(): void
+    {
+        Storage::fake('public');
+        Storage::fake('private');
+        $owner = $this->user();
+        $path = "identify/{$owner->id}/document.jpg";
+        Storage::disk('public')->put($path, 'synthetic document');
+
+        $url = $owner->identity()->create(['key' => 'nationalCard', 'value' => ['original' => $path]])->protectedMediaUrl();
+
+        $this->actingAs($this->user())->get($url)->assertForbidden();
+        $this->actingAs($owner)->get($url)->assertOk();
+    }
+
     public function test_profile_wizard_marks_the_chosen_password_as_set(): void
     {
         $user = $this->user();
@@ -105,10 +119,19 @@ class AccountSecurityTest extends TestCase
             'password_confirmation' => 'wizard-password',
         ])->assertOk();
         $this->postJson(route('profile.wizard.name'), ['first_name' => 'Test', 'last_name' => 'User'])->assertOk();
-        User::withoutEvents(fn () => $this->postJson(route('profile.wizard.complete'), ['displayName' => 'Wizard user'])->assertOk());
+        User::withoutEvents(fn () => $this->postJson(route('profile.wizard.complete'), ['displayName' => 'Wizard user'])
+            ->assertOk()->assertJsonPath('redirect', route('onboarding.games')));
 
         $this->assertTrue(Hash::check('wizard-password', $user->fresh()->password));
         $this->assertFalse($user->allow_change_pass());
+    }
+
+    public function test_skipping_the_profile_wizard_continues_to_onboarding(): void
+    {
+        $user = $this->user();
+        $user->meta()->create(['key' => 'profile_wizard_required', 'value' => true]);
+
+        $this->actingAs($user)->post(route('profile.wizard.skip'))->assertRedirect(route('onboarding.games'));
     }
 
     private function user(UserTypes $type = UserTypes::USER): User

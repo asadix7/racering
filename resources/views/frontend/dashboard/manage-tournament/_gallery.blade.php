@@ -9,7 +9,11 @@
                 <span class="dl-ico" style="--s:24px;--ico:url('{{ $ico('mgt-cloud-upload.svg') }}')"></span>
             </span>
             <span class="mgt-drop__formats">( فرمت های مجاز: {{ implode(', ', array_unique(array_map('strtolower', config('app.media.competitions.validMimes')))) }})</span>
-            <span class="mgt-drop__size">حداکثر {{ (int) config('app.media.competitions.maxFileSize') / 1024 }} مگابایت</span>
+            @php
+                $imageMaxMb = (int) config('app.media.competitions.maxFileSize') / 1024;
+                $videoMaxMb = \App\Competition\Commands\UploadMediaCompetitionCommand::maxVideoSize(auth()->user()) / 1024;
+            @endphp
+            <span class="mgt-drop__size">{{ $videoMaxMb > $imageMaxMb ? "حداکثر حجم ویدئو {$videoMaxMb} مگابایت و تصویر {$imageMaxMb} مگابایت" : "حداکثر {$imageMaxMb} مگابایت" }}</span>
         </div>
     </div>
     <h2 class="mgt-gallery__label" data-mgt-uploaded-label hidden>رسانه‌های آپلود شده</h2>

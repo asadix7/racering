@@ -1,0 +1,129 @@
+{
+    "features": [
+        "MAT-03",
+        "TRN-10"
+    ],
+    "data": {
+        "1 semi-final 1 accepted": {
+            "matches": [
+                {
+                    "ended": true,
+                    "final": false,
+                    "guest": "b",
+                    "host": "a",
+                    "score": "2-1",
+                    "step": 1,
+                    "winner": "a"
+                },
+                {
+                    "ended": false,
+                    "final": false,
+                    "guest": "d",
+                    "host": "c",
+                    "score": "-",
+                    "step": 1,
+                    "winner": null
+                }
+            ],
+            "ranks": {
+                "a": "1020.1620474938",
+                "b": "1079.8379525062",
+                "c": "1200",
+                "d": "1300"
+            }
+        },
+        "2 semi-final 2 rejected": {
+            "matches": [
+                {
+                    "ended": true,
+                    "final": false,
+                    "guest": "b",
+                    "host": "a",
+                    "score": "2-1",
+                    "step": 1,
+                    "winner": "a"
+                },
+                {
+                    "ended": false,
+                    "final": false,
+                    "guest": "d",
+                    "host": "c",
+                    "score": "-",
+                    "step": 1,
+                    "winner": null
+                }
+            ],
+            "ranks": {
+                "a": "1020.1620474938",
+                "b": "1079.8379525062",
+                "c": "1200",
+                "d": "1300"
+            }
+        },
+        "3 organizer sets semi-final 2": {
+            "matches": [
+                {
+                    "ended": true,
+                    "final": false,
+                    "guest": "b",
+                    "host": "a",
+                    "score": "2-1",
+                    "step": 1,
+                    "winner": "a"
+                },
+                {
+                    "ended": true,
+                    "final": false,
+                    "guest": "d",
+                    "host": "c",
+                    "score": "1-2",
+                    "step": 1,
+                    "winner": "d"
+                }
+            ],
+            "ranks": {
+                "a": "1020.1620474938",
+                "b": "1079.8379525062",
+                "c": "1188.6620474938",
+                "d": "1311.3379525062"
+            }
+        },
+        "4 next round": {
+            "matches": [
+                {
+                    "ended": true,
+                    "final": false,
+                    "guest": "b",
+                    "host": "a",
+                    "score": "2-1",
+                    "step": 1,
+                    "winner": "a"
+                },
+                {
+                    "ended": true,
+                    "final": false,
+                    "guest": "d",
+                    "host": "c",
+                    "score": "1-2",
+                    "step": 1,
+                    "winner": "d"
+                },
+                {
+                    "ended": false,
+                    "final": true,
+                    "guest": "d",
+                    "host": "a",
+                    "score": "-",
+                    "step": 2,
+                    "winner": null
+                }
+            ],
+            "ranks": {
+                "a": "1020.1620474938",
+                "b": "1079.8379525062",
+                "c": "1188.6620474938",
+                "d": "1311.3379525062"
+            }
+        }
+    }
+}

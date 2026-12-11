@@ -1,0 +1,3693 @@
+{
+    "features": [
+        "INF-01",
+        "AUTH-05"
+    ],
+    "data": [
+        {
+            "action": "\\Mews\\Captcha\\CaptchaController@getCaptchaApi",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "uri": "captcha/api/{config?}"
+        },
+        {
+            "action": "\\Mews\\Captcha\\CaptchaController@getCaptcha",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "uri": "captcha/{config?}"
+        },
+        {
+            "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\HealthCheckController",
+            "method": "GET",
+            "middleware": [
+                "Spatie\\LaravelIgnition\\Http\\Middleware\\RunnableSolutionsEnabled"
+            ],
+            "name": "ignition.healthCheck",
+            "uri": "_ignition/health-check"
+        },
+        {
+            "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\ExecuteSolutionController",
+            "method": "POST",
+            "middleware": [
+                "Spatie\\LaravelIgnition\\Http\\Middleware\\RunnableSolutionsEnabled"
+            ],
+            "name": "ignition.executeSolution",
+            "uri": "_ignition/execute-solution"
+        },
+        {
+            "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\UpdateConfigController",
+            "method": "POST",
+            "middleware": [
+                "Spatie\\LaravelIgnition\\Http\\Middleware\\RunnableSolutionsEnabled"
+            ],
+            "name": "ignition.updateConfig",
+            "uri": "_ignition/update-config"
+        },
+        {
+            "action": "\\Illuminate\\Broadcasting\\BroadcastController@authenticate",
+            "method": "GET|POST",
+            "middleware": [
+                "web"
+            ],
+            "uri": "broadcasting/auth"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\HomeController@index",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "uri": "api"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CompetitionController@index",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "uri": "api/tournaments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CompetitionController@search",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "uri": "api/tournaments/search"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CompetitionController@show",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "uri": "api/tournaments/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CompetitionController@actionHandler",
+            "method": "POST",
+            "middleware": [
+                "api"
+            ],
+            "uri": "api/tournaments/{id}/action"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\RegisterController@register",
+            "method": "POST",
+            "middleware": [
+                "api",
+                "App\\Http\\Middleware\\EncryptCookies",
+                "Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse",
+                "Illuminate\\Session\\Middleware\\StartSession",
+                "throttle:api-auth"
+            ],
+            "uri": "api/register"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\RegisterController@verifyOtp",
+            "method": "POST",
+            "middleware": [
+                "api",
+                "App\\Http\\Middleware\\EncryptCookies",
+                "Illuminate\\Cookie\\Middleware\\AddQueuedCookiesToResponse",
+                "Illuminate\\Session\\Middleware\\StartSession",
+                "throttle:api-auth"
+            ],
+            "uri": "api/register/verify"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LoginController@login",
+            "method": "POST",
+            "middleware": [
+                "api",
+                "throttle:api-auth"
+            ],
+            "uri": "api/login"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LoginController@logout",
+            "method": "POST",
+            "middleware": [
+                "api",
+                "jwt.verify"
+            ],
+            "uri": "api/logout"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LoginController@me",
+            "method": "GET",
+            "middleware": [
+                "api",
+                "jwt.verify"
+            ],
+            "uri": "api/user"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CountriesController@index",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.countries",
+            "uri": "api/countries"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ProvincesController@index",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.provinces",
+            "uri": "api/provinces"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CitiesController@index",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.cities",
+            "uri": "api/cities"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\UsersController@search",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.users.search",
+            "uri": "api/users/search"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\GameController@index",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.games.index",
+            "uri": "api/games"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\GameController@single",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.games.show",
+            "uri": "api/games/{game_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\GameController@single",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.games.category",
+            "uri": "api/games/{game_id}/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\Dashboard\\SettingController@index",
+            "method": "GET",
+            "middleware": [
+                "api",
+                "jwt.verify",
+                "Closure in app/Http/Controllers/api/Dashboard/SettingController.php"
+            ],
+            "uri": "api/dashboard/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\Dashboard\\CompetitionController@index",
+            "method": "GET",
+            "middleware": [
+                "api",
+                "jwt.verify",
+                "Closure in app/Http/Controllers/api/Dashboard/CompetitionController.php"
+            ],
+            "name": "api.competitions.index",
+            "uri": "api/competitions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\Dashboard\\CompetitionController@show",
+            "method": "GET",
+            "middleware": [
+                "api",
+                "jwt.verify",
+                "Closure in app/Http/Controllers/api/Dashboard/CompetitionController.php"
+            ],
+            "name": "api.competitions.show",
+            "uri": "api/competitions/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\BlogController@newComment",
+            "method": "POST",
+            "middleware": [
+                "api",
+                "jwt.verify"
+            ],
+            "name": "api.blog.comments.new",
+            "uri": "api/blog/{slug}/comments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\BlogController@reportComment",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "api",
+                "jwt.verify"
+            ],
+            "name": "api.report.comment",
+            "uri": "api/blog/{slug}/report"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Api\\BlogController@deleteComment",
+            "method": "DELETE",
+            "middleware": [
+                "api",
+                "jwt.verify"
+            ],
+            "name": "api.blog.comment.delete",
+            "uri": "api/blog/delete/{commentId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\BlogController@index",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.blog",
+            "uri": "api/blog"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\BlogController@comments",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.blog.comments",
+            "uri": "api/blog/{slug}/comments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Api\\BlogController@single",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.blog.single",
+            "uri": "api/blog/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\PageController@index",
+            "method": "GET",
+            "middleware": [
+                "api"
+            ],
+            "name": "api.pages",
+            "uri": "api/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@showLoginForm",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login",
+            "uri": "login"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@login",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "uri": "login"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@logout",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "logout",
+            "uri": "logout"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@showRegistrationForm",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "register",
+            "uri": "register"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@register",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "uri": "register"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\ForgotPasswordController@showLinkRequestForm",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "password.request",
+            "uri": "password/reset"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\ForgotPasswordController@sendResetLinkEmail",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "password.email",
+            "uri": "password/email"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\ResetPasswordController@showResetForm",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "password.reset",
+            "uri": "password/reset/{token}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\ResetPasswordController@reset",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "password.update",
+            "uri": "password/reset"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@showConfirmForm",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "password.confirm",
+            "uri": "password/confirm"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@confirm",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "uri": "password/confirm"
+        },
+        {
+            "action": "Closure in routes/web.php",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "uri": "refresh-captcha"
+        },
+        {
+            "action": "Closure in routes/web.php",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "uri": "dev-login/{id}"
+        },
+        {
+            "action": "Closure in routes/web.php",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "uri": "test"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@VerifyToken",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "register.verify.token",
+            "uri": "VerifyToken"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@ConfirmToken",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "register.confirm.token",
+            "uri": "ConfirmToken"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@WithToken",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "register.with.token",
+            "uri": "WithToken"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@WithToken",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "register.with.token",
+            "uri": "WithToken"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@SendToken",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "register.send_token",
+            "uri": "SendToken"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\RegisterController@SendToken",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "register.send_token",
+            "uri": "SendToken"
+        },
+        {
+            "action": "App\\Http\\Controllers\\suggestController",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "uri": "user-suggestions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\ModeratorController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "moderators",
+            "uri": "moderators"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\HomeController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "home",
+            "uri": "/"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\HomeController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/Dashboard/HomeController.php"
+            ],
+            "name": "dashboard",
+            "uri": "dashboard"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ProfileWizardController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "profile.wizard",
+            "uri": "profile-wizard"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ProfileWizardController@username",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "profile.wizard.username",
+            "uri": "profile-wizard/username"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ProfileWizardController@name",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "profile.wizard.name",
+            "uri": "profile-wizard/name"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ProfileWizardController@avatar",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "profile.wizard.avatar",
+            "uri": "profile-wizard/avatar"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ProfileWizardController@complete",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "profile.wizard.complete",
+            "uri": "profile-wizard/complete"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ProfileWizardController@skip",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "profile.wizard.skip",
+            "uri": "profile-wizard/skip"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ProfileWizardController@checkUsername",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "profile.wizard.username.check",
+            "uri": "profile-wizard/username/check"
+        },
+        {
+            "action": "Closure in routes/web.php",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "dashboard.t",
+            "uri": "dashboard/tournament"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\HomeController@showTweet",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/Dashboard/HomeController.php"
+            ],
+            "name": "dashboard.tweets.show",
+            "uri": "dashboard/tweets/{id}"
+        },
+        {
+            "action": "Closure in routes/web.php",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.suggested-users",
+            "uri": "dashboard/suggested-users"
+        },
+        {
+            "action": "App\\Http\\Controllers\\OnboardingController@start",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "onboarding.start",
+            "uri": "onboarding"
+        },
+        {
+            "action": "App\\Http\\Controllers\\OnboardingController@games",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "onboarding.games",
+            "uri": "onboarding/games"
+        },
+        {
+            "action": "App\\Http\\Controllers\\OnboardingController@storeGames",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "onboarding.games.store",
+            "uri": "onboarding/games"
+        },
+        {
+            "action": "App\\Http\\Controllers\\OnboardingController@players",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "onboarding.players",
+            "uri": "onboarding/players"
+        },
+        {
+            "action": "App\\Http\\Controllers\\OnboardingController@done",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "onboarding.done",
+            "uri": "onboarding/done"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\FAQController@category",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "faq.category",
+            "uri": "faq/category/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\FAQController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "faq",
+            "uri": "faq"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\FAQController@ajax",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "faq.ajax",
+            "uri": "faq"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\FAQController@userQuestions",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "faq.create",
+            "uri": "faq/create"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\FAQController@storeQuestion",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "faq.store",
+            "uri": "faq/create"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\FAQController@single",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "faq.single",
+            "uri": "faq/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\RuleController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "rules",
+            "uri": "rules"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\RuleController@ajax",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "rules.ajax",
+            "uri": "rules"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\RuleController@single",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "rules.single",
+            "uri": "rules/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions",
+            "uri": "tournaments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@ajaxSearch",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions.ajax",
+            "uri": "tournaments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\RankingController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "rankings",
+            "uri": "rankings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\RankingController@ajaxSearch",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "rankings.ajax",
+            "uri": "rankings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\ModeratorController@ajaxSearch",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "moderators.ajax",
+            "uri": "moderators"
+        },
+        {
+            "action": "Closure in routes/web.php",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions.show",
+            "uri": "t/AT{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@iframe",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions.single.iframe",
+            "uri": "t/AT{id}/iframe"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@actionHandler",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions.single.action",
+            "uri": "t/AT{id}/action"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@checkPlatformId",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions.single.platform-id-check",
+            "uri": "t/AT{id}/platform-id-check"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@singleById",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions.show.lowercase",
+            "uri": "t/at{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@single",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "competitions.single",
+            "uri": "t/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\GameController@single",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "games.single",
+            "uri": "g/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\GameController@players",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "games.single.players",
+            "uri": "g/{slug}/players"
+        },
+        {
+            "action": "Closure in routes/web.php",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "search.index",
+            "uri": "search"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\SearchController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "search",
+            "uri": "search/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\TagController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "tag",
+            "uri": "tag/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\ProfileController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "users.profile",
+            "uri": "u/{username}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\ProfileController@actionHandler",
+            "method": "POST",
+            "middleware": [
+                "web"
+            ],
+            "name": "users.profile.action",
+            "uri": "u/{id}/action"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Profile\\BlockController@block",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "block.user",
+            "uri": "u/block/{user}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Profile\\BlockController@unblock",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "unblock.user",
+            "uri": "u/unblock/{user}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "blog",
+            "uri": "blog"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@videos",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "blog.videos",
+            "uri": "blog/videos"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@comments",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "blog.single.comments",
+            "uri": "blog/{slug}/comments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@deleteComment",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "blog.single.comment.delete",
+            "uri": "blog/delete/{commentId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@newComment",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "blog.single.comments.new",
+            "uri": "blog/{slug}/comments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@single",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "blog.single",
+            "uri": "blog/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@category",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "blog.category",
+            "uri": "blog/category/{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CallbackController@index",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web"
+            ],
+            "name": "gateway.callback",
+            "uri": "callback/{payment_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@showConfirmLogin",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login.confirm",
+            "uri": "login/confirm"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@confirmLogin",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "guest",
+                "throttle:5,1"
+            ],
+            "name": "login.confirm.submit",
+            "uri": "login/confirm"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@redirectToGoogle",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login.google",
+            "uri": "login/google"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@handleGoogleCallback",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login.google.callback",
+            "uri": "login/google/callback"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@redirectToFacebook",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login.facebook",
+            "uri": "login/facebook"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@handleFacebookCallback",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login.facebook.callback",
+            "uri": "login/facebook/callback"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@redirectToDiscord",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login.discord",
+            "uri": "login/discord"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Auth\\LoginController@handleDiscordCallback",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "guest"
+            ],
+            "name": "login.discord.callback",
+            "uri": "login/discord/callback"
+        },
+        {
+            "action": "App\\Http\\Controllers\\PrivateStorageController@identity",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "identity.media",
+            "uri": "identity-media/{identity}/{variant}",
+            "where": {
+                "variant": "original|thumb"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\PrivateStorageController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "storage.private",
+            "uri": "private/{user_id}/{file_name}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@media",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "chat.media",
+            "uri": "chat-media/{message}/{variant}",
+            "where": {
+                "variant": "original|preview"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\ChatController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "chats",
+            "uri": "chats"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\WalletController@pay",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.pay",
+            "uri": "api/pay"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\WalletController@rePayAction",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.pay.orders",
+            "uri": "api/pay/{order_id}/complete"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\BlogController@reportComment",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "web.report.comment",
+            "uri": "api/reportcomment"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@save",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.save",
+            "uri": "api/save"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@vote",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.vote",
+            "uri": "api/vote"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@rate",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.rate",
+            "uri": "api/rate"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CompetitionRatingController@pending",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.competition-rating.pending",
+            "uri": "api/competition-rating/pending"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\CompetitionRatingController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.competition-rating.store",
+            "uri": "api/competition-rating"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@toggleLike",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.toggleLike",
+            "uri": "api/toggleLike"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@toggleDislike",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.toggleDislike",
+            "uri": "api/toggleDislike"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@toggleFollow",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.toggleFollow",
+            "uri": "api/toggleFollow"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@unfollow",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.unfollow",
+            "uri": "api/unfollow"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\LikeController@repost",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "api.repost",
+            "uri": "api/repost"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@chatList",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.chatList",
+            "uri": "api/chat/list"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@sendMessage",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.sendMessage",
+            "uri": "api/chat/sendMessage"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@fetchMessages",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.fetchMessages",
+            "uri": "api/chat/fetchMessages"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@deleteMessage",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.deleteMessage",
+            "uri": "api/chat/deleteMessage"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@seenMessage",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.seenMessage",
+            "uri": "api/chat/seenMessage"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@archiveAction",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.archive",
+            "uri": "api/chat/archive"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@createChat",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.create",
+            "uri": "api/chat/create/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@participate",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "single.tournament.participation",
+            "uri": "tournament/{unique_id}/participate"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\PageController@about",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "about",
+            "uri": "about-us"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\PageController@contact",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "contact",
+            "uri": "contact-us"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\PageController@tariffs",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "tariffs",
+            "uri": "tariffs"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\UserProfileController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.user.profile",
+            "uri": "@{username}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\PageController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "pages",
+            "uri": "{slug}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\ShortLinkController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "short.link",
+            "uri": "r/{code}"
+        },
+        {
+            "action": "Closure in routes/admin.php",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "uri": "admin"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\OptimizeController@index",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.optimize",
+            "uri": "admin/optimize"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\IconController@index",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.icons",
+            "uri": "admin/icons"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\VisitController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.visits.all",
+            "uri": "admin/visits"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\HomeController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.home",
+            "uri": "admin/home"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\FinancialController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.financial.all",
+            "uri": "admin/financial"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\FinancialController@frozenAssets",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.frozenAssets.all",
+            "uri": "admin/frozenAssets"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\FinancialController@wallTransactions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.wallTransactions.all",
+            "uri": "admin/wallTransactions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\IncomeController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.income.all",
+            "uri": "admin/income"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BadWordsController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.badwords.all",
+            "uri": "admin/badwords"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BadWordsController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.badwords.store",
+            "uri": "admin/badwords"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BadWordsController@destroy",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.badwords.destroy",
+            "uri": "admin/badwords/destroy/{badWord}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CheckoutController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.withdraw.all",
+            "uri": "admin/checkouts"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CheckoutController@action",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.withdraw.action",
+            "uri": "admin/checkouts/action"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\NotificationController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.notifications.all",
+            "uri": "admin/notifications"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\NotificationController@sendAnnouncement",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.notifications.sendAnnouncement",
+            "uri": "admin/notifications/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\NotificationController@readAll",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.notifications.read.all",
+            "uri": "admin/notifications/read-all"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\NotificationController@create",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.notification.add",
+            "uri": "admin/notifications/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\NotificationController@read",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.notifications.read",
+            "uri": "admin/notifications/read"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\IdentifyController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.identify.all",
+            "uri": "admin/identify"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CommentController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.comments",
+            "uri": "admin/comments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CommentController@action",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.comments.action",
+            "uri": "admin/comments/action"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CommentController@reports",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.comments.reports",
+            "uri": "admin/comments/reports"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PlanController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.plans.all",
+            "uri": "admin/plans"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PlanController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.plans.store",
+            "uri": "admin/plans/store"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PlanController@destroy",
+            "method": "DELETE",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.plans.destroy",
+            "uri": "admin/plans/destroy/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PlanController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.plans.edit",
+            "uri": "admin/plans/edit/{plan}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PlanController@update",
+            "method": "PATCH",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.plans.update",
+            "uri": "admin/plans/update/{plan}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\DiscountController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.discount.all",
+            "uri": "admin/discount"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\DiscountController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.discount.store",
+            "uri": "admin/discount/store"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\DiscountController@destroy",
+            "method": "DELETE",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.discount.destroy",
+            "uri": "admin/discount/destroy/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\DiscountController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.discount.edit",
+            "uri": "admin/discount/edit/{plan}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\DiscountController@update",
+            "method": "PATCH",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.discount.update",
+            "uri": "admin/discount/update/{plan}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.users.all",
+            "uri": "admin/users"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserController@destroy",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.users.delete",
+            "uri": "admin/users/{id}/delete"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.users.edit",
+            "uri": "admin/users/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserController@create",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.users.create",
+            "uri": "admin/users/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.users.update",
+            "uri": "admin/users/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.store",
+            "uri": "admin/games/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.update",
+            "uri": "admin/games/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.all",
+            "uri": "admin/games"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@add",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.add",
+            "uri": "admin/games/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.edit",
+            "uri": "admin/games/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@categories",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.categories",
+            "uri": "admin/games/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@manageCategories",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.categories.update",
+            "uri": "admin/games/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@consoles",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.consoles",
+            "uri": "admin/games/consoles"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\GameController@manageConsoles",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.games.consoles.update",
+            "uri": "admin/games/consoles"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BlogController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.blog.post.store",
+            "uri": "admin/blog/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BlogController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.blog.post.update",
+            "uri": "admin/blog/post/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BlogController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.blog.posts",
+            "uri": "admin/blog"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BlogController@add",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.blog.post.add",
+            "uri": "admin/blog/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BlogController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.blog.post.edit",
+            "uri": "admin/blog/post/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BlogController@categories",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.blog.categories",
+            "uri": "admin/blog/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\BlogController@manageCategories",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.blog.categories.update",
+            "uri": "admin/blog/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\TagController@load",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tags.load",
+            "uri": "admin/tags/load"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\TagController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tags.add",
+            "uri": "admin/tags/tags"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\TagController@loadByIds",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tags.loadByIds",
+            "uri": "admin/tags"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserReportController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.reports",
+            "uri": "admin/reports"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserReportController@visit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.reports.visit",
+            "uri": "admin/reports/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\UserReportController@updateStatus",
+            "method": "PATCH",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.reports.update",
+            "uri": "admin/reports/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PageController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.pages.store",
+            "uri": "admin/pages/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PageController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.pages.update",
+            "uri": "admin/pages/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PageController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.pages.all",
+            "uri": "admin/pages"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PageController@add",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.pages.add",
+            "uri": "admin/pages/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\PageController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.pages.edit",
+            "uri": "admin/pages/{id}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CompetitionController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.competitions.all",
+            "uri": "admin/tournaments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CompetitionController@slider",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.competitions.slider",
+            "uri": "admin/tournaments/{id}/slider"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CompetitionController@review",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.competitions.review",
+            "uri": "admin/tournaments/{id}/review"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CompetitionController@approval",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.competitions.approval",
+            "uri": "admin/tournaments/{id}/approval"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\CompetitionController@delete",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.competitions.delete",
+            "uri": "admin/tournaments/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\MenuController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.menus.all",
+            "uri": "admin/nav-menus"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\MenuController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.menus.update",
+            "uri": "admin/nav-menus"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets",
+            "uri": "admin/tickets"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@tickets",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.list",
+            "uri": "admin/tickets"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@messages",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.messages",
+            "uri": "admin/tickets/messages"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@sendMessage",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.sendMessage",
+            "uri": "admin/tickets/sendMessage"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@deleteMessage",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.deleteMessage",
+            "uri": "admin/tickets/deleteMessage"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@editMessage",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.editMessage",
+            "uri": "admin/tickets/editMessage"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@createTicket",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.create",
+            "uri": "admin/tickets/createTicket"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@setStatus",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.setStatus",
+            "uri": "admin/tickets/setStatus"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@categories",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.categories",
+            "uri": "admin/tickets/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@manageCategories",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.categories.update",
+            "uri": "admin/tickets/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TicketController@visit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.tickets.visit",
+            "uri": "admin/tickets/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\FAQController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.faq.questions",
+            "uri": "admin/faq/questions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\FAQController@updateFAQ",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.faq.update",
+            "uri": "admin/faq/questions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\FAQController@categories",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.faq.categories",
+            "uri": "admin/faq/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\FAQController@manageCategories",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.faq.categories.update",
+            "uri": "admin/faq/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.groups.list",
+            "uri": "admin/groups"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@manageCategories",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.groups.categories.update",
+            "uri": "admin/groups/categories"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@permissions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.groups.permissions",
+            "uri": "admin/groups/permissions/{roleId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@adduser",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.groups.adduser",
+            "uri": "admin/groups/adduser/{roleId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@syncPermissionsToRole",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.groups.permissions.store",
+            "uri": "admin/groups/syncPermissionsToRole"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@syncUserToRole",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.groups.adduser.store",
+            "uri": "admin/groups/syncUserToRole"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\RuleController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.rules",
+            "uri": "admin/rules"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\RuleController@updateRules",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.rules.update",
+            "uri": "admin/rules"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\LocationController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.locations.all",
+            "uri": "admin/locations"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\LocationController@manageLocations",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.locations.update",
+            "uri": "admin/locations"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\SettingController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.settings.all",
+            "uri": "admin/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\SettingController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.settings.update",
+            "uri": "admin/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ThemeOptions@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.settings.theme.all",
+            "uri": "admin/theme-options"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\ThemeOptions@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.settings.theme.update",
+            "uri": "admin/theme-options"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\MediaController@uploadImages",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "api.upload.images",
+            "uri": "admin/media/uploadImages"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\HeadToHeadController@search",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges"
+            ],
+            "name": "dashboard.head-to-head.players",
+            "uri": "dashboard/head-to-head/players"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\HeadToHeadController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges"
+            ],
+            "name": "dashboard.head-to-head",
+            "uri": "dashboard/head-to-head"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CheckoutController@checkoutRequest",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges"
+            ],
+            "name": "dashboard.users.checkout.request",
+            "uri": "dashboard/checkout/request/{user}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@updateStatus",
+            "method": "PATCH",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.status.update",
+            "uri": "dashboard/status"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Profile\\BlockController@myBlockList",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges"
+            ],
+            "name": "dashboard.block.list",
+            "uri": "dashboard/block/list"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\AwardsController@myAwards",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/AwardsController.php"
+            ],
+            "name": "dashboard.awards",
+            "uri": "dashboard/awards"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\AwardsController@ajaxAwards",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/AwardsController.php"
+            ],
+            "name": "dashboard.awards.ajax",
+            "uri": "dashboard/awards/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@myNotifications",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications",
+            "uri": "dashboard/notifications"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@readAll",
+            "method": "GET|POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications.readAll",
+            "uri": "dashboard/notifications/readAll"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@ajaxNotifications",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications.ajax",
+            "uri": "dashboard/notifications/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@menuNotifications",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications.menu",
+            "uri": "dashboard/notifications/menu"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@markAsRead",
+            "method": "PATCH",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications.mark",
+            "uri": "dashboard/notifications/mark"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@followRequestResponse",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications.followRequestResponse",
+            "uri": "dashboard/notifications/followRequestResponse"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@inviteResponse",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications.inviteResponse",
+            "uri": "dashboard/notifications/inviteResponse"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@adminInviteResponse",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/NotificationController.php"
+            ],
+            "name": "dashboard.notifications.adminInviteResponse",
+            "uri": "dashboard/notifications/adminInviteResponse"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PushSubscriptionController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges"
+            ],
+            "name": "dashboard.push.subscribe",
+            "uri": "dashboard/push/subscribe"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PushSubscriptionController@destroy",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges"
+            ],
+            "name": "dashboard.push.unsubscribe",
+            "uri": "dashboard/push/unsubscribe"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\WalletController@myWallet",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/WalletController.php"
+            ],
+            "name": "dashboard.wallet",
+            "uri": "dashboard/wallet"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\WalletController@checkoff",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/WalletController.php"
+            ],
+            "name": "dashboard.checkoff",
+            "uri": "dashboard/checkoff"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\WalletController@destroy",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/WalletController.php"
+            ],
+            "name": "dashboard.checkoff.remove",
+            "uri": "dashboard/remove-off"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@myFollowingUsers",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.followings",
+            "uri": "dashboard/followings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxFollowingUsers",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.followings.ajax",
+            "uri": "dashboard/followings/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@removeFollower",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.followers.remove",
+            "uri": "dashboard/followings/remove-follower"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\UserBansController@myBanUsers",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/UserBansController.php"
+            ],
+            "name": "dashboard.banUsers",
+            "uri": "dashboard/ban-users"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\UserBansController@removeBan",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/UserBansController.php"
+            ],
+            "name": "dashboard.removeBan",
+            "uri": "dashboard/ban-users/delete/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\UserBansController@ajaxBanUsers",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/UserBansController.php"
+            ],
+            "name": "dashboard.banUsers.ajax",
+            "uri": "dashboard/ban-users/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@myPayments",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.payments",
+            "uri": "dashboard/payments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@myWalletTransactions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.WalletTransactions",
+            "uri": "dashboard/payments/walletTransactions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@myCheckouts",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.checkouts",
+            "uri": "dashboard/payments/checkouts"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@ajaxMyPayments",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.payments.ajax",
+            "uri": "dashboard/payments/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@withdrawRequest",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.payments.check",
+            "uri": "dashboard/payments/check"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@withdrawGiftRequest",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.payments.checkAddGift",
+            "uri": "dashboard/payments/checkAddGift"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@checkotp",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.payments.check.otp",
+            "uri": "dashboard/payments/checkopt"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@cancelWithdraws",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/PaymentsController.php"
+            ],
+            "name": "dashboard.payments.cancelWithdraws",
+            "uri": "dashboard/payments/cancelWithdraws"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@settings",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings",
+            "uri": "dashboard/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@games",
+            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.usergames",
+            "uri": "dashboard/settings/games"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@updateSettings",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.account.update",
+            "uri": "dashboard/settings/update"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@updateUsernameGames",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.account.updateUsernameGames",
+            "uri": "dashboard/settings/updateUsernameGames"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@identify",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.identify",
+            "uri": "dashboard/settings/identify"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@resetPassword",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.password.update",
+            "uri": "dashboard/settings/update-password"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@verifyData",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.verify.data",
+            "uri": "dashboard/settings/verify-data"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@setToken",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.set.token",
+            "uri": "dashboard/settings/set-token/{type}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@verifyToken",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.token",
+            "uri": "dashboard/settings/verify-token"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\SettingController@deactivateAccount",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/SettingController.php"
+            ],
+            "name": "dashboard.settings.deactivateAccount",
+            "uri": "dashboard/settings/deactivateAccount"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@myMatches",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/MatchesController.php"
+            ],
+            "name": "dashboard.matches",
+            "uri": "dashboard/matches"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@ajaxMyMatches",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/MatchesController.php"
+            ],
+            "name": "dashboard.matches.ajax",
+            "uri": "dashboard/matches/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@pendingTimeOffer",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/MatchesController.php"
+            ],
+            "name": "dashboard.matches.pendingTimeOffer",
+            "uri": "dashboard/matches/pending-time-offer"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@respond",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/MatchesController.php"
+            ],
+            "name": "dashboard.matches.respond",
+            "uri": "dashboard/matches/respond"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@actionHandler",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.participant.isBan",
+                "Closure in app/Http/Controllers/Dashboard/MatchesController.php"
+            ],
+            "name": "dashboard.matches.action",
+            "uri": "dashboard/matches/{competition_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TicketController@myTickets",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/TicketController.php"
+            ],
+            "name": "dashboard.tickets",
+            "uri": "dashboard/tickets"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TicketController@ajaxTickets",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/TicketController.php"
+            ],
+            "name": "dashboard.tickets.ajax",
+            "uri": "dashboard/tickets/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TicketController@createTickets",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/TicketController.php"
+            ],
+            "name": "dashboard.tickets.create",
+            "uri": "dashboard/tickets/create"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TicketController@storeTickets",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/TicketController.php"
+            ],
+            "name": "dashboard.tickets.store",
+            "uri": "dashboard/tickets/store"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TicketController@showTicket",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/TicketController.php"
+            ],
+            "name": "dashboard.tickets.show",
+            "uri": "dashboard/tickets/{ticket_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TicketController@deleteTicket",
+            "method": "DELETE",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/TicketController.php"
+            ],
+            "name": "dashboard.tickets.delete",
+            "uri": "dashboard/tickets/{ticket_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TicketController@replyTicket",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/TicketController.php"
+            ],
+            "name": "dashboard.tickets.reply",
+            "uri": "dashboard/tickets/{ticket_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@myComplaints",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/ComplaintController.php"
+            ],
+            "name": "dashboard.complaints",
+            "uri": "dashboard/complaint"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@ajaxList",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/ComplaintController.php"
+            ],
+            "name": "dashboard.complaints.ajax",
+            "uri": "dashboard/complaint/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/ComplaintController.php"
+            ],
+            "name": "dashboard.complaints.show",
+            "uri": "dashboard/complaint/{complaint_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@reply",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/ComplaintController.php"
+            ],
+            "name": "dashboard.complaints.reply",
+            "uri": "dashboard/complaint/{complaint_id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@list",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionCouponController.php"
+            ],
+            "name": "dashboard.competitionCoupon.list",
+            "uri": "dashboard/competitionCoupon"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@add",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionCouponController.php"
+            ],
+            "name": "dashboard.competitionCoupon.add",
+            "uri": "dashboard/competitionCoupon/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionCouponController.php"
+            ],
+            "name": "dashboard.competitionCoupon.add",
+            "uri": "dashboard/competitionCoupon/add"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@ajaxList",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionCouponController.php"
+            ],
+            "name": "dashboard.competitionCoupon.ajax",
+            "uri": "dashboard/competitionCoupon/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@delete",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionCouponController.php"
+            ],
+            "name": "dashboard.competitionCoupon.delete",
+            "uri": "dashboard/competitionCoupon/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@myCompetitions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions",
+            "uri": "dashboard/tournaments"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@cansel",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "check.participant.isBan",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.cansel",
+            "uri": "dashboard/tournaments/cansel/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@ajaxCompetitions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.ajax",
+            "uri": "dashboard/tournaments/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@myPlays",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.plays",
+            "uri": "dashboard/tournaments/plays"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@ajaxMyPlays",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.plays.ajax",
+            "uri": "dashboard/tournaments/plays/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@followingCompetitions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.competitions.followings",
+            "uri": "dashboard/tournaments/followings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@followingBlogs",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.blogs.followings",
+            "uri": "dashboard/tournaments/followings/blogs"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxFollowingCompetitions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.competitions.followings.ajax",
+            "uri": "dashboard/tournaments/followings/ajax"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxFollowingBlogs",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.blogs.followings.ajax",
+            "uri": "dashboard/tournaments/followings/ajax/blogs"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxSavedPosts",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/FollowingController.php"
+            ],
+            "name": "dashboard.posts.saved.ajax",
+            "uri": "dashboard/tournaments/followings/ajax/posts"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@createCompetitions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.create",
+            "uri": "dashboard/tournaments/create"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@createCustomCompetitions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.create.custom",
+            "uri": "dashboard/tournaments/create/{type}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@ajaxCompetitionForm",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.ajaxForm",
+            "uri": "dashboard/tournaments/ajaxForm"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@prepayCompetition",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.prepay",
+            "uri": "dashboard/tournaments/prepay"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@storeCompetitions",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.store",
+            "uri": "dashboard/tournaments/store"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@storeAnnouncement",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.announcement",
+            "uri": "dashboard/tournaments/announcement"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@storeTerms",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.terms",
+            "uri": "dashboard/tournaments/terms"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@editCompetitions",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.edit",
+            "uri": "dashboard/tournaments/AT{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@actionHandler",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "check.system.status",
+                "Closure in app/Http/Controllers/Dashboard/CompetitionController.php"
+            ],
+            "name": "dashboard.competitions.action",
+            "uri": "dashboard/tournaments/AT{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\ProController@proPlans",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges",
+                "Closure in app/Http/Controllers/Dashboard/ProController.php"
+            ],
+            "name": "dashboard.pro",
+            "uri": "dashboard/pro"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\LogoutController@logout",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "Privileges"
+            ],
+            "name": "dashboard.logout",
+            "uri": "dashboard/logout"
+        }
+    ]
+}

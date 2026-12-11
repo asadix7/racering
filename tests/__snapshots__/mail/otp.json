@@ -1,0 +1,27 @@
+{
+    "features": [
+        "AUTH-02",
+        "AUTH-03",
+        "NOT-04"
+    ],
+    "data": {
+        "links": [
+            "https://fonts.googleapis.com/css?family=Lato",
+            "https://fonts.googleapis.com/css?family=Source+Sans+Pro",
+            "https://fonts.googleapis.com/css?family=Roboto",
+            "https://fonts.googleapis.com/css?family=Bitter",
+            "https://fonts.googleapis.com/css?family=Droid+Serif",
+            "{url}",
+            "{url}/uploads/assets/logo.png"
+        ],
+        "text": [
+            "سلام کاربر آزمایشی !",
+            "کد تایید شما",
+            "1234",
+            "این کد تا 10 دقیقه دیگر منقضی میشود",
+            "This code will expire in 60 minutes.",
+            "باتشکر",
+            "Regards"
+        ]
+    }
+}

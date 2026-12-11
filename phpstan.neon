@@ -1,0 +1,27 @@
+# Run with: bash tests/tools/phpstan/run.sh   (PHPStan lives in its own Docker volume, not in vendor/)
+# Today's errors are in phpstan-baseline.neon, so only new ones are reported.
+includes:
+    - /opt/phpstan/vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    level: 2
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    excludePaths:
+        # Each file below has an error PHPStan refuses to put in a baseline, because PHP itself
+        # would fail on it. They are NOT analysed. Remove a line once its file is fixed.
+        analyse:
+            # extends a class that does not exist
+            - app/Http/Controllers/Admin/RoleController.php
+            # do not satisfy the interfaces they implement: fatal error when loaded
+            - app/Services/UserReport/UserReportCommandService.php
+            - app/Services/UserReport/UserReportQueryService.php
+            - app/Services/UserReport/UserReportRepository.php
+            # createCompetitionDiscount() declares int and returns nothing: TypeError when called
+            - app/Services/Vip/VIPFeatures.php
+    reportUnmatchedIgnoredErrors: false
+    treatPhpDocTypesAsCertain: false

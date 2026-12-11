@@ -2499,7 +2499,8 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     const quotaPrices   = @json($quotaPrices);     // price of each extra جایگاه, in order
     const ownedTickets  = {{ (int) $competition->checkRetries() }};
     const walletBalance = {{ (int) $walletBalance }};
-    const userWallet    = {{ (int) $userWallet }};      // main wallet only (gift wallet isn't used in combined payment)
+    const userWallet    = {{ (int) $userWallet }};      // main wallet only
+    const usableGift    = {{ (int) ($usableGift ?? 0) }};      // gift money allowed on this competition
     const hasQuota      = quotaPrices.length > 0;
     const exhaustedMsg  = 'سهمیه شما برای این مسابقه به پایان رسیده است';
 
@@ -2552,10 +2553,11 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
             document.getElementById('joinSummaryUnit').textContent = fmt(shown[shown.length - 1] || 0);
         }
 
-        // A wallet that covers the total pays it all; otherwise the main wallet pays what it can
+        // Wallets that cover the total pay it all; otherwise they pay what they can
         // and the rest goes through the gateway (combined payment)
-        const coversTotal = walletBalance >= total;
-        const canUseWallet = coversTotal || userWallet > 0;
+        const spendable = userWallet + Math.min(usableGift, total);
+        const coversTotal = spendable >= total;
+        const canUseWallet = coversTotal || spendable > 0;
         const check = document.getElementById('walletPayCheck');
         if (canUseWallet && check.disabled) check.checked = true;
         if (!canUseWallet) check.checked = false;
@@ -2569,11 +2571,17 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     function renderWalletSplit() {
         const total = payableTotal();
         const split = document.getElementById('joinWalletSplit');
-        const combined = document.getElementById('walletPayCheck').checked && walletBalance < total && total > 0;
+        // same order as the server: gift wallet first, then the main wallet, then the gateway
+        const fromGift = Math.min(usableGift, total);
+        const fromWallet = Math.min(userWallet, total - fromGift);
+        const online = total - fromGift - fromWallet;
+        const combined = document.getElementById('walletPayCheck').checked && online > 0 && fromGift + fromWallet > 0;
         split.style.display = combined ? '' : 'none';
         if (combined) {
-            const fromWallet = Math.min(userWallet, total);
-            split.textContent = fmt(fromWallet) + ' تومان از کیف پول کسر و ' + fmt(total - fromWallet) + ' تومان (به‌علاوه کارمزد درگاه) آنلاین پرداخت می‌شود.';
+            const parts = [];
+            if (fromWallet > 0) parts.push(fmt(fromWallet) + ' تومان از کیف پول');
+            if (fromGift > 0) parts.push(fmt(fromGift) + ' تومان از کیف پول هدیه');
+            split.textContent = parts.join(' و ') + ' کسر و ' + fmt(online) + ' تومان (به‌علاوه کارمزد درگاه) آنلاین پرداخت می‌شود.';
         }
     }
 

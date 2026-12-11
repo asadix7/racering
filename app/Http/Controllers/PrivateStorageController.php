@@ -26,7 +26,10 @@ class PrivateStorageController extends Controller
         abort_unless(preg_match("#^(?:identify/)?{$owner}/[^/\\\\]+$#D", $path), 404);
         abort_if(in_array(basename($path), ['.', '..'], true), 404);
 
-        return $this->privateFile($path);
+        // Documents uploaded before the private disk stay in public uploads until identity:privatize-documents runs
+        $onlyPublic = str_starts_with($path, 'identify/') && !Storage::disk('private')->exists($path);
+
+        return $this->privateFile($path, $onlyPublic ? 'public' : 'private');
     }
 
     private function authorizeOwnerOrReviewer($ownerId): void
@@ -40,9 +43,9 @@ class PrivateStorageController extends Controller
         );
     }
 
-    private function privateFile(string $path)
+    private function privateFile(string $path, string $disk = 'private')
     {
-        $storage = Storage::disk('private');
+        $storage = Storage::disk($disk);
         abort_unless($storage->exists($path), 404);
 
         return response()->file($storage->path($path), ['Cache-Control' => 'private, no-store']);

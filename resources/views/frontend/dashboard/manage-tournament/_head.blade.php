@@ -38,8 +38,10 @@
             مشاهده
             <span class="dl-ico" style="--s:20px;--ico:url('{{ $ico('mgt-eye.svg') }}')"></span>
         </a>
-        @if($competition->canCancelAction())
-            <button type="button" class="mgt-btn mgt-btn--danger-text mgt-head__cancel" data-action="cancel" onclick="actions(this)" {{ $competition->isCanceled() ? 'disabled' : '' }}>
+        @php($cancelBlocked = $competition->cancelBlockedReason())
+        @if($competition->canCancelAction() || $cancelBlocked)
+            {{-- stays visible after the cancel deadline: the click explains why --}}
+            <button type="button" class="mgt-btn mgt-btn--danger-text mgt-head__cancel" data-action="cancel" @if($cancelBlocked) data-blocked="{{ $cancelBlocked }}" @endif onclick="actions(this)" {{ $competition->isCanceled() ? 'disabled' : '' }}>
                 لغو مسابقه
                 <img src="{{ asset('assets/img/mgt-chequered-flag.png') }}" alt="" width="20" height="20">
             </button>

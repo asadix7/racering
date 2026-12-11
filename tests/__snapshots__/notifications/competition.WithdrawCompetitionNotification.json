@@ -1,0 +1,38 @@
+{
+    "features": [
+        "TRN-05",
+        "NOT-02"
+    ],
+    "data": {
+        "toArray": "THROWS ErrorException: Undefined property: App\\Notifications\\competition\\WithdrawCompetitionNotification::$invite_id",
+        "toLog": {
+            "competition_id": 6,
+            "data": "کاربر <a style='color: red' href=\"{url}/@test_member\">کاربر test_member</a> از مسابقه انصراف داد",
+            "type": 7
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "toSms": {
+            "pattern": "3d12hu947xedhov",
+            "patternValues": {
+                "tornument": "مسابقه حذفی"
+            },
+            "receiverNumber": 9000000002
+        },
+        "via": [
+            "App\\Notifications\\Channels\\LogChannel",
+            "App\\Notifications\\Channels\\SmsChannel"
+        ]
+    }
+}

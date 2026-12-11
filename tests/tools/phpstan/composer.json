@@ -1,0 +1,22 @@
+{
+    "description": "PHPStan + Larastan, installed apart from the application so the root composer.json and lock stay untouched. Installed into the Docker volume atorit-phpstan by run.sh.",
+    "require": {
+        "larastan/larastan": "^3.0",
+        "phpstan/phpstan": "^2.1"
+    },
+    "replace": {
+        "illuminate/console": "*",
+        "illuminate/container": "*",
+        "illuminate/contracts": "*",
+        "illuminate/database": "*",
+        "illuminate/http": "*",
+        "illuminate/pipeline": "*",
+        "illuminate/support": "*"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.12"
+        },
+        "sort-packages": true
+    }
+}

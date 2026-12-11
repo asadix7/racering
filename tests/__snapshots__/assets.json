@@ -1,0 +1,98 @@
+{
+    "features": [
+        "INF-03"
+    ],
+    "data": {
+        "sizes": {
+            "assets/css/style.css": 1075972,
+            "assets/css/tiny-content.css": 16673,
+            "assets/css/panel-tinymce-styles.css": 16697,
+            "assets/js/header.js": 291249,
+            "assets/js/app.js": 1264140
+        },
+        "manifest": [
+            "/assets/css/panel-tinymce-styles.css",
+            "/assets/css/panel-tinymce-styles.css.map",
+            "/assets/css/style.css",
+            "/assets/css/style.css.map",
+            "/assets/css/tiny-content.css",
+            "/assets/css/tiny-content.css.map",
+            "/assets/js/app.js",
+            "/assets/js/header.js"
+        ],
+        "scripts": {
+            "assets/js/header.js": [
+                "node_modules/jquery/dist/jquery.min.js",
+                "node_modules/swiper/swiper-bundle.min.js",
+                "node_modules/@popperjs/core/dist/umd/popper.js",
+                "node_modules/tippy.js/dist/tippy.umd.js"
+            ],
+            "assets/js/app.js": [
+                "node_modules/aos/dist/aos.js",
+                "node_modules/tilt.js/src/tilt.jquery.js",
+                "resources/js/tinymce.min.js",
+                "public/assets/admin/plugins/selectize/selectize.js",
+                "node_modules/sweetalert2/dist/sweetalert2.all.min.js",
+                "node_modules/persian-date/dist/persian-date.js",
+                "node_modules/persian-datepicker/dist/js/persian-datepicker.js",
+                "node_modules/nouislider/dist/nouislider.js",
+                "node_modules/fine-uploader/jquery.fine-uploader/jquery.fine-uploader.min.js",
+                "node_modules/plyr/dist/plyr.js",
+                "node_modules/glightbox/dist/js/glightbox.js",
+                "node_modules/dropzone/dist/dropzone-min.js",
+                "node_modules/jscrollpane/script/jquery.mousewheel.js",
+                "node_modules/jscrollpane/script/jquery.jscrollpane.js",
+                "node_modules/minibarjs/dist/minibar.min.js",
+                "resources/js/qrcode.min.js",
+                "resources/js/vanillaEmojiPicker.js",
+                "resources/js/header-and-footer-script.js",
+                "resources/js/script-panel.js",
+                "resources/js/single-blog.js",
+                "resources/js/functions.js",
+                "resources/js/script-index.js",
+                "resources/js/blog.js",
+                "resources/js/script-404.js",
+                "resources/js/script-login.js",
+                "resources/js/profile.js",
+                "resources/js/about.js",
+                "resources/js/cat-tournoment-script.js",
+                "resources/js/script-games.js",
+                "resources/js/responsive.js",
+                "resources/js/chats.js",
+                "resources/js/support.js",
+                "resources/js/complaints.js",
+                "resources/js/matches.js",
+                "resources/js/tournament-live.js"
+            ]
+        },
+        "missing": {
+            "admin/plugins/bootstrap/css/bootstrap.min.css": [
+                "resources/views/frontend/chat.blade.php"
+            ],
+            "admin/plugins/bootstrap/js/bootstrap-rtl.js": [
+                "resources/views/frontend/chat.blade.php"
+            ],
+            "admin/plugins/jquery/jquery.min.js": [
+                "resources/views/frontend/chat.blade.php"
+            ],
+            "assets/css/styles.css": [
+                "resources/views/auth/layouts/helmet.blade.php"
+            ],
+            "assets/img/icon-192.png": [
+                "resources/views/auth/layouts/helmet.blade.php",
+                "resources/views/frontend/layouts/helmet.blade.php"
+            ],
+            "assets/img/icon-512.png": [
+                "resources/views/auth/layouts/helmet.blade.php",
+                "resources/views/frontend/layouts/helmet.blade.php"
+            ],
+            "assets/img/icons/message-edit.svg": [
+                "resources/views/frontend/layouts/header2.blade.php"
+            ],
+            "assets/js/persian-date.min.js": [
+                "resources/views/frontend/chats.blade.php",
+                "resources/views/frontend/dashboard/layouts/master.blade.php"
+            ]
+        }
+    }
+}

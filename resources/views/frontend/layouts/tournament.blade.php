@@ -14,7 +14,10 @@
 
     // Build rankedParticipantsByPlacement from the dynamically computed ranking
     // ($rankedParticipantIds comes from the controller via the strategy, same algo as leaderboard tab).
-    if (!empty($rankedParticipantIds ?? [])) {
+    // Until the competition is finished that ranking is provisional, so no winners are shown.
+    if (!$competition->isFinished()) {
+        $rankedParticipantsByPlacement = collect();
+    } elseif (!empty($rankedParticipantIds ?? [])) {
         $allParticipants = $competition->participants()->with('participant')->get()->keyBy('id');
         $rankedParticipantsByPlacement = collect($rankedParticipantIds)
             ->map(fn ($placement, $participantId) => [

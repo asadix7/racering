@@ -1,0 +1,79 @@
+{
+    "features": [
+        "PAY-01",
+        "PAY-03",
+        "TRN-04"
+    ],
+    "data": {
+        "competitions": {
+            "cup": {
+                "approval_status": 1,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "buyer <- order#1",
+            "buyer <- frozen#1"
+        ],
+        "frozen_assets": [
+            {
+                "amount": 100000,
+                "competition": "cup",
+                "status": 1,
+                "type": "as_enter",
+                "user": "organizer"
+            }
+        ],
+        "orderables": [
+            {
+                "order": "order#1",
+                "target": "cup"
+            }
+        ],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "idpay",
+                "gift_withdraw": 0,
+                "payed": 105000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 2,
+                "user": "buyer",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [
+            {
+                "competition": "cup",
+                "placement": null,
+                "quota": 1,
+                "status": 1,
+                "user": "buyer"
+            }
+        ],
+        "site_earn_log": [
+            {
+                "amount": 5000,
+                "for": "order#1",
+                "type": 0
+            }
+        ],
+        "users": {
+            "buyer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            },
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            }
+        },
+        "wallet_transactions": []
+    }
+}

@@ -555,20 +555,20 @@ class Competition extends Model {
         return $this->want_send_sms;
     }
 
+    /** Hours before the start after which cancelling closes (admin setting). */
+    private function cancelTimeRange()
+    {
+        $key = $this->is_online ? 'cansel_time_range_online' : 'cansel_time_range_offline';
+
+        return Options::firstWhere('key', $key)->value ?? 0;
+    }
+
     private function checkDeadLineForCancel()
     {
-        if ($this->is_online)
-        {
-            $cansel_time_range = Options::firstWhere('key', 'cansel_time_range_offline')->value ?? 0;
-        } else
-        {
-            $cansel_time_range = Options::firstWhere('key', 'cansel_time_range_online')->value ?? 0;
-        }
-
         $tournamentStartTime = Carbon::parse($this->start_at);
         $hoursDifference = (int) Carbon::now()->diffInHours($tournamentStartTime, true);
 
-        return $hoursDifference > $cansel_time_range;
+        return $hoursDifference > $this->cancelTimeRange();
     }
 
     public function hasCapacity()
@@ -960,6 +960,10 @@ class Competition extends Model {
             return $status;
         }
         if ((int) $this->status === \App\Enums\CompetitionStatus::SIGNING_UP) {
+            // the start time has passed but the scheduler has not updated the stored status yet
+            if (is_null($this->end_at) && $this->isStarted()) {
+                return config('app.competitionStatuses.' . $this->startedStatus());
+            }
             if ($this->registrationDeadlinePassed()) {
                 $status['name'] = 'پایان مهلت ثبت‌نام';
             } elseif ($this->remainingCapacity() <= 0) {
@@ -967,6 +971,14 @@ class Competition extends Model {
             }
         }
         return $status;
+    }
+
+    /** Stored status of a competition that has started and not ended. */
+    public function startedStatus(): int
+    {
+        return $this->checkHasRunningMatch()
+            ? \App\Enums\CompetitionStatus::IN_PROGRESS
+            : \App\Enums\CompetitionStatus::BREAK_TIME;
     }
 
     public function filledCapacity()
@@ -1100,6 +1112,12 @@ class Competition extends Model {
         return Carbon::parse($this->start_at)->timestamp;
     }
 
+    /** Winners and their prizes may only be shown once this is true (a canceled competition has none). */
+    public function isFinished(): bool
+    {
+        return (int) $this->status === CompetitionStatus::FINISHED;
+    }
+
     public function isEnd($status = null)
     {
         $checkStatus = $status ?? $this->status;
@@ -1127,6 +1145,22 @@ class Competition extends Model {
 
 
         return true;
+    }
+
+    /** Why someone allowed to cancel cannot do it now; null when there is nothing to explain. */
+    public function cancelBlockedReason(): ?string
+    {
+        if (!$this->canManage(CompetitionAdminPermission::CANCEL->value) || $this->isEnd() || $this->canCancelAction())
+        {
+            return null;
+        }
+        if ($this->isStarted())
+        {
+            return 'زمان شروع مسابقه گذشته است و امکان لغو آن وجود ندارد.';
+        }
+        $hours = (int) $this->cancelTimeRange();
+
+        return 'مهلت لغو مسابقه تمام شده است.' . ($hours > 0 ? " لغو فقط تا {$hours} ساعت پیش از زمان شروع ممکن است." : '');
     }
 
     public function isHaveParticipant()

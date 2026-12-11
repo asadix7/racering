@@ -1,0 +1,15 @@
+#!/bin/bash
+# Install composer.lock into the test-only Docker volume. Needs internet; run after composer.lock changes.
+set -e
+cd "$(dirname "$0")/.."
+
+docker volume create atorit-test-vendor >/dev/null
+docker run --rm \
+  -v "$PWD/composer.json:/app/composer.json:ro" \
+  -v "$PWD/composer.lock:/app/composer.lock:ro" \
+  -v "$PWD/app:/app/app:ro" \
+  -v "$PWD/database:/app/database:ro" \
+  -v "$PWD/tests:/app/tests:ro" \
+  -v atorit-test-vendor:/app/vendor \
+  -w /app atorit-php83:latest \
+  composer install --no-interaction --no-scripts --no-progress

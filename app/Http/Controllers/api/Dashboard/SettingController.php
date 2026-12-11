@@ -332,11 +332,17 @@ private User $user;
             $rules = array_map(fn () => 'nullable', $rules);
     }
 
+        if ($request->filled('code_melli')) {
+            $request->merge(['code_melli' => convert2english($request->input('code_melli'))]);
+        }
+        // an identified account's code is locked and never saved again
+        $uniqueCodeMelli = $this->user->identified() ? [] : [new \App\Rules\UniqueNationalCode($this->user->id)];
+
         $validator = Validator::make($request->all(), [
             'first_name' => ['required','string','max:255'],
             'last_name'  => ['required','string','max:255'],
 
-            'code_melli'    => [$rules['meli'],'string','size:10'],
+            'code_melli'    => [$rules['meli'],'string','size:10', ...$uniqueCodeMelli],
             'cart_number'   => [$rules['bankCard'],'string'],
             'bank_name'     => [$rules['bankName'],'string','max:32'],
             'bank_account'  => [$rules['bankNumber'],'numeric'],

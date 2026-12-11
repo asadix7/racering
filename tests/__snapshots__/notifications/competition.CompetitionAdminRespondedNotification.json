@@ -1,0 +1,15 @@
+{
+    "features": [
+        "TRN-09"
+    ],
+    "data": {
+        "toArray": {
+            "text": "<a href=\"{url}/@test_delegate\">کاربر test_delegate</a> دعوت شما برای ادمین شدن در مسابقه <a href=\"{url}/t/test-open\">مسابقه رایگان</a> را پذیرفت",
+            "title": "دعوت ادمین پذیرفته شد",
+            "type": "دعوت ادمین"
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

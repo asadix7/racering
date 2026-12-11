@@ -1,0 +1,48 @@
+# Isolated test environment. The network is internal: no internet, no production database,
+# no SMS/payment providers. Always pass `--env-file .env.testing`, so Compose never reads the real .env:
+#   docker compose --env-file .env.testing -f docker-compose.test.yml run --rm php vendor/bin/phpunit
+# Run parallel copies by adding `-p <name>`; each gets its own database.
+name: atorit-test
+
+services:
+  mysql-test:
+    image: mysql:8.0   # set to the production engine/version once known
+    environment:
+      MYSQL_DATABASE: atorit_test
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"   # reachable only on the internal network, data on tmpfs
+    tmpfs: [/var/lib/mysql]
+    command: --sql-mode="" --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-uroot", "-e", "use atorit_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    networks: [testnet]
+
+  php:
+    build: docker/test
+    image: atorit-php83:latest
+    working_dir: /app
+    volumes:
+      - .:/app
+      - /dev/null:/app/.env:ro   # the real .env is never visible inside tests
+      - vendor:/app/vendor:ro    # test-only dependencies from composer.lock; the host vendor/ is not used
+    env_file: .env.testing
+    environment:
+      # keep generated files out of bootstrap/cache and storage, which the local site also uses
+      APP_PACKAGES_CACHE: /tmp/packages.php
+      APP_SERVICES_CACHE: /tmp/services.php
+      VIEW_COMPILED_PATH: /tmp
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+    networks: [testnet]
+
+networks:
+  testnet:
+    internal: true
+
+volumes:
+  # fill or refresh after composer.lock changes with: bin/test-deps
+  vendor:
+    name: atorit-test-vendor

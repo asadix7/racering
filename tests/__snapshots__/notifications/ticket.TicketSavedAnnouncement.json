@@ -1,0 +1,78 @@
+{
+    "features": [
+        "SUP-01",
+        "NOT-02"
+    ],
+    "data": {
+        "toArray": {
+            "content": "متن اطلاعیه",
+            "text": "یک تیکت جدید با عتوان تیکت آزمایشی ثبت شد",
+            "title": "اطلاعیه آزمایشی",
+            "type": "اطلاعیه تیکت"
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "toSms": {
+            "pattern": "j919iabkr4xg6ad",
+            "patternValues": {
+                "ticket": "اطلاعیه آزمایشی"
+            },
+            "receiverNumber": 9000000002,
+            "senderData": {
+                "User with": [
+                    "allowSocialActivities",
+                    "allowTournamentsActivities",
+                    "birthday",
+                    "cart_number",
+                    "change_age",
+                    "change_city",
+                    "change_gender",
+                    "change_state",
+                    "city_id",
+                    "code_melli",
+                    "country_id",
+                    "created_at",
+                    "deleted_at",
+                    "displayName",
+                    "email",
+                    "email_verified_at",
+                    "fname",
+                    "gender",
+                    "id",
+                    "inactive",
+                    "is_VIP",
+                    "joined_teams",
+                    "last_seen",
+                    "lname",
+                    "phone",
+                    "phone_verified_at",
+                    "profile_visibility",
+                    "provider",
+                    "province_id",
+                    "rank",
+                    "receive_sms",
+                    "socials",
+                    "status",
+                    "type",
+                    "updated_at",
+                    "username",
+                    "wallet"
+                ]
+            }
+        },
+        "via": [
+            "App\\Notifications\\Channels\\SmsChannel"
+        ]
+    }
+}

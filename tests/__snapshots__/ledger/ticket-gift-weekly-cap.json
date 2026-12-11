@@ -1,0 +1,117 @@
+{
+    "features": [
+        "PAY-02",
+        "TRN-04"
+    ],
+    "data": {
+        "competitions": {
+            "first": {
+                "approval_status": 1,
+                "status": 1
+            },
+            "second": {
+                "approval_status": 1,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "buyer <- order#1",
+            "buyer <- frozen#1",
+            "buyer <- order#2",
+            "buyer <- transaction#1",
+            "buyer <- frozen#2"
+        ],
+        "frozen_assets": [
+            {
+                "amount": 150000,
+                "competition": "first",
+                "status": 1,
+                "type": "as_enter",
+                "user": "organizer"
+            },
+            {
+                "amount": 150000,
+                "competition": "second",
+                "status": 1,
+                "type": "as_enter",
+                "user": "organizer"
+            }
+        ],
+        "orderables": [
+            {
+                "order": "order#1",
+                "target": "first"
+            },
+            {
+                "order": "order#2",
+                "target": "second"
+            }
+        ],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 150000,
+                "payed": 0,
+                "payed_for": "first",
+                "real_amount": 150000,
+                "status": 2,
+                "user": "buyer",
+                "wallet_used": 0
+            },
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 50000,
+                "payed": 100000,
+                "payed_for": "second",
+                "real_amount": 150000,
+                "status": 2,
+                "user": "buyer",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [
+            {
+                "competition": "first",
+                "placement": null,
+                "quota": 1,
+                "status": 1,
+                "user": "buyer"
+            },
+            {
+                "competition": "second",
+                "placement": null,
+                "quota": 1,
+                "status": 1,
+                "user": "buyer"
+            }
+        ],
+        "site_earn_log": [],
+        "users": {
+            "buyer": {
+                "gift_wallet": 100000,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 300000
+            },
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 100000,
+                "balance_after": 300000,
+                "description": "کسر مبلغ برای خرید بلیط مسابقه",
+                "for": "order#2",
+                "type": "debit",
+                "user": "buyer"
+            }
+        ]
+    }
+}

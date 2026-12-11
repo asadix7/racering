@@ -7,9 +7,9 @@
 @import "footer";
 
 //packages
-@import "../../node_modules/selectize/dist/css/selectize.css";
+@import "../css/vendor/selectize.css";
 @import "../../node_modules/sweetalert2/dist/sweetalert2.min.css";
-@import "../../node_modules/swiper/swiper";
+@import "../../node_modules/swiper/swiper-bundle.min.css";
 @import "../../node_modules/persian-datepicker/dist/css/persian-datepicker.min.css";
 @import "../../node_modules/nouislider/dist/nouislider.min.css";
 @import "../../node_modules/plyr/dist/plyr.css";

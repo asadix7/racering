@@ -1,0 +1,255 @@
+#!/usr/bin/env node
+// Asset and CSS impact check (testing plan, section 6.5).
+//
+// Builds the assets inside build/asset-build/ (public/assets is never written), then compares
+//   tests/__snapshots__/css-selectors.json  compiled CSS, selector by selector
+//   tests/__snapshots__/assets.json         output files, sizes, manifest keys, missing files
+// and maps every changed class name to the Blade and JS files that use it.
+//
+// Usage: node tests/tools/css-impact.mjs [--out result.json] [--resources dir] [--snapshots dir]
+// Exit:  0 unchanged, 1 changed (a *.new file was written), 2 build failed.
+// UPDATE_SNAPSHOTS=1 makes the current output the baseline.
+
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const require = createRequire(path.join(root, 'package.json'));
+const postcss = require('postcss');
+
+const option = (name, fallback) => {
+    const index = process.argv.indexOf('--' + name);
+    return index > -1 ? path.resolve(process.argv[index + 1]) : fallback;
+};
+const resources = option('resources', path.join(root, 'resources'));
+const snapshots = option('snapshots', path.join(root, 'tests/__snapshots__'));
+const outFile = option('out', path.join(root, 'build/css-impact.json'));
+const workDir = path.join(root, 'build/asset-build-' + process.pid);
+const update = process.env.UPDATE_SNAPSHOTS === '1';
+const SIZE_TOLERANCE = 0.05;
+const FEATURES = ['INF-03'];
+
+const { styles, scripts } = require(path.join(root, 'asset-sources.cjs'));
+
+function prepareWorkDir() {
+    fs.rmSync(workDir, { recursive: true, force: true });
+    fs.mkdirSync(path.join(workDir, 'public'), { recursive: true });
+    for (const file of ['build-assets.cjs', 'asset-sources.cjs', 'package.json']) {
+        fs.copyFileSync(path.join(root, file), path.join(workDir, file));
+    }
+    // Copied, not linked, so relative imports such as ../../node_modules resolve from any --resources folder.
+    fs.cpSync(resources, path.join(workDir, 'resources'), { recursive: true });
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(workDir, 'node_modules'));
+    // Some JS sources live under public/; copy them so the build never touches the real folder.
+    for (const source of Object.values(scripts).flat().filter(file => file.startsWith('public/'))) {
+        fs.mkdirSync(path.dirname(path.join(workDir, source)), { recursive: true });
+        fs.copyFileSync(path.join(root, source), path.join(workDir, source));
+    }
+}
+
+function build(production) {
+    execFileSync(process.execPath, ['build-assets.cjs', ...(production ? ['--production'] : [])], {
+        cwd: workDir,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        maxBuffer: 64 * 1024 * 1024,
+    });
+}
+
+// { "selector" or "@media (…) | selector": "prop: value; …" }
+function selectorMap(css) {
+    const map = new Map();
+    const add = (key, value) => map.set(key, map.has(key) ? map.get(key) + ' ++ ' + value : value);
+    const squash = text => text.replace(/\s+/g, ' ').trim();
+    const walk = (container, context) => {
+        for (const node of container.nodes ?? []) {
+            if (node.type === 'rule') {
+                const body = node.nodes
+                    .filter(child => child.type === 'decl')
+                    .map(child => `${child.prop}: ${squash(child.value)}${child.important ? ' !important' : ''}`)
+                    .join('; ');
+                for (const selector of node.selectors) add([...context, squash(selector)].join(' | '), body);
+            } else if (node.type === 'atrule') {
+                const name = squash(`@${node.name} ${node.params}`);
+                if (node.nodes?.some(child => child.type === 'decl')) {
+                    add([...context, name].join(' | '), node.nodes.filter(c => c.type === 'decl').map(c => `${c.prop}: ${squash(c.value)}`).join('; '));
+                } else if (node.nodes) {
+                    walk(node, [...context, name]);
+                } else {
+                    add([...context, name].join(' | '), '');
+                }
+            }
+        }
+    };
+    walk(postcss.parse(css), []);
+    return Object.fromEntries([...map].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+}
+
+function listFiles(dir) {
+    if (!fs.existsSync(dir)) return [];
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+        const full = path.join(dir, entry.name);
+        return entry.isDirectory() ? listFiles(full) : [full];
+    });
+}
+
+const relativeResource = file => 'resources/' + path.relative(resources, file);
+
+function sourceIndex() {
+    return [...listFiles(path.join(resources, 'views')), ...listFiles(path.join(resources, 'js'))]
+        .filter(file => /\.(php|js|jsx|vue)$/.test(file) && !/\.min\.js$/.test(file))
+        .map(file => {
+            const text = fs.readFileSync(file, 'utf8');
+            return { file: relativeResource(file), text, tokens: new Set(text.match(/[A-Za-z0-9_-]+/g) ?? []) };
+        });
+}
+
+// Files using every class/id of the selector; if none do, files using its rarest one.
+function usersOf(selector, index) {
+    const plain = selector.split(' | ').pop().replace(/\[[^\]]*\]/g, '').replace(/\\./g, '');
+    const names = [...new Set([...plain.matchAll(/[.#](-?[A-Za-z_][A-Za-z0-9_-]*)/g)].map(match => match[1]))];
+    if (!names.length) return { names, files: [], global: true };
+    const perName = names.map(name => index.filter(source => source.tokens.has(name)).map(source => source.file));
+    let files = perName.reduce((all, next) => all.filter(file => next.includes(file)));
+    if (!files.length) files = perName.filter(list => list.length).sort((a, b) => a.length - b.length)[0] ?? [];
+    return { names, files, global: false };
+}
+
+function missingReferences(manifest) {
+    const missing = new Map();
+    for (const file of listFiles(path.join(resources, 'views')).filter(name => name.endsWith('.php'))) {
+        const text = fs.readFileSync(file, 'utf8').replace(/\{\{--[\s\S]*?--\}\}/g, '');
+        // Only complete string literals; concatenated or variable paths cannot be checked.
+        for (const [, helper, , raw] of text.matchAll(/(?<![\w>:])(asset|mix)\(\s*(['"])([^'"$]+?)\2\s*\)/g)) {
+            const target = raw.split(/[?#]/)[0].replace(/^\/+/, '');
+            if (!/\.[A-Za-z0-9]{2,5}$/.test(target) || /^(https?:|storage\/)/.test(target)) continue;
+            const found = fs.existsSync(path.join(root, 'public', target))
+                || target in scripts || target in styles
+                || (helper === 'mix' && '/' + target in manifest);
+            if (!found) {
+                if (!missing.has(target)) missing.set(target, new Set());
+                missing.get(target).add(relativeResource(file));
+            }
+        }
+    }
+    return Object.fromEntries([...missing].sort().map(([target, views]) => [target, [...views].sort()]));
+}
+
+const serialize = data => JSON.stringify({ features: FEATURES, data }, null, 4) + '\n';
+
+function readBaseline(name) {
+    const file = path.join(snapshots, name + '.json');
+    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')).data : null;
+}
+
+function save(name, data, changed) {
+    const file = path.join(snapshots, name + '.json');
+    fs.mkdirSync(snapshots, { recursive: true });
+    if (!fs.existsSync(file) || update) {
+        fs.writeFileSync(file, serialize(data));
+        fs.rmSync(file + '.new', { force: true });
+        return 'baseline written';
+    }
+    if (changed) {
+        fs.writeFileSync(file + '.new', serialize(data));
+        return 'changed';
+    }
+    fs.rmSync(file + '.new', { force: true });
+    return 'unchanged';
+}
+
+function writeResult(result) {
+    fs.mkdirSync(path.dirname(outFile), { recursive: true });
+    fs.writeFileSync(outFile, JSON.stringify(result, null, 2) + '\n');
+}
+
+function main() {
+    const css = {};
+    const sizes = {};
+    let manifest;
+    try {
+        prepareWorkDir();
+        // Production build: what gets deployed (sizes, manifest, proof that it compiles).
+        build(true);
+        manifest = JSON.parse(fs.readFileSync(path.join(workDir, 'public/mix-manifest.json'), 'utf8'));
+        for (const file of [...Object.keys(styles), ...Object.keys(scripts)]) {
+            sizes[file] = fs.statSync(path.join(workDir, 'public', file)).size;
+        }
+        // Development build: not merged by the minifier, so selectors match the SCSS.
+        build(false);
+        for (const file of Object.keys(styles).sort()) {
+            css[file] = selectorMap(fs.readFileSync(path.join(workDir, 'public', file), 'utf8'));
+        }
+    } catch (error) {
+        const message = String(error.stderr || error.stack || error).trim();
+        writeResult({ status: 'build-failed', error: message.slice(0, 4000) });
+        console.error('Asset build FAILED\n' + message);
+        return 2;
+    } finally {
+        fs.rmSync(workDir, { recursive: true, force: true });
+    }
+
+    // CSS
+    const oldCss = readBaseline('css-selectors');
+    const index = sourceIndex();
+    const changes = [];
+    if (oldCss) {
+        for (const file of new Set([...Object.keys(oldCss), ...Object.keys(css)])) {
+            const before = oldCss[file] ?? {};
+            const after = css[file] ?? {};
+            for (const selector of new Set([...Object.keys(before), ...Object.keys(after)])) {
+                if (before[selector] === after[selector]) continue;
+                const type = !(selector in before) ? 'added' : !(selector in after) ? 'removed' : 'changed';
+                changes.push({ file, selector, type, before: before[selector] ?? null, after: after[selector] ?? null, ...usersOf(selector, index) });
+            }
+        }
+    }
+    const cssState = save('css-selectors', css, changes.length > 0);
+
+    // Assets
+    const missing = missingReferences(manifest);
+    const assets = { sizes, manifest: Object.keys(manifest).sort(), scripts, missing };
+    const old = readBaseline('assets');
+    const notes = [];
+    if (old) {
+        for (const file of new Set([...Object.keys(old.sizes), ...Object.keys(sizes)])) {
+            const a = old.sizes[file];
+            const b = sizes[file];
+            if (a === undefined) notes.push(`new output file ${file} (${b} bytes)`);
+            else if (b === undefined) notes.push(`output file removed: ${file}`);
+            else if (Math.abs(b - a) > a * SIZE_TOLERANCE) notes.push(`size of ${file}: ${a} -> ${b} bytes (${(((b - a) / a) * 100).toFixed(1)}%)`);
+        }
+        for (const key of assets.manifest.filter(key => !old.manifest.includes(key))) notes.push(`manifest key added: ${key}`);
+        for (const key of old.manifest.filter(key => !assets.manifest.includes(key))) notes.push(`manifest key removed: ${key}`);
+        for (const output of new Set([...Object.keys(old.scripts), ...Object.keys(scripts)])) {
+            if (JSON.stringify(old.scripts[output]) !== JSON.stringify(scripts[output])) notes.push(`JS source list or order changed: ${output}`);
+        }
+        for (const target of Object.keys(missing).filter(target => !old.missing[target])) {
+            notes.push(`NEW missing file ${target}, referenced by ${missing[target].join(', ')}`);
+        }
+        for (const target of Object.keys(old.missing).filter(target => !missing[target])) notes.push(`no longer missing: ${target}`);
+    }
+    const assetState = save('assets', assets, notes.length > 0);
+
+    const changed = cssState === 'changed' || assetState === 'changed';
+    writeResult({ status: changed ? 'changed' : 'ok', css: { state: cssState, changes }, assets: { state: assetState, notes, missing } });
+
+    console.log(`CSS selectors: ${cssState}${changes.length ? ` (${changes.length})` : ''}`);
+    for (const change of changes.slice(0, 40)) {
+        const users = change.global ? 'element selector, may affect every page'
+            : change.files.length ? change.files.slice(0, 5).join(', ') + (change.files.length > 5 ? ` +${change.files.length - 5} more` : '')
+                : 'no view or JS file uses it';
+        console.log(`  ${change.type.padEnd(7)} ${change.selector}  [${path.basename(change.file)}] -> ${users}`);
+    }
+    if (changes.length > 40) console.log(`  ... ${changes.length - 40} more in ${outFile}`);
+    console.log(`Assets: ${assetState}`);
+    for (const note of notes) console.log('  ' + note);
+    for (const [target, views] of Object.entries(missing)) {
+        if (!old || old.missing[target]) console.log(`  already missing: ${target} <- ${views.join(', ')}`);
+    }
+    return changed ? 1 : 0;
+}
+
+process.exitCode = main();

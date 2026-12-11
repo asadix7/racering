@@ -1,0 +1,82 @@
+{
+    "features": [
+        "TRN-03",
+        "NOT-02",
+        "NOT-04"
+    ],
+    "data": {
+        "toArray": {
+            "approved": false,
+            "competition_id": 6,
+            "text": "مسابقه «مسابقه حذفی» توسط مدیریت سایت رد شد. وجه بلوکه شده به کیف پول شما بازگشت. پس از اصلاح می‌توانید دوباره آن را برای بررسی ارسال کنید.<br /> دلیل رد: اطلاعات ناقص است",
+            "title": "مسابقه شما رد شد",
+            "type": "اطلاعیه مسابقات"
+        },
+        "toMail": {
+            "action": {
+                "text": "مشاهده مسابقه",
+                "url": "{url}/dashboard/tournaments/AT6"
+            },
+            "greeting": "سلام کاربر test_member",
+            "lines": [
+                "مسابقه «مسابقه حذفی» توسط مدیریت سایت رد شد. وجه بلوکه شده به کیف پول شما بازگشت. پس از اصلاح می‌توانید دوباره آن را برای بررسی ارسال کنید.",
+                "دلیل رد: اطلاعات ناقص است"
+            ],
+            "rendered": "آتوریت سلام کاربر test_member مسابقه «مسابقه حذفی» توسط مدیریت سایت رد شد. وجه بلوکه شده به کیف پول شما بازگشت. پس از اصلاح می‌توانید دوباره آن را برای بررسی ارسال کنید. دلیل رد: اطلاعات ناقص است مشاهده مسابقه Regards, آتوریت If you're having trouble clicking the \"مشاهده مسابقه\" button, copy and paste the URL below into your web browser: {url}/dashboard/tournaments/AT6 © 2026 آتوریت. All rights reserved.",
+            "subject": "مسابقه شما رد شد - مسابقه حذفی"
+        },
+        "toSms": {
+            "pattern": "",
+            "patternValues": {
+                "status": "رد شد",
+                "tornument": "مسابقه حذفی"
+            },
+            "receiverNumber": "09000000002",
+            "senderData": {
+                "User with": [
+                    "allowSocialActivities",
+                    "allowTournamentsActivities",
+                    "birthday",
+                    "cart_number",
+                    "change_age",
+                    "change_city",
+                    "change_gender",
+                    "change_state",
+                    "city_id",
+                    "code_melli",
+                    "country_id",
+                    "created_at",
+                    "deleted_at",
+                    "displayName",
+                    "email",
+                    "email_verified_at",
+                    "fname",
+                    "gender",
+                    "id",
+                    "inactive",
+                    "is_VIP",
+                    "joined_teams",
+                    "last_seen",
+                    "lname",
+                    "phone",
+                    "phone_verified_at",
+                    "profile_visibility",
+                    "provider",
+                    "province_id",
+                    "rank",
+                    "receive_sms",
+                    "socials",
+                    "status",
+                    "type",
+                    "updated_at",
+                    "username",
+                    "wallet"
+                ]
+            }
+        },
+        "via": [
+            "database",
+            "mail"
+        ]
+    }
+}

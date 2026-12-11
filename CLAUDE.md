@@ -20,7 +20,7 @@ This is non-negotiable. Do not write Blade, SCSS, or JS from a Figma design with
 
 
 ## Stack
-- Laravel + Laravel Mix (Webpack)
+- Laravel + Webpack and Sass
 - SCSS (resources/sass/), compiled to public/assets/css/
 - JS (resources/js/), compiled to public/assets/js/
 - Blade templates (resources/views/)

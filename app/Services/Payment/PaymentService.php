@@ -55,7 +55,8 @@ class PaymentService
         if ($this->isWalletPayment($request)) {
             $user   = auth()->user();
             $amount = (int) $request->get('amount');
-            $balance = $user ? $user->wallet + $user->getGiftWallet() : 0;
+            // only the gift money that may be spent on this order counts towards the balance
+            $balance = $user ? $user->wallet + $user->usableGiftAmount($this->orderService->getOrderable($request), $amount) : 0;
             if ($balance > 0 && $balance < $amount) {
                 return resolve(CombinedPayment::class);
             }

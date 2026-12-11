@@ -1,0 +1,222 @@
+{
+    "features": [
+        "TRN-06"
+    ],
+    "data": {
+        "competitions": {
+            "cup": {
+                "approval_status": 1,
+                "status": 5
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "organizer <- FrozenAssets:deleted",
+            "organizer <- transaction#1",
+            "organizer <- FrozenAssets:deleted",
+            "organizer <- transaction#2",
+            "first <- order#1",
+            "first <- transaction#3",
+            "first <- FrozenAssets:deleted",
+            "second <- order#2",
+            "second <- transaction#4",
+            "second <- FrozenAssets:deleted",
+            "third <- order#3",
+            "third <- transaction#5",
+            "third <- FrozenAssets:deleted",
+            "first <- transaction#6",
+            "second <- transaction#7",
+            "third <- transaction#8",
+            "organizer <- transaction#9",
+            "organizer <- transaction#10"
+        ],
+        "frozen_assets": [],
+        "orderables": [
+            {
+                "order": "order#1",
+                "target": "cup"
+            },
+            {
+                "order": "order#2",
+                "target": "cup"
+            },
+            {
+                "order": "order#3",
+                "target": "cup"
+            }
+        ],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 0,
+                "payed": 100000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 3,
+                "user": "first",
+                "wallet_used": 0
+            },
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 0,
+                "payed": 100000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 3,
+                "user": "second",
+                "wallet_used": 0
+            },
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 0,
+                "payed": 100000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 3,
+                "user": "third",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [
+            {
+                "competition": "cup",
+                "placement": null,
+                "quota": 1,
+                "status": 1,
+                "user": "first"
+            },
+            {
+                "competition": "cup",
+                "placement": null,
+                "quota": 1,
+                "status": 1,
+                "user": "second"
+            },
+            {
+                "competition": "cup",
+                "placement": null,
+                "quota": 1,
+                "status": 1,
+                "user": "third"
+            }
+        ],
+        "site_earn_log": [
+            {
+                "amount": 15000,
+                "for": "cup",
+                "type": 4
+            }
+        ],
+        "users": {
+            "first": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 100000
+            },
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 985000
+            },
+            "second": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 100000
+            },
+            "third": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 100000
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 40000,
+                "balance_after": 960000,
+                "description": "بلاک شدن کمسیون لغو مسابقه",
+                "for": "cup",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 300000,
+                "balance_after": 660000,
+                "description": "بلاک شدن  جوایز بخاطر تغییر جوایز مسابقه",
+                "for": "cup",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 0,
+                "description": "کسر مبلغ برای خرید بلیط مسابقه",
+                "for": "order#1",
+                "type": "debit",
+                "user": "first"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 0,
+                "description": "کسر مبلغ برای خرید بلیط مسابقه",
+                "for": "order#2",
+                "type": "debit",
+                "user": "second"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 0,
+                "description": "کسر مبلغ برای خرید بلیط مسابقه",
+                "for": "order#3",
+                "type": "debit",
+                "user": "third"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 100000,
+                "description": "بازگشت وجه ثبت ‌نام مسابقه بخاطر کنسل شدن مسابقه",
+                "for": "order#1",
+                "type": "credit",
+                "user": "first"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 100000,
+                "description": "بازگشت وجه ثبت ‌نام مسابقه بخاطر کنسل شدن مسابقه",
+                "for": "order#2",
+                "type": "credit",
+                "user": "second"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 100000,
+                "description": "بازگشت وجه ثبت ‌نام مسابقه بخاطر کنسل شدن مسابقه",
+                "for": "order#3",
+                "type": "credit",
+                "user": "third"
+            },
+            {
+                "amount": 300000,
+                "balance_after": 960000,
+                "description": "بازگشت وجه بلاک شده جوایز مسابقه بخاطر کنسل شدن مسابقه",
+                "for": "cup",
+                "type": "credit",
+                "user": "organizer"
+            },
+            {
+                "amount": 25000,
+                "balance_after": 985000,
+                "description": "بازگشت وجه بلاک شده پس از کسر کمسیون لغو مسابقه بخاطر کنسل شدن مسابقه",
+                "for": "cup",
+                "type": "credit",
+                "user": "organizer"
+            }
+        ]
+    }
+}

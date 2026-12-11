@@ -249,7 +249,6 @@ document.addEventListener("DOMContentLoaded", function () {
         initialSlide: 0,
         slideToClickedSlide: true,
         watchSlidesProgress: true,
-        watchSlidesVisibility: true,
         on: {
             slideChange: function () {
                 setActiveSlide(this.activeIndex);

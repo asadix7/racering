@@ -1,0 +1,88 @@
+{
+    "features": [
+        "TRN-05"
+    ],
+    "data": {
+        "competitions": {
+            "cup": {
+                "approval_status": 1,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "buyer <- order#1",
+            "buyer <- transaction#1",
+            "buyer <- FrozenAssets:deleted",
+            "buyer <- transaction#2"
+        ],
+        "frozen_assets": [],
+        "orderables": [
+            {
+                "order": "order#1",
+                "target": "cup"
+            }
+        ],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 0,
+                "payed": 100000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 3,
+                "user": "buyer",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [
+            {
+                "competition": "cup",
+                "placement": null,
+                "quota": 1,
+                "status": 1,
+                "user": "other"
+            }
+        ],
+        "site_earn_log": [],
+        "users": {
+            "buyer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 100000
+            },
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            },
+            "other": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 100000,
+                "balance_after": 0,
+                "description": "کسر مبلغ برای خرید بلیط مسابقه",
+                "for": "order#1",
+                "type": "debit",
+                "user": "buyer"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 100000,
+                "description": "بازگشت وجه ثبت‌نام مسابقه",
+                "for": "order#1",
+                "type": "credit",
+                "user": "buyer"
+            }
+        ]
+    }
+}

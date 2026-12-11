@@ -2,12 +2,12 @@
 
 ## Project Structure & Module Organization
 
-Atorit is a Laravel 8 application requiring PHP 8.1 or newer, with Laravel Mix 6 for frontend assets.
+Atorit is a Laravel 8 application requiring PHP 8.1 or newer, with Webpack and Sass for frontend assets.
 
 - `app/` contains controllers, models, services, events, and ranking logic in `app/UniversalRanking/`.
 - `routes/` separates web, API, dashboard, admin, console, and broadcast routes.
 - `resources/views/` holds Blade templates; `resources/js/`, `resources/sass/`, and `resources/css/` hold frontend sources.
-- `public/assets/` contains compiled bundles, images, and third-party assets. Check `webpack.mix.js` before editing a generated file; change its source and rebuild.
+- `public/assets/` contains compiled bundles, images, and third-party assets. Check `asset-sources.cjs` for bundle inputs, then change the source and rebuild.
 - `database/` contains migrations, seeders, and factories. Tests live in `tests/Unit/` and `tests/Feature/`.
 
 ## Build, Test, and Development Commands
@@ -20,6 +20,7 @@ Run commands from the repository root:
 - `php artisan migrate`: apply migrations to the configured development database.
 - `npm run dev`: compile development assets.
 - `npm run watch`: rebuild assets as sources change.
+- `npm run hot`: rebuild assets and reload the browser on changes through the local server on port 8080.
 - `npm run prod`: create production bundles and update `public/mix-manifest.json`.
 - `php artisan test`: run PHPUnit suites; use `--filter=ExampleTest` for a focused run.
 

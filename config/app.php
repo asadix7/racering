@@ -149,6 +149,7 @@ return [
             'validMimes'  => ['jpg', 'webp','jpeg', 'png', 'mp4', 'avi', 'mkv', 'jpg','mov'],
             'maxFiles'    => 10,
             'maxFileSize' => 10240,
+            'proMaxVideoSize' => 102400,
             'cropSizes'   => [
                 'modal'           => ['w' => '750', 'h' => '421'],
                 'thumb'           => ['w' => '200', 'h' => '200'],
@@ -343,6 +344,7 @@ return [
             \App\Notifications\NewTweetProfile::class, // تویت جدید روی پروفایل شما
             \App\Notifications\NewTweetProfileFlowers::class, // تویت جدید روی پروفایل flowers
             \App\Notifications\TweetReply::class, // پاسخ جدید به تویت
+            \App\Notifications\BlogCommentInteraction::class, // پاسخ یا لایک نظر بلاگ
             \App\Notifications\Restricted::class, // محرومیت از مسابقه
             \App\Notifications\UnRestricted::class, // خروج محرومیت از مسابقه
             \App\Notifications\UserHashtag::class, // هشنگ کردن کاربر
@@ -405,6 +407,7 @@ return [
                 NewTweetProfile::class,
                 NewTweetProfileFlowers::class,
                 TweetReply::class,
+                \App\Notifications\BlogCommentInteraction::class,
                 FollowNotifications::class,
                 \App\Notifications\User\FollowRequestNotification::class,
                 LikeDislikeNotifications::class,

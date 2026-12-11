@@ -1,0 +1,25 @@
+{
+    "features": [
+        "INF-01"
+    ],
+    "data": {
+        "BlogPost": "App\\Models\\BlogPost",
+        "Comment": "App\\Models\\Comment",
+        "Competitions": "App\\Models\\Competition\\Competition",
+        "Event": "App\\Models\\Event",
+        "FAQ": "App\\Models\\FAQ",
+        "FrozenAssets": "App\\Models\\FrozenAssets",
+        "Game": "App\\Models\\Game",
+        "Match": "App\\Models\\Competition\\Elimination\\Matches",
+        "Order": "App\\Models\\Order",
+        "Page": "App\\Models\\Page",
+        "Rule": "App\\Models\\Rule",
+        "Ticket": "App\\Models\\Ticket",
+        "Tweet": "App\\Models\\Tweet",
+        "Unregistered": "App\\Models\\Unregistered",
+        "User": "App\\Models\\User",
+        "elimination": "App\\Models\\Competition\\Elimination\\Matches",
+        "group": "App\\Models\\Competition\\Grouping\\GroupMatch",
+        "league": "App\\Models\\Competition\\Leauge\\LeagueMatch"
+    }
+}

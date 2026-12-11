@@ -1,0 +1,1032 @@
+{
+  "features": [
+    "ACC-01",
+    "ACC-02",
+    "ADM-01",
+    "ADM-02",
+    "ADM-03",
+    "ADM-04",
+    "ADM-05",
+    "ADM-06",
+    "ADM-07",
+    "ADM-08",
+    "ADM-09",
+    "ADM-10",
+    "ADM-11",
+    "ADM-12",
+    "ADM-13",
+    "AUTH-01",
+    "AUTH-02",
+    "AUTH-03",
+    "CNT-01",
+    "CNT-03",
+    "CNT-04",
+    "COM-01",
+    "COM-06",
+    "DASH-01",
+    "DASH-02",
+    "DASH-03",
+    "DASH-04",
+    "DASH-05",
+    "MAT-01",
+    "MAT-04",
+    "NOT-01",
+    "PAY-07",
+    "PAY-10",
+    "PAY-11",
+    "PUB-01",
+    "PUB-02",
+    "PUB-03",
+    "PUB-04",
+    "PUB-05",
+    "PUB-06",
+    "PUB-07",
+    "PUB-08",
+    "SUP-01",
+    "TRN-01",
+    "TRN-04"
+  ],
+  "data": {
+    "guest /": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /tournaments": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-open": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-paid": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-elimination": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-league": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-group": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-finished": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-canceled": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/test-unofficial": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /t/AT3/iframe": [
+      "http 500: /t/AT3/iframe"
+    ],
+    "guest /g/dota2": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /g/dota2/players": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=69"
+    ],
+    "guest /rankings": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200"
+    ],
+    "guest /moderators": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=69"
+    ],
+    "guest /u/test_member": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/users/default-thumbnail.png"
+    ],
+    "guest /blog": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /blog/videos": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /blog/category/test-news": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /blog/test-published-post": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /faq": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /rules": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /rules/test-rule": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /test-page": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /about-us": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /contact-us": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /tariffs": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /search/test": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "guest /login": [
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /login?tab=register": [
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /register": [
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "guest /password/reset": [
+      "external: www.googletagmanager.com/gtag/js"
+    ],
+    "member /": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "member /t/test-open": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "member /t/test-paid": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "member /tournament/3/participate": [
+      "http 500: /tournament/3/participate"
+    ],
+    "member /dashboard": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournament": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "exception: Cannot read properties of null (reading 'classList')",
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /dashboard/1.jpg",
+      "http 404: /dashboard/12.jpg",
+      "http 404: /dashboard/1w1.jpg",
+      "http 404: /dashboard/31.jpg",
+      "http 404: /dashboard/Frame%{time}.jpg",
+      "http 404: /dashboard/ee.jpg",
+      "http 404: /dashboard/qdq.jpg"
+    ],
+    "member /dashboard/suggested-users": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /dashboard/ee.jpg"
+    ],
+    "member /onboarding/games": [
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/icons/message-edit.svg"
+    ],
+    "member /onboarding/players": [
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/icons/message-edit.svg"
+    ],
+    "member /onboarding/done": [
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/icons/message-edit.svg"
+    ],
+    "member /profile-wizard": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/settings"
+    ],
+    "member /dashboard/wallet": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/payments": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/payments/walletTransactions": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/payments/checkouts": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/matches": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "member /dashboard/tickets": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tickets/create": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tickets/1": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/notifications": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/settings": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/settings/games": [
+      "html dir is not rtl"
+    ],
+    "member /dashboard/awards": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/followings": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/ban-users": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/block/list": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/complaint": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/pro": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/head-to-head": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments/plays": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments/followings": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments/followings/blogs": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /chats": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /@test_member": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "member /@test_verified": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "member /faq/create": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/icons/message-edit.svg"
+    ],
+    "organizer /dashboard": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments/create": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/settings"
+    ],
+    "organizer /dashboard/tournaments/AT1": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/settings"
+    ],
+    "organizer /dashboard/tournaments/AT2": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "organizer /dashboard/tournaments/AT3": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "organizer /dashboard/tournaments/AT6": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "organizer /dashboard/tournaments/AT7": [
+      "http 500: /dashboard/tournaments/AT7"
+    ],
+    "organizer /dashboard/tournaments/AT8": [
+      "http 500: /dashboard/tournaments/AT8"
+    ],
+    "organizer /dashboard/tournaments/AT9": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "organizer /dashboard/tournaments/AT11": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "organizer /dashboard/competitionCoupon": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/competitionCoupon/add": [
+      "exception: Cannot read properties of undefined (reading 'selectize')",
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /t/test-draft": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /t/test-draft"
+    ],
+    "organizer /t/test-private": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "verified /dashboard/tournaments/create": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "verified /dashboard/tournaments/create/1": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/tournaments/create"
+    ],
+    "verified /dashboard/settings": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /identity-media/{uuid}/thumb"
+    ],
+    "delegate /dashboard": [
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "delegate /dashboard/tournaments/AT3": [
+      "exception: Cannot read properties of null (reading 'innerHTML')",
+      "external: cassit.ir/wp-content/uploads/2024/05/logo-s.png",
+      "external: trustseal.enamad.ir/logo.aspx",
+      "external: www.googletagmanager.com/gtag/js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/img/default.jpg&s=69",
+      "http 404: /assets/img/icons/message-edit.svg",
+      "http 404: /assets/js/persian-date.min.js",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "staff /admin/home": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "staff /admin/users": [
+      "exception: $(...).selectize is not a function",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "staff /admin/users/2/edit": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "staff /admin/tickets": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "staff /admin/tickets/1": [
+      "exception: Cannot read properties of undefined (reading 'creator')",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/home": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/users": [
+      "exception: $(...).selectize is not a function",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/users/2/edit": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "http 404: /uploads/competitions/default-thumbnail.png"
+    ],
+    "god /admin/settings": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/theme-options": [
+      "external: cdn.tiny.cloud/1/invalid-origin/tinymce/5.8.2-114/themes/silver/theme.min.js",
+      "external: sp.tinymce.com/i",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/tournaments": [
+      "exception: e is not defined",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "http 404: /uploads/competitions/default-thumbnail.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/tournaments/2/review": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/financial": [
+      "exception: e is not defined",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/frozenAssets": [
+      "exception: e is not defined",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/wallTransactions": [
+      "exception: e is not defined",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/income": [
+      "exception: e is not defined",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/badwords": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/checkouts": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/notifications": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/notifications/add": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/identify": [
+      "exception: $(...).selectize is not a function",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/comments": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/comments/reports": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/plans": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/discount": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/games": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/games/add": [
+      "external: cdn.tiny.cloud/1/invalid-origin/tinymce/5.8.2-114/themes/silver/theme.min.js",
+      "external: sp.tinymce.com/i",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/games/1/edit": [
+      "external: cdn.tiny.cloud/1/invalid-origin/tinymce/5.8.2-114/themes/silver/theme.min.js",
+      "external: sp.tinymce.com/i",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/games/categories": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/games/consoles": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/blog": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/blog/add": [
+      "console: Failed to load plugin: imagetools from url plugins/imagetools/plugin.min.js",
+      "console: Failed to load plugin: paste from url plugins/paste/plugin.min.js",
+      "console: Failed to load plugin: print from url plugins/print/plugin.min.js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/js/tinymce/plugins/imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/paste/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/print/plugin.min.js",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/blog/post/1/edit": [
+      "console: Failed to load plugin: imagetools from url plugins/imagetools/plugin.min.js",
+      "console: Failed to load plugin: paste from url plugins/paste/plugin.min.js",
+      "console: Failed to load plugin: print from url plugins/print/plugin.min.js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/js/tinymce/plugins/imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/paste/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/print/plugin.min.js",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/blog/categories": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/reports": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/pages": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/pages/add": [
+      "console: Failed to load plugin: advlist autolink lists link image charmap print preview anchor from url plugins/advlist autolink lists link image charmap print preview anchor/plugin.min.js",
+      "console: Failed to load plugin: image imagetools from url plugins/image imagetools/plugin.min.js",
+      "console: Failed to load plugin: insertdatetime media table paste help wordcount from url plugins/insertdatetime media table paste help wordcount/plugin.min.js",
+      "console: Failed to load plugin: searchreplace visualblocks code fullscreen from url plugins/searchreplace visualblocks code fullscreen/plugin.min.js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/js/tinymce/plugins/advlist%20autolink%20lists%20link%20image%20charmap%20print%20preview%20anchor/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/image%20imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/insertdatetime%20media%20table%20paste%20help%20wordcount/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/searchreplace%20visualblocks%20code%20fullscreen/plugin.min.js",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/pages/1/edit": [
+      "console: Failed to load plugin: advlist autolink lists link image charmap print preview anchor from url plugins/advlist autolink lists link image charmap print preview anchor/plugin.min.js",
+      "console: Failed to load plugin: image imagetools from url plugins/image imagetools/plugin.min.js",
+      "console: Failed to load plugin: insertdatetime media table paste help wordcount from url plugins/insertdatetime media table paste help wordcount/plugin.min.js",
+      "console: Failed to load plugin: searchreplace visualblocks code fullscreen from url plugins/searchreplace visualblocks code fullscreen/plugin.min.js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/js/tinymce/plugins/advlist%20autolink%20lists%20link%20image%20charmap%20print%20preview%20anchor/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/image%20imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/insertdatetime%20media%20table%20paste%20help%20wordcount/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/searchreplace%20visualblocks%20code%20fullscreen/plugin.min.js",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/nav-menus": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/tickets": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/tickets/categories": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/faq/questions": [
+      "console: Failed to load plugin: advlist autolink lists link image charmap print preview anchor from url plugins/advlist autolink lists link image charmap print preview anchor/plugin.min.js",
+      "console: Failed to load plugin: image imagetools from url plugins/image imagetools/plugin.min.js",
+      "console: Failed to load plugin: insertdatetime media table paste help wordcount from url plugins/insertdatetime media table paste help wordcount/plugin.min.js",
+      "console: Failed to load plugin: searchreplace visualblocks code fullscreen from url plugins/searchreplace visualblocks code fullscreen/plugin.min.js",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /assets/js/tinymce/plugins/advlist%20autolink%20lists%20link%20image%20charmap%20print%20preview%20anchor/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/image%20imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/insertdatetime%20media%20table%20paste%20help%20wordcount/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/searchreplace%20visualblocks%20code%20fullscreen/plugin.min.js",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/faq/categories": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/groups": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/rules": [
+      "external: cdn.tiny.cloud/1/invalid-origin/tinymce/5.8.2-114/themes/silver/theme.min.js",
+      "external: sp.tinymce.com/i",
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/locations": [
+      "http 404: /assets/img/default.jpg&s=200",
+      "http 404: /uploads/assets/logo-sm.png",
+      "http 404: /uploads/assets/logo.png"
+    ],
+    "god /admin/visits": [
+      "http 500: /admin/visits"
+    ]
+  }
+}

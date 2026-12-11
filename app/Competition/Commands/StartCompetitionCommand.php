@@ -34,6 +34,10 @@ class StartCompetitionCommand implements Command
 
         if ($competition->canStart()) {
             $competition->start_at = Carbon::now()->subMinute();
+            // leave "signing up" right away instead of waiting for UpdateCompetitionStatusJob
+            if ($competition->isNotEnded()) {
+                $competition->status = $competition->startedStatus();
+            }
             $competition->save();
 
             $competitionLog = Competition_logs::create([

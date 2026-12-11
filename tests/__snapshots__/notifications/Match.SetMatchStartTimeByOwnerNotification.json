@@ -1,0 +1,28 @@
+{
+    "features": [
+        "MAT-02"
+    ],
+    "data": {
+        "toArray": {
+            "text": "زمان بازی برای مسابقه <a href='{url}/t/test-elimination'>مسابقه حذفی - مرحله 1</a> باید توسط شما تعیین گردد <a href='{url}/dashboard/tournaments/AT6'>مسابقه بین میزبان : <a style='color: red' href=\"{url}/@test_member\">کاربر test_member</a> و مهمان : <a style='color: red' href=\"{url}/@test_verified\">کاربر test_verified</a></a>",
+            "title": "تعیین زمان نهایی مسابقه مسابقه حذفی",
+            "type": "نیتجه بازی"
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

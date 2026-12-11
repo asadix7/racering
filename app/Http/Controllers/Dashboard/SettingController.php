@@ -12,6 +12,7 @@ use App\Models\UserProfileGame;
 use App\Notifications\User\UserIdentifiedNotification;
 use App\Rules\Filtering;
 use App\Rules\PhoneNumber;
+use App\Rules\UniqueNationalCode;
 use App\Rules\Username;
 use Illuminate\Validation\Rule;
 use App\Services\OTPService;
@@ -472,12 +473,18 @@ class SettingController extends Controller
             }
         }
 
+        if ($request->filled('code_melli')) {
+            $request->merge(['code_melli' => convert2english($request->input('code_melli'))]);
+        }
+        // an identified account's code is locked and never saved again
+        $uniqueCodeMelli = $this->user->identified() ? [] : [new UniqueNationalCode($this->user->id)];
+
         try {
             $persian = ['required', 'string', 'max:255', 'regex:/^[\x{0600}-\x{06FF}\x{200C}\s]+$/u'];
             $request->validate([
                 'first_name'    => $persian,
                 'last_name'     => $persian,
-                'code_melli'    => [$require_meli_authentication, 'string', 'max:10', 'min:10'],
+                'code_melli'    => [$require_meli_authentication, 'string', 'max:10', 'min:10', ...$uniqueCodeMelli],
                 'cart_number'   => [$require_bankCart_authentication, 'string', /*'max:16', 'min:16'*/],
                 'nationalCard'  => [$require_meliPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:5120'],
                 'selfiePicture' => [$require_selfiPic_authentication, 'file', 'mimes:jpg,jpeg,png', 'max:5120'],

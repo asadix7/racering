@@ -1,0 +1,81 @@
+{
+    "features": [
+        "TRN-02"
+    ],
+    "data": {
+        "competitions": {
+            "created": {
+                "approval_status": 0,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "organizer <- frozen#1",
+            "organizer <- transaction#1",
+            "organizer <- frozen#2",
+            "organizer <- transaction#2",
+            "organizer <- transaction#3"
+        ],
+        "frozen_assets": [
+            {
+                "amount": 500000,
+                "competition": "created",
+                "status": 1,
+                "type": "as_award",
+                "user": "organizer"
+            },
+            {
+                "amount": 40000,
+                "competition": "created",
+                "status": 1,
+                "type": "cancellation_price",
+                "user": "organizer"
+            }
+        ],
+        "orderables": [],
+        "orders": [],
+        "participants": [],
+        "site_earn_log": [
+            {
+                "amount": 80,
+                "for": "created",
+                "type": 1
+            }
+        ],
+        "users": {
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 1459920
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 500000,
+                "balance_after": 1500000,
+                "description": "بلاک شدن  جوایز بخاطر تغییر جوایز مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 40000,
+                "balance_after": 1460000,
+                "description": "بلاک شدن کمسیون لغو مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 80,
+                "balance_after": 1459920,
+                "description": "کسر کمیسیون سایت برای ایجاد یا ویرایش مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            }
+        ]
+    }
+}

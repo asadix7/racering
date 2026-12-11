@@ -1,0 +1,514 @@
+{
+    "features": [
+        "ACC-02",
+        "API-01",
+        "API-04",
+        "CNT-02",
+        "COM-07",
+        "TRN-01"
+    ],
+    "data": {
+        "DELETE api/blog/delete/{commentId}": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-04",
+                "CNT-02"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/blog/{slug}/report": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-04",
+                "COM-07"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/competitions": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-04",
+                "TRN-01"
+            ],
+            "response": {
+                "body": {
+                    "competitions": {
+                        "list of": {
+                            "allPrizes": "string",
+                            "capacity": "int",
+                            "createdAt": "string",
+                            "filled": "int",
+                            "game": {
+                                "name": "string",
+                                "url": "string"
+                            },
+                            "id": "int",
+                            "status": {
+                                "name": "string",
+                                "status_id": "int"
+                            },
+                            "title": "string",
+                            "type": "string",
+                            "url": "string"
+                        }
+                    },
+                    "countAll": "int",
+                    "currentPage": "int",
+                    "perPage": "int"
+                },
+                "status": 200
+            }
+        },
+        "GET api/competitions/{slug}": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-04",
+                "TRN-01"
+            ],
+            "response": {
+                "body": {
+                    "allPrizes": "string",
+                    "announcements": {
+                        "list of": {
+                            "competition_id": "int",
+                            "created_at": "string",
+                            "description": "string",
+                            "id": "int",
+                            "title": "string",
+                            "updated_at": "string"
+                        }
+                    },
+                    "capacity": "int",
+                    "categories": {
+                        "list of": {
+                            "created_at": "string",
+                            "description": "null",
+                            "id": "int",
+                            "name": "string",
+                            "parent_id": "null",
+                            "pivot": {
+                                "categorizable_id": "int",
+                                "categorizable_type": "string",
+                                "category_id": "int"
+                            },
+                            "slug": "string",
+                            "type": "string",
+                            "updated_at": "string",
+                            "user_id": "int"
+                        }
+                    },
+                    "consoles": "empty array",
+                    "createdAt": "string",
+                    "filled": "int",
+                    "gallery": {
+                        "data": "empty array",
+                        "ok": "bool",
+                        "pagination": {
+                            "countAll": "int",
+                            "perPage": "int"
+                        }
+                    },
+                    "game": {
+                        "name": "string",
+                        "url": "string"
+                    },
+                    "id": "int",
+                    "likes": "int",
+                    "logs": {
+                        "data": "empty array",
+                        "ok": "bool",
+                        "pagination": {
+                            "countAll": "int",
+                            "perPage": "int"
+                        }
+                    },
+                    "matches": "empty array",
+                    "rules": "null",
+                    "status": {
+                        "name": "string",
+                        "status_id": "int"
+                    },
+                    "suggestions": {
+                        "list of": {
+                            "address": "null",
+                            "approval_note": "null",
+                            "approval_status": "int",
+                            "approved_at": "null",
+                            "approved_by": "null",
+                            "capacity": "int",
+                            "city_id": "int",
+                            "content": "string",
+                            "country_id": "int",
+                            "created_at": "string",
+                            "elimination_mode": "string",
+                            "end_at": "null",
+                            "entry_price": "string",
+                            "event_id": "null",
+                            "excerpt": "string",
+                            "game_id": "int",
+                            "id": "int",
+                            "is_fake": "int",
+                            "is_online": "int",
+                            "is_public": "int",
+                            "is_team": "int",
+                            "likes_count": "int",
+                            "participants_count": "int|missing",
+                            "province_id": "int",
+                            "publish": "int",
+                            "registration_deadline": "null",
+                            "show_in_slider": "bool",
+                            "slider_order": "null",
+                            "slug": "string",
+                            "start_at": "string",
+                            "start_at_update_count": "int",
+                            "status": "int",
+                            "step": "int",
+                            "third_place": "int",
+                            "title": "string",
+                            "type": "string",
+                            "updated_at": "string",
+                            "user_id": "int",
+                            "want_send_sms": "int"
+                        }
+                    },
+                    "supportEmails": "empty array",
+                    "supportPhones": "empty array",
+                    "title": "string",
+                    "type": "string",
+                    "url": "string"
+                },
+                "status": 200
+            }
+        },
+        "GET api/dashboard/settings": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-04",
+                "ACC-02"
+            ],
+            "response": {
+                "body": {
+                    "data": {
+                        "activeProfileGames": "empty array",
+                        "consoles": {
+                            "list of": {
+                                "created_at": "string",
+                                "description": "null",
+                                "faName": "string",
+                                "icon": "null",
+                                "id": "int",
+                                "name": "string",
+                                "slug": "string",
+                                "updated_at": "string"
+                            }
+                        },
+                        "documents": {
+                            "bankAccount": "null",
+                            "clubPermit": "null",
+                            "clubPicture": "null",
+                            "clubZipcode": "null",
+                            "nationalCard": "null",
+                            "selfiePicture": "null"
+                        },
+                        "games": {
+                            "list of": {
+                                "content": "string",
+                                "created_at": "string",
+                                "excerpt": "string",
+                                "faName": "string",
+                                "gamePictures": "empty array",
+                                "id": "int",
+                                "name": "string",
+                                "publish": "int",
+                                "rankingData": {
+                                    "draw": "int",
+                                    "lose": "int",
+                                    "win": "int"
+                                },
+                                "slug": "string",
+                                "updated_at": "string",
+                                "user_id": "int"
+                            }
+                        },
+                        "profileGames": "empty array",
+                        "progress": {
+                            "activeTabs": {
+                                "list of": "string"
+                            },
+                            "completion": "int",
+                            "currentTab": "string"
+                        },
+                        "provinces": {
+                            "list of": {
+                                "country_id": "int",
+                                "created_at": "string",
+                                "id": "int",
+                                "name": "string",
+                                "slug": "string",
+                                "updated_at": "string"
+                            }
+                        },
+                        "require_bankAccountNumber_authentication": "int",
+                        "require_bankCart_authentication": "int",
+                        "require_bankName_authentication": "int",
+                        "require_bankSheba_authentication": "int",
+                        "require_meliPic_authentication": "int",
+                        "require_meli_authentication": "int",
+                        "require_selfiPic_authentication": "int",
+                        "socials": {
+                            "list of": {
+                                "domain": "string",
+                                "icon": "string",
+                                "name": "string",
+                                "on": "string",
+                                "url": "string"
+                            }
+                        },
+                        "user": {
+                            "allowSocialActivities": "int",
+                            "allowTournamentsActivities": "int",
+                            "birthday": "string",
+                            "cart_number": "string",
+                            "change_age": "int",
+                            "change_city": "int",
+                            "change_gender": "int",
+                            "change_state": "int",
+                            "city_id": "int",
+                            "code_melli": "string",
+                            "country": {
+                                "code": "string",
+                                "created_at": "string",
+                                "id": "int",
+                                "name": "string",
+                                "phonecode": "int",
+                                "provinces": {
+                                    "list of": {
+                                        "country_id": "int",
+                                        "created_at": "string",
+                                        "id": "int",
+                                        "name": "string",
+                                        "slug": "string",
+                                        "updated_at": "string"
+                                    }
+                                },
+                                "updated_at": "string"
+                            },
+                            "country_id": "int",
+                            "created_at": "string",
+                            "deleted_at": "null",
+                            "displayName": "string",
+                            "email": "string",
+                            "email_verified_at": "int",
+                            "fname": "string",
+                            "gender": "int",
+                            "id": "int",
+                            "inactive": "int",
+                            "is_VIP": "int",
+                            "joined_teams": "null",
+                            "last_seen": "null",
+                            "lname": "string",
+                            "phone": "string",
+                            "phone_verified_at": "int",
+                            "profile_games": "empty array",
+                            "profile_visibility": "int",
+                            "provider": "string",
+                            "province_id": "int",
+                            "rank": "string",
+                            "receive_sms": "int",
+                            "socials": "empty array",
+                            "status": "null",
+                            "type": "int",
+                            "updated_at": "string",
+                            "username": "string",
+                            "wallet": "int"
+                        }
+                    },
+                    "success": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/user": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-01"
+            ],
+            "response": {
+                "body": {
+                    "displayName": "string",
+                    "email": "string",
+                    "fname": "string",
+                    "id": "int",
+                    "lname": "string",
+                    "phone": "string",
+                    "type": "int",
+                    "username": "string"
+                },
+                "status": 200
+            }
+        },
+        "POST api/blog/{slug}/comments": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-04",
+                "CNT-02"
+            ],
+            "response": {
+                "body": {
+                    "item": {
+                        "canDelete": "bool",
+                        "content": "string",
+                        "date": {
+                            "day": "string",
+                            "month": "string",
+                            "year": "string"
+                        },
+                        "disliked": "bool",
+                        "dislikes": "int",
+                        "id": "int",
+                        "liked": "bool",
+                        "likes": "int",
+                        "parent_id": "null",
+                        "replies": "empty array",
+                        "report": "int",
+                        "title": "null",
+                        "user": {
+                            "avatar": "string",
+                            "blueTick": "string",
+                            "id": "int",
+                            "name": "string",
+                            "url": "string"
+                        },
+                        "user_tags": "empty array"
+                    },
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/login": {
+            "features": [
+                "API-01"
+            ],
+            "response": {
+                "body": {
+                    "access_token": "string",
+                    "token_type": "string",
+                    "user": {
+                        "displayName": "string",
+                        "email": "string",
+                        "fname": "string",
+                        "id": "int",
+                        "lname": "string",
+                        "phone": "string",
+                        "type": "int",
+                        "username": "string"
+                    }
+                },
+                "status": 200
+            }
+        },
+        "POST api/login#empty": {
+            "features": [
+                "API-01"
+            ],
+            "response": {
+                "body": {
+                    "errors": {
+                        "password": {
+                            "list of": "string"
+                        },
+                        "username": {
+                            "list of": "string"
+                        }
+                    }
+                },
+                "status": 422
+            }
+        },
+        "POST api/login#wrong password": {
+            "features": [
+                "API-01"
+            ],
+            "response": {
+                "body": {
+                    "error": "string"
+                },
+                "status": 401
+            }
+        },
+        "POST api/logout": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "API-01"
+            ],
+            "response": {
+                "body": {
+                    "message": "string"
+                },
+                "status": 200
+            }
+        },
+        "POST api/register": {
+            "features": [
+                "API-01"
+            ],
+            "response": {
+                "body": {
+                    "errors": {
+                        "email": {
+                            "list of": "string"
+                        },
+                        "email_phone": {
+                            "list of": "string"
+                        }
+                    },
+                    "message": "string",
+                    "status": "bool"
+                },
+                "status": 422
+            }
+        },
+        "POST api/register/verify": {
+            "features": [
+                "API-01"
+            ],
+            "response": {
+                "body": {
+                    "message": "string",
+                    "status": "bool"
+                },
+                "status": 400
+            }
+        }
+    }
+}

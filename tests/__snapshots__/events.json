@@ -1,0 +1,355 @@
+{
+    "features": [
+        "INF-01",
+        "NOT-01"
+    ],
+    "data": {
+        "App\\Events\\Competition\\AnnouncementCompetitionEvent": [
+            "App\\Listeners\\Competition\\AnnouncementCompetitionListener"
+        ],
+        "App\\Events\\Competition\\CompetitionSaved": [
+            "App\\Listeners\\Competition\\SendCompetitionNotification"
+        ],
+        "App\\Events\\Competition\\CompetitionUpdated": [
+            "App\\Listeners\\Competition\\HandleCompetitionUpdateNotification"
+        ],
+        "App\\Events\\Competition\\InvitedToCompetitionEvent": [
+            "App\\Listeners\\Competition\\InvitedCompetitionListener"
+        ],
+        "App\\Events\\Competition\\RegisterCompetition": [
+            "App\\Listeners\\Competition\\RegisterCompetitionListener",
+            "App\\Listeners\\Competition\\CapacityPercentageCompetitionListener"
+        ],
+        "App\\Events\\Competition\\SetMedalEvent": [
+            "App\\Listeners\\Competition\\MedalCompetitionListener"
+        ],
+        "App\\Events\\Competition\\WithdrawCompetition": [
+            "App\\Listeners\\Competition\\WithdrawCompetitionListener"
+        ],
+        "App\\Events\\CreateEliminationMatches": [
+            "App\\Listeners\\Match\\CreateEliminationMatch"
+        ],
+        "App\\Events\\LikeTableCreateNewActionEvent": [
+            "App\\Listeners\\LikeTableListener"
+        ],
+        "App\\Events\\Match\\MatchTimeConversationStatusUpdatedToAccept": [
+            "App\\Listeners\\Match\\UpdateFinalTimeForMatch"
+        ],
+        "App\\Events\\Match\\SetFinalTimeForMatchEvent": [
+            "App\\Listeners\\Match\\SendNotificationAndSelCompetitionLogToParticipants"
+        ],
+        "App\\Events\\Match\\SetMatchResult": [
+            "App\\Listeners\\Match\\SetMatchResultListener"
+        ],
+        "App\\Events\\PostUserTaged": [
+            "App\\Listeners\\PostSendNotif"
+        ],
+        "App\\Events\\TicketNewMessageAdded": [
+            "App\\Listeners\\SendTicketMessageAdded"
+        ],
+        "App\\Events\\TicketSaved": [
+            "App\\Listeners\\SendTicketSavedNotification"
+        ],
+        "App\\Events\\UserTaged": [
+            "App\\Listeners\\SendNotif"
+        ],
+        "App\\Events\\User\\ChangeSettings": [
+            "App\\Listeners\\User\\SettingsUpdateListener"
+        ],
+        "App\\Events\\User\\ChangeTicketStatusEvent": [
+            "App\\Listeners\\User\\TicketUpdateListener"
+        ],
+        "App\\Events\\User\\UserTweetTaged": [
+            "App\\Listeners\\TweetTagedSendNotif"
+        ],
+        "Illuminate\\Auth\\Events\\Login": [
+            "App\\Listeners\\UserLoginLogoutListener@handleLogin",
+            "App\\Listeners\\ActiveUserAfterLogin"
+        ],
+        "Illuminate\\Auth\\Events\\Logout": [
+            "App\\Listeners\\UserLoginLogoutListener@handleLogout"
+        ],
+        "Illuminate\\Auth\\Events\\Registered": [
+            "Illuminate\\Auth\\Listeners\\SendEmailVerificationNotification"
+        ],
+        "Illuminate\\Console\\Events\\CommandFinished": [
+            "Closure in vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php"
+        ],
+        "Illuminate\\Database\\Events\\QueryExecuted": [
+            "Spatie\\LaravelIgnition\\Recorders\\QueryRecorder\\QueryRecorder@record"
+        ],
+        "Illuminate\\Foundation\\Events\\LocaleUpdated": [
+            "Closure in vendor/nesbot/carbon/src/Carbon/Laravel/ServiceProvider.php"
+        ],
+        "Illuminate\\Log\\Events\\MessageLogged": [
+            "Closure in vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php",
+            "Spatie\\LaravelIgnition\\Recorders\\LogRecorder\\LogRecorder@record"
+        ],
+        "Illuminate\\Notifications\\Events\\NotificationSent": [
+            "App\\Listeners\\SendWebPushForNotification"
+        ],
+        "Illuminate\\Queue\\Events\\JobAttempted": [
+            "Closure in vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php"
+        ],
+        "Illuminate\\Queue\\Events\\JobExceptionOccurred": [
+            "Spatie\\LaravelIgnition\\Recorders\\JobRecorder\\JobRecorder@record"
+        ],
+        "Illuminate\\Queue\\Events\\JobProcessed": [
+            "Closure in vendor/spatie/laravel-ignition/src/IgnitionServiceProvider.php"
+        ],
+        "Illuminate\\Queue\\Events\\JobProcessing": [
+            "Closure in vendor/laravel/framework/src/Illuminate/Log/Context/ContextServiceProvider.php",
+            "Closure in vendor/spatie/laravel-ignition/src/IgnitionServiceProvider.php"
+        ],
+        "SocialiteProviders\\Manager\\SocialiteWasCalled": [
+            "SocialiteProviders\\Zoho\\ZohoExtendSocialite@handle",
+            "SocialiteProviders\\Discord\\DiscordExtendSocialite@handle"
+        ],
+        "composing: admin.layouts.sidemenu": [
+            "Closure in app/Providers/ViewComposerServiceProvider.php"
+        ],
+        "composing: frontend.dashboard.layouts.left-sidebar": [
+            "Closure in app/Providers/ViewComposerServiceProvider.php"
+        ],
+        "composing: frontend.dashboard.layouts.sidebar": [
+            "Closure in app/Providers/ViewComposerServiceProvider.php"
+        ],
+        "composing: frontend.dashboard.suggested-users": [
+            "Closure in app/Providers/ViewComposerServiceProvider.php"
+        ],
+        "eloquent.created: App\\Models\\Comment": [
+            "App\\Observers\\CommentObserver@created"
+        ],
+        "eloquent.created: App\\Models\\CompetitionAdmin": [
+            "App\\Observers\\CompetitionAdminObserver@created"
+        ],
+        "eloquent.created: App\\Models\\Competition\\Competition_logs": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.created: App\\Models\\FrozenAssets": [
+            "App\\Observers\\FrozenAssetsObserver@created"
+        ],
+        "eloquent.created: App\\Models\\Invite": [
+            "App\\Observers\\InviteObserver@created"
+        ],
+        "eloquent.created: App\\Models\\Like": [
+            "App\\Observers\\LikeablesObserver@created"
+        ],
+        "eloquent.created: App\\Models\\MatchTimeConversation": [
+            "App\\Observers\\MatchTimeConversationObserver@created"
+        ],
+        "eloquent.created: App\\Models\\Order": [
+            "App\\Observers\\OrderObserver@created"
+        ],
+        "eloquent.created: App\\Models\\Participant": [
+            "App\\Observers\\ParticipateObserver@created"
+        ],
+        "eloquent.created: App\\Models\\Ticket": [
+            "App\\Observers\\ChangeTicketStatus@created"
+        ],
+        "eloquent.created: App\\Models\\User": [
+            "App\\Observers\\UserObserver@created"
+        ],
+        "eloquent.created: App\\Models\\WalletTransaction": [
+            "App\\Observers\\WalletTransactionObserver@created"
+        ],
+        "eloquent.creating: App\\Models\\Comment": [
+            "App\\Observers\\CommentObserver@creating"
+        ],
+        "eloquent.creating: App\\Models\\Invite": [
+            "Closure in app/Models/Concerns/UsesUuid.php",
+            "App\\Observers\\InviteObserver@creating"
+        ],
+        "eloquent.creating: App\\Models\\Participant": [
+            "Closure in app/Models/Concerns/UsesUuid.php"
+        ],
+        "eloquent.creating: App\\Models\\Tweet": [
+            "App\\Observers\\TweetObserver@creating"
+        ],
+        "eloquent.deleted: App\\Models\\Announcement": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.deleted: App\\Models\\Comment": [
+            "App\\Observers\\CommentObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\Competition\\Competition": [
+            "App\\Observers\\CompetitionObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\Competition\\Elimination\\Matches": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.deleted: App\\Models\\Competition\\Grouping\\GroupMatch": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.deleted: App\\Models\\Competition\\Leauge\\LeagueMatch": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.deleted: App\\Models\\FrozenAssets": [
+            "App\\Observers\\FrozenAssetsObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\Invite": [
+            "App\\Observers\\InviteObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\Like": [
+            "App\\Observers\\LikeablesObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\MatchTimeConversation": [
+            "App\\Observers\\MatchTimeConversationObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\Medal": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.deleted: App\\Models\\Meta": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.deleted: App\\Models\\Order": [
+            "App\\Observers\\OrderObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\Participant": [
+            "Closure in app/Support/CompetitionLive.php",
+            "App\\Observers\\ParticipateObserver@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\Ticket": [
+            "App\\Observers\\ChangeTicketStatus@deleted"
+        ],
+        "eloquent.deleted: App\\Models\\WalletTransaction": [
+            "App\\Observers\\WalletTransactionObserver@deleted"
+        ],
+        "eloquent.deleting: App\\Models\\Comment": [
+            "Closure in app/Models/Comment.php"
+        ],
+        "eloquent.deleting: App\\Models\\Tweet": [
+            "Closure in app/Models/Tweet.php"
+        ],
+        "eloquent.deleting: App\\Models\\User": [
+            "Closure in vendor/spatie/laravel-permission/src/Traits/HasRoles.php",
+            "Closure in vendor/spatie/laravel-permission/src/Traits/HasPermissions.php"
+        ],
+        "eloquent.forceDeleted: App\\Models\\Comment": [
+            "App\\Observers\\CommentObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\Competition\\Competition": [
+            "App\\Observers\\CompetitionObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\FrozenAssets": [
+            "App\\Observers\\FrozenAssetsObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\Invite": [
+            "App\\Observers\\InviteObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\Like": [
+            "App\\Observers\\LikeablesObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\MatchTimeConversation": [
+            "App\\Observers\\MatchTimeConversationObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\Order": [
+            "App\\Observers\\OrderObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\Participant": [
+            "App\\Observers\\ParticipateObserver@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\Ticket": [
+            "App\\Observers\\ChangeTicketStatus@forceDeleted"
+        ],
+        "eloquent.forceDeleted: App\\Models\\WalletTransaction": [
+            "App\\Observers\\WalletTransactionObserver@forceDeleted"
+        ],
+        "eloquent.restored: App\\Models\\Comment": [
+            "App\\Observers\\CommentObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\Competition\\Competition": [
+            "App\\Observers\\CompetitionObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\FrozenAssets": [
+            "App\\Observers\\FrozenAssetsObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\Invite": [
+            "App\\Observers\\InviteObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\Like": [
+            "App\\Observers\\LikeablesObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\MatchTimeConversation": [
+            "App\\Observers\\MatchTimeConversationObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\Order": [
+            "App\\Observers\\OrderObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\Participant": [
+            "App\\Observers\\ParticipateObserver@restored"
+        ],
+        "eloquent.restored: App\\Models\\Ticket": [
+            "App\\Observers\\ChangeTicketStatus@restored"
+        ],
+        "eloquent.restored: App\\Models\\WalletTransaction": [
+            "App\\Observers\\WalletTransactionObserver@restored"
+        ],
+        "eloquent.saved: App\\Models\\Announcement": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.saved: App\\Models\\Competition\\Elimination\\Matches": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.saved: App\\Models\\Competition\\Grouping\\GroupMatch": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.saved: App\\Models\\Competition\\Leauge\\LeagueMatch": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.saved: App\\Models\\Medal": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.saved: App\\Models\\Meta": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.saved: App\\Models\\Participant": [
+            "Closure in app/Support/CompetitionLive.php"
+        ],
+        "eloquent.updated: App\\Models\\Comment": [
+            "App\\Observers\\CommentObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\CompetitionAdmin": [
+            "App\\Observers\\CompetitionAdminObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\Competition\\Competition": [
+            "App\\Observers\\CompetitionObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\FrozenAssets": [
+            "App\\Observers\\FrozenAssetsObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\Invite": [
+            "App\\Observers\\InviteObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\Like": [
+            "App\\Observers\\LikeablesObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\MatchTimeConversation": [
+            "App\\Observers\\MatchTimeConversationObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\Meta": [
+            "App\\Observers\\CompetitionMetaObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\Order": [
+            "App\\Observers\\OrderObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\Participant": [
+            "App\\Observers\\ParticipateObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\Ticket": [
+            "App\\Observers\\ChangeTicketStatus@updated"
+        ],
+        "eloquent.updated: App\\Models\\Tweet": [
+            "App\\Observers\\TweetObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\User": [
+            "App\\Observers\\UserObserver@updated"
+        ],
+        "eloquent.updated: App\\Models\\WalletTransaction": [
+            "App\\Observers\\WalletTransactionObserver@updated"
+        ],
+        "eloquent.updating: App\\Models\\User": [
+            "Closure in app/Models/User.php"
+        ]
+    }
+}

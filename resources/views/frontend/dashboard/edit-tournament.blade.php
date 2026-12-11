@@ -532,7 +532,8 @@
         var myDropzone = new Dropzone("div#dropzone", {
             paramName: "file",
             acceptedFiles: `.{{ implode(',.', config('app.media.competitions.validMimes')) }}`,
-            maxFilesize: {{ (int) config('app.media.competitions.maxFileSize') / 1024 }},
+            maxFilesize: {{ \App\Competition\Commands\UploadMediaCompetitionCommand::maxVideoSize(auth()->user()) / 1024 }},
+            timeout: 0, // large videos take longer than Dropzone's default 30s
             url: `{{ route('dashboard.competitions.action', [$competition->id, 'action' => 'upload-media']) }}`,
             uploadMultiple: true,
             parallelUploads: 1,
@@ -543,6 +544,9 @@
             init: loadGallery,
             // Reject before queueing: cancelling inside `sending` only shows Dropzone's "Upload canceled."
             accept: function (file, done) {
+                const imageMaxMb = {{ (int) config('app.media.competitions.maxFileSize') / 1024 }};
+                const isVideo = mgtVideoTypes.includes(file.name.split('.').pop().toLowerCase());
+                if (!isVideo && file.size > imageMaxMb * 1024 * 1024) return done(`حجم تصویر نباید بیشتر از ${imageMaxMb} مگابایت باشد`);
                 done({!! $competition->canUpload() ? '' : "'آپلود رسانه برای مسابقه تمام‌شده یا لغوشده امکان‌پذیر نیست'" !!});
             },
             sending: function (file, xhr, formData) {
@@ -1343,6 +1347,7 @@
         // Action Buttons
         function actions(elem) {
             let action = $(elem).attr('data-action');
+            if ($(elem).is('[data-blocked]')) return showDashToast('error', $(elem).attr('data-blocked'));
             // nothing drawn yet: skip the "start early" question, the server answers with the draw guidance popup
             if (action === 'start' && $(elem).is('[data-needs-draw]')) return actionRequest(elem);
             if (action in confirmables) {

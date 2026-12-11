@@ -1,0 +1,41 @@
+{
+    "features": [
+        "PAY-09"
+    ],
+    "data": {
+        "competitions": [],
+        "coupons": [],
+        "financials": [
+            "sender <- transaction#1"
+        ],
+        "frozen_assets": [],
+        "orderables": [],
+        "orders": [],
+        "participants": [],
+        "site_earn_log": [],
+        "users": {
+            "receiver": {
+                "gift_wallet": 120000,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            },
+            "sender": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 380000
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 120000,
+                "balance_after": 380000,
+                "description": "کسر مبلغ   برای شارژ هدیه",
+                "for": "receiver",
+                "type": "debit",
+                "user": "sender"
+            }
+        ]
+    }
+}

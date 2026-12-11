@@ -685,11 +685,11 @@ protected UserReportCommandInterface $userReportCommandService;
             return [
                 'audio' => [
                     'mimes' => ['mp3', 'wav', 'ogg', 'm4a'],
-                    'max'   => 20240,
+                    'max'   => 102400,
                 ],
                 'video' => [
                     'mimes' => ['mp4', 'mkv', 'mov'],
-                    'max'   => 20240,
+                    'max'   => 102400,
                 ],
                 'photo' => [
                     'mimes' => ['jpg', 'jpeg', 'png', 'webp', 'gif'],

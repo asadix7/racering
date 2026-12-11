@@ -1,0 +1,24 @@
+{
+    "features": [
+        "JOB-06",
+        "NOT-04"
+    ],
+    "data": {
+        "toMail": {
+            "action": {
+                "text": "مشاهده پیام‌ها",
+                "url": "{url}/login"
+            },
+            "greeting": "سلام کاربر test_member",
+            "lines": [
+                "شما 3 پیام نخوانده دارید.",
+                "لطفاً به پیام‌های خود پاسخ دهید."
+            ],
+            "rendered": "آتوریت سلام کاربر test_member شما 3 پیام نخوانده دارید. مشاهده پیام‌ها لطفاً به پیام‌های خود پاسخ دهید. Regards, آتوریت If you're having trouble clicking the \"مشاهده پیام‌ها\" button, copy and paste the URL below into your web browser: {url}/login © 2026 آتوریت. All rights reserved.",
+            "subject": "شما پیام‌های نخوانده دارید"
+        },
+        "via": [
+            "mail"
+        ]
+    }
+}

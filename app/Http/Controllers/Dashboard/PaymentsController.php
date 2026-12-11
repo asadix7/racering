@@ -111,10 +111,11 @@ class PaymentsController extends Controller
     public function withdrawGiftRequest(Request $request, OTPService $OTPService)
     {
         $request->validate([
-            'requestAmount' => ['required', 'integer', new isIdentified()],
+            'requestAmount' => ['required', 'integer', 'min:1', new isIdentified()],
             'userInfo' => ['required'],
-            ],
-        );
+        ], [
+            'requestAmount.min' => 'مبلغ هدیه باید بیشتر از صفر باشد',
+        ]);
 
         $receiver = User::query()->select("phone","username","email","phone","displayName","id","created_at")
             ->where('username', $request->userInfo)
@@ -382,6 +383,11 @@ class PaymentsController extends Controller
         // amount and receiver come from the session saved when the OTP was sent, not from the form
         $withdraw_value = (int) ($sessionData['withdraw_value'] ?? $request->get('requestAmount'));
         $receiverId     = $sessionData['receiver']->id ?? $request->get('receiverID');
+
+        // the form fallback and sessions saved before validation required a minimum can still carry <= 0
+        if ($withdraw_value < 1) {
+            throw ValidationException::withMessages(['message' => 'مبلغ هدیه باید بیشتر از صفر باشد']);
+        }
 
         /** @var User $receiverUserModel */
         $receiverUserModel = User::query()->findOrFail($receiverId);

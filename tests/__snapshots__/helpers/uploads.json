@@ -1,0 +1,36 @@
+{
+    "features": [
+        "INF-04"
+    ],
+    "data": {
+        "cropper url": "http://localhost/uploads/img/<hash>_200-200.png",
+        "cropper without a file": "default.png",
+        "smaller than the crop size is not enlarged": "100x56",
+        "uploadMedia": {
+            "files": {
+                "dropzone": {
+                    "path": "games/<hash>-120x120.jpg",
+                    "size": "120x120"
+                },
+                "lg-banner": {
+                    "path": "games/<hash>-1500x268.jpg",
+                    "size": "1500x268"
+                },
+                "modal": {
+                    "path": "games/<hash>-750x421.jpg",
+                    "size": "750x421"
+                },
+                "original": {
+                    "path": "games/<hash>.jpg",
+                    "size": "1600x900"
+                },
+                "thumb": {
+                    "path": "games/<hash>-420x160.jpg",
+                    "size": "420x160"
+                }
+            },
+            "name": "عکس.jpg",
+            "type": "jpg"
+        }
+    }
+}

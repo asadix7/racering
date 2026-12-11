@@ -1,0 +1,303 @@
+{
+    "features": [
+        "NOT-02"
+    ],
+    "data": {
+        "Admin\\IdentifyRequestAcceptedNotification": {
+            "features": [
+                "ADM-07",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "xnzy7cz0596ddf4",
+                    "to": "test_member",
+                    "values": {
+                        "name-and-lastname": "کاربر آزمایشی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        },
+        "Admin\\WithdrawRequest": {
+            "features": [
+                "PAY-08",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "mwpkegabnq0g6k0",
+                    "to": "test_member",
+                    "values": {
+                        "name-and-lastname": "کاربر آزمایشی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        },
+        "Match\\MatchTimeSet": {
+            "features": [
+                "MAT-02",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "i0ke9mc9f91aiwr",
+                    "to": "test_member",
+                    "values": {
+                        "date": "1404-11-14",
+                        "time": "18:30",
+                        "tornument": "مسابقه حذفی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "test_organizer": 100
+            },
+            "wallet_transactions": 1
+        },
+        "Match\\SetResultCompetitionNotification": {
+            "features": [
+                "MAT-03",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "eou3d1rmujep9bq",
+                    "to": "test_member",
+                    "values": {
+                        "tornument": "مسابقه حذفی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "test_organizer": 100
+            },
+            "wallet_transactions": 1
+        },
+        "User\\TicketChangedNotification": {
+            "features": [
+                "SUP-01",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "br93fyxk508desp",
+                    "to": "test_member",
+                    "values": {
+                        "ticket": "تیکت آزمایشی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        },
+        "User\\UserIdentifiedNotification": {
+            "features": [
+                "ACC-03",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "fr46ativ8htc1se",
+                    "to": "test_member",
+                    "values": {
+                        "username": "test_member"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        },
+        "WithdrawFailed": {
+            "features": [
+                "PAY-08",
+                "ADM-04",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "rnpys0fll3du40w",
+                    "to": "test_member",
+                    "values": {
+                        "name-and-lastname": "کاربر آزمایشی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        },
+        "WithdrawSuccess": {
+            "features": [
+                "PAY-08",
+                "ADM-04",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "75ijxdjxlyth649",
+                    "to": "test_member",
+                    "values": {
+                        "name-and-lastname": "کاربر آزمایشی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        },
+        "competition\\CompetitionAnnouncements": {
+            "features": [
+                "TRN-13",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "u5tl60biehrqdn5",
+                    "to": "test_member",
+                    "values": {
+                        "tornument": "مسابقه حذفی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "test_organizer": 100
+            },
+            "wallet_transactions": 1
+        },
+        "competition\\CompetitionApprovalNotification": {
+            "features": [
+                "TRN-03",
+                "NOT-02",
+                "NOT-04"
+            ],
+            "sent": [],
+            "site_earnings": 0,
+            "wallet_debits": [],
+            "wallet_transactions": 0
+        },
+        "competition\\CompetitionChangedNotification": {
+            "features": [
+                "TRN-01",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "fq4czrdvemyli1h",
+                    "to": "test_member",
+                    "values": {
+                        "tornument": "مسابقه حذفی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "test_organizer": 100
+            },
+            "wallet_transactions": 1
+        },
+        "competition\\RegisteredCompetitionNotification": {
+            "features": [
+                "TRN-04",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "ibjvi05imdih9ch",
+                    "to": "test_member",
+                    "values": {
+                        "tornument": "مسابقه حذفی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "test_organizer": 100
+            },
+            "wallet_transactions": 1
+        },
+        "competition\\WithdrawCompetitionNotification": {
+            "features": [
+                "TRN-05",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "3d12hu947xedhov",
+                    "to": "test_member",
+                    "values": {
+                        "tornument": "مسابقه حذفی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "test_organizer": 100
+            },
+            "wallet_transactions": 1
+        },
+        "ticket\\MessageAddedNotification": {
+            "features": [
+                "SUP-01",
+                "ADM-10",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "cj30t6difxznne8",
+                    "to": "test_member",
+                    "values": {
+                        "ticket": "اطلاعیه آزمایشی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        },
+        "ticket\\TicketSavedAnnouncement": {
+            "features": [
+                "SUP-01",
+                "NOT-02"
+            ],
+            "sent": [
+                {
+                    "pattern": "j919iabkr4xg6ad",
+                    "to": "test_member",
+                    "values": {
+                        "ticket": "اطلاعیه آزمایشی"
+                    }
+                }
+            ],
+            "site_earnings": 1,
+            "wallet_debits": {
+                "admin": 100
+            },
+            "wallet_transactions": 1
+        }
+    }
+}

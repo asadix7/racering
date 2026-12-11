@@ -1,0 +1,167 @@
+{
+    "features": [
+        "TRN-11",
+        "TRN-12"
+    ],
+    "data": {
+        "competitions": {
+            "cup": {
+                "approval_status": 1,
+                "status": 4
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "organizer <- frozen#1",
+            "organizer <- transaction#1",
+            "first <- order#1",
+            "first <- transaction#2",
+            "first <- FrozenAssets:deleted",
+            "second <- order#2",
+            "second <- transaction#3",
+            "second <- FrozenAssets:deleted",
+            "first <- transaction#4",
+            "second <- transaction#5",
+            "organizer <- transaction#6",
+            "organizer <- transaction#7"
+        ],
+        "frozen_assets": [
+            {
+                "amount": 500000,
+                "competition": "cup",
+                "status": 1,
+                "type": "as_award",
+                "user": "organizer"
+            }
+        ],
+        "orderables": [
+            {
+                "order": "order#1",
+                "target": "cup"
+            },
+            {
+                "order": "order#2",
+                "target": "cup"
+            }
+        ],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 0,
+                "payed": 100000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 2,
+                "user": "first",
+                "wallet_used": 0
+            },
+            {
+                "discount": null,
+                "driver": "wallet",
+                "gift_withdraw": 0,
+                "payed": 100000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 2,
+                "user": "second",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [
+            {
+                "competition": "cup",
+                "placement": 1,
+                "quota": 1,
+                "status": 1,
+                "user": "first"
+            },
+            {
+                "competition": "cup",
+                "placement": 2,
+                "quota": 1,
+                "status": 1,
+                "user": "second"
+            }
+        ],
+        "site_earn_log": [],
+        "users": {
+            "first": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 300000
+            },
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 700000
+            },
+            "second": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 200000
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 600000,
+                "balance_after": 400000,
+                "description": "بلاک شدن  جوایز بخاطر تغییر جوایز مسابقه",
+                "for": "cup",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 0,
+                "description": "کسر مبلغ برای خرید بلیط مسابقه",
+                "for": "order#1",
+                "type": "debit",
+                "user": "first"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 0,
+                "description": "کسر مبلغ برای خرید بلیط مسابقه",
+                "for": "order#2",
+                "type": "debit",
+                "user": "second"
+            },
+            {
+                "amount": 300000,
+                "balance_after": 300000,
+                "description": "دریافت جایزه مسابقه",
+                "for": "cup",
+                "type": "credit",
+                "user": "first"
+            },
+            {
+                "amount": 200000,
+                "balance_after": 200000,
+                "description": "دریافت جایزه مسابقه",
+                "for": "cup",
+                "type": "credit",
+                "user": "second"
+            },
+            {
+                "amount": 100000,
+                "balance_after": 500000,
+                "description": "بازگشت وجه جوایز بدون برنده مسابقه",
+                "for": "cup",
+                "type": "credit",
+                "user": "organizer"
+            },
+            {
+                "amount": 200000,
+                "balance_after": 700000,
+                "description": "واریز درآمد ورودی مسابقه",
+                "for": "cup",
+                "type": "credit",
+                "user": "organizer"
+            }
+        ]
+    }
+}

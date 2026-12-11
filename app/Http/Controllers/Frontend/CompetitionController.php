@@ -260,6 +260,8 @@ class CompetitionController extends Controller
             $mapLng = !empty($location['longitude']) ? $location['longitude'] : $mapLng;
         }
         $walletBalance =    $giftWallet +$userWallet ;
+        // the most gift money this user can put on a ticket of this competition
+        $usableGift = $user ? $user->usableGiftAmount($competition, PHP_INT_MAX) : 0;
 
         $rankedParticipantIds = $strategy->getRankedParticipantIds($competition);
 
@@ -272,11 +274,12 @@ class CompetitionController extends Controller
             'userWallet'   => $userWallet,
             'walletBalance'   => $walletBalance,
             'giftWallet'   => $giftWallet,
+            'usableGift'   => $usableGift,
             'needsGameIdView' => $needsGameIdView,
             'needsNameView' => $needsNameView,
             'mapLat' => $mapLat,
             'mapLng' => $mapLng,
-            'canPayedWithWallet'   => $this->canPayedWithWallet($competition, $walletBalance, $userWallet),
+            'canPayedWithWallet'   => $this->canPayedWithWallet($competition, (int) $userWallet + $usableGift),
             'edit_route'      => $edit_route,
             'likes'           => $likes,
             'matches'         => $matches,
@@ -410,9 +413,9 @@ class CompetitionController extends Controller
         return  [$userWallet ,$GiftWallet ] ;
 
     }
-    private function canPayedWithWallet(Competition $competition, $walletBalance, int $userWallet = 0): bool
+    private function canPayedWithWallet(Competition $competition, int $spendable): bool
     {
-        // Full wallet payment OR combined (user has some main wallet balance)
-        return $walletBalance >= $competition->price() || $userWallet > 0;
+        // Full wallet payment OR combined (any spendable wallet / gift money)
+        return $spendable >= $competition->price() || $spendable > 0;
     }
 }

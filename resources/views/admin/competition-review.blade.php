@@ -88,12 +88,20 @@
                                     @endif
 
                                     @if($pendingGallery->count() || !empty($revisionMedia))
-                                        <h6 class="mt-3">تغییرات تصاویر</h6>
+                                        <h6 class="mt-3">تغییرات تصاویر و ویدیوها</h6>
                                         <div class="d-flex flex-wrap">
                                             @foreach($pendingGallery as $meta)
                                                 <div class="ml-2 mb-2 text-center">
-                                                    <img src="{{ $meta->media->url() }}" alt="" style="width: 140px; height: 90px; object-fit: cover; border-radius: 6px">
-                                                    <div><span class="badge badge-success">تصویر جدید</span></div>
+                                                    @if($meta->media->type() === 'video')
+                                                        <video src="{{ $meta->media->url() }}#t=0.5" controls preload="metadata" playsinline style="display: block; width: 240px; height: 135px; background: #000; border-radius: 6px"></video>
+                                                        <div>
+                                                            <span class="badge badge-success">ویدیو جدید</span>
+                                                            <a href="{{ $meta->media->url() }}" target="_blank" class="tx-12 mr-1">باز کردن فایل</a>
+                                                        </div>
+                                                    @else
+                                                        <img src="{{ $meta->media->url() }}" alt="" style="width: 140px; height: 90px; object-fit: cover; border-radius: 6px">
+                                                        <div><span class="badge badge-success">تصویر جدید</span></div>
+                                                    @endif
                                                 </div>
                                             @endforeach
                                         </div>
@@ -113,7 +121,11 @@
                                             <p class="mb-1">حذف از گالری:</p>
                                             <div class="d-flex flex-wrap">
                                                 @foreach(\App\Models\Media::whereIn('id', $revisionMedia['remove'])->get() as $removed)
-                                                    <img src="{{ $removed->url() }}" alt="" class="ml-2 mb-2" style="width: 100px; height: 64px; object-fit: cover; border-radius: 6px; opacity: .5">
+                                                    @if($removed->type() === 'video')
+                                                        <video src="{{ $removed->url() }}#t=0.5" controls preload="metadata" playsinline class="ml-2 mb-2" style="width: 240px; height: 135px; background: #000; border-radius: 6px; opacity: .5"></video>
+                                                    @else
+                                                        <img src="{{ $removed->url() }}" alt="" class="ml-2 mb-2" style="width: 100px; height: 64px; object-fit: cover; border-radius: 6px; opacity: .5">
+                                                    @endif
                                                 @endforeach
                                             </div>
                                         @endif

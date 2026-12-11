@@ -1,0 +1,110 @@
+{
+    "features": [
+        "TRN-02",
+        "PAY-03",
+        "PAY-06"
+    ],
+    "data": {
+        "competitions": {
+            "created": {
+                "approval_status": 0,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "organizer <- order#1",
+            "organizer <- transaction#1",
+            "organizer <- frozen#1",
+            "organizer <- transaction#2",
+            "organizer <- frozen#2",
+            "organizer <- transaction#3",
+            "organizer <- transaction#4"
+        ],
+        "frozen_assets": [
+            {
+                "amount": 500000,
+                "competition": "created",
+                "status": 1,
+                "type": "as_award",
+                "user": "organizer"
+            },
+            {
+                "amount": 40000,
+                "competition": "created",
+                "status": 1,
+                "type": "cancellation_price",
+                "user": "organizer"
+            }
+        ],
+        "orderables": [],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "idpay",
+                "gift_withdraw": 0,
+                "payed": 567084,
+                "payed_for": null,
+                "real_amount": 540080,
+                "status": 2,
+                "user": "organizer",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [],
+        "site_earn_log": [
+            {
+                "amount": 27004,
+                "for": "order#1",
+                "type": 0
+            },
+            {
+                "amount": 80,
+                "for": "created",
+                "type": 1
+            }
+        ],
+        "users": {
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 28354
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 568434.2,
+                "balance_after": 568434.2,
+                "description": "افزایش کیف پول",
+                "for": "order#1",
+                "type": "credit",
+                "user": "organizer"
+            },
+            {
+                "amount": 500000,
+                "balance_after": 68434,
+                "description": "بلاک شدن  جوایز بخاطر تغییر جوایز مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 40000,
+                "balance_after": 28434,
+                "description": "بلاک شدن کمسیون لغو مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            },
+            {
+                "amount": 80,
+                "balance_after": 28354,
+                "description": "کسر کمیسیون سایت برای ایجاد یا ویرایش مسابقه",
+                "for": "created",
+                "type": "debit",
+                "user": "organizer"
+            }
+        ]
+    }
+}

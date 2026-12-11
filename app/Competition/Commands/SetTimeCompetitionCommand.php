@@ -5,8 +5,10 @@ namespace App\Competition\Commands;
 use App\Competition\Commands\Traits\CompetitionMatchesTrait;
 use App\Competition\CompetitionStrategyFactory;
 use App\Competition\Interfaces\Command;
+use App\Enums\CompetitionLogStatus;
 use App\Models\Competition\Competition;
 use App\Models\Competition\Elimination\MatchesDeadLine;
+use App\Notifications\Channels\LogChannel;
 use App\Notifications\Match\DeadLineOfMatchesSet;
 use App\Rules\TimeStamps\AfterNow;
 use App\Rules\TimeStamps\MatchTime;
@@ -79,10 +81,12 @@ class SetTimeCompetitionCommand implements Command
         if ($request->match_id == "" . self::SetEndTimeForMatches . "") {
             if ($competition->is_fake) {
                 // Unofficial: no draw / start; just keep the deadline of the chosen stage
+                $step = (int) $request->get('step', 1);
                 MatchesDeadLine::query()->updateOrCreate(
-                    ['competition_id' => $competition->id, 'step' => (int) $request->get('step', 1)],
+                    ['competition_id' => $competition->id, 'step' => $step],
                     ['end_at' => $this->selectedTime]
                 );
+                $this->logDeadLine($competition, 'مرحله ' . $step);
                 return [
                     'ok'       => true,
                     'isLeague' => 0,
@@ -111,15 +115,30 @@ class SetTimeCompetitionCommand implements Command
         switch ($competition->WhatTypeOfMatchingIs()) {
             case CompetitionStrategyFactory::LeagueMatches:
                 $this->setEndTimeForLeagueMatches($request, $competition);
+                $this->logDeadLine($competition, 'هفته ' . $this->weekData->week);
                 break;
             case CompetitionStrategyFactory::GroupingMatches:
                 $this->setTimeEndForGroupingMatches($competition);
+                $this->logDeadLine($competition, 'مرحله گروهی');
                 break;
             default:
             case CompetitionStrategyFactory::EliminationMatches:
-                $this->setTimeEndForEliminationMatches($competition);
+                $step = $this->setTimeEndForEliminationMatches($competition);
+                $this->logDeadLine($competition, 'مرحله ' . $step);
                 break;
         }
+    }
+
+    // Entry in the competition's «گزارشات» tab
+    private function logDeadLine(Competition $competition, string $stage): void
+    {
+        $time = verta($this->selectedTime);
+
+        (new LogChannel())->invokeStoreLog([
+            'competition_id' => $competition->id,
+            'type'           => CompetitionLogStatus::SetTimeForMatch,
+            'data'           => "مهلت پایان بازی‌های {$stage} تا تاریخ {$time->format('Y-m-d')} و ساعت {$time->format('H:i')} تعیین شد.",
+        ]);
     }
 
     private function setTimeEndForGroupingMatches(Competition $competition)
@@ -145,11 +164,11 @@ class SetTimeCompetitionCommand implements Command
         }
     }
 
-    private function setTimeEndForEliminationMatches(Competition $competition)
+    private function setTimeEndForEliminationMatches(Competition $competition): int
     {
         $step = $competition->countSteps();
 
-        $analytics_meta = MatchesDeadLine::query()->updateOrCreate(
+        MatchesDeadLine::query()->updateOrCreate(
             [
             'competition_id' => $competition->id,
             'step'           => $step,
@@ -158,5 +177,7 @@ class SetTimeCompetitionCommand implements Command
                 'end_at' => $this->selectedTime,
             ]
         );
+
+        return (int) $step;
     }
 }

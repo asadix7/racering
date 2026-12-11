@@ -1,11 +1,10 @@
 {
-    "/mix.js.map": "/mix.js.map?id=3b985e82eba0a2d6107dbb255548c34b",
-    "/assets/css/style.css": "/assets/css/style.css?id=3efc66d6a097d9dda822d67dd8435934",
-    "/assets/css/style.css.map": "/assets/css/style.css.map?id=2af5c945ceeb76f8734333846f78c2aa",
-    "/assets/css/panel-tinymce-styles.css": "/assets/css/panel-tinymce-styles.css?id=847a1d63b5592f5e7ac5963106377051",
-    "/assets/css/panel-tinymce-styles.css.map": "/assets/css/panel-tinymce-styles.css.map?id=f115de61eb48a9fac6b598f330004a9d",
-    "/assets/css/tiny-content.css": "/assets/css/tiny-content.css?id=c7117e601716b230e64c06982957374f",
-    "/assets/css/tiny-content.css.map": "/assets/css/tiny-content.css.map?id=d3f73745689acfa8a9510577c2b04b73",
-    "/assets/js/header.js": "/assets/js/header.js?id=cdc393bdaead2c10287afc8866332c17",
-    "/assets/js/app.js": "/assets/js/app.js?id=280ae04efd9349e2b3b48bf42a7bc3ec"
+    "/assets/css/style.css": "/assets/css/style.css?id=5d92e0a43b53fe9f0289f5f8ed79b9ad",
+    "/assets/css/style.css.map": "/assets/css/style.css.map?id=29244ec50532a0f1c19cd7968bc034c7",
+    "/assets/css/tiny-content.css": "/assets/css/tiny-content.css?id=5b47d91936134d0da2fd46d48b839835",
+    "/assets/css/tiny-content.css.map": "/assets/css/tiny-content.css.map?id=ac00ea9fc3110e0d74e5601af89d07c0",
+    "/assets/css/panel-tinymce-styles.css": "/assets/css/panel-tinymce-styles.css?id=926d0a2044b978d6d22311d279b3ee70",
+    "/assets/css/panel-tinymce-styles.css.map": "/assets/css/panel-tinymce-styles.css.map?id=241ccc5965cf53a4191a21e02c519d7a",
+    "/assets/js/header.js": "/assets/js/header.js?id=3f0b71b888f77f44b80e7410866a1f79",
+    "/assets/js/app.js": "/assets/js/app.js?id=33bac75f0d3a781c441b7ba7ab0931d0"
 }

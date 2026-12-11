@@ -1506,7 +1506,7 @@ body.light-mode .up-block-modal p { color: #2d3748; }
                 <img src="{{ asset('assets/img/profile-icons/icon-user-tag.svg') }}" alt="" width="16" height="16">
                 <span class="hdr-title">آی‌دی من در پلتفرم‌های گیمینگ</span>
             </div>
-            <div class="swiper-container up-m-platforms-swiper">
+            <div class="swiper swiper-container up-m-platforms-swiper">
                 <div class="swiper-wrapper">
                     @foreach($favoriteGames->take(6) as $fg)
                         <div class="swiper-slide up-m-platform-item">
@@ -1540,7 +1540,7 @@ body.light-mode .up-block-modal p { color: #2d3748; }
       <a href="{{ route('onboarding.games', ['from' => 'profile']) }}" class="up-games-empty">هنوز بازی محبوبی انتخاب نکرده‌ای. برای انتخاب کلیک کن.</a>
     @endif
     @if($gamesWithData->isNotEmpty())
-      <div class="swiper-container up-games-swiper">
+      <div class="swiper swiper-container up-games-swiper">
       <div class="swiper-wrapper up-games-row">
         @foreach($gamesWithData as $game)
           <a href="{{ $game->slug ? route('games.single', $game->slug) : '#' }}" class="swiper-slide up-game-card">
@@ -1567,7 +1567,7 @@ body.light-mode .up-block-modal p { color: #2d3748; }
         <img src="{{ asset('assets/img/profile-icons/icon-user-tag.svg') }}" alt="" width="16" height="16">
         <span class="hdr-title">کاربران پیشنهادی</span>
       </div>
-      <div class="swiper-container up-m-suggested-row">
+      <div class="swiper swiper-container up-m-suggested-row">
         <div class="swiper-wrapper">
         @foreach($suggestedUsers as $su)
           <div class="swiper-slide up-m-suggested-card">

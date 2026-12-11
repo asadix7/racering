@@ -44,11 +44,8 @@ class UpdateCompetitionStatusJob implements ShouldQueue
                     // شروع نشده
                     $status = CompetitionStatus::SIGNING_UP;
                 } else {
-                    $status = CompetitionStatus::BREAK_TIME;
                     // شروع شده
-                    if ($competition->checkHasRunningMatch()) {
-                        $status = CompetitionStatus::IN_PROGRESS;
-                    }
+                    $status = $competition->startedStatus();
                 }
             } else {
                 $status = CompetitionStatus::FINISHED;
@@ -56,8 +53,13 @@ class UpdateCompetitionStatusJob implements ShouldQueue
 
             // اگر وضعیت تغییر کرده است، آن را ذخیره کنید
             if ($status != $competition->status) {
-                $competition->status = $status;
-                $competition->save();
+                try {
+                    $competition->status = $status;
+                    $competition->save();
+                } catch (\Throwable $e) {
+                    // a failing notification for one competition must not block the rest
+                    report($e);
+                }
             }
         }
     }

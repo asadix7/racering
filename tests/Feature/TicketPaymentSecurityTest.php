@@ -170,6 +170,89 @@ class TicketPaymentSecurityTest extends TestCase
         $this->assertSame(PaymentStatuses::REFUNDED->value, (int) Order::where('user_id', $user->id)->sole()->status);
     }
 
+    public function test_a_combined_payment_sends_only_what_the_wallets_do_not_cover_to_the_gateway()
+    {
+        $this->competition->forceFill(['entry_price' => 1000000])->saveQuietly();
+        $user = $this->makeUser(['wallet' => 490000]);
+        $user->updateGiftWallet(300000);
+        Payment::shouldReceive('via->callbackUrl->purchase->pay')->andReturn(['action' => 'bank', 'inputs' => []]);
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+
+        $order = Order::where('user_id', $user->id)->sole();
+        $this->assertSame(200000, (int) $order->gift_withdraw); // weekly gift cap
+        $this->assertSame(490000, (int) $order->wallet_used);
+        $this->assertSame(310000, $this->withoutFee((int) $order->payed));
+        $this->assertSame(100000, (int) $user->fresh()->getGiftWallet());
+    }
+
+    public function test_gift_money_over_the_weekly_cap_does_not_count_as_wallet_balance()
+    {
+        $this->competition->forceFill(['entry_price' => 700000])->saveQuietly();
+        $user = $this->makeUser(['wallet' => 490000]);
+        $user->updateGiftWallet(300000);
+        Payment::shouldReceive('via->callbackUrl->purchase->pay')->andReturn(['action' => 'bank', 'inputs' => []]);
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+
+        $this->assertSame(10000, $this->withoutFee((int) Order::where('user_id', $user->id)->sole()->payed));
+    }
+
+    public function test_a_gift_balance_below_the_weekly_cap_is_spent_too()
+    {
+        $user = $this->makeUser(['wallet' => 70000]);
+        $user->updateGiftWallet(30000);
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+
+        $this->assertSame(0, (int) $user->fresh()->wallet);
+        $this->assertSame(0, (int) $user->fresh()->getGiftWallet());
+    }
+
+    public function test_a_free_ticket_can_be_taken_again_after_withdrawing()
+    {
+        $this->competition->forceFill(['entry_price' => 0, 'start_at' => now()->addDays(30)])->saveQuietly();
+        $user = $this->makeUser(['wallet' => 0]);
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+        $this->actingAs($user)->get(route('dashboard.competitions.cansel', ['id' => $this->competition->id]));
+        $this->assertSame(0, $this->competition->participants()->count());
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+        $this->assertSame(1, $this->competition->participants()->count());
+    }
+
+    public function test_a_ticket_can_be_bought_again_after_withdrawing_without_a_refund()
+    {
+        // inside the no-refund window, nothing drawn yet
+        $this->competition->forceFill(['start_at' => now()->addHours(10)])->saveQuietly();
+        $user = $this->makeUser(['wallet' => 200000]);
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+        $this->actingAs($user)->get(route('dashboard.competitions.cansel', ['id' => $this->competition->id]));
+        $this->assertSame(0, $this->competition->participants()->count());
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+        $this->assertSame(1, $this->competition->participants()->count());
+        $this->assertSame(0, (int) $user->fresh()->wallet);
+    }
+
+    public function test_a_registered_user_cannot_buy_a_second_ticket()
+    {
+        $user = $this->makeUser(['wallet' => 200000]);
+
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => false]);
+
+        $this->assertSame(1, $this->competition->participants()->count());
+        $this->assertSame(100000, (int) $user->fresh()->wallet);
+    }
+
+    private function withoutFee(int $paid): int
+    {
+        return (int) round($paid - app(\App\Services\Order\OrderService::class)->get_site_earn_from_transaction($paid));
+    }
+
     private function fakeBankConfirmation(): void
     {
         // a real receipt: the order serializes it

@@ -439,6 +439,7 @@
                     if (!fresh) return;
                     $(sel).prop('disabled', fresh.hasAttribute('disabled'));
                     if (fresh.hasAttribute('data-needs-draw')) $(sel).attr('data-needs-draw', '1'); else $(sel).removeAttr('data-needs-draw');
+                    if (fresh.hasAttribute('data-blocked')) $(sel).attr('data-blocked', fresh.getAttribute('data-blocked')); else $(sel).removeAttr('data-blocked');
                 });
                 window.mgtInitTables($root);
                 restoreSteps();

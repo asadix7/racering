@@ -1,0 +1,37 @@
+{
+    "features": [
+        "TRN-01",
+        "NOT-02"
+    ],
+    "data": {
+        "toArray": {
+            "text": "قوانین در مسابقه <a href='{url}/t/test-elimination'>مسابقه حذفی</a> تغییر کرده است",
+            "title": "تغییرات در مسابقه",
+            "type": "اطلاعیه مسابقات"
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "toSms": {
+            "pattern": "fq4czrdvemyli1h",
+            "patternValues": {
+                "tornument": "مسابقه حذفی"
+            },
+            "receiverNumber": 9000000002
+        },
+        "via": [
+            "database",
+            "App\\Notifications\\Channels\\SmsChannel"
+        ]
+    }
+}

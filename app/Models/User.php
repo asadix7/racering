@@ -1213,6 +1213,28 @@ class User extends Authenticatable implements JWTSubject
 
 
     }
+    /**
+     * Gift wallet share of a ticket costing $total: only competition tickets, at most 30% of a
+     * competition's capacity may use the gift wallet, weekly cap per user.
+     * The join modal, the payment strategy choice and both wallet payments all rely on this.
+     */
+    public function usableGiftAmount($orderable, int $total): int
+    {
+        if (!$orderable instanceof Competition) {
+            return 0;
+        }
+
+        $giftBalance = (int) $this->getGiftWallet();
+        if ($giftBalance <= 0) {
+            return 0;
+        }
+
+        if ($orderable->orders()->where('gift_withdraw', '!=', 0)->count() + 1 > (30 * $orderable->capacity / 100)) {
+            return 0;
+        }
+
+        return max(0, min($giftBalance, (int) $this->amountPayFromGiftWallet(), $total));
+    }
     public function amountPayFromWallet()
     {
         $max = 1000000;

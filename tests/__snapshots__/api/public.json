@@ -1,0 +1,715 @@
+{
+    "features": [
+        "API-02",
+        "API-03",
+        "CNT-01",
+        "CNT-02",
+        "PUB-01",
+        "PUB-02",
+        "PUB-04",
+        "PUB-07",
+        "PUB-08"
+    ],
+    "data": {
+        "GET api": {
+            "features": [
+                "API-03",
+                "PUB-01"
+            ],
+            "response": {
+                "body": {
+                    "data": {
+                        "competitions": {
+                            "all": {
+                                "list of": {
+                                    "address": "null",
+                                    "approval_note": "null",
+                                    "approval_status": "int",
+                                    "approved_at": "null",
+                                    "approved_by": "null",
+                                    "capacity": "int",
+                                    "city_id": "int",
+                                    "content": "string",
+                                    "country_id": "int",
+                                    "created_at": "string",
+                                    "elimination_mode": "string",
+                                    "end_at": "null",
+                                    "entry_price": "string",
+                                    "event_id": "null",
+                                    "excerpt": "string",
+                                    "game_id": "int",
+                                    "id": "int",
+                                    "is_fake": "int",
+                                    "is_online": "int",
+                                    "is_public": "int",
+                                    "is_team": "int",
+                                    "province_id": "int",
+                                    "publish": "int",
+                                    "registration_deadline": "null",
+                                    "show_in_slider": "bool",
+                                    "slider_order": "null",
+                                    "slug": "string",
+                                    "start_at": "string",
+                                    "start_at_update_count": "int",
+                                    "status": "int",
+                                    "step": "int",
+                                    "third_place": "int",
+                                    "title": "string",
+                                    "type": "string",
+                                    "updated_at": "string",
+                                    "user_id": "int",
+                                    "want_send_sms": "int"
+                                }
+                            },
+                            "in_progress": {
+                                "list of": {
+                                    "address": "null",
+                                    "approval_note": "null",
+                                    "approval_status": "int",
+                                    "approved_at": "null",
+                                    "approved_by": "null",
+                                    "capacity": "int",
+                                    "city_id": "int",
+                                    "content": "string",
+                                    "country_id": "int",
+                                    "created_at": "string",
+                                    "elimination_mode": "string",
+                                    "end_at": "null",
+                                    "entry_price": "string",
+                                    "event_id": "null",
+                                    "excerpt": "string",
+                                    "game_id": "int",
+                                    "id": "int",
+                                    "is_fake": "int",
+                                    "is_online": "int",
+                                    "is_public": "int",
+                                    "is_team": "int",
+                                    "province_id": "int",
+                                    "publish": "int",
+                                    "registration_deadline": "null",
+                                    "show_in_slider": "bool",
+                                    "slider_order": "null",
+                                    "slug": "string",
+                                    "start_at": "string",
+                                    "start_at_update_count": "int",
+                                    "status": "int",
+                                    "step": "int",
+                                    "third_place": "int",
+                                    "title": "string",
+                                    "type": "string",
+                                    "updated_at": "string",
+                                    "user_id": "int",
+                                    "want_send_sms": "int"
+                                }
+                            },
+                            "soon": {
+                                "list of": {
+                                    "address": "null",
+                                    "approval_note": "null",
+                                    "approval_status": "int",
+                                    "approved_at": "null",
+                                    "approved_by": "null",
+                                    "capacity": "int",
+                                    "city_id": "int",
+                                    "content": "string",
+                                    "country_id": "int",
+                                    "created_at": "string",
+                                    "elimination_mode": "string",
+                                    "end_at": "null",
+                                    "entry_price": "string",
+                                    "event_id": "null",
+                                    "excerpt": "string",
+                                    "game_id": "int",
+                                    "id": "int",
+                                    "is_fake": "int",
+                                    "is_online": "int",
+                                    "is_public": "int",
+                                    "is_team": "int",
+                                    "province_id": "int",
+                                    "publish": "int",
+                                    "registration_deadline": "null",
+                                    "show_in_slider": "bool",
+                                    "slider_order": "null",
+                                    "slug": "string",
+                                    "start_at": "string",
+                                    "start_at_update_count": "int",
+                                    "status": "int",
+                                    "step": "int",
+                                    "third_place": "int",
+                                    "title": "string",
+                                    "type": "string",
+                                    "updated_at": "string",
+                                    "user_id": "int",
+                                    "want_send_sms": "int"
+                                }
+                            }
+                        },
+                        "consoles": "empty array",
+                        "frozenAssets": "int",
+                        "playersFrom": {
+                            "list of": {
+                                "content": "string",
+                                "created_at": "string",
+                                "excerpt": "string",
+                                "faName": "string",
+                                "gamePictures": "empty array",
+                                "id": "int",
+                                "name": "string",
+                                "publish": "int",
+                                "rankingData": {
+                                    "draw": "int",
+                                    "lose": "int",
+                                    "win": "int"
+                                },
+                                "slug": "string",
+                                "updated_at": "string",
+                                "user_id": "int"
+                            }
+                        },
+                        "statistics": "empty array",
+                        "themeOptions": {
+                            "chats": {
+                                "list of": {
+                                    "is_support": "int",
+                                    "text": "string"
+                                }
+                            },
+                            "description": "null",
+                            "icon": "string",
+                            "url": "string"
+                        }
+                    },
+                    "success": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/blog": {
+            "features": [
+                "API-03",
+                "CNT-01"
+            ],
+            "response": {
+                "body": {
+                    "categories": {
+                        "list of": {
+                            "blog_posts_count": "int",
+                            "created_at": "string",
+                            "description": "null",
+                            "id": "int",
+                            "name": "string",
+                            "parent_id": "null",
+                            "slug": "string",
+                            "type": "string",
+                            "updated_at": "string",
+                            "user_id": "int"
+                        }
+                    },
+                    "latestPosts": {
+                        "list of": {
+                            "active_comments": "int",
+                            "active_slider": "int",
+                            "content": "string",
+                            "created_at": "string",
+                            "excerpt": "string",
+                            "has_video": "int",
+                            "id": "int",
+                            "postPictures": "empty array",
+                            "publish": "int",
+                            "slug": "string",
+                            "title": "string",
+                            "updated_at": "string",
+                            "user_id": "int",
+                            "user_tags": "empty array"
+                        }
+                    },
+                    "pagination": {
+                        "current_page": "int",
+                        "last_page": "int",
+                        "total": "int"
+                    },
+                    "popularPosts": {
+                        "list of": {
+                            "active_comments": "int",
+                            "active_slider": "int",
+                            "comments_count": "int",
+                            "content": "string",
+                            "created_at": "string",
+                            "excerpt": "string",
+                            "has_video": "int",
+                            "id": "int",
+                            "postPictures": "empty array",
+                            "publish": "int",
+                            "slug": "string",
+                            "title": "string",
+                            "updated_at": "string",
+                            "user_id": "int",
+                            "user_tags": "empty array"
+                        }
+                    },
+                    "selectedCategories": {
+                        "list of": {
+                            "blog_posts_count": "int",
+                            "created_at": "string",
+                            "description": "null",
+                            "id": "int",
+                            "name": "string",
+                            "parent_id": "null",
+                            "slug": "string",
+                            "type": "string",
+                            "updated_at": "string",
+                            "user_id": "int"
+                        }
+                    },
+                    "showPostsFrom": {
+                        "list of": {
+                            "blog_posts_count": "int",
+                            "created_at": "string",
+                            "description": "null",
+                            "id": "int",
+                            "name": "string",
+                            "parent_id": "null",
+                            "slug": "string",
+                            "type": "string",
+                            "updated_at": "string",
+                            "user_id": "int"
+                        }
+                    },
+                    "sliderActive": "bool",
+                    "sliders": {
+                        "list of": {
+                            "description": "string",
+                            "picture": "string",
+                            "sponsors": "list|missing",
+                            "title": "string",
+                            "url": "string"
+                        }
+                    },
+                    "sortOptions": {
+                        "latest": "string",
+                        "oldest": "string",
+                        "popular": "string"
+                    }
+                },
+                "status": 200,
+                "values": {
+                    "pagination.current_page": 1,
+                    "pagination.last_page": 1,
+                    "pagination.total": 1
+                }
+            }
+        },
+        "GET api/blog/{slug}": {
+            "features": [
+                "API-03",
+                "CNT-01"
+            ],
+            "response": {
+                "body": {
+                    "commentActivate": "bool",
+                    "post": {
+                        "active_comments": "int",
+                        "active_slider": "int",
+                        "categories": {
+                            "list of": {
+                                "created_at": "string",
+                                "description": "null",
+                                "id": "int",
+                                "name": "string",
+                                "parent_id": "null",
+                                "pivot": {
+                                    "categorizable_id": "int",
+                                    "categorizable_type": "string",
+                                    "category_id": "int"
+                                },
+                                "slug": "string",
+                                "type": "string",
+                                "updated_at": "string",
+                                "user_id": "int"
+                            }
+                        },
+                        "content": "string",
+                        "created_at": "string",
+                        "excerpt": "string",
+                        "has_video": "int",
+                        "id": "int",
+                        "postPictures": "empty array",
+                        "publish": "int",
+                        "slug": "string",
+                        "tags": "empty array",
+                        "title": "string",
+                        "updated_at": "string",
+                        "user_id": "int",
+                        "user_tags": "empty array"
+                    },
+                    "rate": "null",
+                    "saved": "bool",
+                    "suggestions": "empty array",
+                    "tags": "empty array",
+                    "thumbnail": "null"
+                },
+                "status": 200
+            }
+        },
+        "GET api/blog/{slug}/comments": {
+            "features": [
+                "API-03",
+                "CNT-02"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/cities": {
+            "features": [
+                "API-02"
+            ],
+            "response": {
+                "body": {
+                    "cities": {
+                        "list of": {
+                            "id": "int",
+                            "name": "string"
+                        }
+                    },
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/countries": {
+            "features": [
+                "API-02"
+            ],
+            "response": {
+                "body": {
+                    "countries": {
+                        "list of": {
+                            "code": "string",
+                            "id": "int",
+                            "name": "string",
+                            "phonecode": "int"
+                        }
+                    },
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/games": {
+            "features": [
+                "API-02",
+                "PUB-04"
+            ],
+            "response": {
+                "body": "error page",
+                "exception": "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException",
+                "status": 500
+            }
+        },
+        "GET api/games/{game_id}": {
+            "features": [
+                "API-02",
+                "PUB-04"
+            ],
+            "response": {
+                "body": "error page",
+                "exception": "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException",
+                "status": 500
+            }
+        },
+        "GET api/games/{game_id}/categories": {
+            "features": [
+                "API-02",
+                "PUB-04"
+            ],
+            "response": {
+                "body": "error page",
+                "exception": "Symfony\\Component\\Routing\\Exception\\RouteNotFoundException",
+                "status": 500
+            }
+        },
+        "GET api/provinces": {
+            "features": [
+                "API-02"
+            ],
+            "response": {
+                "body": {
+                    "ok": "bool",
+                    "provinces": {
+                        "list of": {
+                            "id": "int",
+                            "name": "string"
+                        }
+                    }
+                },
+                "status": 200
+            }
+        },
+        "GET api/tournaments": {
+            "features": [
+                "API-03",
+                "PUB-02"
+            ],
+            "response": {
+                "body": {
+                    "data": {
+                        "competitions": {
+                            "list of": {
+                                "address": "null",
+                                "approval_note": "null",
+                                "approval_status": "int",
+                                "approved_at": "null",
+                                "approved_by": "null",
+                                "capacity": "int",
+                                "city_id": "int",
+                                "content": "string",
+                                "country_id": "int",
+                                "created_at": "string",
+                                "elimination_mode": "string",
+                                "end_at": "null|string",
+                                "entry_price": "string",
+                                "event_id": "null",
+                                "excerpt": "string",
+                                "game_id": "int",
+                                "id": "int",
+                                "is_fake": "int",
+                                "is_online": "int",
+                                "is_public": "int",
+                                "is_team": "int",
+                                "province_id": "int",
+                                "publish": "int",
+                                "registration_deadline": "null",
+                                "show_in_slider": "bool",
+                                "slider_order": "null",
+                                "slug": "string",
+                                "start_at": "string",
+                                "start_at_update_count": "int",
+                                "status": "int",
+                                "step": "int",
+                                "third_place": "int",
+                                "title": "string",
+                                "type": "string",
+                                "updated_at": "string",
+                                "user_id": "int",
+                                "want_send_sms": "int"
+                            }
+                        },
+                        "filters": {
+                            "categories": {
+                                "list of": {
+                                    "created_at": "string",
+                                    "description": "null",
+                                    "id": "int",
+                                    "name": "string",
+                                    "parent_id": "null",
+                                    "slug": "string",
+                                    "type": "string",
+                                    "updated_at": "string",
+                                    "user_id": "int"
+                                }
+                            },
+                            "consoles": {
+                                "list of": {
+                                    "created_at": "string",
+                                    "description": "null",
+                                    "faName": "string",
+                                    "icon": "null",
+                                    "id": "int",
+                                    "name": "string",
+                                    "slug": "string",
+                                    "updated_at": "string"
+                                }
+                            },
+                            "games": {
+                                "list of": {
+                                    "content": "string",
+                                    "created_at": "string",
+                                    "excerpt": "string",
+                                    "faName": "string",
+                                    "gamePictures": "empty array",
+                                    "id": "int",
+                                    "name": "string",
+                                    "publish": "int",
+                                    "rankingData": {
+                                        "draw": "int",
+                                        "lose": "int",
+                                        "win": "int"
+                                    },
+                                    "slug": "string",
+                                    "updated_at": "string",
+                                    "user_id": "int"
+                                }
+                            },
+                            "priceRange": {
+                                "max": "string",
+                                "min": "string"
+                            }
+                        },
+                        "pagination": {
+                            "current_page": "int",
+                            "last_page": "int",
+                            "per_page": "int",
+                            "total": "int"
+                        }
+                    },
+                    "success": "bool"
+                },
+                "status": 200,
+                "values": {
+                    "data.pagination.current_page": 1,
+                    "data.pagination.last_page": 1,
+                    "data.pagination.per_page": 12,
+                    "data.pagination.total": 8
+                }
+            }
+        },
+        "GET api/tournaments/search": {
+            "features": [
+                "API-03",
+                "PUB-02"
+            ],
+            "response": {
+                "body": {
+                    "data": {
+                        "current_page": "int",
+                        "data": {
+                            "list of": {
+                                "address": "null",
+                                "approval_note": "null",
+                                "approval_status": "int",
+                                "approved_at": "null",
+                                "approved_by": "null",
+                                "capacity": "int",
+                                "city_id": "int",
+                                "content": "string",
+                                "country_id": "int",
+                                "created_at": "string",
+                                "elimination_mode": "string",
+                                "end_at": "null|string",
+                                "entry_price": "string",
+                                "event_id": "null",
+                                "excerpt": "string",
+                                "game_id": "int",
+                                "id": "int",
+                                "is_fake": "int",
+                                "is_online": "int",
+                                "is_public": "int",
+                                "is_team": "int",
+                                "province_id": "int",
+                                "publish": "int",
+                                "registration_deadline": "null",
+                                "show_in_slider": "bool",
+                                "slider_order": "null",
+                                "slug": "string",
+                                "start_at": "string",
+                                "start_at_update_count": "int",
+                                "status": "int",
+                                "step": "int",
+                                "third_place": "int",
+                                "title": "string",
+                                "type": "string",
+                                "updated_at": "string",
+                                "user_id": "int",
+                                "want_send_sms": "int"
+                            }
+                        },
+                        "first_page_url": "string",
+                        "from": "int",
+                        "last_page": "int",
+                        "last_page_url": "string",
+                        "links": {
+                            "list of": {
+                                "active": "bool",
+                                "label": "string",
+                                "page": "int|null",
+                                "url": "null|string"
+                            }
+                        },
+                        "next_page_url": "null",
+                        "path": "string",
+                        "per_page": "int",
+                        "prev_page_url": "null",
+                        "to": "int",
+                        "total": "int"
+                    },
+                    "success": "bool"
+                },
+                "status": 200,
+                "values": {
+                    "data.current_page": 1,
+                    "data.last_page": 1,
+                    "data.per_page": 12,
+                    "data.total": 8
+                }
+            }
+        },
+        "GET api/tournaments/{slug}": {
+            "features": [
+                "API-03",
+                "PUB-02"
+            ],
+            "response": {
+                "body": "error page",
+                "exception": "BadMethodCallException",
+                "status": 500
+            }
+        },
+        "GET api/users/search": {
+            "features": [
+                "API-02",
+                "PUB-07"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/{slug}": {
+            "features": [
+                "API-03",
+                "PUB-08"
+            ],
+            "response": {
+                "body": {
+                    "data": {
+                        "importantPages": "empty array",
+                        "page": {
+                            "description": "null",
+                            "id": "int",
+                            "slug": "string",
+                            "title": "string"
+                        },
+                        "sections": {
+                            "list of": {
+                                "content": "string",
+                                "title": "string"
+                            }
+                        },
+                        "type": "string"
+                    },
+                    "success": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/tournaments/{id}/action": {
+            "features": [
+                "API-03",
+                "PUB-02"
+            ],
+            "response": {
+                "body": "error page",
+                "exception": "BadMethodCallException",
+                "status": 500
+            }
+        }
+    }
+}

@@ -62,9 +62,12 @@ class BlogCommentInteraction extends Notification
         $verb = $this->action === self::REPLY ? 'به نظر شما پاسخ داد' : 'نظر شما را پسندید';
         $url  = $this->post->url() . "?did={$this->comment->id}#comment-{$this->comment->id}";
 
+        $title = $this->actor->displayName() . ' ' . $verb;
+
         return [
-            'title'      => $this->actor->displayName() . ' ' . $verb,
-            'text'       => 'در پست <a href="' . e($url) . '">' . e($this->post->title) . '</a>',
+            'title'      => $title,
+            // The bell menu shows only the text, so it has to say who did what
+            'text'       => e($title) . ' در پست <a href="' . e($url) . '">' . e($this->post->title) . '</a>',
             'type'       => $this->action === self::REPLY ? 'پاسخ به نظر' : 'پسندیدن نظر',
             'url'        => $url,
             'action'     => $this->action,

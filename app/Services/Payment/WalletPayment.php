@@ -37,12 +37,11 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
         if (!$this->hasWalletBalance($user, $mustPaid, $giftWalletBalance)) {
             throw new Exception('موجودی کیف پول کافی نیست.');
         }
-        $orderable = $this->orderService->getOrderable($request);
-        $withdrawFromGiftWallet = 0;
         // برداشت از هدیه و کیف پول
-        if ($orderable->orders()->where('gift_withdraw','!=',0)->count() + 1  <= (30 * $orderable->capacity / 100))
-        {
-            [$mustPaid, $withdrawFromGiftWallet] = $this->deductFromGiftWallet($user, $mustPaid, $giftWalletBalance);
+        $withdrawFromGiftWallet = $user->usableGiftAmount($this->orderService->getOrderable($request), (int) $mustPaid);
+        if ($withdrawFromGiftWallet > 0) {
+            $user->updateGiftWallet($giftWalletBalance - $withdrawFromGiftWallet);
+            $mustPaid -= $withdrawFromGiftWallet;
         }
 
         // the gift share may not have applied, so the cash part must still be covered by the wallet
@@ -54,29 +53,6 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
 
 
 
-    }
-
-    private function deductFromGiftWallet(User $user, float $mustPaid, float $giftWalletBalance): array
-    {
-        $withdrawFromGiftWallet = 0;
-        $max =  $user->amountPayFromGiftWallet();
-        if ($max > 0 ) {
-            if ($giftWalletBalance >=$max)
-            {
-                if ($mustPaid <= $max)
-                {
-                    $withdrawFromGiftWallet = $mustPaid;
-                    $mustPaid = 0;
-                } else
-                {
-                    $withdrawFromGiftWallet = $max;
-                    $mustPaid -= $max;
-                }
-                $user->updateGiftWallet($giftWalletBalance - $withdrawFromGiftWallet);
-            }
-        }
-
-        return [$mustPaid, $withdrawFromGiftWallet];
     }
 
     private function hasWalletBalance(User $user, float $mustPaid, float $giftWalletBalance): bool

@@ -1,0 +1,39 @@
+{
+    "features": [
+        "MAT-02",
+        "NOT-02"
+    ],
+    "data": {
+        "toArray": {
+            "text": "زمان بازی برای مسابقه <a href='{url}/t/test-elimination'>مسابقه حذفی - مرحله 1</a> مشخص شد. زمان بازی <a href='{url}/dashboard/matches?matchId=00000000-0000-4000-8000-000000000601&type=1'>18:30 - 1404/11/14</a> میباشد",
+            "title": "زمان بازی مسابقه مسابقه حذفی",
+            "type": "زمان بازی مشخص شد"
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "toSms": {
+            "pattern": "i0ke9mc9f91aiwr",
+            "patternValues": {
+                "date": "1404-11-14",
+                "time": "18:30",
+                "tornument": "مسابقه حذفی"
+            },
+            "receiverNumber": 9000000002
+        },
+        "via": [
+            "database",
+            "App\\Notifications\\Channels\\SmsChannel"
+        ]
+    }
+}

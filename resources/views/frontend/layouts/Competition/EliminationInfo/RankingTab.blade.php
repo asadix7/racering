@@ -508,7 +508,7 @@
                     <td class="num-of-wins-tbl">{{$participant->countWins()}}</td>
                     <td class="num-oflosses-tbl">{{$participant->countLoses()}}</td>
                     <td class="num-of-draws-tbl">{{$participant->countDraws()}}</td>
-                    <td><span class="prize-money-tbl">{!! ($prize = (int) data_get($rankingPrizes, ($loop->iteration - 1).'.amount', 0)) !== 0?$prize." <em>تومان</em>":"<em>ندارد</em>" !!}</span></td>
+                    <td><span class="prize-money-tbl">{!! !$competition->isFinished() ? "<em>-</em>" : (($prize = (int) data_get($rankingPrizes, ($loop->iteration - 1).'.amount', 0)) !== 0?$prize." <em>تومان</em>":"<em>ندارد</em>") !!}</span></td>
                     <td class="earn-points-tbl">
                         <div class="points-badge">
                             <span class="coin-value">{{ number_format($participant->score()) }}</span>

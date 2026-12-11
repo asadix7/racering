@@ -1,0 +1,290 @@
+#!/bin/bash
+# Change-impact check. See docs/testing/README.md.
+#
+#   bin/impact quick                   static checks, asset build, CSS impact
+#   bin/impact standard                quick + test database + PHPUnit + known bugs
+#   bin/impact full                    standard + browser tests
+#   bin/impact accept [name ...]       make reviewed *.new snapshots the baseline
+#   bin/impact accept --screenshots    also update browser screenshots
+#
+# Works with the bash 3.2 that ships with macOS.
+
+cd "$(dirname "$0")/.." || exit 1
+ROOT=$(pwd)
+
+usage() { sed -n '2,10p' "$ROOT/bin/impact" | sed 's/^# \{0,1\}//'; }
+
+# ------------------------------------------------------------------ accept
+
+accept() {
+    local screenshots=0 names="" arg file name count=0
+    for arg in "$@"; do
+        case "$arg" in
+            --screenshots) screenshots=1 ;;
+            -*) echo "Unknown option: $arg" >&2; return 2 ;;
+            *) names="$names $arg " ;;
+        esac
+    done
+    if [ -d tests/__snapshots__ ]; then
+        while IFS= read -r file; do
+            name=${file#tests/__snapshots__/}
+            name=${name%.new}
+            name=${name%.json}
+            if [ -n "$names" ]; then
+                case "$names" in *" $name "*) ;; *) continue ;; esac
+            fi
+            mv "$file" "${file%.new}" || return 1
+            echo "accepted $name"
+            count=$((count + 1))
+        done < <(find tests/__snapshots__ -type f -name '*.new' | sort)
+    fi
+    echo "$count snapshot(s) accepted. Review with: git diff tests/__snapshots__"
+    if [ "$screenshots" = 1 ]; then
+        if [ -f tests/e2e/run.sh ]; then
+            bash tests/e2e/run.sh --update-snapshots || return 1
+        else
+            echo "Screenshots not updated: tests/e2e/run.sh is not available." >&2
+            return 1
+        fi
+    fi
+}
+
+case "$1" in
+    quick|standard|full) MODE=$1 ;;
+    accept) shift; accept "$@"; exit $? ;;
+    -h|--help|help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+# ------------------------------------------------------------------ run folder and step bookkeeping
+
+STAMP=$(date +%Y%m%d-%H%M%S)
+RUN_REL="build/impact/$STAMP"
+if [ -e "$RUN_REL" ]; then RUN_REL="$RUN_REL-$$"; fi
+RUN="$ROOT/$RUN_REL"
+mkdir -p "$RUN/logs" || exit 1
+: > "$RUN/steps.tsv"
+: > "$RUN/.started"
+OVERALL=0
+
+# record <name> <passed|failed|changed|skipped> [note] [log]
+record() {
+    local note=${3:--} log=${4:--}
+    printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$note" "$log" >> "$RUN/steps.tsv"
+    case "$2" in failed|changed) OVERALL=1 ;; esac
+    if [ "$note" = "-" ]; then
+        printf '  -> %s: %s\n' "$1" "$2"
+    else
+        printf '  -> %s: %s (%s)\n' "$1" "$2" "$note"
+    fi
+}
+
+skip() { echo; echo "== $1"; record "$1" skipped "$2"; }
+
+# step <name> <log-name> <command...>   a failure is recorded and the run goes on
+step() {
+    local name=$1 log="logs/$2.log" code
+    shift 2
+    echo
+    echo "== $name"
+    "$@" < /dev/null > "$RUN/$log" 2>&1
+    code=$?
+    if [ $code -eq 0 ]; then
+        record "$name" passed "" "$log"
+    else
+        tail -n 15 "$RUN/$log" | sed 's/^/     /'
+        record "$name" failed "exit code $code" "$log"
+    fi
+    return $code
+}
+
+# ------------------------------------------------------------------ docker
+
+PROJECT=${IMPACT_PROJECT:-atorit-impact}
+
+compose() {
+    docker compose --env-file .env.testing -f docker-compose.test.yml -p "$PROJECT" "$@"
+}
+in_php() { compose run --rm -T php "$@"; }                 # with the test database
+in_php_alone() { compose run --rm -T --no-deps php "$@"; } # no database needed
+
+STARTED_DOCKER=0
+cleanup() {
+    if [ "$STARTED_DOCKER" = 1 ] && [ "${IMPACT_KEEP_DB:-0}" != 1 ]; then
+        compose down --remove-orphans > /dev/null 2>&1
+    fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+
+guard() {
+    local bad=0
+    [ -f .env.testing ] || { echo ".env.testing is missing"; bad=1; }
+    [ -f docker-compose.test.yml ] || { echo "docker-compose.test.yml is missing"; bad=1; }
+    [ -f tests/bootstrap.php ] || { echo "tests/bootstrap.php (database guard) is missing"; bad=1; }
+    [ ! -f bootstrap/cache/config.php ] || { echo "bootstrap/cache/config.php exists; a cached config ignores the test environment"; bad=1; }
+    command -v docker > /dev/null 2>&1 || { echo "docker is not installed"; return 1; }
+    docker info > /dev/null 2>&1 || { echo "the Docker daemon is not running"; return 1; }
+    [ $bad = 0 ] || return 1
+    compose config --quiet
+}
+
+# ------------------------------------------------------------------ what exists
+
+has_tests() { # has_tests <dir...>
+    [ -n "$(find "$@" -type f -name '*Test.php' 2>/dev/null | head -n 1)" ]
+}
+
+SEEDER=database/seeders/TestBaselineSeeder.php
+
+echo "bin/impact $MODE -> $RUN_REL"
+
+DOCKER_OK=0
+if step "safety guard" guard guard; then
+    DOCKER_OK=1
+    STARTED_DOCKER=1
+fi
+NO_DOCKER="safety guard failed"
+
+# ------------------------------------------------------------------ quick
+
+if [ $DOCKER_OK = 1 ]; then
+    step "PHP syntax" php-lint in_php_alone sh -c \
+        'find app config database routes -name "*.php" -print0 | xargs -0 -n1 -P4 sh -c '\''out=$(php -l "$1" 2>&1) || { echo "$out"; exit 1; }'\'' sh'
+else
+    skip "PHP syntax" "$NO_DOCKER"
+fi
+
+if [ ! -f phpstan.neon ] || ! docker volume inspect atorit-phpstan > /dev/null 2>&1; then
+    skip "PHPStan" "not installed (run: bash tests/tools/phpstan/run.sh --install)"
+elif [ $DOCKER_OK = 1 ]; then
+    step "PHPStan" phpstan env IMPACT_PROJECT="$PROJECT" bash tests/tools/phpstan/run.sh
+else
+    skip "PHPStan" "$NO_DOCKER"
+fi
+
+DB_OK=0
+DB_NOTE="$NO_DOCKER"
+if [ $DOCKER_OK = 1 ]; then
+    if [ -f "$SEEDER" ]; then
+        if step "fresh test database" database in_php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force; then
+            DB_OK=1
+        else
+            DB_NOTE="the test database could not be built"
+        fi
+    else
+        DB_NOTE="TestBaselineSeeder does not exist yet"
+        skip "fresh test database" "$DB_NOTE"
+    fi
+else
+    skip "fresh test database" "$DB_NOTE"
+fi
+
+# Static snapshots: tests tagged #[Group('static')], else recognised by file name.
+STATIC_ARGS=""
+if [ -n "$(find tests/Surface -type f -name '*Test.php' -exec awk '/Group\(.static.\)/ { print FILENAME; exit }' {} + 2>/dev/null)" ]; then
+    STATIC_ARGS="--group static"
+elif [ -n "$(find tests/Surface -type f -name '*Test.php' 2>/dev/null | awk -F/ '$NF ~ /(Static|Routes|Schedule|Events|Morph|Config|Container|Packages|About)/ && $NF !~ /Matrix/')" ]; then
+    STATIC_ARGS="--filter (Static|Routes|Schedule|Events|Morph|Config|Container|Packages|About)[A-Za-z]*Test"
+fi
+if [ -z "$STATIC_ARGS" ]; then
+    skip "static snapshots" "no static snapshot tests in tests/Surface yet"
+elif [ $DB_OK = 1 ]; then
+    # STATIC_ARGS is two words: an option and a value without spaces.
+    set -f
+    step "static snapshots" static in_php vendor/bin/phpunit --testsuite Surface $STATIC_ARGS --log-junit "$RUN_REL/junit-static.xml"
+    set +f
+else
+    skip "static snapshots" "$DB_NOTE"
+fi
+
+# Compiled views go to a folder inside the container, so storage/ on this Mac is not touched.
+if [ $DOCKER_OK = 1 ]; then
+    step "Blade compile" blade in_php sh -c 'mkdir -p /tmp/views && VIEW_COMPILED_PATH=/tmp/views php artisan view:cache'
+else
+    skip "Blade compile" "$NO_DOCKER"
+fi
+
+echo
+echo "== asset build and CSS impact"
+if command -v node > /dev/null 2>&1 && [ -d node_modules ]; then
+    node tests/tools/css-impact.mjs --out "$RUN/css-impact.json" < /dev/null > "$RUN/logs/assets.log" 2>&1
+    code=$?
+    head -n 30 "$RUN/logs/assets.log" | sed 's/^/     /'
+    case $code in
+        0) record "asset build and CSS impact" passed "" logs/assets.log ;;
+        1) record "asset build and CSS impact" changed "review the CSS and asset changes" logs/assets.log ;;
+        *) record "asset build and CSS impact" failed "build failed" logs/assets.log ;;
+    esac
+else
+    record "asset build and CSS impact" failed "node or node_modules is missing (run npm ci)"
+fi
+
+# ------------------------------------------------------------------ standard
+
+if [ "$MODE" != quick ]; then
+    if [ $DB_OK != 1 ]; then
+        skip "PHPUnit" "$DB_NOTE"
+        skip "known bugs" "$DB_NOTE"
+    else
+        # The schema snapshot and route matrix are Surface tests, so they run here.
+        if has_tests tests/Unit tests/Feature tests/Surface tests/Characterization; then
+            step "PHPUnit" phpunit in_php vendor/bin/phpunit --testsuite Surface,Unit,Feature,Characterization \
+                --exclude-group known-bug --log-junit "$RUN_REL/junit.xml"
+        else
+            skip "PHPUnit" "no tests found"
+        fi
+
+        if has_tests tests/KnownBugs; then
+            echo
+            echo "== known bugs (these tests are expected to fail until the bug is fixed)"
+            in_php vendor/bin/phpunit --group known-bug --log-junit "$RUN_REL/junit-knownbugs.xml" \
+                < /dev/null > "$RUN/logs/knownbugs.log" 2>&1
+            code=$?
+            # 1 and 2 mean tests failed or errored, which is expected here. No result file means it never ran.
+            if [ -s "$RUN/junit-knownbugs.xml" ] && [ $code -le 2 ]; then
+                record "known bugs" passed "lane ran; see the report" logs/knownbugs.log
+            else
+                tail -n 15 "$RUN/logs/knownbugs.log" | sed 's/^/     /'
+                record "known bugs" failed "the run itself crashed, exit code $code" logs/knownbugs.log
+            fi
+        else
+            skip "known bugs" "no tests in tests/KnownBugs yet"
+        fi
+    fi
+fi
+
+# ------------------------------------------------------------------ full
+
+if [ "$MODE" = full ]; then
+    if [ -f tests/e2e/run.sh ]; then
+        mkdir -p "$RUN/e2e"
+        step "browser tests" e2e env IMPACT_RUN_DIR="$RUN" IMPACT_RUN_DIR_REL="$RUN_REL" bash tests/e2e/run.sh
+    else
+        skip "browser tests" "not available (tests/e2e/run.sh does not exist)"
+    fi
+fi
+
+# ------------------------------------------------------------------ report
+
+# PHP turns the feature map into JSON; without Docker the report reads the file as text.
+if [ $DOCKER_OK = 1 ] && [ -f tests/feature-map.php ]; then
+    in_php_alone php -r 'require "vendor/autoload.php"; echo json_encode(require "tests/feature-map.php");' \
+        < /dev/null > "$RUN/feature-map.json" 2> "$RUN/logs/feature-map.log" || rm -f "$RUN/feature-map.json"
+fi
+
+echo
+echo "== report"
+if ! node tests/tools/impact-report.mjs "$RUN" "$MODE"; then
+    echo "The report could not be written." >&2
+    OVERALL=1
+fi
+
+SKIPPED=$(awk -F'\t' '$2 == "skipped"' "$RUN/steps.tsv" | wc -l | tr -d ' ')
+echo
+if [ $OVERALL = 0 ]; then
+    echo "Nothing failed. Skipped steps (not checked): $SKIPPED"
+else
+    echo "Something failed or changed. Read $RUN_REL/report.md. Skipped steps: $SKIPPED"
+fi
+exit $OVERALL

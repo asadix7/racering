@@ -1,0 +1,68 @@
+{
+    "features": [
+        "PAY-04"
+    ],
+    "data": {
+        "competitions": {
+            "cup": {
+                "approval_status": 1,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "buyer <- order#1",
+            "buyer <- transaction#1",
+            "buyer <- transaction#2"
+        ],
+        "frozen_assets": [],
+        "orderables": [],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "idpay",
+                "gift_withdraw": 0,
+                "payed": 63000,
+                "payed_for": "cup",
+                "real_amount": 100000,
+                "status": 0,
+                "user": "buyer",
+                "wallet_used": 40000
+            }
+        ],
+        "participants": [],
+        "site_earn_log": [],
+        "users": {
+            "buyer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 40000
+            },
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 40000,
+                "balance_after": 0,
+                "description": "کسر مبلغ از کیف پول برای پرداخت ترکیبی",
+                "for": "order#1",
+                "type": "debit",
+                "user": "buyer"
+            },
+            {
+                "amount": 40000,
+                "balance_after": 40000,
+                "description": "برگشت مبلغ کیف پول (پرداخت ترکیبی ناموفق)",
+                "for": "order#1",
+                "type": "credit",
+                "user": "buyer"
+            }
+        ]
+    }
+}

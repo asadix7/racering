@@ -1,0 +1,69 @@
+{
+    "features": [
+        "TRN-05",
+        "PAY-05"
+    ],
+    "data": {
+        "pending order 0 minutes old": 1,
+        "pending order 119 minutes old": 1,
+        "pending order 120 minutes old": 1,
+        "pending order 179 minutes old": 1,
+        "pending order 180 minutes old": 0,
+        "pending order 600 minutes old": 0,
+        "start_at +1h": {
+            "refund allowed": false,
+            "registration deadline passed": false,
+            "started": false
+        },
+        "start_at +30d": {
+            "refund allowed": true,
+            "registration deadline passed": false,
+            "started": false
+        },
+        "start_at +47h59m": {
+            "refund allowed": false,
+            "registration deadline passed": false,
+            "started": false
+        },
+        "start_at +48h": {
+            "refund allowed": false,
+            "registration deadline passed": false,
+            "started": false
+        },
+        "start_at +48h59m": {
+            "refund allowed": false,
+            "registration deadline passed": false,
+            "started": false
+        },
+        "start_at +49h": {
+            "refund allowed": true,
+            "registration deadline passed": false,
+            "started": false
+        },
+        "start_at -1h": {
+            "refund allowed": false,
+            "registration deadline passed": true,
+            "started": true
+        },
+        "start_at -48h": {
+            "refund allowed": false,
+            "registration deadline passed": true,
+            "started": true
+        },
+        "start_at -49h": {
+            "refund allowed": true,
+            "registration deadline passed": true,
+            "started": true
+        },
+        "start_at -72h": {
+            "refund allowed": true,
+            "registration deadline passed": true,
+            "started": true
+        },
+        "start_at 0": {
+            "refund allowed": false,
+            "registration deadline passed": false,
+            "started": false
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "features": [
+        "COM-04"
+    ],
+    "data": {
+        "toArray": {
+            "requester_id": 4,
+            "text": "<a style='color: red' href=\"{url}/@test_organizer\">کاربر test_organizer</a> می‌خواهد شما را دنبال کند",
+            "title": "درخواست دنبال کردن",
+            "type": "درخواست دنبال کردن"
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

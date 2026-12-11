@@ -3,7 +3,7 @@
 namespace App\Rules\api;
 
 use App\Models\Competition\Competition;
-use App\Models\Order;
+use App\Models\User;
 use Illuminate\Contracts\Validation\Rule;
 
 class itsFirstOrder implements Rule
@@ -30,34 +30,34 @@ class itsFirstOrder implements Rule
         }
 
         // گرفتن تعداد ثبت‌نام‌های قبلی
-        $previous_orders = Order::where([
-            'user_id' => $this->user_id,
-            'payed_for' => $this->type,
-            'payed_for_id' => $value,
-            'status' => 2,
-        ])->count();
+        // از روی شرکت‌کننده‌ها، نه سفارش‌ها: بعد از انصراف ممکن است سفارش «پرداخت‌شده» بماند
+        // (بلیط رایگان یا انصراف بدون بازگشت وجه) و نباید جلوی ثبت‌نام مجدد را بگیرد
+        $competition = Competition::find($value);
+        if (is_null($competition)) {
+            return false;
+        }
 
-
+        $previous_participations = $competition->participants()
+            ->where('participant_type', (new User)->getMorphClass())
+            ->where('participant_id', $this->user_id)
+            ->count();
 
         // اگر قبلاً ثبت‌نام نکرده، مجاز است
-        if ($previous_orders === 0) {
+        if ($previous_participations === 0) {
             return true;
         }
 
         // بررسی سهمیه‌های مجاز
-        $chances = Competition::find($value)->retryChances();
+        $chances = $competition->retryChances();
 
         if (is_null($chances)) {
             return false; // اگر سهمیه تعریف نشده، اجازه ثبت‌نام مجدد نداره
         }
 
-        $max_allowed_retries = max(array_keys(json_decode($chances->value, true))) + 2;
-
-
-
+        $max_tickets = 1 + count((array) json_decode($chances->value, true));
 
         // چک کردن اینکه آیا با این تعداد درخواستی از حد مجاز بیشتر نمیشه
-        return ($previous_orders + $this->requested_retries) <= $max_allowed_retries + 1;
+        return ($previous_participations + $this->requested_retries) <= $max_tickets;
     }
 
     public function message()

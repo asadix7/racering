@@ -1,0 +1,52 @@
+{
+    "features": [
+        "NOT-02"
+    ],
+    "data": {
+        "competitions": {
+            "cup": {
+                "approval_status": 1,
+                "status": 1
+            }
+        },
+        "coupons": [],
+        "financials": [
+            "organizer <- transaction#1"
+        ],
+        "frozen_assets": [],
+        "orderables": [],
+        "orders": [],
+        "participants": [],
+        "site_earn_log": [
+            {
+                "amount": 100,
+                "for": "transaction#1",
+                "type": 2
+            }
+        ],
+        "users": {
+            "organizer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 900
+            },
+            "player": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 0
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 100,
+                "balance_after": null,
+                "description": "کسر هزینه ارسال پیامک",
+                "for": "RegisteredCompetitionNotification",
+                "type": "debit",
+                "user": "organizer"
+            }
+        ]
+    }
+}

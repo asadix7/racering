@@ -55,6 +55,12 @@ class LeagueBaseCompetitionStrategy extends BaseCompetitionStrategy
     {
         $this->addWinnerRulesToCompetition($competition, $data);
     }
+
+    protected function postUpdateActions(Competition $competition, array $data, User $user)
+    {
+        $this->addWinnerRulesToCompetition($competition, $data);
+    }
+
     private function addWinnerRulesToCompetition($competition, $data)
     {
         $this->getDependencies()->getWinnerRulesManager()->addWinnerRulesToCompetition($competition, $data);

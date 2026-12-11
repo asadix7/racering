@@ -1,0 +1,28 @@
+{
+    "features": [
+        "TRN-13"
+    ],
+    "data": {
+        "toArray": {
+            "content": "متن",
+            "photo": null,
+            "title": "عنوان"
+        },
+        "toMail": {
+            "action": {
+                "text": "Notification Action",
+                "url": "{url}"
+            },
+            "greeting": null,
+            "lines": [
+                "The introduction to the notification.",
+                "Thank you for using our application!"
+            ],
+            "rendered": "آتوریت Hello! The introduction to the notification. Notification Action Thank you for using our application! Regards, آتوریت If you're having trouble clicking the \"Notification Action\" button, copy and paste the URL below into your web browser: {url} © 2026 آتوریت. All rights reserved.",
+            "subject": null
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

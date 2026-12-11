@@ -443,7 +443,6 @@ $(function () {
         direction: "vertical",
         loop: true,
         centeredSlides: true,
-        lazy: true,
         autoplay: {
             delay: 2000,
             disableOnInteraction: false,

@@ -570,6 +570,25 @@
                 }
             } catch (e) {}
 
+            // ── Identity draft ──
+            // requesting a phone/email code leaves the page; keep what was typed in the identity form
+            var DRAFT_KEY = 'acs-identity-draft-{{ $user->id }}';
+            var $draftFields = $card.find('.acs-pane[data-pane="authentication"] .acs-input__control[name]:not([name="user_device"])');
+            $('#acs-verify-phone, #acs-verify-email').on('submit', function () {
+                var draft = {};
+                $draftFields.each(function () { draft[this.name] = this.value; });
+                try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
+            });
+            try {
+                var draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY));
+                if (draft) {
+                    sessionStorage.removeItem(DRAFT_KEY);
+                    $draftFields.each(function () {
+                        if (draft[this.name]) this.value = draft[this.name];
+                    });
+                }
+            } catch (e) {}
+
             // ── Glass dropdowns ──
             function syncSelect($wrap) {
                 var $native = $wrap.find('.acs-select__native');

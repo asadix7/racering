@@ -1,0 +1,84 @@
+# Browser tests. Used only together with docker-compose.test.yml (see tests/e2e/run.sh):
+#   docker compose --env-file .env.testing -f docker-compose.test.yml -f docker-compose.e2e.yml -p atorit-e2e ...
+# No ports are published; the browser reaches the site over the internal network as http://web:8000.
+
+services:
+  mysql-test:
+    # Small footprint: Docker's memory is shared with everything else running on this Mac.
+    # If it runs out anyway, oom_score_adj makes these test containers the first to be killed.
+    mem_limit: 600m
+    oom_score_adj: 800
+    command: --sql-mode="" --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --performance-schema=OFF --innodb-buffer-pool-size=64M --max-connections=40
+    environment:
+      MYSQL_DATABASE: atorit_e2e
+    healthcheck:
+      test: ["CMD", "mysql", "-h127.0.0.1", "-uroot", "-e", "use atorit_e2e"]
+
+  web:
+    image: atorit-php83:latest
+    mem_limit: 512m
+    oom_score_adj: 800
+    working_dir: /app
+    # The source is read-only; everything the site writes goes to memory and disappears with the container.
+    volumes:
+      - .:/app:ro
+      - /dev/null:/app/.env:ro
+      - vendor:/app/vendor:ro
+    tmpfs:
+      - /app/storage
+      - /app/public/uploads
+    env_file: .env.testing
+    environment:
+      APP_ENV: e2e
+      APP_DEBUG: "false"
+      APP_URL: http://web:8000
+      DB_DATABASE: atorit_e2e
+      SESSION_DRIVER: file
+      SESSION_SECURE_COOKIE: "false"
+      SESSION_LIFETIME: "600"
+      # "array" also keeps the 5-per-minute login throttle from blocking the test logins
+      CACHE_DRIVER: array
+      APP_PACKAGES_CACHE: /tmp/packages.php
+      APP_SERVICES_CACHE: /tmp/services.php
+      VIEW_COMPILED_PATH: /tmp/views
+      PHP_CLI_SERVER_WORKERS: "4"
+    command:
+      - sh
+      - -c
+      - >-
+        mkdir -p /tmp/views storage/framework/sessions storage/framework/views storage/framework/cache/data
+        storage/logs storage/app/private storage/app/public &&
+        exec php -d upload_max_filesize=10M -d post_max_size=12M -S 0.0.0.0:8000 -t /app/public /app/server.php
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/robots.txt') === false ? 1 : 0);"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      mysql-test:
+        condition: service_healthy
+    networks: [testnet]
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    working_dir: /e2e
+    init: true
+    shm_size: 1gb
+    mem_limit: 2g
+    oom_score_adj: 900
+    volumes:
+      - ./tests/e2e:/e2e
+      - e2e_node_modules:/e2e/node_modules
+      - ./tests/__snapshots__:/snapshots
+      - ${E2E_RUN_DIR:-./build/e2e/manual}:/run-dir
+    environment:
+      BASE_URL: http://web:8000
+      TZ: Asia/Tehran
+    depends_on:
+      web:
+        condition: service_healthy
+    networks: [testnet]
+
+volumes:
+  e2e_node_modules:
+    name: atorit-e2e-node-modules

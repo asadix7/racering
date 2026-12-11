@@ -1,0 +1,422 @@
+{
+    "features": [
+        "CNT-03",
+        "COM-02",
+        "COM-03",
+        "COM-04",
+        "COM-06",
+        "COM-07",
+        "PAY-01",
+        "PAY-05",
+        "TRN-14"
+    ],
+    "data": {
+        "GET api/chat/archive": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "body": "error page",
+                "exception": "BadMethodCallException",
+                "status": 500
+            }
+        },
+        "GET api/chat/create/{id}": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "redirect": "{url}/chats?chat_id=User_9",
+                "status": 302
+            }
+        },
+        "GET api/chat/deleteMessage": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "body": {
+                    "ok": "bool",
+                    "result": "string"
+                },
+                "status": 200
+            }
+        },
+        "GET api/chat/fetchMessages": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "body": {
+                    "chat": {
+                        "avatar": "string",
+                        "chat_id": "string",
+                        "displayName": "string",
+                        "id": "int",
+                        "isArchive": "bool",
+                        "isOnline": "bool",
+                        "lastMessage": {
+                            "Isme": "bool",
+                            "id": "string",
+                            "message": {
+                                "text": "string"
+                            },
+                            "seen": "int",
+                            "type": "string"
+                        },
+                        "lastSeen": "string",
+                        "type": "string",
+                        "unreadCount": "int",
+                        "username": "string"
+                    },
+                    "messages": {
+                        "list of": {
+                            "Isme": "bool",
+                            "contentType": "string",
+                            "created_at": "string",
+                            "date": "string",
+                            "day_key": "string",
+                            "day_label": "string",
+                            "id": "string",
+                            "message": {
+                                "text": "string"
+                            },
+                            "seen": "int",
+                            "time": "string"
+                        }
+                    },
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/chat/list": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "body": {
+                    "ok": "bool",
+                    "result": {
+                        "list of": {
+                            "avatar": "string",
+                            "chat_id": "string",
+                            "displayName": "string",
+                            "id": "int",
+                            "isArchive": "bool",
+                            "isOnline": "bool",
+                            "lastMessage": {
+                                "Isme": "bool",
+                                "id": "string",
+                                "message": {
+                                    "text": "string"
+                                },
+                                "seen": "int",
+                                "type": "string"
+                            },
+                            "lastSeen": "string",
+                            "type": "string",
+                            "unreadCount": "int",
+                            "username": "string"
+                        }
+                    }
+                },
+                "status": 200
+            }
+        },
+        "GET api/chat/seenMessage": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "body": {
+                    "ok": "bool",
+                    "result": "string"
+                },
+                "status": 200
+            }
+        },
+        "GET api/chat/sendMessage": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "body": {
+                    "ok": "bool",
+                    "result": {
+                        "from": {
+                            "chat_id": "string",
+                            "displayName": "string",
+                            "profilePicture": "string"
+                        },
+                        "message": {
+                            "Isme": "bool",
+                            "content": {
+                                "text": "string"
+                            },
+                            "contentType": "string",
+                            "created_at": "string",
+                            "date": "string",
+                            "day_key": "string",
+                            "day_label": "string",
+                            "from": "string",
+                            "id": "string",
+                            "seen": "int",
+                            "time": "string",
+                            "to": "string"
+                        }
+                    }
+                },
+                "status": 200
+            }
+        },
+        "GET api/competition-rating/pending": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "TRN-14"
+            ],
+            "response": {
+                "body": {
+                    "competition": "null",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/pay/{order_id}/complete": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "PAY-05"
+            ],
+            "response": {
+                "body": {
+                    "error": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "GET api/toggleLike#shadowed": {
+            "as_guest": {
+                "status": 404
+            },
+            "features": [
+                "COM-03"
+            ],
+            "response": {
+                "body": {
+                    "message": "string",
+                    "success": "bool"
+                },
+                "status": 404
+            }
+        },
+        "POST api/competition-rating": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "TRN-14"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/pay": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "PAY-01"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/rate": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-03"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/reportcomment": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-07"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/repost": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-02"
+            ],
+            "response": {
+                "body": {
+                    "count": "int",
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/save": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-03"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool",
+                    "status": "string"
+                },
+                "status": 200
+            }
+        },
+        "POST api/toggleDislike": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-03"
+            ],
+            "response": {
+                "body": {
+                    "count": "int",
+                    "disliked": "bool",
+                    "dislikes": "int",
+                    "liked": "bool",
+                    "likes": "int",
+                    "msg": "string",
+                    "ok": "bool",
+                    "status": "string"
+                },
+                "status": 200
+            }
+        },
+        "POST api/toggleFollow": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-04"
+            ],
+            "response": {
+                "body": {
+                    "count": "int",
+                    "msg": "string",
+                    "ok": "bool",
+                    "status": "string"
+                },
+                "status": 200
+            }
+        },
+        "POST api/toggleLike": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-03"
+            ],
+            "response": {
+                "body": {
+                    "count": "int",
+                    "disliked": "bool",
+                    "dislikes": "int",
+                    "liked": "bool",
+                    "likes": "int",
+                    "msg": "string",
+                    "ok": "bool",
+                    "status": "string"
+                },
+                "status": 200
+            }
+        },
+        "POST api/unfollow": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-04"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/vote": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-03",
+                "CNT-03"
+            ],
+            "response": {
+                "body": {
+                    "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        }
+    }
+}

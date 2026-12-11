@@ -1,0 +1,54 @@
+{
+    "features": [
+        "PAY-06"
+    ],
+    "data": {
+        "competitions": [],
+        "coupons": [],
+        "financials": [
+            "buyer <- order#1",
+            "buyer <- transaction#1"
+        ],
+        "frozen_assets": [],
+        "orderables": [],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "idpay",
+                "gift_withdraw": 0,
+                "payed": 210000,
+                "payed_for": null,
+                "real_amount": 200000,
+                "status": 2,
+                "user": "buyer",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [],
+        "site_earn_log": [
+            {
+                "amount": 10000,
+                "for": "order#1",
+                "type": 0
+            }
+        ],
+        "users": {
+            "buyer": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 210500
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 210500,
+                "balance_after": 210500,
+                "description": "افزایش کیف پول",
+                "for": "order#1",
+                "type": "credit",
+                "user": "buyer"
+            }
+        ]
+    }
+}

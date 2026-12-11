@@ -1,0 +1,22 @@
+{
+    "features": [
+        "COM-02"
+    ],
+    "data": {
+        "blank target": "<a href=\"https://example.test\" target=\"_blank\" rel=\"noreferrer noopener\">a</a>",
+        "data url": "<a>a</a>",
+        "encoded js url": "<a href=\"jav%20ascript%3Aalert(1)\">a</a>",
+        "entities": "5 &lt; 6 &amp; \"7\"",
+        "event handler": "<p>a</p>",
+        "iframe": "",
+        "image onerror": "",
+        "javascript url": "<a>a</a>",
+        "other target": "<a href=\"https://example.test\">a</a>",
+        "persian": "<p>سلام <em>دنیا</em></p>",
+        "script": "<p>a</p>",
+        "style attribute": "<p>a</p>",
+        "style tag": "<b>b</b>",
+        "svg": "",
+        "unclosed": "<ul><li>a</li><li>b</li></ul>"
+    }
+}

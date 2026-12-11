@@ -1,0 +1,26 @@
+{
+    "features": [
+        "INF-01"
+    ],
+    "data": {
+        "drivers": {
+            "broadcasting": "log",
+            "cache": "array",
+            "database": "mysql",
+            "logs": "stderr",
+            "mail": "array",
+            "queue": "sync",
+            "session": "array"
+        },
+        "environment": {
+            "application_name": "آتوریت",
+            "debug_mode": true,
+            "environment": "testing",
+            "laravel_version": "13.45.0",
+            "locale": "fa",
+            "maintenance_mode": false,
+            "php_version": "8.3.37",
+            "timezone": "Asia/Tehran"
+        }
+    }
+}

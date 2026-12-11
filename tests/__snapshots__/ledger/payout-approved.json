@@ -1,0 +1,45 @@
+{
+    "features": [
+        "PAY-08",
+        "ADM-04"
+    ],
+    "data": {
+        "competitions": [],
+        "coupons": [],
+        "financials": [
+            "member <- frozen#1",
+            "member <- transaction#1"
+        ],
+        "frozen_assets": [
+            {
+                "amount": 200000,
+                "competition": null,
+                "status": 2,
+                "type": "withdraw_request",
+                "user": "member"
+            }
+        ],
+        "orderables": [],
+        "orders": [],
+        "participants": [],
+        "site_earn_log": [],
+        "users": {
+            "member": {
+                "gift_wallet": 0,
+                "is_VIP": 0,
+                "pro_until": null,
+                "wallet": 300000
+            }
+        },
+        "wallet_transactions": [
+            {
+                "amount": 200000,
+                "balance_after": 300000,
+                "description": "کسر   برای بلاک کردن درخواست تسویه",
+                "for": "frozen#1",
+                "type": "debit",
+                "user": "member"
+            }
+        ]
+    }
+}

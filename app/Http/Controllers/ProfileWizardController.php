@@ -127,7 +127,8 @@ class ProfileWizardController extends Controller
         if ($redirect && (filter_var($redirect, FILTER_VALIDATE_URL) ? parse_url($redirect, PHP_URL_HOST) === $request->getHost() : \Illuminate\Support\Facades\Route::has($redirect))) {
             return filter_var($redirect, FILTER_VALIDATE_URL) ? $redirect : route($redirect);
         }
-        return route('dashboard');
+        // The wizard sits between registration and onboarding, for both finishing and skipping it
+        return route('onboarding.games');
     }
 
     private function ensureNewUser(User $user): void

@@ -1,0 +1,49 @@
+{
+    "features": [
+        "PAY-07"
+    ],
+    "data": {
+        "competitions": [],
+        "coupons": [],
+        "financials": [
+            "buyer <- order#1"
+        ],
+        "frozen_assets": [],
+        "orderables": [],
+        "orders": [
+            {
+                "discount": null,
+                "driver": "idpay",
+                "gift_withdraw": 0,
+                "payed": 105000,
+                "payed_for": "buyer",
+                "real_amount": 100000,
+                "status": 2,
+                "user": "buyer",
+                "wallet_used": 0
+            }
+        ],
+        "participants": [],
+        "site_earn_log": [
+            {
+                "amount": 100000,
+                "for": "order#1",
+                "type": 3
+            },
+            {
+                "amount": 5000,
+                "for": "order#1",
+                "type": 0
+            }
+        ],
+        "users": {
+            "buyer": {
+                "gift_wallet": 0,
+                "is_VIP": 1,
+                "pro_until": "2030-07-01 12:00:00",
+                "wallet": 0
+            }
+        },
+        "wallet_transactions": []
+    }
+}

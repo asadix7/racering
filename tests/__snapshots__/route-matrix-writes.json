@@ -1,0 +1,597 @@
+{
+    "features": [],
+    "data": {
+        "DELETE /admin/discount/destroy/{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fdestroy%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "DELETE /admin/plans/destroy/{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fdestroy%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "DELETE /api/blog/delete/{commentId}": {
+            "guest": "401 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "DELETE /dashboard/tickets/{ticket_id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftickets%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /admin/discount/update/{plan}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fupdate%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /admin/plans/update/{plan}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fupdate%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /admin/reports/{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Freports%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /dashboard/notifications/mark": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2Fmark q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /dashboard/status": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fstatus q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /ConfirmToken": {
+            "guest": "302 -> /dashboard/settings q=3",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /SendToken": {
+            "guest": "302 -> /login q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /WithToken": {
+            "guest": "302 -> /login?tab=register q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/badwords": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fbadwords q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/badwords/destroy/{badWord}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fbadwords%2Fdestroy%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/blog/add": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fblog%2Fadd q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/blog/categories": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fblog%2Fcategories q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/blog/post/{id}/edit": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fblog%2Fpost%2F1%2Fedit q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/checkouts/action": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fcheckouts%2Faction q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/comments/action": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fcomments%2Faction q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/discount/store": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fstore q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/faq/categories": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ffaq%2Fcategories q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/faq/questions": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ffaq%2Fquestions q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/games/add": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fgames%2Fadd q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/games/categories": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fgames%2Fcategories q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/games/consoles": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fgames%2Fconsoles q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/games/{id}/edit": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fgames%2F1%2Fedit q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/groups/categories": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fgroups%2Fcategories q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/groups/syncPermissionsToRole": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fgroups%2FsyncPermissionsToRole q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/groups/syncUserToRole": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fgroups%2FsyncUserToRole q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/icons": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ficons q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/locations": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Flocations q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/media/uploadImages": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fmedia%2FuploadImages q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/nav-menus": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fnav-menus q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/notifications/add": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fnotifications%2Fadd q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/notifications/read": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fnotifications%2Fread q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/optimize": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Foptimize q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/pages/add": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fpages%2Fadd q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/pages/{id}/edit": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fpages%2F1%2Fedit q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/plans/store": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fstore q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/rules": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Frules q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/settings": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fsettings q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tags/tags": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftags%2Ftags q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/theme-options": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftheme-options q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets/categories": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2Fcategories q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets/createTicket": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2FcreateTicket q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets/deleteMessage": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2FdeleteMessage q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets/editMessage": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2FeditMessage q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets/messages": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2Fmessages q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets/sendMessage": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2FsendMessage q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tickets/setStatus": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2FsetStatus q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tournaments/{id}/approval": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftournaments%2F2%2Fapproval q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/tournaments/{id}/slider": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftournaments%2F3%2Fslider q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/users/add": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fusers%2Fadd q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/users/{id}/delete": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fusers%2F2%2Fdelete q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/users/{id}/edit": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fusers%2F2%2Fedit q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /api/blog/{slug}/comments": {
+            "guest": "401 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/blog/{slug}/report": {
+            "guest": "401 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/chat/archive": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fchat%2Farchive q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/chat/create/{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fchat%2Fcreate%2F4 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/chat/deleteMessage": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fchat%2FdeleteMessage q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/chat/fetchMessages": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fchat%2FfetchMessages q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/chat/list": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fchat%2Flist q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/chat/seenMessage": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fchat%2FseenMessage q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/chat/sendMessage": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fchat%2FsendMessage q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/cities": {
+            "guest": "200 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/competition-rating": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fcompetition-rating q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/countries": {
+            "guest": "200 q=1",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/games": {
+            "guest": "500 RouteNotFoundException KNOWN-BROKEN (not in the bug register yet) q=5",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/games/{game_id}": {
+            "guest": "500 RouteNotFoundException KNOWN-BROKEN (not in the bug register yet) q=5",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/games/{game_id}/categories": {
+            "guest": "500 RouteNotFoundException KNOWN-BROKEN (not in the bug register yet) q=5",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/login": {
+            "guest": "422 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/logout": {
+            "guest": "401 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/pay": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fpay q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/pay/{order_id}/complete": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fpay%2F999999%2Fcomplete q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/provinces": {
+            "guest": "200 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/rate": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Frate q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/register": {
+            "guest": "422 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/register/verify": {
+            "guest": "400 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/reportcomment": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Freportcomment q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/repost": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Frepost q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/save": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fsave q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/toggleDislike": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2FtoggleDislike q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/toggleFollow": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2FtoggleFollow q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/toggleLike": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2FtoggleLike q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/tournaments/{id}/action": {
+            "guest": "500 BadMethodCallException KNOWN-BROKEN KB-19 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/unfollow": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Funfollow q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /api/vote": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fvote q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /blog/{slug}/comments": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fblog%2Ftest-published-post%2Fcomments q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /broadcasting/auth": {
+            "guest": "200 q=0",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /callback/{payment_id}": {
+            "guest": "500 Error KNOWN-BROKEN (not in the bug register yet) q=19",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /dashboard/competitionCoupon/add": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2FcompetitionCoupon%2Fadd q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/complaint/{complaint_id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fcomplaint%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/followings/remove-follower": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ffollowings%2Fremove-follower q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/matches/respond": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fmatches%2Frespond q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/matches/{competition_id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fmatches%2F6 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/notifications/adminInviteResponse": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2FadminInviteResponse q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/notifications/followRequestResponse": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2FfollowRequestResponse q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/notifications/inviteResponse": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2FinviteResponse q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/notifications/readAll": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2FreadAll q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/payments/check": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fpayments%2Fcheck q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/payments/checkAddGift": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fpayments%2FcheckAddGift q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/payments/checkopt": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fpayments%2Fcheckopt q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/push/subscribe": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fpush%2Fsubscribe q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/push/unsubscribe": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fpush%2Funsubscribe q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/deactivateAccount": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2FdeactivateAccount q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/games": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fgames q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/identify": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fidentify q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/update": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fupdate q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/update-password": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fupdate-password q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/updateUsernameGames": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2FupdateUsernameGames q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/verify-data": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fverify-data q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/settings/verify-token": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fverify-token q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/tickets/store": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftickets%2Fstore q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/tickets/{ticket_id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftickets%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/tournaments/AT{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftournaments%2FAT1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/tournaments/announcement": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftournaments%2Fannouncement q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/tournaments/prepay": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftournaments%2Fprepay q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/tournaments/store": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftournaments%2Fstore q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/tournaments/terms": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftournaments%2Fterms q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /faq": {
+            "guest": "302 -> / q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /faq/create": {
+            "guest": "302 -> /login q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login": {
+            "guest": "302 -> / q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login/confirm": {
+            "guest": "302 -> /login/confirm q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login/discord": {
+            "guest": "302 -> https://discord.com/api/oauth2/authorize?client_id=test-discord-id&redirect_uri=http%3A%2F%2Flocalhost%2Flogin%2Fdiscord%2Fcallback&scope=identify+email&response_type=code&state={token}&prompt=none q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login/discord/callback": {
+            "guest": "302 -> /login q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login/facebook": {
+            "guest": "302 -> https://www.facebook.com/v23.0/dialog/oauth?client_id=test-facebook-id&redirect_uri=http%3A%2F%2Flocalhost%2Flogin%2Ffacebook%2Fcallback&scope=email&response_type=code&state={token} q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login/facebook/callback": {
+            "guest": "302 -> /login q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login/google": {
+            "guest": "302 -> https://accounts.google.com/o/oauth2/auth?client_id=test-google-id&redirect_uri=http%3A%2F%2Flocalhost%2Flogin%2Fgoogle%2Fcallback&scope=openid+profile+email&response_type=code&state={token} q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /login/google/callback": {
+            "guest": "302 -> /login q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /logout": {
+            "guest": "500 Error KNOWN-BROKEN (not in the bug register yet) q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /moderators": {
+            "guest": "200 q=17",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /onboarding/games": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fonboarding%2Fgames q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /password/confirm": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fpassword%2Fconfirm q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /password/email": {
+            "guest": "302 -> / q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /password/reset": {
+            "guest": "302 -> / q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /profile-wizard/avatar": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fprofile-wizard%2Favatar q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /profile-wizard/complete": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fprofile-wizard%2Fcomplete q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /profile-wizard/name": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fprofile-wizard%2Fname q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /profile-wizard/skip": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fprofile-wizard%2Fskip q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /profile-wizard/username": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fprofile-wizard%2Fusername q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /rankings": {
+            "guest": "200 q=60",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /register": {
+            "guest": "302 -> / q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /rules": {
+            "guest": "302 -> / q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /t/AT{id}/action": {
+            "guest": "200 q=1",
+            "guest_without_csrf_token": "NOT blocked"
+        },
+        "POST /t/AT{id}/platform-id-check": {
+            "guest": "200 q=1",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /tournaments": {
+            "guest": "200 q=60",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /u/{id}/action": {
+            "guest": "500 ErrorException KNOWN-BROKEN KB-14 q=1",
+            "guest_without_csrf_token": "blocked (419)"
+        }
+    }
+}

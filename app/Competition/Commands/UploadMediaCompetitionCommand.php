@@ -8,6 +8,7 @@ use App\Models\Competition\Competition;
 use App\Rules\Media\GalleryLimit;
 use App\Services\Competition\CompetitionApprovalService;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 
 class UploadMediaCompetitionCommand implements Command
@@ -23,6 +24,12 @@ class UploadMediaCompetitionCommand implements Command
         $this->request = $request;
     }
 
+    /** Video size limit in KB: Pro users get a larger one, images stay on maxFileSize. */
+    public static function maxVideoSize($user): int
+    {
+        return (int) config($user?->isVIP() ? 'app.media.competitions.proMaxVideoSize' : 'app.media.competitions.maxFileSize');
+    }
+
     /**
      * @param  Competition $competition
      * @return array
@@ -33,9 +40,12 @@ class UploadMediaCompetitionCommand implements Command
 
         if ($competition->canUpload()) {
             $mediaOptions = config('app.media.competitions');
+            $file         = $this->request->file('file.0');
+            $isVideo      = $file instanceof UploadedFile && str_starts_with((string) $file->getMimeType(), 'video/');
+            $maxSize      = $isVideo ? self::maxVideoSize($this->user) : $mediaOptions['maxFileSize'];
             $validator    = Validator::make($this->request->all(), [
                 'file'   => ['required', 'array', "size:1", new GalleryLimit('competitions', $competition)],
-                'file.0' => ['required', 'file', 'max:' . @$mediaOptions['maxFileSize'], 'mimes:' . implode(',', @$mediaOptions['validMimes'])],
+                'file.0' => ['required', 'file', 'max:' . $maxSize, 'mimes:' . implode(',', @$mediaOptions['validMimes'])],
             ]);
             if ($validator->fails()) {
                 return response()->json([

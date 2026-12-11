@@ -17,3 +17,6 @@ yarn-error.log
 /storage/logs/*.log
 /public/hot
 /public/storage
+
+# Impact reports and temporary asset builds
+/build/

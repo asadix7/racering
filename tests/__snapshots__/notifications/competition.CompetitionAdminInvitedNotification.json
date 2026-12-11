@@ -1,0 +1,22 @@
+{
+    "features": [
+        "TRN-09"
+    ],
+    "data": {
+        "toArray": {
+            "admin_invite_id": 1,
+            "text": "شما توسط <a href=\"{url}/@test_organizer\">کاربر test_organizer</a> به عنوان ادمین مسابقه <a href=\"{url}/t/test-open\">مسابقه رایگان</a> دعوت شده اید. دسترسی‌ها: تعیین زمان مسابقات، تعیین نتایج. لطفا از گزینه های زیر تایید و یا رد کنید",
+            "title": "دعوت به عنوان ادمین مسابقه مسابقه رایگان",
+            "type": "دعوت ادمین"
+        },
+        "toLog": {
+            "competition_id": 3,
+            "data": "کاربر <a style='color: red' href=\"{url}/@test_member\">کاربر test_member</a> به عنوان ادمین مسابقه دعوت شد",
+            "type": 14
+        },
+        "via": [
+            "App\\Notifications\\Channels\\LogChannel",
+            "database"
+        ]
+    }
+}
