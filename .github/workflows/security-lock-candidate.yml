@@ -1,0 +1,81 @@
+name: Security dependency lock candidate
+on:
+  push:
+    branches: [feature/trello-1-teams]
+    paths:
+      - '.github/workflows/security-lock-candidate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    name: Generate and verify targeted lockfiles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: docker/test
+          tags: atorit-php83:latest
+          load: true
+          push: false
+          cache-from: type=gha,scope=atorit-php83
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Resolve only Laravel 13.46.0 and Playwright 1.55.1
+        run: |
+          set -euo pipefail
+          mkdir -p build/security-locks/tests/e2e
+          cp composer.json composer.lock build/security-locks/
+          cp tests/e2e/package.json tests/e2e/package-lock.json build/security-locks/tests/e2e/
+          cd build/security-locks
+          docker run --rm -v "$PWD:/app" -w /app atorit-php83:latest \
+            composer require 'laravel/framework:^13.46' --no-update --no-scripts --no-plugins --no-interaction
+          docker run --rm -v "$PWD:/app" -w /app atorit-php83:latest \
+            composer update 'laravel/framework:13.46.0' --no-install --no-scripts --no-plugins --minimal-changes --no-interaction --no-progress
+          docker run --rm -v "$PWD:/app:ro" -w /app atorit-php83:latest \
+            composer validate --no-check-publish --no-interaction
+          cd tests/e2e
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact --no-audit --no-fund @playwright/test@1.55.1
+      - name: Verify image tag and minimal lockfile changes
+        run: |
+          docker manifest inspect mcr.microsoft.com/playwright:v1.55.1-jammy >/dev/null
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          def load(p): return json.loads(Path(p).read_text())
+          def packages(p):
+              data = load(p)
+              return {v['name']: v['version'] for v in data['packages']+data['packages-dev']}
+          old, new = packages('composer.lock'), packages('build/security-locks/composer.lock')
+          changes = {k: [old.get(k), new.get(k)] for k in old.keys() | new.keys() if old.get(k) != new.get(k)}
+          assert changes == {'laravel/framework': ['v13.45.0', 'v13.46.0']}, changes
+          print('Composer version changes:', changes)
+          old = load('tests/e2e/package-lock.json')['packages']
+          new = load('build/security-locks/tests/e2e/package-lock.json')['packages']
+          changes = {k: [old.get(k,{}).get('version'), new.get(k,{}).get('version')] for k in old.keys() | new.keys() if old.get(k,{}).get('version') != new.get(k,{}).get('version')}
+          assert changes == {k: ['1.49.1', '1.55.1'] for k in ('node_modules/@playwright/test','node_modules/playwright','node_modules/playwright-core')}, changes
+          print('npm version changes:', changes)
+          PY
+      - name: Audit resolved candidate
+        run: |
+          set -euo pipefail
+          code=0
+          docker run --rm -v "$PWD/build/security-locks:/app:ro" -w /app atorit-php83:latest \
+            composer audit --locked --format=json --no-plugins --no-scripts --no-interaction > build/security-locks/composer-audit.json || code=1
+          (cd build/security-locks/tests/e2e && npm audit --package-lock-only --json --ignore-scripts --audit-level=low) > build/security-locks/playwright-audit.json || code=1
+          exit "$code"
+      - name: Upload generated lockfile candidate
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: security-lock-candidate
+          path: build/security-locks/
+          if-no-files-found: error
+          retention-days: 7
