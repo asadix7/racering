@@ -251,8 +251,8 @@ class MatchDeadlineTest extends TestCase
             'host_id' => $this->match->host_id,
             'guest_id' => $this->match->guest_id,
         ];
-        $league = \\App\\Models\\Competition\\Leauge\\LeagueMatch::forceCreate($attributes + ['league_weeks_id' => $week->id]);
-        $groupMatch = \\App\\Models\\Competition\\Grouping\\GroupMatch::forceCreate($attributes + ['group_competition_id' => $group->id]);
+        $league = \App\Models\Competition\Leauge\LeagueMatch::forceCreate($attributes + ['league_weeks_id' => $week->id]);
+        $groupMatch = \App\Models\Competition\Grouping\GroupMatch::forceCreate($attributes + ['group_competition_id' => $group->id]);
 
         $leagueProposal = $this->assertTimeProposalIdentifierRoundTrips($league);
         $groupProposal = $this->assertTimeProposalIdentifierRoundTrips($groupMatch);
