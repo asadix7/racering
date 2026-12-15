@@ -42,7 +42,6 @@ class RouteMatrixTest extends TestCase
 
     /** GET routes that are not requested, with the reason. */
     private const EXCLUDED_GET = [
-        '/test'                                => 'writes users.rank (KB-03)',
         '/dev-login/{id}'                      => 'local-only login backdoor',
         '/u/block/{user}'                      => 'state-changing GET: blocks a user (KB-20)',
         '/u/unblock/{user}'                    => 'state-changing GET: unblocks a user (KB-20)',

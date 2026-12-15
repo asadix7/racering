@@ -14,6 +14,15 @@ class VerifyCsrfToken extends Middleware
     protected $except = [
         'api/*',
         'callback/*',
-        '/t/*/action',
     ];
+
+    public function inExceptArray($request)
+    {
+        // These are session-authenticated web routes, not the token-based API.
+        if ($request->routeIs('api.pay', 'api.pay.orders', 'competitions.single.action')) {
+            return false;
+        }
+
+        return parent::inExceptArray($request);
+    }
 }

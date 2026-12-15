@@ -81,7 +81,7 @@ class ApiContractTest extends TestCase
                 // because /api/{slug} in routes/api.php is registered first and answers 404.
                 'GET api/toggleLike#shadowed'          => [['COM-03'], $web, '/api/toggleLike?type=Tweet&id=1'],
                 'POST api/pay'                         => [['PAY-01'], $web, '/api/pay', []],
-                'GET api/pay/{order_id}/complete'      => [['PAY-05'], $web, '/api/pay/999999/complete'],
+                'POST api/pay/{order_id}/complete'     => [['PAY-05'], $web, '/api/pay/999999/complete', []],
                 'POST api/reportcomment'               => [['COM-07'], $web, '/api/reportcomment', []],
                 'POST api/save'                        => [['COM-03'], $web, '/api/save', ['type' => 'BlogPost', 'id' => 1]],
                 'POST api/vote'                        => [['COM-03', 'CNT-03'], $web, '/api/vote', ['type' => 'FAQ', 'id' => 1, 'value' => '1']],

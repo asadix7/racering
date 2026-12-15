@@ -6,8 +6,7 @@
     "data": {
         "csrf_except": [
             "api/*",
-            "callback/*",
-            "/t/*/action"
+            "callback/*"
         ],
         "keys": [
             "analytics",
