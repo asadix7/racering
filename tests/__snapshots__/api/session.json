@@ -206,21 +206,6 @@
                 "status": 200
             }
         },
-        "GET api/pay/{order_id}/complete": {
-            "as_guest": {
-                "status": 401
-            },
-            "features": [
-                "PAY-05"
-            ],
-            "response": {
-                "body": {
-                    "error": "string",
-                    "ok": "bool"
-                },
-                "status": 200
-            }
-        },
         "GET api/toggleLike#shadowed": {
             "as_guest": {
                 "status": 404
@@ -261,6 +246,21 @@
             "response": {
                 "body": {
                     "msg": "string",
+                    "ok": "bool"
+                },
+                "status": 200
+            }
+        },
+        "POST api/pay/{order_id}/complete": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "PAY-05"
+            ],
+            "response": {
+                "body": {
+                    "error": "string",
                     "ok": "bool"
                 },
                 "status": 200
