@@ -82,6 +82,28 @@ jobs:
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
             vendor/bin/phpunit --testsuite Surface --exclude-group known-bug --log-junit build/ci/junit-Surface.xml
+      - name: Summarize remaining snapshot differences
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for candidate in sorted(Path('tests/__snapshots__').rglob('*.json.new')):
+              original = candidate.with_suffix('')
+              if not original.is_file():
+                  print(f'New snapshot: {candidate.name}')
+                  continue
+              old = json.loads(original.read_text()).get('data')
+              new = json.loads(candidate.read_text()).get('data')
+              if isinstance(old, dict) and isinstance(new, dict):
+                  keys = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
+                  print(f'{candidate.name}: {len(keys)} changed top-level keys')
+                  if candidate.name in ('route-matrix.json.new', 'pages.json.new', 'route-matrix-writes.json.new'):
+                      for key in keys[:100]:
+                          print(f'  {key}')
+              else:
+                  print(f'{candidate.name}: changed')
+          PY
       - name: Report known defects separately
         if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
         run: |

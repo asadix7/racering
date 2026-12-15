@@ -4,7 +4,7 @@
 - Working branch: `feature/trello-1-teams`
 - Baseline source: `03174a863ebde52d2a8083ba212b014fc81e6de8`
 - Date: 2026-12-15
-- Status: Phase 00.2 CI optimization; second execution recorded; full regression baseline still pending.
+- Status: Phase 00.3 route baseline review and warm-cache verification; third execution recorded, final verification pending.
 
 ## Scope and engineering rules
 

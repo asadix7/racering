@@ -97,3 +97,59 @@ Browser tests retain one worker because their DB is shared. Cold cache runs
 may not be faster; compare an actual warm run before claiming a speedup.
 
 Run #3 verification pending. No product files changed.
+
+## Run #3 — optimization verified (2026-12-15)
+
+[Run #3](https://github.com/DenaSon/atorit/actions/runs/49587576425),
+commit `f9e5143090215cca1bde932ef53dc24672e41b5c`: four of five jobs passed.
+
+| Suite | Tests | Passed | Failed |
+|---|---:|---:|---:|
+| Unit | 23 | 23 | 0 |
+| Feature | 99 | 99 | 0 |
+| Characterization | 50 | 50 | 0 |
+| Surface | 73 | 72 | 1 |
+| Playwright | 97 | 97 | 0 |
+| Total (excluding KnownBugs) | 342 | 341 | 1 |
+
+KnownBugs: 37 failures and one registered error; reporting step passed.
+Quality and frontend passed. Backend 4m14s; Surface 6m44s;
+quality 3m26s; frontend 55s; browser 13m48s (actual tests 9.6m).
+Docker cache export completed; Composer downloads cache was saved by the
+quality job; npm cache hit was observed for frontend and browser cache saved.
+A second execution is needed to measure warm cache performance.
+Docker actions emitted Node 20 deprecation warnings but ran successfully
+on the runner's Node 24; this is maintenance follow-up, not a test failure.
+
+## Phase 00.3 — narrowly reviewed route matrix discrepancy
+
+Compared the complete reported PHPUnit diff for the remaining failure
+([Surface log](https://github.com/DenaSon/atorit/actions/runs/49587576425/job/152695659808))
+against the committed JSON. Exactly 49 role/route cells changed, all belonging
+to seven variants of `GET /t/AT{id}/iframe`. Every changed cell has the same
+HTTP 500, exception type and KNOWN-BROKEN marker as before, with exactly
+18 fewer SQL queries. No changed status, redirect, access rule or exception
+type was present in that diff. The same query-count pattern appeared in
+the previous runs. This is not a successful HTTP response or proof of a
+performance improvement in the product.
+
+The existing embed failure is documented as PUB-03 in
+[browser-findings.md](browser-findings.md): the iframe controller does not
+supply `$bracketTabView`, which the tournament Blade view references.
+This is corroborated by the controller and view at the unchanged source
+baseline. Other iframe error variants are not assumed to have that cause.
+No fix to the controller or view is authorized in the current team task.
+
+Reconcile only the 49 observed query-count fields, preserving all status,
+exception and KNOWN-BROKEN labels and every other snapshot cell. This
+records the observed pre-team query-count baseline, not acceptance of 500
+as correct product behavior. Do not blanket-accept pages.json or other
+snapshots. The original matrix test collects both route and page snapshot
+failures but reports the first; the page comparison could not be independently
+confirmed from that first failure log. Add a CI diagnostic that lists the
+changed snapshot keys without printing page contents. The existing assertions
+and query-count tolerance are unchanged.
+
+Run #4: full push with existing caches; verify both route and page assertions,
+all five jobs and compare preparation timings. No application source changes.
+Phase 00 remains open until the result has been checked.
