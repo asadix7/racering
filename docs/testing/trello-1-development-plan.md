@@ -4,7 +4,7 @@
 - Working branch: `feature/trello-1-teams`
 - Baseline source: `03174a863ebde52d2a8083ba212b014fc81e6de8`
 - Date: 2026-12-15
-- Status: Phase 00.3 route baseline review and warm-cache verification; third execution recorded, final verification pending.
+- Status: Phase 00.4 nightly CI and dependency audit; full regression baseline remains open.
 
 ## Scope and engineering rules
 
@@ -38,19 +38,26 @@ and the historical Q-211 question. Competition/financial integration is subseque
 ## CI baseline protocol
 
 - Workflow: `.github/workflows/ci.yml`.
-- Quick: every feature/fix push (Unit, Feature, Characterization, quality,
-  frontend). Standard: main pushes, PRs to main, or push with `[ci standard]`;
-  additionally Surface and KnownBugs. Full: push with `[ci full]` (or
-  `[ci browser]`) or manual dispatch level full; additionally Playwright.
-  Manual dispatch becomes available after the workflow exists on the default
-  branch; choose quick, standard or full. Before release, Full must be reviewed.
-  Superseded same-ref runs are cancelled. A skipped job is not a pass.
+- Quick: every feature/fix push (Unit, Feature, Characterization, schema
+  snapshot, quality, frontend).
+- Standard: pull requests to main, main pushes, or push with `[ci standard]`;
+  includes all Quick checks, all Surface contracts, Playwright journeys (with
+  setup), and all four dependency lockfile audits.
+- Nightly: schedule `30 23 * * *` UTC (03:00 Asia/Tehran next day), runs all
+  Standard checks plus all Playwright projects (including visual and crawl)
+  and KnownBugs. GitHub runs scheduled workflows on the default branch only;
+  scheduling is inactive until the reviewed workflow exists on main.
+- Full: push with `[ci full]` (or `[ci browser]`) or manual dispatch level full.
+  Same coverage as Nightly, required for review before release. Manual dispatch
+  becomes available after the workflow exists on the default branch.
+  A nightly run is not cancelled by ordinary pushes; superseded interactive
+  runs on the same ref are cancelled. A skipped job is not a pass.
 - PHP 8.3, MySQL 8.0, existing Docker Compose internal test network and test-only
   database, Composer lock and isolated vendor volume. Node 24 (compatible with the
   locked cssnano requirement), npm lock, existing Playwright runner/image.
 - Backend suites run in separate processes with fresh seeded databases. Surface
-  runs in the Standard job; KnownBugs is a separate reporting
-  step after a fresh seed. Known-bug assertion failures and the exact existing
+  runs in the Standard job; KnownBugs is a separate Nightly/Full job
+  after a fresh seed. Known-bug assertion failures and the exact existing
   KB-27 missing Checkout model error are reported without failing that step.
   Unexpected runtime errors, skipped tests, missing/invalid reports, and
   inconsistent exit codes fail. The main regression suites remain strict.
@@ -60,6 +67,12 @@ and the historical Q-211 question. Competition/financial integration is subseque
   on every runner. Browser remains single-worker with the existing isolated DB.
 - Quality: PHP lint, PHPStan/Larastan against existing baseline, Blade compilation.
 - Frontend: production build and existing CSS/asset snapshot checks.
+- Dependency audit: Composer app and isolated PHPStan lockfiles; npm app and
+  isolated Playwright lockfiles. Read-only audit, no install, no scripts, no
+  automatic upgrades or fixes. Nonzero audit exits or invalid JSON fail the
+  audit job; all four checks still execute. Review vulnerabilities separately.
+  Audit reports retained 30 days. Failed scheduled runs are visible in Actions;
+  GitHub notification delivery depends on repository/account settings.
 - Artifacts: JUnit, snapshot differences, quality and browser reports, retained
   for 14 days. Never automatically accept snapshots or upload environment files.
 - No production secrets, no deployment, no pull_request_target, read-only token

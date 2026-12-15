@@ -153,3 +153,40 @@ and query-count tolerance are unchanged.
 Run #4: full push with existing caches; verify both route and page assertions,
 all five jobs and compare preparation timings. No application source changes.
 Phase 00 remains open until the result has been checked.
+
+## Run #4 — warm-cache verification (2026-12-15)
+
+[Run #4](https://github.com/DenaSon/atorit/actions/runs/49592015009),
+commit `96c5fdf4b8a2c7a99b6729e7802d9fb3e5efdcca`: backend 172/172, browser 97/97, frontend and quality passed.
+Surface 72/73. Route matrix now matches; only the page fingerprint comparison
+fails in the combined RouteMatrixTest. The generated pages.json.new differs
+at 18 routes; changes include text hashes and three fewer links on league/group
+public pages. These hashes are not sufficient evidence that the changes are
+intended. No page snapshot update is authorized merely to turn CI green.
+The remaining discrepancy must be reviewed separately.
+
+Observed warm-cache job durations (run #3 -> #4): backend 4m14s -> 1m55s;
+quality 3m26s -> 2m05s; Surface 6m44s -> 4m40s; frontend 55s -> 59s;
+browser 13m48s -> 13m34s (97 tests, 10.4m actual browser execution).
+Docker layer reuse and Composer/npm cache hits verified in logs.
+The browser suite remains costly even with cached preparation.
+
+## Phase 00.4 — risk-based schedules and dependency audit
+
+Quick retains Unit, Feature, Characterization, schema, PHPStan, lint, Blade
+and Webpack/CSS checks. Standard adds all Surface contracts, browser journeys,
+and audit of Composer app, isolated PHPStan, npm app and Playwright lockfiles.
+Nightly (23:30 UTC / 03:00 Iran) and Full add visual/crawl and KnownBugs.
+No test assertions, application files, package manifests, locks, or snapshots
+changed in Phase 00.4. No automatic dependency fix or upgrade.
+Audit failures are explicit; four reports, stderr logs and exit codes are
+collected independently, with 30-day retention. The first audit determines
+the dependency advisory baseline. The current page snapshot failure remains
+visible in Standard and Full; moving expensive visual/crawl tests to Nightly
+does not hide it.
+
+The scheduled event and manual dispatch require the workflow on the default
+branch. No change to main or branch protection is authorized. Validate on
+the feature branch with [ci standard]; full execution remains available via
+[ci full]. Scheduled failure notifications use GitHub's normal Actions
+settings, not an unconfigured external notification integration.
