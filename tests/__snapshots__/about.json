@@ -16,7 +16,7 @@
             "application_name": "آتوریت",
             "debug_mode": true,
             "environment": "testing",
-            "laravel_version": "13.45.0",
+            "laravel_version": "13.46.0",
             "locale": "fa",
             "maintenance_mode": false,
             "php_version": "8.3.37",

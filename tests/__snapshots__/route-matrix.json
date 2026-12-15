@@ -2310,26 +2310,26 @@
             "verified": "302 -> /t/test-open q=3"
         },
         "GET /t/AT{id}/iframe": {
-            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=76",
-            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=58",
+            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "restricted": "302 -> /login q=1",
-            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78"
+            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60"
         },
         "GET /t/AT{id}/iframe (test-canceled)": {
-            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=76",
-            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=58",
+            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "restricted": "302 -> /login q=1",
-            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78"
+            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60"
         },
         "GET /t/AT{id}/iframe (test-draft)": {
             "delegate": "404 NotFoundHttpException q=10",
@@ -2343,15 +2343,15 @@
             "verified": "404 NotFoundHttpException q=10"
         },
         "GET /t/AT{id}/iframe (test-elimination)": {
-            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=82",
-            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=82",
-            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=80",
-            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=82",
-            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=82",
+            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=64",
+            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=64",
+            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=62",
+            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=64",
+            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=64",
             "restricted": "302 -> /login q=1",
-            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=82",
-            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=82",
-            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=82"
+            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=64",
+            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=64",
+            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=64"
         },
         "GET /t/AT{id}/iframe (test-finished)": {
             "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=84",
@@ -2387,48 +2387,48 @@
             "verified": "500 QueryException KNOWN-BROKEN (not in the bug register yet) q=4"
         },
         "GET /t/AT{id}/iframe (test-paid)": {
-            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=76",
-            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=58",
+            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "restricted": "302 -> /login q=1",
-            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78"
+            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60"
         },
         "GET /t/AT{id}/iframe (test-pending)": {
             "delegate": "404 NotFoundHttpException q=11",
-            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "guest": "404 NotFoundHttpException q=3",
             "member": "404 NotFoundHttpException q=11",
-            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "restricted": "302 -> /login q=1",
-            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "verified": "404 NotFoundHttpException q=11"
         },
         "GET /t/AT{id}/iframe (test-private)": {
             "delegate": "404 NotFoundHttpException q=13",
-            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "guest": "404 NotFoundHttpException q=3",
             "member": "404 NotFoundHttpException q=13",
-            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
+            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
             "restricted": "302 -> /login q=1",
-            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=78",
-            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=80"
+            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=60",
+            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=62"
         },
         "GET /t/AT{id}/iframe (test-unofficial)": {
-            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=69",
-            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=69",
-            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=67",
-            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=69",
-            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=69",
+            "delegate": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=51",
+            "god": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=51",
+            "guest": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=49",
+            "member": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=51",
+            "organizer": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=51",
             "restricted": "302 -> /login q=1",
-            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=69",
-            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=69",
-            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=69"
+            "staff": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=51",
+            "staff_none": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=51",
+            "verified": "500 ErrorException KNOWN-BROKEN (not in the bug register yet) q=51"
         },
         "GET /t/at{id}": {
             "delegate": "200 q=155",

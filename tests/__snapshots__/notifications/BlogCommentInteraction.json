@@ -7,7 +7,7 @@
             "action": "reply",
             "actor_id": 4,
             "comment_id": 1,
-            "text": "در پست <a href=\"{url}/blog/test-published-post?did=1#comment-1\">نوشته منتشر شده</a>",
+            "text": "کاربر test_organizer به نظر شما پاسخ داد در پست <a href=\"{url}/blog/test-published-post?did=1#comment-1\">نوشته منتشر شده</a>",
             "title": "کاربر test_organizer به نظر شما پاسخ داد",
             "type": "پاسخ به نظر",
             "url": "{url}/blog/test-published-post?did=1#comment-1"

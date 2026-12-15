@@ -1,0 +1,316 @@
+name: Atorit CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+      - 'fix/**'
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '30 23 * * *' # 03:00 Asia/Tehran, following calendar day
+  workflow_dispatch:
+    inputs:
+      level:
+        description: Test depth
+        type: choice
+        options: [quick, standard, full]
+        default: full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atorit-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'interactive' }}
+  cancel-in-progress: true
+
+# Quick: business suites + schema + quality + frontend. Standard adds Surface,
+# journeys and dependency audit. Nightly/full additionally run visual, crawl,
+# and KnownBugs. No production secrets or deployment.
+jobs:
+  backend:
+    name: Backend / PHPUnit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-php
+        id: php_setup
+        with:
+          save-image-cache: 'true'
+      - name: Run business suites with independent fresh databases
+        run: |
+          set -o pipefail
+          result=0
+          for suite in Unit Feature Characterization; do
+            docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+              php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+            docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+              vendor/bin/phpunit --testsuite "$suite" --exclude-group known-bug \
+              --log-junit "build/ci/junit-$suite.xml" || result=1
+          done
+          exit "$result"
+      - name: Verify database schema on a fresh database
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' }}
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit tests/Surface/SchemaSnapshotTest.php --log-junit build/ci/junit-schema.xml
+      - name: Upload backend reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: backend
+          path: |
+            build/ci/junit*.xml
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up isolated containers
+        if: always()
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
+
+  surface:
+    name: Standard / Surface
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'false'
+      - name: Migrate and seed isolated MySQL
+        id: seed
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - name: Run Surface regression contracts
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit --testsuite Surface --exclude-group known-bug --log-junit build/ci/junit-Surface.xml
+      - name: Summarize remaining snapshot differences
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          for candidate in sorted(Path('tests/__snapshots__').rglob('*.json.new')):
+              original = candidate.with_suffix('')
+              if not original.is_file():
+                  print(f'New snapshot: {candidate.name}')
+                  continue
+              old = json.loads(original.read_text()).get('data')
+              new = json.loads(candidate.read_text()).get('data')
+              if isinstance(old, dict) and isinstance(new, dict):
+                  keys = sorted(k for k in old.keys() | new.keys() if old.get(k) != new.get(k))
+                  print(f'{candidate.name}: {len(keys)} changed top-level keys')
+                  if candidate.name in ('route-matrix.json.new', 'pages.json.new', 'route-matrix-writes.json.new'):
+                      for key in keys[:100]:
+                          print(f'  {key}')
+              else:
+                  print(f'{candidate.name}: changed')
+          PY
+      - name: Upload surface reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: surface
+          path: |
+            build/ci/junit*.xml
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up isolated containers
+        if: always()
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
+
+  known_bugs:
+    name: Nightly / KnownBugs
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.level == 'full') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'false'
+      - name: Migrate and seed isolated MySQL
+        id: seed
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - name: Report known defects separately
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: |
+          code=0
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit --testsuite KnownBugs --group known-bug --log-junit build/ci/junit-knownbugs.xml || code=$?
+          python3 tests/tools/ci-known-bugs.py build/ci/junit-knownbugs.xml "$code"
+      - name: Upload known-bug reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: known-bugs
+          path: |
+            build/ci/junit*.xml
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up isolated containers
+        if: always()
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
+
+  quality:
+    name: Quality / Lint and PHPStan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'false'
+      - name: PHP syntax
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T --no-deps php sh -c \
+            'find app config database routes tests -name "*.php" -print0 | xargs -0 -n1 -P4 php -l' \
+            > build/ci/php-lint.log 2>&1 || { tail -n 40 build/ci/php-lint.log; exit 1; }
+      - name: Install locked static analysis dependencies
+        run: bash tests/tools/phpstan/run.sh --install
+      - name: Migrate and seed isolated MySQL
+        id: seed
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - name: PHPStan / Larastan (existing baseline)
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        env:
+          IMPACT_PROJECT: atorit-test
+        run: |
+          set -o pipefail
+          bash tests/tools/phpstan/run.sh 2>&1 | tee build/ci/phpstan.log
+      - name: Compile Blade templates
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php sh -c \
+            'mkdir -p /tmp/views && VIEW_COMPILED_PATH=/tmp/views php artisan view:cache'
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: quality
+          path: |
+            build/ci/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up isolated containers
+        if: always()
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
+
+  frontend:
+    name: Frontend / Webpack and CSS impact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Production build
+        run: npm run production
+      - name: Check existing asset and CSS snapshots
+        run: node tests/tools/css-impact.mjs --out build/ci/css-impact.json
+      - name: Upload frontend reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frontend
+          path: |
+            build/ci/css-impact.json
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+
+  browser:
+    name: Browser / Playwright
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    env:
+      FULL_BROWSER: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.level == 'full') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci browser]')))) && 'true' || 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/e2e/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Build assets for the current commit
+        run: npm run production
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'false'
+      - name: Prepare read-only browser container mount points
+        run: |
+          mkdir -p vendor public/uploads storage
+          test ! -s .env
+          touch .env
+      - name: Browser tests (existing runner, Chromium, one worker)
+        env:
+          IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/browser
+        run: |
+          export ATORIT_NPM_CACHE_DIR="$HOME/.npm"
+          if [ "$FULL_BROWSER" = 'true' ]; then
+            bash tests/e2e/run.sh
+          else
+            bash tests/e2e/run.sh --project=journeys
+          fi
+      - name: Upload browser reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: browser
+          path: |
+            build/ci/browser/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up browser and test containers
+        if: always()
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml -f docker-compose.e2e.yml -p atorit-e2e down --remove-orphans --volumes
+
+  dependency_audit:
+    name: Dependency Audit / Composer and npm
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Audit four lockfiles without installing or running package scripts
+        run: bash tests/tools/dependency-audit.sh
+      - name: Upload dependency audit reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: dependency-audit
+          path: build/ci/audit/
+          if-no-files-found: error
+          retention-days: 30

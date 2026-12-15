@@ -441,6 +441,7 @@
             "app.media.competitions.disk",
             "app.media.competitions.maxFileSize",
             "app.media.competitions.maxFiles",
+            "app.media.competitions.proMaxVideoSize",
             "app.media.competitions.storeIn",
             "app.media.competitions.validMimes",
             "app.media.events",
