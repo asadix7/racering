@@ -47,7 +47,7 @@
                 "kavenegar/laravel": "v1.3.8",
                 "kavenegar/php": "v2.1.0",
                 "korridor/laravel-has-many-merged": "1.5.0",
-                "laravel/framework": "v13.45.0",
+                "laravel/framework": "v13.46.0",
                 "laravel/prompts": "v0.3.28",
                 "laravel/serializable-closure": "v2.2.0",
                 "laravel/socialite": "v5.33.0",

@@ -198,3 +198,36 @@ settings, not an unconfigured external notification integration.
 [Security lock resolution](https://github.com/DenaSon/atorit/actions/runs/49598272155) succeeded on `15bfff8e62980fd69fe0bd8f29ca51a7b9acaa3d`: Composer resolved only Laravel 13.45.0 -> 13.46.0, npm resolved only the three Playwright packages 1.49.1 -> 1.55.1, the image manifest exists, and both resolved lockfile audits returned zero advisories. Candidate artifact ID 16908161936. The four committed manifest/lock blobs are byte-identical to that generated artifact (verified Git blob SHA). The browser runner and compose image use the same Playwright version. No other dependency versions, product code or snapshot expectations changed. Temporary resolver workflow removed after successful generation.
 
 The Quick run on the resolver commit passed but skipped Surface, browser, audit and KnownBugs; it is not acceptance of these upgraded dependencies. Run Full on the actual upgraded commit before merging. Existing page-fingerprint discrepancies and potential visual changes due to the newer Chromium require review. Main remains unchanged until acceptance.
+
+## Full run #6 — security verified; snapshot reconciliation
+
+[Full #6](https://github.com/DenaSon/atorit/actions/runs/49599835514), commit
+`aa3923941f2a7e8be057119a40a86e0c45f283b9`: all four dependency audits exited 0; backend 172/172 and
+the separately repeated schema check passed. Quality and frontend passed.
+KnownBugs reporting passed (37 expected failures plus the registered runtime
+error). Surface 70/73; browser 95/97. No new application source changes.
+
+The two version snapshots differ only by Laravel 13.45.0 -> 13.46.0.
+The page fingerprint diff is byte-for-byte identical in its changed lines
+across runs #4, #5, and #6: 81 text hashes at 18 tournament routes, and 16
+link counts reduced by three on public league/group pages. No title, heading,
+forms, assets or route-matrix changes. The original source commit
+`03174a8` includes changed tournament gallery upload-limit wording,
+cancellation button handling, and suppression of provisional podium winners
+in frontend/layouts/tournament.blade.php. These are relevant existing
+source changes, not changes introduced by the team task. The prior hash
+cannot be reversed into original text; reconciliation records the stable
+existing source behavior, not proof of semantic equivalence to the older
+render. The exact reviewed JSON snapshots match the generated Surface
+artifact (16907179912) by Git blob SHA. No assertion or query tolerance changed.
+
+Two screenshots after the Playwright upgrade differ: admin-users-desktop
+(6212 pixels) and admin-dashboard-mobile (2668 pixels). Expected and actual
+images from artifact 16908154594 were compared side by side: dimensions,
+table rows, primary controls and panel layout remain present; differences
+include minor text/edge positioning and rendering. The exact cause of
+each pixel is not proven. Only these two images are candidates for the
+new browser baseline; retain the strict existing threshold and every
+other screenshot. A temporary read-only workflow extracts only those
+two previously reviewed images and checks their SHA-256 before transfer.
+Remove the temporary workflow before merge and run Full again.
