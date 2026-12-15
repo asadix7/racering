@@ -53,3 +53,47 @@ No product fix or snapshot acceptance is authorized for these failures.
 
 No production database, application logic, dependency versions, tests, or
 committed snapshot expectations were changed in this stabilization.
+
+## Run #2 — verified stabilization (2026-12-15)
+
+[Run #2](https://github.com/DenaSon/atorit/actions/runs/49583980907), commit
+`dd6ba2b8633b4a43663cf673340c24a9dd757881`: backend failed; quality, frontend and browser passed.
+
+- Main PHPUnit: 245 tests, 798 assertions, 3 failures, 242 passed. All three
+  deadline tests passed in the full run and all 20 passed on the isolated
+  fresh database (56 assertions). The earlier failure cause remains unproven;
+  avoid retries or weakening assertions. Separate suites/processes and fresh
+  databases are introduced to reduce cross-suite contamination.
+- KnownBugs: 38 cases, 37 assertion failures, one exact KB-27 runtime error;
+  the new report classifier succeeded.
+- Browser: 97 passed, one worker; 7.2 minutes actual tests, 10m53s job.
+  Crawl took 3.4m, visual took 2.9m. No browser engine change.
+- Backend job 7m01s (4m17s main suite); quality 2m46s; frontend 40s.
+
+## Phase 00.2 — reviewed snapshot corrections and CI speed
+
+Two deterministic snapshot discrepancies were reviewed against the source at
+the unchanged pre-team commit and both CI logs:
+- BlogCommentInteraction: the existing implementation intentionally prefixes
+  text with the actor and action because the bell menu shows text only. Update
+  only the one expected text field, keeping the complete contract assertions.
+- Config shape: the existing config/app.php defines
+  app.media.competitions.proMaxVideoSize; add only that key to the expected list.
+
+RouteMatrixTest remains strict and unchanged. Run #2 has 49 changed diff lines
+on each side in the reported route matrix, principally existing 500 responses
+with query-count reductions; further review of both route and page snapshots
+is required. Do not blanket-accept the generated snapshots. This is a known
+pre-team blocker for a green Standard/Full baseline.
+
+Performance changes: GitHub Actions cache for Docker build layers (one publisher),
+Composer package downloads keyed by lockfiles and Dockerfile, and npm download
+cache (including browser dependencies). Fresh installs, fresh schemas and
+all assertions remain in place; no database, vendor autoload files, credentials
+or test results are cached. Quick runs Unit, Feature, Characterization,
+quality and frontend. Standard additionally runs Surface and KnownBugs;
+Full also runs all Playwright tests. Superseded same-ref runs are cancelled.
+Browser tests retain one worker because their DB is shared. Cold cache runs
+may not be faster; compare an actual warm run before claiming a speedup.
+
+Run #3 verification pending. No product files changed.

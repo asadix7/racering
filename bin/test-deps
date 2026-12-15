@@ -4,7 +4,12 @@ set -e
 cd "$(dirname "$0")/.."
 
 docker volume create atorit-test-vendor >/dev/null
-docker run --rm \
+CACHE_ARGS=()
+if [ -n "${ATORIT_COMPOSER_CACHE_DIR:-}" ]; then
+  mkdir -p "$ATORIT_COMPOSER_CACHE_DIR"
+  CACHE_ARGS=(-v "$ATORIT_COMPOSER_CACHE_DIR:/composer-cache" -e COMPOSER_CACHE_DIR=/composer-cache)
+fi
+docker run --rm "${CACHE_ARGS[@]+"${CACHE_ARGS[@]}"}" \
   -v "$PWD/composer.json:/app/composer.json:ro" \
   -v "$PWD/composer.lock:/app/composer.lock:ro" \
   -v "$PWD/app:/app/app:ro" \

@@ -4,7 +4,7 @@
 - Working branch: `feature/trello-1-teams`
 - Baseline source: `03174a863ebde52d2a8083ba212b014fc81e6de8`
 - Date: 2026-12-15
-- Status: Phase 00.1 CI stabilization; initial execution recorded; verification pending.
+- Status: Phase 00.2 CI optimization; second execution recorded; full regression baseline still pending.
 
 ## Scope and engineering rules
 
@@ -38,20 +38,26 @@ and the historical Q-211 question. Competition/financial integration is subseque
 ## CI baseline protocol
 
 - Workflow: `.github/workflows/ci.yml`.
-- Pushes on main/feature/fix branches run backend, frontend and quality jobs. PRs to
-  main and manual runs also run browser tests. A push with `[ci browser]` in the
-  head commit message explicitly runs the browser job. A push with `[ci baseline]`
-  also runs isolated match-deadline diagnostics if the main suite fails.
-  Manual dispatch becomes available after the workflow exists on the default branch.
+- Quick: every feature/fix push (Unit, Feature, Characterization, quality,
+  frontend). Standard: main pushes, PRs to main, or push with `[ci standard]`;
+  additionally Surface and KnownBugs. Full: push with `[ci full]` (or
+  `[ci browser]`) or manual dispatch level full; additionally Playwright.
+  Manual dispatch becomes available after the workflow exists on the default
+  branch; choose quick, standard or full. Before release, Full must be reviewed.
+  Superseded same-ref runs are cancelled. A skipped job is not a pass.
 - PHP 8.3, MySQL 8.0, existing Docker Compose internal test network and test-only
   database, Composer lock and isolated vendor volume. Node 24 (compatible with the
   locked cssnano requirement), npm lock, existing Playwright runner/image.
-- Backend: Surface, Unit, Feature, Characterization; KnownBugs is a separate reporting
+- Backend suites run in separate processes with fresh seeded databases. Surface
+  runs in the Standard job; KnownBugs is a separate reporting
   step after a fresh seed. Known-bug assertion failures and the exact existing
   KB-27 missing Checkout model error are reported without failing that step.
   Unexpected runtime errors, skipped tests, missing/invalid reports, and
   inconsistent exit codes fail. The main regression suites remain strict.
   See [CI baseline report](ci-baseline.md).
+- Cache Docker build layers, Composer downloads and npm downloads only; never
+  cache the database, test reports or generated autoload files. Install from locks
+  on every runner. Browser remains single-worker with the existing isolated DB.
 - Quality: PHP lint, PHPStan/Larastan against existing baseline, Blade compilation.
 - Frontend: production build and existing CSS/asset snapshot checks.
 - Artifacts: JUnit, snapshot differences, quality and browser reports, retained

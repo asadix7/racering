@@ -9,52 +9,46 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      level:
+        description: Test depth
+        type: choice
+        options: [quick, standard, full]
+        default: full
 
 permissions:
   contents: read
 
-# Hosted runners are disposable. No deployment, production credentials or external
-# database connections are used. Existing test containers use an internal network.
+concurrency:
+  group: atorit-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Quick: backend business suites + quality + frontend. Standard adds Surface
+# and KnownBugs; full adds all browser tests. No production secrets or deployment.
 jobs:
   backend:
     name: Backend / PHPUnit
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Build isolated PHP image and install locked dependencies
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'true'
+      - name: Run business suites with independent fresh databases
         run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml build php
-          bash bin/test-deps
-          mkdir -p build/ci
-      - name: Migrate and seed isolated MySQL
-        id: seed
-        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-      - name: Run existing regression suites
-        id: regression
-        run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            vendor/bin/phpunit --testsuite Surface,Unit,Feature,Characterization \
-            --exclude-group known-bug --log-junit build/ci/junit.xml
-      - name: Diagnose match deadline tests on a fresh database
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' && steps.regression.outcome == 'failure' && github.event_name == 'push' && contains(github.event.head_commit.message, '[ci baseline]') }}
-        run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            vendor/bin/phpunit tests/Feature/MatchDeadlineTest.php --log-junit build/ci/junit-match-deadline.xml
-      - name: Report known defects separately
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
-        run: |
-          # Rebuild the test database so a previous suite cannot contaminate this lane.
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-          code=0
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            vendor/bin/phpunit --testsuite KnownBugs --group known-bug --log-junit build/ci/junit-knownbugs.xml || code=$?
-          python3 tests/tools/ci-known-bugs.py build/ci/junit-knownbugs.xml "$code"
+          set -o pipefail
+          result=0
+          for suite in Unit Feature Characterization; do
+            docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+              php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+            docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+              vendor/bin/phpunit --testsuite "$suite" --exclude-group known-bug \
+              --log-junit "build/ci/junit-$suite.xml" || result=1
+          done
+          exit "$result"
       - name: Upload backend reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -69,19 +63,59 @@ jobs:
         if: always()
         run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
 
-  quality:
-    name: Quality / Lint and PHPStan
+  surface:
+    name: Standard / Surface and KnownBugs
+    if: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - name: Build isolated PHP image and install locked dependencies
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'false'
+      - name: Migrate and seed isolated MySQL
+        id: seed
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - name: Run Surface regression contracts
         run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml build php
-          bash bin/test-deps
-          mkdir -p build/ci
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit --testsuite Surface --exclude-group known-bug --log-junit build/ci/junit-Surface.xml
+      - name: Report known defects separately
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+          code=0
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit --testsuite KnownBugs --group known-bug --log-junit build/ci/junit-knownbugs.xml || code=$?
+          python3 tests/tools/ci-known-bugs.py build/ci/junit-knownbugs.xml "$code"
+      - name: Upload surface reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: surface
+          path: |
+            build/ci/junit*.xml
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up isolated containers
+        if: always()
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
+
+  quality:
+    name: Quality / Lint and PHPStan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'false'
       - name: PHP syntax
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T --no-deps php sh -c \
@@ -120,7 +154,7 @@ jobs:
   frontend:
     name: Frontend / Webpack and CSS impact
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -146,9 +180,8 @@ jobs:
           retention-days: 14
 
   browser:
-    name: Browser / Playwright
-    # PRs, manual runs, or an explicitly requested browser run on push.
-    if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[ci browser]') }}
+    name: Full / Playwright
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.level == 'full') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -159,25 +192,26 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tests/e2e/package-lock.json
       - run: npm ci --no-audit --no-fund
       - name: Build assets for the current commit
         run: npm run production
-      - name: Build isolated PHP image and install locked dependencies
-        run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml build php
-          bash bin/test-deps
-          mkdir -p build/ci
+      - uses: ./.github/actions/test-php
+        with:
+          save-image-cache: 'false'
       - name: Prepare read-only browser container mount points
         run: |
-          # A fresh checkout has no vendor directory. The web service mounts
-          # the source read-only, so all nested mount points must already exist.
           mkdir -p vendor public/uploads storage
           test ! -s .env
           touch .env
-      - name: Browser tests (existing runner)
+      - name: Browser tests (existing runner, Chromium, one worker)
         env:
           IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/browser
-        run: bash tests/e2e/run.sh
+        run: |
+          export ATORIT_NPM_CACHE_DIR="$HOME/.npm"
+          bash tests/e2e/run.sh
       - name: Upload browser reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

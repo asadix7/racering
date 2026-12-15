@@ -12,7 +12,12 @@ PROJECT=${IMPACT_PROJECT:-atorit-impact}
 
 if [ "$1" = --install ]; then
     docker volume create "$VOLUME" > /dev/null
-    docker run --rm \
+    CACHE_ARGS=()
+    if [ -n "${ATORIT_COMPOSER_CACHE_DIR:-}" ]; then
+        mkdir -p "$ATORIT_COMPOSER_CACHE_DIR"
+        CACHE_ARGS=(-v "$ATORIT_COMPOSER_CACHE_DIR:/composer-cache" -e COMPOSER_CACHE_DIR=/composer-cache)
+    fi
+    docker run --rm "${CACHE_ARGS[@]+"${CACHE_ARGS[@]}"}" \
         -v "$PWD/tests/tools/phpstan/composer.json:/opt/phpstan/composer.json:ro" \
         -v "$PWD/tests/tools/phpstan/composer.lock:/opt/phpstan/composer.lock:ro" \
         -v "$VOLUME:/opt/phpstan/vendor" \
