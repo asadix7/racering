@@ -33,7 +33,14 @@ class UpdateCompetitionStatusJob implements ShouldQueue
      */
     public function handle()
     {
-        $competitions = Competition::whereNotIn('status', [CompetitionStatus::CANCELED, CompetitionStatus::FINISHED])->get();
+        // Drafts and unscheduled competitions have no running lifecycle yet.
+        $competitions = Competition::where('publish', Competition::IS_PUBLISH)
+            ->whereNotNull('start_at')
+            ->whereNotIn('status', [
+                CompetitionStatus::DRAFT,
+                CompetitionStatus::CANCELED,
+                CompetitionStatus::FINISHED,
+            ])->get();
 
         /** @var Competition $competition */
         foreach ($competitions as $competition) {
