@@ -4385,6 +4385,32 @@
                 "text": "72a789f19578",
                 "title": "آتوریت - نتیجه پرداخت"
             },
+            "guest": {
+                "assets": [
+                    "/assets/admin/plugins/web-fonts/icons.css",
+                    "/assets/css/dropzone.css",
+                    "/assets/css/style.css",
+                    "/assets/js/app.js",
+                    "/assets/js/dropzone.js",
+                    "/assets/js/header.js",
+                    "/assets/js/tinymce/tinymce.min.js",
+                    "/assets/vendor/bootstrap-icons/bootstrap-icons.min.css",
+                    "/assets/vendor/bootstrap/css/bootstrap.rtl.min.css",
+                    "/assets/vendor/bootstrap/js/bootstrap.bundle.min.js",
+                    "/assets/vendor/fontawesome/css/all.min.css",
+                    "/assets/vendor/toastr/toastr.min.css",
+                    "/assets/vendor/toastr/toastr.min.js",
+                    "/assets/vendor/vazirmatn/Vazirmatn-font-face.css"
+                ],
+                "dir": "rtl",
+                "forms": [
+                    "GET /search"
+                ],
+                "h1": "پرداخت ناموفق بود.",
+                "links": 29,
+                "text": "e9cc54b3c243",
+                "title": "آتوریت - نتیجه پرداخت"
+            },
             "member": {
                 "assets": [
                     "/assets/admin/plugins/web-fonts/icons.css",

@@ -2,8 +2,8 @@
 
 namespace App\Observers;
 
+use App\Models\Financial;
 use App\Models\FrozenAssets;
-use App\Models\User;
 
 class FrozenAssetsObserver
 {
@@ -15,18 +15,11 @@ class FrozenAssetsObserver
      */
     public function created(FrozenAssets $frozenAssets)
     {
-        if ($frozenAssets->status == 4) {
-            $owner_object = User::find($frozenAssets->user_id);
-            $owner_object->financials()->create([
-                'financialable_type' => morphName($frozenAssets),
-                'financialable_id'   => $frozenAssets->id,
-            ]);
-        } else {
-            auth()->user()->financials()->create([
-                'financialable_type' => morphName($frozenAssets),
-                'financialable_id'   => $frozenAssets->id,
-            ]);
-        }
+        Financial::create([
+            'user_id'            => $frozenAssets->user_id,
+            'financialable_type' => morphName($frozenAssets),
+            'financialable_id'   => $frozenAssets->id,
+        ]);
     }
 
     /**

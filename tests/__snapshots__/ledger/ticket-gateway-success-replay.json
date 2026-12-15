@@ -14,7 +14,7 @@
         "coupons": [],
         "financials": [
             "buyer <- order#1",
-            "buyer <- frozen#1"
+            "organizer <- frozen#1"
         ],
         "frozen_assets": [
             {

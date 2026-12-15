@@ -1106,7 +1106,7 @@
         "GET /callback/{payment_id}": {
             "delegate": "200 q=21",
             "god": "200 q=19",
-            "guest": "500 Error KNOWN-BROKEN (not in the bug register yet) q=19",
+            "guest": "200 q=3",
             "member": "200 q=21",
             "organizer": "200 q=21",
             "restricted": "302 -> /login q=1",

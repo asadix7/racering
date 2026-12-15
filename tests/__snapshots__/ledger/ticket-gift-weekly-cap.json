@@ -17,10 +17,10 @@
         "coupons": [],
         "financials": [
             "buyer <- order#1",
-            "buyer <- frozen#1",
+            "organizer <- frozen#1",
             "buyer <- order#2",
             "buyer <- transaction#1",
-            "buyer <- frozen#2"
+            "organizer <- frozen#2"
         ],
         "frozen_assets": [
             {

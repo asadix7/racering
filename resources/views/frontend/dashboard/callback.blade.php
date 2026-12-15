@@ -1,4 +1,4 @@
-@extends('frontend.dashboard.layouts.master')
+@extends(auth()->check() ? 'frontend.dashboard.layouts.master' : 'frontend.layouts.master')
 @section('title', 'نتیجه پرداخت')
 @section('body-class', 'dl-layout dl-wide dl-full')
 @section('content')

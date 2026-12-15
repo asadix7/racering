@@ -13,7 +13,7 @@
         "financials": [
             "buyer <- order#1",
             "buyer <- transaction#1",
-            "buyer <- FrozenAssets:deleted",
+            "organizer <- FrozenAssets:deleted",
             "buyer <- transaction#2"
         ],
         "frozen_assets": [],
