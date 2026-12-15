@@ -231,3 +231,9 @@ new browser baseline; retain the strict existing threshold and every
 other screenshot. A temporary read-only workflow extracts only those
 two previously reviewed images and checks their SHA-256 before transfer.
 Remove the temporary workflow before merge and run Full again.
+
+Exact reviewed screenshot bytes have now been transferred from artifact
+16908154594 using the read-only verification run 49603902858. Both SHA-256
+checks passed; both committed Git blob SHAs match the independently downloaded
+and reviewed images. Temporary transfer workflow removed. Full CI is required
+on this final candidate; no automatic snapshot update or tolerance change.
