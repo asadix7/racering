@@ -362,7 +362,7 @@
             "guest_without_csrf_token": "NOT blocked"
         },
         "POST /callback/{payment_id}": {
-            "guest": "500 Error KNOWN-BROKEN (not in the bug register yet) q=19",
+            "guest": "200 q=3",
             "guest_without_csrf_token": "NOT blocked"
         },
         "POST /dashboard/competitionCoupon/add": {
