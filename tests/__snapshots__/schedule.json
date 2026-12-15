@@ -33,6 +33,14 @@
             "without_overlapping": false
         },
         {
+            "command": "orders:expire-pending",
+            "even_in_maintenance": false,
+            "expression": "*/10 * * * *",
+            "on_one_server": false,
+            "timezone": "Asia/Tehran",
+            "without_overlapping": true
+        },
+        {
             "command": "job App\\Jobs\\UpdateCompetitionStatusJob",
             "even_in_maintenance": false,
             "expression": "* * * * *",

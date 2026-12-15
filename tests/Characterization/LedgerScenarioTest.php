@@ -182,7 +182,8 @@ class LedgerScenarioTest extends TestCase
         $this->travel(3)->hours();
         $this->assertSame(PaymentStatuses::FAILED->value, (int) $this->lastOrder($buyer)->status);
 
-        // KB-04: current behavior is wrong: the order is failed but the 40,000 stays deducted
+        // Expired combined orders now return the wallet deduction (upstream fix for KB-04).
+        $this->assertSame(40000, (int) $buyer->fresh()->wallet);
         $this->assertLedger('ticket-combined-abandoned', ['PAY-04', 'PAY-05']);
     }
 
