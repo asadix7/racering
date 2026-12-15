@@ -8,6 +8,7 @@ use App\Models\PasswordReset;
 use App\Models\SmsToken;
 use App\Models\User;
 use App\Rules\PhoneNumber;
+use App\Rules\Filtering;
 use App\Rules\Username;
 use App\Services\OTPService;
 use Carbon\Carbon;
@@ -72,7 +73,7 @@ class RegisterController extends Controller
         $collection  = collect($data);
         $validations = [
             'email_phone' => ['required', 'string'],
-            'username'    => ['required', 'string', 'min:3', 'max:255', 'unique:users', new Username()],
+            'username'    => ['required', 'string', 'min:3', 'max:255', 'unique:users', new Username(), new Filtering()],
             'password'    => ['required', 'string', 'min:8', 'confirmed'],
         ];
         if (is_numeric($collection->get('email_phone'))) {

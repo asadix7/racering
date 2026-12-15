@@ -397,48 +397,7 @@ class CallbackController extends Controller
 
     private function refundWalletUsed($order): void
     {
-        $walletUsed = (int) ($order->wallet_used ?? 0);
-        $giftUsed   = (int) ($order->gift_withdraw ?? 0);
-        if ($walletUsed <= 0 && $giftUsed <= 0) {
-            return;
-        }
-
-        $user = $order->user();
-
-        // gift_withdraw is zeroed after the refund, so it can't be refunded twice
-        if ($giftUsed > 0) {
-            $user->updateGiftWallet($user->getGiftWallet() + $giftUsed);
-            $order->gift_withdraw = 0;
-            $order->save();
-        }
-
-        if ($walletUsed <= 0) {
-            return;
-        }
-
-        // Prevent double-refund: check this order's wallet part wasn't returned already
-        $alreadyRefunded = WalletTransaction::where('transactionable_type', morphName($order))
-            ->where('transactionable_id', $order->id)
-            ->where('type', WalletTransaction::CREDIT)
-            ->where('description', 'برگشت مبلغ کیف پول (پرداخت ترکیبی ناموفق)')
-            ->exists();
-
-        if ($alreadyRefunded) {
-            return;
-        }
-
-        $user->wallet += $walletUsed;
-        $user->save();
-
-        WalletTransaction::create([
-            'data'                 => json_encode(['walletBalance' => $user->wallet]),
-            'user_id'              => $user->id,
-            'amount'               => $walletUsed,
-            'description'          => 'برگشت مبلغ کیف پول (پرداخت ترکیبی ناموفق)',
-            'type'                 => WalletTransaction::CREDIT,
-            'transactionable_id'   => $order->id,
-            'transactionable_type' => morphName($order),
-        ]);
+        app(\App\Services\Order\OrderWalletRefund::class)->refund($order);
     }
 
 

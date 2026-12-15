@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Rules\Filtering;
 use App\Rules\Username;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -25,7 +26,7 @@ class ProfileWizardController extends Controller
     {
         $this->ensureNewUser($request->user());
         $validator = Validator::make($request->all(), [
-            'username' => ['required', 'string', 'min:3', 'max:255', new Username()],
+            'username' => ['required', 'string', 'min:3', 'max:255', new Username(), new Filtering()],
         ]);
         if ($validator->fails()) {
             return response()->json(['valid' => false, 'message' => $validator->errors()->first()]);
@@ -38,7 +39,7 @@ class ProfileWizardController extends Controller
     {
         $this->ensureNewUser($request->user());
         $data = $request->validate([
-            'username' => ['required', 'string', 'min:3', 'max:255', new Username(), 'unique:users,username,' . $request->user()->id],
+            'username' => ['required', 'string', 'min:3', 'max:255', new Username(), new Filtering(), 'unique:users,username,' . $request->user()->id],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
         $this->putData(['username' => $data['username'], 'password' => $data['password']]);
@@ -84,7 +85,7 @@ class ProfileWizardController extends Controller
         );
         $data = array_merge(session(self::DATA_KEY, []), $displayName);
         $validator = Validator::make($data, [
-            'username' => ['required', 'string', 'min:3', 'max:255', new Username(), 'unique:users,username,' . $user->id],
+            'username' => ['required', 'string', 'min:3', 'max:255', new Username(), new Filtering(), 'unique:users,username,' . $user->id],
             'password' => ['required', 'string', 'min:8'],
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['required', 'string', 'max:255'],

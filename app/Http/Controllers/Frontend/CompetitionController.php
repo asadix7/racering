@@ -261,7 +261,8 @@ class CompetitionController extends Controller
         }
         $walletBalance =    $giftWallet +$userWallet ;
         // the most gift money this user can put on a ticket of this competition
-        $usableGift = $user ? $user->usableGiftAmount($competition, PHP_INT_MAX) : 0;
+        $giftRestriction = null;
+        $usableGift = $user ? $user->usableGiftAmount($competition, PHP_INT_MAX, $giftRestriction) : 0;
 
         $rankedParticipantIds = $strategy->getRankedParticipantIds($competition);
 
@@ -275,6 +276,7 @@ class CompetitionController extends Controller
             'walletBalance'   => $walletBalance,
             'giftWallet'   => $giftWallet,
             'usableGift'   => $usableGift,
+            'giftRestriction' => $giftRestriction,
             'needsGameIdView' => $needsGameIdView,
             'needsNameView' => $needsNameView,
             'mapLat' => $mapLat,

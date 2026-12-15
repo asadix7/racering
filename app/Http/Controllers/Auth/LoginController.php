@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Models\SmsToken;
 use App\Models\User;
+use App\Rules\Filtering;
 use App\Rules\Username;
 use App\Services\OTPService;
 use App\Services\SMSService;
@@ -344,7 +345,7 @@ class LoginController extends Controller
         while (true) {
             $data['username'] = Str::lower(Str::random(10));
             $validator        = Validator::make($data, [
-                'username' => ['required', 'string', 'max:255', 'min:3', 'unique:users', new Username()],
+                'username' => ['required', 'string', 'max:255', 'min:3', 'unique:users', new Username(), new Filtering()],
             ]);
             if (!$validator->fails()) {
                 break;
