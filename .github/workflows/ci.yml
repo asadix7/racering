@@ -1,0 +1,185 @@
+name: Atorit CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'feature/**'
+      - 'fix/**'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Hosted runners are disposable. No deployment, production credentials or external
+# database connections are used. Existing test containers use an internal network.
+jobs:
+  backend:
+    name: Backend / PHPUnit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build isolated PHP image and install locked dependencies
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml build php
+          bash bin/test-deps
+          mkdir -p build/ci
+      - name: Migrate and seed isolated MySQL
+        id: seed
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - name: Run existing regression suites
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit --testsuite Surface,Unit,Feature,Characterization \
+            --exclude-group known-bug --log-junit build/ci/junit.xml
+      - name: Report known defects separately
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: |
+          # Rebuild the test database so a previous suite cannot contaminate this lane.
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+          code=0
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit --testsuite KnownBugs --group known-bug --log-junit build/ci/junit-knownbugs.xml || code=$?
+          # Existing known-bug assertions may fail. Missing reports or execution errors
+          # must not be misrepresented as a successful run.
+          test -s build/ci/junit-knownbugs.xml
+          if [ "$code" -eq 1 ]; then
+            echo "::warning::Known-bug assertions failed; review junit-knownbugs.xml"
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
+      - name: Upload backend reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: backend
+          path: |
+            build/ci/junit*.xml
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up isolated containers
+        if: always()
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
+
+  quality:
+    name: Quality / Lint and PHPStan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build isolated PHP image and install locked dependencies
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml build php
+          bash bin/test-deps
+          mkdir -p build/ci
+      - name: PHP syntax
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T --no-deps php sh -c \
+            'find app config database routes tests -name "*.php" -print0 | xargs -0 -n1 -P4 php -l' \
+            > build/ci/php-lint.log 2>&1 || { tail -n 40 build/ci/php-lint.log; exit 1; }
+      - name: Install locked static analysis dependencies
+        run: bash tests/tools/phpstan/run.sh --install
+      - name: Migrate and seed isolated MySQL
+        id: seed
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - name: PHPStan / Larastan (existing baseline)
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        env:
+          IMPACT_PROJECT: atorit-test
+        run: |
+          set -o pipefail
+          bash tests/tools/phpstan/run.sh 2>&1 | tee build/ci/phpstan.log
+      - name: Compile Blade templates
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php sh -c \
+            'mkdir -p /tmp/views && VIEW_COMPILED_PATH=/tmp/views php artisan view:cache'
+      - name: Upload quality reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: quality
+          path: |
+            build/ci/*.log
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up isolated containers
+        if: always()
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
+
+  frontend:
+    name: Frontend / Webpack and CSS impact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Production build
+        run: npm run production
+      - name: Check existing asset and CSS snapshots
+        run: node tests/tools/css-impact.mjs --out build/ci/css-impact.json
+      - name: Upload frontend reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frontend
+          path: |
+            build/ci/css-impact.json
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+
+  browser:
+    name: Browser / Playwright
+    # PRs and manual runs, plus the first push from the agreed pre-team baseline.
+    if: ${{ github.event_name != 'push' || github.event.before == '03174a863ebde52d2a8083ba212b014fc81e6de8' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build assets for the current commit
+        run: npm run production
+      - name: Build isolated PHP image and install locked dependencies
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml build php
+          bash bin/test-deps
+          mkdir -p build/ci
+      - name: Browser tests (existing runner)
+        env:
+          IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/browser
+        run: bash tests/e2e/run.sh
+      - name: Upload browser reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: browser
+          path: |
+            build/ci/browser/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Clean up browser and test containers
+        if: always()
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml -f docker-compose.e2e.yml -p atorit-e2e down --remove-orphans --volumes
