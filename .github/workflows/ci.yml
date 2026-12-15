@@ -33,10 +33,18 @@ jobs:
         id: seed
         run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
       - name: Run existing regression suites
+        id: regression
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
             vendor/bin/phpunit --testsuite Surface,Unit,Feature,Characterization \
             --exclude-group known-bug --log-junit build/ci/junit.xml
+      - name: Diagnose match deadline tests on a fresh database
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' && steps.regression.outcome == 'failure' && github.event_name == 'push' && contains(github.event.head_commit.message, '[ci baseline]') }}
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit tests/Feature/MatchDeadlineTest.php --log-junit build/ci/junit-match-deadline.xml
       - name: Report known defects separately
         if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
         run: |
@@ -46,14 +54,7 @@ jobs:
           code=0
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
             vendor/bin/phpunit --testsuite KnownBugs --group known-bug --log-junit build/ci/junit-knownbugs.xml || code=$?
-          # Existing known-bug assertions may fail. Missing reports or execution errors
-          # must not be misrepresented as a successful run.
-          test -s build/ci/junit-knownbugs.xml
-          if [ "$code" -eq 1 ]; then
-            echo "::warning::Known-bug assertions failed; review junit-knownbugs.xml"
-          elif [ "$code" -ne 0 ]; then
-            exit "$code"
-          fi
+          python3 tests/tools/ci-known-bugs.py build/ci/junit-knownbugs.xml "$code"
       - name: Upload backend reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -146,8 +147,8 @@ jobs:
 
   browser:
     name: Browser / Playwright
-    # PRs and manual runs, plus the first push from the agreed pre-team baseline.
-    if: ${{ github.event_name != 'push' || github.event.before == '03174a863ebde52d2a8083ba212b014fc81e6de8' }}
+    # PRs, manual runs, or an explicitly requested browser run on push.
+    if: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[ci browser]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -166,6 +167,13 @@ jobs:
           docker compose --env-file .env.testing -f docker-compose.test.yml build php
           bash bin/test-deps
           mkdir -p build/ci
+      - name: Prepare read-only browser container mount points
+        run: |
+          # A fresh checkout has no vendor directory. The web service mounts
+          # the source read-only, so all nested mount points must already exist.
+          mkdir -p vendor public/uploads storage
+          test ! -s .env
+          touch .env
       - name: Browser tests (existing runner)
         env:
           IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/browser

@@ -4,7 +4,7 @@
 - Working branch: `feature/trello-1-teams`
 - Baseline source: `03174a863ebde52d2a8083ba212b014fc81e6de8`
 - Date: 2026-12-15
-- Status: Phase 00 initiated; execution and baseline verification pending.
+- Status: Phase 00.1 CI stabilization; initial execution recorded; verification pending.
 
 ## Scope and engineering rules
 
@@ -39,15 +39,19 @@ and the historical Q-211 question. Competition/financial integration is subseque
 
 - Workflow: `.github/workflows/ci.yml`.
 - Pushes on main/feature/fix branches run backend, frontend and quality jobs. PRs to
-  main and manual runs also run browser tests. The first push from the recorded
-  baseline additionally runs browser tests to establish the initial baseline.
+  main and manual runs also run browser tests. A push with `[ci browser]` in the
+  head commit message explicitly runs the browser job. A push with `[ci baseline]`
+  also runs isolated match-deadline diagnostics if the main suite fails.
   Manual dispatch becomes available after the workflow exists on the default branch.
 - PHP 8.3, MySQL 8.0, existing Docker Compose internal test network and test-only
   database, Composer lock and isolated vendor volume. Node 24 (compatible with the
   locked cssnano requirement), npm lock, existing Playwright runner/image.
 - Backend: Surface, Unit, Feature, Characterization; KnownBugs is a separate reporting
-  step after a fresh seed. Known-bug assertion failures alone do not fail CI;
-  missing reports or execution errors do.
+  step after a fresh seed. Known-bug assertion failures and the exact existing
+  KB-27 missing Checkout model error are reported without failing that step.
+  Unexpected runtime errors, skipped tests, missing/invalid reports, and
+  inconsistent exit codes fail. The main regression suites remain strict.
+  See [CI baseline report](ci-baseline.md).
 - Quality: PHP lint, PHPStan/Larastan against existing baseline, Blade compilation.
 - Frontend: production build and existing CSS/asset snapshot checks.
 - Artifacts: JUnit, snapshot differences, quality and browser reports, retained
