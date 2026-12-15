@@ -100,16 +100,29 @@ class FinancialOwnershipTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->assertGuest();
 
-        $this->get(route('gateway.callback', ['payment_id' => $order->payment_id]))->assertOk();
+        $this->get(route('gateway.callback', ['payment_id' => $order->payment_id]))
+            ->assertOk()->assertSee('پرداخت با موفقیت انجام شد.');
+        $this->assertGuest();
         $this->assertSame(PaymentStatuses::CONFIRMED->value, (int) $order->fresh()->status);
         $this->assertSame(1, $competition->participants()->count());
         $asset = FrozenAssets::where('competition_id', $competition->id)->sole();
         $this->assertFinancialOwner($order, (int) $buyer->id);
         $this->assertFinancialOwner($asset, (int) $organizer->id);
 
-        $this->get(route('gateway.callback', ['payment_id' => $order->payment_id]))->assertOk();
+        $this->get(route('gateway.callback', ['payment_id' => $order->payment_id]))
+            ->assertOk()->assertSee('پرداخت ناموفق بود.');
+        $this->assertGuest();
         $this->assertSame(1, $competition->participants()->count());
         $this->assertSame(1, FrozenAssets::where('competition_id', $competition->id)->count());
         $this->assertFinancialOwner($asset, (int) $organizer->id);
     }
+
+    public function test_unknown_payment_callback_is_safe_for_guests(): void
+    {
+        $this->assertGuest();
+        $this->get(route('gateway.callback', ['payment_id' => 'unknown-payment']))
+            ->assertOk()->assertSee('پرداخت ناموفق بود.');
+        $this->assertGuest();
+    }
+
 }
