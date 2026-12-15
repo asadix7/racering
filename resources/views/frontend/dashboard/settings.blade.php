@@ -299,11 +299,16 @@
                                 <label class="acs-field">
                                     <span class="acs-field__label">ایمیل</span>
                                     <span class="acs-input">
-                                        <input class="acs-input__control acs-input__control--ltr" form="acs-verify-email" name="user_device" type="email" required value="{{ $user->email }}">
+                                        <input class="acs-input__control acs-input__control--ltr" form="acs-verify-email" name="user_device" type="email" required
+                                               value="{{ old('verification_email', $user->email) }}"
+                                               @error('verification_email') aria-invalid="true" aria-describedby="acs-email-error" @enderror>
                                     </span>
                                 </label>
                                 <button type="submit" class="acs-verify" form="acs-verify-email">دریافت تاییدیه</button>
                             </div>
+                            @error('verification_email')
+                                <p id="acs-email-error" class="acs-field__note acs-field__note--error" role="alert">{{ $message }}</p>
+                            @enderror
                         @endif
 
                         @if(is_phone_active())

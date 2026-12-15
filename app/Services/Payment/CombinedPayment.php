@@ -6,6 +6,7 @@ use App\Enums\PaymentStatuses;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Services\Order\OrderService;
+use App\Services\Order\OrderWalletRefund;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -112,28 +113,6 @@ class CombinedPayment extends BasePaymentStrategy implements PaymentStrategy
 
     private function refundWallet($order): void
     {
-        $user = $order->user();
-
-        if ($order->gift_withdraw > 0) {
-            $user->updateGiftWallet($user->getGiftWallet() + $order->gift_withdraw);
-            $order->gift_withdraw = 0;
-            $order->save();
-        }
-
-        if ($order->wallet_used <= 0) {
-            return;
-        }
-        $user->wallet += $order->wallet_used;
-        $user->save();
-
-        WalletTransaction::create([
-            'data'                 => json_encode(['walletBalance' => $user->wallet]),
-            'user_id'              => $user->id,
-            'amount'               => $order->wallet_used,
-            'description'          => 'برگشت مبلغ کیف پول (پرداخت ترکیبی ناموفق)',
-            'type'                 => WalletTransaction::CREDIT,
-            'transactionable_id'   => $order->id,
-            'transactionable_type' => morphName($order),
-        ]);
+        app(OrderWalletRefund::class)->refund($order);
     }
 }

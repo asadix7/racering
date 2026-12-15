@@ -75,6 +75,7 @@ class Kernel extends ConsoleKernel
 
         })->everyMinute();
 
+        $schedule->command('orders:expire-pending')->everyTenMinutes()->withoutOverlapping();
         $schedule->job(new UpdateCompetitionStatusJob)->everyMinute();
         $schedule->command('matches:auto-confirm')->everyMinute()->withoutOverlapping();
         $schedule->job(new SendInactiveUserNotificationJob)->daily();

@@ -70,7 +70,7 @@ class PaymentsController extends Controller
     public function ajaxMyPayments(Request $request): array
     {
         $validator = Validator::make($request->all(), [
-            'ListType'   => ['nullable', 'integer', 'in:0,1,2'],
+            'ListType'   => ['nullable', 'integer', 'in:0,1,2,3'],
             'page'   => ['nullable', 'integer', 'min:1'],
             'status' => ['nullable', 'integer', 'in:0,1,2,3'],
             'period' => ['nullable', 'integer', 'min:1', 'max:365'],

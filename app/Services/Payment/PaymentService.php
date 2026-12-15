@@ -5,6 +5,7 @@ namespace App\Services\Payment;
 use App\Models\Competition\Competition;
 use App\Models\FrozenAssets;
 use App\Models\Order;
+use App\Enums\PaymentStatuses;
 use App\Models\User;
 use App\Services\Order\BuyCompetitionTicketHandler;
 use App\Services\Order\OrderService;
@@ -37,6 +38,7 @@ class PaymentService
     ];
 
     public const PAYMENTS_PER_PAGE = 10;
+    public const GIFT_LIST_TYPE    = 3;
 
     public function __construct(
         protected OrderService $orderService
@@ -78,6 +80,10 @@ class PaymentService
 
     public function getPayments(Request $request, User $user)
     {
+        if ((int) $request->get('ListType') === self::GIFT_LIST_TYPE) {
+            return $this->getGiftPayments($request, $user);
+        }
+
         $queryObject =  $this->manageFetchingModelObject($request, $user);
 
 
@@ -108,6 +114,37 @@ class PaymentService
              }
          });*/
 
+    }
+
+    /** Gift wallet history, derived from the user's orders (the gift wallet has no ledger of its own). */
+    private function getGiftPayments(Request $request, User $user): array
+    {
+        $entries = $user->orders()
+            ->where('gift_withdraw', '>', 0)
+            ->whereIn('status', [
+                PaymentStatuses::PENDING->value,
+                PaymentStatuses::CONFIRMED->value,
+                PaymentStatuses::REFUNDED->value,
+            ])
+            ->get()
+            ->flatMap(fn (Order $order) => array_filter([
+                new GiftTransactionEntry($order, false),
+                (int) $order->status === PaymentStatuses::REFUNDED->value ? new GiftTransactionEntry($order, true) : null,
+            ]))
+            ->sortByDesc(fn (GiftTransactionEntry $entry) => $entry->occurredAt()->getTimestamp())
+            ->values();
+
+        $page    = max(1, (int) $request->get('page', 1));
+        $perPage = self::PAYMENTS_PER_PAGE;
+
+        return [
+            'payments'    => $entries->slice(($page - 1) * $perPage, $perPage)
+                ->map(fn ($entry) => $this->buildTransactionData($entry))
+                ->filter()->values()->toArray(),
+            'countAll'    => $entries->count(),
+            'currentPage' => $page,
+            'perPage'     => $perPage,
+        ];
     }
 
     private function buildTransactionData($financial)

@@ -3,7 +3,8 @@
 @section('title','پرداخت های من')
 @section('body-class','dl-layout dl-wide')
 @section('content')
-    @php($activeStatus = (int) $requestData->get('status', 0))
+    @php($isGift = $requestData->boolean('gift'))
+    @php($activeStatus = $isGift ? -1 : (int) $requestData->get('status', 0))
     <div class="ntf-card fin-card" id="fin-card">
         <div class="ntf-card__head">
             <h1 class="ntf-card__title">تراکنش ها</h1>
@@ -14,6 +15,7 @@
             <button type="button" class="ntf-switch__item {{ $activeStatus === 0 ? 'is-active' : '' }}" data-status="0" role="tab">همه</button>
             <button type="button" class="ntf-switch__item {{ $activeStatus === 1 ? 'is-active' : '' }}" data-status="1" role="tab">واریز</button>
             <button type="button" class="ntf-switch__item {{ $activeStatus === 2 ? 'is-active' : '' }}" data-status="2" role="tab">برداشت</button>
+            <button type="button" class="ntf-switch__item {{ $isGift ? 'is-active' : '' }}" data-gift="1" role="tab">هدیه</button>
         </div>
 
         <div class="fin-table-wrap"><div class="fin-table fin-table--wallet" id="fin-table"></div></div>
@@ -29,14 +31,15 @@
             var $card = $('#fin-card');
             var $table = $('#fin-table');
             var $pagination = $('#fin-pagination');
-            var data = {page: 1, ListType: 1, status: {{ $activeStatus }}};
+            var data = {page: 1, ListType: {{ $isGift ? 3 : 1 }}, status: {{ max($activeStatus, 0) }}};
 
             function head() {
+                var balanceHead = data.ListType === 3 ? 'نوع' : 'موجودی کیف پول';
                 return '<div class="fin-table__head">' +
                     '<div class="fin-cell">ردیف</div>' +
                     '<div class="fin-cell">بابت</div>' +
                     '<div class="fin-cell">مبلغ (تومان)</div>' +
-                    '<div class="fin-cell fin-optional">موجودی کیف پول</div>' +
+                    '<div class="fin-cell fin-optional">' + balanceHead + '</div>' +
                     '<div class="fin-cell fin-optional">تاریخ</div>' +
                     '</div>';
             }
@@ -49,7 +52,7 @@
                     '<div class="fin-cell fin-cell--title"><span class="fin-cell__text">' + Fin.title(item.title, link) + '</span>' +
                     (link ? '<span class="fin-cell__link">' + link + '</span>' : '') + '</div>' +
                     Fin.cell(Fin.amount(item.amount), amountClass) +
-                    Fin.cell(item.walletBalance, 'fin-optional') +
+                    Fin.cell(data.ListType === 3 ? item.type : item.walletBalance, 'fin-optional') +
                     Fin.date(item.createdAt, 'fin-optional') +
                     '</div>';
             }
@@ -89,8 +92,15 @@
                 var $btn = $(this);
                 $btn.addClass('is-active').siblings().removeClass('is-active');
                 data.page = 1;
-                data.status = $btn.data('status');
-                history.replaceState(null, '', '?status=' + data.status);
+                if ($btn.data('gift')) {
+                    data.ListType = 3;
+                    data.status = 0;
+                    history.replaceState(null, '', '?gift=1');
+                } else {
+                    data.ListType = 1;
+                    data.status = $btn.data('status');
+                    history.replaceState(null, '', '?status=' + data.status);
+                }
                 load();
             });
 
