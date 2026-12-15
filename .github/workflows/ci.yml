@@ -15,7 +15,7 @@ on:
       level:
         description: Test depth
         type: choice
-        options: [quick, standard, full]
+        options: [quick, standard, journeys, full]
         default: full
 
 permissions:
@@ -25,9 +25,9 @@ concurrency:
   group: atorit-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'interactive' }}
   cancel-in-progress: true
 
-# Quick: business suites + schema + quality + frontend. Standard adds Surface,
-# journeys and dependency audit. Nightly/full additionally run visual, crawl,
-# and KnownBugs. No production secrets or deployment.
+# Quick: business suites + schema + quality + frontend. Standard adds Surface
+# and dependency audit. Journeys is explicit opt-in (Standard + browser journeys).
+# Nightly/full run all browser projects and KnownBugs. No production deployment.
 jobs:
   backend:
     name: Backend / PHPUnit
@@ -76,7 +76,7 @@ jobs:
 
   surface:
     name: Standard / Surface
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci journeys]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -241,7 +241,7 @@ jobs:
 
   browser:
     name: Browser / Playwright
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.level == 'journeys' || inputs.level == 'full')) || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[ci journeys]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
     env:
       FULL_BROWSER: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.level == 'full') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci browser]')))) && 'true' || 'false' }}
     runs-on: ubuntu-24.04
@@ -294,7 +294,7 @@ jobs:
 
   dependency_audit:
     name: Dependency Audit / Composer and npm
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci journeys]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
