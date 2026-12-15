@@ -8,11 +8,11 @@
 
 ## Change and evidence
 
-1. Test-only candidate `80ad2edd0277c0017f02c15b36899bb04d1cfd50` on fix/match-time-identifier-red: a fixed UUID starting with a letter, exact persisted ID, forward/inverse morph relationships, and numeric league/group morph isolation. RED execution must be checked from Actions, not inferred from code.
+1. Test-only candidate `d88d87b4eb9c794fd9210a106116facb1aab2f84` (supersedes `80ad2edd` after correcting a PHP namespace syntax error) on fix/match-time-identifier-red: a fixed UUID starting with a letter, exact persisted ID, forward/inverse morph relationships, and numeric league/group morph isolation. RED execution must be checked from Actions, not inferred from code.
 2. New additive migration widens only match_time_conversations.matchable_id to VARCHAR(255) with utf8mb4_unicode_ci; old migrations are unchanged. Existing non-null definition, composite index and foreign keys are retained.
 3. Migration tests check conversion of old numeric rows (including the largest unsigned BIGINT), index preservation, safe numeric rollback and refusal of UUID/noncanonical/overflow values. Test DDL runs only on the isolated seeded test database.
 4. Schema baseline changes only the affected column type and collation; all previous behavioral assertions remain.
-5. Full CI is requested on the final candidate. Confirm actual RED/GREEN reports and all required jobs before merge; separately report KnownBugs rather than claiming they are fixed.
+5. Full CI is requested via the final commit message. Confirm actual RED/GREEN reports and all required jobs before merge; separately report KnownBugs rather than claiming they are fixed.
 
 ## Deployment and historical data
 
