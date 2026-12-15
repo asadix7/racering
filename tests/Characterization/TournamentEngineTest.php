@@ -199,7 +199,7 @@ class TournamentEngineTest extends TestCase
 
         (new UpdateCompetitionStatusJob())->handle();
 
-        // KB-13: current behavior is wrong: drafts leave the draft state, and a missing start time means finished
+        // ST-04 / KB-13: drafts and competitions without a start time retain their state.
         $this->assertMatchesSnapshot('engine/status-job', array_map(
             fn (Competition $c) => \App\Enums\CompetitionStatus::getStatusName((int) $c->fresh()->status),
             $cases
