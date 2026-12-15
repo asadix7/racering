@@ -190,3 +190,11 @@ branch. No change to main or branch protection is authorized. Validate on
 the feature branch with [ci standard]; full execution remains available via
 [ci full]. Scheduled failure notifications use GitHub's normal Actions
 settings, not an unconfigured external notification integration.
+
+## Run #5 and security dependency candidate
+
+[Standard #5](https://github.com/DenaSon/atorit/actions/runs/49596055960): backend 173/173 (schema included), journeys 16/16, quality and frontend passed. Surface 72/73 (18 page fingerprints); the dependency audit failed for Composer application and Playwright, while PHPStan and application npm passed. KnownBugs was intentionally skipped in Standard.
+
+[Security lock resolution](https://github.com/DenaSon/atorit/actions/runs/49598272155) succeeded on `15bfff8e62980fd69fe0bd8f29ca51a7b9acaa3d`: Composer resolved only Laravel 13.45.0 -> 13.46.0, npm resolved only the three Playwright packages 1.49.1 -> 1.55.1, the image manifest exists, and both resolved lockfile audits returned zero advisories. Candidate artifact ID 16908161936. The four committed manifest/lock blobs are byte-identical to that generated artifact (verified Git blob SHA). The browser runner and compose image use the same Playwright version. No other dependency versions, product code or snapshot expectations changed. Temporary resolver workflow removed after successful generation.
+
+The Quick run on the resolver commit passed but skipped Surface, browser, audit and KnownBugs; it is not acceptance of these upgraded dependencies. Run Full on the actual upgraded commit before merging. Existing page-fingerprint discrepancies and potential visual changes due to the newer Chromium require review. Main remains unchanged until acceptance.

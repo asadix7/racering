@@ -11,7 +11,7 @@
 
 cd "$(dirname "$0")/../.." || exit 1
 ROOT=$(pwd)
-IMAGE=mcr.microsoft.com/playwright:v1.49.1-jammy
+IMAGE=mcr.microsoft.com/playwright:v1.55.1-jammy
 MODULES=atorit-e2e-node-modules
 PROJECT=${IMPACT_E2E_PROJECT:-atorit-e2e}
 
@@ -33,7 +33,7 @@ compose() {
 docker volume inspect atorit-test-vendor > /dev/null 2>&1 || { echo "PHP test dependencies are missing: run bin/test-deps" >&2; exit 1; }
 
 # Playwright itself, kept in a Docker volume. This is the only step that needs the internet, once.
-if ! docker run --rm -v "$MODULES:/m:ro" "$IMAGE" grep -q '"version": "1.49.1"' /m/@playwright/test/package.json 2>/dev/null; then
+if ! docker run --rm -v "$MODULES:/m:ro" "$IMAGE" grep -q '"version": "1.55.1"' /m/@playwright/test/package.json 2>/dev/null; then
     echo "Installing Playwright into the $MODULES volume..."
     CACHE_ARGS=()
     if [ -n "${ATORIT_NPM_CACHE_DIR:-}" ]; then

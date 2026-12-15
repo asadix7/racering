@@ -60,7 +60,7 @@ services:
     networks: [testnet]
 
   playwright:
-    image: mcr.microsoft.com/playwright:v1.49.1-jammy
+    image: mcr.microsoft.com/playwright:v1.55.1-jammy
     working_dir: /e2e
     init: true
     shm_size: 1gb
