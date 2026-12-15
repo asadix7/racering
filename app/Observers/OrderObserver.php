@@ -2,6 +2,7 @@
 
 namespace App\Observers;
 
+use App\Models\Financial;
 use App\Models\Order;
 
 class OrderObserver
@@ -14,7 +15,8 @@ class OrderObserver
      */
     public function created(Order $order)
     {
-        auth()->user()->financials()->create([
+        Financial::create([
+            'user_id'            => $order->user_id,
             'financialable_type' => morphName($order),
             'financialable_id'   => $order->id,
         ]);

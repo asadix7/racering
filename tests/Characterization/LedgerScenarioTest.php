@@ -88,7 +88,7 @@ class LedgerScenarioTest extends TestCase
 
         $this->buyTicket($buyer, $competition)->assertJson(['ok' => true]);
 
-        // KB-05: current behavior is wrong: the organizer's frozen-asset row appears in the buyer's financials
+        // ST-05 / KB-05: frozen entrance money belongs to the organizer's financial history.
         $this->assertLedger('ticket-wallet', ['PAY-01', 'PAY-02', 'TRN-04']);
     }
 

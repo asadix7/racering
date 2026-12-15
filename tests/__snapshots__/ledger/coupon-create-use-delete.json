@@ -23,7 +23,7 @@
             "organizer <- FrozenAssets:deleted",
             "buyer <- order#1",
             "buyer <- transaction#1",
-            "buyer <- frozen#2",
+            "organizer <- frozen#2",
             "organizer <- transaction#2"
         ],
         "frozen_assets": [
