@@ -20,7 +20,7 @@ class AuthenticationHardeningTest extends TestCase
     {
         $paths = collect(Route::getRoutes()->getRoutes())->pluck('uri');
 
-        foreach (['ca', 'sync-route', 'test-email', 'run-schedule', 'mm', 'crq/{any?}'] as $path) {
+        foreach (['ca', 'sync-route', 'test-email', 'run-schedule', 'mm', 'crq/{any?}', 'test'] as $path) {
             $this->assertNotContains($path, $paths);
         }
     }

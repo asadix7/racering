@@ -809,6 +809,7 @@
             $.ajax({
                 url: `{{ route('api.pay') }}`,
                 type: "POST",
+                headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
                 data: {
                     amount: '0',
                     orderable_type: document.getElementById('orderable_type').value,

@@ -127,7 +127,7 @@
                                             <h4 data-value="کد پیگیری" class="table-item__top-status green">${rowItem.status.name}</h4>
 
                                             <div data-value="عملیات" class="table-item__top-action">
-                                                <a href="${rowItem.completeOrderUrl}">
+                                                <a href="#" class="completeOrder" data-url="${rowItem.completeOrderUrl}">
                                                     <span class="table-item__top-action-text">مدیریت</span>
                                                     <span class="table-item__top-action-icon icon-pen-border-square"></span>
                                                 </a>
@@ -215,10 +215,14 @@
             });
         }
 
-        $(document).on('click','.completeOrder',function(){
+        $(document).on('click','.completeOrder',function(event){
+            event.preventDefault();
+            var url = $(this).data('url');
+            if (!url || url === '-') return;
             $.ajax({
-                url: $(this).data('url'),
+                url: url,
                 type: "POST",
+                headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
                 beforeSend: function(){
                     Swal.fire({
                         title: 'انتقال به درگاه پرداخت ...',

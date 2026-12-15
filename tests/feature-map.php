@@ -155,9 +155,9 @@ return [
         'POST /dashboard/complaint/{complaint_id}' => ['MAT-04'],
 
         // Payments
-        'GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY /api/pay' => ['PAY-01'],
+        'POST /api/pay' => ['PAY-01'],
         'GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY /callback/{payment_id}' => ['PAY-03'],
-        'GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY /api/pay/{order_id}/complete' => ['PAY-05'],
+        'POST /api/pay/{order_id}/complete' => ['PAY-05'],
         'GET /dashboard/wallet' => ['PAY-06'],
         'GET /dashboard/pro' => ['PAY-07'],
         'GET /dashboard/checkout/request/{user}' => ['PAY-08'],
@@ -368,7 +368,6 @@ return [
 
         // Infrastructure and debug routes
         'GET|POST /broadcasting/auth' => ['INF-05'],
-        'GET /test' => ['INF-01'],
         'GET /_ignition/health-check' => ['INF-01'],
         'POST /_ignition/execute-solution' => ['INF-01'],
         'POST /_ignition/update-config' => ['INF-01'],

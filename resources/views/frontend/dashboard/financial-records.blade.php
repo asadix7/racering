@@ -133,6 +133,7 @@
             $.ajax({
                 url: $(this).data('url'),
                 type: 'POST',
+                headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
                 beforeSend: function () {
                     showDashToast('info', 'انتقال به درگاه پرداخت ...');
                 },
