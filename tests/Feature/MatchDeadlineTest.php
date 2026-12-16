@@ -228,6 +228,57 @@ class MatchDeadlineTest extends TestCase
         }
     }
 
+    // ── polymorphic time proposal identifiers ───────────────────
+
+    public function test_elimination_time_proposal_preserves_the_complete_uuid()
+    {
+        $match = $this->makeMatch(['id' => 'a1234567-89ab-4cde-8f01-23456789abcd']);
+        $this->assertTimeProposalIdentifierRoundTrips($match);
+    }
+
+    public function test_numeric_match_time_proposals_preserve_the_identifier_and_type()
+    {
+        $week = $this->competition->LeagueWeeks()->create(['week' => 1]);
+        $group = $this->competition->CompetitionGroups()->create([
+            'group_name' => 'Identifier test',
+            'competition_id' => $this->competition->id,
+        ]);
+        // Same numeric ID in separate tables: the morph type must isolate them.
+        $id = 987654;
+        $attributes = [
+            'id' => $id,
+            'competition_id' => $this->competition->id,
+            'host_id' => $this->match->host_id,
+            'guest_id' => $this->match->guest_id,
+        ];
+        $league = \App\Models\Competition\Leauge\LeagueMatch::forceCreate($attributes + ['league_weeks_id' => $week->id]);
+        $groupMatch = \App\Models\Competition\Grouping\GroupMatch::forceCreate($attributes + ['group_competition_id' => $group->id]);
+
+        $leagueProposal = $this->assertTimeProposalIdentifierRoundTrips($league);
+        $groupProposal = $this->assertTimeProposalIdentifierRoundTrips($groupMatch);
+
+        $this->assertSame([$leagueProposal->id], $league->matchTimeConversations()->pluck('id')->all());
+        $this->assertSame([$groupProposal->id], $groupMatch->matchTimeConversations()->pluck('id')->all());
+    }
+
+    private function assertTimeProposalIdentifierRoundTrips($match): MatchTimeConversation
+    {
+        $proposal = $match->matchTimeConversations()->create([
+            'participant_id' => $match->host_id,
+            'user_id' => $this->host->id,
+            'start_at' => now()->addHour()->toDateTimeString(),
+            'status' => 0,
+        ])->fresh();
+
+        $this->assertSame((string) $match->getKey(), (string) $proposal->matchable_id);
+        $this->assertSame($match->getMorphClass(), $proposal->matchable_type);
+        $this->assertTrue($match->matchTimeConversations()->whereKey($proposal->id)->exists());
+        $this->assertTrue($proposal->matchable?->is($match) ?? false);
+        $this->assertTrue($match->getMatchTimeConversation()->whereKey($proposal->id)->exists());
+
+        return $proposal;
+    }
+
     // ── stage deadlines ─────────────────────────────────────────
 
     public function test_each_elimination_step_has_its_own_deadline()

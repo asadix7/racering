@@ -11,6 +11,8 @@ use App\Models\Enums\CompetitionApprovalStatus;
 use App\Models\Game;
 use App\Models\Order;
 use App\Models\User;
+use App\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
@@ -246,6 +248,56 @@ class TicketPaymentSecurityTest extends TestCase
 
         $this->assertSame(1, $this->competition->participants()->count());
         $this->assertSame(100000, (int) $user->fresh()->wallet);
+    }
+
+    public function test_payment_and_tournament_actions_reject_missing_csrf_token(): void
+    {
+        $this->enableCsrfChecks();
+        $user = $this->makeUser(['wallet' => 150000]);
+        $this->actingAs($user)->withHeader('Sec-Fetch-Site', 'cross-site');
+
+        $this->pay($user, ['wallet' => 1])->assertStatus(419);
+        $this->postJson(route('competitions.single.action', $this->competition->id), [
+            'action' => 'ticket', 'wallet' => 1,
+        ])->assertStatus(419);
+        $this->postJson(route('api.pay.orders', ['order_id' => 999999]))->assertStatus(419);
+
+        $this->assertSame(150000, (int) $user->fresh()->wallet);
+        $this->assertSame(0, $this->competition->participants()->count());
+        $this->assertFalse(Order::where('user_id', $user->id)->exists());
+
+        foreach (['api.pay', 'api.pay.orders'] as $name) {
+            $this->assertSame(['POST'], Route::getRoutes()->getByName($name)->methods());
+        }
+    }
+
+    public function test_payment_and_tournament_actions_accept_valid_csrf_token(): void
+    {
+        $this->enableCsrfChecks();
+        $token = Str::random(40);
+        $user = $this->makeUser(['wallet' => 150000]);
+        $this->withSession(['_token' => $token])->withHeader('X-CSRF-TOKEN', $token);
+        $this->pay($user, ['wallet' => 1])->assertJson(['ok' => true]);
+        $this->assertSame(50000, (int) $user->fresh()->wallet);
+
+        $secondUser = $this->makeUser(['wallet' => 150000]);
+        $this->actingAs($secondUser)->withSession(['_token' => $token])
+            ->postJson(route('competitions.single.action', $this->competition->id), [
+                'action' => 'ticket', 'wallet' => 1,
+            ])->assertJson(['ok' => true]);
+
+        $this->assertSame(50000, (int) $secondUser->fresh()->wallet);
+        $this->assertSame(2, $this->competition->participants()->count());
+    }
+
+    private function enableCsrfChecks(): void
+    {
+        $this->app->bind(VerifyCsrfToken::class, fn ($app) => new class($app, $app['encrypter']) extends VerifyCsrfToken {
+            protected function runningUnitTests()
+            {
+                return false;
+            }
+        });
     }
 
     private function withoutFee(int $paid): int

@@ -10,7 +10,6 @@ use App\Models\Competition\Competition;
 use App\Models\Competition\Elimination\MatchesDeadLine;
 use App\Notifications\Channels\LogChannel;
 use App\Notifications\Match\DeadLineOfMatchesSet;
-use App\Rules\TimeStamps\AfterNow;
 use App\Rules\TimeStamps\MatchTime;
 use Carbon\Carbon;
 use Exception;
@@ -23,6 +22,8 @@ class SetTimeCompetitionCommand implements Command
     public const SetEndTimeForMatches         = "set-time-grouping";
     public const ThisTimeForMatch             = "1";
     public const THisTimeForDeadLineOFMatches = "2";
+    // The stage deadline picker starts one hour ahead; allow some slack for the time spent in the popup
+    public const MinMinutesBeforeDeadline     = 30;
     /**
      * @var mixed
      */
@@ -65,7 +66,11 @@ class SetTimeCompetitionCommand implements Command
     {
         $validator = Validator::make($this->request->all(), [
             'match_id' => ['required', 'string'],
-            'start_at' => ['required', 'integer', new MatchTime($competition), new AfterNow()],
+            'start_at' => ['required', 'integer', new MatchTime($competition), function ($attribute, $value, $fail) {
+                if (Carbon::now()->diffInMinutes(Carbon::createFromTimestamp((int) $value, date_default_timezone_get()), false) < self::MinMinutesBeforeDeadline) {
+                    $fail('زمان پایان مرحله باید حداقل ' . self::MinMinutesBeforeDeadline . ' دقیقه بعد از زمان حال باشد');
+                }
+            }],
         ]);
         if ($validator->fails()) {
             throw new Exception($validator->errors()->first());

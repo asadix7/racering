@@ -295,11 +295,11 @@
         },
         "POST /api/pay": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fpay q=0",
-            "guest_without_csrf_token": "NOT blocked"
+            "guest_without_csrf_token": "blocked (419)"
         },
         "POST /api/pay/{order_id}/complete": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fpay%2F999999%2Fcomplete q=0",
-            "guest_without_csrf_token": "NOT blocked"
+            "guest_without_csrf_token": "blocked (419)"
         },
         "POST /api/provinces": {
             "guest": "200 q=0",
@@ -362,7 +362,7 @@
             "guest_without_csrf_token": "NOT blocked"
         },
         "POST /callback/{payment_id}": {
-            "guest": "500 Error KNOWN-BROKEN (not in the bug register yet) q=19",
+            "guest": "200 q=3",
             "guest_without_csrf_token": "NOT blocked"
         },
         "POST /dashboard/competitionCoupon/add": {
@@ -579,7 +579,7 @@
         },
         "POST /t/AT{id}/action": {
             "guest": "200 q=1",
-            "guest_without_csrf_token": "NOT blocked"
+            "guest_without_csrf_token": "blocked (419)"
         },
         "POST /t/AT{id}/platform-id-check": {
             "guest": "200 q=1",

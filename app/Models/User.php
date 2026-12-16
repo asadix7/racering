@@ -1207,6 +1207,7 @@ class User extends Authenticatable implements JWTSubject
     {
         $max = 200000;
         $gift_withdraw = $this->orders()->where('driver','wallet')
+            ->where('status', PaymentStatuses::CONFIRMED->value) // pending, failed and refunded orders don't use the cap
             ->whereBetween('created_at', [Carbon::now()->subDays(7), Carbon::now()])
             ->sum('gift_withdraw');
         return $max - $gift_withdraw;
@@ -1218,9 +1219,10 @@ class User extends Authenticatable implements JWTSubject
      * competition's capacity may use the gift wallet, weekly cap per user.
      * The join modal, the payment strategy choice and both wallet payments all rely on this.
      */
-    public function usableGiftAmount($orderable, int $total): int
+    public function usableGiftAmount($orderable, int $total, ?string &$restriction = null): int
     {
-        if (!$orderable instanceof Competition) {
+        $restriction = null;
+        if (!$orderable instanceof Competition || $total <= 0) {
             return 0;
         }
 
@@ -1229,11 +1231,17 @@ class User extends Authenticatable implements JWTSubject
             return 0;
         }
 
-        if ($orderable->orders()->where('gift_withdraw', '!=', 0)->count() + 1 > (30 * $orderable->capacity / 100)) {
+        if ($orderable->orders()->where('gift_withdraw', '!=', 0)->where('orders.status', PaymentStatuses::CONFIRMED->value)->count() + 1 > (30 * $orderable->capacity / 100)) {
+            $restriction = 'capacity';
             return 0;
         }
 
-        return max(0, min($giftBalance, (int) $this->amountPayFromGiftWallet(), $total));
+        $remainingWeekly = max(0, (int) $this->amountPayFromGiftWallet());
+        if ($remainingWeekly < min($giftBalance, $total)) {
+            $restriction = 'weekly_limit';
+        }
+
+        return min($giftBalance, $remainingWeekly, $total);
     }
     public function amountPayFromWallet()
     {
@@ -1245,7 +1253,7 @@ class User extends Authenticatable implements JWTSubject
         // wallet part of combined (wallet + gateway) orders
         $wallet += $this->orders()->where('status', PaymentStatuses::CONFIRMED->value)
             ->whereBetween('created_at', [Carbon::now()->subDays(7), Carbon::now()])
-            ->sum('wallet_share');
+            ->sum('wallet_used');
         return $max - ($wallet - $gift);
 
 

@@ -871,28 +871,6 @@
             "staff_none": "500 RouteNotFoundException KNOWN-BROKEN (not in the bug register yet) q=5",
             "verified": "500 RouteNotFoundException KNOWN-BROKEN (not in the bug register yet) q=5"
         },
-        "GET /api/pay": {
-            "delegate": "404 q=1",
-            "god": "404 q=1",
-            "guest": "404 q=1",
-            "member": "404 q=1",
-            "organizer": "404 q=1",
-            "restricted": "404 q=1",
-            "staff": "404 q=1",
-            "staff_none": "404 q=1",
-            "verified": "404 q=1"
-        },
-        "GET /api/pay/{order_id}/complete": {
-            "delegate": "200 q=3",
-            "god": "200 q=3",
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fapi%2Fpay%2F999999%2Fcomplete q=0",
-            "member": "200 q=3",
-            "organizer": "200 q=3",
-            "restricted": "302 -> /login q=1",
-            "staff": "200 q=3",
-            "staff_none": "200 q=3",
-            "verified": "200 q=3"
-        },
         "GET /api/provinces": {
             "delegate": "200 q=0",
             "god": "200 q=0",
@@ -1128,7 +1106,7 @@
         "GET /callback/{payment_id}": {
             "delegate": "200 q=21",
             "god": "200 q=19",
-            "guest": "500 Error KNOWN-BROKEN (not in the bug register yet) q=19",
+            "guest": "200 q=3",
             "member": "200 q=21",
             "organizer": "200 q=21",
             "restricted": "302 -> /login q=1",
@@ -2584,7 +2562,6 @@
             "staff_none": "200 q=9",
             "verified": "200 q=9"
         },
-        "GET /test": "EXCLUDED: writes users.rank (KB-03)",
         "GET /tournament/{unique_id}/participate": {
             "delegate": "500 BadMethodCallException KNOWN-BROKEN KB-19 q=2",
             "god": "500 BadMethodCallException KNOWN-BROKEN KB-19 q=2",

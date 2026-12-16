@@ -88,7 +88,7 @@ class LedgerScenarioTest extends TestCase
 
         $this->buyTicket($buyer, $competition)->assertJson(['ok' => true]);
 
-        // KB-05: current behavior is wrong: the organizer's frozen-asset row appears in the buyer's financials
+        // ST-05 / KB-05: frozen entrance money belongs to the organizer's financial history.
         $this->assertLedger('ticket-wallet', ['PAY-01', 'PAY-02', 'TRN-04']);
     }
 
@@ -182,7 +182,8 @@ class LedgerScenarioTest extends TestCase
         $this->travel(3)->hours();
         $this->assertSame(PaymentStatuses::FAILED->value, (int) $this->lastOrder($buyer)->status);
 
-        // KB-04: current behavior is wrong: the order is failed but the 40,000 stays deducted
+        // Expired combined orders now return the wallet deduction (upstream fix for KB-04).
+        $this->assertSame(40000, (int) $buyer->fresh()->wallet);
         $this->assertLedger('ticket-combined-abandoned', ['PAY-04', 'PAY-05']);
     }
 

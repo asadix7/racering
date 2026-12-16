@@ -141,6 +141,8 @@
             const $p = $(popup);
             $p.find('#timePicker').pDatepicker({
                 inline: true,
+                // no preselected value: an untouched picker must not submit the current moment
+                initialValue: false,
                 calendarType: 'persian',
                 toolbox: {calendarSwitch: {enabled: true}},
                 navigator: {scroll: {enabled: false}},

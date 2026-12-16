@@ -172,7 +172,7 @@ private User $user;
             $this->user->username !== $request->username
         ) {
             $wantChangeUserName = true;
-            $validations['username'] = ['required','min:3','max:64','unique:users', new Username()];
+            $validations['username'] = ['required','min:3','max:64','unique:users', new Username(), new Filtering()];
         }
 
         $validator = Validator::make($request->all(), $validations);

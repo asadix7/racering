@@ -1743,12 +1743,23 @@
                         <label class="join-wallet-label" for="walletPayCheck">پرداخت از کیف پول</label>
                     </div>
                     <div id="joinWalletBalance" class="join-wallet-balance {{ ($walletBalance >= $competition->price()) ? 'join-wallet-balance--ok' : 'join-wallet-balance--low' }}">
-                        <span class="join-wallet-balance-label">موجودی:</span>
+                        <span class="join-wallet-balance-label">موجودی کل:</span>
                         <span class="join-wallet-balance-amount">{{ number_format($walletBalance) }}</span>
                         <span class="join-wallet-balance-currency">تومان</span>
                     </div>
                 </div>
                 <div id="joinWalletSplit" class="join-wallet-split" style="display:none;"></div>
+                @if($giftRestriction)
+                    <div id="joinGiftRestriction" class="join-wallet-split" hidden>
+                        @if($giftRestriction === 'capacity')
+                            به‌دلیل سقف ۳۰٪ ظرفیت مسابقه، برای این بلیت نمی‌توانید از کیف پول هدیه استفاده کنید.
+                        @elseif($usableGift > 0)
+                            از سهمیه هفت‌روزه کیف پول هدیه شما فقط {{ number_format($usableGift) }} تومان باقی مانده است.
+                        @else
+                            سهمیه هفت‌روزه کیف پول هدیه شما تمام شده است.
+                        @endif
+                    </div>
+                @endif
 
                 {{-- Discount Code --}}
                 <div class="join-discount-area">
@@ -2498,7 +2509,6 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     const basePrice     = {{ (int) $competition->price() }};
     const quotaPrices   = @json($quotaPrices);     // price of each extra جایگاه, in order
     const ownedTickets  = {{ (int) $competition->checkRetries() }};
-    const walletBalance = {{ (int) $walletBalance }};
     const userWallet    = {{ (int) $userWallet }};      // main wallet only
     const usableGift    = {{ (int) ($usableGift ?? 0) }};      // gift money allowed on this competition
     const hasQuota      = quotaPrices.length > 0;
@@ -2575,7 +2585,12 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
         const fromGift = Math.min(usableGift, total);
         const fromWallet = Math.min(userWallet, total - fromGift);
         const online = total - fromGift - fromWallet;
-        const combined = document.getElementById('walletPayCheck').checked && online > 0 && fromGift + fromWallet > 0;
+        const check = document.getElementById('walletPayCheck');
+        const restriction = document.getElementById('joinGiftRestriction');
+        if (restriction) {
+            restriction.hidden = total <= usableGift || (!check.checked && !check.disabled);
+        }
+        const combined = check.checked && online > 0 && fromGift + fromWallet > 0;
         split.style.display = combined ? '' : 'none';
         if (combined) {
             const parts = [];

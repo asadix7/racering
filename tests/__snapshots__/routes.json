@@ -430,14 +430,6 @@
             "uri": "dev-login/{id}"
         },
         {
-            "action": "Closure in routes/web.php",
-            "method": "GET",
-            "middleware": [
-                "web"
-            ],
-            "uri": "test"
-        },
-        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@VerifyToken",
             "method": "GET",
             "middleware": [
@@ -1150,7 +1142,7 @@
         },
         {
             "action": "App\\Http\\Controllers\\api\\WalletController@pay",
-            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "method": "POST",
             "middleware": [
                 "web",
                 "auth"
@@ -1160,7 +1152,7 @@
         },
         {
             "action": "App\\Http\\Controllers\\api\\WalletController@rePayAction",
-            "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
+            "method": "POST",
             "middleware": [
                 "web",
                 "auth"

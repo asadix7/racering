@@ -4540,11 +4540,11 @@
                     "type": "bigint unsigned"
                 },
                 "matchable_id": {
-                    "collation": null,
+                    "collation": "utf8mb4_unicode_ci",
                     "default": null,
                     "extra": "",
                     "nullable": false,
-                    "type": "bigint unsigned"
+                    "type": "varchar(255)"
                 },
                 "matchable_type": {
                     "collation": "utf8mb4_unicode_ci",
@@ -5073,11 +5073,11 @@
                     "type": "text"
                 },
                 "reply_id": {
-                    "collation": null,
+                    "collation": "utf8mb4_unicode_ci",
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "bigint unsigned"
+                    "type": "varchar(36)"
                 },
                 "seen": {
                     "collation": null,

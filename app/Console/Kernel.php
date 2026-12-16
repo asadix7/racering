@@ -31,15 +31,6 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
 
-        $latestMigrations = [
-            'database/migrations/2026_11_12_000001_make_fake_matches_scores_nullable.php',
-            'database/migrations/2026_11_13_000001_add_start_at_update_count_column_to_competitions_table.php',
-            'database/migrations/2026_11_14_000001_add_permissions_to_competition_admins_table.php',
-            'database/migrations/2026_11_14_000002_move_chat_media_to_private_disk.php',
-        ];
-        $pathOptions = implode(' ', array_map(fn($path) => '--path=' . $path, $latestMigrations));
-        $schedule->command("migrate --force {$pathOptions}")->everyMinute()->withoutOverlapping();
-
         $schedule->command('sitemap:generate --ping')->everyMinute()->withoutOverlapping();
 
         $schedule->call(function () {
@@ -75,6 +66,7 @@ class Kernel extends ConsoleKernel
 
         })->everyMinute();
 
+        $schedule->command('orders:expire-pending')->everyTenMinutes()->withoutOverlapping();
         $schedule->job(new UpdateCompetitionStatusJob)->everyMinute();
         $schedule->command('matches:auto-confirm')->everyMinute()->withoutOverlapping();
         $schedule->job(new SendInactiveUserNotificationJob)->daily();

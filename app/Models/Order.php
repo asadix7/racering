@@ -100,6 +100,11 @@ class Order extends Model implements FinancialableInterface
             if ($status != $this->attributes['status']) {
                 $this->status = $status;
                 $this->save();
+
+                // the wallet money a combined payment took up front goes back with the expiry
+                if ($status == PaymentStatuses::FAILED->value) {
+                    app(\App\Services\Order\OrderWalletRefund::class)->refund($this);
+                }
             }
         }
 

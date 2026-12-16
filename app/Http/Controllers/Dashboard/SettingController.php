@@ -18,6 +18,8 @@ use Illuminate\Validation\Rule;
 use App\Services\OTPService;
 use Carbon\Carbon;
 use Exception;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -210,7 +212,7 @@ class SettingController extends Controller
             if (is_null($this->user->username) || $newUsername !== $this->user->username)
             {
                 $wantChangeUserName = true;
-                $validations['username'] = ['required', 'string', 'max:64', 'min:3', Rule::unique('users', 'username')->ignore($this->user->id), new Username()];
+                $validations['username'] = ['required', 'string', 'max:64', 'min:3', Rule::unique('users', 'username')->ignore($this->user->id), new Username(), new Filtering()];
             }
         }
 
@@ -741,42 +743,35 @@ class SettingController extends Controller
 
     public function verifyData(Request $request, OTPService $OTPService, SmsToken $Sms_Model)
     {
-        $validations['user_device'] = ['required'];
-        $username                   = $request->get('user_device');
-        $is_mobile                  = false;
+        $username = $request->input('user_device');
+        $looksLikeEmail = filter_var($username, FILTER_VALIDATE_EMAIL);
+        $deviceType = $request->input('device_type');
+        $is_mobile = $deviceType !== 'email' && !$looksLikeEmail;
 
-        if ($request->get('device_type') === 'phone' && filter_var($username, FILTER_VALIDATE_EMAIL)) {
+        if ($deviceType === 'phone' && $looksLikeEmail) {
             return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "شماره همراه وارد شده صحیح نمیباشد"]);
         }
-        if ($request->get('device_type') === 'email' && !filter_var($username, FILTER_VALIDATE_EMAIL)) {
-            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "ایمیل وارد شده صحیح نمیباشد"]);
-        }
 
-        if (!filter_var($username, FILTER_VALIDATE_EMAIL)) {
-            $OTPService->setDeviceType($OTPService::device_type_email);
-            $is_mobile                  = true;
-            $validations['user_device'] = ['required', 'string', 'max:16', 'min:11', new PhoneNumber()];
+        if ($is_mobile) {
+            $validator = Validator::make($request->all(), [
+                'user_device' => ['required', 'string', 'max:16', 'min:11', new PhoneNumber()],
+            ]);
+            if ($validator->fails()) {
+                return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "مقدار وارد شده صحیح نمیباشد"]);
+            }
+            if (User::whereKeyNot($this->user->id)->where('phone', $username)->exists()) {
+                return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "این شماره همراه قبلا ثبت شده است"]);
+            }
         } else {
-            $OTPService->setDeviceType($OTPService::device_type_email);
-            $validations['user_device'] = ['required'];
-            $is_mobile                  = false;
+            if (!$looksLikeEmail) {
+                return $this->emailVerificationError(is_string($username) ? $username : '', 'ایمیل وارد شده صحیح نمیباشد');
+            }
+            if (User::withTrashed()->whereKeyNot($this->user->id)->where('email', $username)->exists()) {
+                return $this->emailVerificationError($username);
+            }
         }
 
-        //Validation
-        $validator = Validator::make($request->all(), $validations);
-
-        if ($validator->fails()) {
-            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => "مقدار وارد شده صحیح نمیباشد"]);
-        }
-
-        $taken = User::query()
-            ->where('id', '!=', $this->user->id)
-            ->where($is_mobile ? 'phone' : 'email', $username)
-            ->exists();
-        if ($taken) {
-            return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['error' => $is_mobile ? "این شماره همراه قبلا ثبت شده است" : "این ایمیل قبلا ثبت شده است"]);
-        }
-
+        $OTPService->setDeviceType($OTPService::device_type_email);
         $token = $OTPService->create_token()->getToken();
 
 
@@ -881,7 +876,18 @@ class SettingController extends Controller
             $this->user->phone             = '0' . ltrim((string) $receiver_item, '0');
             $this->user->phone_verified_at = Carbon::now();
         }
-        $this->user->save();
+        try {
+            $this->user->save();
+        } catch (UniqueConstraintViolationException $e) {
+            // Another account can claim the address after the verification email was sent.
+            if ($deviceType !== 'email' || !Str::contains($e->errorInfo[2] ?? '', ['users_email_unique', 'UNIQUE constraint failed: users.email'])) {
+                throw $e;
+            }
+
+            $this->user->refresh();
+            $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
+            return $this->emailVerificationError($receiver_item);
+        }
         $active_token_row->delete();
         $request->session()->forget(OTPService::OTP_TOKEN_SESSION_NAME);
 
@@ -889,6 +895,13 @@ class SettingController extends Controller
         $request->session()->flash('settings_verified', $message);
 
         return redirect()->route('dashboard.settings', ['tab' => 'authentication'])->with(['success' => $message]);
+    }
+
+    private function emailVerificationError(string $email, string $message = 'این ایمیل قبلا ثبت شده است'): RedirectResponse
+    {
+        return redirect()->route('dashboard.settings', ['tab' => 'authentication'])
+            ->withErrors(['verification_email' => $message])
+            ->withInput(['verification_email' => $email]);
     }
 
     public function games()

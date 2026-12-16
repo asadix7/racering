@@ -15,8 +15,8 @@ on:
       level:
         description: Test depth
         type: choice
-        options: [quick, standard, full]
-        default: full
+        options: [targeted, quick, standard, journeys, full]
+        default: targeted
 
 permissions:
   contents: read
@@ -25,12 +25,40 @@ concurrency:
   group: atorit-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'interactive' }}
   cancel-in-progress: true
 
-# Quick: business suites + schema + quality + frontend. Standard adds Surface,
-# journeys and dependency audit. Nightly/full additionally run visual, crawl,
-# and KnownBugs. No production secrets or deployment.
+# Push/PR: select affected domains. Explicit modes and nightly retain broad checks.
+# No production deployment.
 jobs:
+  plan:
+    name: Select affected tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      plan: ${{ steps.select.outputs.plan }}
+      backend: ${{ steps.select.outputs.backend }}
+      surface: ${{ steps.select.outputs.surface }}
+      schema: ${{ steps.select.outputs.schema }}
+      quality: ${{ steps.select.outputs.quality }}
+      frontend: ${{ steps.select.outputs.frontend }}
+      audit: ${{ steps.select.outputs.audit }}
+      browser: ${{ steps.select.outputs.browser }}
+      blade: ${{ steps.select.outputs.blade }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Test selection rules
+        run: python3 tests/tools/ci-select.py self-test
+      - name: Determine selected test suites
+        id: select
+        run: python3 tests/tools/ci-select.py plan
+
   backend:
     name: Backend / PHPUnit
+    needs: plan
+    if: ${{ needs.plan.outputs.backend == 'true' }}
+    env:
+      CI_PLAN: ${{ needs.plan.outputs.plan }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -41,20 +69,10 @@ jobs:
         id: php_setup
         with:
           save-image-cache: 'true'
-      - name: Run business suites with independent fresh databases
-        run: |
-          set -o pipefail
-          result=0
-          for suite in Unit Feature Characterization; do
-            docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-              php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-            docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-              vendor/bin/phpunit --testsuite "$suite" --exclude-group known-bug \
-              --log-junit "build/ci/junit-$suite.xml" || result=1
-          done
-          exit "$result"
+      - name: Run selected business suites with independent fresh databases
+        run: python3 tests/tools/ci-select.py backend
       - name: Verify database schema on a fresh database
-        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.schema == 'true' }}
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
             php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
@@ -75,8 +93,11 @@ jobs:
         run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
 
   surface:
-    name: Standard / Surface
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    name: Surface / Selected contracts
+    needs: plan
+    if: ${{ needs.plan.outputs.surface == 'true' }}
+    env:
+      CI_PLAN: ${{ needs.plan.outputs.plan }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
@@ -89,10 +110,13 @@ jobs:
       - name: Migrate and seed isolated MySQL
         id: seed
         run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-      - name: Run Surface regression contracts
+      - name: Run selected Surface regression contracts
+        run: python3 tests/tools/ci-select.py surface
+      - name: Compile Blade templates for view changes
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' && needs.plan.outputs.blade == 'true' }}
         run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            vendor/bin/phpunit --testsuite Surface --exclude-group known-bug --log-junit build/ci/junit-Surface.xml
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php sh -c \
+            'mkdir -p /tmp/views && VIEW_COMPILED_PATH=/tmp/views php artisan view:cache'
       - name: Summarize remaining snapshot differences
         if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
         run: |
@@ -131,7 +155,8 @@ jobs:
 
   known_bugs:
     name: Nightly / KnownBugs
-    if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.level == 'full') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    needs: plan
+    if: ${{ needs.plan.outputs.browser == 'full' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -167,6 +192,8 @@ jobs:
 
   quality:
     name: Quality / Lint and PHPStan
+    needs: plan
+    if: ${{ needs.plan.outputs.quality == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -213,6 +240,8 @@ jobs:
 
   frontend:
     name: Frontend / Webpack and CSS impact
+    needs: plan
+    if: ${{ needs.plan.outputs.frontend == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -241,9 +270,10 @@ jobs:
 
   browser:
     name: Browser / Playwright
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    needs: plan
+    if: ${{ needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full' }}
     env:
-      FULL_BROWSER: ${{ (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.level == 'full') || (github.event_name == 'push' && (contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci browser]')))) && 'true' || 'false' }}
+      FULL_BROWSER: ${{ needs.plan.outputs.browser == 'full' && 'true' || 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -294,7 +324,8 @@ jobs:
 
   dependency_audit:
     name: Dependency Audit / Composer and npm
-    if: ${{ github.event_name == 'schedule' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.level != 'quick') || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || contains(github.event.head_commit.message, '[ci standard]') || contains(github.event.head_commit.message, '[ci full]') || contains(github.event.head_commit.message, '[ci baseline]') || contains(github.event.head_commit.message, '[ci browser]'))) }}
+    needs: plan
+    if: ${{ needs.plan.outputs.audit == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
