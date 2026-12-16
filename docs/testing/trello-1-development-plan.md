@@ -1,93 +1,82 @@
-# Trello #1 — Teams and team competitions
+# Trello #1 — برنامه اجرایی توسعه ماژول تیم‌ها (نسخه ۴)
 
-- Card: https://trello.com/c/BWlURb0z
-- Working branch: `feature/trello-1-teams`
-- Baseline source: `03174a863ebde52d2a8083ba212b014fc81e6de8`
-- Date: 2026-12-15
-- Status: Phase 00.6 exact reviewed snapshot reconciliation; final Full verification pending.
+- کارت: https://trello.com/c/BWlURb0z
+- شاخه: `feature/trello-1-teams`؛ مخزن خصوصی فورک DenaSon/atorit.
+- تاریخ بازبینی: 2026-12-16.
+- خط مبنای هدف: `c1740c59600b5490427773839f408b01146e2b43`، پس از ادغام تثبیت زیرساخت و سیاست CI انتخابی (PR #9).
+- نیازمندی‌ها و پذیرش: [TM-R01–15 و TM-AC01–15، تصمیم‌های Q13–23](trello-1-requirements-reconciliation.md).
+- راهنمای اجرای مرحله‌به‌مرحله، وابستگی‌ها، قراردادهای داده و سناریوهای تست: [چک‌لیست پیاده‌سازی](trello-1-implementation-checklist.md)؛ مرجع ترتیب اجرایی زیرمرحله‌ها.
+- وضعیت: در حال برنامه‌ریزی؛ همه پاسخ‌های Q01–23 و پنج نکته تکمیلی کارفرما در 2026-12-16 ثبت شده‌اند؛ اختلاف‌های محدود و تصمیم‌های اجرایی در بند ۲.۲ سند reconciliation. برنامه اجرایی نسخه ۴؛ همگام‌سازی 00.10 انجام شد و تصمیم معماری اولیه ثبت شد؛ تأیید CI شاخه پیش از 01.1. هیچ کد محصولی در این مرحله تغییر نمی‌کند. نسخه‌های قبلی سند و شواهد اولیه در تاریخچه Git محفوظ‌اند.
 
-## Scope and engineering rules
+## ۱. اصول مهندسی
 
-Continue the existing Atorit application, not the paused rewrite. Preserve Laravel 13,
-Blade/Bootstrap/jQuery/SCSS and the existing Webpack build, the two existing panels,
-the Options model, and existing site ACL. Use native Laravel policies for team-scoped
-permissions. Do not introduce packages or alter unrelated product behavior.
-Use risk-based TDD, with real RED/GREEN evidence for business logic and financial
-operations, and concurrent implementation/testing for presentation and schema work.
-All work is reviewed on the task branch before a PR; no deployment or changes to main
-are part of Phase 00.
+توسعه افزایشی روی Atorit فعلی (Laravel 13، PHP 8.3، Blade/Bootstrap/jQuery/SCSS و Webpack)، نه Rewrite. از ACL مدیریت، مدل Game و موتور مسابقات موجود استفاده شود. ماژول تیم‌ها مرز مستقل دارد؛ کنترلرهای نازک، FormRequest برای ورودی، Policy برای مجوز، مدل‌های Eloquent و اکشن/سرویس کوچک برای عملیات تجاری. تصمیم‌های چندمرحله‌ای در transaction و کنترل همزمانی فقط برای invariantهای جدید تیم‌ها. از repository عمومی، event bus جدید، پکیج اضافی، تغییر معماری سراسری و تغییر استک UI خودداری شود.
 
-## Pre-answer phases
+- نام‌گذاری و ساختار پوشه‌ها مطابق قرارداد واقعی کد؛ نمونه پیشنهادی `App\Models\Team`، `App\Services\Team`، `App\Policies\TeamPolicy`. فقط کلاس لازم ساخته شود؛ طراحی نهایی پس از بررسی مسیر مربوط.
+- مجوز در سرور، مستقل از مخفی‌بودن دکمه؛ actor با مالک واقعی داده اشتباه نشود.
+- مهاجرت افزایشی؛ FK/index و نوع شناسه سازگار با داده موجود؛ rollback فقط در محدوده امن، بدون حذف تاریخچه واقعی. بدون اجرای migration روی تولید.
+- هیچ تیم/عضویت/پرداخت نیمه‌کاره در محیط کاربر فعال نشود. انتشار مرحله‌ای ابتدا در محیط آزمایش و بعد از پذیرش؛ اگر نیاز شد از Options برای پرچم فعال‌سازی استفاده شود، نه زیرساخت جدید.
+- تست‌ها همراه هر برش عمودی؛ RED/GREEN برای منطق تجاری حساس، نه فقط snapshot. تغییر snapshot فقط با بررسی اختلاف واقعی و بدون تضعیف assertion.
 
-| Phase | Deliverable | Acceptance |
-|---|---|---|
-| 00 | Isolated CI, execution baseline, task plan | Workflow committed; actual job outcomes recorded; pre-existing failures classified; no production access |
-| 01 | Confirmed-only team schema, models, relations, factories | Fresh migration and rollback checks; integrity tests; no assumptions about game cardinality or unconfirmed limits |
-| 02 | Basic team management and access policy | Authorized operations succeed; unauthorized requests fail; no unapproved creation fee/limits exposed |
-| 03 | Invitation/request states and membership foundation | Valid transitions and duplicate/concurrent request protection; defer policy-dependent actions |
-| 04 | Existing dashboard/public team UI foundation | Existing layouts and assets reused; routes, forms and authorization tested; no incomplete public features enabled |
-| 05 | Admin team listing and review | Existing ACL integration and regression tests; review of all changes |
+## ۲. نقشه توسعه و معیار خروج
 
-Do not finalize any schema or enable a user-facing operation that depends on a pending
-business decision. Game association cardinality, team ownership/membership limits,
-creation cost, admission rules, captain permissions, ownership transfer, dissolution,
-tournament roster and eligibility, payments/refunds/prizes/ranking, and team post
-permissions remain open until the customer answers. Track replies against Trello #1
-and the historical Q-211 question. Competition/financial integration is subsequent work.
+| مرحله | خروجی قابل تحویل | معیار خروج / پیش‌شرط |
+| --- | --- | --- |
+| 00.10 | آماده‌سازی شاخه | CI پایه، ادغام main در شاخه تسک بدون force، حفظ دو سند؛ اختلاف محصول صفر؛ بررسی جدول clans و نقاط ورود بازی/مسابقه/ACL. |
+| 01.1 | فعال‌سازی رقابت تیمی برای بازی | فقط مدیر مجاز؛ ایجاد/ویرایش و اعتبارسنجی، پیش‌فرض پیشنهادی false برای بازی‌های قبلی، ذخیره تنظیم و حفظ رفتار فعلی. هیچ تیمی هنوز ساخته نشود. |
+| 01.2 | هویت تیم و رابطه با بازی | تصمیم درباره clans در برابر جدول جدید؛ شناسه سازگار، نام/شناسه عمومی، یک بازی، مالکیت مستقل از عضویت، migration/model/factory و تست یکپارچگی؛ بدون گردش مالی. |
+| 01.3 | چارچوب مجوز و تاریخچه | Policy تیم‌محور؛ نقش مالک/کاپیتان/عضو/مدیر و مدیریت پایه غیرپرو؛ منع پیش‌فرض و تست جداسازی تیم‌ها؛ تاریخچه مستقل. |
+| 01.4 | بازبینی فنی پایه | تست schema، برگشت امن مهاجرت خالی، مجوز، CI؛ هیچ عملیات عمومی نیمه‌کاره. |
+| 02.1 | ساخت و ویرایش تیم | حداقل یک عضو، سقف پیش‌فرض ۶ ایجاد در هر بازی، ظرفیت پیش‌فرض ۳۲ قابل تنظیم؛ مالک غیرعضو مجاز؛ قاعده اولیه Pro-only تا تطبیق Q18؛ تعیین عضو اول و شمارش سقف، تست همزمانی. |
+| 02.2 | مدیریت مالک و کاپیتان‌ها | یک مالک مستقل از عضویت؛ حداکثر ۳ کاپیتان اولویت‌دار؛ ماتریس اختیارات؛ حفظ مدیریت ضروری پس از انقضای پرو؛ انتقال در 03.3. |
+| 03.1 | دعوت، درخواست، عضویت آزاد | یک عضویت فعال در هر بازی، ظرفیت قابل تنظیم، شرایط واجد صلاحیت، پذیرش اتمیک؛ تاریخچه؛ عضویت پولی پس از 07.2. |
+| 03.2 | خروج/اخراج/تغییر تیم | قفل انتقال بازیکن رسمی ترکیب فعال مستقل از عضویت، حتی بعد خروج/اخراج/انقضا؛ آزادسازی با پایان یا تعیین تکلیف قانونی نهایی؛ OTP تغییر تیم طبق Q03؛ اتصال واقعی به 06.2/06.3 و تست یکپارچه. |
+| 03.3 | انتقال مالکیت و انحلال | انتقال به عضو موجود، OTP جداگانه هر دو طرف، رد/انقضا بدون تغییر، ثبت تاریخچه؛ مالک جدید تابع اشتراک خود؛ انحلال مالک/مدیر در شرایط خاص، بدون حذف فیزیکی و ممنوع با تعهد/مانده تعیین‌تکلیف‌نشده؛ تکمیل اتصال مالی در 07.2. |
+| 04 | رابط کاربری تیم‌ها | پنل کاربر، صفحه عمومی، اعضا، محتوا و تاریخچه؛ مالک/کاپیتان/عضو با دسترسی‌های مصوب؛ طراحی هماهنگ با رابط فعلی، بدون فعال‌سازی عملیات ناقص. |
+| 05 | مدیریت کل تیم‌ها | فهرست، جستجو، جزئیات، تنظیم مبالغ/محدودیت‌ها/مهلت‌ها/شرایط مالی تا حد امکان و مشاهده تاریخچه در ACL فعلی؛ اعتبارسنجی و عدم تغییر مستقیم سوابق حساس. |
+| 06.1 | تنظیم مسابقه تیمی | بازی مجاز، ترکیب اصلی/ذخیره، تعداد و مهلت مستقل از ظرفیت اعضا؛ قانون انصراف/بازپرداخت قابل تنظیم و نمایش پیش از ثبت‌نام؛ حفظ انفرادی. |
+| 06.2 | ثبت‌نام و ترکیب مستقل | تیم به‌عنوان نوع شرکت‌کننده سازگار با participant_id؛ انتخاب اعضای واجد شرایط و تعداد لازم؛ ثبت تاریخچه، قفل حضور رسمی مستقل از عضویت، تغییر قانونی و deadline. |
+| 06.3 | اجرای مسابقه تیمی | سازگاری جدول، حریف، نتیجه و اعلان؛ بررسی User-only بدون بازنویسی موتور؛ آزادسازی قفل همان مسابقه پس از پایان/تغییر نهایی و حفظ سایر قفل‌ها. |
+| 07.0 | پایه مالی و رزرو | قرارداد کیف پول مبدأ، کیف پول مستقل تیم، دفتر تراکنش و رزرو/آزادسازی، مبلغ دقیق و شناسه تکرارناپذیر؛ بررسی واحد پول و سازگاری موجود؛ بدون فعال‌سازی برداشت/پرداخت عمومی. |
+| 07.1 | پرداخت ورودی و استرداد | مبدأ شخصی طبق Q10 و پشتیبانی مبدأ تیم مطابق Q20 بعد تطبیق مجوز پرداخت؛ شارژ درگاه، برگشت به مبدأ، قانون انصراف کامل/درصدی/صفر، ثبت تاریخی و جلوگیری از تکرار. |
+| 07.2 | کیف پول تیم و حق عضویت | دفتر مستقل، رزرو/آزاد، برداشت مالک یا کاپیتان دارای مجوز، KYC مالک/شبا، حدود/تأیید مدیر؛ عضویت سالانه، تعرفه نسخه‌دار، اعلان، انقضا و مهلت ۷ روز قابل تنظیم، خاتمه با حفظ سوابق، بازپرداخت استثنایی مجاز؛ انحلال و تعهدات مالی. |
+| 07.3 | جایزه، رتبه و افتخارات | تقسیم مصوب/گردکردن/سهم ذخیره، کیف پول تیم یا سهم اشخاص، حفظ ذی‌نفع تاریخی، رزرو/برداشت مطابق 07.2، جلوگیری از تکرار. |
+| 08 | یکپارچه‌سازی و تحویل | رگرسیون انفرادی/تیمی، OTP دوطرفه، محدودیت انتقال پس از خروج، انقضای حق عضویت، تغییر تعرفه، استرداد مبدأ و برداشت رزرو، انحلال بدون حذف، تست مرورگر و Full CI، پذیرش کارفرما؛ استقرار مجاز. |
 
-## CI baseline protocol
+ترتیب اجرایی: 00.10 ← 01 ← 02 ← 03 ← 04/05 ← 06 ← 07 ← 08. برش‌های UI و تنظیمات مدیریتی همراه سرویس مربوط کامل می‌شوند؛ 04/05 جمع‌بندی رابط و مدیریت هستند. ثبت‌نام رایگان در محیط تست در 06؛ قبل از فعال‌سازی هر پرداخت، زیرساخت مشترک مالی 07.0 (مبدأ، دفتر و رزرو کیف پول تیم) آماده شود. 07.1 پرداخت/استرداد، 07.2 چرخه عضویت و برداشت، 07.3 جایزه. پرداخت مستقیم از تیم تا حل اختلاف Q10/Q20 غیرفعال می‌ماند. عملیات قفل ترکیب و انحلال در 03 ابتدا با قرارداد تست‌پذیر و پس از 06/07 با داده واقعی یکپارچه شوند. هیچ قابلیت نیمه‌کاره عمومی نشود.
 
-- Workflow: `.github/workflows/ci.yml`.
-- Quick: every feature/fix push (Unit, Feature, Characterization, schema
-  snapshot, quality, frontend).
-- Standard: pull requests to main, main pushes, or push with `[ci standard]`;
-  includes all Quick checks, all Surface contracts, Playwright journeys (with
-  setup), and all four dependency lockfile audits.
-- Nightly: schedule `30 23 * * *` UTC (03:00 Asia/Tehran next day), runs all
-  Standard checks plus all Playwright projects (including visual and crawl)
-  and KnownBugs. GitHub runs scheduled workflows on the default branch only;
-  scheduling is inactive until the reviewed workflow exists on main.
-- Full: push with `[ci full]` (or `[ci browser]`) or manual dispatch level full.
-  Same coverage as Nightly, required for review before release. Manual dispatch
-  becomes available after the workflow exists on the default branch.
-  A nightly run is not cancelled by ordinary pushes; superseded interactive
-  runs on the same ref are cancelled. A skipped job is not a pass.
-- PHP 8.3, MySQL 8.0, existing Docker Compose internal test network and test-only
-  database, Composer lock and isolated vendor volume. Node 24 (compatible with the
-  locked cssnano requirement), npm lock, existing Playwright runner/image.
-- Backend suites run in separate processes with fresh seeded databases. Surface
-  runs in the Standard job; KnownBugs is a separate Nightly/Full job
-  after a fresh seed. Known-bug assertion failures and the exact existing
-  KB-27 missing Checkout model error are reported without failing that step.
-  Unexpected runtime errors, skipped tests, missing/invalid reports, and
-  inconsistent exit codes fail. The main regression suites remain strict.
-  See [CI baseline report](ci-baseline.md).
-- Cache Docker build layers, Composer downloads and npm downloads only; never
-  cache the database, test reports or generated autoload files. Install from locks
-  on every runner. Browser remains single-worker with the existing isolated DB.
-- Quality: PHP lint, PHPStan/Larastan against existing baseline, Blade compilation.
-- Frontend: production build and existing CSS/asset snapshot checks.
-- Dependency audit: Composer app and isolated PHPStan lockfiles; npm app and
-  isolated Playwright lockfiles. Read-only audit, no install, no scripts, no
-  automatic upgrades or fixes. Nonzero audit exits or invalid JSON fail the
-  audit job; all four checks still execute. Review vulnerabilities separately.
-  Audit reports retained 30 days. Failed scheduled runs are visible in Actions;
-  GitHub notification delivery depends on repository/account settings.
-- Artifacts: JUnit, snapshot differences, quality and browser reports, retained
-  for 14 days. Never automatically accept snapshots or upload environment files.
-- No production secrets, no deployment, no pull_request_target, read-only token
-  and no persisted checkout credentials. No branch protection changes yet.
-- Baseline reference (not a newly verified result): docs/testing/baseline.md records
-  109 passing tests on an earlier working tree; docs/testing/test-list.md lists
-  236 main PHP, 38 known-bug and 97 browser tests (371 total), not all verified passing.
+## ۳. طرح داده مفهومی (نه طرح قطعی migration)
 
-## Phase 00 exit criteria
+- Game: وضعیت قابلیت رقابت تیمی؛ پیشنهاد فیلد Boolean مستقل با پیش‌فرض false. نام نهایی پس از بررسی قراردادهای API/UI و رفتار غیرفعال‌سازی.
+- Team: هویت مستقل، game_id و مشخصات پایه. بازی دقیقاً یکی. جدول قدیمی clans دارای creator_id، name، ranking، region و clanPicture است ولی game_id ندارد. استفاده مجدد یا جدول جدید فقط بعد از بررسی مصرف واقعی و داده؛ حذف/تغییر clans بدون دلیل و مجوز ممنوع.
+- مالکیت و عضویت: طبق Q14 مالکیت مستقل از عضویت. قید یک عضویت فعال در بازی مستقل از سقف ایجاد ۶ تیم و ظرفیت پیش‌فرض ۳۲؛ همه سقف‌های تجاری قابل تنظیم طبق پاسخ‌ها. قید پایگاه داده/تراکنش در MySQL 8 با حفظ تاریخچه؛ نه unique روی کل تاریخچه و نه اتکا به validation تنها. ایجاد با حداقل یک عضو؛ شیوه عضو اول و مالک قبلی غیرعضو در طراحی روشن شود.
+- دعوت و درخواست: وضعیت‌های مشخص و گذار معتبر، قابلیت ردیابی actor و زمان. یک تراکنش برای پذیرش، ظرفیت و وضعیت عضویت؛ جلوگیری از race/تکرار.
+- ترکیب مسابقه: مستقل از عضویت جاری، تیم/مسابقه/بازیکن و وضعیت اصلی یا ذخیره، تاریخچه تغییرات؛ استفاده از هویت شرکت‌کننده موجود با نوع جدید. participants.id از نوع UUID و participant_id عددی است؛ انتخاب نوع شناسه تیم مطابق قرارداد فعلی. ایزوله نگه داشتن رفتار User و Unregistered.
+- امور مالی: مالک کیف پول تیم، پرداخت‌کننده حقیقی، ذی‌نفع جایزه و رویدادهای مالی مفاهیم جدا هستند. دفتر تراکنش مستقل با شناسه، تاریخ، مبلغ، نوع و وضعیت؛ سوابق مالی در انتقال مالکیت و انحلال حذف نشوند. از user_id فرضی برای تیم یا اختلاط موجودی اشخاص و تیم خودداری شود. رزرو وجوه، برداشت با KYC مالک/شبا، تفویض صریح کاپیتان، حد و تأیید مدیر؛ مبدأ پرداخت و قواعد بازپرداخت ثبت شوند. طرح فیزیکی و تطبیق Q10/Q20 قبل از فعال‌سازی.
+- تعرفه حق عضویت: پیشنهاد نسخه‌بندی تعرفه و ثبت مبلغ و اعتبار هر دوره پرداخت‌شده؛ مالک در حدود تنظیمات مدیر تعرفه را تغییر دهد، اعضا مطلع شوند و قیمت پیش از پرداخت نمایش داده شود. تمدید بعدی و عضو جدید قیمت جدید؛ دوره جاری تغییر نکند. دوره منقضی با مهلت پیش‌فرض ۷ روز قابل تنظیم و دسترسی محدود، خاتمه خودکار پس از مهلت بدون حذف سوابق. پیش‌فرض عدم استرداد خروج/اخراج مگر تصمیم مالک/مدیر. رفتار درخواست/پرداخت معلق در طراحی تعیین شود.
+- مسابقه فعال: مرجع محدودیت، ترکیب ثبت‌شده است نه عضویت جاری؛ خروج/اخراج/انقضای عضویت قفل انتقال بازیکن رسمی را رفع نکند؛ رفع پس از پایان یا تعیین تکلیف رسمی نهایی همان مسابقه. مبالغ و محدودیت‌ها و مهلت‌های تجاری تا حد امکان تنظیم‌پذیر و تغییرات غیرعطف‌به‌ماسبق در موارد مصوب؛ قیود امنیتی و یکپارچگی ثابت بمانند.
 
-1. Confirm actual workflow execution on GitHub (a committed YAML is not proof of CI).
-2. Record commit, run URL, job results, counts and original failures with evidence.
-3. Investigate CI-only problems; report unrelated existing defects rather than
-   silently fixing them, weakening tests or refreshing snapshots.
-4. Only after an independently verified baseline, decide required merge checks.
-5. Start Phase 01 only when the test runner provides a reliable feedback loop.
+## ۴. وابستگی‌ها و تصمیم‌های طراحی
 
-No implementation or production schema changes are authorized by this document.
+هر ۲۳ سؤال پاسخ دارد؛ مرجع یگانه پاسخ‌ها سند reconciliation است. موارد اختلاف محدود بند ۲.۲: Q01/Q18 درباره ایجاد غیرپرو، Q10/Q20 درباره پرداخت مستقیم تیم، Q13/Q14 درباره عضو اول و Q07/Q14 درباره مالک قبلی غیرعضو. این موارد در فاز مرتبط با پیشنهاد فنی کوچک تطبیق شوند، نه ارسال دوباره پرسش‌های پاسخ‌داده‌شده. تا روشن شدن، هیچ رفتار تجاری متعارض فعال نشود. پیش‌فرض پیشنهادی عدم فعال‌سازی خودکار بازی‌های موجود و سیاست غیرفعال‌سازی/کاهش ظرفیت نیز در فاز بازی تعیین شود.
+
+03.2 باید قرارداد قفل مستقل از عضویت را داشته باشد؛ اتصال واقعی مسابقه در 06.2/06.3 و تست انتهابه‌انتها قبل از انتشار. 03.3 انحلال بدون گردش مالی را می‌تواند در محیط آزمایش پوشش دهد، اما انحلال با مانده/تعهد و ثبت‌نام پولی به 07.1/07.2 وابسته‌اند. هیچ عملیات مالی ناقص فعال نشود.
+
+## ۵. گردش کار هر مرحله
+
+1. بررسی کد مربوط، نیازمندی و معیار پذیرش؛ ثبت تصمیم فنی و فایل‌های مورد انتظار، کوچک نگه داشتن diff.
+2. تست منفی/مثبت برای عملیات، ابتدا RED برای ایراد یا قانون حساس، سپس پیاده‌سازی حداقلی و GREEN.
+3. بازبینی schema و API، عدم دسترسی بین تیم‌ها، حفظ مسیرهای موجود، query/N+1 در فهرست‌ها، داده‌های تاریخی و عدم تغییر غیرمرتبط.
+4. ثبت کامیت قابل بازگشت و CI انتخابی پیش‌فرض؛ رفع فقط اختلاف واقعی. در پایان هر فاز مرور کد و آزمون مرتبط. ادغام فقط با اجازه و موفقیت CI؛ از کامیت نیمه‌کاره در main جلوگیری شود.
+5. برای تغییرات دارای وابستگی وسیع، `[ci standard]`؛ برای مسیرهای کاربری حساس `[ci journeys]`؛ برای پذیرش نهایی و مالی حساس `[ci full]`. اجرای شبانه کامل 03:00 تهران و KnownBugs گزارش‌محور؛ CI انتخابی در تغییرات عادی مطابق [سیاست جدید](ci-targeted-execution.md). نقشه selector با کلاس‌های جدید تیم و وابستگی واقعی تکمیل شود. تغییر migration به‌طور محافظه‌کارانه همه backend + schema را اجرا می‌کند. تست اجرا نشده به معنی موفقیت نیست.
+
+## ۶. خط مبنا و وضعیت آماده‌سازی
+
+- مانع قدیمی MatchDeadline با PR #2 برطرف و تثبیت زیرساخت ST-01/03/04/05/06 در main ادغام شد. ST-02 عمداً معلق است؛ پیش از ایجاد write جدید Meta با شناسه UUID بررسی شود. اجرای production migrations و بررسی داده تاریخی جداگانه است.
+- CI جدید در [49666633231](https://github.com/DenaSon/atorit/actions/runs/49666633231) روی اصلاحیه PR #9 موفق بوده؛ پوشش واقعی اجرای انتخابی و شبانه جدید هنوز باید ارزیابی شود.
+- بازبینی 2026-12-16: main روی c1740c596، اجرای پس از ادغام [49667811793](https://github.com/DenaSon/atorit/actions/runs/49667811793) تکمیل و هر ۶ Job اجراشده موفق؛ Browser و KnownBugs طبق سیاست skip. اجرای زمان‌بندی‌شده روی این SHA در بررسی فعلی یافت نشد؛ Full نهایی و سرعت اجرای انتخابی هنوز نیازمند شواهد هستند. شاخه تسک پیش از ثبت نسخه ۴، ۵ کامیت مستنداتی جلو و ۳۱ کامیت عقب بود؛ فقط دو سند تغییر داشت. همگام‌سازی امن در 00.10، نه در این ثبت برنامه.
+- بررسی snapshot ساختار پایگاه داده main: games و users شناسه bigint unsigned؛ participants.id از نوع char(36) و participant_id از نوع bigint unsigned؛ competitions دارای is_team، users دارای joined_teams، clans دارای creator_id ولی فاقد game_id؛ این فیلدها باید پیش از استفاده بررسی شوند. wallet_transactions/orders/financials دارای user_id اجباری هستند؛ کیف پول تیم با جعل شناسه کاربر پیاده نشود. snapshot فقط خط مبنای تست است، نه داده تولید.
+- مسیر Game موجود: `app/Models/Game.php` و `app/Http/Controllers/Admin/GameController.php`؛ قالب مدیریت `admin.edit_games`. فیلد قابلیت تیمی در schema فعلی games وجود ندارد. بررسی دقیق ACL، store/update و مسیر حذف/غیرفعال‌سازی در 01.1.
+- پاسخ کامل Q13–23 و پنج نکته در سند reconciliation ثبت شدند؛ موارد اختلاف محدود و جزئیات اجرا در همان سند مشخص شده‌اند. تأیید طرح فیزیکی دیتابیس، استقرار عملیاتی یا زمان/هزینه تحویل در این سند فرض نشده است.
+
+**وضعیت 00.10:** همگام‌سازی و بررسی اولیه انجام شد؛ [سند تصمیم معماری](trello-1-foundation-decision.md). تأیید CI شاخه در انتظار است. **نقطه شروع اجرای بعدی:** 01.1 پس از تأیید CI. هیچ قابلیت مالی، عضویت یا مسابقه تیمی قبل از دروازه فاز مربوط فعال نشود.
