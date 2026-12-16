@@ -29,7 +29,7 @@
                     <span>دسترسی سریع</span>
                 </span>
                 <ul>
-                    @foreach(config('app.nav-menu')['quick-access'] as $link)
+                    @foreach(config('app.nav-menu.quick-access', []) as $link)
                         <li><a href="{{$link['url']}}">{{$link['title']}}</a></li>
 
                         {{--<li><a href="/tournaments">مسابقات </a></li>--}}
@@ -45,7 +45,7 @@
                     <span>بخش های کاربری</span>
                 </span>
                 <ul>
-                    @foreach(config('app.nav-menu')['user-access'] as $link)
+                    @foreach(config('app.nav-menu.user-access', []) as $link)
                         {{--<li><a href="/dashboard">پیشخوان </a></li>--}}
                         {{--<li><a href="/dashboard/wallet">کیف پول</a></li>--}}
                         {{--<li><a href="/dashboard/settings">تنظیمات حساب</a></li>--}}
