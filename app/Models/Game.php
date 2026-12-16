@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Competition\Competition;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
 class Game extends Model
@@ -64,6 +65,11 @@ class Game extends Model
     {
         return $this->morphToMany(Tag::class, 'taggable');
     }
+    public function teams(): HasMany
+    {
+        return $this->hasMany(Team::class);
+    }
+
     public function competitions()
     {
         return $this->hasMany(Competition::class);

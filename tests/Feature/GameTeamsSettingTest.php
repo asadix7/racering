@@ -6,6 +6,7 @@ use App\Models\Game;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
 use Tests\Support\Seeded;
 use Tests\TestCase;
 
@@ -29,7 +30,10 @@ class GameTeamsSettingTest extends TestCase
     public function test_authorized_admin_can_create_enable_disable_and_preserve_setting(): void
     {
         $admin = User::findOrFail(Seeded::STAFF_NONE_ID);
-        $admin->givePermissionTo('admin.games.store', 'admin.games.update');
+        $admin->givePermissionTo(
+            Permission::findOrCreate('admin.games.store', 'web'),
+            Permission::findOrCreate('admin.games.update', 'web')
+        );
         $this->actingAs($admin);
 
         $this->post(route('admin.games.store'), $this->payload('teams-enabled') + ['teams_enabled' => '1'])

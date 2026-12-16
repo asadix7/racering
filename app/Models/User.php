@@ -508,6 +508,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(FrozenAssets::class, 'user_id', 'id');
     }
 
+    public function ownedTeams(): HasMany
+    {
+        return $this->hasMany(Team::class, 'owner_id');
+    }
+
     public function competitions()
     {
         return $this->hasMany(Competition::class, 'user_id', 'id');
