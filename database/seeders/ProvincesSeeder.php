@@ -202,6 +202,10 @@ class ProvincesSeeder extends Seeder
                     'country_id' => 1,
                 ],
         ];
-        DB::table('provinces')->insert($states);
+        $existing = array_flip(DB::table('provinces')->pluck('id')->all());
+        $missing = array_filter($states, fn (array $row) => !isset($existing[$row['id']]));
+        foreach (array_chunk($missing, 200) as $chunk) {
+            DB::table('provinces')->insert($chunk);
+        }
     }
 }
