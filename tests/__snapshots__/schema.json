@@ -3652,6 +3652,13 @@
                     "nullable": false,
                     "type": "varchar(255)"
                 },
+                "teams_enabled": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint(1)"
+                },
                 "updated_at": {
                     "collation": null,
                     "default": null,

@@ -30,6 +30,7 @@ class Game extends Model
     protected $casts = [
         'gamePictures' => 'array',
         'rankingData'  => 'array',
+        'teams_enabled' => 'boolean',
     ];
     public function visits()
     {
