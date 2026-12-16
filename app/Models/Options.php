@@ -94,7 +94,7 @@ class Options extends Model
 
     public function getVipCommission(): float
     {
-        return  optional(Options::firstWhere('key', 'VipCommission'))->value;
+        return  optional(Options::firstWhere('key', 'vipCommission'))->value;
     }
 
     public function getSMSCommission(): float
