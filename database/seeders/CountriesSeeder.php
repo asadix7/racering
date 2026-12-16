@@ -263,6 +263,10 @@ class CountriesSeeder extends Seeder
             ['id' => 245, 'code' => 'ZM', 'name' => "Zambia", 'phonecode' => 260],
             ['id' => 246, 'code' => 'ZW', 'name' => "Zimbabwe", 'phonecode' => 263],
         ];
-        DB::table('countries')->insert($countries);
+        $existing = array_flip(DB::table('countries')->pluck('id')->all());
+        $missing = array_filter($countries, fn (array $row) => !isset($existing[$row['id']]));
+        foreach (array_chunk($missing, 200) as $chunk) {
+            DB::table('countries')->insert($chunk);
+        }
     }
 }
