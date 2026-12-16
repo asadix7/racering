@@ -58,10 +58,13 @@ class TestBaselineSeeder extends Seeder
     {
         $this->call(OptionsSeeder::class);
 
-        // OptionsSeeder carries credential-looking values; tests must never hold or use them.
+        // Explicitly enable fake integrations only on the isolated test database.
+        $this->option('appUrl', 'http://localhost');
         foreach (['google', 'discord', 'facebook'] as $provider) {
             $this->option("{$provider}ClientId", "test-{$provider}-id");
             $this->option("{$provider}ClientSecret", 'test-secret');
+            $this->option("{$provider}ClientRedirect", "http://localhost/login/{$provider}/callback");
+            $this->option('loginWith' . ucfirst($provider), '1');
         }
         $this->option('gateway', json_encode([
             'default' => 'idpay',

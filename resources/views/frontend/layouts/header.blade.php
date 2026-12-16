@@ -14,7 +14,7 @@
                 <nav>
                     <ul class="header-top__right-menus">
                         <li><a href="{{route('home')}}">صفحه اصلی</a></li>
-                        @foreach(config('app.nav-menu')['main-menu'] as $link)
+                        @foreach(config('app.nav-menu.main-menu', []) as $link)
                             <li class="{{ $loop->last ? "header-top__new-menu" : "" }}"><a href="{{ $link['url'] }}">
                                     <i></i>
                                     {{$link['title']}}
@@ -121,9 +121,9 @@
     </div>
     <div class="mega-menu-site-responsive__body" id="res-menu-body">
         <ul>
-            @foreach(config('app.nav-menu')['main-menu'] as $link)
+            @foreach(config('app.nav-menu.main-menu', []) as $link)
                 <li>
-                    <a href="/{{$link['url']}}" title="">
+                    <a href="{{$link['url']}}" title="">
                         {{$link['title']}}
 
                     </a>

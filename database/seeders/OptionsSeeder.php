@@ -579,7 +579,7 @@ class OptionsSeeder extends Seeder
 
         $options = [
             ['key' => 'appName', 'value' => 'آتوریت'],
-            ['key' => 'appUrl', 'value' => 'http://localhost'],
+            ['key' => 'appUrl', 'value' => config('app.url', 'http://localhost')],
             ['key' => 'appExcerpt', 'value' => 'ساخته شده با لاراول'],
             ['key' => 'appDescription', 'value' => 'توضیحات سایت'],
             ['key' => 'OTPtype', 'value' => false],
@@ -602,14 +602,14 @@ class OptionsSeeder extends Seeder
                         'name'        => 'آیدی پی',
                         'description' => 'API Key یا Merchant ID دریافتی از درگاه را وارد کنید',
                         'config'      => [
-                            'merchantId' => '6a7f99eb-7c20-4412-a972-6dfb7cd253a4',
+                            'merchantId' => '',
                         ],
                     ],
                     'zarinpal' => [
                         'name'        => 'زرین پال',
                         'description' => 'API Key یا Merchant ID دریافتی از درگاه را وارد کنید',
                         'config'      => [
-                            'merchantId' => '00000000000000000000000000000000',
+                            'merchantId' => '',
                         ],
                     ],
                     'payping' => [
@@ -652,24 +652,62 @@ class OptionsSeeder extends Seeder
             ['key' => 'blogPostPictures', 'value' => json_encode($blogPostPictures)],
             ['key' => 'pagePictures', 'value' => json_encode($pagePictures)],
             ['key' => 'userFeatures', 'value' => json_encode($userFeatures)],
-            ['key' => 'loginWithGoogle', 'value' => '1'],
-            ['key' => 'loginWithFacebook', 'value' => '1'],
-            ['key' => 'loginWithDiscord', 'value' => '1'],
+            ['key' => 'loginWithGoogle', 'value' => '0'],
+            ['key' => 'loginWithFacebook', 'value' => '0'],
+            ['key' => 'loginWithDiscord', 'value' => '0'],
             ['key' => 'useCoupons', 'value' => '1'],
-            ['key' => 'googleClientId', 'value' => '130144684562-45e4n98rlbba82hlc6fuqktvlvs6ltha.apps.googleusercontent.com'],
-            ['key' => 'googleClientSecret', 'value' => '_3aIFvdWX4jSZUEyDzA3qVvA'],
-            ['key' => 'googleClientRedirect', 'value' => 'http://localhost/login/google/callback'],
-            ['key' => 'discordClientId', 'value' => '877145486979637268'],
-            ['key' => 'discordClientSecret', 'value' => 'cMwgKEFyKwc3ut1n7aojoM3InVgywRi3'],
-            ['key' => 'discordClientRedirect', 'value' => 'http://localhost/login/discord/callback'],
-            ['key' => 'facebookClientId', 'value' => '1467672676944237'],
-            ['key' => 'facebookClientSecret', 'value' => '6775576d6dd32457f542c2c73c2dfbbb'],
-            ['key' => 'facebookClientRedirect', 'value' => 'http://localhost/login/facebook/callback'],
+            ['key' => 'googleClientId', 'value' => ''],
+            ['key' => 'googleClientSecret', 'value' => ''],
+            ['key' => 'googleClientRedirect', 'value' => rtrim(config('app.url', 'http://localhost'), '/') . '/login/google/callback'],
+            ['key' => 'discordClientId', 'value' => ''],
+            ['key' => 'discordClientSecret', 'value' => ''],
+            ['key' => 'discordClientRedirect', 'value' => rtrim(config('app.url', 'http://localhost'), '/') . '/login/discord/callback'],
+            ['key' => 'facebookClientId', 'value' => ''],
+            ['key' => 'facebookClientSecret', 'value' => ''],
+            ['key' => 'facebookClientRedirect', 'value' => rtrim(config('app.url', 'http://localhost'), '/') . '/login/facebook/callback'],
             ['key' => 'commentsAutoConfirm', 'value' => '1'],
             ['key' => 'commentsActivate', 'value' => '1'],
             ['key' => 'levels', 'value' => json_encode($levels)],
             ['key' => 'themeOptions', 'value' => json_encode($themeOptions)],
+            ['key' => 'require_meli_authentication', 'value' => '0'],
+            ['key' => 'require_bankCart_authentication', 'value' => '0'],
+            ['key' => 'require_bankAccountNumber_authentication', 'value' => '0'],
+            ['key' => 'require_bankName_authentication', 'value' => '0'],
+            ['key' => 'require_bankSheba_authentication', 'value' => '0'],
+            ['key' => 'require_meliPic_authentication', 'value' => '0'],
+            ['key' => 'require_selfiPic_authentication', 'value' => '0'],
+
+            // Unconfigured installations must not enable competition types before review.
+            ['key' => 'RegularTypes', 'value' => json_encode([])],
+            ['key' => 'VipTypes', 'value' => json_encode([])],
+            ['key' => 'regularCapacity', 'value' => '100'],
+            ['key' => 'VIPCapacity', 'value' => '500'],
+            ['key' => 'VIPEliminationCapacity', 'value' => '0'],
+            ['key' => 'VIPGroupCapacity', 'value' => '0'],
+            ['key' => 'VIPLeagueCapacity', 'value' => '0'],
+            ['key' => 'regularEntryPrice', 'value' => '0'],
+            ['key' => 'VIPEntryPrice', 'value' => '0'],
+            ['key' => 'regularMaxAwards', 'value' => '0'],
+            ['key' => 'VIPMaxAwards', 'value' => '0'],
+            ['key' => 'regularMaxMonthlyCompetitions', 'value' => '0'],
+            ['key' => 'vipMaxMonthlyCompetitions', 'value' => '0'],
+            ['key' => 'regularCommission', 'value' => '0'],
+            ['key' => 'vipCommission', 'value' => '0'],
+            ['key' => 'SMSCommission', 'value' => '0'],
+            ['key' => 'cansel_time_range_online', 'value' => '0'],
+            ['key' => 'cansel_time_range_offline', 'value' => '0'],
+            ['key' => 'cansel_site_porsant', 'value' => '0'],
+            ['key' => 'active_authentication', 'value' => '0'],
+            ['key' => 'deactivate_system', 'value' => '0'],
+            ['key' => 'search_console_meta', 'value' => ''],
+            ['key' => 'analytics_meta', 'value' => ''],
         ];
-        DB::table('options')->insert($options);
+
+        // Only add missing keys; never reset existing admin settings.
+        foreach ($options as $option) {
+            if (!DB::table('options')->where('key', $option['key'])->exists()) {
+                DB::table('options')->insert($option);
+            }
+        }
     }
 }
