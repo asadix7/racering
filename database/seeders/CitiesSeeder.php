@@ -6730,6 +6730,10 @@ class CitiesSeeder extends Seeder
     'province_id' => 31,
   ],
 ];
-        DB::table('cities')->insert($cities);
+        $existing = array_flip(DB::table('cities')->pluck('id')->all());
+        $missing = array_filter($cities, fn (array $row) => !isset($existing[$row['id']]));
+        foreach (array_chunk($missing, 200) as $chunk) {
+            DB::table('cities')->insert($chunk);
+        }
     }
 }
