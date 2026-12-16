@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use Illuminate\Support\Env;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class DatabaseSslConfigTest extends TestCase
 {
