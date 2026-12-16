@@ -84,6 +84,13 @@ class GameTeamsSettingTest extends TestCase
         }
     }
 
+    public function test_internal_setting_does_not_change_existing_game_serialization(): void
+    {
+        $game = Game::findOrFail(Seeded::GAME_ID);
+        $this->assertArrayNotHasKey('teams_enabled', $game->toArray());
+        $this->assertFalse($game->teams_enabled);
+    }
+
     public function test_admin_game_forms_contain_the_setting(): void
     {
         $this->actingAs(User::findOrFail(Seeded::GOD_ID));

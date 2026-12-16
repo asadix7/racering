@@ -28,6 +28,9 @@ class Game extends Model
         'created_at',
         'updated_at',
     ];
+    // Team settings are not part of the existing public API contract.
+    protected $hidden = ['teams_enabled'];
+
     protected $casts = [
         'gamePictures' => 'array',
         'rankingData'  => 'array',
