@@ -218,7 +218,26 @@ class AppServiceProvider extends ServiceProvider
         config(['services.facebook.redirect' => Options::firstWhere('key', 'facebookClientRedirect')->value]);
         //Cache Menus
         $nav_menus = Menu::where('menu_id', '<>', null)->where('parent_id', null)->get();
-        $lists     = [];
+        // Menus belong to a user in the database, so a fresh installation
+        // uses built-in navigation until an administrator creates custom menus.
+        $lists = [
+            'main-menu' => [
+                ['title' => 'راهنمای کاربران', 'url' => '/faq'],
+                ['title' => 'مسابقات', 'url' => '/tournaments'],
+            ],
+            'quick-access' => [
+                ['title' => 'مسابقات', 'url' => '/tournaments'],
+                ['title' => 'رنکینگ', 'url' => '/rankings'],
+                ['title' => 'مجریان مسابقه', 'url' => '/moderators'],
+                ['title' => 'قوانین و شرایط', 'url' => '/rules'],
+            ],
+            'user-access' => [
+                ['title' => 'پیشخوان', 'url' => '/dashboard'],
+                ['title' => 'کیف پول', 'url' => '/dashboard/wallet'],
+                ['title' => 'تنظیمات حساب', 'url' => '/dashboard/settings'],
+                ['title' => 'برنامه بازی‌های من', 'url' => '/dashboard/matches'],
+            ],
+        ];
         foreach ($nav_menus as $nav_menu) {
             $lists[$nav_menu->menu_id] = getMenu($nav_menu->id);
         }
