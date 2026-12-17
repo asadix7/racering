@@ -590,7 +590,7 @@ class OptionsSeeder extends Seeder
             ['key' => 'appTags', 'value' => ''],
             ['key' => 'appLogo', 'value' => '/uploads/assets/logo.png'],
             ['key' => 'appSmLogo', 'value' => '/uploads/assets/logo-sm.png'],
-            ['key' => 'appFavicon', 'value' => '/uploads/assets/favicon.ico'],
+            ['key' => 'appFavicon', 'value' => '/assets/admin/img/brand/favicon.ico'],
             ['key' => 'feePercentage', 'value' => '5'],
             ['key' => 'cashBack', 'value' => '5'],
 
