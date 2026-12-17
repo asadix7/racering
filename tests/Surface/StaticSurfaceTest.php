@@ -232,11 +232,17 @@ class StaticSurfaceTest extends TestCase
         $about = json_decode(Artisan::output(), true, 512, JSON_THROW_ON_ERROR);
 
         // "cache" and "storage" sections depend on what was run on this machine; paths and URLs are left out.
+        $environment = array_intersect_key($about['environment'], array_flip([
+            'application_name', 'laravel_version', 'php_version', 'environment', 'debug_mode',
+            'maintenance_mode', 'timezone', 'locale',
+        ]));
+        // PHP patch releases are supplied by the base image and should not churn this contract.
+        if (isset($environment['php_version'])) {
+            $environment['php_version'] = preg_replace('/^(\\d+\\.\\d+)\\.\\d+.*$/', '$1.x', (string) $environment['php_version']);
+        }
+
         $this->assertMatchesSnapshot('about', [
-            'environment' => array_intersect_key($about['environment'], array_flip([
-                'application_name', 'laravel_version', 'php_version', 'environment', 'debug_mode',
-                'maintenance_mode', 'timezone', 'locale',
-            ])),
+            'environment' => $environment,
             'drivers' => $about['drivers'],
         ], ['INF-01']);
     }
