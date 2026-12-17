@@ -105,7 +105,7 @@ return [
 
     'logo-sm' => '/uploads/assets/logo-sm.png',
 
-    'favicon' => '/uploads/assets/favicon.ico',
+    'favicon' => '/assets/admin/img/brand/favicon.ico',
 
     'nav-menu' => [],
 
