@@ -1,0 +1,29 @@
+name: Atorit post-deployment smoke
+
+on:
+  workflow_dispatch:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atorit-post-deployment-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: HTTP smoke
+    # GitHub deployment events are optional. External providers may invoke
+    # workflow_dispatch after they actually finish deploying.
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && vars.ATORIT_SMOKE_URL != '' && github.event.deployment_status.environment_url == vars.ATORIT_SMOKE_URL) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify the deployed public endpoints and assets
+        env:
+          ATORIT_SMOKE_URL: ${{ vars.ATORIT_SMOKE_URL }}
+        run: bash scripts/deploy-smoke.sh
