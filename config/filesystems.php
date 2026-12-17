@@ -83,6 +83,6 @@ return [
     */
 
     'links' => [
-        public_path(env('UPLOADS_FOLDER', 'uploads')) => storage_path('app/public'),
+        public_path(env('UPLOADS_FOLDER', 'uploads')) => storage_path('app/public/uploads'),
     ],
 ];
