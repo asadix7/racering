@@ -6971,6 +6971,66 @@
                 }
             }
         },
+        "team_setting_revisions": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "new_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "old_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "scope": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(64)"
+                }
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_setting_revisions_scope_index": {
+                    "columns": [
+                        "scope"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "teams": {
             "columns": {
                 "created_at": {
