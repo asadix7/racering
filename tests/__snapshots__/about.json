@@ -19,7 +19,7 @@
             "laravel_version": "13.46.0",
             "locale": "fa",
             "maintenance_mode": false,
-            "php_version": "8.3.37",
+            "php_version": "8.3.x",
             "timezone": "Asia/Tehran"
         }
     }
