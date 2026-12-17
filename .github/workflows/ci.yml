@@ -3,7 +3,7 @@ name: Atorit CI
 on:
   # One pre-merge run per PR revision, including stacked PRs.
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
   schedule:
     - cron: '30 23 * * *' # 03:00 Asia/Tehran, following calendar day
   workflow_dispatch:
@@ -41,7 +41,8 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 0
+          # The PR merge commit and its two parents suffice for the PR diff.
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
           persist-credentials: false
       - name: Test selection rules
         run: python3 tests/tools/ci-select.py self-test
@@ -276,11 +277,19 @@ jobs:
           PHP: ${{ needs.backend.result }}
           FRONTEND: ${{ needs.frontend.result }}
           AUDIT: ${{ needs.dependency_audit.result }}
+          EXPECT_PHP: ${{ (needs.plan.outputs.backend == 'true' || needs.plan.outputs.surface == 'true' || needs.plan.outputs.quality == 'true' || needs.plan.outputs.browser == 'full') && 'true' || 'false' }}
+          EXPECT_FRONTEND: ${{ (needs.plan.outputs.frontend == 'true' || needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full') && 'true' || 'false' }}
+          EXPECT_AUDIT: ${{ needs.plan.outputs.audit }}
         run: |
           test "$PLAN" = success || exit 1
-          for result in "$PHP" "$FRONTEND" "$AUDIT"; do
-            case "$result" in
-              success|skipped) ;;
-              *) echo "Required job result: $result"; exit 1 ;;
-            esac
-          done
+          check() {
+            local name="$1" expected="$2" result="$3"
+            if [ "$expected" = true ]; then
+              [ "$result" = success ] || { echo "$name: selected but $result"; return 1; }
+            else
+              [ "$result" = skipped ] || { echo "$name: not selected but $result"; return 1; }
+            fi
+          }
+          check PHP "$EXPECT_PHP" "$PHP"
+          check Frontend "$EXPECT_FRONTEND" "$FRONTEND"
+          check Audit "$EXPECT_AUDIT" "$AUDIT"
