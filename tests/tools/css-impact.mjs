@@ -6,7 +6,8 @@
 //   tests/__snapshots__/assets.json         output files, sizes, manifest keys, missing files
 // and maps every changed class name to the Blade and JS files that use it.
 //
-// Usage: node tests/tools/css-impact.mjs [--out result.json] [--resources dir] [--snapshots dir]
+// Usage: node tests/tools/css-impact.mjs [--out result.json] [--resources dir] [--snapshots dir] [--reuse-production]
+// --reuse-production is only for CI after a successful production build of this checkout.
 // Exit:  0 unchanged, 1 changed (a *.new file was written), 2 build failed.
 // UPDATE_SNAPSHOTS=1 makes the current output the baseline.
 
@@ -29,6 +30,7 @@ const snapshots = option('snapshots', path.join(root, 'tests/__snapshots__'));
 const outFile = option('out', path.join(root, 'build/css-impact.json'));
 const workDir = path.join(root, 'build/asset-build-' + process.pid);
 const update = process.env.UPDATE_SNAPSHOTS === '1';
+const reuseProduction = process.argv.includes('--reuse-production');
 const SIZE_TOLERANCE = 0.05;
 const FEATURES = ['INF-03'];
 
@@ -171,11 +173,16 @@ function main() {
     let manifest;
     try {
         prepareWorkDir();
-        // Production build: what gets deployed (sizes, manifest, proof that it compiles).
-        build(true);
-        manifest = JSON.parse(fs.readFileSync(path.join(workDir, 'public/mix-manifest.json'), 'utf8'));
+        // CI has already built this exact checkout; local invocations retain the isolated build.
+        if (reuseProduction && (resources !== path.join(root, 'resources') || update)) {
+            throw new Error('--reuse-production requires default resources and cannot update baselines');
+        }
+        if (!reuseProduction) build(true);
+        const productionDir = path.join(reuseProduction ? root : workDir, 'public');
+        manifest = JSON.parse(fs.readFileSync(path.join(productionDir, 'mix-manifest.json'), 'utf8'));
         for (const file of [...Object.keys(styles), ...Object.keys(scripts)]) {
-            sizes[file] = fs.statSync(path.join(workDir, 'public', file)).size;
+            sizes[file] = fs.statSync(path.join(productionDir, file)).size;
+            if (!manifest['/' + file]) throw new Error('Production manifest missing ' + file);
         }
         // Development build: not merged by the minifier, so selectors match the SCSS.
         build(false);
