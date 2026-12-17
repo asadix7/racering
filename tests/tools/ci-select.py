@@ -266,10 +266,10 @@ def requested_level(event, name):
     return "targeted"
 
 
-def separate_schema_check(plan):
+def separate_schema_check(plan, schema_present=True):
     # A full Surface run starts with a fresh schema and already includes this test.
     surface = plan["tests"].get("Surface", [])
-    return plan["schema"] and surface is not None and "SchemaSnapshotTest" not in surface
+    return plan["schema"] and (not schema_present or (surface is not None and "SchemaSnapshotTest" not in surface))
 
 
 def make_plan():
@@ -286,7 +286,7 @@ def make_plan():
     flags = {
         "backend": bool(set(plan["tests"]) & set(BUSINESS) or plan["schema"] or plan["lint"]),
         "surface": "Surface" in plan["tests"] or plan["blade"],
-        "schema": separate_schema_check(plan),
+        "schema": separate_schema_check(plan, Path("tests/Surface/SchemaSnapshotTest.php").is_file()),
         **{key: plan[key] for key in ("quality", "frontend", "audit", "browser", "blade")},
     }
     encoded = json.dumps(plan, ensure_ascii=True, separators=(",", ":"))
@@ -453,6 +453,7 @@ class SelectorTests(unittest.TestCase):
 
     def test_schema_not_run_twice(self):
         self.assertFalse(separate_schema_check(self.plan(level="standard")))
+        self.assertTrue(separate_schema_check(self.plan(level="standard"), schema_present=False))
         self.assertTrue(separate_schema_check(self.plan("database/migrations/new.php")))
         self.assertTrue(separate_schema_check(self.plan("tests/__snapshots__/schema.json")))
         self.available["Surface"].add("SchemaSnapshotTest")
