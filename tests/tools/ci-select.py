@@ -113,6 +113,17 @@ class Plan:
 
     def path(self, path, exists):
         p = path.lower()
+        # Dedicated frontend and audit tools do not require a complete PHP regression.
+        if p in ("tests/tools/css-impact.mjs", "tests/tools/font-assets.mjs", "tests/tools/font-assets-check.mjs"):
+            self.frontend = True
+            return
+        if p == "tests/tools/dependency-audit.sh":
+            self.audit = True
+            return
+        if p == "public/.htaccess":
+            self.frontend = True
+            self.pick("Surface", "StaticSurfaceTest", "RouteMatrixTest")
+            return
         if p.startswith(".github/") or p.startswith(("tests/tools/", "docker/", "bin/")) or p in ("phpunit.xml", ".env.testing", "docker-compose.test.yml", "docker-compose.e2e.yml", "composer.json", "composer.lock", "phpstan.neon", "phpstan-baseline.neon"):
             self.mode("standard")
             return
@@ -166,6 +177,8 @@ class Plan:
             self.broad("Shared application infrastructure or routes")
         elif p.startswith("resources/views/"):
             self.blade = True
+            if p == "resources/views/frontend/layouts/helmet.blade.php":
+                self.frontend = True
             self.pick("Surface", "FeatureMapTest")
             if any(word in p for word in ("callback", "wallet", "payment", "financial-record", "checkout", "gift")):
                 self.financial()
@@ -180,7 +193,7 @@ class Plan:
             else:
                 self.pick("Surface", "RouteMatrixTest")
                 self.reasons.add("Unmapped or shared view: route matrix")
-        elif p.startswith(("resources/", "public/assets/", "public/js/", "public/css/")) or p in ("package.json", "package-lock.json", "webpack.mix.js", "webpack.config.js", "postcss.config.js", "tailwind.config.js"):
+        elif p.startswith(("resources/", "public/assets/", "public/js/", "public/css/")) or p in ("package.json", "package-lock.json", "webpack.mix.js", "webpack.config.js", "postcss.config.js", "tailwind.config.js", "build-assets.cjs", "asset-sources.cjs"):
             self.frontend = True
             if p in ("package.json", "package-lock.json"):
                 self.audit = True
@@ -249,15 +262,7 @@ def requested_level(event, name):
     if name == "workflow_dispatch":
         level = event.get("inputs", {}).get("level", "targeted")
         return level if level in ("targeted", "quick", "standard", "journeys", "full") else "standard"
-    message = ((event.get("head_commit") or {}).get("message") or "") if name == "push" else ""
-    for level, markers in (
-        ("full", ("[ci full]", "[ci browser]")),
-        ("journeys", ("[ci journeys]",)),
-        ("standard", ("[ci standard]", "[ci baseline]")),
-        ("quick", ("[ci quick]",)),
-    ):
-        if any(marker in message for marker in markers):
-            return level
+    # PRs always use affected-test selection. Heavy modes require an explicit dispatch.
     return "targeted"
 
 
@@ -371,6 +376,35 @@ class SelectorTests(unittest.TestCase):
         self.assertEqual(p["tests"], {})
         self.assertFalse(p["audit"] or p["quality"])
 
+    def test_frontend_tools_do_not_expand_to_standard(self):
+        for path in ("tests/tools/font-assets.mjs", "tests/tools/css-impact.mjs",
+                     "asset-sources.cjs", "build-assets.cjs"):
+            p = self.plan(path)
+            self.assertTrue(p["frontend"])
+            self.assertEqual(p["tests"], {})
+            self.assertFalse(p["quality"] or p["audit"] or p["schema"])
+
+    def test_audit_tool_only(self):
+        p = self.plan("tests/tools/dependency-audit.sh")
+        self.assertTrue(p["audit"])
+        self.assertEqual(p["tests"], {})
+        self.assertFalse(p["frontend"] or p["quality"])
+
+    def test_font_patch_is_targeted(self):
+        p = self.plan("public/.htaccess", "resources/css/font.css",
+                      "resources/views/frontend/layouts/helmet.blade.php",
+                      "tests/tools/font-assets.mjs", "tests/__snapshots__/assets.json")
+        self.assertTrue(p["frontend"] and p["blade"])
+        self.assertEqual(set(p["tests"]), {"Surface"})
+        self.assertFalse(p["quality"] or p["audit"] or p["schema"])
+        self.assertEqual(p["browser"], "none")
+
+    def test_browser_only_is_deferred(self):
+        p = self.plan("tests/e2e/journeys/example.spec.ts")
+        self.assertEqual(p["tests"], {})
+        self.assertEqual(p["browser"], "none")
+        self.assertFalse(p["frontend"] or p["quality"] or p["audit"])
+
     def test_callback_view(self):
         p = self.plan("resources/views/frontend/dashboard/callback.blade.php")
         self.assertTrue(p["blade"])
@@ -400,7 +434,8 @@ class SelectorTests(unittest.TestCase):
 
     def test_modes(self):
         self.assertEqual(requested_level({}, "schedule"), "full")
-        self.assertEqual(requested_level({"head_commit": {"message": "[ci journeys]"}}, "push"), "journeys")
+        self.assertEqual(requested_level({"head_commit": {"message": "[ci journeys]"}}, "push"), "targeted")
+        self.assertEqual(requested_level({"inputs": {"level": "journeys"}}, "workflow_dispatch"), "journeys")
         self.assertEqual(requested_level({"head_commit": None}, "push"), "targeted")
         self.assertEqual(requested_level({"inputs": {"level": "targeted"}}, "workflow_dispatch"), "targeted")
         for level in ("quick", "standard", "journeys", "full"):
