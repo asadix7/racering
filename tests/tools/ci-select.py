@@ -266,6 +266,12 @@ def requested_level(event, name):
     return "targeted"
 
 
+def separate_schema_check(plan):
+    # A full Surface run starts with a fresh schema and already includes this test.
+    surface = plan["tests"].get("Surface", [])
+    return plan["schema"] and surface is not None and "SchemaSnapshotTest" not in surface
+
+
 def make_plan():
     event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
     name = os.environ["GITHUB_EVENT_NAME"]
@@ -280,7 +286,8 @@ def make_plan():
     flags = {
         "backend": bool(set(plan["tests"]) & set(BUSINESS) or plan["schema"] or plan["lint"]),
         "surface": "Surface" in plan["tests"] or plan["blade"],
-        **{key: plan[key] for key in ("schema", "quality", "frontend", "audit", "browser", "blade")},
+        "schema": separate_schema_check(plan),
+        **{key: plan[key] for key in ("quality", "frontend", "audit", "browser", "blade")},
     }
     encoded = json.dumps(plan, ensure_ascii=True, separators=(",", ":"))
     with open(os.environ["GITHUB_OUTPUT"], "a") as out:
@@ -443,6 +450,14 @@ class SelectorTests(unittest.TestCase):
             self.assertTrue(p["quality"] and p["frontend"] and p["schema"])
             self.assertEqual("Surface" in p["tests"], level != "quick")
             self.assertEqual(p["browser"], level if level in ("journeys", "full") else "none")
+
+    def test_schema_not_run_twice(self):
+        self.assertFalse(separate_schema_check(self.plan(level="standard")))
+        self.assertTrue(separate_schema_check(self.plan("database/migrations/new.php")))
+        self.assertTrue(separate_schema_check(self.plan("tests/__snapshots__/schema.json")))
+        self.available["Surface"].add("SchemaSnapshotTest")
+        p = self.plan("database/migrations/new.php", "tests/Surface/SchemaSnapshotTest.php")
+        self.assertFalse(separate_schema_check(p))
 
     def test_union(self):
         p = self.plan("app/Jobs/UpdateCompetitionStatusJob.php", "app/Observers/OrderObserver.php", "resources/js/app.js")
