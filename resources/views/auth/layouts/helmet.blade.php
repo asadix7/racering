@@ -4,12 +4,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{config('app.name')}} - @yield('title',config('app.excerpt'))</title>
     <meta name="description" content="{{config('app.description')}}" />
-    <link rel="manifest" href="./manifest.json" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="shortcut icon" href="{{config('app.favicon')}}" type="image/x-icon" />
-    <link rel="apple-touch-icon" sizes="512x512" href="{{asset('assets/img/icon-512.png')}}" />
-    <link rel="apple-touch-icon" sizes="192x192" href="{{asset('assets/img/icon-192.png')}}" />
-    <link rel="apple-touch-icon-precomposed" href="{{asset('assets/img/icon-192.png')}}" />
-    <link rel="icon" sizes="192x192" href="{{asset('assets/img/icon-192.png')}}" />
     <meta property="og:site_name" content="{{config('app.name')}}" />
     <meta property="og:title" content="{{config('app.name')}}" />
     <meta property="og:image" content="{{config('app.logo')}}" />

@@ -204,7 +204,15 @@ class AppServiceProvider extends ServiceProvider
         config(['app.tags' => Options::firstWhere('key', 'appTags')->value]);
         config(['app.logo' => Options::firstWhere('key', 'appLogo')->value]);
         config(['app.logo-sm' => Options::firstWhere('key', 'appSmLogo')->value]);
-        config(['app.favicon' => Options::firstWhere('key', 'appFavicon')->value]);
+        $favicon = Options::firstWhere('key', 'appFavicon')?->value;
+        $validExternalFavicon = is_string($favicon) && preg_match('/^https?:\\/\\//i', $favicon) === 1;
+        $validLocalFavicon = is_string($favicon) && is_file(public_path(ltrim($favicon, '/')));
+
+        if (!$validExternalFavicon && !$validLocalFavicon) {
+            $favicon = config('app.favicon');
+        }
+
+        config(['app.favicon' => $favicon]);
         config(['app.comments.autoConfirm' => (bool)Options::firstWhere('key', 'commentsAutoConfirm')->value]);
         config(['app.theme' => json_decode(Options::firstWhere('key', 'themeOptions')->value, true)]);
         config(['services.google.client_id' => Options::firstWhere('key', 'googleClientId')->value]);

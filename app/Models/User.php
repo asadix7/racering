@@ -758,11 +758,8 @@ class User extends Authenticatable implements JWTSubject
     {
         $avatar = $this->meta()->with('media')->latest()->firstWhere(['key' => 'avatar']);
         if (is_null($avatar) || is_null($avatar->media)) {
+            // The fallback is a static public asset, not a resize endpoint.
             $avatar = asset('/assets/img/default.jpg');
-            $size   = config("app.media.users.cropSizes.{$type}");
-            if (!is_null($size)) {
-                $avatar .= "&s={$size['w']}";
-            }
         } else {
             $avatar = $avatar->media->url($type);
         }

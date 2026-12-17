@@ -4,7 +4,7 @@
     ],
     "data": {
         "sizes": {
-            "assets/css/style.css": 1075972,
+            "assets/css/style.css": 1075977,
             "assets/css/tiny-content.css": 16673,
             "assets/css/panel-tinymce-styles.css": 16697,
             "assets/js/header.js": 291249,
@@ -77,14 +77,6 @@
             ],
             "assets/css/styles.css": [
                 "resources/views/auth/layouts/helmet.blade.php"
-            ],
-            "assets/img/icon-192.png": [
-                "resources/views/auth/layouts/helmet.blade.php",
-                "resources/views/frontend/layouts/helmet.blade.php"
-            ],
-            "assets/img/icon-512.png": [
-                "resources/views/auth/layouts/helmet.blade.php",
-                "resources/views/frontend/layouts/helmet.blade.php"
             ],
             "assets/img/icons/message-edit.svg": [
                 "resources/views/frontend/layouts/header2.blade.php"
