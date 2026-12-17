@@ -1,13 +1,9 @@
 name: Atorit CI
 
 on:
-  push:
-    branches:
-      - main
-      - 'feature/**'
-      - 'fix/**'
+  # One pre-merge run per PR revision, including stacked PRs.
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   schedule:
     - cron: '30 23 * * *' # 03:00 Asia/Tehran, following calendar day
   workflow_dispatch:
@@ -25,8 +21,8 @@ concurrency:
   group: atorit-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'interactive' }}
   cancel-in-progress: true
 
-# Push/PR: select affected domains. Explicit modes and nightly retain broad checks.
-# No production deployment.
+# PR: select affected domains. Nightly/manual runs retain broad checks.
+# Deployment smoke is separate; no duplicate push CI.
 jobs:
   plan:
     name: Select affected tests
@@ -56,11 +52,11 @@ jobs:
   backend:
     name: Backend / PHPUnit
     needs: plan
-    if: ${{ needs.plan.outputs.backend == 'true' }}
+    if: ${{ needs.plan.outputs.backend == 'true' || needs.plan.outputs.surface == 'true' || needs.plan.outputs.quality == 'true' || needs.plan.outputs.browser == 'full' }}
     env:
       CI_PLAN: ${{ needs.plan.outputs.plan }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: ${{ needs.plan.outputs.browser == 'full' && 90 || (needs.plan.outputs.quality == 'true' && 75 || 45) }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -70,6 +66,7 @@ jobs:
         with:
           save-image-cache: 'true'
       - name: Run selected business suites with independent fresh databases
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.backend == 'true' }}
         run: python3 tests/tools/ci-select.py backend
       - name: Verify database schema on a fresh database
         if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.schema == 'true' }}
@@ -78,47 +75,21 @@ jobs:
             php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
             vendor/bin/phpunit tests/Surface/SchemaSnapshotTest.php --log-junit build/ci/junit-schema.xml
-      - name: Upload backend reports
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: backend
-          path: |
-            build/ci/junit*.xml
-            tests/__snapshots__/**/*.new
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Clean up isolated containers
-        if: always()
-        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
 
-  surface:
-    name: Surface / Selected contracts
-    needs: plan
-    if: ${{ needs.plan.outputs.surface == 'true' }}
-    env:
-      CI_PLAN: ${{ needs.plan.outputs.plan }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/test-php
-        with:
-          save-image-cache: 'false'
-      - name: Migrate and seed isolated MySQL
-        id: seed
+      - name: Migrate and seed isolated MySQL for Surface
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.surface == 'true' }}
+        id: surface_seed
         run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
       - name: Run selected Surface regression contracts
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.surface == 'true' && steps.surface_seed.outcome == 'success' }}
         run: python3 tests/tools/ci-select.py surface
       - name: Compile Blade templates for view changes
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' && needs.plan.outputs.blade == 'true' }}
+        if: ${{ !cancelled() && steps.surface_seed.outcome == 'success' && needs.plan.outputs.blade == 'true' }}
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php sh -c \
             'mkdir -p /tmp/views && VIEW_COMPILED_PATH=/tmp/views php artisan view:cache'
       - name: Summarize remaining snapshot differences
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.surface_seed.outcome == 'success' }}
         run: |
           python3 - <<'PY'
           import json
@@ -139,99 +110,55 @@ jobs:
               else:
                   print(f'{candidate.name}: changed')
           PY
-      - name: Upload surface reports
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: surface
-          path: |
-            build/ci/junit*.xml
-            tests/__snapshots__/**/*.new
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Clean up isolated containers
-        if: always()
-        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
 
-  known_bugs:
-    name: Nightly / KnownBugs
-    needs: plan
-    if: ${{ needs.plan.outputs.browser == 'full' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/test-php
-        with:
-          save-image-cache: 'false'
-      - name: Migrate and seed isolated MySQL
-        id: seed
-        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-      - name: Report known defects separately
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
-        run: |
-          code=0
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            vendor/bin/phpunit --testsuite KnownBugs --group known-bug --log-junit build/ci/junit-knownbugs.xml || code=$?
-          python3 tests/tools/ci-known-bugs.py build/ci/junit-knownbugs.xml "$code"
-      - name: Upload known-bug reports
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: known-bugs
-          path: |
-            build/ci/junit*.xml
-            tests/__snapshots__/**/*.new
-          if-no-files-found: warn
-          retention-days: 14
-      - name: Clean up isolated containers
-        if: always()
-        run: docker compose --env-file .env.testing -f docker-compose.test.yml down --remove-orphans --volumes
-
-  quality:
-    name: Quality / Lint and PHPStan
-    needs: plan
-    if: ${{ needs.plan.outputs.quality == 'true' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/test-php
-        with:
-          save-image-cache: 'false'
-      - name: PHP syntax
+      - name: PHP syntax (full)
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.quality == 'true' }}
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T --no-deps php sh -c \
             'find app config database routes tests -name "*.php" -print0 | xargs -0 -n1 -P4 php -l' \
             > build/ci/php-lint.log 2>&1 || { tail -n 40 build/ci/php-lint.log; exit 1; }
       - name: Install locked static analysis dependencies
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.quality == 'true' }}
+        id: quality_install
         run: bash tests/tools/phpstan/run.sh --install
-      - name: Migrate and seed isolated MySQL
-        id: seed
+      - name: Migrate and seed isolated MySQL for PHPStan
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.quality == 'true' && steps.quality_install.outcome == 'success' }}
+        id: quality_seed
         run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
       - name: PHPStan / Larastan (existing baseline)
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.quality_seed.outcome == 'success' }}
         env:
           IMPACT_PROJECT: atorit-test
         run: |
           set -o pipefail
           bash tests/tools/phpstan/run.sh 2>&1 | tee build/ci/phpstan.log
       - name: Compile Blade templates
-        if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.quality_seed.outcome == 'success' }}
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php sh -c \
             'mkdir -p /tmp/views && VIEW_COMPILED_PATH=/tmp/views php artisan view:cache'
-      - name: Upload quality reports
+
+      - name: Migrate and seed isolated MySQL for KnownBugs
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.browser == 'full' }}
+        id: known_seed
+        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - name: Report known defects separately
+        if: ${{ !cancelled() && steps.known_seed.outcome == 'success' }}
+        run: |
+          code=0
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            vendor/bin/phpunit --testsuite KnownBugs --group known-bug --log-junit build/ci/junit-knownbugs.xml || code=$?
+          python3 tests/tools/ci-known-bugs.py build/ci/junit-knownbugs.xml "$code"
+
+      - name: Upload PHP regression reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: quality
+          name: backend
           path: |
+            build/ci/junit*.xml
             build/ci/*.log
+            tests/__snapshots__/**/*.new
           if-no-files-found: warn
           retention-days: 14
       - name: Clean up isolated containers
@@ -241,43 +168,9 @@ jobs:
   frontend:
     name: Frontend / Webpack and CSS impact
     needs: plan
-    if: ${{ needs.plan.outputs.frontend == 'true' }}
+    if: ${{ needs.plan.outputs.frontend == 'true' || (needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full') }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
-        with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci --no-audit --no-fund
-      - name: Production build
-        run: npm run production
-      - name: Validate Persian font assets
-        run: node tests/tools/font-assets.mjs
-      - name: Check existing asset and CSS snapshots
-        run: node tests/tools/css-impact.mjs --out build/ci/css-impact.json
-      - name: Upload frontend reports
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        with:
-          name: frontend
-          path: |
-            build/ci/css-impact.json
-            tests/__snapshots__/**/*.new
-          if-no-files-found: warn
-          retention-days: 14
-
-  browser:
-    name: Browser / Playwright
-    needs: plan
-    if: ${{ needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full' }}
-    env:
-      FULL_BROWSER: ${{ needs.plan.outputs.browser == 'full' && 'true' || 'false' }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: ${{ (needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full') && 65 || 20 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -290,19 +183,41 @@ jobs:
             package-lock.json
             tests/e2e/package-lock.json
       - run: npm ci --no-audit --no-fund
-      - name: Build assets for the current commit
+      - name: Production build
+        id: production
         run: npm run production
+      - name: Validate Persian font assets
+        run: node tests/tools/font-assets.mjs
+      - name: Check existing asset and CSS snapshots
+        run: node tests/tools/css-impact.mjs --reuse-production --out build/ci/css-impact.json
+      - name: Upload frontend reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: frontend
+          path: |
+            build/ci/css-impact.json
+            tests/__snapshots__/**/*.new
+          if-no-files-found: warn
+          retention-days: 14
+
       - uses: ./.github/actions/test-php
+        id: browser_setup
+        if: ${{ !cancelled() && steps.production.outcome == 'success' && (needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full') }}
         with:
           save-image-cache: 'false'
       - name: Prepare read-only browser container mount points
+        id: browser_mounts
+        if: ${{ !cancelled() && steps.browser_setup.outcome == 'success' }}
         run: |
           mkdir -p vendor public/uploads storage
           test ! -s .env
           touch .env
       - name: Browser tests (existing runner, Chromium, one worker)
+        if: ${{ !cancelled() && steps.browser_mounts.outcome == 'success' }}
         env:
           IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/browser
+          FULL_BROWSER: ${{ needs.plan.outputs.browser == 'full' && 'true' || 'false' }}
         run: |
           export ATORIT_NPM_CACHE_DIR="$HOME/.npm"
           if [ "$FULL_BROWSER" = 'true' ]; then
@@ -311,7 +226,7 @@ jobs:
             bash tests/e2e/run.sh --project=journeys
           fi
       - name: Upload browser reports
-        if: always()
+        if: ${{ always() && (needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full') }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: browser
@@ -320,7 +235,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Clean up browser and test containers
-        if: always()
+        if: ${{ always() && (needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full') }}
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml -f docker-compose.e2e.yml -p atorit-e2e down --remove-orphans --volumes
 
@@ -347,3 +262,25 @@ jobs:
           path: build/ci/audit/
           if-no-files-found: error
           retention-days: 30
+
+  gate:
+    name: CI gate
+    needs: [plan, backend, frontend, dependency_audit]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Require successful planning and every selected job
+        env:
+          PLAN: ${{ needs.plan.result }}
+          PHP: ${{ needs.backend.result }}
+          FRONTEND: ${{ needs.frontend.result }}
+          AUDIT: ${{ needs.dependency_audit.result }}
+        run: |
+          test "$PLAN" = success || exit 1
+          for result in "$PHP" "$FRONTEND" "$AUDIT"; do
+            case "$result" in
+              success|skipped) ;;
+              *) echo "Required job result: $result"; exit 1 ;;
+            esac
+          done
