@@ -80,6 +80,11 @@ final class LegacyDataImporter
         return $statement->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    private function execute(string $sql, array $bindings = []): void
+    {
+        $this->pdo->prepare($sql)->execute($bindings);
+    }
+
     private function scalar(string $sql, array $bindings = []): mixed
     {
         $statement = $this->pdo->prepare($sql);
@@ -163,6 +168,12 @@ final class LegacyDataImporter
                     $notes[] = "archive-only: {$name}";
                 }
             }
+            if ($action === 'options') {
+                $placeholders = implode(', ', array_fill(0, count(self::OPTIONS), '?'));
+                $optionKeys = $this->rows('SELECT ' . $this->id('key') . ' FROM ' . $this->table($this->source, $table)
+                    . ' WHERE BINARY ' . $this->id('key') . " NOT IN ({$placeholders}) ORDER BY " . $this->id('key'), self::OPTIONS);
+                $notes[] = count($optionKeys) . ' source keys kept in archive (environment/unreviewed)';
+            }
             $plan[$table] = [
                 'action' => $action,
                 'source' => $exists ? $this->count($this->source, $table) : null,
@@ -200,12 +211,12 @@ final class LegacyDataImporter
         $source = $this->table($this->source, 'options');
         $target = $this->table($this->target, 'options');
         foreach (self::OPTIONS as $key) {
-            $this->rows(
+            $this->execute(
                 "UPDATE {$target} d JOIN {$source} s ON BINARY d." . $this->id('key') . " = BINARY s." . $this->id('key')
                 . " SET d.value = s.value, d.updated_at = s.updated_at WHERE BINARY s." . $this->id('key') . ' = ?',
                 [$key]
             );
-            $this->rows(
+            $this->execute(
                 "INSERT INTO {$target} (" . $this->id('key') . ", value, created_at, updated_at)
                  SELECT s." . $this->id('key') . ", s.value, s.created_at, s.updated_at FROM {$source} s
                  WHERE BINARY s." . $this->id('key') . " = ? AND NOT EXISTS
@@ -214,7 +225,7 @@ final class LegacyDataImporter
             );
         }
         // Historical discount activation/quota/ownership is not yet enforced in code.
-        $this->rows("UPDATE {$target} SET value = '0' WHERE BINARY " . $this->id('key') . " = 'useCoupons'");
+        $this->execute("UPDATE {$target} SET value = '0' WHERE BINARY " . $this->id('key') . " = 'useCoupons'");
     }
 
     /** Check composite foreign keys as a whole; re-enabling MySQL checks is not retroactive. */
@@ -265,9 +276,13 @@ final class LegacyDataImporter
             $target = $this->table($this->target, $table);
             foreach (array_intersect($fields, $plan[$table]['columns']) as $field) {
                 $column = $this->id($field);
+                // The old frozen-assets amount is textual and may have a different collation.
+                $equal = $table === 'frozen_assets'
+                    ? "CAST(d.{$column} AS BINARY) <=> CAST(CONVERT(s.{$column} USING utf8mb4) AS BINARY)"
+                    : "d.{$column} <=> s.{$column}";
                 $missing = (int) $this->scalar("SELECT COUNT(*) FROM {$source} s
                     LEFT JOIN {$target} d ON d.id = s.id
-                    WHERE d.id IS NULL OR NOT (d.{$column} <=> s.{$column})");
+                    WHERE d.id IS NULL OR NOT ({$equal})");
                 if ($missing !== 0) {
                     throw new RuntimeException("{$table}.{$field}: {$missing} monetary values differ.");
                 }
