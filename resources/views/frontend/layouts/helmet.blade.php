@@ -1,4 +1,5 @@
     <head>
+        <link rel="preload" href="{{ asset('assets/fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf') }}" as="font" type="font/ttf" crossorigin="anonymous">
         <link rel="stylesheet" href="{{ asset('assets/vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
         <style>
             :root {

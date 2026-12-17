@@ -255,6 +255,8 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - name: Production build
         run: npm run production
+      - name: Validate Yekan Bakh font assets
+        run: node tests/tools/font-assets-check.mjs
       - name: Check existing asset and CSS snapshots
         run: node tests/tools/css-impact.mjs --out build/ci/css-impact.json
       - name: Upload frontend reports
