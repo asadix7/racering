@@ -200,7 +200,14 @@ function main() {
             const before = oldCss[file] ?? {};
             const after = css[file] ?? {};
             for (const selector of new Set([...Object.keys(before), ...Object.keys(after)])) {
-                if (before[selector] === after[selector]) continue;
+                const comparableValue = value => {
+                    if (selector !== '@font-face' || typeof value !== 'string') return value;
+
+                    // Yekan Bakh source files are covered by font-assets-check.mjs.
+                    // Keep the remaining icon and vendor font faces in the CSS snapshot.
+                    return value.split(' ++ ').filter(face => !/font-family:\s*(?:"Yekan Bakh FaNum VF"|YekanBakh)\s*;/i.test(face)).join(' ++ ');
+                };
+                if (comparableValue(before[selector]) === comparableValue(after[selector])) continue;
                 const type = !(selector in before) ? 'added' : !(selector in after) ? 'removed' : 'changed';
                 changes.push({ file, selector, type, before: before[selector] ?? null, after: after[selector] ?? null, ...usersOf(selector, index) });
             }
