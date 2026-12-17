@@ -138,7 +138,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "mediumtext"
                 },
                 "id": {
                     "collation": null,
@@ -476,7 +476,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "mediumtext"
                 }
             },
             "foreign_keys": {
@@ -800,7 +800,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "longtext"
                 }
             },
             "indexes": {
@@ -1071,7 +1071,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "created_at": {
                     "collation": null,
@@ -2393,7 +2393,7 @@
                     "default": "0",
                     "extra": "",
                     "nullable": false,
-                    "type": "tinyint unsigned"
+                    "type": "int unsigned"
                 },
                 "status": {
                     "collation": null,
@@ -2893,6 +2893,13 @@
         },
         "discount": {
             "columns": {
+                "active": {
+                    "collation": null,
+                    "default": "1",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint(1)"
+                },
                 "created_at": {
                     "collation": null,
                     "default": null,
@@ -2942,6 +2949,13 @@
                     "nullable": true,
                     "type": "int unsigned"
                 },
+                "quantity_per_user": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "int"
+                },
                 "start_at": {
                     "collation": null,
                     "default": null,
@@ -2955,6 +2969,13 @@
                     "extra": "",
                     "nullable": true,
                     "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
                 },
                 "value": {
                     "collation": null,
@@ -2970,6 +2991,12 @@
                         "id"
                     ],
                     "unique": true
+                },
+                "discount_user_id_index": {
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false
                 }
             }
         },
@@ -3058,7 +3085,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "excerpt": {
                     "collation": "utf8mb4_unicode_ci",
@@ -3228,7 +3255,7 @@
                     "collation": "utf8mb4_unicode_ci",
                     "default": null,
                     "extra": "",
-                    "nullable": false,
+                    "nullable": true,
                     "type": "varchar(255)"
                 },
                 "guest_score": {
@@ -3242,7 +3269,7 @@
                     "collation": "utf8mb4_unicode_ci",
                     "default": null,
                     "extra": "",
-                    "nullable": false,
+                    "nullable": true,
                     "type": "varchar(255)"
                 },
                 "host_score": {
@@ -3259,6 +3286,20 @@
                     "nullable": false,
                     "type": "bigint unsigned"
                 },
+                "is_final": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint(1)"
+                },
+                "start_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "datetime"
+                },
                 "status": {
                     "collation": null,
                     "default": "1",
@@ -3270,7 +3311,7 @@
                     "collation": null,
                     "default": "1",
                     "extra": "",
-                    "nullable": false,
+                    "nullable": true,
                     "type": "int unsigned"
                 },
                 "updated_at": {
@@ -3615,7 +3656,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "id": {
                     "collation": null,
@@ -3643,7 +3684,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "slug": {
                     "collation": "utf8mb4_unicode_ci",
@@ -4728,6 +4769,13 @@
                     "nullable": true,
                     "type": "datetime"
                 },
+                "start_at_update_count": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "int unsigned"
+                },
                 "status": {
                     "collation": null,
                     "default": "1",
@@ -5070,7 +5118,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": false,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "reply_id": {
                     "collation": "utf8mb4_unicode_ci",
@@ -6971,7 +7019,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": false,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "created_at": {
                     "collation": null,
@@ -7808,7 +7856,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "last_seen": {
                     "collation": null,
@@ -8102,7 +8150,7 @@
                     "default": null,
                     "extra": "",
                     "nullable": true,
-                    "type": "text"
+                    "type": "longtext"
                 },
                 "primary_key": {
                     "collation": "utf8mb4_unicode_ci",
