@@ -1,10 +1,10 @@
 <?php
 
-namespace Tests\\Unit;
+namespace Tests\Unit;
 
-use App\\Models\\User;
+use App\Models\User;
 use Mockery;
-use Tests\\TestCase;
+use Tests\TestCase;
 
 class UserAvatarTest extends TestCase
 {
