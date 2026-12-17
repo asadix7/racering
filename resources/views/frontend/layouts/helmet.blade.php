@@ -291,6 +291,8 @@
         <meta property="og:image" content="{{config('app.logo')}}" />
         <meta property="og:url" content="{{config('app.url')}}" />
         <meta property="article:author" content="https://atorit.com" />
+        <!-- Preload the primary Persian font used for first paint. -->
+        <link rel="preload" href="{{ asset('assets/fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf') }}?v=2" as="font" type="font/ttf" crossorigin>
         <!-- Main Style -->
         {{-- Header Scripts --}}
         <script src="{{mix('assets/js/header.js')}}"></script>

@@ -3,39 +3,33 @@
 // ==========================================
 @font-face {
     font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
     font-weight: 400;
-    font-style: normal;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.woff') format('woff'),
-         url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf') format('truetype');
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=2') format('truetype');
 }
 @font-face {
     font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
     font-weight: 300;
-    font-style: normal;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.woff') format('woff'),
-         url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf') format('truetype');
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=2') format('truetype');
 }
 @font-face {
     font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
     font-weight: 500;
-    font-style: normal;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.woff') format('woff'),
-         url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf') format('truetype');
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=2') format('truetype');
 }
 @font-face {
     font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
     font-weight: 700;
-    font-style: normal;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.woff') format('woff'),
-         url('../fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf') format('truetype');
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf?v=2') format('truetype');
 }
-@font-face {
-    font-family: "Yekan Bakh FaNum VF";
-    font-weight: 725;
-    font-style: normal;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.woff') format('woff'),
-         url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf') format('truetype');
-}
+
 
 // ==========================================
 // THEME VARIABLES
