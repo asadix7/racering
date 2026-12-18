@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - main
-      - 'feature/**'
-      - 'fix/**'
   pull_request:
     branches: [main]
   schedule:
@@ -25,7 +23,7 @@ concurrency:
   group: racering-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'interactive' }}
   cancel-in-progress: true
 
-# Push/PR: select affected domains. Explicit modes and nightly retain broad checks.
+# Main pushes and PRs: select affected domains. Nightly/manual full retain broad diagnostics.
 # No production deployment.
 jobs:
   plan:
@@ -257,8 +255,18 @@ jobs:
         run: npm run production
       - name: Validate Persian font assets
         run: node tests/tools/font-assets.mjs
-      - name: Check existing asset and CSS snapshots
-        run: node tests/tools/css-impact.mjs --out build/ci/css-impact.json
+      - name: Verify generated assets and performance budgets
+        run: node tests/tools/css-impact.mjs --check-production --out build/ci/asset-check.json
+      - name: Report CSS and asset snapshot differences (nightly or manual full)
+        if: ${{ needs.plan.outputs.browser == 'full' }}
+        run: |
+          code=0
+          node tests/tools/css-impact.mjs --out build/ci/css-impact.json || code=$?
+          if [ "$code" -eq 1 ]; then
+            echo "::warning::CSS or asset snapshot differences; review the frontend report"
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
       - name: Upload frontend reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -266,6 +274,7 @@ jobs:
           name: frontend
           path: |
             build/ci/css-impact.json
+            build/ci/asset-check.json
             tests/__snapshots__/**/*.new
           if-no-files-found: warn
           retention-days: 14

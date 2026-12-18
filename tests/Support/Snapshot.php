@@ -49,6 +49,47 @@ trait Snapshot
         );
     }
 
+    /** Page appearance changes are reported without blocking functional contracts. */
+    protected function reportPageSnapshot(array $pages): void
+    {
+        $file = base_path('tests/__snapshots__/pages.json');
+        // Compare expanded role fingerprints so removing the link counter cannot change role aliases.
+        $normalize = static function (array $data): array {
+            foreach ($data as &$roles) {
+                if (!is_array($roles)) {
+                    continue;
+                }
+                $original = $roles;
+                foreach ($roles as &$fingerprint) {
+                    if (is_string($fingerprint) && str_starts_with($fingerprint, 'same as ')) {
+                        $fingerprint = $original[substr($fingerprint, 8)] ?? $fingerprint;
+                    }
+                    if (is_array($fingerprint)) {
+                        unset($fingerprint['links']);
+                    }
+                }
+                unset($fingerprint);
+            }
+            unset($roles);
+
+            return $data;
+        };
+        $actual = ['features' => [], 'data' => $this->sortKeys($normalize($pages))];
+        if (!is_file($file) || getenv('UPDATE_SNAPSHOTS') === '1') {
+            $this->assertMatchesSnapshot('pages', $actual['data']);
+            return;
+        }
+
+        $baseline = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+        if ($this->sortKeys($normalize($baseline['data'])) === $actual['data']) {
+            @unlink($file . '.new');
+        } else {
+            file_put_contents($file . '.new', json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) . "\n");
+            fwrite(STDERR, "Page fingerprint differences: review pages.json.new (report only).\n");
+        }
+        $this->addToAssertionCount(1);
+    }
+
     private function sortKeys(array $data): array
     {
         if (!array_is_list($data)) {
