@@ -14,6 +14,17 @@ const publicDir = path.join(root, 'public');
 const production = process.argv.includes('--production');
 const hot = process.argv.includes('--hot');
 const watch = hot || process.argv.includes('--watch');
+const cssLoaders = () => [
+    MiniCssExtractPlugin.loader,
+    { loader: 'css-loader', options: { url: false, sourceMap: !production, importLoaders: 1 } },
+    {
+        loader: 'postcss-loader',
+        options: {
+            sourceMap: !production,
+            postcssOptions: { plugins: [autoprefixer(), ...(production ? [cssnano()] : [])] },
+        },
+    },
+];
 const compiler = webpack({
     context: root,
     mode: production ? 'production' : 'development',
@@ -28,17 +39,13 @@ const compiler = webpack({
         rules: [{
             test: /\.scss$/,
             use: [
-                MiniCssExtractPlugin.loader,
-                { loader: 'css-loader', options: { url: false, sourceMap: !production, importLoaders: 1 } },
-                {
-                    loader: 'postcss-loader',
-                    options: {
-                        sourceMap: !production,
-                        postcssOptions: { plugins: [autoprefixer(), ...(production ? [cssnano()] : [])] },
-                    },
-                },
+                ...cssLoaders(),
                 { loader: 'sass-loader', options: { sourceMap: !production, implementation: require('sass') } },
             ],
+        }, {
+            test: /\.css$/,
+            include: path.join(publicDir, 'assets/css/frontend'),
+            use: cssLoaders(),
         }],
     },
     plugins: [
@@ -166,7 +173,7 @@ async function startReloadServer() {
 
 function affectedAssets(changedPaths) {
     const normalized = changedPaths.map(file => file.split(path.sep).join('/'));
-    const rebuildStyles = normalized.some(file => /^(resources\/(sass|css)\/|node_modules\/)/.test(file));
+    const rebuildStyles = normalized.some(file => /^(resources\/(sass|css)\/|node_modules\/)/.test(file) || Object.values(styles).includes(file));
     const scriptOutputs = Object.keys(scripts).filter(output => scripts[output].some(source => normalized.includes(source)));
     return { rebuildStyles, scriptOutputs };
 }
@@ -186,7 +193,7 @@ async function main() {
     }
 
     const reloadServer = hot ? await startReloadServer() : null;
-    const watcher = chokidar.watch(['resources/sass', 'resources/css', ...Object.values(scripts).flat(), ...(hot ? ['resources/views'] : [])], {
+    const watcher = chokidar.watch(['resources/sass', 'resources/css', ...Object.values(styles), ...Object.values(scripts).flat(), ...(hot ? ['resources/views'] : [])], {
         cwd: root,
         ignoreInitial: true,
         useFsEvents: false,

@@ -1,8 +1,8 @@
 name: Isolated PHP test environment
-description: Restore Docker layers and Composer download cache, then install from lock
+description: Restore Docker layers and exact locked vendor cache, then verify dependencies
 inputs:
   save-image-cache:
-    description: Only the backend job publishes the shared image-layer cache
+    description: Only the backend job publishes shared image-layer and vendor caches
     default: 'false'
 runs:
   using: composite
@@ -22,9 +22,42 @@ runs:
         key: composer-downloads-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('docker/test/Dockerfile', 'composer.lock', 'tests/tools/phpstan/composer.lock') }}
         restore-keys: |
           composer-downloads-v1-${{ runner.os }}-${{ runner.arch }}-
-    - name: Install locked dependencies into test volume
+    - name: Identify exact PHP test image
+      id: php-image
+      shell: bash
+      run: |
+        echo "id=$(docker image inspect --format '{{.Id}}' atorit-php83:latest | cut -d: -f2)" >> "$GITHUB_OUTPUT"
+    - name: Restore installed Composer dependencies
+      id: vendor-cache
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: ~/.cache/atorit-vendor/vendor.tar
+        key: atorit-vendor-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.php-image.outputs.id }}-${{ hashFiles('composer.json', 'composer.lock') }}
+    - name: Populate test volume from exact cache
+      if: steps.vendor-cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: |
+        docker volume create atorit-test-vendor >/dev/null
+        docker run --rm --network none \
+          -v atorit-test-vendor:/vendor \
+          -v "$HOME/.cache/atorit-vendor/vendor.tar:/vendor.tar:ro" \
+          atorit-php83:latest tar -xf /vendor.tar -C /vendor
+    - name: Verify locked dependencies and refresh project autoload
       shell: bash
       run: |
         mkdir -p "$HOME/.cache/atorit-composer" build/ci
         echo "ATORIT_COMPOSER_CACHE_DIR=$HOME/.cache/atorit-composer" >> "$GITHUB_ENV"
         ATORIT_COMPOSER_CACHE_DIR="$HOME/.cache/atorit-composer" bash bin/test-deps
+    - name: Archive installed dependencies
+      if: inputs.save-image-cache == 'true' && steps.vendor-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.cache/atorit-vendor"
+        docker run --rm --network none -v atorit-test-vendor:/vendor:ro \
+          atorit-php83:latest tar -C /vendor -cf - . > "$HOME/.cache/atorit-vendor/vendor.tar"
+    - name: Save exact locked vendor cache
+      if: inputs.save-image-cache == 'true' && steps.vendor-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: ~/.cache/atorit-vendor/vendor.tar
+        key: ${{ steps.vendor-cache.outputs.cache-primary-key }}

@@ -5,7 +5,6 @@
 #   bin/impact standard                quick + test database + PHPUnit + known bugs
 #   bin/impact full                    standard + browser tests
 #   bin/impact accept [name ...]       make reviewed *.new snapshots the baseline
-#   bin/impact accept --screenshots    also update browser screenshots
 #
 # Works with the bash 3.2 that ships with macOS.
 
@@ -17,10 +16,10 @@ usage() { sed -n '2,10p' "$ROOT/bin/impact" | sed 's/^# \{0,1\}//'; }
 # ------------------------------------------------------------------ accept
 
 accept() {
-    local screenshots=0 names="" arg file name count=0
+    local names="" arg file name count=0
     for arg in "$@"; do
         case "$arg" in
-            --screenshots) screenshots=1 ;;
+            --screenshots) echo "Browser snapshots have been retired." >&2; return 2 ;;
             -*) echo "Unknown option: $arg" >&2; return 2 ;;
             *) names="$names $arg " ;;
         esac
@@ -39,14 +38,7 @@ accept() {
         done < <(find tests/__snapshots__ -type f -name '*.new' | sort)
     fi
     echo "$count snapshot(s) accepted. Review with: git diff tests/__snapshots__"
-    if [ "$screenshots" = 1 ]; then
-        if [ -f tests/e2e/run.sh ]; then
-            bash tests/e2e/run.sh --update-snapshots || return 1
-        else
-            echo "Screenshots not updated: tests/e2e/run.sh is not available." >&2
-            return 1
-        fi
-    fi
+
 }
 
 case "$1" in
