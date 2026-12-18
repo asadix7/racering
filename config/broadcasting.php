@@ -1,5 +1,10 @@
 <?php
 
+// The public WebSocket endpoint can differ from the internal publishing endpoint.
+$apiHost = env('PUSHER_API_HOST') ?: env('PUSHER_HOST');
+$apiPort = (int) env('PUSHER_API_PORT', env('PUSHER_PORT', 443));
+$apiScheme = env('PUSHER_API_SCHEME', env('PUSHER_SCHEME', 'https'));
+
 return [
 
     /*
@@ -37,11 +42,11 @@ return [
             'options' => array_filter([
                 'cluster'   => env('PUSHER_APP_CLUSTER'),
                 'encrypted' => true,
-                // Self-hosted Pusher-compatible server (Soketi). Unset PUSHER_HOST = hosted Pusher.
-                'host'      => env('PUSHER_HOST'),
-                'port'      => env('PUSHER_HOST') ? (int) env('PUSHER_PORT', 443) : null,
-                'scheme'    => env('PUSHER_HOST') ? env('PUSHER_SCHEME', 'https') : null,
-                'useTLS'    => env('PUSHER_HOST') ? env('PUSHER_SCHEME', 'https') === 'https' : null,
+                // Pusher-compatible servers, including Reverb. No host = hosted Pusher.
+                'host'      => $apiHost,
+                'port'      => $apiHost ? $apiPort : null,
+                'scheme'    => $apiHost ? $apiScheme : null,
+                'useTLS'    => $apiHost ? $apiScheme === 'https' : null,
             ], fn ($v) => $v !== null),
             // Extra pusher-js options for browsers (empty for hosted Pusher).
             'client' => env('PUSHER_HOST') ? [
