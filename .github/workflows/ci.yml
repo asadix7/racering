@@ -67,15 +67,8 @@ jobs:
         id: php_setup
         with:
           save-image-cache: 'true'
-      - name: Run selected business suites with independent fresh databases
+      - name: Run schema and selected business suites with isolated database resets
         run: python3 tests/tools/ci-select.py backend
-      - name: Verify database schema on a fresh database
-        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.schema == 'true' }}
-        run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            vendor/bin/phpunit tests/Surface/SchemaSnapshotTest.php --log-junit build/ci/junit-schema.xml
       - name: Compile Blade templates for view changes
         if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.blade == 'true' }}
         run: |
