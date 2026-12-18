@@ -69,7 +69,6 @@ services:
     volumes:
       - ./tests/e2e:/e2e
       - e2e_node_modules:/e2e/node_modules
-      - ./tests/__snapshots__:/snapshots
       - ${E2E_RUN_DIR:-./build/e2e/manual}:/run-dir
     environment:
       BASE_URL: http://web:8000

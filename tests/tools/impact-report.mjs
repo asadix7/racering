@@ -276,12 +276,12 @@ const cssChanges = (cssResult?.css?.changes ?? []).map(change => ({
 
 // ---------------------------------------------------------------- browser
 
-const consoleChange = snapshotChanges.find(change => change.name === 'console');
-const newConsole = consoleChange ? consoleChange.entries.filter(entry => entry.type !== 'removed').length : 0;
+const crawlReport = readJson(path.join(runDir, 'crawl-report.json'));
+const crawlSummary = crawlReport ? `${crawlReport.counts.blocking} blocking, ${crawlReport.counts.known} known, ${crawlReport.counts.warning} warnings, ${crawlReport.counts.report} external` : 'crawl not run';
 const browserStep = steps.find(step => step.name.startsWith('browser'));
 const browserRan = Boolean(browserStep && browserStep.status !== 'skipped');
 const screenshotDiffs = [...listFiles(path.join(runDir, 'e2e')), ...listFiles(path.join(root, 'tests/e2e/test-results'))]
-    .filter(file => /-diff\.png$/.test(file));
+    .filter(file => /(?:test-failed|failure|attachment).*\.png$/.test(path.basename(file)));
 
 // ---------------------------------------------------------------- changed files
 
@@ -331,7 +331,7 @@ const testsRan = gate.size > 0;
 const verdict = [
     `${count('changed')} features changed`,
     testsRan ? `${count('broken')} broken${broken.length ? ` (${broken.length} failing tests)` : ''}` : 'broken: unknown (no tests ran)',
-    browserRan ? `${newConsole} new console errors` : 'browser not run',
+    browserRan ? crawlSummary : 'browser not run',
     knownLane.size ? `${stillOpen.length} known bugs still open, ${nowPassing.length} KB now passing` : 'known bugs not run',
 ].join(', ');
 const problems = [
@@ -430,8 +430,11 @@ if (missing.length) {
 section('4. Browser');
 if (!browserRan) md.push(`Not run${browserStep?.note ? `: ${browserStep.note}` : ' (only `bin/impact full` runs it)'}.`);
 else {
-    md.push(`Result: ${browserStep.status}. New console errors or failed requests: ${newConsole}.`);
-    for (const line of consoleChange?.lines ?? []) md.push(`- ${line.text}`);
+    md.push(`Result: ${browserStep.status}. ${crawlSummary}.`);
+    if (crawlReport) {
+        md.push(`Visited ${crawlReport.visited}/${crawlReport.expected} role/page combinations. [Full findings](crawl-report.json).`);
+        for (const finding of crawlReport.findings.filter(f => f.severity === 'blocking')) md.push(`- ${finding.role} ${finding.path}: ${finding.event}`);
+    }
 }
 for (const file of screenshotDiffs.slice(0, 30)) md.push('', `${path.basename(file)}`, '', `<img src="${link(file)}" width="320">`);
 

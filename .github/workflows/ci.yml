@@ -47,6 +47,8 @@ jobs:
           persist-credentials: false
       - name: Test selection rules
         run: python3 tests/tools/ci-select.py self-test
+      - name: Verify browser finding policy
+        run: node --test tests/e2e/crawl-policy.test.mjs
       - name: Determine selected test suites
         id: select
         run: python3 tests/tools/ci-select.py plan
@@ -275,9 +277,9 @@ jobs:
   browser:
     name: Browser / Playwright
     needs: plan
-    if: ${{ needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full' }}
+    if: ${{ needs.plan.outputs.browser != 'none' }}
     env:
-      FULL_BROWSER: ${{ needs.plan.outputs.browser == 'full' && 'true' || 'false' }}
+      BROWSER_LEVEL: ${{ needs.plan.outputs.browser }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -307,11 +309,12 @@ jobs:
           IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/browser
         run: |
           export ATORIT_NPM_CACHE_DIR="$HOME/.npm"
-          if [ "$FULL_BROWSER" = 'true' ]; then
-            bash tests/e2e/run.sh
-          else
-            bash tests/e2e/run.sh --project=journeys
-          fi
+          case "$BROWSER_LEVEL" in
+            full) bash tests/e2e/run.sh ;;
+            journeys) bash tests/e2e/run.sh --project=journeys ;;
+            smoke) bash tests/e2e/run.sh --project=pages --grep @smoke ;;
+            *) exit 2 ;;
+          esac
       - name: Upload browser reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
