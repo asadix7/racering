@@ -114,7 +114,7 @@ class Plan:
 
     def path(self, path, exists):
         p = path.lower()
-        if p == "tests/tools/font-assets.mjs":
+        if p in ("tests/tools/font-assets.mjs", "tests/tools/css-impact.mjs"):
             self.frontend = True
             return
         if p.startswith(".github/") or p.startswith(("tests/tools/", "docker/", "bin/")) or p in ("phpunit.xml", ".env.testing", "docker-compose.test.yml", "docker-compose.e2e.yml", "composer.json", "composer.lock", "phpstan.neon", "phpstan-baseline.neon"):
