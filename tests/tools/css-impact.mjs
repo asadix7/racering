@@ -165,7 +165,43 @@ function writeResult(result) {
     fs.writeFileSync(outFile, JSON.stringify(result, null, 2) + '\n');
 }
 
+// Raw, uncompressed production budgets with headroom over the current baseline.
+const budgets = {
+    'assets/css/style.css': 1300000,
+    'assets/js/app.js': 1500000,
+    'assets/js/header.js': 400000,
+};
+
+function checkProduction() {
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/mix-manifest.json'), 'utf8'));
+    const baseline = readBaseline('assets');
+    if (!baseline) throw new Error('Missing asset baseline for known missing references');
+    const errors = [];
+    const sizes = {};
+    for (const file of [...Object.keys(styles), ...Object.keys(scripts)]) {
+        const target = path.join(root, 'public', file);
+        if (!fs.existsSync(target) || !manifest['/' + file]) {
+            errors.push('Missing generated asset or manifest entry: ' + file);
+            continue;
+        }
+        const size = fs.statSync(target).size;
+        sizes[file] = size;
+        if (!size) errors.push('Empty generated asset: ' + file);
+        if (size > (budgets[file] ?? 500000)) errors.push('Asset budget exceeded: ' + file + ' (' + size + ' bytes)');
+    }
+    const missing = missingReferences(manifest);
+    for (const [file, views] of Object.entries(missing)) {
+        const newViews = views.filter(view => !(baseline.missing[file] ?? []).includes(view));
+        if (newViews.length) errors.push('New missing asset: ' + file + ' <- ' + newViews.join(', '));
+    }
+    writeResult({ status: errors.length ? 'failed' : 'ok', sizes, budgets, missing, errors });
+    for (const error of errors) console.error(error);
+    console.log(errors.length ? 'Production asset checks failed' : 'Production assets and budgets OK');
+    return errors.length ? 2 : 0;
+}
+
 function main() {
+    if (process.argv.includes('--check-production')) return checkProduction();
     const css = {};
     const sizes = {};
     let manifest;
