@@ -3046,4 +3046,5 @@
 
         </style>
         @yield('head','')
+        @stack('page-styles')
     </head>

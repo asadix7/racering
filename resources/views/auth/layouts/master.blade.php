@@ -33,5 +33,6 @@
     });
 </script>
 @yield('script','')
+@stack('page-scripts')
 </body>
 </html>

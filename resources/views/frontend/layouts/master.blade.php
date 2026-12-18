@@ -42,6 +42,7 @@
     </script>
 
     @yield('script','')
+    @stack('page-scripts')
 </div>
 </body>
 </html>

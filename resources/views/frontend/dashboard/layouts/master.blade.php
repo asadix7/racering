@@ -1095,5 +1095,6 @@ function showDashPrompt(opts) {
 }
 </script>
 @yield('script','')
+@stack('page-scripts')
 </body>
 </html>

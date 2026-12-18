@@ -21,7 +21,7 @@ const compiler = webpack({
         Object.entries(styles).map(([output, source]) => [output.replace(/\.css$/, ''), './' + source]),
     ),
     output: { path: publicDir },
-    devtool: 'source-map',
+    devtool: production ? false : 'source-map',
     optimization: { minimize: false },
     performance: false,
     module: {
@@ -29,15 +29,15 @@ const compiler = webpack({
             test: /\.scss$/,
             use: [
                 MiniCssExtractPlugin.loader,
-                { loader: 'css-loader', options: { url: false, sourceMap: true, importLoaders: 1 } },
+                { loader: 'css-loader', options: { url: false, sourceMap: !production, importLoaders: 1 } },
                 {
                     loader: 'postcss-loader',
                     options: {
-                        sourceMap: true,
+                        sourceMap: !production,
                         postcssOptions: { plugins: [autoprefixer(), ...(production ? [cssnano()] : [])] },
                     },
                 },
-                { loader: 'sass-loader', options: { sourceMap: true, implementation: require('sass') } },
+                { loader: 'sass-loader', options: { sourceMap: !production, implementation: require('sass') } },
             ],
         }],
     },
@@ -77,9 +77,13 @@ function compileStyles() {
     });
 }
 
-async function build() {
-    await compileStyles();
-    await Promise.all(Object.entries(scripts).map(async ([output, sources]) => {
+async function build({ rebuildStyles = true, scriptOutputs = Object.keys(scripts) } = {}) {
+    if (rebuildStyles) await compileStyles();
+    if (production) {
+        await Promise.all(Object.keys(styles).map(file => rm(path.join(publicDir, file + '.map'), { force: true })));
+    }
+    await Promise.all(scriptOutputs.map(async output => {
+        const sources = scripts[output];
         const files = await Promise.all(sources.map(source => readFile(path.join(root, source), 'utf8')));
         const input = files.join('\n;\n');
         const contents = production ? (await terser.minify(input)).code : input;
@@ -88,7 +92,7 @@ async function build() {
         await writeFile(destination, contents + '\n');
     }));
 
-    const assets = [...Object.keys(styles).flatMap(file => [file, file + '.map']), ...Object.keys(scripts)];
+    const assets = [...Object.keys(styles).flatMap(file => production ? [file] : [file, file + '.map']), ...Object.keys(scripts)];
     const manifest = Object.fromEntries(await Promise.all(assets.map(async file => {
         const contents = await readFile(path.join(publicDir, file));
         const hash = createHash('md5').update(contents).digest('hex');
@@ -160,11 +164,20 @@ async function startReloadServer() {
     };
 }
 
+function affectedAssets(changedPaths) {
+    const normalized = changedPaths.map(file => file.split(path.sep).join('/'));
+    const rebuildStyles = normalized.some(file => /^(resources\/(sass|css)\/|node_modules\/)/.test(file));
+    const scriptOutputs = Object.keys(scripts).filter(output => scripts[output].some(source => normalized.includes(source)));
+    return { rebuildStyles, scriptOutputs };
+}
+
 async function main() {
+    let fullBuildNeeded = false;
     try {
         await build();
     } catch (error) {
         if (!watch) throw error;
+        fullBuildNeeded = true;
         console.error(error);
     }
     if (!watch) {
@@ -173,7 +186,7 @@ async function main() {
     }
 
     const reloadServer = hot ? await startReloadServer() : null;
-    const watcher = chokidar.watch(['resources', ...Object.values(scripts).flat()], {
+    const watcher = chokidar.watch(['resources/sass', 'resources/css', ...Object.values(scripts).flat(), ...(hot ? ['resources/views'] : [])], {
         cwd: root,
         ignoreInitial: true,
         useFsEvents: false,
@@ -183,17 +196,23 @@ async function main() {
     watcher.once('ready', () => console.log('Watching Atorit asset sources'));
     watcher.on('error', error => console.error(error));
     let building = false;
-    let changed = false;
-    watcher.on('all', async () => {
-        changed = true;
+    const pending = new Set();
+    watcher.on('all', async (event, file) => {
+        if (!['add', 'change', 'unlink'].includes(event)) return;
+        pending.add(file);
         if (building) return;
         building = true;
-        while (changed) {
-            changed = false;
+        while (pending.size) {
+            const changes = [...pending];
+            pending.clear();
+            const affected = affectedAssets(changes);
             try {
-                await build();
+                if (fullBuildNeeded) await build();
+                else if (affected.rebuildStyles || affected.scriptOutputs.length) await build(affected);
+                fullBuildNeeded = false;
                 reloadServer?.reload();
             } catch (error) {
+                fullBuildNeeded = true;
                 console.error(error);
             }
         }
