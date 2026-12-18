@@ -87,7 +87,7 @@ test('@INF-07 console and network crawl', async ({ browser }, testInfo) => {
                         listening = false;
                         const key = role + ' ' + path;
                         visited.push(key);
-                        for (const event of [...found].sort()) findings.push({ role, path, feature: featureOf(path), event, severity: classify(key, event, known) });
+                        for (const event of [...found].sort()) findings.push({ role, path, feature: featureOf(path), event, severity: classify(key, event, known, base) });
                         writeReport();
                     }
                 }

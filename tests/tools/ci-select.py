@@ -231,10 +231,11 @@ def select(paths, available, level="targeted", exists=Path.is_file):
         # Guard output size on exceptionally large changes.
         if len(plan.lint) > 200:
             plan.mode("standard")
-    if level != "full":
-        if "Surface" in plan.tests:
-            del plan.tests["Surface"]
-            plan.reasons.add("Surface contracts deferred to nightly or explicit full")
+    if plan.browser == "full":
+        plan.all("Surface")
+    elif "Surface" in plan.tests:
+        del plan.tests["Surface"]
+        plan.reasons.add("Surface contracts deferred to full execution")
     return plan.output()
 
 
@@ -491,7 +492,13 @@ class SelectorTests(unittest.TestCase):
             self.assertEqual(p["browser"], {"quick": "none", "standard": "smoke", "journeys": "journeys", "full": "full"}[level])
 
     def test_browser_changes(self):
-        self.assertEqual(self.plan("tests/e2e/crawl.spec.ts")["browser"], "full")
+        full = self.plan("tests/e2e/crawl.spec.ts")
+        self.assertEqual(full["browser"], "full")
+        self.assertIn("Surface", full["tests"])
+        self.assertIsNone(full["tests"]["Surface"])
+        mixed = self.plan(".github/workflows/ci.yml", "tests/e2e/crawl.spec.ts")
+        self.assertEqual(mixed["browser"], "full")
+        self.assertIsNone(mixed["tests"]["Surface"])
         self.assertEqual(self.plan("tests/e2e/smoke.spec.ts")["browser"], "smoke")
         self.assertEqual(self.plan("resources/js/app.js")["browser"], "smoke")
 
