@@ -11,7 +11,7 @@
         {
             "command": "sitemap:generate --ping",
             "even_in_maintenance": false,
-            "expression": "* * * * *",
+            "expression": "0 3 * * *",
             "on_one_server": false,
             "timezone": "Asia/Tehran",
             "without_overlapping": true
@@ -19,10 +19,10 @@
         {
             "command": "closure",
             "even_in_maintenance": false,
-            "expression": "* * * * *",
+            "expression": "0 4 * * *",
             "on_one_server": false,
             "timezone": "Asia/Tehran",
-            "without_overlapping": false
+            "without_overlapping": true
         },
         {
             "command": "orders:expire-pending",
