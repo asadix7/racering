@@ -42,7 +42,6 @@
     <script src="{{asset('assets/admin/plugins/jquery/jquery.min.js')}}"></script>
 
     <!-- Toaster-->
-    <script src="{{asset('assets/admin/plugins/sweet-alert/sweetalert2.all.min.js')}}"></script>
     <script src="{{asset('assets/admin/js/chart.min.js')}}"></script>
 
 

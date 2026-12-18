@@ -196,7 +196,6 @@
 
 
 
-<script src="{{asset('assets/js/tinymce/tinymce.min.js')}}" referrerpolicy="origin"></script>
 
 <script src="{{ asset('assets/js/pusher.min.js') }}"></script>
 <script src="{{mix('assets/js/app.js')}}"></script>
@@ -296,7 +295,6 @@
     });
 </script>
 {{-- Dashboard Chat Widget Script --}}
-<script src="{{ asset('assets/js/persian-date.min.js') }}"></script>
 <script>
 (function () {
     'use strict';
