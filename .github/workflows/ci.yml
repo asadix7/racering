@@ -76,6 +76,11 @@ jobs:
             php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
             vendor/bin/phpunit tests/Surface/SchemaSnapshotTest.php --log-junit build/ci/junit-schema.xml
+      - name: Verify real Reverb private delivery in isolated test network
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' }}
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            sh tests/tools/reverb-smoke.sh
       - name: Compile Blade templates for view changes
         if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.blade == 'true' }}
         run: |

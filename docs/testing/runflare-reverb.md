@@ -28,3 +28,11 @@ Install Reverb 1.15 or later within major version 1 (Laravel 13 compatible). Bot
 Restore the prior working environment and credentials (including unset PUSHER_API_HOST, PUSHER_API_PORT, PUSHER_API_SCHEME for hosted Pusher), remove only the added Nginx and Supervisor snippets, validate and reload Nginx, restart workers and clear Laravel config. If no hosted service is available use BROADCAST_DRIVER=null temporarily and remove the public client key; realtime is unavailable but database notifications remain. No database migration is introduced here.
 
 References: https://laravel.com/docs/13.x/reverb and the Runflare documentation above.
+
+## Security and outage handling
+
+- Browser-originated client events are disabled (`REVERB_APP_ACCEPT_CLIENT_EVENTS_FROM=none`); current chat and competition features publish only from Laravel. Restrict allowed origins to actual hostnames. Do not expose the internal signing endpoint or credentials.
+- Private channel authorization uses exact account identifiers. The browser requests authorization on the current origin; the internal publisher uses short, bounded connection and request timeouts.
+- The notification menu coalesces bursts. While a configured realtime subscription is unavailable, visible online tabs refresh once per minute; healthy subscriptions do not poll. Existing HTTP notification data remains authoritative. Focus and reconnect also refresh the menu.
+- CI includes an isolated Reverb process and tests real WebSocket handshake, rejected Origin and forged signature, rejected client events, and delivery of a Laravel-published private inbox signal. Feature tests cover authorization by owner, cross-account denial and guest denial. This does not replace a Runflare/Nginx/TLS staging acceptance test.
+- To run only the transport smoke after installing locked test dependencies and preparing the disposable test DB: `docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php sh tests/tools/reverb-smoke.sh`. The script rejects non-test environment/DB values and uses disposable credentials only.

@@ -1188,6 +1188,7 @@
         let notifHasFetched = false;
         let notifRefreshPending = false;
         let notifRefreshTimer = null;
+        let notifInboxSubscribed = false;
         let notifInitialInviteCheck = true;
 
         function escapeNotifHtml(str) {
@@ -1346,8 +1347,12 @@
         }
 
         function scheduleNotifRefresh() {
-            clearTimeout(notifRefreshTimer);
-            notifRefreshTimer = setTimeout(fetchNotifications, 350);
+            // Coalesce bursts without postponing refresh indefinitely.
+            if (notifRefreshTimer !== null) return;
+            notifRefreshTimer = setTimeout(() => {
+                notifRefreshTimer = null;
+                fetchNotifications();
+            }, 350);
         }
 
         function fetchNotifications() {
@@ -1633,9 +1638,28 @@
             if (realtime) {
                 const inbox = realtime.subscribe('private-App.Models.User.' + @json((string) auth()->id()));
                 inbox.bind('notifications.changed', scheduleNotifRefresh);
-                inbox.bind('pusher:subscription_succeeded', scheduleNotifRefresh);
+                inbox.bind('pusher:subscription_succeeded', () => {
+                    notifInboxSubscribed = true;
+                    scheduleNotifRefresh();
+                });
+                inbox.bind('pusher:subscription_error', () => {
+                    notifInboxSubscribed = false;
+                    scheduleNotifRefresh();
+                });
+                realtime.connection.bind('state_change', ({ current }) => {
+                    if (current !== 'connected') notifInboxSubscribed = false;
+                });
             }
         } catch (error) { /* HTTP menu remains usable */ }
+        // No polling when the private subscription works or realtime is disabled.
+        // During an outage, refresh at most once per minute in visible tabs only.
+        if (window.atoritRealtime) {
+            setInterval(() => {
+                if (!notifInboxSubscribed && !document.hidden && navigator.onLine) {
+                    scheduleNotifRefresh();
+                }
+            }, 60000);
+        }
         window.addEventListener('focus', scheduleNotifRefresh);
         window.addEventListener('online', scheduleNotifRefresh);
         document.addEventListener('visibilitychange', () => {
