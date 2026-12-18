@@ -6,7 +6,10 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
+import time
 import unittest
+from unittest.mock import patch
 
 BUSINESS = ("Unit", "Feature", "Characterization")
 SUITES = BUSINESS + ("Surface",)
@@ -308,21 +311,80 @@ def suite_args(suite, names):
     return args
 
 
+def mysql(*args, **kwargs):
+    # This service is the disposable MySQL in the internal Compose test network.
+    return subprocess.call(COMPOSE + ["exec", "-T", "mysql-test", *args], **kwargs)
+
+
+def dump_baseline(path):
+    # Include the database DROP/CREATE statements: tables created by a previous
+    # suite must not survive the reset. Never cache this SQL across CI runs.
+    with path.open("wb") as out:
+        return mysql("mysqldump", "--user=root", "--databases", "atorit_test",
+                     "--add-drop-database", "--single-transaction", "--no-tablespaces",
+                     "--set-gtid-purged=OFF", "--routines", "--events", "--triggers",
+                     stdout=out)
+
+
+def restore_baseline(path):
+    with path.open("rb") as source:
+        return mysql("mysql", "--user=root", stdin=source)
+
+
+def run_backend(plan):
+    result = 0
+    if plan["lint"]:
+        result |= int(php("sh", "-c", 'for f do php -l "$f" || exit 1; done',
+                          "sh", *plan["lint"], no_deps=True) != 0)
+
+    # Check the schema immediately after the real migrations, before any suite
+    # mutates it. Preserve all original suite selections and JUnit reports.
+    tasks = []
+    if plan["schema"]:
+        tasks.append(("Schema", ["vendor/bin/phpunit", "tests/Surface/SchemaSnapshotTest.php",
+                                 "--log-junit", "build/ci/junit-schema.xml"]))
+    for suite in BUSINESS:
+        if suite in plan["tests"]:
+            tasks.append((suite, suite_args(suite, plan["tests"][suite])))
+    if not tasks:
+        return result
+
+    # A single-suite selection needs no snapshot. Multi-suite runs get a fresh
+    # schema + seeded data restored before every subsequent suite.
+    with tempfile.TemporaryDirectory(prefix="atorit-ci-baseline-") as directory:
+        baseline = Path(directory) / "baseline.sql"
+        started = time.monotonic()
+        if php("php", "artisan", "migrate:fresh", "--seed", "--seeder=TestBaselineSeeder", "--force"):
+            return 1
+        print(f"CI timing: migrate and seed {time.monotonic() - started:.2f}s", flush=True)
+
+        if len(tasks) > 1:
+            started = time.monotonic()
+            if dump_baseline(baseline) or not baseline.stat().st_size:
+                print("Could not create disposable DB baseline", file=sys.stderr)
+                return 1
+            print(f"CI timing: dump baseline {time.monotonic() - started:.2f}s", flush=True)
+
+        for index, (suite, args) in enumerate(tasks):
+            if index:
+                started = time.monotonic()
+                if restore_baseline(baseline):
+                    print(f"Could not reset database before {suite}", file=sys.stderr)
+                    return 1
+                print(f"CI timing: restore before {suite} {time.monotonic() - started:.2f}s", flush=True)
+            started = time.monotonic()
+            result |= int(php(*args, no_deps=True) != 0)
+            print(f"CI timing: {suite} including container overhead {time.monotonic() - started:.2f}s", flush=True)
+    return result
+
+
 def run_selected(kind):
     plan = json.loads(os.environ["CI_PLAN"])
-    result = 0
     if kind == "backend":
-        if plan["lint"]:
-            result |= int(php("sh", "-c", 'for f do php -l "$f" || exit 1; done', "sh", *plan["lint"], no_deps=True) != 0)
-        for suite in BUSINESS:
-            if suite not in plan["tests"]:
-                continue
-            if php("php", "artisan", "migrate:fresh", "--seed", "--seeder=TestBaselineSeeder", "--force"):
-                return 1
-            result |= int(php(*suite_args(suite, plan["tests"][suite])) != 0)
-    elif "Surface" in plan["tests"]:
-        result = php("env", "CI_PAGE_FINGERPRINTS=" + ("1" if plan["browser"] == "full" else "0"), *suite_args("Surface", plan["tests"]["Surface"]))
-    return result
+        return run_backend(plan)
+    if "Surface" in plan["tests"]:
+        return php("env", "CI_PAGE_FINGERPRINTS=" + ("1" if plan["browser"] == "full" else "0"), *suite_args("Surface", plan["tests"]["Surface"]))
+    return 0
 
 
 class SelectorTests(unittest.TestCase):
@@ -434,6 +496,79 @@ class SelectorTests(unittest.TestCase):
         regex = args[-1][1:-1]
         self.assertTrue(re.search(regex, r"Tests\Feature\NewTeamTest::test_create"))
         self.assertFalse(re.search(regex, r"Tests\Feature\OtherNewTeamTest::test_create"))
+
+
+class BackendExecutionTests(unittest.TestCase):
+    def plan(self, suites, schema=False):
+        return {"lint": [], "schema": schema, "tests": dict.fromkeys(suites)}
+
+    def test_one_suite_needs_no_dump_or_restore(self):
+        with patch(__name__ + ".php", return_value=0) as run, \
+                patch(__name__ + ".dump_baseline") as dump, \
+                patch(__name__ + ".restore_baseline") as restore:
+            self.assertEqual(run_backend(self.plan(["Feature"])), 0)
+            self.assertEqual(run.call_count, 2)
+            dump.assert_not_called()
+            restore.assert_not_called()
+
+    def test_schema_first_and_reset_each_business_suite(self):
+        order = []
+
+        def run(*args, **kwargs):
+            if args[0] == "php":
+                order.append("seed")
+            elif args[1] == "tests/Surface/SchemaSnapshotTest.php":
+                order.append("schema")
+            else:
+                order.append(args[2])
+            return 0
+
+        def dump(path):
+            path.write_bytes(b"test-only baseline")
+            order.append("dump")
+            return 0
+
+        def restore(path):
+            self.assertEqual(path.read_bytes(), b"test-only baseline")
+            order.append("restore")
+            return 0
+
+        with patch(__name__ + ".php", side_effect=run), \
+                patch(__name__ + ".dump_baseline", side_effect=dump), \
+                patch(__name__ + ".restore_baseline", side_effect=restore):
+            self.assertEqual(run_backend(self.plan(BUSINESS, schema=True)), 0)
+        self.assertEqual(order, ["seed", "dump", "schema", "restore", "Unit",
+                                 "restore", "Feature", "restore", "Characterization"])
+
+    def test_suite_failure_does_not_skip_later_suites(self):
+        def dump(path):
+            path.write_bytes(b"test-only baseline")
+            return 0
+
+        with patch(__name__ + ".php", side_effect=[0, 1, 0]) as run, \
+                patch(__name__ + ".dump_baseline", side_effect=dump), \
+                patch(__name__ + ".restore_baseline", return_value=0) as restore:
+            self.assertEqual(run_backend(self.plan(["Unit", "Feature"])), 1)
+            self.assertEqual(run.call_count, 3)
+            restore.assert_called_once()
+
+    def test_reset_failure_stops_contaminated_suite(self):
+        def dump(path):
+            path.write_bytes(b"test-only baseline")
+            return 0
+
+        with patch(__name__ + ".php", return_value=0) as run, \
+                patch(__name__ + ".dump_baseline", side_effect=dump), \
+                patch(__name__ + ".restore_baseline", return_value=1):
+            self.assertEqual(run_backend(self.plan(["Unit", "Feature"])), 1)
+            self.assertEqual(run.call_count, 2)
+
+    def test_failed_migration_never_runs_tests(self):
+        with patch(__name__ + ".php", return_value=1) as run, \
+                patch(__name__ + ".dump_baseline") as dump:
+            self.assertEqual(run_backend(self.plan(BUSINESS)), 1)
+            run.assert_called_once()
+            dump.assert_not_called()
 
 
 if __name__ == "__main__":
