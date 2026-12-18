@@ -55,8 +55,9 @@ class Plan:
         self.business()
         self.schema = self.quality = self.frontend = True
         if level != "quick":
-            self.all("Surface")
             self.audit = True
+        if level == "full":
+            self.all("Surface")
         if level in ("journeys", "full"):
             self.browser = level
         self.reasons.add("Explicit or conservative " + level + " execution")
@@ -113,6 +114,9 @@ class Plan:
 
     def path(self, path, exists):
         p = path.lower()
+        if p == "tests/tools/font-assets.mjs":
+            self.frontend = True
+            return
         if p.startswith(".github/") or p.startswith(("tests/tools/", "docker/", "bin/")) or p in ("phpunit.xml", ".env.testing", "docker-compose.test.yml", "docker-compose.e2e.yml", "composer.json", "composer.lock", "phpstan.neon", "phpstan-baseline.neon"):
             self.mode("standard")
             return
@@ -179,7 +183,7 @@ class Plan:
                 self.pick("Feature", "TweetCommentViewTest", "PublicContentVisibilityTest")
             else:
                 self.reasons.add("Unmapped or shared view: Blade compilation; full route matrix remains nightly or on application changes")
-        elif p.startswith(("resources/", "public/assets/", "public/js/", "public/css/")) or p in ("package.json", "package-lock.json", "webpack.mix.js", "webpack.config.js", "postcss.config.js", "tailwind.config.js"):
+        elif p in ("build-assets.cjs", "asset-sources.cjs", "public/mix-manifest.json", "tests/tools/font-assets.mjs") or p.startswith(("resources/", "public/assets/", "public/js/", "public/css/")) or p in ("package.json", "package-lock.json", "webpack.mix.js", "webpack.config.js", "postcss.config.js", "tailwind.config.js"):
             self.frontend = True
             if p in ("package.json", "package-lock.json"):
                 self.audit = True
@@ -218,6 +222,10 @@ def select(paths, available, level="targeted", exists=Path.is_file):
         # Guard output size on exceptionally large changes.
         if len(plan.lint) > 200:
             plan.mode("standard")
+    if level != "full":
+        if "Surface" in plan.tests:
+            del plan.tests["Surface"]
+            plan.reasons.add("Surface contracts deferred to nightly or explicit full")
     return plan.output()
 
 
@@ -272,8 +280,8 @@ def make_plan():
         plan = select([], inventory(), "standard")
         plan["reasons"].append("Diff unavailable; conservative standard fallback: " + type(exc).__name__)
     flags = {
-        "backend": bool(set(plan["tests"]) & set(BUSINESS) or plan["schema"] or plan["lint"]),
-        "surface": "Surface" in plan["tests"] or plan["blade"],
+        "backend": bool(set(plan["tests"]) & set(BUSINESS) or plan["schema"] or plan["lint"] or plan["blade"]),
+        "surface": "Surface" in plan["tests"],
         **{key: plan[key] for key in ("schema", "quality", "frontend", "audit", "browser", "blade")},
     }
     encoded = json.dumps(plan, ensure_ascii=True, separators=(",", ":"))
@@ -341,7 +349,7 @@ class SelectorTests(unittest.TestCase):
 
     def test_scheduler(self):
         p = self.plan("app/Console/Kernel.php", "tests/__snapshots__/schedule.json")
-        self.assertEqual(p["tests"], {"Feature": ["DeploymentMigrationScheduleTest"], "Surface": ["StaticSurfaceTest"]})
+        self.assertEqual(p["tests"], {"Feature": ["DeploymentMigrationScheduleTest"]})
 
     def test_money(self):
         p = self.plan("app/Observers/OrderObserver.php", "tests/__snapshots__/ledger/ticket-wallet.json")
@@ -374,17 +382,17 @@ class SelectorTests(unittest.TestCase):
         p = self.plan("resources/views/frontend/dashboard/callback.blade.php")
         self.assertTrue(p["blade"])
         self.assertIn("FinancialOwnershipTest", p["tests"]["Feature"])
-        self.assertEqual(p["tests"]["Surface"], ["FeatureMapTest"])
+        self.assertNotIn("Surface", p["tests"])
         self.assertFalse(p["frontend"])
 
     def test_shared_footer_view(self):
         p = self.plan("resources/views/frontend/layouts/footer.blade.php")
         self.assertTrue(p["blade"])
-        self.assertEqual(p["tests"]["Surface"], ["FeatureMapTest"])
+        self.assertNotIn("Surface", p["tests"])
         self.assertEqual(p["browser"], "none")
 
     def test_route_snapshot(self):
-        self.assertEqual(self.plan("tests/__snapshots__/pages.json")["tests"], {"Surface": ["RouteMatrixTest"]})
+        self.assertEqual(self.plan("tests/__snapshots__/pages.json")["tests"], {})
 
     def test_migration(self):
         p = self.plan("database/migrations/new.php")
@@ -395,7 +403,7 @@ class SelectorTests(unittest.TestCase):
     def test_shared_or_unknown(self):
         for path in ("app/Models/User.php", "routes/web.php", "config/app.php", "tests/TestCase.php"):
             p = self.plan(path)
-            self.assertEqual(set(p["tests"]), set(SUITES))
+            self.assertEqual(set(p["tests"]), set(BUSINESS))
             self.assertTrue(p["schema"])
 
     def test_ci_changes(self):
@@ -411,7 +419,7 @@ class SelectorTests(unittest.TestCase):
         for level in ("quick", "standard", "journeys", "full"):
             p = self.plan(level=level)
             self.assertTrue(p["quality"] and p["frontend"] and p["schema"])
-            self.assertEqual("Surface" in p["tests"], level != "quick")
+            self.assertEqual("Surface" in p["tests"], level == "full")
             self.assertEqual(p["browser"], level if level in ("journeys", "full") else "none")
 
     def test_union(self):
