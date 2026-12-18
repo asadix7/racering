@@ -245,7 +245,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Production build
-        run: npm run production
+        run: npm run build
       - name: Validate Persian font assets
         run: node tests/tools/font-assets.mjs
       - name: Verify generated assets and performance budgets
@@ -293,7 +293,7 @@ jobs:
             tests/e2e/package-lock.json
       - run: npm ci --no-audit --no-fund
       - name: Build assets for the current commit
-        run: npm run production
+        run: npm run build
       - uses: ./.github/actions/test-php
         with:
           save-image-cache: 'false'
