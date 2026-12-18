@@ -62,13 +62,10 @@
             <section class="col-lg-3 footer-two__sec-enemad">
                 <div class="footer-badges-row">
                     <div class="footer-badge-card">
-                        <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=627727&Code=ZaI7eFclY1Xi0FJf71nsoAKWuRlxNA4E'>
-                            <img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=627727&Code=ZaI7eFclY1Xi0FJf71nsoAKWuRlxNA4E' alt='نماد اعتماد' style='cursor:pointer' code='ZaI7eFclY1Xi0FJf71nsoAKWuRlxNA4E'>
+                        <a href="https://atorit.com/blog/namad">
+                            <img src="{{ asset('assets/img/logo-e-nemad.png') }}"
+                                 alt="نماد اعتماد الکترونیکی" width="84" height="62" loading="lazy" decoding="async">
                         </a>
-                    </div>
-                    <div class="footer-badge-card">
-                        <a href="#" onclick='window.open("https://logo.samandehi.ir/Verify.aspx?id=289641&p=uiwkmcsipfvlgvkaaodsrfth","Popup","toolbar=no,scrollbars=no,location=no,statusbar=no,menubar=no,resizable=0,width=450,height=630,top=30");return false;'>
-                            <img referrerpolicy='origin' id = 'rgvjwlaowlaosizpoeukfukz' style = 'cursor:pointer' onclick = 'window.open("https://logo.samandehi.ir/logo.aspx?id=289641&amp;p=odrfaqgwbsiywlbqshwlnbpd", "Popup","toolbar=no, scrollbars=no, location=no, statusbar=no, menubar=no, resizable=0, width=450, height=630, top=30")' alt = 'logo-samandehi' src = 'https://cassit.ir/wp-content/uploads/2024/05/logo-s.png' />                        </a>
                     </div>
                 </div>
             </section>
