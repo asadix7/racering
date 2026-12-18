@@ -1,0 +1,273 @@
+:root {
+                --bg-color: #0c0c0e;
+                --text-color-primary: #ffffff;
+                --text-color-muted: #a1a1aa;
+                --accent-color: #F10039;
+                --banner-bg: linear-gradient(135deg, #161920 0%, #0b0c10 100%);
+                --shape-pink-opacity: 0.05;
+                --shape-green-opacity: 0.03;
+                --font-family: 'Vazirmatn', sans-serif;
+                --font-family-yekan: "Yekan Bakh FaNum VF", YekanBakh, Tahoma, sans-serif;
+                --fw-light: 325;
+                --fw-regular: 450;
+                --fw-semibold: 600;
+                --fw-bold: 725;
+                --card-bg-gradient: linear-gradient(180deg, rgba(241, 0, 57, 0.12) 1%, rgba(0, 0, 0, 0.20) 100%);
+                --card-solid-fallback: #131316;
+                --card-border: rgba(255, 255, 255, 0.04);
+                --title-dark: linear-gradient(90deg, #FFF 0%, #868686 100%);
+                --footer-bg: linear-gradient(to bottom right, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(10, 11, 13, 0.08)) 50%) bottom right / 50% 50% no-repeat, linear-gradient(to bottom left, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(10, 11, 13, 0.08)) 50%) bottom left / 50% 50% no-repeat, linear-gradient(to top left, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(10, 11, 13, 0.08)) 50%) top left / 50% 50% no-repeat, linear-gradient(to top right, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(10, 11, 13, 0.08)) 50%) top right / 50% 50% no-repeat, var(--background, #0A0B0D);
+                --footer-header: #F7F7F7;
+                --footer-border-color: #373A41;
+            }
+
+            body.light-mode {
+                --bg-color: #ffffff;
+                --text-color-primary: #1f2937;
+                --text-color-muted: #4b5563;
+                --accent-color: #be123c;
+                --banner-bg: linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 100%);
+                --shape-pink-opacity: 0.6;
+                --shape-green-opacity: 0.4;
+                --card-bg-gradient: linear-gradient(180deg, rgba(241, 0, 57, 0.06) 1%, rgba(0, 0, 0, 0.03) 100%);
+                --card-solid-fallback: #f9fafb;
+                --card-border: rgba(0, 0, 0, 0.05);
+                --title-dark: linear-gradient(90deg, #1f2937 0%, #6b7280 100%);
+                --footer-bg: linear-gradient(to bottom right, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(255, 255, 255, 0.08)) 50%) bottom right / 50% 50% no-repeat, linear-gradient(to bottom left, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(255, 255, 255, 0.08)) 50%) bottom left / 50% 50% no-repeat, linear-gradient(to top left, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(255, 255, 255, 0.08)) 50%) top left / 50% 50% no-repeat, linear-gradient(to top right, rgba(117, 98, 156, 0.08) 0%, var(--background, rgba(255, 255, 255, 0.08)) 50%) top right / 50% 50% no-repeat, var(--background, #FFF);
+
+                --footer-header: #181D27;
+                --footer-border-color: #D5D7DA;
+
+
+
+            }
+
+            html {
+                overflow-x: hidden !important;
+                overflow-x: clip !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+                -webkit-text-size-adjust: 100% !important;
+                text-size-adjust: 100% !important;
+                overscroll-behavior-x: none;
+            }
+
+            body {
+                background-color: var(--bg-color);
+                color: var(--text-color-primary);
+                font-family: var(--font-family);
+                transition: background-color 0.3s ease, color 0.3s ease;
+                overflow-x: hidden !important;
+                overflow-x: clip !important;
+                max-width: 100vw !important;
+                width: 100% !important;
+                -webkit-text-size-adjust: 100% !important;
+                text-size-adjust: 100% !important;
+                overscroll-behavior-x: none;
+            }
+
+            /* Prevent Android Chrome Font Boosting from auto-enlarging fonts and blowing out layout */
+            html * {
+                max-height: 1000000em;
+            }
+
+            /* Ensure closed mobile sidebar never leaks into mobile layout viewport */
+            .mobile-sidebar:not(.open) {
+                display: none !important;
+                visibility: hidden !important;
+                pointer-events: none !important;
+            }
+
+            .theme-switcher {
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1000;
+            }
+
+            .top-nav-path {
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 8px;
+                font-size: 14px;
+                color: var(--text-color-muted);
+                margin-bottom: 20px;
+            }
+
+            .shape-wrapper-pink {
+                position: absolute;
+                right: -120px;
+                top: 320px;
+                z-index: -1;
+                pointer-events: none;
+                opacity: var(--svg-pink-opacity);
+                transition: opacity 0.3s ease;
+            }
+
+            .shape-wrapper-green {
+                position: absolute;
+                left: -200px;
+                bottom: -150px;
+                z-index: -1;
+                pointer-events: none;
+                opacity: var(--svg-green-opacity);
+                transition: opacity 0.3s ease;
+            }
+
+            .top-nav-path a {
+                color: var(--text-color-muted);
+                text-decoration: none;
+                transition: color 0.2s;
+            }
+
+            .top-nav-path a:hover {
+                color: var(--accent-color);
+            }
+
+            .hero-banner-container {
+                position: relative;
+                width: 100%;
+                margin-bottom: 60px;
+                /*border-radius: 50px;*/
+                overflow: hidden;
+                box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            }
+
+            .hero-banner-img {
+                width: 100%;
+                height: auto;
+                display: block;
+                object-fit: cover;
+                transition: opacity 0.3s ease;
+            }
+
+            .section-title {
+                font-family: var(--Font-family-font-family-display, var(--font-family-display), var(--font-family));
+                font-size: 36px;
+                font-style: normal;
+                font-weight: 600;
+                line-height: 44px;
+                letter-spacing: -0.72px;
+                margin-bottom: 24px;
+                color: var(--text-color-primary);
+                text-align: right;
+                background: var(--title-dark);
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .section-desc {
+                font-family: var(--Font-family-font-family-body, var(--font-family-body), var(--font-family));
+                font-size: 16px;
+                font-style: normal;
+                font-weight: 325;
+                line-height: 24px;
+                color: var(--text-color-muted);
+                text-align: justify;
+                text-align: right;
+            }
+
+            .shape-pink {
+                position: absolute;
+                width: 600px;
+                height: 600px;
+                background: radial-gradient(circle, rgba(252, 231, 243, 1) 0%, rgba(252, 231, 243, 0) 70%);
+                right: -100px;
+                top: 400px;
+                z-index: -1;
+                opacity: var(--shape-pink-opacity);
+                pointer-events: none;
+                transition: opacity 0.3s;
+            }
+
+            .shape-green {
+                position: absolute;
+                width: 400px;
+                height: 400px;
+                background: radial-gradient(circle, rgba(240, 253, 244, 1) 0%, rgba(240, 253, 244, 0) 70%);
+                left: -100px;
+                bottom: -50px;
+                z-index: -1;
+                opacity: var(--shape-green-opacity);
+                pointer-events: none;
+                transition: opacity 0.3s;
+            }
+
+            .asymmetric-section {
+                position: relative;
+                margin-bottom: 50px;
+                padding: 10px 0;
+            }
+
+            .asymmetric-section .section-title {
+                background: var(--title-dark);
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+                text-align: center;
+                width: 50%;
+            }
+
+            .border-accent-right {
+                border-right: 3px solid var(--accent-color);
+                height: 144px;
+                padding-right: 20px;
+            }
+            .border-accent-right .section-desc{
+                padding-right: 1rem;
+            }
+            .grid-section-title {
+                text-align: center;
+                font-size: 36px;
+                font-weight: 700;
+                margin-top: 80px;
+                margin-bottom: 40px;
+                background: var(--title-dark, linear-gradient(90deg, #FFF 0%, #868686 100%));
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .feature-card {
+                border: 1px solid var(--card-border);
+                border-radius: 24px;
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .feature-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 30px rgba(241, 0, 57, 0.08);
+            }
+
+            .feature-img-wrapper {
+                width: 100%;
+                border-radius: 16px;
+                overflow: hidden;
+                margin-bottom: 20px;
+                aspect-ratio: 1.15 / 1;
+            }
+
+            .feature-img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+            .feature-card .card-desc {
+                font-family: var(--Font-family-font-family-body, "Yekan Bakh FaNum VF", var(--font-family));
+                font-size: 16px;
+                font-style: normal;
+                font-weight: 325;
+                line-height: 24px;
+                color: var(--text-color-primary);
+                text-align: center;
+                margin: 0;
+                padding: 0 8px 10px;
+                opacity: 0.9;
+            }
