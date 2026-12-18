@@ -1,5 +1,12 @@
 module.exports = {
     styles: {
+        "assets/css/frontend/helmet-base.min.css": "public/assets/css/frontend/helmet-base.css",
+        "assets/css/frontend/helmet-components.min.css": "public/assets/css/frontend/helmet-components.css",
+        "assets/css/frontend/helmet-overrides.min.css": "public/assets/css/frontend/helmet-overrides.css",
+        "assets/css/frontend/header-overrides.min.css": "public/assets/css/frontend/header-overrides.css",
+        "assets/css/frontend/home.min.css": "public/assets/css/frontend/home.css",
+        "assets/css/frontend/home-popular-games.min.css": "public/assets/css/frontend/home-popular-games.css",
+        "assets/css/frontend/home-blog.min.css": "public/assets/css/frontend/home-blog.css",
         "assets/css/style.css": "resources/sass/styles.scss",
         "assets/css/tiny-content.css": "resources/sass/tiny-content.scss",
         "assets/css/panel-tinymce-styles.css": "resources/sass/panel/tinymce-styles.scss",

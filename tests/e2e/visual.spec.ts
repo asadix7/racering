@@ -33,3 +33,33 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         });
     }
 }
+
+// Lightweight theme and asset-loading regression checks for the extracted homepage CSS.
+for (const [device, viewport] of Object.entries(VIEWPORTS)) {
+    for (const theme of ['dark', 'light']) {
+        test(`@PUB-01 external home styles ${device} ${theme}`, async ({ browser }) => {
+            const { context, page } = await as(browser, 'guest');
+            try {
+                await context.addInitScript(value => localStorage.setItem('site_theme', value), theme);
+                await page.setViewportSize(viewport);
+                const response = await page.goto('/');
+                expect(response?.status()).toBe(200);
+                const required = ['helmet-base', 'helmet-components', 'helmet-overrides', 'header-overrides', 'home', 'home-blog'];
+                for (const name of required) {
+                    const link = page.locator(`link[data-atorit-style="${name}"]`);
+                    await expect(link).toHaveCount(1);
+                    await expect(link).toHaveAttribute('href', new RegExp('/assets/css/frontend/' + name + '\\.min\\.css\\?id='));
+                }
+                const loaded = await page.locator('link[data-atorit-style]').evaluateAll(links => links.every(link => {
+                    const sheet = (link as HTMLLinkElement).sheet;
+                    return !!sheet && sheet.cssRules.length > 0;
+                }));
+                expect(loaded).toBe(true);
+                expect(await page.locator('body').evaluate(body => body.classList.contains('light-mode'))).toBe(theme === 'light');
+                await expect(page.locator('.features-section')).toBeVisible();
+            } finally {
+                await context.close();
+            }
+        });
+    }
+}
