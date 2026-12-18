@@ -3611,15 +3611,12 @@ background: var(--divider, radial-gradient(50% 50% at 50% 50%, #CC8B8B 0%, rgba(
     <script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.env.js"></script>
     <script type="text/javascript" src="{{ asset('assets/vendor/mapir') }}/js/mapp.min.js"></script>
     <script src="{{ asset('assets/vendor/html2canvas/html2canvas.min.js') }}"></script>
-    <script src="{{ asset('assets/js/pusher.min.js') }}"></script>
+    {{-- Shared realtime client loaded by the helmet layout. --}}
     <script>
         $(function () {
             if (window.initCompetitionLive) {
                 window.initCompetitionLive({
-                    id: {{ (int) $competition->id }},
-                    key: @json(config('broadcasting.connections.pusher.key')),
-                    cluster: @json(config('broadcasting.connections.pusher.options.cluster')),
-                    extra: @json(config('broadcasting.connections.pusher.client'))
+                    id: {{ (int) $competition->id }}
                 });
             }
         });

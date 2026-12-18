@@ -5,7 +5,7 @@
     <link href="{{asset('admin/plugins/bootstrap/css/bootstrap.min.css')}}" rel="stylesheet"/>
     <script src="{{asset('admin/plugins/bootstrap/js/bootstrap-rtl.js')}}"></script>
     <script src="{{asset('admin/plugins/jquery/jquery.min.js')}}"></script>
-    <script src="{{ asset('assets/js/pusher.min.js') }}"></script>
+    @include('frontend.layouts.realtime')
 </head>
 <body>
 <h1>Pusher Test</h1>
@@ -34,22 +34,13 @@
 </form>
 </div>
 <script>
-    // Enable pusher logging - don't include this in production
-    Pusher.logToConsole = true;
-    const pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')), Object.assign({
-        cluster: @json(config('broadcasting.connections.pusher.options.cluster')),
-        authEndpoint: '/broadcasting/auth',
-        auth: {
-            headers: {
-                'X-CSRF-TOKEN': '{{ csrf_token() }}',
-            }
-        }
-    }, @json(config('broadcasting.connections.pusher.client'))));
-    const privateChannel = pusher.subscribe('private-iChat.{{auth()->id()}}');
-    privateChannel.bind('newMessage', function(data){
-        console.info("Socket says : ");
-        console.log(data);
-    });
+    const pusher = window.atoritRealtime && window.atoritRealtime.get();
+    if (pusher) {
+        const privateChannel = pusher.subscribe('private-iChat.{{auth()->id()}}');
+        privateChannel.bind('newMessage', function () {
+            // Legacy diagnostic page; do not log private message payloads.
+        });
+    }
     function sendMessage(){
         event.preventDefault();
         let _token = $('#chatForm input[name=_token]').val();

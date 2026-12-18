@@ -2,7 +2,7 @@
  * Live updates for the public tournament page.
  * The server broadcasts "competition.updated" with the changed sections on the
  * public channel competition.{id}; we refetch the page and swap only those panes.
- * Usage: window.initCompetitionLive({ id, key, cluster, extra })
+ * Usage: window.initCompetitionLive({ id })
  */
 (function () {
     var PANES = {
@@ -17,7 +17,7 @@
     Object.keys(PANES).forEach(function (k) { TAB_FOR_PANE[PANES[k]] = k; });
 
     window.initCompetitionLive = function (cfg) {
-        if (!cfg || !cfg.id || !cfg.key || typeof Pusher === 'undefined' || window.__competitionLive) {
+        if (!cfg || !cfg.id || !window.atoritRealtime || window.__competitionLive) {
             return;
         }
 
@@ -109,11 +109,20 @@
         }
 
         try {
-            var pusher = new Pusher(cfg.key, Object.assign({ cluster: cfg.cluster }, cfg.extra || {}));
+            var pusher = window.atoritRealtime.get();
+            if (!pusher) return;
             var channel = pusher.subscribe('competition.' + cfg.id);
             channel.bind('competition.updated', function (data) {
                 ((data && data.sections) || []).forEach(function (s) { queued[s] = true; });
                 schedule();
+            });
+            var subscribed = false;
+            channel.bind('pusher:subscription_succeeded', function () {
+                if (subscribed) {
+                    Object.keys(PANES).forEach(function (section) { queued[section] = true; });
+                    schedule();
+                }
+                subscribed = true;
             });
             window.__competitionLive = pusher;
         } catch (e) { /* realtime is optional */ }

@@ -86,7 +86,8 @@
             "Spatie\\LaravelIgnition\\Recorders\\LogRecorder\\LogRecorder@record"
         ],
         "Illuminate\\Notifications\\Events\\NotificationSent": [
-            "App\\Listeners\\SendWebPushForNotification"
+            "App\\Listeners\\SendWebPushForNotification",
+            "App\\Listeners\\BroadcastNotificationInboxChange"
         ],
         "Illuminate\\Queue\\Events\\JobAttempted": [
             "Closure in vendor/laravel/framework/src/Illuminate/Foundation/Providers/FoundationServiceProvider.php"

@@ -1288,16 +1288,8 @@ function getMeID() {
     return $('input[name="_me"]').val();
 }
 
-if ($(".chat-main").attr("data-pusher-key")) {
-    const pusher = new Pusher($(".chat-main").attr("data-pusher-key"), Object.assign({
-        cluster: $(".chat-main").attr("data-pusher-cluster"),
-        authEndpoint: "/broadcasting/auth",
-        auth: {
-            headers: {
-                "X-CSRF-TOKEN": getCsrfToken(),
-            },
-        },
-    }, JSON.parse($(".chat-main").attr("data-pusher-extra") || "{}")));
+if ($(".chat-main").length && window.atoritRealtime && window.atoritRealtime.get()) {
+    const pusher = window.atoritRealtime.get();
 
     const privateChannel = pusher.subscribe(`private-iChat.${getMeID()}`);
 

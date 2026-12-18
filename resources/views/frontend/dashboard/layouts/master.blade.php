@@ -197,7 +197,7 @@
 
 
 
-<script src="{{ asset('assets/js/pusher.min.js') }}"></script>
+{{-- Shared realtime client loaded by the helmet layout. --}}
 <script src="{{mix('assets/js/app.js')}}"></script>
 @include('frontend.global-scripts')
 {{-- Dashboard Custom Scripts --}}
@@ -306,9 +306,6 @@
     var panelActiveXhr   = null;
     var currentUserId    = {{ auth()->id() ?? 'null' }};
     var defaultAvatar    = '{{ asset("assets/img/default.jpg") }}';
-    var pusherKey        = '{{ config("broadcasting.connections.pusher.key") }}';
-    var pusherCluster    = '{{ config("broadcasting.connections.pusher.options.cluster") }}';
-    var pusherExtra      = @json(config('broadcasting.connections.pusher.client'));
     var csrfToken        = $('meta[name="csrf-token"]').attr('content');
 
     var FILE_ACCEPT = {
@@ -979,14 +976,9 @@
     // Subscribe once to private-iChat.{userId}; filter by active chat when a message arrives.
     function initPanelPusher() {
         try {
-            if (!window.Pusher || !currentUserId) return;
-            if (panelPusher) return; // already initialised
-            panelPusher = new Pusher(pusherKey, Object.assign({
-                cluster: pusherCluster,
-                encrypted: true,
-                authEndpoint: '/broadcasting/auth',
-                auth: { headers: { 'X-CSRF-TOKEN': csrfToken } }
-            }, pusherExtra));
+            if (!window.atoritRealtime || !currentUserId || panelPusher) return;
+            panelPusher = window.atoritRealtime.get();
+            if (!panelPusher) return;
             var channel = panelPusher.subscribe('private-iChat.' + currentUserId);
             channel.bind('messageSeen', function(data) {
                 var messageId = data && data.messageId;

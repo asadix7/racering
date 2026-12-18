@@ -88,6 +88,7 @@ class EventServiceProvider extends ServiceProvider
     protected $listen = [
         \Illuminate\Notifications\Events\NotificationSent::class => [
             \App\Listeners\SendWebPushForNotification::class,
+            \App\Listeners\BroadcastNotificationInboxChange::class,
         ],
         Registered::class => [
             SendEmailVerificationNotification::class,

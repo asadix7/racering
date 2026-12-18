@@ -1186,6 +1186,9 @@
         let notifActiveTab = 'personal';
         let notifIsFetching = false;
         let notifHasFetched = false;
+        let notifRefreshPending = false;
+        let notifRefreshTimer = null;
+        let notifInitialInviteCheck = true;
 
         function escapeNotifHtml(str) {
             if (!str) return '';
@@ -1237,7 +1240,7 @@
             desktopNotifDropdown.classList.add('open');
             if (desktopNotifBtn) desktopNotifBtn.setAttribute('aria-expanded', 'true');
             if (desktopNotifPanel) desktopNotifPanel.setAttribute('aria-hidden', 'false');
-            if (!notifHasFetched) fetchNotifications();
+            fetchNotifications();
         }
 
         function closeDesktopNotif() {
@@ -1259,7 +1262,7 @@
             mobileNotifDrawer.classList.add('open');
             mobileNotifDrawer.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
-            if (!notifHasFetched) fetchNotifications();
+            fetchNotifications();
         }
 
         function closeMobileNotifDrawer() {
@@ -1342,13 +1345,24 @@
             });
         }
 
-        function fetchNotifications() {
-            if (notifIsFetching) return;
-            notifIsFetching = true;
+        function scheduleNotifRefresh() {
+            clearTimeout(notifRefreshTimer);
+            notifRefreshTimer = setTimeout(fetchNotifications, 350);
+        }
 
-            const loadingHtml = '<li class="notif-menu-loading">در حال بارگذاری...</li>';
-            if (desktopNotifList) desktopNotifList.innerHTML = loadingHtml;
-            if (mobileNotifList) mobileNotifList.innerHTML = loadingHtml;
+        function fetchNotifications() {
+            if (notifIsFetching) {
+                notifRefreshPending = true;
+                return;
+            }
+            notifIsFetching = true;
+            notifRefreshPending = false;
+
+            if (!notifHasFetched) {
+                const loadingHtml = '<li class="notif-menu-loading">در حال بارگذاری...</li>';
+                if (desktopNotifList) desktopNotifList.innerHTML = loadingHtml;
+                if (mobileNotifList) mobileNotifList.innerHTML = loadingHtml;
+            }
 
             fetch('{{ route('dashboard.notifications.menu') }}', {
                 headers: {
@@ -1356,7 +1370,10 @@
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             })
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('Notification refresh failed');
+                return res.json();
+            })
             .then(data => {
                 if (data && data.ok) {
                     notificationsData.personal = data.personal || [];
@@ -1364,15 +1381,20 @@
                     notifHasFetched = true;
                     updateNotifBadges(data.unreadCount, data.unreadPersonalCount);
                     renderActiveNotifTab();
-                } else {
+                    if (notifInitialInviteCheck) {
+                        notifInitialInviteCheck = false;
+                        showInitialPendingInvite(data);
+                    }
+                } else if (!notifHasFetched) {
                     showNotifError();
                 }
             })
             .catch(() => {
-                showNotifError();
+                if (!notifHasFetched) showNotifError();
             })
             .finally(() => {
                 notifIsFetching = false;
+                if (notifRefreshPending) scheduleNotifRefresh();
             });
         }
 
@@ -1589,30 +1611,36 @@
             });
             document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeInvitePopup(); });
 
-            // Show a pending, unread invite once automatically after page load
-            fetch('{{ route('dashboard.notifications.menu') }}', {
-                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (!data || !data.ok) return;
-                if (!notifHasFetched) {
-                    notificationsData.personal = data.personal || [];
-                    notificationsData.announcements = data.announcements || [];
-                    notifHasFetched = true;
-                    updateNotifBadges(data.unreadCount, data.unreadPersonalCount);
-                    renderActiveNotifTab();
-                }
-                let seen = [];
-                try { seen = JSON.parse(localStorage.getItem('seenInvitePopups') || '[]'); } catch (e) {}
-                const pending = (data.personal || []).find(n => n.invite && n.invite.isPending && !n.markedAsRead && seen.indexOf(n.invite.id) === -1);
-                if (!pending) return;
-                seen.push(pending.invite.id);
-                try { localStorage.setItem('seenInvitePopups', JSON.stringify(seen.slice(-50))); } catch (e) {}
-                openInvitePopup(Object.assign({ notifId: pending.id }, pending.invite));
-            })
-            .catch(() => {});
+            // The same HTTP request serves the initial invitation and the notification menu.
+            fetchNotifications();
         })();
+
+        function showInitialPendingInvite(data) {
+            if (!document.getElementById('invitePopup')) return;
+            let seen = [];
+            try { seen = JSON.parse(localStorage.getItem('seenInvitePopups') || '[]'); } catch (e) {}
+            if (!Array.isArray(seen)) seen = [];
+            const pending = (data.personal || []).find(n => n.invite && n.invite.isPending && !n.markedAsRead && seen.indexOf(n.invite.id) === -1);
+            if (!pending) return;
+            seen.push(pending.invite.id);
+            try { localStorage.setItem('seenInvitePopups', JSON.stringify(seen.slice(-50))); } catch (e) {}
+            openInvitePopup(Object.assign({ notifId: pending.id }, pending.invite));
+        }
+
+        // The database remains authoritative; subscribe again after reconnect to recover missed alerts.
+        try {
+            const realtime = window.atoritRealtime && window.atoritRealtime.get();
+            if (realtime) {
+                const inbox = realtime.subscribe('private-App.Models.User.' + @json((string) auth()->id()));
+                inbox.bind('notifications.changed', scheduleNotifRefresh);
+                inbox.bind('pusher:subscription_succeeded', scheduleNotifRefresh);
+            }
+        } catch (error) { /* HTTP menu remains usable */ }
+        window.addEventListener('focus', scheduleNotifRefresh);
+        window.addEventListener('online', scheduleNotifRefresh);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) scheduleNotifRefresh();
+        });
 
         function handleNotifListClick(e) {
             const matchBtn = e.target.closest('.notif-match-respond-btn');
