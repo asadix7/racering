@@ -1,0 +1,265 @@
+{
+  "description": "Temporary exact role/page/event exceptions imported from the reviewed legacy console baseline. Remove entries when fixed; never auto-accept. Existing failures remain visible; new blocking events fail.",
+  "source": "2c7c5e47db6af12b7ba46be353d201989ee38993",
+  "entries": {
+    "guest /t/AT3/iframe": [
+      "http 500: /t/AT3/iframe"
+    ],
+    "guest /faq": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode."
+    ],
+    "member /tournament/3/participate": [
+      "http 500: /tournament/3/participate"
+    ],
+    "member /dashboard": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournament": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "exception: Cannot read properties of null (reading 'classList')",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/suggested-users": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /profile-wizard": [
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/settings"
+    ],
+    "member /dashboard/wallet": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/payments": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/payments/walletTransactions": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/payments/checkouts": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/matches": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tickets": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tickets/create": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tickets/1": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/notifications": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/settings": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/settings/games": [
+      "html dir is not rtl"
+    ],
+    "member /dashboard/awards": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/followings": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/ban-users": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/block/list": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/complaint": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/pro": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/head-to-head": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments/plays": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments/followings": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /dashboard/tournaments/followings/blogs": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /chats": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode.",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /@test_member": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /@test_verified": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "member /faq/create": [
+      "console: Failed to initialize the editor as the document is not in standards mode. TinyMCE requires standards mode."
+    ],
+    "organizer /dashboard": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments/create": [
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/settings"
+    ],
+    "organizer /dashboard/tournaments/AT1": [
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/settings"
+    ],
+    "organizer /dashboard/tournaments/AT2": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments/AT3": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments/AT6": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments/AT7": [
+      "http 500: /dashboard/tournaments/AT7"
+    ],
+    "organizer /dashboard/tournaments/AT8": [
+      "http 500: /dashboard/tournaments/AT8"
+    ],
+    "organizer /dashboard/tournaments/AT9": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/tournaments/AT11": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/competitionCoupon": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /dashboard/competitionCoupon/add": [
+      "exception: Cannot read properties of undefined (reading 'selectize')",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "organizer /t/test-draft": [
+      "http 404: /t/test-draft"
+    ],
+    "verified /dashboard/tournaments/create": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "verified /dashboard/tournaments/create/1": [
+      "http 404: /assets/js/persian-date.min.js",
+      "redirected to /dashboard/tournaments/create"
+    ],
+    "verified /dashboard/settings": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "delegate /dashboard": [
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "delegate /dashboard/tournaments/AT3": [
+      "exception: Cannot read properties of null (reading 'innerHTML')",
+      "http 404: /assets/js/persian-date.min.js"
+    ],
+    "staff /admin/users": [
+      "exception: $(...).selectize is not a function"
+    ],
+    "staff /admin/tickets/1": [
+      "exception: Cannot read properties of undefined (reading 'creator')"
+    ],
+    "god /admin/users": [
+      "exception: $(...).selectize is not a function"
+    ],
+    "god /admin/tournaments": [
+      "exception: e is not defined",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/financial": [
+      "exception: e is not defined",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/frozenAssets": [
+      "exception: e is not defined",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/wallTransactions": [
+      "exception: e is not defined",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/income": [
+      "exception: e is not defined"
+    ],
+    "god /admin/checkouts": [
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/identify": [
+      "exception: $(...).selectize is not a function",
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/comments": [
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/plans": [
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/discount": [
+      "page scrolls sideways at 390px"
+    ],
+    "god /admin/blog/add": [
+      "console: Failed to load plugin: imagetools from url plugins/imagetools/plugin.min.js",
+      "console: Failed to load plugin: paste from url plugins/paste/plugin.min.js",
+      "console: Failed to load plugin: print from url plugins/print/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/paste/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/print/plugin.min.js"
+    ],
+    "god /admin/blog/post/1/edit": [
+      "console: Failed to load plugin: imagetools from url plugins/imagetools/plugin.min.js",
+      "console: Failed to load plugin: paste from url plugins/paste/plugin.min.js",
+      "console: Failed to load plugin: print from url plugins/print/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/paste/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/print/plugin.min.js"
+    ],
+    "god /admin/pages/add": [
+      "console: Failed to load plugin: advlist autolink lists link image charmap print preview anchor from url plugins/advlist autolink lists link image charmap print preview anchor/plugin.min.js",
+      "console: Failed to load plugin: image imagetools from url plugins/image imagetools/plugin.min.js",
+      "console: Failed to load plugin: insertdatetime media table paste help wordcount from url plugins/insertdatetime media table paste help wordcount/plugin.min.js",
+      "console: Failed to load plugin: searchreplace visualblocks code fullscreen from url plugins/searchreplace visualblocks code fullscreen/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/advlist%20autolink%20lists%20link%20image%20charmap%20print%20preview%20anchor/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/image%20imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/insertdatetime%20media%20table%20paste%20help%20wordcount/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/searchreplace%20visualblocks%20code%20fullscreen/plugin.min.js"
+    ],
+    "god /admin/pages/1/edit": [
+      "console: Failed to load plugin: advlist autolink lists link image charmap print preview anchor from url plugins/advlist autolink lists link image charmap print preview anchor/plugin.min.js",
+      "console: Failed to load plugin: image imagetools from url plugins/image imagetools/plugin.min.js",
+      "console: Failed to load plugin: insertdatetime media table paste help wordcount from url plugins/insertdatetime media table paste help wordcount/plugin.min.js",
+      "console: Failed to load plugin: searchreplace visualblocks code fullscreen from url plugins/searchreplace visualblocks code fullscreen/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/advlist%20autolink%20lists%20link%20image%20charmap%20print%20preview%20anchor/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/image%20imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/insertdatetime%20media%20table%20paste%20help%20wordcount/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/searchreplace%20visualblocks%20code%20fullscreen/plugin.min.js"
+    ],
+    "god /admin/faq/questions": [
+      "console: Failed to load plugin: advlist autolink lists link image charmap print preview anchor from url plugins/advlist autolink lists link image charmap print preview anchor/plugin.min.js",
+      "console: Failed to load plugin: image imagetools from url plugins/image imagetools/plugin.min.js",
+      "console: Failed to load plugin: insertdatetime media table paste help wordcount from url plugins/insertdatetime media table paste help wordcount/plugin.min.js",
+      "console: Failed to load plugin: searchreplace visualblocks code fullscreen from url plugins/searchreplace visualblocks code fullscreen/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/advlist%20autolink%20lists%20link%20image%20charmap%20print%20preview%20anchor/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/image%20imagetools/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/insertdatetime%20media%20table%20paste%20help%20wordcount/plugin.min.js",
+      "http 404: /assets/js/tinymce/plugins/searchreplace%20visualblocks%20code%20fullscreen/plugin.min.js"
+    ],
+    "god /admin/visits": [
+      "http 500: /admin/visits"
+    ]
+  }
+}

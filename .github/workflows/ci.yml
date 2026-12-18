@@ -47,6 +47,8 @@ jobs:
           persist-credentials: false
       - name: Test selection rules
         run: python3 tests/tools/ci-select.py self-test
+      - name: Verify browser finding policy
+        run: node --test tests/e2e/crawl-policy.test.mjs
       - name: Determine selected test suites
         id: select
         run: python3 tests/tools/ci-select.py plan
@@ -67,15 +69,8 @@ jobs:
         id: php_setup
         with:
           save-image-cache: 'true'
-      - name: Run selected business suites with independent fresh databases
+      - name: Run schema and selected business suites with isolated database resets
         run: python3 tests/tools/ci-select.py backend
-      - name: Verify database schema on a fresh database
-        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.schema == 'true' }}
-        run: |
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
-          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
-            vendor/bin/phpunit tests/Surface/SchemaSnapshotTest.php --log-junit build/ci/junit-schema.xml
       - name: Compile Blade templates for view changes
         if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.blade == 'true' }}
         run: |
@@ -252,7 +247,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Production build
-        run: npm run production
+        run: npm run build
       - name: Validate Persian font assets
         run: node tests/tools/font-assets.mjs
       - name: Verify generated assets and performance budgets
@@ -282,9 +277,9 @@ jobs:
   browser:
     name: Browser / Playwright
     needs: plan
-    if: ${{ needs.plan.outputs.browser == 'journeys' || needs.plan.outputs.browser == 'full' }}
+    if: ${{ needs.plan.outputs.browser != 'none' }}
     env:
-      FULL_BROWSER: ${{ needs.plan.outputs.browser == 'full' && 'true' || 'false' }}
+      BROWSER_LEVEL: ${{ needs.plan.outputs.browser }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -300,7 +295,7 @@ jobs:
             tests/e2e/package-lock.json
       - run: npm ci --no-audit --no-fund
       - name: Build assets for the current commit
-        run: npm run production
+        run: npm run build
       - uses: ./.github/actions/test-php
         with:
           save-image-cache: 'false'
@@ -314,11 +309,12 @@ jobs:
           IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/browser
         run: |
           export ATORIT_NPM_CACHE_DIR="$HOME/.npm"
-          if [ "$FULL_BROWSER" = 'true' ]; then
-            bash tests/e2e/run.sh
-          else
-            bash tests/e2e/run.sh --project=journeys
-          fi
+          case "$BROWSER_LEVEL" in
+            full) bash tests/e2e/run.sh ;;
+            journeys) bash tests/e2e/run.sh --project=journeys ;;
+            smoke) bash tests/e2e/run.sh --project=pages --grep @smoke ;;
+            *) exit 2 ;;
+          esac
       - name: Upload browser reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
