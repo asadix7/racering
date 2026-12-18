@@ -63,8 +63,14 @@
                 <div class="footer-badges-row">
                     <div class="footer-badge-card">
                         <a href="https://atorit.com/blog/namad">
-                            <img src="{{ asset('assets/img/logo-e-nemad.png') }}"
+                            <img src="{{ asset('uploads/assets/enamad.jpg') }}"
                                  alt="نماد اعتماد الکترونیکی" width="84" height="62" loading="lazy" decoding="async">
+                        </a>
+                    </div>
+                    <div class="footer-badge-card">
+                        <a href="https://logo.samandehi.ir/Verify.aspx?id=289641&amp;p=uiwkmcsipfvlgvkaaodsrfth" target="_blank" rel="noopener noreferrer">
+                            <img src="{{ asset('uploads/assets/saman.webp') }}"
+                                 alt="نشان ساماندهی" width="84" height="62" loading="lazy" decoding="async">
                         </a>
                     </div>
                 </div>
