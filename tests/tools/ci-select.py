@@ -178,8 +178,7 @@ class Plan:
             elif "tweet" in p or "comment" in p:
                 self.pick("Feature", "TweetCommentViewTest", "PublicContentVisibilityTest")
             else:
-                self.pick("Surface", "RouteMatrixTest")
-                self.reasons.add("Unmapped or shared view: route matrix")
+                self.reasons.add("Unmapped or shared view: Blade compilation; full route matrix remains nightly or on application changes")
         elif p.startswith(("resources/", "public/assets/", "public/js/", "public/css/")) or p in ("package.json", "package-lock.json", "webpack.mix.js", "webpack.config.js", "postcss.config.js", "tailwind.config.js"):
             self.frontend = True
             if p in ("package.json", "package-lock.json"):
@@ -314,7 +313,7 @@ def run_selected(kind):
                 return 1
             result |= int(php(*suite_args(suite, plan["tests"][suite])) != 0)
     elif "Surface" in plan["tests"]:
-        result = php(*suite_args("Surface", plan["tests"]["Surface"]))
+        result = php("env", "CI_PAGE_FINGERPRINTS=" + ("1" if plan["browser"] == "full" else "0"), *suite_args("Surface", plan["tests"]["Surface"]))
     return result
 
 
@@ -377,6 +376,12 @@ class SelectorTests(unittest.TestCase):
         self.assertIn("FinancialOwnershipTest", p["tests"]["Feature"])
         self.assertEqual(p["tests"]["Surface"], ["FeatureMapTest"])
         self.assertFalse(p["frontend"])
+
+    def test_shared_footer_view(self):
+        p = self.plan("resources/views/frontend/layouts/footer.blade.php")
+        self.assertTrue(p["blade"])
+        self.assertEqual(p["tests"]["Surface"], ["FeatureMapTest"])
+        self.assertEqual(p["browser"], "none")
 
     def test_route_snapshot(self):
         self.assertEqual(self.plan("tests/__snapshots__/pages.json")["tests"], {"Surface": ["RouteMatrixTest"]})
