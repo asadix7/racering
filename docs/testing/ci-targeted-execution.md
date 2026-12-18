@@ -34,3 +34,11 @@
 - پیش از انتشار حساس (خصوصاً پرداخت و مهاجرت)، full را صریحاً درخواست کنید.
 
 هیچ تستی حذف یا غیرفعال نشده است. موارد اجرا نشده پاس محسوب نمی‌شوند. KnownBugs طبق سیاست قبلی گزارش‌محور است. سرعت واقعی به صف runner، cache و دامنه تغییر وابسته است. پیش از ادغام اصلاح CI باید اجرای standard و قواعد selector تأیید شوند؛ اجرای انتخابی واقعی و اجرای شبانه پس از تغییر نیز باید بررسی شوند.
+
+## PHP environment performance
+
+The shared test action restores an optional installed-vendor archive keyed by the exact PHP image ID, platform, Composer manifest and lock. There is no prefix fallback for installed dependencies; Composer install still verifies the lock/platform and regenerates project autoload files. Only the backend job publishes the archive. Existing download-cache and image-layer caches remain. Never cache production dependencies or credentials.
+
+The backend selector migrates and seeds the disposable MySQL once, checks the schema first when selected, and uses an ephemeral SQL dump including DROP/CREATE DATABASE to reset between selected business suites. A single suite needs no dump. Each suite retains its own PHP process and JUnit output. The snapshot is created fresh within the job and never uploaded or cached. Fail closed if migrate, dump or restore fails; do not run later suites against contaminated data. Failed tests still allow subsequent isolated suites to run. The separate quality/nightly environments retain their own fresh migrations.
+
+Backend logs report migration, dump, restore and suite/container durations. Compare cold-cache and exact-cache-hit runs at the same test selection before claiming a speedup. Test selection, known-bug separation and nightly coverage are unchanged. Existing Blade/lint deduplication remains in the selector.

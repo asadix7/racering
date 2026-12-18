@@ -3,8 +3,8 @@ import type { Role } from './helpers';
 /** [name, path, role, feature ids] */
 export type PageEntry = [string, string, Role, string];
 
-// The high-value pages that get a desktop and a mobile screenshot (plan 7.2).
-export const VISUAL: PageEntry[] = [
+// High-value pages checked at desktop and mobile viewports.
+export const PAGES: PageEntry[] = [
     ['home', '/', 'guest', 'PUB-01'],
     ['tournaments', '/tournaments', 'guest', 'PUB-02'],
     ['tournament-open', '/t/test-open', 'guest', 'PUB-03'],

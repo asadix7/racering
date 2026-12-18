@@ -20,3 +20,10 @@ yarn-error.log
 
 # Impact reports and temporary asset builds
 /build/
+
+# Generated variants of the public, readable frontend CSS sources
+/public/assets/css/frontend/*.min.css
+/public/assets/css/frontend/*.min.css.map
+
+# Generated frontend script variants
+/public/assets/js/frontend/*.min.js

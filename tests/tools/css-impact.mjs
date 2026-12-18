@@ -12,6 +12,7 @@
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { Script } from 'node:vm';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -44,7 +45,7 @@ function prepareWorkDir() {
     fs.cpSync(resources, path.join(workDir, 'resources'), { recursive: true });
     fs.symlinkSync(path.join(root, 'node_modules'), path.join(workDir, 'node_modules'));
     // Some JS sources live under public/; copy them so the build never touches the real folder.
-    for (const source of Object.values(scripts).flat().filter(file => file.startsWith('public/'))) {
+    for (const source of [...Object.values(styles), ...Object.values(scripts).flat()].filter(file => file.startsWith('public/'))) {
         fs.mkdirSync(path.dirname(path.join(workDir, source)), { recursive: true });
         fs.copyFileSync(path.join(root, source), path.join(workDir, source));
     }
@@ -179,7 +180,99 @@ const budgets = {
     'assets/css/style.css': 1300000,
     'assets/js/app.js': 1500000,
     'assets/js/header.js': 400000,
+    'assets/js/frontend/public-search.min.js': 4000,
+    'assets/js/frontend/home-popular-games.min.js': 7000,
+    'assets/js/frontend/home-community.min.js': 8000,
+    'assets/js/frontend/home-best-players.min.js': 5000,
+    'assets/js/frontend/home-sliders.min.js': 15000,
+    'assets/js/frontend/home-behavior.min.js': 13000,
+    'assets/js/frontend/match-reminders.min.js': 13000,
+    'assets/js/frontend/competition-rating.min.js': 8000,
+    'assets/js/frontend/global-behavior.min.js': 27000,
+    'assets/js/frontend/header-behavior.min.js': 47000,
+    'assets/css/frontend/helmet-base.min.css': 15000,
+    'assets/css/frontend/helmet-components.min.css': 30000,
+    'assets/css/frontend/helmet-overrides.min.css': 18000,
+    'assets/css/frontend/header-overrides.min.css': 16000,
+    'assets/css/frontend/home.min.css': 120000,
+    'assets/css/frontend/home-popular-games.min.css': 12000,
+    'assets/css/frontend/home-blog.min.css': 11000,
 };
+
+const extractedStyles = {
+    "helmet-base": "resources/views/frontend/layouts/helmet.blade.php",
+    "helmet-components": "resources/views/frontend/layouts/helmet.blade.php",
+    "helmet-overrides": "resources/views/frontend/layouts/helmet.blade.php",
+    "header-overrides": "resources/views/frontend/layouts/header2.blade.php",
+    "home": "resources/views/frontend/home/partials/_styles.blade.php",
+    "home-popular-games": "resources/views/frontend/home/partials/_popular_games.blade.php",
+    "home-blog": "resources/views/frontend/home/partials/_blog_posts.blade.php"
+};
+
+function checkExtractedStyles(manifest, errors) {
+    const stripBladeComments = text => text.replace(/\{\{--[\s\S]*?--\}\}/g, '');
+    for (const [name, view] of Object.entries(extractedStyles)) {
+        const source = 'assets/css/frontend/' + name + '.css';
+        const output = 'assets/css/frontend/' + name + '.min.css';
+        const css = fs.readFileSync(path.join(root, 'public', source), 'utf8');
+        const template = stripBladeComments(fs.readFileSync(path.join(root, view), 'utf8'));
+        if (styles[output] !== 'public/' + source) errors.push('Incorrect extracted stylesheet entry: ' + name);
+        if (!template.includes("'stylesheet' => '" + name + "'")) errors.push('Missing stylesheet include: ' + name);
+        if (/<style\b/i.test(template)) errors.push('Inline stylesheet returned: ' + view);
+        if (/\{\{|\{!!/.test(css)) errors.push('Blade expression in static CSS: ' + source);
+        const parsed = postcss.parse(css);
+        if (!parsed.nodes.length) errors.push('Empty stylesheet source: ' + source);
+        for (const match of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s)]+))\s*\)/gi)) {
+            const url = (match[1] ?? match[2] ?? match[3]).split(/[?#]/)[0];
+            if (!url || /^(?:data:|https?:|\/\/)/i.test(url)) continue;
+            const target = url.startsWith('/') ? path.join(root, 'public', url.slice(1)) : path.resolve(root, 'public', path.dirname(source), url);
+            if (!fs.existsSync(target)) errors.push('Missing CSS asset: ' + url + ' <- ' + source);
+        }
+        const compiled = path.join(root, 'public', output);
+        if (fs.existsSync(compiled) && fs.statSync(compiled).size >= Buffer.byteLength(css)) errors.push('Extracted production stylesheet is not smaller: ' + output);
+        if (!manifest['/' + output]) errors.push('Missing extracted manifest entry: ' + output);
+    }
+    const helmet = stripBladeComments(fs.readFileSync(path.join(root, extractedStyles['helmet-base']), 'utf8'));
+    const order = ["'stylesheet' => 'helmet-base'", "mix('assets/css/style.css')", "'stylesheet' => 'helmet-components'", "'stylesheet' => 'helmet-overrides'", "@yield('head'"];
+    if (order.some((token, index) => helmet.indexOf(token) < 0 || (index > 0 && helmet.indexOf(token) <= helmet.indexOf(order[index - 1])))) errors.push('Helmet stylesheet cascade order changed');
+}
+
+const extractedScripts = {
+    "header-behavior": "resources/views/frontend/layouts/header2.blade.php",
+    "global-behavior": "resources/views/frontend/global-scripts.blade.php",
+    "competition-rating": "resources/views/frontend/global-scripts.blade.php",
+    "match-reminders": "resources/views/frontend/global-scripts.blade.php",
+    "home-behavior": "resources/views/frontend/home.blade.php",
+    "home-sliders": "resources/views/frontend/home.blade.php",
+    "home-best-players": "resources/views/frontend/home/partials/_best_players.blade.php",
+    "home-community": "resources/views/frontend/home/partials/_community_hero.blade.php",
+    "home-popular-games": "resources/views/frontend/home/partials/_popular_games.blade.php",
+    "public-search": "resources/views/frontend/layouts/master.blade.php"
+};
+
+function checkExtractedScripts(manifest, errors) {
+    for (const [name, view] of Object.entries(extractedScripts)) {
+        const source = 'public/assets/js/frontend/' + name + '.js';
+        const output = 'assets/js/frontend/' + name + '.min.js';
+        const code = fs.readFileSync(path.join(root, source), 'utf8');
+        const template = fs.readFileSync(path.join(root, view), 'utf8').replace(/\{\{--[\s\S]*?--\}\}/g, '');
+        if (scripts[output]?.length !== 1 || scripts[output][0] !== source) errors.push('Incorrect extracted script entry: ' + name);
+        if (!template.includes("'scriptAsset' => '" + name + "'")) errors.push('Missing script include: ' + name);
+        if (/\{\{|\{!!/.test(code)) errors.push('Blade expression in static JS: ' + source);
+        new Script(code, { filename: source });
+        const built = path.join(root, 'public', output);
+        if (fs.existsSync(built)) {
+            new Script(fs.readFileSync(built, 'utf8'), { filename: output });
+            if (fs.statSync(built).size >= Buffer.byteLength(code)) errors.push('Extracted script is not smaller: ' + output);
+        }
+        if (!manifest['/' + output]) errors.push('Missing extracted script manifest entry: ' + output);
+    }
+    for (const view of new Set(Object.values(extractedScripts))) {
+        const template = fs.readFileSync(path.join(root, view), 'utf8').replace(/\{\{--[\s\S]*?--\}\}/g, '');
+        const bytes = [...template.matchAll(/<script>([\s\S]*?)<\/script>/gi)].reduce((sum, match) => sum + Buffer.byteLength(match[1]), 0);
+        if (bytes > 1500) errors.push('Large inline executable script returned: ' + view);
+    }
+}
 
 function checkProduction() {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/mix-manifest.json'), 'utf8'));
@@ -198,6 +291,8 @@ function checkProduction() {
         if (!size) errors.push('Empty generated asset: ' + file);
         if (size > (budgets[file] ?? 500000)) errors.push('Asset budget exceeded: ' + file + ' (' + size + ' bytes)');
     }
+    checkExtractedStyles(manifest, errors);
+    checkExtractedScripts(manifest, errors);
     const missing = missingReferences(manifest);
     for (const [file, views] of Object.entries(missing)) {
         const newViews = views.filter(view => !(baseline.missing[file] ?? []).includes(view));

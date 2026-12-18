@@ -1,10 +1,27 @@
 module.exports = {
     styles: {
+        "assets/css/frontend/helmet-base.min.css": "public/assets/css/frontend/helmet-base.css",
+        "assets/css/frontend/helmet-components.min.css": "public/assets/css/frontend/helmet-components.css",
+        "assets/css/frontend/helmet-overrides.min.css": "public/assets/css/frontend/helmet-overrides.css",
+        "assets/css/frontend/header-overrides.min.css": "public/assets/css/frontend/header-overrides.css",
+        "assets/css/frontend/home.min.css": "public/assets/css/frontend/home.css",
+        "assets/css/frontend/home-popular-games.min.css": "public/assets/css/frontend/home-popular-games.css",
+        "assets/css/frontend/home-blog.min.css": "public/assets/css/frontend/home-blog.css",
         "assets/css/style.css": "resources/sass/styles.scss",
         "assets/css/tiny-content.css": "resources/sass/tiny-content.scss",
         "assets/css/panel-tinymce-styles.css": "resources/sass/panel/tinymce-styles.scss",
     },
     scripts: {
+        "assets/js/frontend/header-behavior.min.js": ["public/assets/js/frontend/header-behavior.js"],
+        "assets/js/frontend/global-behavior.min.js": ["public/assets/js/frontend/global-behavior.js"],
+        "assets/js/frontend/competition-rating.min.js": ["public/assets/js/frontend/competition-rating.js"],
+        "assets/js/frontend/match-reminders.min.js": ["public/assets/js/frontend/match-reminders.js"],
+        "assets/js/frontend/home-behavior.min.js": ["public/assets/js/frontend/home-behavior.js"],
+        "assets/js/frontend/home-sliders.min.js": ["public/assets/js/frontend/home-sliders.js"],
+        "assets/js/frontend/home-best-players.min.js": ["public/assets/js/frontend/home-best-players.js"],
+        "assets/js/frontend/home-community.min.js": ["public/assets/js/frontend/home-community.js"],
+        "assets/js/frontend/home-popular-games.min.js": ["public/assets/js/frontend/home-popular-games.js"],
+        "assets/js/frontend/public-search.min.js": ["public/assets/js/frontend/public-search.js"],
         "assets/js/header.js": [
             "node_modules/jquery/dist/jquery.min.js",
             "node_modules/swiper/swiper-bundle.min.js",

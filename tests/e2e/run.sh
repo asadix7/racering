@@ -1,11 +1,11 @@
 #!/bin/bash
-# Browser tests (screenshots, console/network crawl, critical journeys). Needs only Docker.
+# Browser tests (page contracts, console/network crawl, critical journeys). Needs only Docker.
 #
 #   bash tests/e2e/run.sh                       run everything (`bin/impact full` does this)
-#   bash tests/e2e/run.sh --update-snapshots    accept the current screenshots and console results
+#   bash tests/e2e/run.sh --project=pages --grep @smoke    essential page checks
 #   bash tests/e2e/run.sh --project=journeys    any other Playwright option is passed through
 #
-# Results go to $IMPACT_RUN_DIR (default build/e2e/<timestamp>): junit-e2e.xml and e2e/*-diff.png.
+# Results go to $IMPACT_RUN_DIR (default build/e2e/<timestamp>): junit-e2e.xml, crawl-report.json and failure attachments.
 # The site is served from the current source and the already built public/assets, on an internal
 # network with its own throwaway database (atorit_e2e). Nothing is published on the host.
 
@@ -15,9 +15,8 @@ IMAGE=mcr.microsoft.com/playwright:v1.55.1-jammy
 MODULES=atorit-e2e-node-modules
 PROJECT=${IMPACT_E2E_PROJECT:-atorit-e2e}
 
-UPDATE=0
 for arg in "$@"; do
-    case "$arg" in --update-snapshots|-u) UPDATE=1 ;; esac
+    case "$arg" in --update-snapshots*|-u) echo "Browser snapshots have been retired." >&2; exit 2 ;; esac
 done
 
 RUN=${IMPACT_RUN_DIR:-$ROOT/build/e2e/$(date +%Y%m%d-%H%M%S)}
@@ -51,12 +50,7 @@ compose down --remove-orphans > /dev/null 2>&1
 compose up -d --wait web || { compose logs --tail 40; exit 1; }
 compose exec -T web php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force || exit 1
 
-if [ $UPDATE = 1 ]; then
-    # Journeys have no snapshots, so accepting only needs the screenshots and the crawl.
-    compose run --rm -T playwright npx playwright test --project=visual --project=crawl "$@"
-else
-    compose run --rm -T playwright npx playwright test "$@"
-fi
+compose run --rm -T playwright npx playwright test "$@"
 CODE=$?
 
 if [ $CODE -ne 0 ]; then
