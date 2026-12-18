@@ -4,7 +4,7 @@
     font-style: normal;
     font-weight: 725;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -12,7 +12,7 @@
     font-style: normal;
     font-weight: 900;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 08 Fat.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 08 Fat.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -20,7 +20,7 @@
     font-style: normal;
     font-weight: bold;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -28,7 +28,7 @@
     font-style: normal;
     font-weight: 500;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -36,7 +36,7 @@
     font-style: normal;
     font-weight: 300;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -44,7 +44,7 @@
     font-style: normal;
     font-weight: 200;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 02 Thin.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 02 Thin.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -52,7 +52,7 @@
     font-style: normal;
     font-weight: 100;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -60,7 +60,7 @@
     font-style: normal;
     font-weight: 400;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -68,7 +68,7 @@
     font-style: normal;
     font-weight: 325;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -76,7 +76,7 @@
     font-style: normal;
     font-weight: 450;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -84,7 +84,7 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -92,7 +92,7 @@
     font-style: normal;
     font-weight: 725;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -100,7 +100,7 @@
     font-style: normal;
     font-weight: 325;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -108,7 +108,7 @@
     font-style: normal;
     font-weight: 450;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=3') format('truetype');
 }
 
 @font-face {
@@ -116,21 +116,50 @@
     font-style: normal;
     font-weight: 600;
     font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=2') format('truetype');
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=3') format('truetype');
 }
 
 body {
     font-family: "Yekan Bakh FaNum VF", YekanBakh, Tahoma, sans-serif;
 }
 
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=3') format('truetype');
+}
+
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=3') format('truetype');
+}
+
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=3') format('truetype');
+}
+
+@font-face {
+    font-family: "Yekan Bakh FaNum VF";
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf?v=3') format('truetype');
+}
+
 /*icon moon*/
 @font-face {
     font-family: 'icomoon';
-    src: url('../fonts/icomoon/icomoon.eot?23k0gi');
-    src: url('../fonts/icomoon/icomoon.eot?23k0gi#iefix') format('embedded-opentype'),
-    url('../fonts/icomoon/icomoon.ttf?23k0gi') format('truetype'),
-    url('../fonts/icomoon/icomoon.woff?23k0gi') format('woff'),
-    url('../fonts/icomoon/icomoon.svg?23k0gi#icomoon') format('svg');
+    src: url('../fonts/icomoon/icomoon.woff?v=3') format('woff'),
+         url('../fonts/icomoon/icomoon.ttf?v=3') format('truetype');
     font-weight: normal;
     font-style: normal;
     font-display: block;

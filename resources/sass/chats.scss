@@ -1,37 +1,4 @@
 // ==========================================
-// FONT — register static weights under the VF name so CSS variables resolve
-// ==========================================
-@font-face {
-    font-family: "Yekan Bakh FaNum VF";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=2') format('truetype');
-}
-@font-face {
-    font-family: "Yekan Bakh FaNum VF";
-    font-style: normal;
-    font-weight: 300;
-    font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=2') format('truetype');
-}
-@font-face {
-    font-family: "Yekan Bakh FaNum VF";
-    font-style: normal;
-    font-weight: 500;
-    font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=2') format('truetype');
-}
-@font-face {
-    font-family: "Yekan Bakh FaNum VF";
-    font-style: normal;
-    font-weight: 700;
-    font-display: swap;
-    src: url('../fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf?v=2') format('truetype');
-}
-
-
-// ==========================================
 // THEME VARIABLES
 // ==========================================
 :root {
