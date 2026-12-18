@@ -12,6 +12,7 @@
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import { Script } from 'node:vm';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -179,6 +180,16 @@ const budgets = {
     'assets/css/style.css': 1300000,
     'assets/js/app.js': 1500000,
     'assets/js/header.js': 400000,
+    'assets/js/frontend/public-search.min.js': 4000,
+    'assets/js/frontend/home-popular-games.min.js': 7000,
+    'assets/js/frontend/home-community.min.js': 8000,
+    'assets/js/frontend/home-best-players.min.js': 5000,
+    'assets/js/frontend/home-sliders.min.js': 15000,
+    'assets/js/frontend/home-behavior.min.js': 13000,
+    'assets/js/frontend/match-reminders.min.js': 13000,
+    'assets/js/frontend/competition-rating.min.js': 8000,
+    'assets/js/frontend/global-behavior.min.js': 27000,
+    'assets/js/frontend/header-behavior.min.js': 47000,
     'assets/css/frontend/helmet-base.min.css': 15000,
     'assets/css/frontend/helmet-components.min.css': 30000,
     'assets/css/frontend/helmet-overrides.min.css': 18000,
@@ -226,6 +237,43 @@ function checkExtractedStyles(manifest, errors) {
     if (order.some((token, index) => helmet.indexOf(token) < 0 || (index > 0 && helmet.indexOf(token) <= helmet.indexOf(order[index - 1])))) errors.push('Helmet stylesheet cascade order changed');
 }
 
+const extractedScripts = {
+    "header-behavior": "resources/views/frontend/layouts/header2.blade.php",
+    "global-behavior": "resources/views/frontend/global-scripts.blade.php",
+    "competition-rating": "resources/views/frontend/global-scripts.blade.php",
+    "match-reminders": "resources/views/frontend/global-scripts.blade.php",
+    "home-behavior": "resources/views/frontend/home.blade.php",
+    "home-sliders": "resources/views/frontend/home.blade.php",
+    "home-best-players": "resources/views/frontend/home/partials/_best_players.blade.php",
+    "home-community": "resources/views/frontend/home/partials/_community_hero.blade.php",
+    "home-popular-games": "resources/views/frontend/home/partials/_popular_games.blade.php",
+    "public-search": "resources/views/frontend/layouts/master.blade.php"
+};
+
+function checkExtractedScripts(manifest, errors) {
+    for (const [name, view] of Object.entries(extractedScripts)) {
+        const source = 'public/assets/js/frontend/' + name + '.js';
+        const output = 'assets/js/frontend/' + name + '.min.js';
+        const code = fs.readFileSync(path.join(root, source), 'utf8');
+        const template = fs.readFileSync(path.join(root, view), 'utf8').replace(/\{\{--[\s\S]*?--\}\}/g, '');
+        if (scripts[output]?.length !== 1 || scripts[output][0] !== source) errors.push('Incorrect extracted script entry: ' + name);
+        if (!template.includes("'scriptAsset' => '" + name + "'")) errors.push('Missing script include: ' + name);
+        if (/\{\{|\{!!/.test(code)) errors.push('Blade expression in static JS: ' + source);
+        new Script(code, { filename: source });
+        const built = path.join(root, 'public', output);
+        if (fs.existsSync(built)) {
+            new Script(fs.readFileSync(built, 'utf8'), { filename: output });
+            if (fs.statSync(built).size >= Buffer.byteLength(code)) errors.push('Extracted script is not smaller: ' + output);
+        }
+        if (!manifest['/' + output]) errors.push('Missing extracted script manifest entry: ' + output);
+    }
+    for (const view of new Set(Object.values(extractedScripts))) {
+        const template = fs.readFileSync(path.join(root, view), 'utf8').replace(/\{\{--[\s\S]*?--\}\}/g, '');
+        const bytes = [...template.matchAll(/<script>([\s\S]*?)<\/script>/gi)].reduce((sum, match) => sum + Buffer.byteLength(match[1]), 0);
+        if (bytes > 1500) errors.push('Large inline executable script returned: ' + view);
+    }
+}
+
 function checkProduction() {
     const manifest = JSON.parse(fs.readFileSync(path.join(root, 'public/mix-manifest.json'), 'utf8'));
     const baseline = readBaseline('assets');
@@ -244,6 +292,7 @@ function checkProduction() {
         if (size > (budgets[file] ?? 500000)) errors.push('Asset budget exceeded: ' + file + ' (' + size + ' bytes)');
     }
     checkExtractedStyles(manifest, errors);
+    checkExtractedScripts(manifest, errors);
     const missing = missingReferences(manifest);
     for (const [file, views] of Object.entries(missing)) {
         const newViews = views.filter(view => !(baseline.missing[file] ?? []).includes(view));

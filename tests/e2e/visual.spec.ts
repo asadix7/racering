@@ -50,6 +50,13 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
                     await expect(link).toHaveCount(1);
                     await expect(link).toHaveAttribute('href', new RegExp('/assets/css/frontend/' + name + '\\.min\\.css\\?id='));
                 }
+                for (const name of ['header-behavior', 'global-behavior', 'home-behavior', 'home-sliders', 'home-best-players', 'home-community', 'public-search']) {
+                    const script = page.locator(`script[data-atorit-script="${name}"]`);
+                    await expect(script).toHaveCount(1);
+                    await expect(script).toHaveAttribute('src', new RegExp('/assets/js/frontend/' + name + '\\.min\\.js\\?id='));
+                }
+                await expect(page.locator('script[data-atorit-script="competition-rating"]')).toHaveCount(0);
+                await expect(page.locator('script[data-atorit-script="match-reminders"]')).toHaveCount(0);
                 const loaded = await page.locator('link[data-atorit-style]').evaluateAll(links => links.every(link => {
                     const sheet = (link as HTMLLinkElement).sheet;
                     return !!sheet && sheet.cssRules.length > 0;
