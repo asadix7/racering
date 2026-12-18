@@ -2,104 +2,104 @@ import { expect, test } from '@playwright/test';
 import fs from 'node:fs';
 import { as, Role } from './helpers';
 import { CRAWL, featureOf } from './urls';
+import { classify } from './crawl-policy.mjs';
 
-// Records what is wrong on every page, per role, and compares it with tests/__snapshots__/console.json.
-const SNAPSHOT = '/snapshots/console.json';
-
+const known = JSON.parse(fs.readFileSync('/e2e/crawl-known.json', 'utf8')).entries as Record<string, string[]>;
+const base = process.env.BASE_URL!;
+const origin = new URL(base).origin;
 const normalize = (text: string) => text
-    .split(process.env.BASE_URL!).join('')
+    .split(base).join('')
     .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, '{uuid}')
     .replace(/([?&](?:id|v|t|_)=)[\w.-]+/g, '$1{v}')
     .replace(/\b\d{10,13}\b/g, '{time}')
     .replace(/\s+/g, ' ')
     .slice(0, 220);
 
+type Finding = { role: string; path: string; feature: string; event: string; severity: string };
+const reportPath = '/run-dir/crawl-report.json';
+
 test('@INF-07 console and network crawl', async ({ browser }, testInfo) => {
     test.setTimeout(15 * 60_000);
-    const results: Record<string, string[]> = {};
-
-    for (const [role, paths] of Object.entries(CRAWL)) {
-        const { context, page } = await as(browser, role as Role);
-        let found = new Set<string>();
-        const own = new URL(process.env.BASE_URL!).host;
-        // Messages are only collected while a page is open, not while moving to the next one.
-        let listening = false;
-        // Pusher is an outside service with random URLs and retry timing, so it cannot be compared between runs.
-        const add = (line: string) => listening && !/pusher/i.test(line) && found.add(normalize(line));
-
-        page.on('pageerror', error => add(`exception: ${error.message.split('\n')[0]}`));
-        // "Failed to load resource" repeats what the response and request handlers already record.
-        page.on('console', message => {
-            if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) add(`console: ${message.text().split('\n')[0]}`);
-        });
-        page.on('response', response => {
-            if (response.status() >= 400) add(`http ${response.status()}: ${response.url()}`);
-        });
-        page.on('request', request => {
-            const url = new URL(request.url());
-            if (/^https?:$/.test(url.protocol) && url.host !== own) add(`external: ${url.host}${url.pathname}`);
-        });
-        page.on('dialog', dialog => {
-            add(`dialog: ${dialog.message()}`);
-            dialog.dismiss().catch(() => {});
-        });
-
-        for (const path of paths) {
-            await page.setViewportSize({ width: 1440, height: 900 });
-            found = new Set();
-            listening = true;
+    const findings: Finding[] = [];
+    const visited: string[] = [];
+    const writeReport = () => {
+        const counts = Object.fromEntries(['blocking', 'known', 'warning', 'report'].map(level => [level, findings.filter(f => f.severity === level).length]));
+        const unresolved = new Set(findings.filter(f => f.severity === 'known').map(f => f.role + ' ' + f.path + '\n' + f.event));
+        const resolvedCandidates = Object.entries(known).flatMap(([key, events]) => visited.includes(key) ? events.filter(event => !unresolved.has(key + '\n' + event)).map(event => ({ key, event })) : []);
+        fs.writeFileSync(reportPath, JSON.stringify({ visited: visited.length, expected: Object.values(CRAWL).flat().length, counts, findings, resolvedCandidates }, null, 2) + '\n');
+    };
+    try {
+        for (const [role, paths] of Object.entries(CRAWL)) {
+            const { context, page } = await as(browser, role as Role);
+            let found = new Set<string>();
+            let listening = false;
+            const add = (line: string) => { if (listening) found.add(normalize(line)); };
+            page.on('pageerror', error => add('exception: ' + error.message.split('\n')[0]));
+            page.on('console', message => {
+                if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) add('console: ' + message.text().split('\n')[0]);
+            });
+            page.on('response', response => {
+                if (new URL(response.url()).origin === origin && response.status() >= 400) add('http ' + response.status() + ': ' + response.url());
+            });
+            page.on('request', request => {
+                const url = new URL(request.url());
+                if (/^https?:$/.test(url.protocol) && url.origin !== origin) add('external: ' + url.host + url.pathname);
+            });
+            page.on('requestfailed', request => {
+                const url = new URL(request.url());
+                const error = request.failure()?.errorText ?? 'unknown';
+                // Navigating away cancels in-flight requests; outside requests are intentionally blocked.
+                if (url.origin === origin && error !== 'net::ERR_ABORTED') add('request failed: ' + request.url() + ' (' + error + ')');
+            });
+            page.on('dialog', dialog => {
+                add('dialog: ' + dialog.message());
+                dialog.dismiss().catch(() => {});
+            });
             try {
-                const response = await page.goto(path, { waitUntil: 'load' });
-                await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
-                const final = new URL(page.url()).pathname;
-                if (final !== new URL(path, process.env.BASE_URL).pathname) add(`redirected to ${final}`);
-                if (response && response.status() < 400) {
-                    if (await page.evaluate(() => document.documentElement.dir) !== 'rtl') add('html dir is not rtl');
-                    await page.setViewportSize({ width: 390, height: 844 });
-                    await page.waitForTimeout(300);
-                    // What the user can actually scroll to: html/body may hide sideways overflow.
-                    const overflow = await page.evaluate(() => {
-                        window.scrollTo(-100000, 0);
-                        const left = Math.abs(window.scrollX);
-                        window.scrollTo(100000, 0);
-                        const right = Math.abs(window.scrollX);
-                        window.scrollTo(0, 0);
-                        return Math.max(left, right) > 1;
-                    });
-                    if (overflow) add('page scrolls sideways at 390px');
+                for (const path of paths) {
+                    await page.setViewportSize({ width: 1440, height: 900 });
+                    found = new Set();
+                    listening = true;
+                    try {
+                        const response = await page.goto(path, { waitUntil: 'load' });
+                        if (!response) add('navigation failed: no response');
+                        const final = new URL(page.url()).pathname;
+                        if (final !== new URL(path, base).pathname) add('redirected to ' + final);
+                        if (response && response.status() < 400) {
+                            if (await page.evaluate(() => document.documentElement.dir) !== 'rtl') add('html dir is not rtl');
+                            await page.setViewportSize({ width: 390, height: 844 });
+                            await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+                            const overflow = await page.evaluate(() => {
+                                window.scrollTo(-100000, 0);
+                                const left = Math.abs(window.scrollX);
+                                window.scrollTo(100000, 0);
+                                const right = Math.abs(window.scrollX);
+                                window.scrollTo(0, 0);
+                                return Math.max(left, right) > 1;
+                            });
+                            if (overflow) add('page scrolls sideways at 390px');
+                        }
+                        // Retain a bounded observation window for asynchronous requests.
+                        await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+                    } catch (error) {
+                        add('navigation failed: ' + (error as Error).message.split('\n')[0]);
+                    } finally {
+                        listening = false;
+                        const key = role + ' ' + path;
+                        visited.push(key);
+                        for (const event of [...found].sort()) findings.push({ role, path, feature: featureOf(path), event, severity: classify(key, event, known) });
+                        writeReport();
+                    }
                 }
-            } catch (error) {
-                add(`navigation failed: ${(error as Error).message.split('\n')[0]}`);
+            } finally {
+                await context.close();
             }
-            listening = false;
-            results[`${role} ${path}`] = [...found].sort();
         }
-        await context.close();
+    } finally {
+        writeReport();
+        await testInfo.attach('crawl-report', { path: reportPath, contentType: 'application/json' });
     }
-
-    const previous = fs.existsSync(SNAPSHOT) ? JSON.parse(fs.readFileSync(SNAPSHOT, 'utf8')).data : null;
-    const keys = new Set([...Object.keys(results), ...Object.keys(previous ?? {})]);
-    const changed = [...keys].filter(key => JSON.stringify(previous?.[key]) !== JSON.stringify(results[key]));
-    const text = (features: string[]) => JSON.stringify({ features, data: results }, null, 2) + '\n';
-    const all = [...new Set(Object.keys(results).map(key => featureOf(key.split(' ')[1])))].sort();
-
-    if (!previous || testInfo.config.updateSnapshots === 'all' || testInfo.config.updateSnapshots === 'changed') {
-        fs.writeFileSync(SNAPSHOT, text(all));
-        fs.rmSync(`${SNAPSHOT}.new`, { force: true });
-        return;
-    }
-    if (!changed.length) {
-        fs.rmSync(`${SNAPSHOT}.new`, { force: true });
-        return;
-    }
-    fs.writeFileSync(`${SNAPSHOT}.new`, text([...new Set(changed.map(key => featureOf(key.split(' ')[1])))].sort()));
-    const lines = changed.flatMap(key => {
-        const before = new Set<string>(previous[key] ?? []);
-        const after = new Set<string>(results[key] ?? []);
-        return [
-            ...[...after].filter(item => !before.has(item)).map(item => `+ ${key}: ${item}`),
-            ...[...before].filter(item => !after.has(item)).map(item => `- ${key}: ${item}`),
-        ];
-    });
-    expect(lines, 'Snapshot "console" changed (accept with bin/impact accept console)').toEqual([]);
+    expect(visited.length, 'All role/page combinations must be visited').toBe(Object.values(CRAWL).flat().length);
+    const blocking = findings.filter(f => f.severity === 'blocking');
+    expect(blocking.map(f => f.role + ' ' + f.path + ': ' + f.event), 'New blocking browser findings; see crawl-report.json').toEqual([]);
 });

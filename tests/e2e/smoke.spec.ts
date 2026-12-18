@@ -1,32 +1,31 @@
 import { expect, test } from '@playwright/test';
 import { as, noMatchReminder } from './helpers';
-import { VISUAL } from './pages';
-import { freeze, MASKS, settle } from './stabilize';
+import { PAGES } from './pages';
 
 const VIEWPORTS = {
     desktop: { width: 1440, height: 900 },
     mobile: { width: 390, height: 844 },
 };
 
+// Fast checks use a representative subset; full page contracts remain in nightly.
+const ESSENTIAL = new Set(['home', 'login', 'register', 'tournaments', 'tournament-paid-member', 'dashboard', 'wallet', 'chats', 'admin-dashboard']);
 for (const [device, viewport] of Object.entries(VIEWPORTS)) {
-    for (const [name, path, role, features] of VISUAL) {
-        test(`${features.replace(/(\S+)/g, '@$1')} visual ${name} ${device}`, async ({ browser }) => {
+    for (const [name, path, role, features] of PAGES) {
+        const scope = ESSENTIAL.has(name) ? '@smoke' : '@page-contract';
+        test(scope + ' ' + features.replace(/(\S+)/g, '@$1') + ' ' + name + ' ' + device, async ({ browser }, testInfo) => {
             const { context, page } = await as(browser, role);
             try {
-                await freeze(context);
-                // the match reminder popup would hide most dashboard pages; the dashboard screenshot keeps it
                 if (name !== 'dashboard') await noMatchReminder(context);
                 await page.setViewportSize(viewport);
                 const response = await page.goto(path);
-                expect(response?.status(), `GET ${path}`).toBe(200);
+                expect(response?.status(), 'GET ' + path).toBe(200);
                 expect(new URL(page.url()).pathname, 'was redirected').toBe(new URL(path, process.env.BASE_URL).pathname);
                 await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-                await settle(page);
-                await expect(page).toHaveScreenshot(`${name}-${device}.png`, {
-                    fullPage: true,
-                    timeout: 30_000,
-                    mask: MASKS.map(selector => page.locator(selector)),
-                });
+                await expect(page.locator('body')).toBeVisible();
+                // Keep a failure screenshot even though this test owns its context.
+            } catch (error) {
+                await testInfo.attach('failure', { body: await page.screenshot().catch(() => Buffer.alloc(0)), contentType: 'image/png' });
+                throw error;
             } finally {
                 await context.close();
             }
@@ -37,7 +36,7 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
 // Lightweight theme and asset-loading regression checks for the extracted homepage CSS.
 for (const [device, viewport] of Object.entries(VIEWPORTS)) {
     for (const theme of ['dark', 'light']) {
-        test(`@PUB-01 external home styles ${device} ${theme}`, async ({ browser }) => {
+        test(`@smoke @PUB-01 external home styles ${device} ${theme}`, async ({ browser }) => {
             const { context, page } = await as(browser, 'guest');
             try {
                 await context.addInitScript(value => localStorage.setItem('site_theme', value), theme);

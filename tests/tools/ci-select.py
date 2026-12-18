@@ -61,8 +61,9 @@ class Plan:
             self.audit = True
         if level == "full":
             self.all("Surface")
-        if level in ("journeys", "full"):
-            self.browser = level
+        if level in ("standard", "journeys", "full"):
+            if self.browser != "full":
+                self.browser = "smoke" if level == "standard" else level
         self.reasons.add("Explicit or conservative " + level + " execution")
 
     def financial(self):
@@ -126,7 +127,8 @@ class Plan:
         if p.startswith("tests/e2e/"):
             if p.endswith(("package.json", "package-lock.json")):
                 self.audit = True
-            self.reasons.add("Browser tests deferred to nightly or explicit journeys/full")
+            self.browser = "full" if any(part in p for part in ("crawl", "playwright.config", "run.sh")) else ("smoke" if self.browser == "none" else self.browser)
+            self.reasons.add("Browser test changes run their affected browser checks")
             return
         if p.startswith("tests/__snapshots__/"):
             suffix = p.removeprefix("tests/__snapshots__/")
@@ -173,6 +175,8 @@ class Plan:
             self.broad("Shared application infrastructure or routes")
         elif p.startswith("resources/views/"):
             self.blade = True
+            if self.browser == "none":
+                self.browser = "smoke"
             self.pick("Surface", "FeatureMapTest")
             if any(word in p for word in ("callback", "wallet", "payment", "financial-record", "checkout", "gift")):
                 self.financial()
@@ -188,6 +192,8 @@ class Plan:
                 self.reasons.add("Unmapped or shared view: Blade compilation; full route matrix remains nightly or on application changes")
         elif p in ("build-assets.cjs", "asset-sources.cjs", "public/mix-manifest.json", "tests/tools/font-assets.mjs") or p.startswith(("resources/", "public/assets/", "public/js/", "public/css/")) or p in ("package.json", "package-lock.json", "webpack.mix.js", "webpack.config.js", "postcss.config.js", "tailwind.config.js"):
             self.frontend = True
+            if self.browser == "none":
+                self.browser = "smoke"
             if p in ("package.json", "package-lock.json"):
                 self.audit = True
         elif p.startswith("app/"):
@@ -451,7 +457,7 @@ class SelectorTests(unittest.TestCase):
         p = self.plan("resources/views/frontend/layouts/footer.blade.php")
         self.assertTrue(p["blade"])
         self.assertNotIn("Surface", p["tests"])
-        self.assertEqual(p["browser"], "none")
+        self.assertEqual(p["browser"], "smoke")
 
     def test_route_snapshot(self):
         self.assertEqual(self.plan("tests/__snapshots__/pages.json")["tests"], {})
@@ -471,7 +477,7 @@ class SelectorTests(unittest.TestCase):
     def test_ci_changes(self):
         p = self.plan(".github/workflows/ci.yml")
         self.assertTrue(p["quality"] and p["audit"] and p["frontend"])
-        self.assertEqual(p["browser"], "none")
+        self.assertEqual(p["browser"], "smoke")
 
     def test_modes(self):
         self.assertEqual(requested_level({}, "schedule"), "full")
@@ -482,7 +488,12 @@ class SelectorTests(unittest.TestCase):
             p = self.plan(level=level)
             self.assertTrue(p["quality"] and p["frontend"] and p["schema"])
             self.assertEqual("Surface" in p["tests"], level == "full")
-            self.assertEqual(p["browser"], level if level in ("journeys", "full") else "none")
+            self.assertEqual(p["browser"], {"quick": "none", "standard": "smoke", "journeys": "journeys", "full": "full"}[level])
+
+    def test_browser_changes(self):
+        self.assertEqual(self.plan("tests/e2e/crawl.spec.ts")["browser"], "full")
+        self.assertEqual(self.plan("tests/e2e/smoke.spec.ts")["browser"], "smoke")
+        self.assertEqual(self.plan("resources/js/app.js")["browser"], "smoke")
 
     def test_union(self):
         p = self.plan("app/Jobs/UpdateCompetitionStatusJob.php", "app/Observers/OrderObserver.php", "resources/js/app.js")
