@@ -37,10 +37,14 @@
 # Explicitly serve uploaded WebP originals and generated thumbnails as images.
 <IfModule mod_mime.c>
     AddType image/webp .webp
+    AddType font/ttf .ttf
+    AddType font/woff .woff
+    AddType font/woff2 .woff2
+    AddType font/otf .otf
 </IfModule>
 
  
-# Cache static font files for one year. Font URLs are versioned in CSS (?v=2).
+# Cache static font files for one year. Font URLs are versioned in CSS (?v=3).
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType font/ttf "access plus 1 year"
