@@ -19,7 +19,6 @@
         </div>
     </div>
 
-    <script src="{{asset('assets/js/tinymce/tinymce.min.js')}}"></script>
 
 
 {{--
