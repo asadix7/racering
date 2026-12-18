@@ -28,4 +28,20 @@ class DeploymentMigrationScheduleTest extends TestCase
             $this->assertTrue($events->contains(fn ($event) => $event->description === $job), $job);
         }
     }
+
+    public function test_heavy_tasks_run_daily_without_overlap(): void
+    {
+        $this->app->make(ConsoleKernel::class)->all();
+
+        $events = collect($this->app->make(Schedule::class)->events());
+        $sitemap = $events->first(fn ($event) => str_contains((string) $event->command, 'sitemap:generate --ping'));
+        $charts = $events->first(fn ($event) => $event->description === 'charts:refresh-monthly');
+
+        $this->assertNotNull($sitemap);
+        $this->assertNotNull($charts);
+        $this->assertSame('0 3 * * *', $sitemap->expression);
+        $this->assertSame('0 4 * * *', $charts->expression);
+        $this->assertTrue($sitemap->withoutOverlapping);
+        $this->assertTrue($charts->withoutOverlapping);
+    }
 }
