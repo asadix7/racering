@@ -2,7 +2,7 @@
 <html lang="fa" id="top" dir="rtl">
 @include('frontend.layouts.helmet')
 <body class="">
-<script>(function(){var t=localStorage.getItem('site_theme');if(t==='light')document.body.classList.add('light-mode');}());</script>
+<script>(function(){try{if(localStorage.getItem('site_theme')==='light')document.body.classList.add('light-mode');}catch(e){/* Theme persistence is optional. */}}());</script>
 @include('frontend.layouts.header2')
 <div class="wrapper ">
 
