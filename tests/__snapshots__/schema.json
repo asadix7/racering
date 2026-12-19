@@ -7103,6 +7103,149 @@
                 }
             }
         },
+        "team_creation_offers": {
+            "columns": {
+                "attributes": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "expires_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "timestamp"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "member_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "owner_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "pending",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_creation_offers_game_id_foreign": [
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "games.id"
+                    }
+                ],
+                "team_creation_offers_member_id_foreign": [
+                    {
+                        "column": "member_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_creation_offers_owner_id_foreign": [
+                    {
+                        "column": "owner_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_creation_offers_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_creation_offers_game_id_foreign": {
+                    "columns": [
+                        "game_id"
+                    ],
+                    "unique": false
+                },
+                "team_creation_offers_lookup": {
+                    "columns": [
+                        "owner_id",
+                        "game_id",
+                        "member_id",
+                        "status"
+                    ],
+                    "unique": false
+                },
+                "team_creation_offers_member_id_foreign": {
+                    "columns": [
+                        "member_id"
+                    ],
+                    "unique": false
+                },
+                "team_creation_offers_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_membership_events": {
             "columns": {
                 "actor_id": {
