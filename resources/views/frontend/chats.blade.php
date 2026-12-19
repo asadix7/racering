@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="fa" id="top" dir="rtl">
 @include('frontend.layouts.helmet')
 <body>
@@ -475,7 +476,7 @@
     .send-message-button:disabled { opacity: .4 !important; cursor: not-allowed; }
 </style>
 {{-- Shared realtime client loaded by the helmet layout. --}}
-<script src="{{ asset('assets/js/persian-date.min.js') }}"></script>
+<script src="{{ asset('assets/admin/plugins/persian-datepicker/persian-date.min.js') }}"></script>
 <script src="{{ mix('assets/js/app.js') }}"></script>
 <script>
     (function ($) {
