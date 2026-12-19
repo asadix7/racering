@@ -7629,6 +7629,120 @@
                 }
             }
         },
+        "team_roster_locks": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "released_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "roster_reference": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(100)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_roster_locks_team_game_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    },
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.game_id"
+                    }
+                ],
+                "team_roster_locks_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_roster_locks_active_index": {
+                    "columns": [
+                        "user_id",
+                        "game_id",
+                        "released_at"
+                    ],
+                    "unique": false
+                },
+                "team_roster_locks_reference_unique": {
+                    "columns": [
+                        "user_id",
+                        "roster_reference"
+                    ],
+                    "unique": true
+                },
+                "team_roster_locks_team_game_index": {
+                    "columns": [
+                        "team_id",
+                        "game_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_setting_revisions": {
             "columns": {
                 "actor_id": {

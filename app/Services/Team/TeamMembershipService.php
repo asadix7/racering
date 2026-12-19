@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class TeamMembershipService
 {
-    public function __construct(private TeamSettings $settings, private TeamMembershipConditions $conditions)
+    public function __construct(private TeamSettings $settings, private TeamMembershipConditions $conditions, private TeamRosterLocks $rosterLocks)
     {
     }
 
@@ -165,6 +165,7 @@ class TeamMembershipService
             ->offset($capacity - 1)->lockForUpdate()->first(['id'])) {
             $this->fail('Team capacity reached.');
         }
+        $this->rosterLocks->assertMayJoin($member, $team);
         $this->conditions->assertEligible($member, $team->game()->lockForUpdate()->firstOrFail(), $team);
     }
 

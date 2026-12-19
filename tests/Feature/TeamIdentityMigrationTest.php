@@ -29,7 +29,10 @@ class TeamIdentityMigrationTest extends TestCase
 
         $expiry = require database_path('migrations/2026_12_20_000009_add_team_expiry_indexes.php');
 
+        $roster = require database_path('migrations/2026_12_20_000010_create_team_roster_locks.php');
+
         try {
+            $roster->down();
             $expiry->down();
             $conditions->down();
             $offers->down();
@@ -46,6 +49,7 @@ class TeamIdentityMigrationTest extends TestCase
             $offers->up();
             $conditions->up();
             $expiry->up();
+            $roster->up();
             $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id', 'creator_id']));
             $this->assertTrue(Schema::hasTable('team_memberships'));
             $this->assertSame($clans, DB::table('clans')->count());
@@ -67,6 +71,9 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasColumn('games', 'team_membership_conditions')) {
                 $conditions->up();
+            }
+            if (!Schema::hasTable('team_roster_locks')) {
+                $roster->up();
             }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {
