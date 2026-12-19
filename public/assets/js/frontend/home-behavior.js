@@ -1,3 +1,8 @@
+function readHomeTheme() {
+    try { return localStorage.getItem('site_theme') || 'dark'; }
+    catch (e) { return document.body.classList.contains('light-mode') ? 'light' : 'dark'; }
+}
+
 function applyHomeDependentImages(theme) {
             document.querySelectorAll('.theme-dependent-img').forEach(img => {
                 const src = img.dataset[`src${theme.charAt(0).toUpperCase() + theme.slice(1)}`];
@@ -6,7 +11,7 @@ function applyHomeDependentImages(theme) {
         }
 
         // Apply images on load based on current theme
-        const _homeInitTheme = localStorage.getItem('site_theme') || 'dark';
+        const _homeInitTheme = readHomeTheme();
         applyHomeDependentImages(_homeInitTheme);
 
         // Re-apply images whenever header2 changes the theme
@@ -89,7 +94,7 @@ function applyHomeDependentImages(theme) {
             const sectionElement = document.querySelector('.popular-games-custom');
             const pillarsContainer = document.getElementById('pillars-container');
 
-            let isDarkMode = (localStorage.getItem('site_theme') || 'dark') !== 'light';
+            let isDarkMode = (readHomeTheme()) !== 'light';
             const pillarCount = 18;
 
             function updatePillars() {
@@ -119,7 +124,7 @@ function applyHomeDependentImages(theme) {
                 applySectionTheme(e.detail);
             });
 
-            applySectionTheme(localStorage.getItem('site_theme') || 'dark');
+            applySectionTheme(readHomeTheme());
             updatePillars();
 
             // ── Waveform ──────────────────────────────────────────────────

@@ -16,7 +16,11 @@ for (const mode of ['normal', 'storage-blocked'] as const) {
         }
         const findings: string[] = [];
         const critical: string[] = [];
-        page.on('pageerror', error => findings.push('exception: ' + error.message));
+        const storageErrors: string[] = [];
+        page.on('pageerror', error => {
+            findings.push('exception: ' + error.message);
+            if (error.message.includes('Storage denied (diagnostic)')) storageErrors.push(error.message);
+        });
         page.on('console', msg => {
             if (msg.type() === 'error') findings.push('console: ' + msg.text());
         });
@@ -42,8 +46,8 @@ for (const mode of ['normal', 'storage-blocked'] as const) {
                 if (path === '/login') await expect(page.locator('#login-identity')).toBeVisible();
             }
             expect(critical).toEqual([]);
-            // Keep synthetic storage failures and existing legacy JS exceptions as diagnostic evidence,
-            // rather than reclassifying them as a proven production outage.
+            // Missing optional images remain report-only; require the targeted storage regression to be fixed.
+            if (mode === 'storage-blocked') expect(storageErrors).toEqual([]);
         } finally {
             console.log('Firefox ' + mode + ' findings: ' + JSON.stringify([...new Set(findings)]));
             await testInfo.attach('firefox-findings', { body: JSON.stringify({ mode, findings, critical }, null, 2), contentType: 'application/json' });
