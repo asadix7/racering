@@ -1,6 +1,8 @@
 /* Browser Web Push opt-in. Config comes from window.__WEBPUSH (set in global-scripts). */
 (function () {
-    var cfg = window.__WEBPUSH;
+    var node = document.getElementById('atorit-header-config');
+    var cfg = node ? JSON.parse(node.textContent).webPush : null;
+    if (cfg) window.__WEBPUSH = cfg;
     if (!cfg || !cfg.key) { return; }
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) { return; }
 
@@ -35,6 +37,8 @@
                 endpoint: j.endpoint,
                 keys: j.keys,
                 contentEncoding: (PushManager.supportedContentEncodings || ['aes128gcm'])[0]
+            }).then(function (response) {
+                if (!response.ok) throw new Error('Push subscription registration failed: ' + response.status);
             });
         });
     }
@@ -88,7 +92,7 @@
             box.remove();
             enable().then(function (ok) {
                 if (ok && typeof showDashToast === 'function') { showDashToast('success', 'اعلان مرورگر فعال شد'); }
-            });
+            }).catch(function (error) { console.warn('Web Push registration:', error.message); });
         });
         box.querySelector('.wp-optin__btn--no').addEventListener('click', function () {
             try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch (e) {}
@@ -98,7 +102,7 @@
 
     function init() {
         if (Notification.permission === 'granted') {
-            register().then(sync).catch(function () {});
+            register().then(sync).catch(function (error) { console.warn('Web Push registration:', error.message); });
         } else if (Notification.permission === 'default' && !dismissedRecently()) {
             setTimeout(showPrompt, 4000);
         }

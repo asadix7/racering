@@ -40,13 +40,4 @@
 @auth
 @include('frontend.layouts.script-asset', ['scriptAsset' => 'competition-rating'])
 @include('frontend.layouts.script-asset', ['scriptAsset' => 'match-reminders'])
-<script>
-window.__WEBPUSH = {
-    key: @json(config('services.webpush.public_key')),
-    csrf: @json(csrf_token()),
-    subscribeUrl: @json(route('dashboard.push.subscribe')),
-    unsubscribeUrl: @json(route('dashboard.push.unsubscribe'))
-};
-</script>
-<script src="{{ asset('assets/js/web-push.js') }}" defer></script>
 @endauth

@@ -42,6 +42,10 @@ class FrontendScriptConfigTest extends TestCase
         $header = $this->scriptConfig($html, 'atorit-header-config');
         $this->assertTrue($header['authenticated']);
         $this->assertNotEmpty($header['csrf']);
+        $this->assertSame(route('dashboard.push.subscribe', [], false), $header['webPush']['subscribeUrl']);
+        $this->assertArrayNotHasKey('private_key', $header['webPush']);
+        $this->assertStringContainsString('assets/js/chat-alerts.js', $html);
+        $this->assertStringContainsString('assets/js/web-push.js', $html);
         $this->assertSame(route('dashboard.notifications.menu'), $header['routes']['dashboard.notifications.menu']);
         $global = $this->scriptConfig($html, 'atorit-global-config');
         $this->assertSame(route('dashboard.matches.respond'), $global['routes']['dashboard.matches.respond']);
