@@ -3693,6 +3693,13 @@
                     "nullable": false,
                     "type": "varchar(255)"
                 },
+                "team_membership_conditions": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "json"
+                },
                 "teams_enabled": {
                     "collation": null,
                     "default": "0",
@@ -7262,6 +7269,13 @@
                     "nullable": true,
                     "type": "timestamp"
                 },
+                "details": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "json"
+                },
                 "event": {
                     "collation": "utf8mb4_unicode_ci",
                     "default": null,
@@ -7274,6 +7288,13 @@
                     "default": null,
                     "extra": "auto_increment",
                     "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "request_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
                     "type": "bigint unsigned"
                 },
                 "team_id": {
@@ -7298,6 +7319,14 @@
                         "on_delete": "RESTRICT",
                         "on_update": "NO ACTION",
                         "references": "users.id"
+                    }
+                ],
+                "team_membership_events_request_id_foreign": [
+                    {
+                        "column": "request_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_membership_requests.id"
                     }
                 ],
                 "team_membership_events_team_id_foreign": [
@@ -7327,6 +7356,12 @@
                 "team_membership_events_actor_id_foreign": {
                     "columns": [
                         "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_events_request_id_foreign": {
+                    "columns": [
+                        "request_id"
                     ],
                     "unique": false
                 },

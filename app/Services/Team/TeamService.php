@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 
 class TeamService
 {
-    public function __construct(private TeamSettings $settings)
+    public function __construct(private TeamSettings $settings, private TeamMembershipConditions $conditions)
     {
     }
 
@@ -70,6 +70,8 @@ class TeamService
                 throw ValidationException::withMessages(['membership' => 'The first member already belongs to a team in this game.']);
             }
 
+            $this->conditions->assertEligible($member, $game);
+
             if ($limits['max_members'] < 1) {
                 throw ValidationException::withMessages(['membership' => 'Team capacity is unavailable.']);
             }
@@ -118,6 +120,7 @@ class TeamService
             if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->lockForUpdate()->first(['id'])) {
                 throw ValidationException::withMessages(['membership' => 'The first member already belongs to a team in this game.']);
             }
+            $this->conditions->assertEligible($member, $game);
             $pending = DB::table('team_creation_offers')->where('owner_id', $owner->id)
                 ->where('member_id', $member->id)->where('game_id', $game->id)->where('status', 'pending');
             (clone $pending)->where('expires_at', '<=', now())->update(['status' => 'expired', 'updated_at' => now()]);

@@ -11,38 +11,28 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
-use Morilog\Jalali\Jalalian;
 
 class TeamMembershipService
 {
-    public function __construct(private TeamSettings $settings)
+    public function __construct(private TeamSettings $settings, private TeamMembershipConditions $conditions)
     {
     }
 
     public function configure(User $actor, Team $team, string $mode, array $conditions = []): void
     {
-        $data = Validator::make(['mode' => $mode, 'conditions' => $conditions], [
-            'mode' => ['required', 'in:open,approval,invite'],
-            'conditions' => ['present', 'array:min_age,max_age,min_rank,max_rank,country_id,province_id'],
-            'conditions.min_age' => ['sometimes', 'integer', 'between:0,120'],
-            'conditions.max_age' => ['sometimes', 'integer', 'between:0,120'],
-            'conditions.min_rank' => ['sometimes', 'integer', 'min:0'],
-            'conditions.max_rank' => ['sometimes', 'integer', 'min:0'],
-            'conditions.country_id' => ['sometimes', 'integer', 'exists:countries,id'],
-            'conditions.province_id' => ['sometimes', 'integer', 'exists:provinces,id'],
-        ])->validate();
-        foreach (['age', 'rank'] as $field) {
-            if (isset($conditions['min_'.$field], $conditions['max_'.$field])
-                && $conditions['min_'.$field] > $conditions['max_'.$field]) {
-                $this->fail('Invalid membership range.');
-            }
-        }
+        Validator::make(['mode' => $mode], ['mode' => ['required', 'in:open,approval,invite']])->validate();
+        $data = ['mode' => $mode, 'conditions' => $this->conditions->normalize($conditions)];
         $this->locked($actor, $actor, $team, function (User $actor, User $member, Team $team, int $capacity) use ($data): void {
             Gate::forUser($actor)->authorize('update', $team);
+            $before = ['mode' => $team->membership_mode, 'conditions' => $this->conditions->decode($team->membership_conditions)];
+            if ($before == $data) {
+                return;
+            }
             $team->forceFill([
                 'membership_mode' => $data['mode'],
                 'membership_conditions' => $data['conditions'] === [] ? null : json_encode($data['conditions'], JSON_THROW_ON_ERROR),
             ])->save();
+            $this->record($actor, $actor, $team, 'settings_changed', null, ['before' => $before, 'after' => $data]);
         });
     }
 
@@ -79,7 +69,7 @@ class TeamMembershipService
                 ->where('user_id', $member->id)->where('status', 'pending');
             foreach ((clone $query)->where('expires_at', '<=', now())->lockForUpdate()->get(['id']) as $expired) {
                 DB::table('team_membership_requests')->where('id', $expired->id)->update(['status' => 'expired', 'updated_at' => now()]);
-                $this->record($actor, $member, $team, 'expired');
+                $this->record($actor, $member, $team, 'expired', (int) $expired->id);
             }
             if ($query->lockForUpdate()->first(['id'])) {
                 $this->fail('A pending membership request or invitation already exists.');
@@ -89,7 +79,7 @@ class TeamMembershipService
                 'kind' => $kind, 'status' => 'pending', 'expires_at' => now()->addDays(7),
                 'created_at' => now(), 'updated_at' => now(),
             ]);
-            $this->record($actor, $member, $team, $kind);
+            $this->record($actor, $member, $team, $kind, $id);
 
             return $id;
         });
@@ -123,7 +113,7 @@ class TeamMembershipService
             }
             $status = $accept ? 'accepted' : 'rejected';
             DB::table('team_membership_requests')->where('id', $requestId)->update(['status' => $status, 'updated_at' => now()]);
-            $this->record($actor, $member, $team, $status);
+            $this->record($actor, $member, $team, $status, $requestId);
         });
     }
 
@@ -175,44 +165,15 @@ class TeamMembershipService
             ->offset($capacity - 1)->lockForUpdate()->first(['id'])) {
             $this->fail('Team capacity reached.');
         }
-        $conditions = json_decode($team->membership_conditions ?? '{}', true, 512, JSON_THROW_ON_ERROR);
-        foreach (['country_id', 'province_id'] as $field) {
-            if (isset($conditions[$field]) && (int) $member->{$field} !== (int) $conditions[$field]) {
-                $this->fail('Membership location condition not met.');
-            }
-        }
-        if (isset($conditions['min_age']) || isset($conditions['max_age'])) {
-            $raw = (string) $member->getRawOriginal('birthday');
-            try {
-                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw)) {
-                    $this->fail('A valid birthday is required.');
-                }
-                $year = (int) substr($raw, 0, 4);
-                $date = $year < 1700
-                    ? CarbonImmutable::instance(Jalalian::fromFormat('Y-m-d', $raw)->toCarbon())
-                    : CarbonImmutable::createFromFormat('!Y-m-d', $raw);
-                if (!$date || $date->isFuture() || $date->age < ($conditions['min_age'] ?? 0)
-                    || $date->age > ($conditions['max_age'] ?? 120)) {
-                    $this->fail('Membership age condition not met.');
-                }
-            } catch (\Exception $exception) {
-                $this->fail('Membership age condition not met.');
-            }
-        }
-        if (isset($conditions['min_rank']) || isset($conditions['max_rank'])) {
-            $rank = $member->meta()->where('key', 'Game_Rank_'.$team->game_id)->latest('id')->lockForUpdate()->first()?->value;
-            if (!is_numeric($rank) || (int) $rank < ($conditions['min_rank'] ?? 0)
-                || (int) $rank > ($conditions['max_rank'] ?? PHP_INT_MAX)) {
-                $this->fail('Membership rank condition not met.');
-            }
-        }
+        $this->conditions->assertEligible($member, $team->game()->lockForUpdate()->firstOrFail(), $team);
     }
 
-    private function record(User $actor, User $member, Team $team, string $event): void
+    private function record(User $actor, User $member, Team $team, string $event, ?int $requestId = null, ?array $details = null): void
     {
         DB::table('team_membership_events')->insert([
             'team_id' => $team->id, 'user_id' => $member->id, 'actor_id' => $actor->id,
-            'event' => $event, 'created_at' => now(),
+            'event' => $event, 'request_id' => $requestId,
+            'details' => $details === null ? null : json_encode($details, JSON_THROW_ON_ERROR), 'created_at' => now(),
         ]);
     }
 
