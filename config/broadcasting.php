@@ -48,6 +48,11 @@ return [
                 'scheme'    => $apiHost ? $apiScheme : null,
                 'useTLS'    => $apiHost ? $apiScheme === 'https' : null,
             ], fn ($v) => $v !== null),
+            // Bound failures of the local realtime service; hosted Pusher keeps its existing defaults.
+            'client_options' => env('PUSHER_API_HOST') ? [
+                'connect_timeout' => (float) env('PUSHER_API_CONNECT_TIMEOUT', 1),
+                'timeout'         => (float) env('PUSHER_API_TIMEOUT', 3),
+            ] : [],
             // Extra pusher-js options for browsers (empty for hosted Pusher).
             'client' => env('PUSHER_HOST') ? [
                 'wsHost'            => env('PUSHER_HOST'),

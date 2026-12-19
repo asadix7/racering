@@ -9,7 +9,7 @@
             const options = Object.assign({
                 cluster: @json(config('broadcasting.connections.pusher.options.cluster')),
                 forceTLS: true,
-                authEndpoint: @json(url('/broadcasting/auth')),
+                authEndpoint: '/broadcasting/auth',
                 auth: { headers: { 'X-CSRF-TOKEN': @json(csrf_token()) } }
             }, @json(config('broadcasting.connections.pusher.client')));
             window.atoritRealtime = {

@@ -71,6 +71,11 @@ jobs:
           save-image-cache: 'true'
       - name: Run schema and selected business suites with isolated database resets
         run: python3 tests/tools/ci-select.py backend
+      - name: Verify real Reverb private delivery in isolated test network
+        if: ${{ !cancelled() && steps.php_setup.outcome == 'success' }}
+        run: |
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php \
+            sh tests/tools/reverb-smoke.sh
       - name: Compile Blade templates for view changes
         if: ${{ !cancelled() && steps.php_setup.outcome == 'success' && needs.plan.outputs.blade == 'true' }}
         run: |
