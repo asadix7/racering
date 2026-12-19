@@ -3,6 +3,7 @@
 namespace App\Services\Team;
 
 use App\Models\Game;
+use App\Models\Options;
 use App\Models\Team;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -16,18 +17,20 @@ class TeamMembershipConditions
     public function normalize(array $conditions): array
     {
         $data = Validator::make(['conditions' => $conditions], [
-            'conditions' => ['present', 'array:min_age,max_age,min_rank,max_rank,country_id,province_id,gender'],
+            'conditions' => ['present', 'array:min_age,max_age,min_rank,max_rank,min_level,max_level,country_id,province_id,gender'],
             'conditions.min_age' => ['sometimes', 'integer', 'between:0,120'],
             'conditions.max_age' => ['sometimes', 'integer', 'between:0,120'],
             'conditions.min_rank' => ['sometimes', 'integer', 'min:0'],
             'conditions.max_rank' => ['sometimes', 'integer', 'min:0'],
+            'conditions.min_level' => ['sometimes', 'integer', 'min:1'],
+            'conditions.max_level' => ['sometimes', 'integer', 'min:1'],
             'conditions.country_id' => ['sometimes', 'integer', 'exists:countries,id'],
             'conditions.province_id' => ['sometimes', 'integer', 'exists:provinces,id'],
             'conditions.gender' => ['sometimes', 'integer', 'in:1,2'],
         ])->validate()['conditions'];
 
         $data = array_map(fn ($value) => (int) $value, $data);
-        foreach (['age', 'rank'] as $field) {
+        foreach (['age', 'rank', 'level'] as $field) {
             if (isset($data['min_'.$field], $data['max_'.$field]) && $data['min_'.$field] > $data['max_'.$field]) {
                 $this->fail('Invalid membership range.');
             }
@@ -35,6 +38,12 @@ class TeamMembershipConditions
         if (isset($data['country_id'], $data['province_id']) && !DB::table('provinces')
             ->where('id', $data['province_id'])->where('country_id', $data['country_id'])->exists()) {
             $this->fail('Province does not belong to selected country.');
+        }
+        if (isset($data['min_level']) || isset($data['max_level'])) {
+            $count = count($this->thresholds());
+            if (($data['min_level'] ?? 1) > $count || ($data['max_level'] ?? 1) > $count) {
+                $this->fail('Unknown membership level.');
+            }
         }
         ksort($data);
 
@@ -80,13 +89,56 @@ class TeamMembershipConditions
                 $this->fail('Membership age condition not met.');
             }
         }
-        if (isset($conditions['min_rank']) || isset($conditions['max_rank'])) {
+        if (isset($conditions['min_rank']) || isset($conditions['max_rank'])
+            || isset($conditions['min_level']) || isset($conditions['max_level'])) {
             $rank = $member->meta()->where('key', 'Game_Rank_'.$game->id)->latest('id')->lockForUpdate()->first()?->value;
             if (!is_numeric($rank) || (int) $rank < ($conditions['min_rank'] ?? 0)
                 || (int) $rank > ($conditions['max_rank'] ?? PHP_INT_MAX)) {
                 $this->fail('Membership rank condition not met.');
             }
+            if (isset($conditions['min_level']) || isset($conditions['max_level'])) {
+                $thresholds = $this->thresholds();
+                $level = 0;
+                foreach ($thresholds as $threshold) {
+                    if ((int) $rank >= $threshold) {
+                        $level++;
+                    }
+                }
+                if ($level < ($conditions['min_level'] ?? 1)
+                    || $level > ($conditions['max_level'] ?? count($thresholds))
+                    || ($conditions['min_level'] ?? 1) > count($thresholds)
+                    || ($conditions['max_level'] ?? 1) > count($thresholds)) {
+                    $this->fail('Membership level condition not met.');
+                }
+            }
         }
+    }
+
+    /** Ascending, distinct thresholds from the existing site level configuration. */
+    private function thresholds(): array
+    {
+        $query = Options::query()->where('key', 'levels');
+        if (DB::transactionLevel() > 0) {
+            $query->lockForUpdate();
+        }
+        $raw = $query->first()?->value;
+        $levels = is_string($raw) ? json_decode($raw, true) : null;
+        if (!is_array($levels) || $levels === []) {
+            $this->fail('Membership level configuration is unavailable.');
+        }
+        $thresholds = [];
+        foreach ($levels as $threshold) {
+            if (filter_var($threshold, FILTER_VALIDATE_INT) === false || (int) $threshold < 0) {
+                $this->fail('Invalid membership level configuration.');
+            }
+            $thresholds[] = (int) $threshold;
+        }
+        if (count(array_unique($thresholds)) !== count($thresholds)) {
+            $this->fail('Membership level thresholds must be distinct.');
+        }
+        sort($thresholds, SORT_NUMERIC);
+
+        return $thresholds;
     }
 
     private function fail(string $message): never
