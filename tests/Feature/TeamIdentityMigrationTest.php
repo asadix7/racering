@@ -25,7 +25,10 @@ class TeamIdentityMigrationTest extends TestCase
 
         $offers = require database_path('migrations/2026_12_19_000007_create_team_creation_offers.php');
 
+        $conditions = require database_path('migrations/2026_12_19_000008_add_membership_conditions_and_history.php');
+
         try {
+            $conditions->down();
             $offers->down();
             $workflow->down();
             $captains->down();
@@ -38,6 +41,7 @@ class TeamIdentityMigrationTest extends TestCase
             $captains->up();
             $workflow->up();
             $offers->up();
+            $conditions->up();
             $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id', 'creator_id']));
             $this->assertTrue(Schema::hasTable('team_memberships'));
             $this->assertSame($clans, DB::table('clans')->count());
@@ -56,6 +60,9 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasTable('team_creation_offers')) {
                 $offers->up();
+            }
+            if (!Schema::hasColumn('games', 'team_membership_conditions')) {
+                $conditions->up();
             }
         }
     }
