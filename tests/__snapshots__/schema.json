@@ -3693,6 +3693,13 @@
                     "nullable": false,
                     "type": "varchar(255)"
                 },
+                "teams_enabled": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint(1)"
+                },
                 "updated_at": {
                     "collation": null,
                     "default": null,
@@ -7007,6 +7014,170 @@
                 "tags_slug_unique": {
                     "columns": [
                         "slug"
+                    ],
+                    "unique": true
+                }
+            }
+        },
+        "team_setting_revisions": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "new_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "old_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "scope": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(64)"
+                }
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_setting_revisions_scope_index": {
+                    "columns": [
+                        "scope"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "teams": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "description": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "text"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "name": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(255)"
+                },
+                "owner_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "public_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "char(26)"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "teams_game_id_foreign": [
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "games.id"
+                    }
+                ],
+                "teams_owner_id_foreign": [
+                    {
+                        "column": "owner_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "teams_game_id_foreign": {
+                    "columns": [
+                        "game_id"
+                    ],
+                    "unique": false
+                },
+                "teams_owner_id_foreign": {
+                    "columns": [
+                        "owner_id"
+                    ],
+                    "unique": false
+                },
+                "teams_public_id_unique": {
+                    "columns": [
+                        "public_id"
                     ],
                     "unique": true
                 }

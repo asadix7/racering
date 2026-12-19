@@ -100,6 +100,17 @@
                                             </div>
                                             <div id="features" class="body tab-pane fade">
                                                 <div class="form-group">
+                                                    <label for="teams_enabled" class="main-content-label tx-12 tx-medium text-dark">قابلیت مسابقات تیمی</label>
+                                                    <select name="teams_enabled" id="teams_enabled" class="form-control">
+                                                        <option value="0" @selected((string) old('teams_enabled', (int) ($game->teams_enabled ?? false)) === '0')>غیرفعال</option>
+                                                        <option value="1" @selected((string) old('teams_enabled', (int) ($game->teams_enabled ?? false)) === '1')>فعال</option>
+                                                    </select>
+                                                    <small class="form-text text-muted">تنظیم قابلیت تیمی بازی؛ ایجاد تیم و ثبت‌نام تیمی در مراحل بعدی اضافه می‌شود.</small>
+                                                    @error('teams_enabled')
+                                                        <span class="text-danger">{{ $message }}</span>
+                                                    @enderror
+                                                </div>
+                                                <div class="form-group">
                                                     <label class="main-content-label tx-12 tx-medium text-dark">برچسب ها</label>
                                                     <input class="form-control input-tags" type="text" value="{{!empty(old('tags'))?old('tags'):(isset($game)?implode(',',array_column(iterator_to_array($game->tags()->get()),'name')):'')}}" name="tags">
                                                 </div>

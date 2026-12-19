@@ -1,0 +1,56 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Team;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+use Tests\Support\Seeded;
+use Tests\TestCase;
+
+// MySQL DDL is not transactional. Always restore the empty schema in finally.
+class TeamIdentityMigrationTest extends TestCase
+{
+    public function test_empty_schema_rolls_back_and_reapplies_without_touching_legacy_clans(): void
+    {
+        $migration = require database_path('migrations/2026_12_17_000002_create_teams_table.php');
+        $this->assertFalse(DB::table('teams')->exists());
+        $clans = DB::table('clans')->count();
+
+        try {
+            $migration->down();
+            $this->assertFalse(Schema::hasTable('teams'));
+            $this->assertTrue(Schema::hasTable('clans'));
+            $migration->up();
+            $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id']));
+            $this->assertSame($clans, DB::table('clans')->count());
+        } finally {
+            if (!Schema::hasTable('teams')) {
+                $migration->up();
+            }
+        }
+    }
+
+    public function test_rollback_refuses_to_delete_team_records(): void
+    {
+        $migration = require database_path('migrations/2026_12_17_000002_create_teams_table.php');
+        $team = Team::factory()->create(['game_id' => Seeded::GAME_ID, 'owner_id' => Seeded::MEMBER_ID]);
+
+        try {
+            try {
+                $migration->down();
+                $this->fail('Rollback must preserve existing teams.');
+            } catch (RuntimeException $exception) {
+                $this->assertStringContainsString('Cannot roll back teams', $exception->getMessage());
+            }
+            $this->assertDatabaseHas('teams', ['id' => $team->id]);
+        } finally {
+            if (Schema::hasTable('teams')) {
+                DB::table('teams')->where('id', $team->id)->delete();
+            } else {
+                $migration->up();
+            }
+        }
+    }
+}
