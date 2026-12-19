@@ -2,8 +2,10 @@
 
 namespace App\Policies;
 
+use App\Enums\TeamCaptainPermission;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 class TeamPolicy
 {
@@ -28,7 +30,8 @@ class TeamPolicy
 
     public function view(User $user, Team $team): bool
     {
-        return $user->isSuperAdmin() || $this->owns($user, $team);
+        return $user->isSuperAdmin() || $this->owns($user, $team)
+            || $this->captainMembership($user, $team) !== null;
     }
 
     public function update(User $user, Team $team): bool
@@ -44,6 +47,37 @@ class TeamPolicy
     public function transferOwnership(User $user, Team $team): bool
     {
         return $this->owns($user, $team);
+    }
+
+    /**
+     * Capability lookup for future domain services; does not activate the
+     * underlying operations. Owner-only and financial powers are not in the enum.
+     */
+    public function hasCaptainCapability(User $user, Team $team, TeamCaptainPermission $permission): bool
+    {
+        if ($this->owns($user, $team)) {
+            return true;
+        }
+
+        $membership = $this->captainMembership($user, $team);
+        if ($membership === null || $membership->captain_permissions === null) {
+            return false;
+        }
+
+        $permissions = json_decode($membership->captain_permissions, true);
+
+        return is_array($permissions) && in_array($permission->value, $permissions, true);
+    }
+
+    private function captainMembership(User $user, Team $team): ?object
+    {
+        if (!$user->exists || !$team->exists) {
+            return null;
+        }
+
+        return DB::table('team_memberships')->where('team_id', $team->getKey())
+            ->where('user_id', $user->getKey())->whereBetween('captain_priority', [1, 3])
+            ->first(['captain_permissions']);
     }
 
     private function owns(User $user, Team $team): bool
