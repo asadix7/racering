@@ -17,10 +17,7 @@ class TeamService
     {
     }
 
-    /**
-     * Internal self-enrollment creation path. A different first member must
-     * explicitly accept an invitation in the membership phase.
-     */
+    /** Internal self-enrollment creation path. */
     public function create(User $actor, Game $game, array $attributes): Team
     {
         if (!$actor->exists) {
@@ -32,12 +29,22 @@ class TeamService
 
         $data = $this->validate($attributes, true);
 
-        return DB::transaction(function () use ($actor, $game, $data): Team {
+        return $this->createWithMember($actor, $actor, $game, $data);
+    }
+
+    private function createWithMember(User $actor, User $member, Game $game, array $data): Team
+    {
+        return DB::transaction(function () use ($actor, $member, $game, $data): Team {
             // Lock order matches settings writes: defaults, game, user, team.
             $context = $this->settings->lockGameAndSettings($game);
             $game = $context['game'];
             $limits = $context['settings'];
-            $actor = User::query()->lockForUpdate()->findOrFail($actor->getKey());
+            $users = User::query()->whereIn('id', [$actor->id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $actor = $users->get($actor->id);
+            $member = $users->get($member->id);
+            if (!$actor || !$member || $member->inactive || $member->isFullyBlocked()) {
+                throw new AuthorizationException();
+            }
 
             Gate::forUser($actor)->authorize('create', Team::class);
             if (!$game->teams_enabled || !$game->publish) {
@@ -58,9 +65,9 @@ class TeamService
                 throw ValidationException::withMessages(['game' => 'Team creation limit reached.']);
             }
 
-            if (DB::table('team_memberships')->where('user_id', $actor->getKey())
+            if (DB::table('team_memberships')->where('user_id', $member->getKey())
                 ->where('game_id', $game->getKey())->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['membership' => 'You already belong to a team in this game.']);
+                throw ValidationException::withMessages(['membership' => 'The first member already belongs to a team in this game.']);
             }
 
             if ($limits['max_members'] < 1) {
@@ -77,10 +84,90 @@ class TeamService
 
             // The unique user/game key and composite team/game FK enforce the
             // invariant even if two independent requests reach the database.
-            $team->members()->attach($actor->getKey(), ['game_id' => $game->getKey()]);
+            $team->members()->attach($member->getKey(), ['game_id' => $game->getKey()]);
             DB::table('team_membership_events')->insert([
-                'team_id' => $team->getKey(), 'user_id' => $actor->getKey(),
-                'actor_id' => $actor->getKey(), 'event' => 'joined', 'created_at' => now(),
+                'team_id' => $team->getKey(), 'user_id' => $member->getKey(),
+                'actor_id' => $member->getKey(), 'event' => 'joined', 'created_at' => now(),
+            ]);
+
+            return $team;
+        }, 3);
+    }
+
+    /** Pro creator proposes an immutable team payload to a consenting first member. */
+    public function offerCreation(User $owner, User $member, Game $game, array $attributes): int
+    {
+        if (!$owner->exists || !$member->exists || !$game->exists || $owner->id === $member->id) {
+            throw new AuthorizationException();
+        }
+        $data = $this->validate($attributes, true);
+
+        return DB::transaction(function () use ($owner, $member, $game, $data): int {
+            $context = $this->settings->lockGameAndSettings($game);
+            $game = $context['game'];
+            $users = User::query()->whereIn('id', [$owner->id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $owner = $users->get($owner->id);
+            $member = $users->get($member->id);
+            if (!$owner || !$member || $member->inactive || $member->isFullyBlocked()) {
+                throw new AuthorizationException();
+            }
+            Gate::forUser($owner)->authorize('create', Team::class);
+            if (!$game->teams_enabled || !$game->publish) {
+                throw ValidationException::withMessages(['game' => 'Teams are unavailable for this game.']);
+            }
+            if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->lockForUpdate()->first(['id'])) {
+                throw ValidationException::withMessages(['membership' => 'The first member already belongs to a team in this game.']);
+            }
+            $pending = DB::table('team_creation_offers')->where('owner_id', $owner->id)
+                ->where('member_id', $member->id)->where('game_id', $game->id)->where('status', 'pending');
+            (clone $pending)->where('expires_at', '<=', now())->update(['status' => 'expired', 'updated_at' => now()]);
+            if ($pending->lockForUpdate()->first(['id'])) {
+                throw ValidationException::withMessages(['offer' => 'A pending creation offer already exists.']);
+            }
+
+            return DB::table('team_creation_offers')->insertGetId([
+                'owner_id' => $owner->id, 'member_id' => $member->id, 'game_id' => $game->id,
+                'attributes' => json_encode($data, JSON_THROW_ON_ERROR), 'status' => 'pending',
+                'expires_at' => now()->addDays(7), 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }, 3);
+    }
+
+    /** Only the invited member can accept or reject. No team exists until acceptance. */
+    public function resolveCreation(User $member, int $offerId, bool $accept): ?Team
+    {
+        if (!$member->exists) {
+            throw new AuthorizationException();
+        }
+
+        return DB::transaction(function () use ($member, $offerId, $accept): ?Team {
+            $preview = DB::table('team_creation_offers')->where('id', $offerId)->first();
+            if (!$preview || (int) $preview->member_id !== (int) $member->id) {
+                throw new AuthorizationException();
+            }
+            $game = Game::query()->findOrFail($preview->game_id);
+            $this->settings->lockGameAndSettings($game);
+            $users = User::query()->whereIn('id', [$preview->owner_id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $owner = $users->get($preview->owner_id);
+            $member = $users->get($member->id);
+            if (!$member || $member->inactive || $member->isFullyBlocked()) {
+                throw new AuthorizationException();
+            }
+            $offer = DB::table('team_creation_offers')->where('id', $offerId)->lockForUpdate()->first();
+            if (!$offer || $offer->status !== 'pending' || \Illuminate\Support\Carbon::parse($offer->expires_at)->lte(now())) {
+                throw ValidationException::withMessages(['offer' => 'Creation offer is no longer pending.']);
+            }
+            if (!$accept) {
+                DB::table('team_creation_offers')->where('id', $offerId)->update(['status' => 'rejected', 'updated_at' => now()]);
+
+                return null;
+            }
+            if (!$owner) {
+                throw new AuthorizationException();
+            }
+            $team = $this->createWithMember($owner, $member, $game, $this->validate(json_decode($offer->attributes, true, 512, JSON_THROW_ON_ERROR), true));
+            DB::table('team_creation_offers')->where('id', $offerId)->update([
+                'status' => 'accepted', 'team_id' => $team->id, 'updated_at' => now(),
             ]);
 
             return $team;
