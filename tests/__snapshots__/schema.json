@@ -7250,6 +7250,14 @@
                         "team_id"
                     ],
                     "unique": false
+                },
+                "team_expiry_scan_index": {
+                    "columns": [
+                        "status",
+                        "expires_at",
+                        "id"
+                    ],
+                    "unique": false
                 }
             }
         },
@@ -7477,6 +7485,14 @@
                         "id"
                     ],
                     "unique": true
+                },
+                "team_expiry_scan_index": {
+                    "columns": [
+                        "status",
+                        "expires_at",
+                        "id"
+                    ],
+                    "unique": false
                 },
                 "team_membership_requests_actor_id_foreign": {
                     "columns": [
