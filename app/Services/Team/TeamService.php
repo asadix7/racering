@@ -78,6 +78,10 @@ class TeamService
             // The unique user/game key and composite team/game FK enforce the
             // invariant even if two independent requests reach the database.
             $team->members()->attach($actor->getKey(), ['game_id' => $game->getKey()]);
+            DB::table('team_membership_events')->insert([
+                'team_id' => $team->getKey(), 'user_id' => $actor->getKey(),
+                'actor_id' => $actor->getKey(), 'event' => 'joined', 'created_at' => now(),
+            ]);
 
             return $team;
         }, 3);
