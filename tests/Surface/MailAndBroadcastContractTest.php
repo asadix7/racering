@@ -4,6 +4,7 @@ namespace Tests\Surface;
 
 use App\Events\CompetitionUpdated;
 use App\Events\MessageSeen;
+use App\Events\NotificationInboxChanged;
 use App\Events\messageSent;
 use App\Models\Message;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
@@ -81,6 +82,7 @@ class MailAndBroadcastContractTest extends TestCase
     {
         $fixtures = [
             CompetitionUpdated::class => fn () => new CompetitionUpdated(Seeded::COMPETITION_OPEN, ['bracket', 'results']),
+            NotificationInboxChanged::class => fn () => new NotificationInboxChanged(Seeded::MEMBER_ID),
             MessageSeen::class        => fn () => new MessageSeen(Seeded::MEMBER_ID, '00000000-0000-4000-8000-000000000c02', Seeded::CHAT_UUID),
             messageSent::class        => fn () => new messageSent(Seeded::VERIFIED_ID, Message::findOrFail('00000000-0000-4000-8000-000000000c02')),
         ];

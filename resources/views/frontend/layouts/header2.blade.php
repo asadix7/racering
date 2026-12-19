@@ -596,6 +596,7 @@
     if ($headerConfig['authenticated']) {
         $headerConfig += [
             'csrf' => csrf_token(),
+            'userId' => (string) auth()->id(),
             'routes' => [
             'dashboard.notifications.menu' => route('dashboard.notifications.menu'),
             'dashboard.notifications.adminInviteResponse' => route('dashboard.notifications.adminInviteResponse'),

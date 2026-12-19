@@ -20,7 +20,8 @@ Install Reverb 1.15 or later within major version 1 (Laravel 13 compatible). Bot
 - Private channel auth through /broadcasting/auth succeeds for its owner and denies another user's ID and unauthenticated callers. A second browser receives chat messages and seen events; presence changes on connection and disconnection.
 - A tournament update is received without full-page reload. Verify no requests to hosted Pusher, no 5xx errors and no growing failed-job count.
 - An unlisted Origin is rejected. No public access to port 8080 or to the Reverb publishing API. Reconnect after Reverb restart and verify fresh data can be loaded.
-- Ordinary database notifications still work; realtime header alerts are a separate phase.
+- With the realtime notification phase installed, send a database notification while the recipient is on a different page: the private inbox signal should refresh the header badges and menu without reloading. The database is authoritative; reconnect, focus and opening the menu also refresh it. Verify another user cannot authorize the recipient's private channel. Mail and Web Push are unchanged.
+- Build the changed legacy JS sources with `npm ci` and `npm run production` during deployment; do not serve an old compiled app.js. The shared connection is created lazily, once per page; tabs remain separate connections.
 
 ## Rollback
 

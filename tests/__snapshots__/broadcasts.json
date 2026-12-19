@@ -57,6 +57,16 @@
                 },
                 "queued": true
             },
+            "App\\Events\\NotificationInboxChanged": {
+                "channels": [
+                    "private-App.Models.User.2"
+                ],
+                "name": "notifications.changed",
+                "payload": {
+                    "changed": "bool"
+                },
+                "queued": false
+            },
             "App\\Events\\messageSent": {
                 "channels": [
                     "private-iChat.3"

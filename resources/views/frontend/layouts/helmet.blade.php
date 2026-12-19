@@ -229,4 +229,5 @@
         
         @yield('head','')
         @stack('page-styles')
+        @include('frontend.layouts.realtime')
     </head>
