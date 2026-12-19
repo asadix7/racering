@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 body.classList.add('light-mode');
             }
 
-            localStorage.setItem('site_theme', isDarkMode ? 'dark' : 'light');
+            try { localStorage.setItem('site_theme', isDarkMode ? 'dark' : 'light'); } catch (e) { /* Theme persistence is optional. */ }
             document.dispatchEvent(new CustomEvent('themeChanged', { detail: isDarkMode ? 'dark' : 'light' }));
 
             desktopThemeBtns.forEach(btn => {
