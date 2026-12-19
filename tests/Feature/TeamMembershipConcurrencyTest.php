@@ -18,9 +18,14 @@ class TeamMembershipConcurrencyTest extends TestCase
     // No DatabaseTransactions: worker connections must see committed fixtures.
     private ?Game $game = null;
 
+    private bool $removeDefaults = false;
+
     private function fixture(): array
     {
         $this->assertSame('atorit_test', config('database.connections.mysql.database'));
+        // The service lazily inserts this global lock row. Unlike transactional
+        // tests, committed worker fixtures must clean up any row they introduce.
+        $this->removeDefaults = !DB::table('options')->where('key', 'teams.settings.defaults')->exists();
         $this->game = Game::factory()->teamsEnabled()->create();
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
         $team = Team::factory()->for($this->game)->for($owner, 'owner')->create();
@@ -44,7 +49,14 @@ class TeamMembershipConcurrencyTest extends TestCase
                 $this->game->delete();
             }
         } finally {
-            parent::tearDown();
+            try {
+                if ($this->removeDefaults) {
+                    DB::table('options')->where('key', 'teams.settings.defaults')->delete();
+                    $this->assertDatabaseMissing('options', ['key' => 'teams.settings.defaults']);
+                }
+            } finally {
+                parent::tearDown();
+            }
         }
     }
 
