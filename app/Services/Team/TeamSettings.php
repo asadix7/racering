@@ -39,8 +39,35 @@ class TeamSettings
     /** @return array<string,int> */
     public function forGame(Game $game): array
     {
+        return $this->resolveForGame($game);
+    }
+
+    /**
+     * Serialize creation with global and per-game settings writes.
+     * Call inside the operation transaction, before locking users or teams.
+     * @return array{game: Game, settings: array<string,int>}
+     */
+    public function lockGameAndSettings(Game $game): array
+    {
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('Team settings locks require a transaction.');
+        }
+
+        $this->lockDefaults();
+        $game = Game::query()->lockForUpdate()->findOrFail($game->getKey());
+
+        return ['game' => $game, 'settings' => $this->resolveForGame($game, true)];
+    }
+
+    /** @return array<string,int> */
+    private function resolveForGame(Game $game, bool $lock = false): array
+    {
         $key = $this->gameKey($game);
-        $values = Options::whereIn('key', [self::DEFAULT_KEY, $key])->pluck('value', 'key');
+        $query = Options::whereIn('key', [self::DEFAULT_KEY, $key]);
+        if ($lock) {
+            $query->lockForUpdate();
+        }
+        $values = $query->pluck('value', 'key');
 
         return array_replace(
             self::DEFAULTS,

@@ -21,6 +21,11 @@ class TeamPolicy
         return $user->isSuperAdmin();
     }
 
+    public function create(User $user): bool
+    {
+        return $user->exists && $user->isVIP();
+    }
+
     public function view(User $user, Team $team): bool
     {
         return $user->isSuperAdmin() || $this->owns($user, $team);

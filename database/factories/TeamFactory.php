@@ -17,6 +17,7 @@ class TeamFactory extends Factory
         return [
             'game_id' => Game::factory()->teamsEnabled(),
             'owner_id' => User::factory()->state(['code_melli' => '', 'cart_number' => '']),
+            'creator_id' => fn (array $attributes) => $attributes['owner_id'],
             'name' => $this->faker->words(3, true),
         ];
     }

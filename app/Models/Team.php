@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use LogicException;
 
 class Team extends Model
@@ -28,8 +29,8 @@ class Team extends Model
     protected static function booted(): void
     {
         static::updating(function (self $team): void {
-            if ($team->isDirty(['game_id', 'public_id'])) {
-                throw new LogicException('A team cannot change its game or public identity.');
+            if ($team->isDirty(['game_id', 'public_id', 'creator_id'])) {
+                throw new LogicException('A team cannot change its game, creator or public identity.');
             }
         });
     }
@@ -37,6 +38,18 @@ class Team extends Model
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id')->withTrashed();
+    }
+
+    /** Current memberships only; ownership is a separate relation. */
+    public function members(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'team_memberships')
+            ->withPivot('game_id')->withTimestamps();
     }
 
     public function owner(): BelongsTo
