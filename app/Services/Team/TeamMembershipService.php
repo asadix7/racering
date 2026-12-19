@@ -69,7 +69,7 @@ class TeamMembershipService
                 ->where('user_id', $member->id)->where('status', 'pending');
             foreach ((clone $query)->where('expires_at', '<=', now())->lockForUpdate()->get(['id']) as $expired) {
                 DB::table('team_membership_requests')->where('id', $expired->id)->update(['status' => 'expired', 'updated_at' => now()]);
-                $this->record($actor, $member, $team, 'expired', (int) $expired->id);
+                $this->record($actor, $member, $team, 'expired', (int) $expired->id, ['source' => 'request_retry', 'reason' => 'deadline']);
             }
             if ($query->lockForUpdate()->first(['id'])) {
                 $this->fail('A pending membership request or invitation already exists.');
@@ -109,7 +109,7 @@ class TeamMembershipService
                 $this->fail('Membership request is no longer pending.');
             }
             if ($accept) {
-                $this->admit($actor, $member, $team, $capacity);
+                $this->admit($actor, $member, $team, $capacity, $requestId);
             }
             $status = $accept ? 'accepted' : 'rejected';
             DB::table('team_membership_requests')->where('id', $requestId)->update(['status' => $status, 'updated_at' => now()]);
@@ -145,11 +145,11 @@ class TeamMembershipService
         Gate::forUser($actor)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
     }
 
-    private function admit(User $actor, User $member, Team $team, int $capacity): void
+    private function admit(User $actor, User $member, Team $team, int $capacity, ?int $requestId = null): void
     {
         $this->eligible($member, $team, $capacity);
         $team->members()->attach($member->id, ['game_id' => $team->game_id]);
-        $this->record($actor, $member, $team, 'joined');
+        $this->record($actor, $member, $team, 'joined', $requestId);
     }
 
     private function eligible(User $member, Team $team, int $capacity): void
