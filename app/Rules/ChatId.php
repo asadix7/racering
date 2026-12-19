@@ -30,7 +30,7 @@ class ChatId implements Rule
         $exp       = explode('_', $value);
         if (count($exp) == 2 && is_numeric(@$exp[1]) && in_array(@$exp[0], $userTypes)) {
             if (@$exp[0] = 'User') {
-                return User::where(['id' => @$exp[1]])->exists();
+                return User::whereKey($exp[1])->where('type', '<>', 0)->where('id', '<>', auth()->id())->exists();
             }
             return true;
         } else {

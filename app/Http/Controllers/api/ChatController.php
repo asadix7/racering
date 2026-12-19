@@ -36,9 +36,39 @@ class ChatController extends Controller
 
     public function createChat($receiver)
     {
-        $this->createChatWithReceiver($receiver);
+        abort_unless(User::whereKey($receiver)->where('type', '<>', 0)->where('id', '<>', $this->user->id)->exists(), 404);
+        $this->getChat("User_{$receiver}");
 
         return redirect(url('chats') . '?chat_id=User_' . $receiver);
+    }
+
+    public function search(Request $request): array
+    {
+        $validated = $request->validate(['q' => ['required', 'string', 'min:2', 'max:100']]);
+        $query = trim($validated['q']);
+        if (mb_strlen($query) < 2) {
+            return ['ok' => true, 'users' => []];
+        }
+
+        $pattern = '%' . addcslashes($query, '\\%_') . '%';
+
+        $users = User::where('type', '<>', 0)
+            ->where('id', '<>', $this->user->id)
+            ->where(function ($builder) use ($pattern) {
+                $builder->where('username', 'LIKE', $pattern)
+                    ->orWhere('displayName', 'LIKE', $pattern);
+            })
+            ->orderBy('username')
+            ->limit(10)
+            ->get()
+            ->map(fn (User $user) => [
+                'id' => $user->id,
+                'username' => $user->username,
+                'displayName' => $user->displayName(),
+                'avatar' => $user->avatar(),
+            ]);
+
+        return ['ok' => true, 'users' => $users];
     }
 
     public function chatList(Request $request): array
@@ -84,6 +114,7 @@ class ChatController extends Controller
             } else {
                 $result['ok']  = false;
                 $result['msg'] = 'چتی یافت نشد !';
+                $result['result'] = [];
             }
         }
         return $result;

@@ -420,6 +420,7 @@ Route::group(['middleware' => ['auth']], function () {
 
         //Route::any('/follow/{username}', [ 'as' => 'api.follow', 'uses' => 'App\Http\Controllers\api\FollowController@index']);
         Route::prefix('/chat')->group(function () { // چت کاربران
+            Route::get('/search', [\App\Http\Controllers\api\ChatController::class, 'search'])->middleware('throttle:60,1')->name('api.chat.search');
             Route::any('/list', ['as' => 'api.chat.chatList', 'uses' => 'App\Http\Controllers\api\ChatController@chatList']); // دریافت لیست چت ها
             Route::any('/sendMessage', ['as' => 'api.chat.sendMessage', 'uses' => 'App\Http\Controllers\api\ChatController@sendMessage']); // ارسال پیام
             Route::any('/fetchMessages', ['as' => 'api.chat.fetchMessages', 'uses' => 'App\Http\Controllers\api\ChatController@fetchMessages']); // دریافت پیام ها

@@ -7,7 +7,7 @@ function closeLoader() {
 }
 
 //global variabels
-var userListChats = "";
+var userListChats = [];
 var currentChatId = "";
 var userChatStatus = "all";
 const searchParams = new URLSearchParams(window.location.search);
@@ -398,11 +398,11 @@ function afterLoadChatsMain(ChatListStatus) {
         type: "GET",
         dataType: "json",
         success({ result }) {
-            userListChats = result;
+            userListChats = Array.isArray(result) ? result : [];
             if (ChatListStatus!==2) {
-                updateUserList(result);
+                updateUserList(userListChats);
             }
-            renderContactsList(result)
+            renderContactsList(userListChats);
 
             if (isFirstLoad) {
                 loadUserWithUrl();
@@ -841,40 +841,64 @@ $(document).on("click",".choose-file",function (e) {
 });
 
 let searchTimer = null;
+let searchRequest = null;
+let searchVersion = 0;
+
+function cancelContactSearch() {
+    searchVersion++;
+    clearTimeout(searchTimer);
+    if (searchRequest) {
+        searchRequest.abort();
+        searchRequest = null;
+    }
+}
 
 $("#chat-search").on("input", function () {
-    const text = $(this).val().trim();
+    cancelContactSearch();
+    const text = $(this).val().trim().replace(/^@/, "");
+    const version = searchVersion;
 
     if (!text) {
         closeSearchBox();
-        updateUserList(userListChats); // restore full list
+        updateUserList(userListChats);
         return;
     }
 
-    // Instant client-side filter of loaded chats
+    const query = text.toLowerCase();
+    const me = String($('input[name="_me"]').val());
     const matched = userListChats.filter(u =>
-        u.displayName && u.displayName.includes(text)
+        String(u.id) !== me && [u.displayName, u.username].some(value =>
+            String(value || "").toLowerCase().includes(query))
     );
     renderSearchResults(matched, text);
+    if (text.length < 2) return;
 
-    // Also hit the API for new users (debounced)
-    clearTimeout(searchTimer);
-    if (text.length >= 2) {
-        searchTimer = setTimeout(function () {
-            $.ajax({
-                url: `/api/users/search?username=${encodeURIComponent(text)}`,
-                type: "GET",
-                dataType: "json",
-                success: function (result) {
-                    // Merge API results with chat-list matches, dedup by id
-                    const existingIds = new Set(matched.map(u => String(u.chat_id).split('_').pop()));
-                    const newUsers = (result.users || []).filter(u => !existingIds.has(String(u.id)));
-                    renderSearchResults(matched, text, newUsers);
-                },
-                error: function () {},
-            });
-        }, 300);
+    if (!matched.length) {
+        $("#chat-search-box").html('<div class="search-empty">در حال جستجو...</div>').show();
     }
+    searchTimer = setTimeout(function () {
+        searchRequest = $.ajax({
+            url: "/api/chat/search",
+            data: { q: text },
+            type: "GET",
+            dataType: "json",
+            success: function (result) {
+                if (version !== searchVersion) return;
+                const existingIds = new Set(matched.map(u => String(u.chat_id).split("_").pop()));
+                const newUsers = (Array.isArray(result.users) ? result.users : [])
+                    .filter(u => !existingIds.has(String(u.id)));
+                renderSearchResults(matched, text, newUsers);
+            },
+            error: function (xhr, status) {
+                if (status === "abort" || version !== searchVersion) return;
+                renderSearchResults(matched, text);
+                $("#chat-search-box").append('<div class="search-empty">خطا در جستجوی مخاطبان؛ دوباره تلاش کنید.</div>').show();
+            },
+            complete: function () {
+                if (version === searchVersion) searchRequest = null;
+            }
+        });
+    }, 300);
 });
 
 function renderSearchResults(chatMatches, query, newUsers = []) {
@@ -892,7 +916,7 @@ function renderSearchResults(chatMatches, query, newUsers = []) {
         const name = highlightMatch(u.displayName, query);
         html += `<div class="search-result-item" data-chat-id="${u.chat_id}">
                     <div class="search-result-item__avatar">
-                        <img src="${u.avatar}" alt="" onerror="this.src='/assets/img/default.jpg'">
+                        <img src="${escapeSearchHtml(u.avatar)}" alt="" onerror="this.src='/assets/img/default.jpg'">
                     </div>
                     <div class="search-result-item__name">${name}</div>
                  </div>`;
@@ -906,7 +930,7 @@ function renderSearchResults(chatMatches, query, newUsers = []) {
             const name = highlightMatch(u.displayName, query);
             html += `<div class="search-result-item" data-new-user-id="${u.id}">
                         <div class="search-result-item__avatar">
-                            <img src="${u.avatar || '/assets/img/default.jpg'}" alt="">
+                            <img src="${escapeSearchHtml(u.avatar || '/assets/img/default.jpg')}" alt="">
                         </div>
                         <div class="search-result-item__name">${name}</div>
                      </div>`;
@@ -916,15 +940,22 @@ function renderSearchResults(chatMatches, query, newUsers = []) {
     box.html(html).fadeIn(150);
 }
 
+function escapeSearchHtml(value) {
+    return $("<div>").text(String(value || "")).html().replace(/"/g, "&quot;").replace(/\x27/g, "&#39;");
+}
+
 function highlightMatch(text, query) {
-    if (!query) return text;
+    text = String(text || "");
+    if (!query) return escapeSearchHtml(text);
     const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+    return text.split(new RegExp(`(${escaped})`, 'gi')).map((part, index) =>
+        index % 2 ? '<mark>' + escapeSearchHtml(part) + '</mark>' : escapeSearchHtml(part)
+    ).join('');
 }
 
 function closeSearchBox() {
     $("#chat-search-box").fadeOut(100).html("");
-    clearTimeout(searchTimer);
+    cancelContactSearch();
 }
 
 // Click on a matched existing chat
@@ -940,7 +971,7 @@ $(document).on("click", ".search-result-item[data-chat-id]", function () {
 // Click on a new user (start chat)
 $(document).on("click", ".search-result-item[data-new-user-id]", function () {
     const userId = $(this).data("new-user-id");
-    window.location.href = `/api/chat/create/${userId}`;
+    window.location.href = `/chats?chat_id=User_${encodeURIComponent(userId)}`;
 });
 
 // Close search box when clicking outside
