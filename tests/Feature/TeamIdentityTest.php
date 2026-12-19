@@ -67,6 +67,7 @@ class TeamIdentityTest extends TestCase
             'public_id' => $original,
             'game_id' => $team->game_id,
             'owner_id' => $team->owner_id,
+            'creator_id' => $team->creator_id,
             'name' => 'Duplicate identity',
         ]);
     }
@@ -81,6 +82,7 @@ class TeamIdentityTest extends TestCase
                     'public_id' => (string) Str::ulid(),
                     'game_id' => $team->game_id,
                     'owner_id' => $team->owner_id,
+                    'creator_id' => $team->creator_id,
                     'name' => 'Invalid reference',
                 ], [$column => 0]));
                 $this->fail('Missing reference must be rejected: ' . $column);
@@ -99,7 +101,7 @@ class TeamIdentityTest extends TestCase
                 DB::table($table)->where('id', $id)->delete();
                 $this->fail('Referenced record must be protected: ' . $table);
             } catch (QueryException $exception) {
-                $this->assertStringContainsString('teams_' . ($table === 'games' ? 'game_id' : 'owner_id') . '_foreign', $exception->getMessage());
+                $this->assertMatchesRegularExpression($table === 'games' ? '/teams_game_id_foreign/' : '/teams_(owner|creator)_id_foreign/', $exception->getMessage());
             }
         }
 

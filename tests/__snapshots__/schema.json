@@ -7019,6 +7019,98 @@
                 }
             }
         },
+        "team_memberships": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_memberships_team_game_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    },
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.game_id"
+                    }
+                ],
+                "team_memberships_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_memberships_team_game_index": {
+                    "columns": [
+                        "team_id",
+                        "game_id"
+                    ],
+                    "unique": false
+                },
+                "team_memberships_user_game_unique": {
+                    "columns": [
+                        "user_id",
+                        "game_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
         "team_setting_revisions": {
             "columns": {
                 "actor_id": {
@@ -7088,6 +7180,13 @@
                     "nullable": true,
                     "type": "timestamp"
                 },
+                "creator_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
                 "description": {
                     "collation": "utf8mb4_unicode_ci",
                     "default": null,
@@ -7139,6 +7238,14 @@
                 }
             },
             "foreign_keys": {
+                "teams_creator_id_foreign": [
+                    {
+                        "column": "creator_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
                 "teams_game_id_foreign": [
                     {
                         "column": "game_id",
@@ -7163,11 +7270,25 @@
                     ],
                     "unique": true
                 },
+                "teams_creator_game_index": {
+                    "columns": [
+                        "creator_id",
+                        "game_id"
+                    ],
+                    "unique": false
+                },
                 "teams_game_id_foreign": {
                     "columns": [
                         "game_id"
                     ],
                     "unique": false
+                },
+                "teams_id_game_unique": {
+                    "columns": [
+                        "id",
+                        "game_id"
+                    ],
+                    "unique": true
                 },
                 "teams_owner_id_foreign": {
                     "columns": [

@@ -17,17 +17,24 @@ class TeamIdentityMigrationTest extends TestCase
         $migration = require database_path('migrations/2026_12_17_000002_create_teams_table.php');
         $this->assertFalse(DB::table('teams')->exists());
         $clans = DB::table('clans')->count();
+        $memberships = require database_path('migrations/2026_12_19_000004_add_team_creation_and_memberships.php');
 
         try {
+            $memberships->down();
             $migration->down();
             $this->assertFalse(Schema::hasTable('teams'));
             $this->assertTrue(Schema::hasTable('clans'));
             $migration->up();
-            $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id']));
+            $memberships->up();
+            $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id', 'creator_id']));
+            $this->assertTrue(Schema::hasTable('team_memberships'));
             $this->assertSame($clans, DB::table('clans')->count());
         } finally {
             if (!Schema::hasTable('teams')) {
                 $migration->up();
+            }
+            if (!Schema::hasTable('team_memberships')) {
+                $memberships->up();
             }
         }
     }
