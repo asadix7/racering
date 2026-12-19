@@ -40,7 +40,7 @@
                 <span class="btn-notif-badge notif-badge-val {{ ($unreadNotificationCount ?? 0) > 0 ? '' : 'd-none' }}" style="top: -2px; right: -2px;">{{ ($unreadNotificationCount ?? 0) > 99 ? '+99' : ($unreadNotificationCount ?? 0) }}</span>
             </button>
             <a href="{{ route('dashboard') }}" class="mhb-new-post-btn">
-                <img src="{{ asset('assets/img/icons/message-edit.svg') }}" width="16" height="16" alt="" aria-hidden="true">
+                <img src="{{ asset('assets/img/icons/ct-edit.svg') }}" width="16" height="16" alt="" aria-hidden="true">
                 پست جدید
             </a>
             <div class="mhb-auth-divider-v" aria-hidden="true"></div>
@@ -577,7 +577,7 @@
         <span class="gcta-icon-wrap">
             <img src="{{ asset('assets/img/icons/messages.svg') }}" class="gcta-icon" width="16" height="16" alt="" aria-hidden="true">
         </span>
-        <span class="gcta-label">پیام ها</span>
+        <span class="gcta-label">پیام ها <span data-chat-unread hidden aria-live="polite"></span></span>
     </a>
     <a href="{{ route('dashboard.user.profile', auth()->user()->username) }}"
        class="glass-cta-item {{ request()->routeIs('dashboard.user.profile') ? 'active' : '' }}">
@@ -597,6 +597,11 @@
         $headerConfig += [
             'csrf' => csrf_token(),
             'userId' => (string) auth()->id(),
+            'webPush' => [
+                'key' => config('services.webpush.public_key'),
+                'csrf' => csrf_token(),
+                'subscribeUrl' => route('dashboard.push.subscribe', [], false),
+            ],
             'routes' => [
             'dashboard.notifications.menu' => route('dashboard.notifications.menu'),
             'dashboard.notifications.adminInviteResponse' => route('dashboard.notifications.adminInviteResponse'),
@@ -616,3 +621,8 @@
 @endphp
 <script type="application/json" id="atorit-header-config">@json($headerConfig)</script>
 @include('frontend.layouts.script-asset', ['scriptAsset' => 'header-behavior'])
+
+@auth
+<script src="{{ asset('assets/js/web-push.js') }}?v={{ md5_file(public_path('assets/js/web-push.js')) }}" defer></script>
+<script src="{{ asset('assets/js/chat-alerts.js') }}?v={{ md5_file(public_path('assets/js/chat-alerts.js')) }}" defer></script>
+@endauth
