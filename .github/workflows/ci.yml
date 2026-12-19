@@ -286,6 +286,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
@@ -315,6 +316,25 @@ jobs:
             smoke) bash tests/e2e/run.sh --project=pages --grep @smoke ;;
             *) exit 2 ;;
           esac
+      - name: Firefox diagnostic (nightly, manual full, or diagnostic changes)
+        if: ${{ !cancelled() && (needs.plan.outputs.browser == 'full' || github.event_name == 'pull_request') }}
+        env:
+          IMPACT_RUN_DIR: ${{ github.workspace }}/build/ci/firefox
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$BROWSER_LEVEL" != full ]; then
+            if git diff --quiet "$PR_BASE_SHA"...HEAD -- tests/e2e/firefox-diagnostic.spec.ts tests/e2e/firefox.config.ts; then exit 0; fi
+          fi
+          export ATORIT_NPM_CACHE_DIR="$HOME/.npm"
+          bash tests/e2e/run.sh --config=firefox.config.ts
+      - name: Upload Firefox diagnostic reports
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: firefox-diagnostic
+          path: build/ci/firefox/
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Upload browser reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
