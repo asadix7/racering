@@ -44,13 +44,17 @@ class TeamService
                 throw ValidationException::withMessages(['game' => 'Teams are unavailable for this game.']);
             }
 
-            // Count original creations, not current ownership. Use current reads
-            // under the locks, including when called inside another transaction.
-            $created = Team::query()->where('creator_id', $actor->getKey())
-                ->where('game_id', $game->getKey())->lockForUpdate()
-                ->limit($limits['max_teams_created'])->get(['id'])->count();
+            // Check the quota-th original creation using a locking current read.
+            // Unlike an aggregate or snapshot read, this also sees committed
+            // creations when called inside an existing transaction.
+            $quotaReached = Team::query()->where('creator_id', $actor->getKey())
+                ->where('game_id', $game->getKey())
+                ->orderBy('id')
+                ->offset($limits['max_teams_created'] - 1)
+                ->lockForUpdate()
+                ->first(['id']) !== null;
 
-            if ($created >= $limits['max_teams_created']) {
+            if ($quotaReached) {
                 throw ValidationException::withMessages(['game' => 'Team creation limit reached.']);
             }
 
