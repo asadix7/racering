@@ -23,10 +23,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: Resolve dependencies only if the reviewed lock is not yet committed
-        working-directory: experiments/modern-ui
-        run: test -f package-lock.json || npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Install from generated experimental lock
+      - name: Install from committed reviewed lock
         working-directory: experiments/modern-ui
         run: npm ci --no-audit --no-fund
       - name: Build and check isolated output
