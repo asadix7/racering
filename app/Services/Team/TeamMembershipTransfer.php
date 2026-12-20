@@ -51,6 +51,7 @@ class TeamMembershipTransfer
         } catch (\Throwable $exception) {
             DB::table('team_membership_transfers')->where('id', $id)->where('status', 'sending')
                 ->update(['status' => 'send_failed', 'code_digest' => null, 'updated_at' => now()]);
+            app(TeamRealtime::class)->usersChanged([(int) $member->id]);
             // Do not expose provider errors containing phone numbers or codes.
             $this->fail('Transfer code could not be sent.');
         }
@@ -58,6 +59,8 @@ class TeamMembershipTransfer
             ->where('expires_at', '>', now())->update(['status' => 'pending', 'updated_at' => now()]) !== 1) {
             $this->fail('Transfer challenge is no longer available.');
         }
+
+        app(TeamRealtime::class)->usersChanged([(int) $member->id]);
 
         return $id;
     }
@@ -76,6 +79,8 @@ class TeamMembershipTransfer
                 || (int) $row->target_team_id !== (int) $target->id || $row->status !== 'pending') {
                 return 'Transfer challenge is no longer available.';
             }
+            // Only the participant sees private challenge updates; a rollback drops the hint.
+            app(TeamRealtime::class)->usersChanged([(int) $member->id]);
             if (CarbonImmutable::parse($row->expires_at)->lte(now())) {
                 $this->finish($transferId, 'expired');
 
@@ -116,6 +121,7 @@ class TeamMembershipTransfer
                 ]);
             }
             $this->finish($transferId, 'completed');
+            app(TeamRealtime::class)->teamChanged($target);
 
             return null;
         });

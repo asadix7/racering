@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Events\TeamDashboardUpdated;
+use Illuminate\Support\Facades\Event;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamMembershipService;
@@ -136,5 +138,53 @@ class TeamMembershipTransferTest extends TestCase
         } catch (ValidationException $exception) {
             $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
         }
+    }
+
+    public function test_realtime_transfer_is_private_until_membership_changes(): void
+    {
+        [$member, $source, $target] = $this->fixture();
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $target->members()->attach($other->id, ['game_id' => $target->game_id]);
+        Event::fake([TeamDashboardUpdated::class]);
+        $service = app(TeamMembershipTransfer::class);
+        $id = $service->issue($member, $source, $target);
+        $this->assertRefreshAudience([$member->id]);
+
+        Event::fake([TeamDashboardUpdated::class]);
+        try {
+            $service->confirm($member, $id, '000000');
+            $this->fail('Invalid code accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertRefreshAudience([$member->id]);
+        }
+
+        Event::fake([TeamDashboardUpdated::class]);
+        $service->confirm($member, $id, $this->code);
+        $this->assertRefreshAudience([$member->id, $source->owner_id, $other->id]);
+    }
+
+    public function test_rolled_back_transfer_does_not_publish_refresh(): void
+    {
+        [$member, $source, $target] = $this->fixture();
+        $service = app(TeamMembershipTransfer::class);
+        $id = $service->issue($member, $source, $target);
+        app(TeamRosterLocks::class)->acquire($member, $source, 'official:realtime');
+        Event::fake([TeamDashboardUpdated::class]);
+        try {
+            $service->confirm($member, $id, $this->code);
+            $this->fail('Roster lock bypassed.');
+        } catch (ValidationException $exception) {
+            Event::assertNotDispatched(TeamDashboardUpdated::class);
+        }
+    }
+
+    private function assertRefreshAudience(array $ids): void
+    {
+        $actual = Event::dispatched(TeamDashboardUpdated::class)
+            ->flatMap(fn ($args) => array_map(fn ($channel) => $channel->name, $args[0]->broadcastOn()))
+            ->unique()->sort()->values()->all();
+        $expected = array_map(fn ($id) => 'private-App.Models.User.'.$id, $ids);
+        sort($expected);
+        $this->assertSame($expected, $actual);
     }
 }

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Game;
+use App\Events\TeamDashboardUpdated;
+use Illuminate\Support\Facades\Event;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamMembershipExpiry;
@@ -70,5 +72,35 @@ class TeamMembershipExpiryTest extends TestCase
             $this->assertDatabaseCount('team_memberships', 0);
         }
         $this->assertSame(['requests' => 1, 'offers' => 0], app(TeamMembershipExpiry::class)->run());
+    }
+
+    public function test_expiry_refreshes_only_affected_users_and_is_idempotent(): void
+    {
+        $game = Game::factory()->teamsEnabled()->create();
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($game)->for($owner, 'owner')->create();
+        $team->members()->attach($other->id, ['game_id' => $game->id]);
+        $request = app(TeamMembershipService::class)->invite($owner, $member, $team);
+        $offer = app(TeamService::class)->offerCreation($owner, $member, $game, ['name' => 'Pending']);
+        DB::table('team_membership_requests')->where('id', $request)->update(['expires_at' => now()->subSecond()]);
+        DB::table('team_creation_offers')->where('id', $offer)->update(['expires_at' => now()->subSecond()]);
+        Event::fake([TeamDashboardUpdated::class]);
+        $this->assertSame(['requests' => 1, 'offers' => 1], app(TeamMembershipExpiry::class)->run());
+        $this->assertRefreshAudience([$owner->id, $member->id]);
+        Event::fake([TeamDashboardUpdated::class]);
+        $this->assertSame(['requests' => 0, 'offers' => 0], app(TeamMembershipExpiry::class)->run());
+        Event::assertNotDispatched(TeamDashboardUpdated::class);
+    }
+
+    private function assertRefreshAudience(array $ids): void
+    {
+        $actual = Event::dispatched(TeamDashboardUpdated::class)
+            ->flatMap(fn ($args) => array_map(fn ($channel) => $channel->name, $args[0]->broadcastOn()))
+            ->unique()->sort()->values()->all();
+        $expected = array_map(fn ($id) => 'private-App.Models.User.'.$id, $ids);
+        sort($expected);
+        $this->assertSame($expected, $actual);
     }
 }

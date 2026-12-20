@@ -78,6 +78,15 @@ class TeamLifecycle
                         'details' => json_encode(['reason' => 'team_'.$next], JSON_THROW_ON_ERROR), 'created_at' => now(),
                     ]);
                 }
+                $membershipChallenges = DB::table('team_membership_transfers')->where(function ($query) use ($team) {
+                    $query->where('source_team_id', $team->id)->orWhere('target_team_id', $team->id);
+                })->whereIn('status', ['sending', 'pending'])->lockForUpdate()->pluck('user_id')->all();
+                app(TeamRealtime::class)->usersChanged($membershipChallenges);
+                $ownershipChallenges = DB::table('team_ownership_transfers')->where('team_id', $team->id)
+                    ->whereIn('status', ['sending', 'pending'])->lockForUpdate()->get(['owner_id', 'recipient_id']);
+                foreach ($ownershipChallenges as $challenge) {
+                    app(TeamRealtime::class)->usersChanged([(int) $challenge->owner_id, (int) $challenge->recipient_id]);
+                }
                 DB::table('team_membership_transfers')->where(function ($query) use ($team) {
                     $query->where('source_team_id', $team->id)->orWhere('target_team_id', $team->id);
                 })->whereIn('status', ['sending', 'pending'])->update([

@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Events\TeamDashboardUpdated;
+use Illuminate\Support\Facades\Event;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamCaptainService;
@@ -196,5 +198,46 @@ class TeamOwnershipTransferTest extends TestCase
         $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'status' => 'expired', 'owner_code_digest' => null, 'recipient_code_digest' => null]);
         $this->assertSame(0, app(TeamMembershipExpiry::class)->expireOwnershipTransfers());
         $this->assertEquals($owner->id, $team->fresh()->owner_id);
+    }
+
+    public function test_ownership_realtime_targets_participants_then_members(): void
+    {
+        [$owner, $recipient, $team] = $this->fixture();
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $team->members()->attach($other->id, ['game_id' => $team->game_id]);
+        $team->members()->detach($owner->id);
+        Event::fake([TeamDashboardUpdated::class]);
+        $service = app(TeamOwnershipTransfer::class);
+        $id = $service->issue($owner, $recipient, $team);
+        $this->assertRefreshAudience([$owner->id, $recipient->id]);
+        Event::fake([TeamDashboardUpdated::class]);
+        $service->confirm($owner, $id, $this->codes['owner']);
+        $this->assertRefreshAudience([$owner->id, $recipient->id]);
+        Event::fake([TeamDashboardUpdated::class]);
+        $service->confirm($recipient, $id, $this->codes['recipient']);
+        $this->assertRefreshAudience([$owner->id, $recipient->id, $other->id]);
+    }
+
+    public function test_ownership_expiry_notifies_only_participants_once(): void
+    {
+        [$owner, $recipient, $team] = $this->fixture();
+        $id = app(TeamOwnershipTransfer::class)->issue($owner, $recipient, $team);
+        DB::table('team_ownership_transfers')->where('id', $id)->update(['expires_at' => now()->subSecond()]);
+        Event::fake([TeamDashboardUpdated::class]);
+        $this->assertSame(1, app(TeamMembershipExpiry::class)->expireOwnershipTransfers());
+        $this->assertRefreshAudience([$owner->id, $recipient->id]);
+        Event::fake([TeamDashboardUpdated::class]);
+        $this->assertSame(0, app(TeamMembershipExpiry::class)->expireOwnershipTransfers());
+        Event::assertNotDispatched(TeamDashboardUpdated::class);
+    }
+
+    private function assertRefreshAudience(array $ids): void
+    {
+        $actual = Event::dispatched(TeamDashboardUpdated::class)
+            ->flatMap(fn ($args) => array_map(fn ($channel) => $channel->name, $args[0]->broadcastOn()))
+            ->unique()->sort()->values()->all();
+        $expected = array_map(fn ($id) => 'private-App.Models.User.'.$id, $ids);
+        sort($expected);
+        $this->assertSame($expected, $actual);
     }
 }
