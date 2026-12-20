@@ -54,7 +54,10 @@ class PublicTeamController extends Controller
             ->orderBy('m.id')->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority'], 'members_page');
         $owner = DB::table('users')->where('id', $team->owner_id)->whereNull('deleted_at')->where('inactive', 0)->value('username');
 
-        return response()->view('modern.teams.public.show', compact('team', 'members', 'owner'))
+        $posts = DB::table('team_posts')->where('team_id', $team->id)->whereNull('removed_at')
+            ->orderByDesc('id')->paginate(20, ['body', 'created_at'], 'posts_page')->withQueryString();
+
+        return response()->view('modern.teams.public.show', compact('team', 'members', 'owner', 'posts'))
             ->header('Cache-Control', 'private, no-store');
     }
 }

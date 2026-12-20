@@ -39,7 +39,12 @@ class TeamIdentityMigrationTest extends TestCase
 
         $lifecycle = require database_path('migrations/2026_12_20_000014_add_team_lifecycle.php');
 
+        $content = require database_path('migrations/2026_12_20_235900_create_team_posts_and_publication_grants.php');
+
         try {
+            $content->down();
+            $this->assertFalse(Schema::hasTable('team_posts'));
+            $this->assertFalse(Schema::hasColumn('team_memberships', 'may_publish'));
             $lifecycle->down();
             $this->assertTrue(Schema::hasIndex('teams', 'teams_game_id_foreign'));
             $this->assertFalse(Schema::hasColumn('teams', 'lifecycle_status'));
@@ -68,6 +73,9 @@ class TeamIdentityMigrationTest extends TestCase
             $consent->up();
             $ownership->up();
             $lifecycle->up();
+            $content->up();
+            $this->assertTrue(Schema::hasTable('team_posts'));
+            $this->assertTrue(Schema::hasColumn('team_memberships', 'may_publish'));
             $this->assertTrue(Schema::hasIndex('teams', 'teams_game_lifecycle_index'));
             $this->assertFalse(Schema::hasIndex('teams', 'teams_game_id_foreign'));
             $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id', 'creator_id']));
@@ -106,6 +114,9 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasTable('team_lifecycle_revisions')) {
                 $lifecycle->up();
+            }
+            if (!Schema::hasColumn('team_memberships', 'may_publish') && !Schema::hasTable('team_posts')) {
+                $content->up();
             }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {

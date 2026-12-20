@@ -39,6 +39,9 @@
         @can('transferOwnership', $team)
             <a href="{{ route('dashboard.teams.ownership.index', ['team' => $team->public_id]) }}" class="tw:block tw:py-2 tw:text-indigo-700">انتقال مالکیت این تیم</a>
         @endcan
+        @if ($team->isActive())
+            <a href="{{ route('dashboard.teams.content.index', ['team' => $team->public_id]) }}" class="tw:block tw:py-2 tw:text-indigo-700">محتوای تیم</a>
+        @endif
         <h3 class="tw:mt-4 tw:font-semibold">اعضای فعلی</h3>
         <ul class="tw:divide-y tw:divide-slate-100">
             @foreach ($members as $member)

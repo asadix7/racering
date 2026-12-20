@@ -765,6 +765,46 @@
             "uri": "teams/{publicId}"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.index",
+            "uri": "dashboard/teams/content"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@publish",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.publish",
+            "uri": "dashboard/teams/content/publish"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@remove",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.remove",
+            "uri": "dashboard/teams/content/remove"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@grant",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.grant",
+            "uri": "dashboard/teams/content/grant"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [

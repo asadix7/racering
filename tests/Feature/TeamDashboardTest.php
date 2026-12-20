@@ -366,4 +366,27 @@ class TeamDashboardTest extends TestCase
         $active->game()->update(['teams_enabled' => false]);
         $this->get(route('teams.public.show', $active->public_id))->assertNotFound();
     }
+
+    public function test_content_permissions_revocation_and_history(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach([$owner->id, $member->id], ['game_id' => $team->game_id]);
+        config(['teams.public_enabled' => true]);
+        $payload = ['team' => $team->public_id];
+        $this->actingAs($member)->postJson(route('dashboard.teams.content.publish'), $payload + ['body' => 'Denied'])->assertForbidden();
+        $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 1])->assertRedirect();
+        $this->actingAs($member)->post(route('dashboard.teams.content.publish'), $payload + ['body' => '<script>Team history</script>'])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_posts')->where('team_id', $team->id)->value('id');
+        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertSee('Team history')->assertDontSee('<script>Team history</script>', false);
+        $this->postJson(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertForbidden();
+        $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 0])->assertRedirect();
+        $this->actingAs($member)->postJson(route('dashboard.teams.content.publish'), $payload + ['body' => 'Denied again'])->assertForbidden();
+        app(\App\Services\Team\TeamMembershipDeparture::class)->leave($member, $team);
+        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertSee('Team history');
+        $this->actingAs($owner)->post(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertRedirect();
+        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertDontSee('Team history');
+        $this->assertDatabaseHas('team_posts', ['id' => $id, 'author_id' => $member->id, 'removed_by' => $owner->id]);
+    }
 }

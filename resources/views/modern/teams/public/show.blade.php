@@ -8,7 +8,7 @@
                 <p>مالک: {{ $owner }}</p>
             @endif
             <p class="tw:my-3 tw:whitespace-pre-wrap">{{ $team->description }}</p>
-            <p class="tw:text-sm">نوع عضویت: {{ ['open' => 'آزاد', 'approval' => 'با تأیید', 'invite_only' => 'دعوتی'][$team->membership_mode] ?? 'دعوتی' }}</p>
+            <p class="tw:text-sm">نوع عضویت: {{ ['open' => 'آزاد', 'approval' => 'با تأیید', 'invite' => 'دعوتی'][$team->membership_mode] ?? 'دعوتی' }}</p>
             @auth
                 @if (config('teams.dashboard_enabled'))
                     @can('accessDashboard', \App\Models\Team::class)
@@ -40,6 +40,17 @@
                 @endforelse
             </ul>
             {{ $members->links('modern.teams.pagination') }}
+        </section>
+        <section class="tw:mt-4 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-5">
+            <h2 class="tw:font-bold">محتوای تیم</h2>
+            @forelse ($posts as $post)
+                <article class="tw:border-t tw:border-slate-100 tw:py-3">
+                    <p class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
+                </article>
+            @empty
+                <p>هنوز محتوایی منتشر نشده است.</p>
+            @endforelse
+            {{ $posts->links('modern.teams.pagination') }}
         </section>
     </main>
 </x-modern.layout>
