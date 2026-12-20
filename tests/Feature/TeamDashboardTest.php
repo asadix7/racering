@@ -24,8 +24,13 @@ class TeamDashboardTest extends TestCase
         $this->originalPublic = public_path();
         $this->temporaryPublic = sys_get_temp_dir().'/atorit-dashboard-'.Str::uuid();
         File::ensureDirectoryExists($this->temporaryPublic.'/build-modern');
-        // Preserve existing assets for real error pages without copying the legacy tree.
-        symlink($this->originalPublic.'/assets', $this->temporaryPublic.'/assets');
+        // Preserve the entire existing public surface for real error pages.
+        // Only the modern build is replaced by an isolated fixture.
+        foreach (File::glob($this->originalPublic.'/*') as $entry) {
+            if (basename($entry) !== 'build-modern') {
+                symlink($entry, $this->temporaryPublic.'/'.basename($entry));
+            }
+        }
         app()->usePublicPath($this->temporaryPublic);
         File::put($this->temporaryPublic.'/build-modern/manifest.json', json_encode([
             'src/app.js' => ['file' => 'assets/app-test.js', 'src' => 'src/app.js', 'isEntry' => true, 'css' => ['assets/app-test.css']],
@@ -36,8 +41,12 @@ class TeamDashboardTest extends TestCase
     protected function tearDown(): void
     {
         app()->usePublicPath($this->originalPublic);
-        // Unlink explicitly: never recurse into the original public assets.
-        unlink($this->temporaryPublic.'/assets');
+        // Unlink explicitly: never recurse into the original public tree.
+        foreach (File::glob($this->temporaryPublic.'/*') as $entry) {
+            if (is_link($entry)) {
+                unlink($entry);
+            }
+        }
         File::deleteDirectory($this->temporaryPublic);
         parent::tearDown();
     }
