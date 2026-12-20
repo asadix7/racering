@@ -188,4 +188,57 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($owner)->post(route('dashboard.teams.membership.kick'), ['team' => $team->public_id, 'member_id' => $member->id])->assertRedirect();
         $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
     }
+
+    public function test_dashboard_membership_mode_and_request_use_domain_rules(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_age' => '', 'min_rank' => ''],
+        ])->assertRedirect();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'membership_mode' => 'approval']);
+        $this->actingAs($member)->post(route('dashboard.teams.membership.join'), ['team' => $team->public_id])->assertRedirect();
+        $this->assertDatabaseHas('team_membership_requests', ['team_id' => $team->id, 'user_id' => $member->id, 'kind' => 'request', 'status' => 'pending']);
+        $this->post(route('dashboard.teams.membership.configure'), ['team' => $team->public_id, 'mode' => 'open', 'conditions' => []])->assertForbidden();
+    }
+
+    public function test_dashboard_creation_offer_requires_first_member_consent(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $game = \App\Models\Game::query()->findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $this->actingAs($owner)->post(route('dashboard.teams.store'), [
+            'game_id' => $game->id, 'name' => 'Consent team', 'first_member_username' => $member->username,
+        ])->assertRedirect();
+        $this->assertDatabaseMissing('teams', ['name' => 'Consent team']);
+        $id = \Illuminate\Support\Facades\DB::table('team_creation_offers')->where('member_id', $member->id)->value('id');
+        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertNotFound();
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Consent team');
+        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertRedirect();
+        $team = Team::query()->where('name', 'Consent team')->firstOrFail();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
+    }
+
+    public function test_membership_selectors_use_canonical_labels_and_preserve_conditions(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        \App\Models\Options::updateOrCreate(['key' => 'levels'], ['value' => json_encode(['سطح پیشرفته' => 20, 'سطح ابتدایی' => 0])]);
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval',
+            'conditions' => ['min_level' => 1, 'country_id' => Seeded::COUNTRY_ID, 'province_id' => Seeded::PROVINCE_ID, 'gender' => 1],
+        ])->assertRedirect();
+        $this->get(route('dashboard.teams.membership.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee('سطح ابتدایی')->assertSee('سطح پیشرفته')->assertSee('ایران')->assertSee('تهران')->assertSee('آقا')->assertSee('خانم');
+        // MySQL JSON objects do not preserve application key ordering.
+        $conditions = json_decode($team->fresh()->membership_conditions, true, 512, JSON_THROW_ON_ERROR);
+        ksort($conditions);
+        $this->assertSame(['country_id' => 1, 'gender' => 1, 'min_level' => 1, 'province_id' => 1], $conditions);
+        $this->postJson(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_level' => 3],
+        ])->assertUnprocessable();
+    }
 }

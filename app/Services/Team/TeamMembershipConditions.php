@@ -117,6 +117,22 @@ class TeamMembershipConditions
     /** Ascending, distinct thresholds from the existing site level configuration. */
     private function thresholds(): array
     {
+        return array_values($this->namedThresholds());
+    }
+
+    /** Same ordered source for validation and UI; no duplicate level mapping. */
+    public function levelChoices(): array
+    {
+        $choices = [];
+        foreach ($this->namedThresholds() as $name => $threshold) {
+            $choices[] = ['ordinal' => count($choices) + 1, 'name' => (string) $name, 'threshold' => $threshold];
+        }
+
+        return $choices;
+    }
+
+    private function namedThresholds(): array
+    {
         $query = Options::query()->where('key', 'levels');
         if (DB::transactionLevel() > 0) {
             $query->lockForUpdate();
@@ -127,16 +143,16 @@ class TeamMembershipConditions
             $this->fail('Membership level configuration is unavailable.');
         }
         $thresholds = [];
-        foreach ($levels as $threshold) {
+        foreach ($levels as $name => $threshold) {
             if (filter_var($threshold, FILTER_VALIDATE_INT) === false || (int) $threshold < 0) {
                 $this->fail('Invalid membership level configuration.');
             }
-            $thresholds[] = (int) $threshold;
+            $thresholds[$name] = (int) $threshold;
         }
         if (count(array_unique($thresholds)) !== count($thresholds)) {
             $this->fail('Membership level thresholds must be distinct.');
         }
-        sort($thresholds, SORT_NUMERIC);
+        asort($thresholds, SORT_NUMERIC);
 
         return $thresholds;
     }

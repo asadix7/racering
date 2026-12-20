@@ -41,10 +41,19 @@ class TeamWriteController extends Controller
         Gate::authorize('create', Team::class);
         $data = $request->validate([
             'game_id' => ['required', 'integer', 'exists:games,id'],
+            'first_member_username' => ['nullable', 'string', 'max:255'],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
         ]);
         $game = Game::query()->findOrFail($data['game_id']);
+        if (!empty($data['first_member_username'])) {
+            $member = User::query()->where('username', $data['first_member_username'])->firstOrFail();
+            $service->offerCreation($actor, $member, $game, [
+                'name' => $data['name'], 'description' => $data['description'] ?? null,
+            ]);
+
+            return redirect()->route('dashboard.teams.membership.index')->with('team_notice', 'پیشنهاد ایجاد تیم برای عضو اول ارسال شد.');
+        }
         $team = $service->create($actor, $game, [
             'name' => $data['name'], 'description' => $data['description'] ?? null,
         ]);
