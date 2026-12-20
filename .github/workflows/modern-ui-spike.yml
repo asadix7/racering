@@ -2,6 +2,7 @@ name: Modern UI / isolated feasibility spike
 on:
   pull_request:
     branches:
+      - main
       - 'feature/trello-1-teams-phase-*'
     paths:
       - 'experiments/modern-ui/**'

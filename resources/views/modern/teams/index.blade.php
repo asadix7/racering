@@ -7,6 +7,9 @@
             </div>
             <a class="tw:text-indigo-700" href="{{ route('dashboard') }}">بازگشت به داشبورد</a>
         </header>
+        @if (session('team_notice'))
+            <p role="status" class="tw:mb-4 tw:rounded-lg tw:bg-emerald-50 tw:p-3">{{ session('team_notice') }}</p>
+        @endif
         <div data-team-live data-user-id="{{ $user->id }}" data-index-url="{{ route('dashboard.teams.index') }}">
             <div class="tw:mb-4 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
                 <span data-team-status role="status" class="tw:text-sm tw:text-slate-600">در حال بررسی اتصال</span>

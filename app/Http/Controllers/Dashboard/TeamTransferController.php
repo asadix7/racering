@@ -35,6 +35,9 @@ class TeamTransferController extends Controller
                 ->where('status', 'transfer_ready')->where('expires_at', '>', now())->first();
             abort_unless($row instanceof \stdClass, 404);
             $query->where('id', $row->team_id);
+            if ($publicId !== null) {
+                $query->where('public_id', $publicId);
+            }
         } else {
             abort_unless($publicId !== null && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $publicId), 404);
             $query->where('public_id', $publicId)->where('membership_mode', 'open');
@@ -53,7 +56,7 @@ class TeamTransferController extends Controller
         return Team::query()->findOrFail($id);
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request): Response|RedirectResponse
     {
         $actor = $this->actor($request);
         $target = null;
@@ -63,7 +66,11 @@ class TeamTransferController extends Controller
         if (isset($data['target']) || isset($data['consent'])) {
             $consent = isset($data['consent']) ? (int) $data['consent'] : null;
             $target = $this->destination($actor, $data['target'] ?? null, $consent);
-            $source = $this->source($actor, $target);
+            try {
+                $source = $this->source($actor, $target);
+            } catch (ValidationException $exception) {
+                return redirect()->route('dashboard.teams.transfer.index')->withErrors($exception->errors());
+            }
         }
         $pending = DB::table('team_membership_transfers as tr')
             ->join('teams as s', 's.id', '=', 'tr.source_team_id')->join('teams as t', 't.id', '=', 'tr.target_team_id')
