@@ -303,4 +303,39 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseHas('team_memberships', ['team_id' => $target->id, 'user_id' => $member->id]);
         $this->assertDatabaseHas('team_membership_transfers', ['id' => $id, 'status' => 'completed', 'code_digest' => null]);
     }
+
+    public function test_dashboard_ownership_requires_two_private_confirmations(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $recipient = User::findOrFail(Seeded::MEMBER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        \Illuminate\Support\Facades\DB::table('users')->whereIn('id', [$owner->id, $recipient->id])->update(['phone_verified_at' => now()]);
+        $owner->refresh();
+        $recipient->refresh();
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private ownership transfer']);
+        $team->members()->attach([$owner->id, $recipient->id], ['game_id' => $team->game_id]);
+        $codes = [];
+        $this->mock(\App\Services\Team\TeamOwnershipSms::class, function ($mock) use (&$codes) {
+            $mock->shouldReceive('send')->twice()->andReturnUsing(function ($phone, $code, $side) use (&$codes) {
+                $codes[$side] = $code;
+            });
+        });
+        $this->actingAs($owner)->get(route('dashboard.teams.ownership.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee($recipient->username);
+        $payload = ['team' => $team->public_id, 'recipient_id' => $recipient->id];
+        $this->postJson(route('dashboard.teams.ownership.issue'), $payload)->assertUnprocessable();
+        $this->post(route('dashboard.teams.ownership.issue'), $payload + ['acknowledge' => 1])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_ownership_transfers')->where('team_id', $team->id)->value('id');
+        $this->actingAs($outsider)->get(route('dashboard.teams.ownership.index'))->assertOk()->assertDontSee('Private ownership transfer');
+        $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])->assertNotFound();
+        $this->actingAs($owner)->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])->assertRedirect();
+        $this->assertEquals($owner->id, $team->fresh()->owner_id);
+        $this->actingAs($recipient)->get(route('dashboard.teams.ownership.index'))->assertOk()->assertSee('Private ownership transfer');
+        $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])
+            ->assertRedirect()->assertSessionHasErrors('ownership')->assertSessionMissing('_old_input.code');
+        $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['recipient']])->assertRedirect();
+        $this->assertEquals($recipient->id, $team->fresh()->owner_id);
+        $this->assertEquals($owner->id, $team->fresh()->creator_id);
+        $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'status' => 'completed', 'owner_code_digest' => null, 'recipient_code_digest' => null]);
+    }
 }

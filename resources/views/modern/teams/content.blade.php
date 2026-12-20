@@ -1,3 +1,4 @@
+<a href="{{ route('dashboard.teams.ownership.index') }}" class="tw:mb-4 tw:mr-2 tw:inline-block tw:rounded-lg tw:border tw:border-slate-300 tw:px-4 tw:py-2">پیگیری انتقال مالکیت</a>
 <a href="{{ route('dashboard.teams.membership.index') }}" class="tw:mb-4 tw:mr-2 tw:inline-block tw:rounded-lg tw:border tw:border-slate-300 tw:px-4 tw:py-2">دعوت‌ها و عضویت</a>
 @can('create', \App\Models\Team::class)
     <a href="{{ route('dashboard.teams.create') }}" class="tw:mb-4 tw:inline-block tw:rounded-lg tw:bg-indigo-700 tw:px-4 tw:py-2 tw:text-white">ایجاد تیم</a>
@@ -31,6 +32,9 @@
         <a href="{{ route('dashboard.teams.membership.index', ['team' => $team->public_id]) }}" class="tw:block tw:py-2 tw:text-indigo-700">مدیریت عضویت این تیم</a>
         @can('manageCaptains', $team)
             <a href="{{ route('dashboard.teams.captains.index', ['team' => $team->public_id]) }}" class="tw:block tw:py-2 tw:text-indigo-700">مدیریت کاپیتان‌ها</a>
+        @endcan
+        @can('transferOwnership', $team)
+            <a href="{{ route('dashboard.teams.ownership.index', ['team' => $team->public_id]) }}" class="tw:block tw:py-2 tw:text-indigo-700">انتقال مالکیت این تیم</a>
         @endcan
         <h3 class="tw:mt-4 tw:font-semibold">اعضای فعلی</h3>
         <ul class="tw:divide-y tw:divide-slate-100">
