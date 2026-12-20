@@ -4,6 +4,10 @@
             <x-modern.ui.button variant="secondary" :href="route('admin.home')">مدیریت سایت</x-modern.ui.button>
             <x-modern.ui.button :href="route('admin.teams.settings')">تنظیمات تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
+        <dl class="ui-metric-grid" aria-label="خلاصه نتایج">
+            <div class="ui-metric"><dt>تیم‌های مطابق فیلتر</dt><dd>{{ $teams->total() }}</dd></div>
+            <div class="ui-metric"><dt>بازی‌های قابل انتخاب</dt><dd>{{ $games->count() }}</dd></div>
+        </dl>
         <x-modern.ui.card class="tw:mb-4">
             <form method="GET" action="{{ route('admin.teams.index') }}" class="ui-admin-filters" role="search" aria-label="فیلتر تیم‌ها">
                 <x-modern.forms.input name="q" label="نام یا شناسه عمومی" :value="$search" maxlength="100" type="search" dir="auto" />
