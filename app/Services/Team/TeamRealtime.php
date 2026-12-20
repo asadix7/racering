@@ -14,7 +14,9 @@ class TeamRealtime
     {
         $members = DB::table('team_memberships')->where('team_id', $team->id);
         if ($managersOnly) {
-            $members->whereNotNull('captain_priority');
+            $members->whereNotNull('captain_priority')
+                ->whereBetween('captain_priority', [1, 3])
+                ->whereJsonContains('captain_permissions', \App\Enums\TeamCaptainPermission::ManageMembership->value);
         }
         $this->usersChanged(array_merge([(int) $team->owner_id], $extraUserIds, $members->pluck('user_id')->all()));
     }

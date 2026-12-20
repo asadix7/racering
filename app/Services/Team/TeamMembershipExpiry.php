@@ -2,6 +2,7 @@
 
 namespace App\Services\Team;
 
+use App\Models\Team;
 use Illuminate\Support\Facades\DB;
 
 class TeamMembershipExpiry
@@ -36,6 +37,12 @@ class TeamMembershipExpiry
                             'details' => json_encode(['source' => 'system', 'reason' => 'deadline'], JSON_THROW_ON_ERROR),
                             'created_at' => now(),
                         ]);
+                        $team = Team::find($row->team_id);
+                        if ($team) {
+                            app(TeamRealtime::class)->teamChanged($team, [(int) $row->user_id, (int) $row->actor_id], true);
+                        }
+                    } else {
+                        app(TeamRealtime::class)->usersChanged([(int) $row->owner_id, (int) $row->member_id]);
                     }
 
                     return true;
@@ -51,24 +58,37 @@ class TeamMembershipExpiry
 
     public function expireTransfers(int $limit = 500): int
     {
-        $cutoff = now();
-        $query = DB::table('team_membership_transfers')->whereIn('status', ['sending', 'pending'])
-            ->where('expires_at', '<=', $cutoff);
-        $ids = (clone $query)->orderBy('expires_at')->orderBy('id')->limit(max(1, min($limit, 1000)))->pluck('id');
-
-        return DB::table('team_membership_transfers')->whereIn('id', $ids)
-            ->whereIn('status', ['sending', 'pending'])->where('expires_at', '<=', $cutoff)
-            ->update(['status' => 'expired', 'code_digest' => null, 'updated_at' => now()]);
+        return $this->expireChallenges('team_membership_transfers', $limit, ['code_digest' => null], ['user_id']);
     }
+
     public function expireOwnershipTransfers(int $limit = 500): int
     {
+        return $this->expireChallenges('team_ownership_transfers', $limit, ['owner_code_digest' => null, 'recipient_code_digest' => null], ['owner_id', 'recipient_id']);
+    }
+
+    /** Only rows actually changed by this worker generate a refresh. */
+    private function expireChallenges(string $table, int $limit, array $clear, array $participants): int
+    {
         $cutoff = now();
-        $ids = DB::table('team_ownership_transfers')->whereIn('status', ['sending', 'pending'])
+        $ids = DB::table($table)->whereIn('status', ['sending', 'pending'])
             ->where('expires_at', '<=', $cutoff)->orderBy('expires_at')->orderBy('id')
             ->limit(max(1, min($limit, 1000)))->pluck('id');
+        $count = 0;
+        foreach ($ids as $id) {
+            $changed = DB::transaction(function () use ($table, $id, $cutoff, $clear, $participants): bool {
+                $row = DB::table($table)->where('id', $id)->whereIn('status', ['sending', 'pending'])
+                    ->where('expires_at', '<=', $cutoff)->lockForUpdate()->first();
+                if (!$row) {
+                    return false;
+                }
+                DB::table($table)->where('id', $id)->update(array_merge($clear, ['status' => 'expired', 'updated_at' => now()]));
+                app(TeamRealtime::class)->usersChanged(array_map(fn (string $column) => (int) $row->{$column}, $participants));
 
-        return DB::table('team_ownership_transfers')->whereIn('id', $ids)
-            ->whereIn('status', ['sending', 'pending'])->where('expires_at', '<=', $cutoff)
-            ->update(['status' => 'expired', 'owner_code_digest' => null, 'recipient_code_digest' => null, 'updated_at' => now()]);
+                return true;
+            }, 3);
+            $count += (int) $changed;
+        }
+
+        return $count;
     }
 }

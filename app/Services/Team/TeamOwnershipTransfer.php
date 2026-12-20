@@ -33,6 +33,11 @@ class TeamOwnershipTransfer
                     ->where('created_at', '>=', now()->subMinutes(15))->orderBy('id')->offset(2)->lockForUpdate()->first(['id'])) {
                 $this->fail('Too many ownership transfer requests.');
             }
+            $previous = DB::table('team_ownership_transfers')->where('team_id', $team->id)
+                ->whereIn('status', ['sending', 'pending'])->lockForUpdate()->get(['owner_id', 'recipient_id']);
+            foreach ($previous as $challenge) {
+                app(TeamRealtime::class)->usersChanged([(int) $challenge->owner_id, (int) $challenge->recipient_id]);
+            }
             DB::table('team_ownership_transfers')->where('team_id', $team->id)->whereIn('status', ['sending', 'pending'])
                 ->update(['status' => 'superseded', 'owner_code_digest' => null, 'recipient_code_digest' => null, 'updated_at' => now()]);
             $phones = ['owner' => (string) $owner->phone, 'recipient' => (string) $recipient->phone];
@@ -57,12 +62,15 @@ class TeamOwnershipTransfer
             DB::table('team_ownership_transfers')->where('id', $id)->where('status', 'sending')->update([
                 'status' => 'send_failed', 'owner_code_digest' => null, 'recipient_code_digest' => null, 'updated_at' => now(),
             ]);
+            app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $recipient->id]);
             $this->fail('Ownership codes could not be sent.');
         }
         if (DB::table('team_ownership_transfers')->where('id', $id)->where('status', 'sending')
             ->where('expires_at', '>', now())->update(['status' => 'pending', 'updated_at' => now()]) !== 1) {
             $this->fail('Ownership request is no longer available.');
         }
+
+        app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $recipient->id]);
 
         return $id;
     }
@@ -91,7 +99,9 @@ class TeamOwnershipTransfer
             if (!$row || $row->status !== 'pending') {
                 return 'Ownership request is no longer pending.';
             }
+            // Challenge state is private to the two participants.
             if (CarbonImmutable::parse($row->expires_at)->lte(now())) {
+                app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $recipient->id]);
                 $this->finish($id, 'expired');
 
                 return 'Ownership request expired.';
@@ -101,6 +111,7 @@ class TeamOwnershipTransfer
             if ($acting->trashed() || $acting->inactive || $acting->isFullyBlocked()) {
                 throw new AuthorizationException();
             }
+            app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $recipient->id]);
             if ($code === null) {
                 $this->finish($id, 'rejected');
 
@@ -141,6 +152,7 @@ class TeamOwnershipTransfer
             }
             $this->promote($owner, $recipient, $team, $membership, $id);
             $this->finish($id, 'completed');
+            app(TeamRealtime::class)->teamChanged($team, [(int) $owner->id]);
 
             return null;
         });
