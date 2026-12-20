@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Dashboard;
 use App\Enums\TeamCaptainPermission;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
+use App\Models\Country;
+use App\Models\Province;
+use Illuminate\Validation\ValidationException;
 use App\Models\User;
 use App\Services\Team\TeamMembershipDeparture;
 use App\Services\Team\TeamMembershipService;
@@ -68,7 +71,22 @@ class TeamMembershipController extends Controller
             ->where('r.expires_at', '>', now())->where('t.lifecycle_status', 'active')
             ->orderBy('r.id')->select('r.id', 't.name')->paginate(20, ['*'], 'consents_page')->withQueryString();
 
-        $conditions = $team ? app(TeamMembershipConditions::class)->decode($team->membership_conditions) : [];
+        $conditions = [];
+        $countries = collect();
+        $provinces = collect();
+        $levels = [];
+        $levelsUnavailable = false;
+        if ($team && Gate::allows('update', $team)) {
+            $conditionService = app(TeamMembershipConditions::class);
+            $conditions = $conditionService->decode($team->membership_conditions);
+            $countries = Country::query()->orderBy('name')->get(['id', 'name']);
+            $provinces = Province::query()->orderBy('name')->get(['id', 'name', 'country_id']);
+            try {
+                $levels = $conditionService->levelChoices();
+            } catch (ValidationException $exception) {
+                $levelsUnavailable = true;
+            }
+        }
         $creationOffers = DB::table('team_creation_offers as o')
             ->join('users as u', 'u.id', '=', 'o.owner_id')->join('games as g', 'g.id', '=', 'o.game_id')
             ->where('o.member_id', $actor->id)->where('o.status', 'pending')->where('o.expires_at', '>', now())
@@ -80,7 +98,7 @@ class TeamMembershipController extends Controller
             ->where('r.status', 'pending')->where('r.expires_at', '>', now())
             ->orderBy('r.id')->select('r.id', 't.name')->paginate(20, ['*'], 'outgoing_page')->withQueryString();
 
-        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing'))
+        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -147,7 +165,8 @@ class TeamMembershipController extends Controller
         ]);
         $team = $this->team($data['team']);
         Gate::authorize('update', $team);
-        $service->configure($actor, $team, $data['mode'], array_filter($data['conditions'], fn ($value) => $value !== null && $value !== ''));
+        $conditions = array_filter($data['conditions'], fn ($value) => $value !== null && $value !== '');
+        $service->configure($actor, $team, $data['mode'], $conditions);
 
         return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
     }

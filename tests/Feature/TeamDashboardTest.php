@@ -221,4 +221,22 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
         $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
     }
+
+    public function test_membership_selectors_use_canonical_labels_and_preserve_conditions(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        \App\Models\Options::updateOrCreate(['key' => 'levels'], ['value' => json_encode(['سطح پیشرفته' => 20, 'سطح ابتدایی' => 0])]);
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval',
+            'conditions' => ['min_level' => 1, 'country_id' => Seeded::COUNTRY_ID, 'province_id' => Seeded::PROVINCE_ID, 'gender' => 1],
+        ])->assertRedirect();
+        $this->get(route('dashboard.teams.membership.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee('سطح ابتدایی')->assertSee('سطح پیشرفته')->assertSee('ایران')->assertSee('تهران')->assertSee('آقا')->assertSee('خانم');
+        $this->assertSame(['country_id' => 1, 'gender' => 1, 'min_level' => 1, 'province_id' => 1],
+            json_decode($team->fresh()->membership_conditions, true));
+        $this->postJson(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_level' => 3],
+        ])->assertUnprocessable();
+    }
 }
