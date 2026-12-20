@@ -404,7 +404,23 @@ class TeamDashboardTest extends TestCase
         $this->get(route('admin.teams.show', $team->public_id))->assertOk()->assertSee('Review required');
         $this->post(route('admin.teams.lifecycle', $team->public_id), ['action' => 'restore', 'reason' => 'Review complete', 'acknowledge' => 1])->assertRedirect();
         $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
-        $this->actingAs($owner)->get(route('admin.teams.index'))->assertForbidden();
+        // The existing admin middleware redirects ordinary users home.
+        $this->actingAs($owner)->get(route('admin.teams.index'))->assertRedirect(route('home'));
+        $this->post(route('admin.teams.lifecycle', $team->public_id), [
+            'action' => 'suspend', 'reason' => 'Unauthorized change', 'acknowledge' => 1,
+        ])->assertRedirect(route('home'));
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
+        // Staff without route permission are rejected by the existing ACL.
+        $staff = User::findOrFail(Seeded::STAFF_NONE_ID);
+        $this->actingAs($staff)->get(route('admin.teams.index'))->assertRedirect(route('admin.home'));
+        $this->assertFalse(Gate::forUser($staff)->allows('manageSettings', Team::class));
+        // Even when the outer ACL admits staff, the independent team policy denies access.
+        $this->withoutMiddleware(\App\Http\Middleware\Privileges::class);
+        $this->get(route('admin.teams.index'))->assertForbidden();
+        $this->postJson(route('admin.teams.lifecycle', $team->public_id), [
+            'action' => 'suspend', 'reason' => 'Unauthorized staff change', 'acknowledge' => 1,
+        ])->assertForbidden();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
         $this->assertFalse(Gate::forUser($owner)->allows('manageSettings', Team::class));
     }
 
