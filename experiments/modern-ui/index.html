@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Atorit modern UI spike</title>
+    <script type="module" src="./src/app.js"></script>
+</head>
+<body class="tw:bg-slate-950 tw:text-slate-100">
+    <main class="tw:mx-auto tw:max-w-xl tw:p-8" x-data="{ open: false }">
+        <h1 class="tw:text-2xl tw:font-bold">نمونه آزمایشی تیم‌ها</h1>
+        <p class="tw:my-4">این صفحه مستقل است و به اطلاعات واقعی کاربران دسترسی ندارد.</p>
+        <button type="button" class="tw:rounded-lg tw:bg-indigo-600 tw:px-4 tw:py-2 tw:text-white" @click="open = !open" :aria-expanded="open">نمایش جزئیات</button>
+        <p x-show="open" x-cloak class="tw:mt-4">آزمایش تعامل Alpine</p>
+    </main>
+</body>
+</html>

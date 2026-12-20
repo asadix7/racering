@@ -1,0 +1,40 @@
+name: Modern UI / isolated feasibility spike
+on:
+  pull_request:
+    branches:
+      - 'feature/trello-1-teams-phase-*'
+    paths:
+      - 'experiments/modern-ui/**'
+      - '.github/workflows/modern-ui-spike.yml'
+permissions:
+  contents: read
+jobs:
+  spike:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Resolve experimental dependencies
+        working-directory: experiments/modern-ui
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install from generated experimental lock
+        working-directory: experiments/modern-ui
+        run: npm ci --no-audit --no-fund
+      - name: Build and check isolated output
+        working-directory: experiments/modern-ui
+        run: npm run build && node check-build.mjs
+      - name: Audit experimental dependencies
+        working-directory: experiments/modern-ui
+        run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: modern-ui-spike
+          path: |
+            experiments/modern-ui/package-lock.json
+            experiments/modern-ui/dist/
+          retention-days: 7
