@@ -1,20 +1,56 @@
 <x-modern.layout title="مدیریت تیم‌ها">
-    <main class="tw:mx-auto tw:max-w-6xl tw:p-4 tw:sm:p-8">
-        <nav class="tw:flex tw:gap-4"><a href="{{ route('admin.home') }}">مدیریت سایت</a><a href="{{ route('admin.teams.settings') }}">تنظیمات تیم‌ها</a></nav>
-        <h1 class="tw:my-4 tw:text-2xl tw:font-bold">مدیریت تیم‌ها</h1>
-        <form method="GET" class="tw:mb-4 tw:flex tw:flex-wrap tw:gap-3">
-            <label>نام یا شناسه عمومی <input name="q" value="{{ $search }}" maxlength="100" class="tw:rounded-lg tw:border tw:p-2"></label>
-            <label>بازی <select name="game" class="tw:rounded-lg tw:border tw:p-2"><option value="">همه</option>@foreach ($games as $item)<option value="{{ $item->id }}" @selected($game === (string) $item->id)>{{ $item->faName ?: $item->name }}</option>@endforeach</select></label>
-            <label>وضعیت <select name="status" class="tw:rounded-lg tw:border tw:p-2"><option value="">همه</option>@foreach (['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل'] as $value=>$label)<option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>@endforeach</select></label>
-            <button class="tw:rounded-lg tw:bg-indigo-700 tw:px-4 tw:text-white">جستجو</button>
-        </form>
-        <div class="tw:overflow-x-auto tw:rounded-xl tw:bg-white tw:p-4">
-            <table class="tw:w-full tw:text-right"><thead><tr><th>تیم</th><th>بازی</th><th>مالک</th><th>اعضا</th><th>وضعیت</th></tr></thead><tbody>
-                @forelse ($teams as $team)
-                    <tr class="tw:border-t"><td class="tw:py-3"><a class="tw:text-indigo-700" href="{{ route('admin.teams.show', $team->public_id) }}">{{ $team->name }}</a></td><td>{{ $team->game?->faName ?: $team->game?->name }}</td><td>{{ $team->owner?->username }}</td><td>{{ $team->members_count }}</td><td>{{ ['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل'][$team->lifecycle_status] ?? $team->lifecycle_status }}</td></tr>
-                @empty<tr><td colspan="5" class="tw:py-4">تیمی یافت نشد.</td></tr>@endforelse
-            </tbody></table>
-        </div>
-        {{ $teams->links('modern.teams.pagination') }}
-    </main>
+    <x-modern.layouts.page size="wide">
+        <x-modern.layouts.page-header title="مدیریت تیم‌ها" description="بررسی تیم‌ها، وضعیت عضویت و تنظیمات">
+            <x-modern.ui.button variant="secondary" :href="route('admin.home')">مدیریت سایت</x-modern.ui.button>
+            <x-modern.ui.button :href="route('admin.teams.settings')">تنظیمات تیم‌ها</x-modern.ui.button>
+        </x-modern.layouts.page-header>
+        <x-modern.ui.card class="tw:mb-4">
+            <form method="GET" action="{{ route('admin.teams.index') }}" class="ui-admin-filters" role="search" aria-label="فیلتر تیم‌ها">
+                <x-modern.forms.input name="q" label="نام یا شناسه عمومی" :value="$search" maxlength="100" type="search" dir="auto" />
+                <x-modern.forms.select name="game" label="بازی">
+                    <option value="">همه بازی‌ها</option>
+                    @foreach ($games as $item)
+                        <option value="{{ $item->id }}" @selected($game === (string) $item->id)>{{ $item->faName ?: $item->name }}</option>
+                    @endforeach
+                </x-modern.forms.select>
+                <x-modern.forms.select name="status" label="وضعیت">
+                    <option value="">همه وضعیت‌ها</option>
+                    @foreach (['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده'] as $value=>$label)
+                        <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
+                    @endforeach
+                </x-modern.forms.select>
+                <div class="tw:flex tw:flex-wrap tw:gap-2">
+                    <x-modern.ui.button type="submit">جستجو</x-modern.ui.button>
+                    @if ($search !== '' || $game !== '' || $status !== '')
+                        <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">پاک‌کردن فیلترها</x-modern.ui.button>
+                    @endif
+                </div>
+            </form>
+        </x-modern.ui.card>
+        <x-modern.ui.section-heading title="فهرست تیم‌ها">
+            <x-modern.ui.badge>{{ $teams->total() }} نتیجه</x-modern.ui.badge>
+        </x-modern.ui.section-heading>
+        <x-modern.ui.card>
+            @if ($teams->isEmpty())
+                <x-modern.feedback.empty-state title="تیمی یافت نشد." description="فیلترهای جستجو را بررسی کنید.">
+                    <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">مشاهده همه تیم‌ها</x-modern.ui.button>
+                </x-modern.feedback.empty-state>
+            @else
+                <x-modern.ui.table label="فهرست مدیریتی تیم‌ها">
+                    <x-slot:head><tr><th scope="col">تیم</th><th scope="col">بازی</th><th scope="col">مالک</th><th scope="col">اعضا</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></x-slot:head>
+                    @foreach ($teams as $team)
+                        <tr>
+                            <th scope="row"><x-modern.ui.identity :name="$team->name" size="sm" /></th>
+                            <td>{{ $team->game?->faName ?: $team->game?->name }}</td>
+                            <td><bdi>{{ $team->owner?->username }}</bdi></td>
+                            <td>{{ $team->members_count }}</td>
+                            <td><x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" /></td>
+                            <td><x-modern.ui.button variant="secondary" :href="route('admin.teams.show', $team->public_id)" :aria-label="'بررسی تیم '.$team->name">بررسی</x-modern.ui.button></td>
+                        </tr>
+                    @endforeach
+                </x-modern.ui.table>
+                <x-modern.navigation.pagination :paginator="$teams" label="صفحه‌بندی تیم‌های مدیریتی" />
+            @endif
+        </x-modern.ui.card>
+    </x-modern.layouts.page>
 </x-modern.layout>

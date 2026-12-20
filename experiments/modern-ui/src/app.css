@@ -121,3 +121,24 @@
 .modern-shell .ui-filter-grid { display:grid; gap:1rem; align-items:end; }
 .modern-shell .ui-feed-item { border-block-start:1px solid var(--ui-border); padding-block:1rem; overflow-wrap:anywhere; }
 @media (min-width: 768px) { .modern-shell .ui-filter-grid { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; } }
+
+.modern-shell .ui-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.modern-shell .ui-table-scroll { width:100%; max-width:100%; overflow-x:auto; }
+.modern-shell .ui-table { border-collapse:collapse; width:100%; min-width:42rem; text-align:start; }
+.modern-shell .ui-table :is(th,td) { padding:.75rem; text-align:start; vertical-align:middle; border-block-end:1px solid var(--ui-border); overflow-wrap:anywhere; }
+.modern-shell .ui-table thead { background:var(--ui-canvas); }
+.modern-shell .ui-table thead th { font-size:.875rem; color:var(--ui-muted); }
+.modern-shell .ui-table tbody th { font-weight:600; max-width:17rem; }
+.modern-shell .ui-table-scroll:focus-visible { outline:3px solid var(--ui-focus); outline-offset:3px; }
+.modern-shell .ui-admin-filters { display:grid; gap:1rem; align-items:end; }
+.modern-shell .ui-key-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:1rem; }
+.modern-shell .ui-key-value { min-width:0; }
+.modern-shell .ui-key-value dd { margin:0; overflow-wrap:anywhere; }
+.modern-shell .ui-audit-entry { border-block-start:1px solid var(--ui-border); padding-block:1rem; overflow-wrap:anywhere; }
+.modern-shell .ui-audit-entry header { display:flex; flex-wrap:wrap; gap:.5rem; justify-content:space-between; align-items:start; margin-block-end:.75rem; }
+.modern-shell .ui-audit-entry header > div { display:grid; gap:.25rem; }
+.modern-shell .ui-change-list { margin:0; }
+.modern-shell .ui-change-list > div { display:grid; gap:.25rem; padding:.5rem 0; border-block-end:1px solid var(--ui-border); }
+.modern-shell .ui-change-list dd { display:flex; flex-wrap:wrap; gap:1rem; margin:0; }
+.modern-shell .ui-captain-audit { display:grid; gap:.25rem; margin-block:.5rem; padding:.75rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); }
+@media (min-width: 900px) { .modern-shell .ui-admin-filters { grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto; } }
