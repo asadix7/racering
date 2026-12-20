@@ -657,6 +657,26 @@
             "uri": "dashboard/teams/membership/creation-resolve"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.captains.index",
+            "uri": "dashboard/teams/captains"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.captains.update",
+            "uri": "dashboard/teams/captains"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [

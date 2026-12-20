@@ -108,7 +108,10 @@
 | 04.0a | زیرساخت بلادرنگ و اتصال اولیه رویدادهای دامنه؛ CI موفق | [#36](https://github.com/asadix7/racering/pull/36)، [CI 81](https://github.com/asadix7/racering/actions/runs/50587666386) |
 | 04.0b | پیاده‌سازی تکمیل و CI موفق؛ listener مرورگر در 04.1 | [#38](https://github.com/asadix7/racering/pull/38)، [CI 85](https://github.com/asadix7/racering/actions/runs/50589661141) |
 | 04.0c | نمونه و اتصال Blade با CI موفق؛ lockfile ثبت شده، کنترل بسته استقرار اضافه شده، تأیید نهایی باز | [#39](https://github.com/asadix7/racering/pull/39)، [CI 86](https://github.com/asadix7/racering/actions/runs/50591407845)، [Modern CI 4](https://github.com/asadix7/racering/actions/runs/50591407854) |
-| 04.1–05.1 | رابط کاربر/عمومی و پنل مدیر هنوز آغاز نشده | بعد از 04.0b و تصمیم نهایی 04.0c |
+| 04.1a / 04.1c | پنل خواندنی و بلادرنگ، CI موفق | #40–41 |
+| 04.1b.1–2 | ایجاد/ویرایش، عضویت و رضایت، اصلاح UX، CI موفق | #42–44، CI 97 |
+| 04.1b.3 | مدیریت کاپیتان‌ها و کنترل نسخه فرم، CI در انتظار | شاخه 04-1b3-captains |
+| 04.1b.4 / 04.2 / 05.1 | انتقال‌ها، صفحه عمومی، پنل مدیر | باقی‌مانده؛ انحلال وابسته به 06/07 |
 | 06–08 | مسابقات، مالی، یکپارچه‌سازی و پذیرش | برنامه‌ریزی‌شده |
 
 آخرین head کد بررسی‌شده: `da1c2ae2c7d55a0c2cba7b8091a7c03f8dbd67dc`. CI 83: انتخاب، PHPUnit، PHPStan/Lint، ساخت Webpack/CSS، Playwright و audit موفق؛ Nightly Surface/KnownBugs اجرا نشده‌اند. CI 2 نمونه مستقل: ساخت و کنترل خروجی و audit با آستانه high موفق؛ این شواهد تست مرورگر نمونه جدید، lockfile تثبیت‌شده، سازگاری استقرار یا Full نهایی را اثبات نمی‌کنند. برآورد قبلی پیشرفت کل کارت حدود ۴۰٪ صرفاً تخمینی است، نه شمارش معیارهای پذیرش یا تعهد زمانی.

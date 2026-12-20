@@ -91,6 +91,8 @@ Route::post('/dashboard/teams/membership/kick', [\App\Http\Controllers\Dashboard
 Route::post('/dashboard/teams/membership/configure', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'configure'])->middleware('auth')->name('dashboard.teams.membership.configure');
 Route::post('/dashboard/teams/membership/join', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'join'])->middleware('auth')->name('dashboard.teams.membership.join');
 Route::post('/dashboard/teams/membership/creation-resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolveCreation'])->middleware('auth')->name('dashboard.teams.membership.resolveCreation');
+Route::get('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'index'])->middleware('auth')->name('dashboard.teams.captains.index');
+Route::post('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'update'])->middleware('auth')->name('dashboard.teams.captains.update');
 Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
     Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
     Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');
