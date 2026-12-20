@@ -269,4 +269,38 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id, 'captain_priority' => null]);
         $this->assertDatabaseCount('team_captain_revisions', 2);
     }
+
+    public function test_dashboard_transfer_requires_acknowledgement_and_private_otp(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        \Illuminate\Support\Facades\DB::table('users')->where('id', $member->id)->update(['phone_verified_at' => now()]);
+        $member->refresh();
+        $source = Team::factory()->for($owner, 'owner')->create(['name' => 'Transfer source']);
+        $target = Team::factory()->for($source->game)->for($owner, 'owner')->create(['name' => 'Transfer target']);
+        $source->members()->attach([$owner->id, $member->id], ['game_id' => $source->game_id]);
+        app(\App\Services\Team\TeamMembershipService::class)->configure($owner, $target, 'open');
+        $code = null;
+        $this->mock(\App\Services\Team\TeamTransferSms::class, function ($mock) use (&$code) {
+            $mock->shouldReceive('send')->once()->andReturnUsing(function ($phone, $otp) use (&$code) {
+                $code = $otp;
+            });
+        });
+        $this->actingAs($member)->post(route('dashboard.teams.membership.join'), ['team' => $target->public_id])
+            ->assertRedirect(route('dashboard.teams.transfer.index', ['target' => $target->public_id]));
+        $this->get(route('dashboard.teams.transfer.index', ['target' => $target->public_id]))
+            ->assertOk()->assertSee('Transfer source')->assertSee('Transfer target');
+        $this->postJson(route('dashboard.teams.transfer.issue'), ['target' => $target->public_id])->assertUnprocessable();
+        $this->post(route('dashboard.teams.transfer.issue'), ['target' => $target->public_id, 'acknowledge' => 1])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_membership_transfers')->where('user_id', $member->id)->value('id');
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+        $this->actingAs(User::findOrFail(Seeded::VERIFIED_ID))->get(route('dashboard.teams.transfer.index'))->assertOk()->assertDontSee('Transfer source');
+        $this->post(route('dashboard.teams.transfer.confirm'), ['transfer_id' => $id, 'code' => $code])->assertNotFound();
+        $this->actingAs($member)->post(route('dashboard.teams.transfer.confirm'), ['transfer_id' => $id, 'code' => '000000'])
+            ->assertRedirect()->assertSessionHasErrors('transfer')->assertSessionMissing('_old_input.code');
+        $this->post(route('dashboard.teams.transfer.confirm'), ['transfer_id' => $id, 'code' => $code])->assertRedirect();
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $target->id, 'user_id' => $member->id]);
+        $this->assertDatabaseHas('team_membership_transfers', ['id' => $id, 'status' => 'completed', 'code_digest' => null]);
+    }
 }

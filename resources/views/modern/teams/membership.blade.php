@@ -12,6 +12,7 @@
         @endif
         <section class="tw:mb-4 tw:rounded-xl tw:bg-white tw:p-4">
             <h2 class="tw:font-bold">عضویت با شناسه تیم</h2>
+            <a href="{{ route('dashboard.teams.transfer.index') }}" class="tw:text-indigo-700">پیگیری انتقال عضویت پیامکی</a>
             <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:my-3 tw:grid tw:gap-2">
                 @csrf
                 <label>شناسه عمومی تیم
@@ -55,7 +56,9 @@
             @endforelse
             {{ $invitations->links('modern.teams.pagination') }}
             @foreach ($consents as $consent)
-                <p class="tw:mt-3 tw:text-sm">{{ $consent->name }} — رضایت ثبت شده؛ انتقال پیامکی هنوز انجام نشده است.</p>
+                <p class="tw:mt-3 tw:text-sm">{{ $consent->name }} — رضایت ثبت شده.
+                    <a href="{{ route('dashboard.teams.transfer.index', ['consent' => $consent->id]) }}" class="tw:text-indigo-700">ادامه انتقال عضویت</a>
+                </p>
             @endforeach
             {{ $consents->links('modern.teams.pagination') }}
         </section>
