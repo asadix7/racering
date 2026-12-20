@@ -5,6 +5,18 @@
     ],
     "data": {
         "composer": {
+            "clue/redis-protocol": "v0.3.2",
+            "clue/redis-react": "v2.8.0",
+            "evenement/evenement": "v3.0.2",
+            "laravel/reverb": "v1.15.0",
+            "ratchet/rfc6455": "v0.4.1",
+            "react/cache": "v1.2.0",
+            "react/dns": "v1.14.0",
+            "react/event-loop": "v1.6.0",
+            "react/promise": "v3.3.0",
+            "react/promise-timer": "v1.11.0",
+            "react/socket": "v1.17.0",
+            "react/stream": "v1.4.0",
             "require": {
                 "awssat/laravel-visits": "6.3.0",
                 "beberlei/assert": "v3.3.4",

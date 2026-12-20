@@ -1491,6 +1491,18 @@
             "uri": "api/repost"
         },
         {
+            "action": "App\\Http\\Controllers\\api\\ChatController@search",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:60,1",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.search",
+            "uri": "api/chat/search"
+        },
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@chatList",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [

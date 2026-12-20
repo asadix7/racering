@@ -218,6 +218,7 @@ return [
         'GET /dashboard/block/list' => ['COM-05'],
         'GET /chat-media/{message}/{variant}' => ['COM-06'],
         'GET /chats' => ['COM-06'],
+        'GET /api/chat/search' => ['COM-06'],
         'GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY /api/chat/list' => ['COM-06'],
         'GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY /api/chat/sendMessage' => ['COM-06'],
         'GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY /api/chat/fetchMessages' => ['COM-06'],

@@ -81,6 +81,7 @@ class MailAndBroadcastContractTest extends TestCase
     public function test_broadcast_events_and_channels_match_the_snapshot(): void
     {
         $fixtures = [
+            \App\Events\TeamDashboardUpdated::class => fn () => new \App\Events\TeamDashboardUpdated([Seeded::MEMBER_ID]),
             CompetitionUpdated::class => fn () => new CompetitionUpdated(Seeded::COMPETITION_OPEN, ['bracket', 'results']),
             NotificationInboxChanged::class => fn () => new NotificationInboxChanged(Seeded::MEMBER_ID),
             MessageSeen::class        => fn () => new MessageSeen(Seeded::MEMBER_ID, '00000000-0000-4000-8000-000000000c02', Seeded::CHAT_UUID),
