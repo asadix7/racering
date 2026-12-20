@@ -537,6 +537,46 @@
             "uri": "dashboard/teams"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@create",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.create",
+            "uri": "dashboard/teams/create"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.store",
+            "uri": "dashboard/teams"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.edit",
+            "uri": "dashboard/teams/{publicId}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@update",
+            "method": "PATCH",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.update",
+            "uri": "dashboard/teams/{publicId}"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [
