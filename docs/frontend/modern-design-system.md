@@ -28,3 +28,7 @@ ui.section-heading، ui.status (labels/tones از مصرف‌کننده)، forms
 ## افزوده‌های 05.3c
 
 ui.avatar (حرف اول، بدون تصویر/درخواست خارجی)، ui.identity (نام و توضیح)، ui.date-time (زمان معتبر ISO در datetime، نمایش میلادی YYYY/MM/DD HH:mm با bdi؛ تبدیل شمسی در بازبینی مشترک). ui-filter-grid و ui-feed-item الگوهای scoped. داده‌های عمومی فقط projection قبلی + نوع عضویت و وضعیت درخواست خود کاربر مجاز؛ تصاویر/هویت نویسنده و شرایط خصوصی منتشر نمی‌شوند.
+
+## افزوده‌های 05.3d
+
+ui.table (جدول معنایی با slot head، caption و ناحیه اسکرول قابل دسترسی)، ui.key-value (داخل dl)، ui.audit-entry (actor/date/title)، ui.change-list (قبل/بعد اسکالر، فقط کلیدهای مجاز labels، missing برای ارث‌بری). ui.date-time اکنون با پکیج موجود morilog/jalali تاریخ شمسی نمایش می‌دهد و datetime استاندارد ISO را حفظ می‌کند. بدون وابستگی جدید. جزئیات کاپیتان‌ها به‌صورت ساختاریافته با شناسه کاربر و برچسب مجوز، بدون JSON خام.
