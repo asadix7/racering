@@ -7560,6 +7560,13 @@
                     "nullable": false,
                     "type": "varchar(64)"
                 },
+                "request_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
                 "source_membership_id": {
                     "collation": null,
                     "default": null,
@@ -7604,6 +7611,14 @@
                 }
             },
             "foreign_keys": {
+                "team_membership_transfers_request_id_foreign": [
+                    {
+                        "column": "request_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_membership_requests.id"
+                    }
+                ],
                 "team_membership_transfers_source_team_id_foreign": [
                     {
                         "column": "source_team_id",
@@ -7636,6 +7651,12 @@
                     ],
                     "unique": true
                 },
+                "team_membership_transfers_request_id_foreign": {
+                    "columns": [
+                        "request_id"
+                    ],
+                    "unique": false
+                },
                 "team_membership_transfers_source_team_id_foreign": {
                     "columns": [
                         "source_team_id"
@@ -7645,6 +7666,14 @@
                 "team_membership_transfers_target_team_id_foreign": {
                     "columns": [
                         "target_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_transfer_expiry_index": {
+                    "columns": [
+                        "status",
+                        "expires_at",
+                        "id"
                     ],
                     "unique": false
                 },

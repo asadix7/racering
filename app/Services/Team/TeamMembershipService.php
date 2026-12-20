@@ -64,9 +64,9 @@ class TeamMembershipService
             } elseif ($team->membership_mode !== 'approval') {
                 $this->fail('Membership requests are unavailable.');
             }
-            $this->eligible($member, $team, $capacity);
+            $this->eligible($member, $team, $capacity, true);
             $query = DB::table('team_membership_requests')->where('team_id', $team->id)
-                ->where('user_id', $member->id)->where('status', 'pending');
+                ->where('user_id', $member->id)->whereIn('status', ['pending', 'transfer_ready']);
             foreach ((clone $query)->where('expires_at', '<=', now())->lockForUpdate()->get(['id']) as $expired) {
                 DB::table('team_membership_requests')->where('id', $expired->id)->update(['status' => 'expired', 'updated_at' => now()]);
                 $this->record($actor, $member, $team, 'expired', (int) $expired->id, ['source' => 'request_retry', 'reason' => 'deadline']);
@@ -108,10 +108,17 @@ class TeamMembershipService
             if ($request->status !== 'pending' || CarbonImmutable::parse($request->expires_at)->lte(now())) {
                 $this->fail('Membership request is no longer pending.');
             }
-            if ($accept) {
-                $this->admit($actor, $member, $team, $capacity, $requestId);
-            }
             $status = $accept ? 'accepted' : 'rejected';
+            if ($accept) {
+                $current = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)->lockForUpdate()->first();
+                if ($current && (int) $current->team_id !== (int) $team->id) {
+                    $this->eligible($member, $team, $capacity, true);
+                    // Destination consent only; the member must complete a separate SMS transfer.
+                    $status = 'transfer_ready';
+                } else {
+                    $this->admit($actor, $member, $team, $capacity, $requestId);
+                }
+            }
             DB::table('team_membership_requests')->where('id', $requestId)->update(['status' => $status, 'updated_at' => now()]);
             $this->record($actor, $member, $team, $status, $requestId);
         });
@@ -152,13 +159,14 @@ class TeamMembershipService
         $this->record($actor, $member, $team, 'joined', $requestId);
     }
 
-    private function eligible(User $member, Team $team, int $capacity): void
+    private function eligible(User $member, Team $team, int $capacity, bool $allowTransfer = false): void
     {
         if ($member->inactive || $member->isFullyBlocked()) {
             $this->fail('Member is not eligible.');
         }
-        if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)
-            ->lockForUpdate()->first(['id'])) {
+        $current = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)
+            ->lockForUpdate()->first(['id', 'team_id']);
+        if ($current && (!$allowTransfer || (int) $current->team_id === (int) $team->id)) {
             $this->fail('An active membership already exists in this game.');
         }
         if (DB::table('team_memberships')->where('team_id', $team->id)->orderBy('id')

@@ -16,11 +16,11 @@ class TeamMembershipExpiry
         $cutoff = now();
         $counts = ['requests' => 0, 'offers' => 0];
         foreach (['requests' => 'team_membership_requests', 'offers' => 'team_creation_offers'] as $kind => $table) {
-            $ids = DB::table($table)->where('status', 'pending')->where('expires_at', '<=', $cutoff)
+            $ids = DB::table($table)->whereIn('status', $kind === 'requests' ? ['pending', 'transfer_ready'] : ['pending'])->where('expires_at', '<=', $cutoff)
                 ->orderBy('expires_at')->orderBy('id')->limit(max(1, min($limit, 1000)))->pluck('id');
             foreach ($ids as $id) {
                 $changed = DB::transaction(function () use ($id, $table, $kind, $cutoff): bool {
-                    $row = DB::table($table)->where('id', $id)->where('status', 'pending')
+                    $row = DB::table($table)->where('id', $id)->whereIn('status', $kind === 'requests' ? ['pending', 'transfer_ready'] : ['pending'])
                         ->where('expires_at', '<=', $cutoff)->lockForUpdate()->first();
                     if (!$row) {
                         return false;
@@ -47,5 +47,16 @@ class TeamMembershipExpiry
         }
 
         return $counts;
+    }
+    public function expireTransfers(int $limit = 500): int
+    {
+        $cutoff = now();
+        $query = DB::table('team_membership_transfers')->whereIn('status', ['sending', 'pending'])
+            ->where('expires_at', '<=', $cutoff);
+        $ids = (clone $query)->orderBy('expires_at')->orderBy('id')->limit(max(1, min($limit, 1000)))->pluck('id');
+
+        return DB::table('team_membership_transfers')->whereIn('id', $ids)
+            ->whereIn('status', ['sending', 'pending'])->where('expires_at', '<=', $cutoff)
+            ->update(['status' => 'expired', 'code_digest' => null, 'updated_at' => now()]);
     }
 }

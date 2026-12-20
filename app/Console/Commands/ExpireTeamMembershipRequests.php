@@ -16,6 +16,8 @@ class ExpireTeamMembershipRequests extends Command
         $counts = $expiry->run();
         $this->info(sprintf('Expired %d membership requests and %d creation offers.', $counts['requests'], $counts['offers']));
 
+        $this->info(sprintf('Expired %d transfer challenges.', $expiry->expireTransfers()));
+
         return self::SUCCESS;
     }
 }
