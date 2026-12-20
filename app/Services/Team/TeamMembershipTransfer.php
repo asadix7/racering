@@ -22,12 +22,12 @@ class TeamMembershipTransfer
     ) {
     }
 
-    /** Issue a challenge for an open destination. The caller displays the transfer warning first. */
-    public function issue(User $member, Team $source, Team $target): int
+    /** Issue a challenge for an open or explicitly consenting destination. The caller displays the transfer warning first. */
+    public function issue(User $member, Team $source, Team $target, ?int $requestId = null): int
     {
         $code = (string) random_int(100000, 999999);
-        [$id, $phone] = $this->locked($member, $source, $target, function (User $member, Team $source, Team $target, int $capacity) use ($code): array {
-            $membership = $this->validateDestination($member, $source, $target, $capacity);
+        [$id, $phone] = $this->locked($member, $source, $target, function (User $member, Team $source, Team $target, int $capacity) use ($code, $requestId): array {
+            $membership = $this->validateDestination($member, $source, $target, $capacity, $requestId);
             if (DB::table('team_membership_transfers')->where('user_id', $member->id)
                 ->where('created_at', '>=', now()->subMinute())->lockForUpdate()->first(['id'])
                 || DB::table('team_membership_transfers')->where('user_id', $member->id)
@@ -38,7 +38,7 @@ class TeamMembershipTransfer
                 ->whereIn('status', ['sending', 'pending'])->update(['status' => 'superseded', 'code_digest' => null, 'updated_at' => now()]);
             $id = DB::table('team_membership_transfers')->insertGetId([
                 'user_id' => $member->id, 'source_team_id' => $source->id, 'target_team_id' => $target->id,
-                'source_membership_id' => $membership->id, 'phone_digest' => $this->digest((string) $member->phone),
+                'source_membership_id' => $membership->id, 'request_id' => $requestId, 'phone_digest' => $this->digest((string) $member->phone),
                 'expires_at' => now()->addMinutes(5), 'created_at' => now(), 'updated_at' => now(),
             ]);
             DB::table('team_membership_transfers')->where('id', $id)->update(['code_digest' => $this->digest($id.':'.$code)]);
@@ -95,17 +95,26 @@ class TeamMembershipTransfer
 
                 return 'Invalid transfer code.';
             }
-            $membership = $this->validateDestination($member, $source, $target, $capacity);
+            $membership = $this->validateDestination($member, $source, $target, $capacity, $row->request_id === null ? null : (int) $row->request_id);
             if ((int) $membership->id !== (int) $row->source_membership_id) {
                 $this->fail('Original membership has changed.');
             }
             $this->departure->detachLocked($member, $member, $source, 'transferred_out');
             $target->members()->attach($member->id, ['game_id' => $target->game_id]);
             DB::table('team_membership_events')->insert([
-                'team_id' => $target->id, 'user_id' => $member->id, 'actor_id' => $member->id, 'event' => 'transferred_in',
+                'team_id' => $target->id, 'user_id' => $member->id, 'actor_id' => $member->id, 'event' => 'transferred_in', 'request_id' => $row->request_id,
                 'details' => json_encode(['transfer_id' => $transferId, 'source_team_id' => $source->id], JSON_THROW_ON_ERROR),
                 'created_at' => now(),
             ]);
+            if ($row->request_id !== null) {
+                DB::table('team_membership_requests')->where('id', $row->request_id)
+                    ->update(['status' => 'accepted', 'updated_at' => now()]);
+                DB::table('team_membership_events')->insert([
+                    'team_id' => $target->id, 'user_id' => $member->id, 'actor_id' => $member->id,
+                    'request_id' => $row->request_id, 'event' => 'accepted',
+                    'details' => json_encode(['transfer_id' => $transferId], JSON_THROW_ON_ERROR), 'created_at' => now(),
+                ]);
+            }
             $this->finish($transferId, 'completed');
 
             return null;
@@ -142,10 +151,21 @@ class TeamMembershipTransfer
         }, 3);
     }
 
-    private function validateDestination(User $member, Team $source, Team $target, int $capacity): object
+    private function validateDestination(User $member, Team $source, Team $target, int $capacity, ?int $requestId): object
     {
-        if (!$member->hasVerifiedPhone() || $target->membership_mode !== 'open') {
-            $this->fail('A verified phone and open destination are required.');
+        if (!$member->hasVerifiedPhone()) {
+            $this->fail('A verified phone is required.');
+        }
+        if ($requestId !== null) {
+            $request = DB::table('team_membership_requests')->where('id', $requestId)->lockForUpdate()->first();
+            if (!$request || (int) $request->user_id !== (int) $member->id || (int) $request->team_id !== (int) $target->id
+                || $request->status !== 'transfer_ready' || CarbonImmutable::parse($request->expires_at)->lte(now())
+                || !in_array($request->kind, ['invite', 'request'], true)
+                || ($target->membership_mode === 'invite' && $request->kind !== 'invite')) {
+                $this->fail('Valid destination consent is required.');
+            }
+        } elseif ($target->membership_mode !== 'open') {
+            $this->fail('Valid destination consent is required.');
         }
         $membership = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $source->game_id)->lockForUpdate()->first();
         if (!$membership || (int) $membership->team_id !== (int) $source->id) {

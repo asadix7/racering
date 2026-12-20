@@ -1,0 +1,5 @@
+# 03.2c — destination consent and expiry
+
+Existing membership invitations and approval requests may target a player currently in another team. Accepting them records transfer_ready, not membership. The OTP service binds the request ID and checks recipient, destination, type, status and deadline again under lock; successful transfer consumes consent in the same transaction. The original seven-day request deadline is retained. A change to invite-only requires invitation consent. Expired consent and OTP challenges are processed by the existing ten-minute scheduler; expired challenge digests are cleared with a conditional bounded update.
+
+Five integration tests cover invitation, approval, pending consent denial, expired consent rollback, scheduled challenge expiry. No public routes or merge. Direct leave/rejoin OTP policy, last-member lifecycle, actual SMS provider template, and competition integration remain release gates. Consent is not a reservation; capacity and roster checks are repeated.
