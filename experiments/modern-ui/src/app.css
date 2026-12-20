@@ -113,3 +113,11 @@
 .modern-shell .ui-details > summary { cursor:pointer; min-height:44px; font-weight:600; }
 .modern-shell .ui-confirm-panel { border:1px solid var(--ui-danger); background:var(--ui-danger-bg); border-radius:var(--ui-radius); padding:1rem; }
 .modern-shell form[data-ui-submitting="true"] [type="submit"] { opacity:.7; cursor:progress; }
+
+.modern-shell .ui-avatar { display:inline-flex; flex:none; align-items:center; justify-content:center; width:2.75rem; height:2.75rem; border-radius:var(--ui-radius); background:var(--ui-primary); color:var(--ui-on-primary); font-size:1.125rem; font-weight:700; }
+.modern-shell .ui-avatar[data-size="sm"] { width:2rem; height:2rem; font-size:.875rem; }
+.modern-shell .ui-avatar[data-size="lg"] { width:4rem; height:4rem; font-size:1.5rem; }
+.modern-shell .ui-identity { display:flex; align-items:center; gap:.75rem; min-width:0; overflow-wrap:anywhere; }
+.modern-shell .ui-filter-grid { display:grid; gap:1rem; align-items:end; }
+.modern-shell .ui-feed-item { border-block-start:1px solid var(--ui-border); padding-block:1rem; overflow-wrap:anywhere; }
+@media (min-width: 768px) { .modern-shell .ui-filter-grid { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; } }

@@ -1,30 +1,54 @@
 <x-modern.layout title="تیم‌ها">
-    <main class="tw:mx-auto tw:max-w-5xl tw:p-4 tw:sm:p-8">
-        <h1 class="tw:mb-4 tw:text-2xl tw:font-bold">تیم‌ها</h1>
-        <form method="GET" action="{{ route('teams.public.index') }}" class="tw:mb-6 tw:flex tw:flex-wrap tw:gap-3">
-            <label class="tw:flex-1">نام تیم
-                <input name="q" value="{{ $search }}" maxlength="100" class="tw:block tw:w-full tw:rounded-lg tw:border tw:p-2">
-            </label>
-            <label>بازی
-                <select name="game" class="tw:block tw:rounded-lg tw:border tw:p-2">
+    <x-modern.layouts.page size="wide">
+        <x-modern.layouts.page-header title="تیم‌ها" description="تیم‌های فعال بازی مورد علاقه‌تان را پیدا کنید.">
+            <x-modern.ui.button variant="secondary" :href="route('home')">صفحه اصلی</x-modern.ui.button>
+            @auth
+                @if (config('teams.dashboard_enabled'))
+                    @can('accessDashboard', \App\Models\Team::class)
+                        <x-modern.ui.button :href="route('dashboard.teams.index')">تیم‌های من</x-modern.ui.button>
+                    @endcan
+                @endif
+            @endauth
+        </x-modern.layouts.page-header>
+        <x-modern.ui.card class="tw:mb-4">
+            <form method="GET" action="{{ route('teams.public.index') }}" class="ui-filter-grid" role="search" aria-label="جستجوی تیم‌ها">
+                <x-modern.forms.input name="q" label="نام تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام تیم را وارد کنید" />
+                <x-modern.forms.select name="game" label="بازی">
                     <option value="">همه بازی‌ها</option>
                     @foreach ($games as $item)
                         <option value="{{ $item->id }}" @selected($game === (string) $item->id)>{{ $item->faName ?: $item->name }}</option>
                     @endforeach
-                </select>
-            </label>
-            <button class="tw:self-end tw:rounded-lg tw:bg-indigo-700 tw:p-2 tw:text-white">جستجو</button>
-        </form>
-        <div class="tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
-            @forelse ($teams as $team)
-                <a href="{{ route('teams.public.show', $team->public_id) }}" class="tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-4">
-                    <h2 class="tw:font-bold">{{ $team->name }}</h2>
-                    <p class="tw:text-sm tw:text-slate-600">{{ $team->game?->faName ?: $team->game?->name }}</p>
-                </a>
-            @empty
-                <p>تیمی یافت نشد.</p>
-            @endforelse
-        </div>
-        {{ $teams->links('modern.teams.pagination') }}
-    </main>
+                </x-modern.forms.select>
+                <div class="tw:flex tw:flex-wrap tw:gap-2">
+                    <x-modern.ui.button type="submit">جستجو</x-modern.ui.button>
+                    @if ($search !== '' || $game !== '')
+                        <x-modern.ui.button variant="secondary" :href="route('teams.public.index')">پاک‌کردن فیلترها</x-modern.ui.button>
+                    @endif
+                </div>
+            </form>
+        </x-modern.ui.card>
+        <x-modern.ui.section-heading title="نتایج جستجو">
+            <x-modern.ui.badge>{{ $teams->total() }} تیم</x-modern.ui.badge>
+        </x-modern.ui.section-heading>
+        @if ($teams->isEmpty())
+            <x-modern.ui.card>
+                <x-modern.feedback.empty-state title="تیمی یافت نشد." description="نام دیگری جستجو کنید یا فیلتر بازی را تغییر دهید.">
+                    <x-modern.ui.button variant="secondary" :href="route('teams.public.index')">مشاهده همه تیم‌ها</x-modern.ui.button>
+                </x-modern.feedback.empty-state>
+            </x-modern.ui.card>
+        @else
+            <div class="tw:grid tw:gap-4 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
+                @foreach ($teams as $team)
+                    <x-modern.ui.card class="tw:flex tw:flex-col tw:gap-4">
+                        <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" />
+                        <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+                            <x-modern.ui.status :value="$team->membership_mode" :labels="['open'=>'عضویت آزاد','approval'=>'با تأیید مدیر','invite'=>'فقط دعوت']" :tones="['open'=>'success','approval'=>'warning']" />
+                            <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->public_id)" :aria-label="'مشاهده تیم '.$team->name">مشاهده تیم</x-modern.ui.button>
+                        </div>
+                    </x-modern.ui.card>
+                @endforeach
+            </div>
+            <x-modern.navigation.pagination :paginator="$teams" label="صفحه‌بندی نتایج تیم‌ها" />
+        @endif
+    </x-modern.layouts.page>
 </x-modern.layout>
