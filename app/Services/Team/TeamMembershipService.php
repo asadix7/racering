@@ -184,6 +184,8 @@ class TeamMembershipService
             'event' => $event, 'request_id' => $requestId,
             'details' => $details === null ? null : json_encode($details, JSON_THROW_ON_ERROR), 'created_at' => now(),
         ]);
+        app(TeamRealtime::class)->teamChanged($team, [(int) $actor->id, (int) $member->id],
+            !in_array($event, ['joined', 'settings_changed'], true));
     }
 
     private function fail(string $message): never

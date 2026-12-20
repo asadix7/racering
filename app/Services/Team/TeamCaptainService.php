@@ -84,6 +84,7 @@ class TeamCaptainService
                 'new_values' => json_encode($after, JSON_THROW_ON_ERROR),
                 'created_at' => now(),
             ]);
+            app(TeamRealtime::class)->teamChanged($team);
         }, 3);
     }
 

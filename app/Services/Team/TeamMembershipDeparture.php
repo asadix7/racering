@@ -90,6 +90,7 @@ class TeamMembershipDeparture
                 'captain_priority' => $membership->captain_priority,
             ], JSON_THROW_ON_ERROR), 'created_at' => now(),
         ]);
+        app(TeamRealtime::class)->teamChanged($team, [(int) $member->id, (int) $actor->id]);
         // Official roster locks deliberately survive membership removal.
     }
 }
