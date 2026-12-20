@@ -16,3 +16,9 @@ Phase 04.0b is green on PR #38 / CI 85 (50589661141). Verified spike artifact fr
 ### Lockfile pinned
 
 The exact 60,361-byte npm lockfile from successful isolated CI run 50589414166, artifact 17350639617, is committed without alteration (Git blob d5e96feeb9292724f1405cec08073b7cd599744a; SHA-256 cdbeb6933746c47527102b19ef9081e6cd4d0919774b9497c0246f888b6271ef). CI now requires npm ci with the committed lock and does not resolve dependencies on each run. New integration CI and staging deployment verification remain pending.
+
+### Release verification gate
+
+PR #39 integration CI 86 (50591407845) and isolated CI 4 (50591407854) succeeded before the lock commit. The committed lock is exact (see above). The main frontend job now runs check-release.mjs after the existing production build: calls bin/build-modern-ui (npm ci), verifies every legacy manifest asset hash is unchanged, copies the modern output into a clean staging directory and verifies every manifest asset/import and its bytes. This is a CI release simulation, not a deployment to the actual host.
+
+Deployment contract: in the existing Node 24 build stage, keep npm ci and npm run build unchanged, then run sh bin/build-modern-ui; copy public/build-modern in full (manifest plus hashed assets) into the same release/image as the Laravel templates. Do not install Node in the PHP runtime or run npm in the live pod. Preserve existing legacy assets and public/hot; do not ship a modern hot file. Deploy atomically and keep the prior release for rollback. Verify a private authorized modern page and asset HTTP 200s in staging before enabling 04.1. No production Dockerfile or deployment manifest was found in the inspected repository paths; actual platform integration remains to be verified separately. If packaging requires substantial platform changes, retain the legacy UI. CI for this release verification is pending.
