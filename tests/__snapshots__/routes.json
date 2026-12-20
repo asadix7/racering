@@ -707,6 +707,46 @@
             "uri": "dashboard/teams/transfer/confirm"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.index",
+            "uri": "dashboard/teams/ownership"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@issue",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.issue",
+            "uri": "dashboard/teams/ownership/issue"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@confirm",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.confirm",
+            "uri": "dashboard/teams/ownership/confirm"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@reject",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.reject",
+            "uri": "dashboard/teams/ownership/reject"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [

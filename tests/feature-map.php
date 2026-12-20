@@ -103,6 +103,10 @@ return [
         // User dashboard
         'GET /dashboard' => ['DASH-01'],
         'GET /dashboard/teams' => ['DASH-01'],
+        'GET /dashboard/teams/ownership' => ['DASH-01'],
+        'POST /dashboard/teams/ownership/issue' => ['DASH-01'],
+        'POST /dashboard/teams/ownership/confirm' => ['DASH-01'],
+        'POST /dashboard/teams/ownership/reject' => ['DASH-01'],
         'GET /dashboard/teams/transfer' => ['DASH-01'],
         'POST /dashboard/teams/transfer/issue' => ['DASH-01'],
         'POST /dashboard/teams/transfer/confirm' => ['DASH-01'],
