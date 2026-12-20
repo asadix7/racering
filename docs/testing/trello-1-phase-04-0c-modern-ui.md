@@ -1,3 +1,10 @@
 # 04.0c — Modern frontend feasibility spike
 
 The existing root package declares Bootstrap ^5.3.3, jQuery ^3.6.0 and Webpack 5.113.0, with a custom build-assets.cjs and public/mix-manifest.json. CI already uses Node 24. This is not a migration of existing pages. The experiment is isolated in experiments/modern-ui, with prefixed Tailwind 4 utilities, no Preflight and Alpine 3, separate Vite 7 output outside public, no routes or Blade changes, no edits to root npm dependencies, legacy build or deployment. The isolated CI job resolves dependencies and publishes the generated lock and output for review. No committed lock yet: local registry access unavailable. Do not merge/adopt until lock is checked in, reproducible build and audit succeed, browser compatibility and actual deployment pipeline are verified. Production integration would use Laravel Vite plugin, separate build directory and separate hot file (legacy uses public/hot), standalone Blade shell, same auth and websocket stack. If this needs major deployment changes or substantial legacy rewrites, abandon the experiment and continue 04.1 with existing assets. 04.0b realtime follow-up remains outstanding and must be completed before UI integration.
+
+## Verified evidence — 2026-12-20
+
+- PR #37 remains draft and unmerged. Tested head `da1c2ae2c7d55a0c2cba7b8091a7c03f8dbd67dc`.
+- [Isolated CI #2](https://github.com/asadix7/racering/actions/runs/50588651338): success (dependency resolution, npm ci from generated lock, build/output checks and high-threshold audit).
+- [Racering CI #83](https://github.com/asadix7/racering/actions/runs/50588651335): backend, quality, legacy frontend, browser and dependency audit passed; nightly jobs skipped. Previous PHPStan error in ownership transfer fixed by explicit stdClass guard; unrelated to Vite.
+- Browser job covers existing application, not the standalone spike. Production deployment and checked-in lockfile still not verified. Do not adopt or merge the spike solely on the green build. The exact dependency versions remain to be pinned. Stop criteria and architectural boundaries: [roadmap v6](trello-1-development-plan.md).
