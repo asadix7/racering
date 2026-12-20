@@ -18,7 +18,11 @@ class TeamOwnershipTransfer
 
     public function issue(User $owner, User $recipient, Team $team): int
     {
-        $codes = ['owner' => (string) random_int(100000, 999999), 'recipient' => (string) random_int(100000, 999999)];
+        $ownerCode = (string) random_int(100000, 999999);
+        do {
+            $recipientCode = (string) random_int(100000, 999999);
+        } while ($recipientCode === $ownerCode);
+        $codes = ['owner' => $ownerCode, 'recipient' => $recipientCode];
         [$id, $phones] = $this->locked($owner, $recipient, $team, function (User $owner, User $recipient, Team $team) use ($codes): array {
             Gate::forUser($owner)->authorize('transferOwnership', $team);
             $membership = $this->eligible($owner, $recipient, $team);
@@ -102,7 +106,13 @@ class TeamOwnershipTransfer
 
                 return null;
             }
-            $membership = $this->eligible($owner, $recipient, $team);
+            try {
+                $membership = $this->eligible($owner, $recipient, $team);
+            } catch (ValidationException $exception) {
+                $this->finish($id, 'superseded');
+
+                return 'Ownership request participants are no longer eligible.';
+            }
             if ((int) $row->recipient_membership_id !== (int) $membership->id
                 || !hash_equals($row->owner_phone_digest, $this->digest('phone:'.$owner->phone))
                 || !hash_equals($row->recipient_phone_digest, $this->digest('phone:'.$recipient->phone))) {
