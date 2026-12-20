@@ -2926,6 +2926,66 @@
             "uri": "admin/media/uploadImages"
         },
         {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.index",
+            "uri": "admin/teams"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@settings",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.settings",
+            "uri": "admin/teams/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@saveSettings",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.settings.save",
+            "uri": "admin/teams/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.show",
+            "uri": "admin/teams/{publicId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@lifecycle",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.lifecycle",
+            "uri": "admin/teams/{publicId}/lifecycle"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\HeadToHeadController@search",
             "method": "GET",
             "middleware": [

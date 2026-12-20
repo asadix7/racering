@@ -389,4 +389,56 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertDontSee('Team history');
         $this->assertDatabaseHas('team_posts', ['id' => $id, 'author_id' => $member->id, 'removed_by' => $owner->id]);
     }
+
+    public function test_admin_team_review_and_lifecycle_are_super_admin_only(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Admin review team']);
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        $this->actingAs($admin)->get(route('admin.teams.index', ['q' => 'Admin review']))->assertOk()->assertSee('Admin review team');
+        $this->get(route('admin.teams.show', $team->public_id))->assertOk()->assertSee('Admin review team');
+        $this->postJson(route('admin.teams.lifecycle', $team->public_id), ['action' => 'dissolve', 'reason' => 'Denied', 'acknowledge' => 1])->assertUnprocessable();
+        $this->post(route('admin.teams.lifecycle', $team->public_id), ['action' => 'suspend', 'reason' => 'Review required', 'acknowledge' => 1])->assertRedirect();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'suspended']);
+        $this->get(route('admin.teams.show', $team->public_id))->assertOk()->assertSee('Review required');
+        $this->post(route('admin.teams.lifecycle', $team->public_id), ['action' => 'restore', 'reason' => 'Review complete', 'acknowledge' => 1])->assertRedirect();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
+        // The existing admin middleware redirects ordinary users home.
+        $this->actingAs($owner)->get(route('admin.teams.index'))->assertRedirect(route('home'));
+        $this->post(route('admin.teams.lifecycle', $team->public_id), [
+            'action' => 'suspend', 'reason' => 'Unauthorized change', 'acknowledge' => 1,
+        ])->assertRedirect(route('home'));
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
+        // Staff without route permission are rejected by the existing ACL.
+        $staff = User::findOrFail(Seeded::STAFF_NONE_ID);
+        $this->actingAs($staff)->get(route('admin.teams.index'))->assertRedirect(route('admin.home'));
+        $this->assertFalse(Gate::forUser($staff)->allows('manageSettings', Team::class));
+        // Even when the outer ACL admits staff, the independent team policy denies access.
+        $this->withoutMiddleware(\App\Http\Middleware\Privileges::class);
+        $this->get(route('admin.teams.index'))->assertForbidden();
+        $this->postJson(route('admin.teams.lifecycle', $team->public_id), [
+            'action' => 'suspend', 'reason' => 'Unauthorized staff change', 'acknowledge' => 1,
+        ])->assertForbidden();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
+        $this->assertFalse(Gate::forUser($owner)->allows('manageSettings', Team::class));
+    }
+
+    public function test_admin_settings_reject_stale_writes_and_allow_inheritance(): void
+    {
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $service = app(\App\Services\Team\TeamSettings::class);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $revision = $service->revision($game);
+        $this->actingAs($admin)->get(route('admin.teams.settings', ['game' => $game->id]))->assertOk();
+        $data = ['game_id' => $game->id, 'revision' => $revision, 'settings' => ['max_members' => 40]];
+        $this->post(route('admin.teams.settings.save'), $data)->assertRedirect();
+        $this->assertSame(40, $service->forGame($game)['max_members']);
+        $data['settings']['max_members'] = 41;
+        $this->postJson(route('admin.teams.settings.save'), $data)->assertUnprocessable();
+        $data['revision'] = $service->revision($game);
+        $data['settings']['max_members'] = null;
+        $this->post(route('admin.teams.settings.save'), $data)->assertRedirect();
+        $this->assertSame($service->defaults()['max_members'], $service->forGame($game)['max_members']);
+    }
 }
