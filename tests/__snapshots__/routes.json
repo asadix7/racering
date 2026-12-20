@@ -627,6 +627,36 @@
             "uri": "dashboard/teams/membership/kick"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@configure",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.configure",
+            "uri": "dashboard/teams/membership/configure"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@join",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.join",
+            "uri": "dashboard/teams/membership/join"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@resolveCreation",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.resolveCreation",
+            "uri": "dashboard/teams/membership/creation-resolve"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [

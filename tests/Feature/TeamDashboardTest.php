@@ -188,4 +188,37 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($owner)->post(route('dashboard.teams.membership.kick'), ['team' => $team->public_id, 'member_id' => $member->id])->assertRedirect();
         $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
     }
+
+    public function test_dashboard_membership_mode_and_request_use_domain_rules(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_age' => '', 'min_rank' => ''],
+        ])->assertRedirect();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'membership_mode' => 'approval']);
+        $this->actingAs($member)->post(route('dashboard.teams.membership.join'), ['team' => $team->public_id])->assertRedirect();
+        $this->assertDatabaseHas('team_membership_requests', ['team_id' => $team->id, 'user_id' => $member->id, 'kind' => 'request', 'status' => 'pending']);
+        $this->post(route('dashboard.teams.membership.configure'), ['team' => $team->public_id, 'mode' => 'open', 'conditions' => []])->assertForbidden();
+    }
+
+    public function test_dashboard_creation_offer_requires_first_member_consent(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $game = \App\Models\Game::query()->findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $this->actingAs($owner)->post(route('dashboard.teams.store'), [
+            'game_id' => $game->id, 'name' => 'Consent team', 'first_member_username' => $member->username,
+        ])->assertRedirect();
+        $this->assertDatabaseMissing('teams', ['name' => 'Consent team']);
+        $id = \Illuminate\Support\Facades\DB::table('team_creation_offers')->where('member_id', $member->id)->value('id');
+        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertNotFound();
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Consent team');
+        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertRedirect();
+        $team = Team::query()->where('name', 'Consent team')->firstOrFail();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
+    }
 }

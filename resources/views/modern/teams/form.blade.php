@@ -23,7 +23,11 @@
                         @endforeach
                     </select>
                 </label>
-                <p class="tw:text-sm tw:text-slate-600">با ایجاد تیم، خودتان نخستین عضو آن خواهید بود.</p>
+                <label class="tw:grid tw:gap-2">
+                    <span>نام کاربری نخستین عضو دیگر (اختیاری)</span>
+                    <input name="first_member_username" maxlength="255" value="{{ old('first_member_username') }}" class="tw:rounded-lg tw:border tw:border-slate-300 tw:p-2">
+                </label>
+                <p class="tw:text-sm tw:text-slate-600">اگر خالی باشد، خودتان نخستین عضو هستید. در غیر این صورت ایجاد تیم منوط به پذیرش پیشنهاد توسط عضو دیگر است.</p>
             @endif
             <label class="tw:grid tw:gap-2">
                 <span>نام تیم</span>

@@ -8,6 +8,8 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamMembershipDeparture;
 use App\Services\Team\TeamMembershipService;
+use App\Services\Team\TeamMembershipConditions;
+use App\Services\Team\TeamService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -66,7 +68,19 @@ class TeamMembershipController extends Controller
             ->where('r.expires_at', '>', now())->where('t.lifecycle_status', 'active')
             ->orderBy('r.id')->select('r.id', 't.name')->paginate(20, ['*'], 'consents_page')->withQueryString();
 
-        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'invitations', 'consents'))
+        $conditions = $team ? app(TeamMembershipConditions::class)->decode($team->membership_conditions) : [];
+        $creationOffers = DB::table('team_creation_offers as o')
+            ->join('users as u', 'u.id', '=', 'o.owner_id')->join('games as g', 'g.id', '=', 'o.game_id')
+            ->where('o.member_id', $actor->id)->where('o.status', 'pending')->where('o.expires_at', '>', now())
+            ->whereNull('u.deleted_at')->orderBy('o.id')
+            ->select('o.id', 'o.attributes', 'u.username', 'g.name as game_name')
+            ->paginate(20, ['*'], 'offers_page')->withQueryString();
+        $outgoing = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
+            ->where('r.user_id', $actor->id)->where('r.kind', 'request')
+            ->where('r.status', 'pending')->where('r.expires_at', '>', now())
+            ->orderBy('r.id')->select('r.id', 't.name')->paginate(20, ['*'], 'outgoing_page')->withQueryString();
+
+        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -120,5 +134,47 @@ class TeamMembershipController extends Controller
         $service->kick($actor, $member, $team);
 
         return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+    }
+
+    public function configure(Request $request, TeamMembershipService $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate([
+            'team' => ['required', 'string', 'size:26'],
+            'mode' => ['required', 'in:open,approval,invite'],
+            'conditions' => ['present', 'array:min_age,max_age,min_rank,max_rank,min_level,max_level,country_id,province_id,gender'],
+            'conditions.*' => ['nullable', 'integer'],
+        ]);
+        $team = $this->team($data['team']);
+        Gate::authorize('update', $team);
+        $service->configure($actor, $team, $data['mode'], array_filter($data['conditions'], fn ($value) => $value !== null && $value !== ''));
+
+        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+    }
+
+    public function join(Request $request, TeamMembershipService $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate(['team' => ['required', 'string', 'size:26']]);
+        $team = Team::query()->where('public_id', $data['team'])->where('lifecycle_status', 'active')
+            ->whereIn('membership_mode', ['open', 'approval'])
+            ->whereHas('game', fn ($q) => $q->where('teams_enabled', true)->where('publish', 1))->firstOrFail();
+        if ($team->membership_mode === 'open') {
+            $service->join($actor, $team);
+        } else {
+            $service->request($actor, $team);
+        }
+
+        return redirect()->route('dashboard.teams.membership.index');
+    }
+
+    public function resolveCreation(Request $request, TeamService $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate(['offer_id' => ['required', 'integer', 'min:1'], 'accept' => ['required', 'boolean']]);
+        abort_unless(DB::table('team_creation_offers')->where('id', $data['offer_id'])->where('member_id', $actor->id)->exists(), 404);
+        $service->resolveCreation($actor, (int) $data['offer_id'], (bool) $data['accept']);
+
+        return redirect()->route('dashboard.teams.membership.index');
     }
 }

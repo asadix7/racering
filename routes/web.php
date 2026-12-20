@@ -88,6 +88,9 @@ Route::post('/dashboard/teams/membership/invite', [\App\Http\Controllers\Dashboa
 Route::post('/dashboard/teams/membership/resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolve'])->middleware('auth')->name('dashboard.teams.membership.resolve');
 Route::post('/dashboard/teams/membership/leave', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'leave'])->middleware('auth')->name('dashboard.teams.membership.leave');
 Route::post('/dashboard/teams/membership/kick', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'kick'])->middleware('auth')->name('dashboard.teams.membership.kick');
+Route::post('/dashboard/teams/membership/configure', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'configure'])->middleware('auth')->name('dashboard.teams.membership.configure');
+Route::post('/dashboard/teams/membership/join', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'join'])->middleware('auth')->name('dashboard.teams.membership.join');
+Route::post('/dashboard/teams/membership/creation-resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolveCreation'])->middleware('auth')->name('dashboard.teams.membership.resolveCreation');
 Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
     Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
     Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');
