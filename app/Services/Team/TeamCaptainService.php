@@ -17,18 +17,22 @@ class TeamCaptainService
     /**
      * Replace the complete captain assignment set. Omitted members are revoked.
      * Each row contains user_id, priority (1-3), and optional permissions.
-     * No public endpoint is exposed in this phase.
+     * Dashboard callers supply the revision they read to prevent lost updates.
      */
-    public function replace(User $actor, Team $team, array $assignments): void
+    public function replace(User $actor, Team $team, array $assignments, ?int $expectedRevision = null): void
     {
         if (!$actor->exists) {
             throw new AuthorizationException();
         }
 
-        DB::transaction(function () use ($actor, $team, $assignments): void {
+        DB::transaction(function () use ($actor, $team, $assignments, $expectedRevision): void {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->getKey());
             $team = Team::query()->lockForUpdate()->findOrFail($team->getKey());
             Gate::forUser($actor)->authorize('manageCaptains', $team);
+
+            if ($expectedRevision !== null && $expectedRevision !== $this->revision($team)) {
+                throw ValidationException::withMessages(['captains' => 'ترکیب کاپیتان‌ها تغییر کرده است. صفحه را دوباره باز کنید.']);
+            }
 
             $after = $this->validate($assignments);
             $members = DB::table('team_memberships')->where('team_id', $team->getKey())
@@ -86,6 +90,11 @@ class TeamCaptainService
             ]);
             app(TeamRealtime::class)->teamChanged($team);
         }, 3);
+    }
+
+    public function revision(Team $team): int
+    {
+        return (int) DB::table('team_captain_revisions')->where('team_id', $team->id)->max('id');
     }
 
     private function validate(array $assignments): array

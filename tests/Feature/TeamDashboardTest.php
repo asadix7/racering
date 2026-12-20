@@ -241,4 +241,32 @@ class TeamDashboardTest extends TestCase
             'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_level' => 3],
         ])->assertUnprocessable();
     }
+
+    public function test_dashboard_captain_assignment_is_owner_only_and_versioned(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $member = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($owner)->get(route('dashboard.teams.captains.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee($member->username)->assertSee('مدیریت عضویت');
+        $payload = ['team' => $team->public_id, 'revision' => 0, 'slots' => [
+            1 => ['user_id' => $member->id, 'permissions' => ['manage_membership']],
+            2 => ['user_id' => null], 3 => ['user_id' => null],
+        ]];
+        $this->post(route('dashboard.teams.captains.update'), $payload)->assertRedirect();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id, 'captain_priority' => 1]);
+        $this->assertDatabaseCount('team_captain_revisions', 1);
+        $this->postJson(route('dashboard.teams.captains.update'), $payload)->assertUnprocessable();
+        $this->assertDatabaseCount('team_captain_revisions', 1);
+        $payload['revision'] = app(\App\Services\Team\TeamCaptainService::class)->revision($team);
+        $this->actingAs($member)->post(route('dashboard.teams.captains.update'), $payload)->assertNotFound();
+        $this->actingAs($owner);
+        $payload['slots'][1]['permissions'] = ['withdraw'];
+        $this->postJson(route('dashboard.teams.captains.update'), $payload)->assertUnprocessable();
+        $payload['slots'][1] = ['user_id' => null];
+        $this->post(route('dashboard.teams.captains.update'), $payload)->assertRedirect();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id, 'captain_priority' => null]);
+        $this->assertDatabaseCount('team_captain_revisions', 2);
+    }
 }
