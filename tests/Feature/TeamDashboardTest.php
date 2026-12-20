@@ -78,6 +78,16 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))->assertNotFound();
     }
 
+    public function test_owned_membership_is_not_duplicated_in_dashboard_lists(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Unique owner roster']);
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        $response = $this->actingAs($owner)->get(route('dashboard.teams.index'))->assertOk();
+        $this->assertSame(1, substr_count($response->getContent(), 'Unique owner roster'));
+        $response->assertSee('عضویت در سایر تیم‌ها');
+    }
+
     public function test_personal_dashboard_does_not_inherit_admin_access(): void
     {
         $team = Team::factory()->for(User::findOrFail(Seeded::MEMBER_ID), 'owner')->create();

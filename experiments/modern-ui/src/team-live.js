@@ -41,7 +41,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
                     manual.href = url.href;
                 }
             }
-            if (response.status === 401 || response.status === 403 || response.status === 404 || response.type === 'opaqueredirect' || response.redirected) {
+            if (response.status === 401 || response.status === 403 || response.status === 419 || response.status === 404 || response.type === 'opaqueredirect' || response.redirected) {
                 content.replaceChildren();
                 setStatus('دسترسی پایان یافته؛ صفحه را دوباره باز کنید.');
                 destroy();
@@ -54,7 +54,13 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
             const template = document.createElement('template');
             template.innerHTML = html;
             template.content.querySelectorAll('script').forEach(node => node.remove());
+            const focused = document.activeElement;
+            const focusHref = focused instanceof HTMLAnchorElement && content.contains(focused) ? focused.href : null;
             content.replaceChildren(template.content);
+            if (focusHref) {
+                const equivalent = [...content.querySelectorAll('a[href]')].find(link => link.href === focusHref);
+                (equivalent ?? manual).focus({ preventScroll: true });
+            }
             setStatus(online ? 'متصل؛ اطلاعات به‌روز است' : 'اطلاعات به‌روز است؛ اتصال بلادرنگ برقرار نیست');
         } catch {
             if (!stopped) setStatus('به‌روزرسانی ناموفق؛ دوباره تلاش کنید.');

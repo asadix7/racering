@@ -24,10 +24,10 @@ class TeamDashboardController extends Controller
             abort_unless(is_string($selected) && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $selected), 404);
         }
         $owned = Team::query()->where('owner_id', $user->id)
-            ->with('game:id,name,faName')->withCount('members')
+            ->with('game:id,name,faName,teams_enabled,publish')->withCount('members')
             ->orderBy('id')->paginate(15, ['*'], 'owned_page')->withQueryString();
-        $joined = Team::query()->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
-            ->with('game:id,name,faName')->withCount('members')
+        $joined = Team::query()->where('owner_id', '!=', $user->id)->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
+            ->with('game:id,name,faName,teams_enabled,publish')->withCount('members')
             ->orderBy('id')->paginate(15, ['*'], 'joined_page')->withQueryString();
 
         $team = null;
@@ -36,7 +36,7 @@ class TeamDashboardController extends Controller
             $team = Team::query()->where('public_id', $selected)
                 ->where(fn ($q) => $q->where('owner_id', $user->id)
                     ->orWhereHas('members', fn ($q) => $q->where('users.id', $user->id)))
-                ->with('game:id,name,faName')->firstOrFail();
+                ->with('game:id,name,faName,teams_enabled,publish')->firstOrFail();
             Gate::authorize('viewDashboard', $team);
             $members = DB::table('team_memberships')
                 ->join('users', 'users.id', '=', 'team_memberships.user_id')
