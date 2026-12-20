@@ -7261,6 +7261,97 @@
                 }
             }
         },
+        "team_lifecycle_revisions": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "new_status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "previous_status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "reason": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "text"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_lifecycle_revisions_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_lifecycle_revisions_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_lifecycle_revisions_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_lifecycle_revisions_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_membership_events": {
             "columns": {
                 "actor_id": {
@@ -8195,6 +8286,13 @@
                     "nullable": false,
                     "type": "bigint unsigned"
                 },
+                "lifecycle_status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "active",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
                 "membership_conditions": {
                     "collation": null,
                     "default": null,
@@ -8278,9 +8376,10 @@
                     ],
                     "unique": false
                 },
-                "teams_game_id_foreign": {
+                "teams_game_lifecycle_index": {
                     "columns": [
-                        "game_id"
+                        "game_id",
+                        "lifecycle_status"
                     ],
                     "unique": false
                 },

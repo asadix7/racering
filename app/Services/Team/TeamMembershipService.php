@@ -139,7 +139,7 @@ class TeamMembershipService
                 throw new AuthorizationException();
             }
             $team = Team::query()->lockForUpdate()->findOrFail($team->id);
-            if (!$game->teams_enabled || !$game->publish || (int) $team->game_id !== (int) $game->id) {
+            if (!$team->isActive() || !$game->teams_enabled || !$game->publish || (int) $team->game_id !== (int) $game->id) {
                 $this->fail('Team membership is unavailable.');
             }
 

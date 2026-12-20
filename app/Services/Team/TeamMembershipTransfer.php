@@ -143,7 +143,7 @@ class TeamMembershipTransfer
             $source = $teams->get($source->id);
             $target = $teams->get($target->id);
             if (!$source || !$target || (int) $source->game_id !== (int) $game->id || (int) $target->game_id !== (int) $game->id
-                || !$game->teams_enabled || !$game->publish) {
+                || !$source->isActive() || !$target->isActive() || !$game->teams_enabled || !$game->publish) {
                 $this->fail('Team transfer is unavailable.');
             }
 

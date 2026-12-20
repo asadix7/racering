@@ -83,6 +83,9 @@ class TeamRosterLocks
 
                 return;
             }
+            if (!$team->isActive()) {
+                $this->fail('Only active teams may register new roster entries.');
+            }
             $this->assertMayJoin($member, $team);
             if (!DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $member->id)->lockForUpdate()->first(['id'])) {
                 $this->fail('Only a current member can enter an official roster.');

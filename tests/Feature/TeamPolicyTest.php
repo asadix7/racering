@@ -22,12 +22,12 @@ class TeamPolicyTest extends TestCase
         $foreign = Team::factory()->for($other, 'owner')->create();
         $owner->forceFill(['is_VIP' => 0])->saveQuietly();
 
-        foreach (['view', 'update', 'manageCaptains', 'transferOwnership'] as $ability) {
+        foreach (['view', 'update', 'manageCaptains', 'transferOwnership', 'dissolve'] as $ability) {
             $this->assertTrue(Gate::forUser($owner)->allows($ability, $team), $ability);
             $this->assertFalse(Gate::forUser($owner)->allows($ability, $foreign), $ability);
         }
 
-        foreach (['delete', 'withdraw', 'registerCompetition', 'dissolve'] as $ability) {
+        foreach (['delete', 'withdraw', 'registerCompetition', 'manageLifecycle'] as $ability) {
             $this->assertFalse(Gate::forUser($owner)->allows($ability, $team), $ability);
         }
     }
@@ -40,6 +40,10 @@ class TeamPolicyTest extends TestCase
 
         $this->assertTrue(Gate::forUser($admin)->allows('view', $team));
         $this->assertTrue(Gate::forUser($admin)->allows('manageSettings', Team::class));
+        $this->assertTrue(Gate::forUser($admin)->allows('manageLifecycle', $team));
+        $this->assertTrue(Gate::forUser($admin)->allows('dissolve', $team));
+        $this->assertFalse(Gate::forUser($staff)->allows('manageLifecycle', $team));
+        $this->assertFalse(Gate::forUser($staff)->allows('dissolve', $team));
         $this->assertFalse(Gate::forUser($staff)->allows('manageSettings', Team::class));
 
         foreach (['update', 'manageCaptains', 'transferOwnership', 'delete', 'withdraw'] as $ability) {

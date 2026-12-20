@@ -36,17 +36,17 @@ class TeamPolicy
 
     public function update(User $user, Team $team): bool
     {
-        return $this->owns($user, $team);
+        return $team->isActive() && $this->owns($user, $team);
     }
 
     public function manageCaptains(User $user, Team $team): bool
     {
-        return $this->owns($user, $team);
+        return $team->isActive() && $this->owns($user, $team);
     }
 
     public function transferOwnership(User $user, Team $team): bool
     {
-        return $this->owns($user, $team);
+        return $team->isActive() && $this->owns($user, $team);
     }
 
     /**
@@ -55,6 +55,9 @@ class TeamPolicy
      */
     public function hasCaptainCapability(User $user, Team $team, TeamCaptainPermission $permission): bool
     {
+        if (!$team->isActive()) {
+            return false;
+        }
         if ($this->owns($user, $team)) {
             return true;
         }
@@ -67,6 +70,16 @@ class TeamPolicy
         $permissions = json_decode($membership->captain_permissions, true);
 
         return is_array($permissions) && in_array($permission->value, $permissions, true);
+    }
+
+    public function manageLifecycle(User $user, Team $team): bool
+    {
+        return $user->isSuperAdmin();
+    }
+
+    public function dissolve(User $user, Team $team): bool
+    {
+        return $user->isSuperAdmin() || $this->owns($user, $team);
     }
 
     private function captainMembership(User $user, Team $team): ?object
