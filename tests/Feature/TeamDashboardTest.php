@@ -94,4 +94,28 @@ class TeamDashboardTest extends TestCase
         $user->forceFill(['inactive' => 1])->saveQuietly();
         $this->assertFalse(Gate::forUser($user)->allows('accessDashboard', Team::class));
     }
+
+    public function test_fragment_is_private_and_revocation_removes_access(): void
+    {
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $owner = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private fragment team']);
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($member)->get(route('dashboard.teams.index', ['team' => $team->public_id]), ['X-Team-Fragment' => '1'])
+            ->assertOk()->assertHeader('X-Team-Fragment', '1')->assertSee('Private fragment team')
+            ->assertDontSee('<html', false)->assertDontSee('pusher.min.js');
+        $team->members()->detach($member->id);
+        $this->get(route('dashboard.teams.index', ['team' => $team->public_id]), ['X-Team-Fragment' => '1'])->assertNotFound();
+        $this->get(route('dashboard.teams.index'), ['X-Team-Fragment' => '1'])
+            ->assertOk()->assertDontSee('Private fragment team');
+    }
+
+    public function test_realtime_settings_do_not_expose_server_secret(): void
+    {
+        config(['broadcasting.default' => 'pusher', 'broadcasting.connections.pusher.key' => 'public-test-key',
+            'broadcasting.connections.pusher.secret' => 'private-secret-not-for-browser']);
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->get(route('dashboard.teams.index'))
+            ->assertOk()->assertSee('data-team-live', false)->assertSee('public-test-key')
+            ->assertDontSee('private-secret-not-for-browser');
+    }
 }
