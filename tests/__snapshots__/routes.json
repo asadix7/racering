@@ -677,6 +677,36 @@
             "uri": "dashboard/teams/captains"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.transfer.index",
+            "uri": "dashboard/teams/transfer"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@issue",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.transfer.issue",
+            "uri": "dashboard/teams/transfer/issue"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@confirm",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.transfer.confirm",
+            "uri": "dashboard/teams/transfer/confirm"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [

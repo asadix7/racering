@@ -179,6 +179,10 @@ class TeamMembershipController extends Controller
             ->whereIn('membership_mode', ['open', 'approval'])
             ->whereHas('game', fn ($q) => $q->where('teams_enabled', true)->where('publish', 1))->firstOrFail();
         if ($team->membership_mode === 'open') {
+            $current = DB::table('team_memberships')->where('user_id', $actor->id)->where('game_id', $team->game_id)->value('team_id');
+            if ($current !== null && (int) $current !== (int) $team->id) {
+                return redirect()->route('dashboard.teams.transfer.index', ['target' => $team->public_id]);
+            }
             $service->join($actor, $team);
         } else {
             $service->request($actor, $team);
