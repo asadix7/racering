@@ -48,6 +48,7 @@ class TeamMembershipExpiry
 
         return $counts;
     }
+
     public function expireTransfers(int $limit = 500): int
     {
         $cutoff = now();
@@ -58,5 +59,16 @@ class TeamMembershipExpiry
         return DB::table('team_membership_transfers')->whereIn('id', $ids)
             ->whereIn('status', ['sending', 'pending'])->where('expires_at', '<=', $cutoff)
             ->update(['status' => 'expired', 'code_digest' => null, 'updated_at' => now()]);
+    }
+    public function expireOwnershipTransfers(int $limit = 500): int
+    {
+        $cutoff = now();
+        $ids = DB::table('team_ownership_transfers')->whereIn('status', ['sending', 'pending'])
+            ->where('expires_at', '<=', $cutoff)->orderBy('expires_at')->orderBy('id')
+            ->limit(max(1, min($limit, 1000)))->pluck('id');
+
+        return DB::table('team_ownership_transfers')->whereIn('id', $ids)
+            ->whereIn('status', ['sending', 'pending'])->where('expires_at', '<=', $cutoff)
+            ->update(['status' => 'expired', 'owner_code_digest' => null, 'recipient_code_digest' => null, 'updated_at' => now()]);
     }
 }

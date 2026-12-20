@@ -5,6 +5,9 @@ namespace Tests\Feature;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamCaptainService;
+use App\Services\Team\TeamMembershipExpiry;
+use App\Services\Team\TeamMembershipDeparture;
+use Illuminate\Auth\Access\AuthorizationException;
 use App\Services\Team\TeamOwnershipSms;
 use App\Services\Team\TeamOwnershipTransfer;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -128,5 +131,70 @@ class TeamOwnershipTransferTest extends TestCase
         $service->confirm($recipient, $id, $this->codes['recipient']);
         $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
         $this->assertEquals($recipient->id, $team->fresh()->owner_id);
+    }
+    public function test_wrong_side_and_unrelated_user_cannot_confirm(): void
+    {
+        [$owner, $recipient, $team] = $this->fixture();
+        $service = app(TeamOwnershipTransfer::class);
+        $id = $service->issue($owner, $recipient, $team);
+        $this->assertNotSame($this->codes['owner'], $this->codes['recipient']);
+        try {
+            $service->confirm(User::findOrFail(Seeded::VERIFIED_ID), $id, $this->codes['owner']);
+            $this->fail('Unrelated actor accepted.');
+        } catch (AuthorizationException $exception) {
+            $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'owner_attempts' => 0, 'recipient_attempts' => 0]);
+        }
+        try {
+            $service->confirm($recipient, $id, $this->codes['owner']);
+            $this->fail('Wrong-side code accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'recipient_attempts' => 1, 'recipient_confirmed_at' => null]);
+        }
+        $this->assertEquals($owner->id, $team->fresh()->owner_id);
+    }
+
+    public function test_departure_after_first_confirmation_invalidates_request(): void
+    {
+        [$owner, $recipient, $team] = $this->fixture();
+        $service = app(TeamOwnershipTransfer::class);
+        $id = $service->issue($owner, $recipient, $team);
+        $service->confirm($owner, $id, $this->codes['owner']);
+        app(TeamMembershipDeparture::class)->leave($recipient, $team);
+        try {
+            $service->confirm($recipient, $id, $this->codes['recipient']);
+            $this->fail('Former member became owner.');
+        } catch (ValidationException $exception) {
+            $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'status' => 'superseded', 'recipient_code_digest' => null]);
+        }
+        $this->assertEquals($owner->id, $team->fresh()->owner_id);
+    }
+
+    public function test_phone_change_invalidates_both_confirmations(): void
+    {
+        [$owner, $recipient, $team] = $this->fixture();
+        $service = app(TeamOwnershipTransfer::class);
+        $id = $service->issue($owner, $recipient, $team);
+        $service->confirm($owner, $id, $this->codes['owner']);
+        DB::table('users')->where('id', $owner->id)->update(['phone_verified_at' => null]);
+        try {
+            $service->confirm($recipient, $id, $this->codes['recipient']);
+            $this->fail('Unverified phone accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'status' => 'superseded', 'owner_code_digest' => null, 'recipient_code_digest' => null]);
+        }
+        $this->assertEquals($owner->id, $team->fresh()->owner_id);
+    }
+
+    public function test_scheduler_expires_partial_confirmation_idempotently(): void
+    {
+        [$owner, $recipient, $team] = $this->fixture();
+        $service = app(TeamOwnershipTransfer::class);
+        $id = $service->issue($owner, $recipient, $team);
+        $service->confirm($owner, $id, $this->codes['owner']);
+        DB::table('team_ownership_transfers')->where('id', $id)->update(['expires_at' => now()->subSecond()]);
+        $this->artisan('teams:expire-membership-requests')->assertExitCode(0);
+        $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'status' => 'expired', 'owner_code_digest' => null, 'recipient_code_digest' => null]);
+        $this->assertSame(0, app(TeamMembershipExpiry::class)->expireOwnershipTransfers());
+        $this->assertEquals($owner->id, $team->fresh()->owner_id);
     }
 }

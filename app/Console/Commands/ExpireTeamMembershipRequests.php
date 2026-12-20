@@ -18,6 +18,8 @@ class ExpireTeamMembershipRequests extends Command
 
         $this->info(sprintf('Expired %d transfer challenges.', $expiry->expireTransfers()));
 
+        $this->info(sprintf('Expired %d ownership transfer challenges.', $expiry->expireOwnershipTransfers()));
+
         return self::SUCCESS;
     }
 }
