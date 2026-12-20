@@ -393,6 +393,45 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.show', $active->public_id))->assertNotFound();
     }
 
+    public function test_public_directory_accepts_empty_filters_and_rejects_invalid_values(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Filter target alpha']);
+        $url = route('teams.public.index');
+
+        foreach (['?q=&game=', '?q=Filter+target&game=', '?q=&game='.$team->game_id, '?q=%20&game='] as $query) {
+            $this->get($url.$query)->assertOk()->assertSee('Filter target alpha');
+        }
+        $this->get($url.'?q=Unmatched+name&game=')->assertOk()->assertDontSee('Filter target alpha');
+        foreach (['?q%5B%5D=invalid', '?game%5B%5D=1', '?game=0', '?game=invalid'] as $query) {
+            $this->get($url.$query)->assertNotFound();
+        }
+    }
+
+    public function test_admin_directory_and_settings_accept_empty_filters_but_reject_invalid_values(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Admin filter target']);
+        $this->actingAs(User::findOrFail(Seeded::GOD_ID));
+        $url = route('admin.teams.index');
+
+        foreach (['?q=&game=&status=', '?q=Admin+filter&game=&status=', '?q=&game='.$team->game_id.'&status=', '?q=&game=&status=active'] as $query) {
+            $this->get($url.$query)->assertOk()->assertSee('Admin filter target');
+        }
+        $this->get($url.'?q=&game=&status=suspended')->assertOk()->assertDontSee('Admin filter target');
+        foreach (['?q%5B%5D=invalid', '?game%5B%5D=1', '?status%5B%5D=active', '?status=invalid', '?game=0'] as $query) {
+            $this->get($url.$query)->assertNotFound();
+        }
+
+        $settings = route('admin.teams.settings');
+        $this->get($settings.'?game=')->assertOk()->assertViewHas('game', null);
+        $this->get($settings.'?game=%20')->assertOk()->assertViewHas('game', null);
+        $this->get($settings.'?game='.$team->game_id)->assertOk();
+        $this->get($settings.'?game%5B%5D=1')->assertNotFound();
+        $this->get($settings.'?game=invalid')->assertNotFound();
+    }
+
     public function test_public_membership_state_is_private_to_the_signed_in_visitor(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
