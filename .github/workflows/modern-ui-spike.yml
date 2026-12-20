@@ -6,12 +6,16 @@ on:
     paths:
       - 'experiments/modern-ui/**'
       - '.github/workflows/modern-ui-spike.yml'
+      - 'resources/views/components/modern/**'
+      - 'resources/views/modern/**'
+      - 'tests/e2e/modern-ui-smoke.mjs'
+      - 'bin/build-modern-ui'
 permissions:
   contents: read
 jobs:
   spike:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -19,15 +23,23 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: '24'
-      - name: Resolve experimental dependencies
-        working-directory: experiments/modern-ui
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Install from generated experimental lock
+      - name: Install from committed reviewed lock
         working-directory: experiments/modern-ui
         run: npm ci --no-audit --no-fund
       - name: Build and check isolated output
         working-directory: experiments/modern-ui
         run: npm run build && node check-build.mjs
+      - name: Build Laravel manifest and verify Blade CSS
+        working-directory: experiments/modern-ui
+        run: npm run build:product && node check-product-build.mjs
+      - name: Install existing browser test dependencies
+        working-directory: tests/e2e
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium
+        working-directory: tests/e2e
+        run: npx --no-install playwright install chromium
+      - name: Test isolated modern page in Chromium
+        run: node tests/e2e/modern-ui-smoke.mjs
       - name: Audit experimental dependencies
         working-directory: experiments/modern-ui
         run: npm audit --audit-level=high
@@ -37,4 +49,5 @@ jobs:
           path: |
             experiments/modern-ui/package-lock.json
             experiments/modern-ui/dist/
+            public/build-modern/
           retention-days: 7

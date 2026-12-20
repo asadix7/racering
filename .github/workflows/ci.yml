@@ -259,6 +259,8 @@ jobs:
         run: node tests/tools/font-assets.mjs
       - name: Verify generated assets and performance budgets
         run: node tests/tools/css-impact.mjs --check-production --out build/ci/asset-check.json
+      - name: Verify modern release assets coexist with legacy production build
+        run: node experiments/modern-ui/check-release.mjs
       - name: Report CSS and asset snapshot differences (nightly or manual full)
         if: ${{ needs.plan.outputs.browser == 'full' }}
         run: |
