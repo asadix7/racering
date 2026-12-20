@@ -121,6 +121,7 @@ jobs:
           cache: npm
           cache-dependency-path: experiments/modern-ui/package-lock.json
       - name: Build actual modern assets for HTML route contracts
+        id: modern_assets
         run: sh bin/build-modern-ui
       - name: Render isolated Blade component gallery
         run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php tests/tools/render-modern-gallery.php
@@ -130,6 +131,7 @@ jobs:
       - name: Verify responsive and accessible Blade components
         run: node tests/e2e/modern-gallery-smoke.mjs
       - name: Run selected Surface regression contracts
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' && steps.modern_assets.outcome == 'success' }}
         run: python3 tests/tools/ci-select.py surface
       - name: Summarize remaining snapshot differences
         if: ${{ !cancelled() && steps.seed.outcome == 'success' }}

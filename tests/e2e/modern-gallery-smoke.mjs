@@ -7,6 +7,29 @@ import { chromium } from '@playwright/test';
 
 const root = fileURLToPath(new URL('../../public/', import.meta.url));
 const gallery = fileURLToPath(new URL('../../build/ci/modern-gallery/', import.meta.url));
+
+// Strip only the URL authority, never a path segment such as /build-modern.
+// The rendered Blade document is the source of truth for asset filenames.
+function localAssetUrls(html) {
+    return html.replace(/(["'])https?:\/\/[^/\s"'<>]+(?=\/(?:build-modern|assets)\/)/g, '$1');
+}
+
+assert.equal(
+    localAssetUrls('<link href="http://localhost:8000/build-modern/assets/app.css"><script src="https://localhost/build-modern/assets/app.js"></script><link href="http://localhost/assets/vendor/font.css">'),
+    '<link href="/build-modern/assets/app.css"><script src="/build-modern/assets/app.js"></script><link href="/assets/vendor/font.css">'
+);
+const manifest = JSON.parse(await readFile(resolve(root, 'build-modern/manifest.json'), 'utf8'));
+const entry = manifest['src/app.js'];
+assert.ok(entry?.file && entry.css?.length, 'Missing Vite entry or stylesheet');
+const assetPaths = [entry.file, ...entry.css].map(file => '/build-modern/' + file);
+for (const theme of ['light', 'dark']) {
+    const html = localAssetUrls(await readFile(resolve(gallery, theme+'.html'), 'utf8'));
+    for (const pathname of assetPaths) {
+        assert.ok(html.includes('"' + pathname + '"'), 'Missing rendered asset URL: ' + pathname + ' in ' + theme);
+        await readFile(resolve(root, '.' + pathname));
+    }
+}
+
 let posted = [];
 const server = createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -19,7 +42,7 @@ const server = createServer(async (req, res) => {
     }
     try {
         if (['/light','/dark'].includes(pathname)) {
-            const html = (await readFile(resolve(gallery, pathname.slice(1)+'.html'), 'utf8')).replace(/https?:\/\/[^\s"'<>]+(?=\/(?:build-modern|assets)\/)/g, '');
+            const html = localAssetUrls(await readFile(resolve(gallery, pathname.slice(1)+'.html'), 'utf8'));
             res.writeHead(200, {'content-type':'text/html; charset=utf-8'}).end(html);
             return;
         }
@@ -44,11 +67,26 @@ try {
     for (const theme of ['light','dark']) {
         for (const width of [320,375,768,1280]) {
             const page = await browser.newPage({ viewport:{ width, height:900 } });
-            const errors = [];
+            const errors = [], failedAssets = [], loadedAssets = new Set();
             page.on('pageerror', e => errors.push(e.message));
+            page.on('response', response => {
+                const pathname = new URL(response.url()).pathname;
+                if (assetPaths.includes(pathname) && response.ok()) loadedAssets.add(pathname);
+                if (response.status() >= 400 && ['stylesheet','script','font'].includes(response.request().resourceType())) {
+                    failedAssets.push(response.status() + ' ' + response.url());
+                }
+            });
+            page.on('requestfailed', request => {
+                if (['stylesheet','script','font'].includes(request.resourceType())) {
+                    failedAssets.push(request.url() + ' ' + request.failure()?.errorText);
+                }
+            });
             await page.goto(origin+'/'+theme);
             await page.locator('.ui-button').first().waitFor();
-            await page.waitForFunction(() => getComputedStyle(document.querySelector('.ui-button')).minHeight === '44px');
+            assert.deepEqual(failedAssets, [], 'Gallery asset load failed: ' + theme + ' ' + width);
+            for (const pathname of assetPaths) assert.ok(loadedAssets.has(pathname), 'Asset not loaded: ' + pathname);
+            assert.equal(await page.locator('.ui-button').first().evaluate(el => getComputedStyle(el).minHeight), '44px',
+                'Compiled component styles not applied: ' + theme + ' ' + width);
             await page.evaluate(() => document.fonts.ready);
             assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
             assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
@@ -74,6 +112,7 @@ try {
             await page.keyboard.press('Tab');
             assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible')));
             assert.deepEqual(errors, []);
+            assert.deepEqual(failedAssets, [], 'Gallery asset load failed: ' + theme + ' ' + width);
             await page.screenshot({path:resolve(gallery,theme+'-'+width+'.png'),fullPage:true});
             if (theme==='light' && width===375) {
                 await page.locator('#field-name').fill('نمونه');
