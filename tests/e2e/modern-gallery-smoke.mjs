@@ -27,8 +27,13 @@ const server = createServer(async (req, res) => {
         if (!file.startsWith(resolve(root)+sep)) { res.writeHead(404).end(); return; }
         const type = {'.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'}[extname(file)];
         if (!type) { res.writeHead(404).end(); return; }
-        res.writeHead(200, {'content-type':type}).end(await readFile(file));
-    } catch { res.writeHead(404).end(); }
+        const body = await readFile(file);
+        res.writeHead(200, {'content-type':type}).end(body);
+    } catch (error) {
+        if (error.code !== 'ENOENT') console.error('Gallery server:', pathname, error);
+        if (!res.headersSent) res.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
+        else res.destroy(error);
+    }
 });
 await new Promise(resolve => server.listen(0,'127.0.0.1',resolve));
 const origin = 'http://127.0.0.1:'+server.address().port;
@@ -71,7 +76,7 @@ try {
             assert.deepEqual(errors, []);
             await page.screenshot({path:resolve(gallery,theme+'-'+width+'.png'),fullPage:true});
             if (theme==='light' && width===375) {
-                await page.getByLabel('نام',{exact:true}).fill('نمونه');
+                await page.locator('#field-name').fill('نمونه');
                 await page.getByLabel('تأیید می‌کنم.').check();
                 await page.locator('#gallery-otp').fill('123456');
                 await Promise.all([page.waitForURL('**/gallery-submit'),page.getByRole('button',{name:'رد',exact:true}).click()]);
