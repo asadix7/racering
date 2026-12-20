@@ -173,6 +173,14 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftags%2Ftags q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "POST /admin/teams/settings": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Fsettings q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/teams/{publicId}/lifecycle": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Flifecycle q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /admin/theme-options": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftheme-options q=0",
             "guest_without_csrf_token": "blocked (419)"
@@ -463,6 +471,18 @@
         },
         "POST /dashboard/teams/captains": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcaptains q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/content/grant": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fgrant q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/content/publish": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fpublish q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/content/remove": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fremove q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /dashboard/teams/membership/configure": {

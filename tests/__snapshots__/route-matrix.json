@@ -355,7 +355,7 @@
         },
         "GET /admin/locations": {
             "delegate": "302 -> / q=2",
-            "god": "200 q=14",
+            "god": "200 q=17",
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Flocations q=0",
             "member": "302 -> / q=2",
             "organizer": "302 -> / q=2",
@@ -388,7 +388,7 @@
         },
         "GET /admin/notifications/add": {
             "delegate": "302 -> / q=2",
-            "god": "200 q=14",
+            "god": "200 q=17",
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fnotifications%2Fadd q=0",
             "member": "302 -> / q=2",
             "organizer": "302 -> / q=2",
@@ -529,6 +529,39 @@
             "staff_none": "302 -> /admin/home q=4",
             "verified": "302 -> / q=2"
         },
+        "GET /admin/teams": {
+            "delegate": "302 -> / q=2",
+            "god": "200 q=7",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams q=0",
+            "member": "302 -> / q=2",
+            "organizer": "302 -> / q=2",
+            "restricted": "302 -> /login q=1",
+            "staff": "302 -> /admin/home q=4",
+            "staff_none": "302 -> /admin/home q=4",
+            "verified": "302 -> / q=2"
+        },
+        "GET /admin/teams/settings": {
+            "delegate": "302 -> / q=2",
+            "god": "200 q=9",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Fsettings q=0",
+            "member": "302 -> / q=2",
+            "organizer": "302 -> / q=2",
+            "restricted": "302 -> /login q=1",
+            "staff": "302 -> /admin/home q=4",
+            "staff_none": "302 -> /admin/home q=4",
+            "verified": "302 -> / q=2"
+        },
+        "GET /admin/teams/{publicId}": {
+            "delegate": "302 -> / q=2",
+            "god": "404 ModelNotFoundException q=13",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV q=0",
+            "member": "302 -> / q=2",
+            "organizer": "302 -> / q=2",
+            "restricted": "302 -> /login q=1",
+            "staff": "302 -> /admin/home q=4",
+            "staff_none": "302 -> /admin/home q=4",
+            "verified": "302 -> / q=2"
+        },
         "GET /admin/theme-options": {
             "delegate": "302 -> / q=2",
             "god": "200 q=17",
@@ -564,7 +597,7 @@
         },
         "GET /admin/tickets/{id}": {
             "delegate": "302 -> / q=2",
-            "god": "200 q=14",
+            "god": "200 q=17",
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftickets%2F1 q=0",
             "member": "302 -> / q=2",
             "organizer": "302 -> / q=2",
@@ -1574,6 +1607,17 @@
             "delegate": "404 NotFoundHttpException q=9",
             "god": "404 NotFoundHttpException q=9",
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcaptains q=0",
+            "member": "404 NotFoundHttpException q=9",
+            "organizer": "404 NotFoundHttpException q=9",
+            "restricted": "302 -> /login q=1",
+            "staff": "404 NotFoundHttpException q=9",
+            "staff_none": "404 NotFoundHttpException q=9",
+            "verified": "404 NotFoundHttpException q=9"
+        },
+        "GET /dashboard/teams/content": {
+            "delegate": "404 NotFoundHttpException q=9",
+            "god": "404 NotFoundHttpException q=9",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent q=0",
             "member": "404 NotFoundHttpException q=9",
             "organizer": "404 NotFoundHttpException q=9",
             "restricted": "302 -> /login q=1",
@@ -2649,6 +2693,28 @@
             "staff": "200 q=9",
             "staff_none": "200 q=9",
             "verified": "200 q=9"
+        },
+        "GET /teams": {
+            "delegate": "404 NotFoundHttpException q=9",
+            "god": "404 NotFoundHttpException q=9",
+            "guest": "404 NotFoundHttpException q=2",
+            "member": "404 NotFoundHttpException q=9",
+            "organizer": "404 NotFoundHttpException q=9",
+            "restricted": "302 -> /login q=1",
+            "staff": "404 NotFoundHttpException q=9",
+            "staff_none": "404 NotFoundHttpException q=9",
+            "verified": "404 NotFoundHttpException q=9"
+        },
+        "GET /teams/{publicId}": {
+            "delegate": "404 NotFoundHttpException q=9",
+            "god": "404 NotFoundHttpException q=9",
+            "guest": "404 NotFoundHttpException q=2",
+            "member": "404 NotFoundHttpException q=9",
+            "organizer": "404 NotFoundHttpException q=9",
+            "restricted": "302 -> /login q=1",
+            "staff": "404 NotFoundHttpException q=9",
+            "staff_none": "404 NotFoundHttpException q=9",
+            "verified": "404 NotFoundHttpException q=9"
         },
         "GET /tournament/{unique_id}/participate": {
             "delegate": "500 BadMethodCallException KNOWN-BROKEN KB-19 q=2",
