@@ -8376,12 +8376,6 @@
                     ],
                     "unique": false
                 },
-                "teams_game_id_foreign": {
-                    "columns": [
-                        "game_id"
-                    ],
-                    "unique": false
-                },
                 "teams_game_lifecycle_index": {
                     "columns": [
                         "game_id",

@@ -41,6 +41,8 @@ class TeamIdentityMigrationTest extends TestCase
 
         try {
             $lifecycle->down();
+            $this->assertTrue(Schema::hasIndex('teams', 'teams_game_id_foreign'));
+            $this->assertFalse(Schema::hasColumn('teams', 'lifecycle_status'));
             $ownership->down();
             $consent->down();
             $transfers->down();
@@ -66,6 +68,8 @@ class TeamIdentityMigrationTest extends TestCase
             $consent->up();
             $ownership->up();
             $lifecycle->up();
+            $this->assertTrue(Schema::hasIndex('teams', 'teams_game_lifecycle_index'));
+            $this->assertFalse(Schema::hasIndex('teams', 'teams_game_id_foreign'));
             $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id', 'creator_id']));
             $this->assertTrue(Schema::hasTable('team_memberships'));
             $this->assertSame($clans, DB::table('clans')->count());

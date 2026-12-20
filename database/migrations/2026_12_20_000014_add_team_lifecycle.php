@@ -13,6 +13,11 @@ return new class extends Migration
             $table->string('lifecycle_status', 16)->default('active');
             $table->index(['game_id', 'lifecycle_status'], 'teams_game_lifecycle_index');
         });
+        if (Schema::hasIndex('teams', 'teams_game_id_foreign')) {
+            Schema::table('teams', function (Blueprint $table) {
+                $table->dropIndex('teams_game_id_foreign');
+            });
+        }
         Schema::create('team_lifecycle_revisions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('team_id')->constrained('teams')->restrictOnDelete();
@@ -29,10 +34,17 @@ return new class extends Migration
         if (DB::table('team_lifecycle_revisions')->exists() || DB::table('teams')->where('lifecycle_status', '!=', 'active')->exists()) {
             throw new RuntimeException('Cannot remove team lifecycle history.');
         }
-        Schema::drop('team_lifecycle_revisions');
+        // InnoDB may remove its implicit game_id index when the composite
+        // index is added. Restore a supporting index before dropping it.
+        if (!Schema::hasIndex('teams', 'teams_game_id_foreign')) {
+            Schema::table('teams', function (Blueprint $table) {
+                $table->index('game_id', 'teams_game_id_foreign');
+            });
+        }
         Schema::table('teams', function (Blueprint $table) {
             $table->dropIndex('teams_game_lifecycle_index');
             $table->dropColumn('lifecycle_status');
         });
+        Schema::drop('team_lifecycle_revisions');
     }
 };
