@@ -10,6 +10,13 @@
                 @endif
             @endauth
         </x-modern.layouts.page-header>
+        <div class="ui-hero">
+            <div>
+                <div class="ui-hero-eyebrow">جامعه بازیکنان آتوریت</div>
+                <strong class="tw:text-xl">هم‌تیمی بعدی خود را پیدا کنید</strong>
+                <p class="ui-muted">تیم‌ها را بر اساس بازی و نام بررسی کنید.</p>
+            </div>
+        </div>
         <x-modern.ui.card class="tw:mb-4">
             <form method="GET" action="{{ route('teams.public.index') }}" class="ui-filter-grid" role="search" aria-label="جستجوی تیم‌ها">
                 <x-modern.forms.input name="q" label="نام تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام تیم را وارد کنید" />
@@ -39,7 +46,7 @@
         @else
             <div class="tw:grid tw:gap-4 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
                 @foreach ($teams as $team)
-                    <x-modern.ui.card class="tw:flex tw:flex-col tw:gap-4">
+                    <x-modern.ui.card class="ui-directory-card">
                         <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" />
                         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
                             <x-modern.ui.status :value="$team->membership_mode" :labels="['open'=>'عضویت آزاد','approval'=>'با تأیید مدیر','invite'=>'فقط دعوت']" :tones="['open'=>'success','approval'=>'warning']" />
