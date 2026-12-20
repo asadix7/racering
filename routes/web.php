@@ -103,6 +103,10 @@ Route::post('/dashboard/teams/ownership/reject', [\App\Http\Controllers\Dashboar
 Route::get('/teams', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'index'])->name('teams.public.index');
 Route::get('/teams/{publicId}', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'show'])->name('teams.public.show');
 
+Route::get('/dashboard/teams/content', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'index'])->middleware('auth')->name('dashboard.teams.content.index');
+Route::post('/dashboard/teams/content/publish', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'publish'])->middleware('auth')->name('dashboard.teams.content.publish');
+Route::post('/dashboard/teams/content/remove', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'remove'])->middleware('auth')->name('dashboard.teams.content.remove');
+Route::post('/dashboard/teams/content/grant', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'grant'])->middleware('auth')->name('dashboard.teams.content.grant');
 Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
     Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
     Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');

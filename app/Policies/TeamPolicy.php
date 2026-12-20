@@ -84,6 +84,25 @@ class TeamPolicy
         return is_array($permissions) && in_array($permission->value, $permissions, true);
     }
 
+    public function publishContent(User $user, Team $team): bool
+    {
+        if (!$team->isActive()) {
+            return false;
+        }
+        if ($this->owns($user, $team)) {
+            return true;
+        }
+        $member = DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $user->id)
+            ->first(['captain_priority', 'may_publish']);
+        if (!$member) {
+            return false;
+        }
+
+        return $member->captain_priority !== null
+            ? $this->hasCaptainCapability($user, $team, TeamCaptainPermission::PublishContent)
+            : (bool) $member->may_publish;
+    }
+
     public function manageLifecycle(User $user, Team $team): bool
     {
         return $user->isSuperAdmin();

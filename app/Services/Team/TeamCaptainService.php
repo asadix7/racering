@@ -76,6 +76,7 @@ class TeamCaptainService
             foreach ($after as $assignment) {
                 DB::table('team_memberships')->where('id', $byUser->get($assignment['user_id'])->id)->update([
                     'captain_priority' => $assignment['priority'],
+                    'may_publish' => false,
                     'captain_permissions' => json_encode($assignment['permissions'], JSON_THROW_ON_ERROR),
                     'updated_at' => now(),
                 ]);

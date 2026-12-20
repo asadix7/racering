@@ -7814,6 +7814,13 @@
                     "nullable": false,
                     "type": "bigint unsigned"
                 },
+                "may_publish": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint(1)"
+                },
                 "team_id": {
                     "collation": null,
                     "default": null,
@@ -8070,6 +8077,120 @@
                 "team_ownership_transfers_recipient_id_foreign": {
                     "columns": [
                         "recipient_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_posts": {
+            "columns": {
+                "author_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "body": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "text"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "removed_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "removed_by": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_posts_author_id_foreign": [
+                    {
+                        "column": "author_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_posts_removed_by_foreign": [
+                    {
+                        "column": "removed_by",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_posts_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_posts_author_id_foreign": {
+                    "columns": [
+                        "author_id"
+                    ],
+                    "unique": false
+                },
+                "team_posts_feed_index": {
+                    "columns": [
+                        "team_id",
+                        "removed_at",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "team_posts_removed_by_foreign": {
+                    "columns": [
+                        "removed_by"
                     ],
                     "unique": false
                 }
