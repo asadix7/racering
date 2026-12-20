@@ -233,8 +233,10 @@ class TeamDashboardTest extends TestCase
         ])->assertRedirect();
         $this->get(route('dashboard.teams.membership.index', ['team' => $team->public_id]))
             ->assertOk()->assertSee('سطح ابتدایی')->assertSee('سطح پیشرفته')->assertSee('ایران')->assertSee('تهران')->assertSee('آقا')->assertSee('خانم');
-        $this->assertSame(['country_id' => 1, 'gender' => 1, 'min_level' => 1, 'province_id' => 1],
-            json_decode($team->fresh()->membership_conditions, true));
+        // MySQL JSON objects do not preserve application key ordering.
+        $conditions = json_decode($team->fresh()->membership_conditions, true, 512, JSON_THROW_ON_ERROR);
+        ksort($conditions);
+        $this->assertSame(['country_id' => 1, 'gender' => 1, 'min_level' => 1, 'province_id' => 1], $conditions);
         $this->postJson(route('dashboard.teams.membership.configure'), [
             'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_level' => 3],
         ])->assertUnprocessable();
