@@ -68,7 +68,16 @@ class TeamController extends Controller
             ->join('users as a', 'a.id', '=', 'e.actor_id')->where('e.team_id', $team->id)->orderByDesc('e.id')
             ->paginate(20, ['u.username', 'a.username as actor', 'e.event', 'e.created_at'], 'events_page')->withQueryString();
 
-        return response()->view('modern.teams.admin.show', compact('team', 'members', 'history', 'membership'))
+        $captains = DB::table('team_captain_revisions as r')->join('users as u', 'u.id', '=', 'r.actor_id')
+            ->where('r.team_id', $team->id)->orderByDesc('r.id')
+            ->paginate(20, ['u.username', 'r.old_values', 'r.new_values', 'r.created_at'], 'captains_page')->withQueryString();
+        // Only audit metadata: never load phone digests, OTPs, attempts or private request details.
+        $ownership = DB::table('team_ownership_transfers as t')->join('users as o', 'o.id', '=', 't.owner_id')
+            ->join('users as n', 'n.id', '=', 't.recipient_id')
+            ->where('t.team_id', $team->id)->orderByDesc('t.id')
+            ->paginate(20, ['o.username as former_owner', 'n.username as recipient', 't.status', 't.created_at', 't.updated_at'], 'ownership_page')->withQueryString();
+
+        return response()->view('modern.teams.admin.show', compact('team', 'members', 'history', 'membership', 'captains', 'ownership'))
             ->header('Cache-Control', 'private, no-store');
     }
 

@@ -36,5 +36,27 @@
             @forelse ($membership as $row)<p class="tw:border-t tw:py-2">{{ $row->username }} — {{ $row->event }} — {{ $row->actor }} — {{ $row->created_at }}</p>@empty<p>سابقه‌ای وجود ندارد.</p>@endforelse
             {{ $membership->links('modern.teams.pagination') }}
         </section>
+        <section class="tw:mt-4 tw:rounded-xl tw:bg-white tw:p-4">
+            <h2 class="tw:font-bold">تاریخچه کاپیتان‌ها</h2>
+            @forelse ($captains as $row)
+                <details class="tw:border-t tw:py-2">
+                    <summary class="tw:cursor-pointer">{{ $row->username }} — {{ $row->created_at }}</summary>
+                    <p>پیش از تغییر</p><pre dir="ltr" class="tw:whitespace-pre-wrap tw:break-words">{{ $row->old_values }}</pre>
+                    <p>پس از تغییر</p><pre dir="ltr" class="tw:whitespace-pre-wrap tw:break-words">{{ $row->new_values }}</pre>
+                </details>
+            @empty<p>سابقه‌ای وجود ندارد.</p>@endforelse
+            {{ $captains->links('modern.teams.pagination') }}
+        </section>
+        <section class="tw:mt-4 tw:rounded-xl tw:bg-white tw:p-4">
+            <h2 class="tw:font-bold">تاریخچه انتقال مالکیت</h2>
+            @forelse ($ownership as $row)
+                <div class="tw:border-t tw:py-2">
+                    <p>از {{ $row->former_owner }} به {{ $row->recipient }}</p>
+                    <p>وضعیت: <bdi>{{ $row->status }}</bdi></p>
+                    <small>{{ $row->created_at }} — {{ $row->updated_at }}</small>
+                </div>
+            @empty<p>سابقه‌ای وجود ندارد.</p>@endforelse
+            {{ $ownership->links('modern.teams.pagination') }}
+        </section>
     </main>
 </x-modern.layout>

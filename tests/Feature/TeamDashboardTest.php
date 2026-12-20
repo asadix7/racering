@@ -397,7 +397,21 @@ class TeamDashboardTest extends TestCase
         $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Admin review team']);
         $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
         $this->actingAs($admin)->get(route('admin.teams.index', ['q' => 'Admin review']))->assertOk()->assertSee('Admin review team');
-        $this->get(route('admin.teams.show', $team->public_id))->assertOk()->assertSee('Admin review team');
+        $candidate = User::findOrFail(Seeded::VERIFIED_ID);
+        $team->members()->attach($candidate->id, ['game_id' => $team->game_id]);
+        app(\App\Services\Team\TeamCaptainService::class)->replace($owner, $team, [['user_id' => $candidate->id, 'priority' => 1]]);
+        \Illuminate\Support\Facades\DB::table('team_ownership_transfers')->insert([
+            'team_id' => $team->id, 'owner_id' => $owner->id, 'recipient_id' => $candidate->id,
+            'recipient_membership_id' => \Illuminate\Support\Facades\DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $candidate->id)->value('id'),
+            'owner_phone_digest' => str_repeat('a', 64), 'recipient_phone_digest' => str_repeat('b', 64),
+            'owner_code_digest' => str_repeat('c', 64), 'recipient_code_digest' => str_repeat('d', 64),
+            'status' => 'pending', 'expires_at' => now()->addMinutes(5), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->get(route('admin.teams.show', $team->public_id))->assertOk()->assertSee('Admin review team')
+            ->assertSee('تاریخچه کاپیتان‌ها')->assertSee('publish_content')->assertSee('تاریخچه انتقال مالکیت')
+            ->assertSee($candidate->username)->assertSee('pending')
+            ->assertDontSee(str_repeat('a', 64))->assertDontSee(str_repeat('b', 64))
+            ->assertDontSee(str_repeat('c', 64))->assertDontSee(str_repeat('d', 64));
         $this->postJson(route('admin.teams.lifecycle', $team->public_id), ['action' => 'dissolve', 'reason' => 'Denied', 'acknowledge' => 1])->assertUnprocessable();
         $this->post(route('admin.teams.lifecycle', $team->public_id), ['action' => 'suspend', 'reason' => 'Review required', 'acknowledge' => 1])->assertRedirect();
         $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'suspended']);
