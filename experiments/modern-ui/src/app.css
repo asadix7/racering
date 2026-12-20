@@ -155,3 +155,70 @@
     .modern-shell { scroll-behavior:auto; }
     .modern-shell *, .modern-shell *::before, .modern-shell *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+/* 05.3f — presentation layer, shared by modern pages only. */
+.modern-shell {
+    --ui-card-radius: 1.125rem;
+    --ui-radius: .75rem;
+    --ui-shadow: 0 2px 5px #0f172a08, 0 12px 28px -20px #0f172a35;
+    --ui-accent-soft: #eef2ff;
+    --ui-hero-start: #312e81;
+    --ui-hero-end: #172554;
+    --ui-hero-text: #fff;
+    --ui-hero-muted: #e0e7ff;
+}
+.modern-shell[data-theme="dark"] {
+    --ui-accent-soft: #303754;
+    --ui-hero-start: #37306e;
+    --ui-hero-end: #172554;
+    --ui-shadow: 0 10px 28px -20px #0009;
+}
+.modern-shell .ui-page-header { margin-block: 1.25rem 1.75rem; }
+.modern-shell .ui-page-header h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; }
+.modern-shell .ui-page-header p { margin-block: .375rem 0; }
+.modern-shell .ui-section-heading h2 { font-weight: 700; }
+.modern-shell .ui-button, .modern-shell .ui-control, .modern-shell .ui-choice-card {
+    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.modern-shell .ui-button[data-variant="secondary"]:hover:not(:disabled),
+.modern-shell .ui-button[data-variant="ghost"]:hover:not(:disabled),
+.modern-shell .ui-choice-card:hover { background: var(--ui-accent-soft); }
+.modern-shell .ui-choice-card[aria-current="true"] { background: var(--ui-accent-soft); }
+.modern-shell .ui-control:not(:disabled):hover { border-color: var(--ui-primary); }
+.modern-shell .ui-avatar { border-radius: .875rem; }
+.modern-shell .ui-table tbody tr:hover { background: var(--ui-accent-soft); }
+.modern-shell .ui-table-scroll { border-radius: var(--ui-radius); }
+.modern-shell .ui-empty { border: 1px dashed var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-canvas); }
+.modern-shell .ui-hero {
+    background: radial-gradient(ellipse at 0% 0%, #6366f155, transparent 65%), linear-gradient(120deg, var(--ui-hero-start), var(--ui-hero-end));
+    color: var(--ui-hero-text);
+    border: 1px solid #818cf866;
+    border-radius: var(--ui-card-radius);
+    padding: clamp(1rem, 4vw, 2rem);
+    margin-block-end: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.modern-shell .ui-hero > * { min-width: 0; max-width: 100%; }
+.modern-shell .ui-hero .ui-muted { color: var(--ui-hero-muted); }
+.modern-shell .ui-hero .ui-identity strong { font-size: clamp(1.25rem, 3vw, 1.75rem); }
+.modern-shell .ui-hero .ui-avatar { background: #fff; color: #312e81; }
+.modern-shell .ui-hero-eyebrow { color: var(--ui-hero-muted); font-size: .8125rem; font-weight: 600; margin-block-end: .5rem; }
+.modern-shell .ui-metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .75rem; margin-block-end: 1rem; }
+.modern-shell .ui-metric { background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-card-radius); padding: 1rem; min-width: 0; box-shadow: var(--ui-shadow); }
+.modern-shell .ui-metric dt { color: var(--ui-muted); font-size: .875rem; overflow-wrap: anywhere; }
+.modern-shell .ui-metric dd { margin: .25rem 0 0; font-weight: 800; font-size: clamp(1.4rem, 4vw, 2rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.modern-shell .ui-directory-card { border-block-start: 3px solid var(--ui-primary); display: flex; flex-direction: column; gap: 1rem; }
+.modern-shell .ui-directory-card .ui-identity { flex: 1; }
+.modern-shell .ui-directory-card .ui-avatar { width: 3.25rem; height: 3.25rem; }
+.modern-shell .ui-action-bar { display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-card-radius); margin-block-end: 1rem; }
+.modern-shell .ui-live-bar { padding: .5rem .75rem; border-radius: var(--ui-radius); background: var(--ui-accent-soft); }
+@media (max-width: 479px) {
+    .modern-shell .ui-action-bar > .ui-button { flex: 1 1 8rem; }
+    .modern-shell .ui-hero > * { flex-basis: 100%; }
+}
