@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Game;
+use App\Models\Team;
+use App\Models\User;
+use App\Services\Team\TeamLifecycle;
+use App\Services\Team\TeamSettings;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class TeamController extends Controller
+{
+    private function actor(Request $request): User
+    {
+        $actor = $request->user();
+        abort_unless($actor instanceof User, 403);
+        Gate::authorize('manageSettings', Team::class);
+
+        return $actor;
+    }
+
+    public function index(Request $request): Response
+    {
+        $this->actor($request);
+        $search = $request->query('q', '');
+        $game = $request->query('game', '');
+        $status = $request->query('status', '');
+        abort_unless(is_string($search) && mb_strlen($search) <= 100
+            && is_string($game) && ($game === '' || preg_match('/^[1-9][0-9]{0,18}$/D', $game))
+            && in_array($status, ['', 'active', 'suspended', 'dissolved'], true), 404);
+        $search = trim($search);
+        $query = Team::query()->with('game:id,name,faName', 'owner:id,username')->withCount('members');
+        if ($search !== '') {
+            $query->where(fn ($q) => $q->where('name', 'like', '%'.addcslashes($search, '\\%_').'%')
+                ->orWhere('public_id', $search));
+        }
+        if ($game !== '') {
+            $query->where('game_id', $game);
+        }
+        if ($status !== '') {
+            $query->where('lifecycle_status', $status);
+        }
+        $teams = $query->orderByDesc('id')->paginate(30)->withQueryString();
+        $games = Game::query()->orderBy('name')->get(['id', 'name', 'faName']);
+
+        return response()->view('modern.teams.admin.index', compact('teams', 'games', 'search', 'game', 'status'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function show(Request $request, string $publicId): Response
+    {
+        $this->actor($request);
+        $team = Team::query()->with('game:id,name,faName', 'owner:id,username', 'creator:id,username')
+            ->where('public_id', $publicId)->firstOrFail();
+        $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
+            ->where('m.team_id', $team->id)->orderBy('m.id')
+            ->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority', 'm.may_publish'], 'members_page')->withQueryString();
+        $history = DB::table('team_lifecycle_revisions as r')->join('users as u', 'u.id', '=', 'r.actor_id')
+            ->where('r.team_id', $team->id)->orderByDesc('r.id')
+            ->paginate(20, ['u.username', 'r.previous_status', 'r.new_status', 'r.reason', 'r.created_at'], 'history_page')->withQueryString();
+        $membership = DB::table('team_membership_events as e')->join('users as u', 'u.id', '=', 'e.user_id')
+            ->join('users as a', 'a.id', '=', 'e.actor_id')->where('e.team_id', $team->id)->orderByDesc('e.id')
+            ->paginate(20, ['u.username', 'a.username as actor', 'e.event', 'e.created_at'], 'events_page')->withQueryString();
+
+        return response()->view('modern.teams.admin.show', compact('team', 'members', 'history', 'membership'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function lifecycle(Request $request, string $publicId, TeamLifecycle $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate(['action' => ['required', 'in:suspend,restore'], 'reason' => ['required', 'string', 'max:2000'], 'acknowledge' => ['accepted']]);
+        $team = Team::query()->where('public_id', $publicId)->firstOrFail();
+        if ($data['action'] === 'suspend') {
+            $service->suspend($actor, $team, $data['reason']);
+        } else {
+            $service->restore($actor, $team, $data['reason']);
+        }
+
+        return redirect()->route('admin.teams.show', $team->public_id)->with('team_notice', 'وضعیت تیم ثبت شد.');
+    }
+
+    public function settings(Request $request, TeamSettings $service): Response
+    {
+        $this->actor($request);
+        $gameId = $request->query('game', '');
+        abort_unless(is_string($gameId) && ($gameId === '' || preg_match('/^[1-9][0-9]{0,18}$/D', $gameId)), 404);
+        $games = Game::query()->orderBy('name')->get(['id', 'name', 'faName']);
+        $game = $gameId === '' ? null : Game::query()->findOrFail($gameId);
+        $defaults = $service->defaults();
+        $overrides = $game ? $service->overridesForGame($game) : [];
+        $effective = $game ? $service->forGame($game) : $defaults;
+        $scope = $game ? 'teams.settings.game.'.$game->id : 'teams.settings.defaults';
+        $history = DB::table('team_setting_revisions as r')->join('users as u', 'u.id', '=', 'r.actor_id')
+            ->where('r.scope', $scope)->orderByDesc('r.id')
+            ->paginate(20, ['u.username', 'r.old_values', 'r.new_values', 'r.created_at'])->withQueryString();
+        $revision = $service->revision($game);
+
+        return response()->view('modern.teams.admin.settings', compact('games', 'game', 'defaults', 'overrides', 'effective', 'history', 'revision'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function saveSettings(Request $request, TeamSettings $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate([
+            'game_id' => ['nullable', 'integer', 'min:1'],
+            'revision' => ['required', 'integer', 'min:0'],
+            'settings' => ['required', 'array:max_teams_created,max_members,renewal_grace_days,annual_fee_min,annual_fee_max'],
+            'settings.*' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $game = isset($data['game_id']) ? Game::query()->findOrFail($data['game_id']) : null;
+        $changes = array_filter($data['settings'], fn ($value) => $value !== null && $value !== '');
+        if ($game) {
+            $service->setGameOverrides($actor, $game, $changes, (int) $data['revision']);
+        } else {
+            $service->updateDefaults($actor, $changes, (int) $data['revision']);
+        }
+
+        return redirect()->route('admin.teams.settings', $game ? ['game' => $game->id] : [])->with('team_notice', 'تنظیمات ثبت شد.');
+    }
+}

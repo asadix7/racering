@@ -76,14 +76,35 @@ class TeamSettings
         );
     }
 
+    public function overridesForGame(Game $game): array
+    {
+        return $this->decode(Options::where('key', $this->gameKey($game))->value('value'), true);
+    }
+
+    public function revision(?Game $game = null): int
+    {
+        return (int) DB::table('team_setting_revisions')
+            ->where('scope', $game ? $this->gameKey($game) : self::DEFAULT_KEY)->max('id');
+    }
+
+    private function assertRevision(?Game $game, ?int $expected): void
+    {
+        if ($expected !== null && $expected !== $this->revision($game)) {
+            throw ValidationException::withMessages(['settings' => 'تنظیمات تغییر کرده است. صفحه را دوباره باز کنید.']);
+        }
+    }
+
     /** Update only supplied global settings. */
-    public function updateDefaults(User $actor, array $changes): void
+    public function updateDefaults(User $actor, array $changes, ?int $expectedRevision = null): void
     {
         Gate::forUser($actor)->authorize('manageSettings', Team::class);
         $changes = $this->validate($changes);
 
-        DB::transaction(function () use ($actor, $changes) {
+        DB::transaction(function () use ($actor, $changes, $expectedRevision) {
             $option = $this->lockDefaults();
+            $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            Gate::forUser($actor)->authorize('manageSettings', Team::class);
+            $this->assertRevision(null, $expectedRevision);
             $before = array_replace(self::DEFAULTS, $this->decode($option->value));
             $after = array_replace($before, $changes);
             $this->validate($after);
@@ -96,14 +117,17 @@ class TeamSettings
      * Replace the game-specific overrides; an empty array restores inheritance.
      * Global settings (fees and renewal grace) cannot be overridden per game.
      */
-    public function setGameOverrides(User $actor, Game $game, array $overrides): void
+    public function setGameOverrides(User $actor, Game $game, array $overrides, ?int $expectedRevision = null): void
     {
         Gate::forUser($actor)->authorize('manageSettings', Team::class);
         $overrides = $this->validate($overrides, true);
 
-        DB::transaction(function () use ($actor, $game, $overrides) {
+        DB::transaction(function () use ($actor, $game, $overrides, $expectedRevision) {
             $this->lockDefaults();
             $game = Game::query()->lockForUpdate()->findOrFail($game->getKey());
+            $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            Gate::forUser($actor)->authorize('manageSettings', Team::class);
+            $this->assertRevision($game, $expectedRevision);
             $key = $this->gameKey($game);
             $option = Options::firstOrNew(['key' => $key]);
             $before = $this->decode($option->value, true);
