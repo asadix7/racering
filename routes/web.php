@@ -83,6 +83,11 @@ Route::get('/dashboard/teams/create', [\App\Http\Controllers\Dashboard\TeamWrite
 Route::post('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'store'])->middleware('auth')->name('dashboard.teams.store');
 Route::get('/dashboard/teams/{publicId}/edit', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'edit'])->middleware('auth')->name('dashboard.teams.edit');
 Route::patch('/dashboard/teams/{publicId}', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'update'])->middleware('auth')->name('dashboard.teams.update');
+Route::get('/dashboard/teams/membership', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'index'])->middleware('auth')->name('dashboard.teams.membership.index');
+Route::post('/dashboard/teams/membership/invite', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'invite'])->middleware('auth')->name('dashboard.teams.membership.invite');
+Route::post('/dashboard/teams/membership/resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolve'])->middleware('auth')->name('dashboard.teams.membership.resolve');
+Route::post('/dashboard/teams/membership/leave', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'leave'])->middleware('auth')->name('dashboard.teams.membership.leave');
+Route::post('/dashboard/teams/membership/kick', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'kick'])->middleware('auth')->name('dashboard.teams.membership.kick');
 Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
     Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
     Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');

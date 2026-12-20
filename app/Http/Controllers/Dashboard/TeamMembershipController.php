@@ -1,0 +1,124 @@
+<?php
+
+namespace App\Http\Controllers\Dashboard;
+
+use App\Enums\TeamCaptainPermission;
+use App\Http\Controllers\Controller;
+use App\Models\Team;
+use App\Models\User;
+use App\Services\Team\TeamMembershipDeparture;
+use App\Services\Team\TeamMembershipService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+class TeamMembershipController extends Controller
+{
+    private function actor(Request $request): User
+    {
+        abort_unless(config('teams.dashboard_enabled'), 404);
+        $actor = $request->user();
+        abort_unless($actor instanceof User, 403);
+        Gate::authorize('accessDashboard', Team::class);
+
+        return $actor;
+    }
+
+    private function team(string $publicId): Team
+    {
+        return Team::query()->where('public_id', $publicId)->firstOrFail();
+    }
+
+    public function index(Request $request): Response
+    {
+        $actor = $this->actor($request);
+        $team = null;
+        $canManage = false;
+        $isMember = false;
+        $members = collect();
+        $requests = collect();
+        $selected = $request->query('team');
+        if ($selected !== null) {
+            abort_unless(is_string($selected), 404);
+            $team = $this->team($selected);
+            Gate::authorize('viewDashboard', $team);
+            $canManage = Gate::allows('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
+            $isMember = $team->members()->where('users.id', $actor->id)->exists();
+            if ($canManage) {
+                $members = $team->members()->orderBy('users.id')->paginate(30, ['users.id', 'users.username'], 'members_page')->withQueryString();
+                $requests = DB::table('team_membership_requests as r')
+                    ->join('users as u', 'u.id', '=', 'r.user_id')
+                    ->where('r.team_id', $team->id)->where('r.kind', 'request')
+                    ->where('r.status', 'pending')->where('r.expires_at', '>', now())
+                    ->whereNull('u.deleted_at')->orderBy('r.id')
+                    ->select('r.id', 'u.username')->paginate(20, ['*'], 'requests_page')->withQueryString();
+            }
+        }
+        $invitations = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
+            ->where('r.user_id', $actor->id)->where('r.kind', 'invite')
+            ->where('r.status', 'pending')->where('r.expires_at', '>', now())
+            ->where('t.lifecycle_status', 'active')->orderBy('r.id')
+            ->select('r.id', 't.name')->paginate(20, ['*'], 'invitations_page')->withQueryString();
+        $consents = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
+            ->where('r.user_id', $actor->id)->where('r.status', 'transfer_ready')
+            ->where('r.expires_at', '>', now())->where('t.lifecycle_status', 'active')
+            ->orderBy('r.id')->select('r.id', 't.name')->paginate(20, ['*'], 'consents_page')->withQueryString();
+
+        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'invitations', 'consents'))
+            ->header('Cache-Control', 'private, no-store');
+    }
+
+    public function invite(Request $request, TeamMembershipService $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'username' => ['required', 'string', 'max:255']]);
+        $team = $this->team($data['team']);
+        Gate::authorize('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
+        $member = User::query()->where('username', $data['username'])->firstOrFail();
+        $service->invite($actor, $member, $team);
+
+        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+    }
+
+    public function resolve(Request $request, TeamMembershipService $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate(['request_id' => ['required', 'integer', 'min:1'], 'accept' => ['required', 'boolean']]);
+        $row = DB::table('team_membership_requests')->where('id', $data['request_id'])->first();
+        abort_unless($row instanceof \stdClass, 404);
+        $team = Team::query()->findOrFail($row->team_id);
+        if ($row->kind === 'invite') {
+            abort_unless((int) $row->user_id === (int) $actor->id, 404);
+        } else {
+            Gate::authorize('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
+        }
+        $service->resolve($actor, (int) $data['request_id'], (bool) $data['accept']);
+
+        return redirect()->route('dashboard.teams.membership.index');
+    }
+
+    public function leave(Request $request, TeamMembershipDeparture $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate(['team' => ['required', 'string', 'size:26']]);
+        $team = $this->team($data['team']);
+        abort_unless($team->members()->where('users.id', $actor->id)->exists(), 404);
+        $service->leave($actor, $team);
+
+        return redirect()->route('dashboard.teams.index');
+    }
+
+    public function kick(Request $request, TeamMembershipDeparture $service): RedirectResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'member_id' => ['required', 'integer', 'min:1']]);
+        $team = $this->team($data['team']);
+        Gate::authorize('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
+        $member = $team->members()->where('users.id', $data['member_id'])->firstOrFail();
+        $service->kick($actor, $member, $team);
+
+        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+    }
+}

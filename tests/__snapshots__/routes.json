@@ -577,6 +577,56 @@
             "uri": "dashboard/teams/{publicId}"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.index",
+            "uri": "dashboard/teams/membership"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@invite",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.invite",
+            "uri": "dashboard/teams/membership/invite"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@resolve",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.resolve",
+            "uri": "dashboard/teams/membership/resolve"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@leave",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.leave",
+            "uri": "dashboard/teams/membership/leave"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@kick",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.kick",
+            "uri": "dashboard/teams/membership/kick"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [
