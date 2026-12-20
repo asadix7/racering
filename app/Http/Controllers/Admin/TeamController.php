@@ -28,9 +28,9 @@ class TeamController extends Controller
     public function index(Request $request): Response
     {
         $this->actor($request);
-        $search = $request->query('q', '');
-        $game = $request->query('game', '');
-        $status = $request->query('status', '');
+        $search = ($request->query('q') ?? '');
+        $game = ($request->query('game') ?? '');
+        $status = ($request->query('status') ?? '');
         abort_unless(is_string($search) && mb_strlen($search) <= 100
             && is_string($game) && ($game === '' || preg_match('/^[1-9][0-9]{0,18}$/D', $game))
             && in_array($status, ['', 'active', 'suspended', 'dissolved'], true), 404);
@@ -98,7 +98,7 @@ class TeamController extends Controller
     public function settings(Request $request, TeamSettings $service): Response
     {
         $this->actor($request);
-        $gameId = $request->query('game', '');
+        $gameId = ($request->query('game') ?? '');
         abort_unless(is_string($gameId) && ($gameId === '' || preg_match('/^[1-9][0-9]{0,18}$/D', $gameId)), 404);
         $games = Game::query()->orderBy('name')->get(['id', 'name', 'faName']);
         $game = $gameId === '' ? null : Game::query()->findOrFail($gameId);
