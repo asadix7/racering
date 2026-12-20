@@ -195,3 +195,8 @@ CI 109 و Modern 27 سبز. لینک منوی موجود فقط برای Gate م
 ### 05.2a — رفع خطاهای CI 110
 
 سه خطای PHPStan ناشی از Builder بدون نوع Team با annotation دقیق رفع شده‌اند؛ هیچ ignore جدید. دو پاسخ 500 ناشی از نبود manifest در Surface: ساخت واقعی modern با lockfile و Node 24 پیش از اجرای تست اضافه شده، نه mock یا ثبت 500. شش مسیر GET و پنج مسیر write مطابق diff CI 110 اضافه شدند؛ CSRF 419 و redirect مهمان حفظ شده. دو GET مدیریت به‌عنوان قرارداد مورد انتظار 200 (شمار query اولیه 7/9) ثبت شده‌اند و نیازمند تأیید Full جدید هستند. سه افزایش query 14→17 در صفحات legacy ناشی از Gate منو، ثبت شد؛ بررسی هزینه Gate در بازبینی بعدی. pages.json تشخیصی پذیرفته نشده. هیچ تست یا محدودیت حذف نشده؛ هیچ merge. مراحل 05.2–05.5 در برنامه ثبت شدند. تکمیل بازبینی فنی بعد از نتیجه Full.
+
+
+### 05.3a.1 — primitives مشترک
+
+CI 111 هر 8 job موفق. 12 کامپوننت مستقل در layouts/ui/forms/feedback/navigation، CSS scoped به modern-shell، بدون preflight سراسری، توکن‌های روشن/تیره، فرم ساخت/ویرایش مهاجرت داده شد، adapter pagination حفظ شد. ورودی آرایه نامعتبر هنگام بازنمایش فرم sanitize و آزمون HTTP اضافه شد. بررسی build واقعی token/class. گالری، checkbox/switch/modal و سایر primitives تنها بر اساس نیاز صفحات در برش بعد؛ تم تیره عمومی هنوز فعال نیست. نتیجه CI جدید در انتظار؛ هیچ merge.
