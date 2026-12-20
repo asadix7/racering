@@ -124,7 +124,12 @@ jobs:
         id: modern_assets
         run: sh bin/build-modern-ui
       - name: Render isolated Blade component gallery
-        run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php tests/tools/render-modern-gallery.php
+        run: |
+          mkdir -p build/ci/modern-gallery
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php tests/tools/render-modern-gallery.php
+          test -r build/ci/modern-gallery/light.html
+          test -r build/ci/modern-gallery/dark.html
+          test -w build/ci/modern-gallery
       - name: Install existing browser tools for component gallery
         working-directory: tests/e2e
         run: npm ci --no-audit --no-fund && npx --no-install playwright install chromium
