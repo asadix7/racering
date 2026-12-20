@@ -139,6 +139,28 @@
                 "status": 200
             }
         },
+        "GET api/chat/search": {
+            "as_guest": {
+                "status": 401
+            },
+            "features": [
+                "COM-06"
+            ],
+            "response": {
+                "body": {
+                    "ok": "bool",
+                    "users": {
+                        "list of": {
+                            "avatar": "string",
+                            "displayName": "string",
+                            "id": "int",
+                            "username": "string"
+                        }
+                    }
+                },
+                "status": 200
+            }
+        },
         "GET api/chat/seenMessage": {
             "as_guest": {
                 "status": 401

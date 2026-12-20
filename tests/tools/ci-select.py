@@ -267,6 +267,11 @@ def requested_level(event, name):
         level = event.get("inputs", {}).get("level", "targeted")
         return level if level in ("targeted", "quick", "standard", "journeys", "full") else "standard"
     message = ((event.get("head_commit") or {}).get("message") or "") if name == "push" else ""
+    if name == "pull_request":
+        # Explicit integration checkpoint; ordinary PRs remain targeted.
+        title = (event.get("pull_request") or {}).get("title") or ""
+        if "[ci full]" in title:
+            return "full"
     for level, markers in (
         ("full", ("[ci full]", "[ci browser]")),
         ("journeys", ("[ci journeys]",)),
@@ -482,6 +487,8 @@ class SelectorTests(unittest.TestCase):
 
     def test_modes(self):
         self.assertEqual(requested_level({}, "schedule"), "full")
+        self.assertEqual(requested_level({"pull_request": {"title": "Integration [ci full]"}}, "pull_request"), "full")
+        self.assertEqual(requested_level({"pull_request": {"title": "Ordinary change"}}, "pull_request"), "targeted")
         self.assertEqual(requested_level({"head_commit": {"message": "[ci journeys]"}}, "push"), "journeys")
         self.assertEqual(requested_level({"head_commit": None}, "push"), "targeted")
         self.assertEqual(requested_level({"inputs": {"level": "targeted"}}, "workflow_dispatch"), "targeted")

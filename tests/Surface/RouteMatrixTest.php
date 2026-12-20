@@ -73,8 +73,9 @@ class RouteMatrixTest extends TestCase
 
     protected function setUp(): void
     {
-        // Thousands of application boots in one process need more than PHP's default 128M.
-        ini_set('memory_limit', '1G');
+        // Temporary full-suite allowance; investigate retained application state before raising again.
+        // This limit applies only to the route matrix test process, never production.
+        ini_set('memory_limit', '2G');
 
         parent::setUp();
     }

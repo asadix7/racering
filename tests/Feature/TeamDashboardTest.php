@@ -338,4 +338,15 @@ class TeamDashboardTest extends TestCase
         $this->assertEquals($owner->id, $team->fresh()->creator_id);
         $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'status' => 'completed', 'owner_code_digest' => null, 'recipient_code_digest' => null]);
     }
+
+    public function test_transfer_preview_without_current_membership_redirects_to_safe_page(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        app(\App\Services\Team\TeamMembershipService::class)->configure($owner, $team, 'open');
+        $this->actingAs($member)->get(route('dashboard.teams.transfer.index', ['target' => $team->public_id]))
+            ->assertRedirect(route('dashboard.teams.transfer.index'))->assertSessionHasErrors('transfer');
+        $this->get(route('dashboard.teams.transfer.index'))->assertOk();
+    }
 }

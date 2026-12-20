@@ -93,6 +93,7 @@ class ApiContractTest extends TestCase
                 'POST api/repost'                      => [['COM-02'], $web, '/api/repost', ['id' => Seeded::TWEET_ID]],
                 'GET api/competition-rating/pending'   => [['TRN-14'], $web, '/api/competition-rating/pending'],
                 'POST api/competition-rating'          => [['TRN-14'], $web, '/api/competition-rating', []],
+                'GET api/chat/search'                  => [['COM-06'], $web, '/api/chat/search?q=' . Seeded::VERIFIED],
                 'GET api/chat/list'                    => [['COM-06'], $web, '/api/chat/list'],
                 'GET api/chat/fetchMessages'           => [['COM-06'], $web, "/api/chat/fetchMessages?chat_id={$chat}"],
                 'GET api/chat/sendMessage'             => [['COM-06'], $web, "/api/chat/sendMessage?chat_id={$chat}&type=text&text=test"],
