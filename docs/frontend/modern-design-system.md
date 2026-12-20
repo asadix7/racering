@@ -32,3 +32,7 @@ ui.avatar (حرف اول، بدون تصویر/درخواست خارجی)، ui.i
 ## افزوده‌های 05.3d
 
 ui.table (جدول معنایی با slot head، caption و ناحیه اسکرول قابل دسترسی)، ui.key-value (داخل dl)، ui.audit-entry (actor/date/title)، ui.change-list (قبل/بعد اسکالر، فقط کلیدهای مجاز labels، missing برای ارث‌بری). ui.date-time اکنون با پکیج موجود morilog/jalali تاریخ شمسی نمایش می‌دهد و datetime استاندارد ISO را حفظ می‌کند. بدون وابستگی جدید. جزئیات کاپیتان‌ها به‌صورت ساختاریافته با شناسه کاربر و برچسب مجوز، بدون JSON خام.
+
+## گالری و قرارداد مرورگر (05.3e)
+
+گالری واقعی Blade در tests/Fixtures/modern/component-gallery.blade.php، export فقط CLI با safety gate دیتابیس تست، بدون route عمومی. Full CI در Surface بعد از build واقعی مدرن خروجی HTML روشن/تیره را رندر می‌کند؛ Chromium در 320/375/768/1280، عدم overflow کلی، اسکرول محلی جدول، خطای فرم و ARIA، OTP، escaping، focus و submitter را بررسی می‌کند. تصاویر 8 حالت در artifact surface/modern-gallery. بدون پکیج جدید. گالری اجزای مشترک است نه تأیید عملیاتی تمام صفحات تیم؛ dark عمومی فعال نشده.

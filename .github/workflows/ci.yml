@@ -121,8 +121,22 @@ jobs:
           cache: npm
           cache-dependency-path: experiments/modern-ui/package-lock.json
       - name: Build actual modern assets for HTML route contracts
+        id: modern_assets
         run: sh bin/build-modern-ui
+      - name: Render isolated Blade component gallery
+        run: |
+          mkdir -p build/ci/modern-gallery
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php tests/tools/render-modern-gallery.php
+          test -r build/ci/modern-gallery/light.html
+          test -r build/ci/modern-gallery/dark.html
+          test -w build/ci/modern-gallery
+      - name: Install existing browser tools for component gallery
+        working-directory: tests/e2e
+        run: npm ci --no-audit --no-fund && npx --no-install playwright install chromium
+      - name: Verify responsive and accessible Blade components
+        run: node tests/e2e/modern-gallery-smoke.mjs
       - name: Run selected Surface regression contracts
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' && steps.modern_assets.outcome == 'success' }}
         run: python3 tests/tools/ci-select.py surface
       - name: Summarize remaining snapshot differences
         if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
@@ -154,6 +168,7 @@ jobs:
           path: |
             build/ci/junit*.xml
             tests/__snapshots__/**/*.new
+            build/ci/modern-gallery/
           if-no-files-found: warn
           retention-days: 14
       - name: Clean up isolated containers
