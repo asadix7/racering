@@ -7516,6 +7516,147 @@
                 }
             }
         },
+        "team_membership_transfers": {
+            "columns": {
+                "attempts": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint unsigned"
+                },
+                "code_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(64)"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "expires_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "phone_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(64)"
+                },
+                "source_membership_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "source_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "sending",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "target_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_membership_transfers_source_team_id_foreign": [
+                    {
+                        "column": "source_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_membership_transfers_target_team_id_foreign": [
+                    {
+                        "column": "target_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_membership_transfers_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_membership_transfers_source_team_id_foreign": {
+                    "columns": [
+                        "source_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_transfers_target_team_id_foreign": {
+                    "columns": [
+                        "target_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_transfers_rate_index": {
+                    "columns": [
+                        "user_id",
+                        "created_at"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_memberships": {
             "columns": {
                 "captain_permissions": {
