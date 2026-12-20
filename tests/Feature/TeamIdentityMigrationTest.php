@@ -35,7 +35,10 @@ class TeamIdentityMigrationTest extends TestCase
 
         $consent = require database_path('migrations/2026_12_20_000012_add_transfer_consent.php');
 
+        $ownership = require database_path('migrations/2026_12_20_000013_create_team_ownership_transfers.php');
+
         try {
+            $ownership->down();
             $consent->down();
             $transfers->down();
             $roster->down();
@@ -58,6 +61,7 @@ class TeamIdentityMigrationTest extends TestCase
             $roster->up();
             $transfers->up();
             $consent->up();
+            $ownership->up();
             $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id', 'creator_id']));
             $this->assertTrue(Schema::hasTable('team_memberships'));
             $this->assertSame($clans, DB::table('clans')->count());
@@ -88,6 +92,9 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasColumn('team_membership_transfers', 'request_id')) {
                 $consent->up();
+            }
+            if (!Schema::hasTable('team_ownership_transfers')) {
+                $ownership->up();
             }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {
