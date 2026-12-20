@@ -115,6 +115,13 @@ jobs:
       - name: Migrate and seed isolated MySQL
         id: seed
         run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: experiments/modern-ui/package-lock.json
+      - name: Build actual modern assets for HTML route contracts
+        run: sh bin/build-modern-ui
       - name: Run selected Surface regression contracts
         run: python3 tests/tools/ci-select.py surface
       - name: Summarize remaining snapshot differences

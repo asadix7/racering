@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 class PublicTeamController extends Controller
 {
+    /** @return Builder<Team> */
     private function visible(): Builder
     {
         abort_unless(config('teams.public_enabled'), 404);
