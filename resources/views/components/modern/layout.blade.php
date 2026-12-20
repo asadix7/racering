@@ -1,4 +1,4 @@
-@props(['title' => 'آتوریت'])
+@props(['title' => 'آتوریت', 'realtime' => false])
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -13,6 +13,9 @@
         $modernVite->useHotFile(storage_path('framework/modern-vite.hot'));
         $modernVite->useManifestFilename('manifest.json');
     @endphp
+    @if ($realtime)
+        @include('frontend.layouts.realtime')
+    @endif
     {{ $modernVite(['src/app.js'], 'build-modern') }}
 </head>
 <body class="modern-shell tw:m-0 tw:min-h-screen tw:bg-slate-50 tw:text-slate-900">

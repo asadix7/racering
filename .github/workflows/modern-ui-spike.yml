@@ -9,6 +9,7 @@ on:
       - 'resources/views/components/modern/**'
       - 'resources/views/modern/**'
       - 'tests/e2e/modern-ui-smoke.mjs'
+      - 'tests/e2e/team-live-smoke.mjs'
       - 'bin/build-modern-ui'
 permissions:
   contents: read
@@ -40,6 +41,8 @@ jobs:
         run: npx --no-install playwright install chromium
       - name: Test isolated modern page in Chromium
         run: node tests/e2e/modern-ui-smoke.mjs
+      - name: Test team realtime browser behavior
+        run: node tests/e2e/team-live-smoke.mjs
       - name: Audit experimental dependencies
         working-directory: experiments/modern-ui
         run: npm audit --audit-level=high

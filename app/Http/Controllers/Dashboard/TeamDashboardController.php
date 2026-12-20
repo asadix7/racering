@@ -47,7 +47,11 @@ class TeamDashboardController extends Controller
                 ->paginate(30, ['*'], 'members_page')->withQueryString();
         }
 
-        return response()->view('modern.teams.index', compact('owned', 'joined', 'team', 'members', 'user'))
-            ->header('Cache-Control', 'private, no-store');
+        $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
+
+        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user'))
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Team-Fragment')
+            ->header('X-Team-Fragment', $view === 'modern.teams.content' ? '1' : '0');
     }
 }
