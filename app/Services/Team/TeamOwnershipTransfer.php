@@ -80,7 +80,7 @@ class TeamOwnershipTransfer
     private function resolve(User $actor, int $id, ?string $code): void
     {
         $preview = DB::table('team_ownership_transfers')->find($id);
-        if (!$preview || !$actor->exists || !in_array((int) $actor->id, [(int) $preview->owner_id, (int) $preview->recipient_id], true)) {
+        if (!$preview instanceof \stdClass || !$actor->exists || !in_array((int) $actor->id, [(int) $preview->owner_id, (int) $preview->recipient_id], true)) {
             throw new AuthorizationException();
         }
         $owner = User::withTrashed()->findOrFail($preview->owner_id);
