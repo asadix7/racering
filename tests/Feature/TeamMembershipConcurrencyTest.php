@@ -132,10 +132,12 @@ class TeamMembershipConcurrencyTest extends TestCase
         $service = app(TeamMembershipService::class);
         $a = $service->invite($owner, $member, $team);
         $b = $service->invite($owner, $member, $other);
-        $this->assertSame(['rejected', 'success'], $this->race([
+        $this->assertSame(['success', 'success'], $this->race([
             ['accept', $member->id, $a], ['accept', $member->id, $b],
         ]));
         $this->assertSame(1, DB::table('team_memberships')->where('game_id', $this->game->id)->where('user_id', $member->id)->count());
+        $this->assertSame(1, DB::table('team_membership_requests')->whereIn('id', [$a, $b])->where('status', 'accepted')->count());
+        $this->assertSame(1, DB::table('team_membership_requests')->whereIn('id', [$a, $b])->where('status', 'transfer_ready')->count());
         $this->assertSame(1, DB::table('team_membership_events')->whereIn('request_id', [$a, $b])->where('event', 'joined')->count());
     }
 
