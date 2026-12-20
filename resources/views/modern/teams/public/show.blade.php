@@ -5,10 +5,12 @@
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
         <x-modern.ui.card class="tw:mb-4">
-            <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" size="lg" />
-            <div class="tw:my-3 tw:flex tw:flex-wrap tw:gap-2">
+            <div class="ui-hero">
+                <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" size="lg" />
+                <div class="tw:flex tw:flex-wrap tw:gap-2">
                 <x-modern.ui.status :value="$team->membership_mode" :labels="['open'=>'عضویت آزاد','approval'=>'با تأیید مدیر','invite'=>'فقط دعوت']" :tones="['open'=>'success','approval'=>'warning']" />
                 <x-modern.ui.badge>{{ $members->total() }} عضو قابل نمایش</x-modern.ui.badge>
+            </div>
             </div>
             @if ($owner)<p>مالک: <bdi>{{ $owner }}</bdi></p>@endif
             @if ($team->description)<p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $team->description }}</p>@endif
