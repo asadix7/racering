@@ -118,4 +118,46 @@ class TeamDashboardTest extends TestCase
             ->assertOk()->assertSee('data-team-live', false)->assertSee('public-test-key')
             ->assertDontSee('private-secret-not-for-browser');
     }
+
+    public function test_owner_can_edit_without_pro_and_cannot_change_identity(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $this->actingAs($owner)->get(route('dashboard.teams.edit', $team->public_id))->assertOk();
+        $this->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => 'Updated team', 'description' => 'Updated description',
+            'owner_id' => Seeded::VERIFIED_ID, 'game_id' => 999999,
+        ])->assertRedirect(route('dashboard.teams.index', ['team' => $team->public_id]));
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => 'Updated team',
+            'owner_id' => $owner->id, 'game_id' => $team->game_id]);
+    }
+
+    public function test_non_owner_and_disabled_feature_cannot_write(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $member = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($member)->get(route('dashboard.teams.edit', $team->public_id))->assertNotFound();
+        $this->patch(route('dashboard.teams.update', $team->public_id), ['name' => 'Forbidden'])->assertNotFound();
+        config(['teams.dashboard_enabled' => false]);
+        $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), ['name' => 'Forbidden'])->assertNotFound();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => $team->name]);
+    }
+
+    public function test_creation_uses_existing_service_and_checks_pro(): void
+    {
+        $actor = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = \App\Models\Game::query()->findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $this->actingAs($actor)->get(route('dashboard.teams.create'))->assertOk();
+        $this->post(route('dashboard.teams.store'), ['game_id' => $game->id, 'name' => 'Created through dashboard'])
+            ->assertRedirect();
+        $team = Team::query()->where('name', 'Created through dashboard')->firstOrFail();
+        $this->assertSame((int) $actor->id, (int) $team->owner_id);
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $actor->id]);
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
+            ->post(route('dashboard.teams.store'), ['game_id' => $game->id, 'name' => 'Forbidden creation'])->assertForbidden();
+        $this->assertDatabaseMissing('teams', ['name' => 'Forbidden creation']);
+    }
 }

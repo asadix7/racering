@@ -79,6 +79,10 @@ Route::get('/', ['as' => 'home', 'uses' => 'App\Http\Controllers\Frontend\HomeCo
 
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); // Dashboard Home Page
 Route::get('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamDashboardController::class, 'index'])->middleware('auth')->name('dashboard.teams.index');
+Route::get('/dashboard/teams/create', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'create'])->middleware('auth')->name('dashboard.teams.create');
+Route::post('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'store'])->middleware('auth')->name('dashboard.teams.store');
+Route::get('/dashboard/teams/{publicId}/edit', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'edit'])->middleware('auth')->name('dashboard.teams.edit');
+Route::patch('/dashboard/teams/{publicId}', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'update'])->middleware('auth')->name('dashboard.teams.update');
 Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
     Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
     Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');

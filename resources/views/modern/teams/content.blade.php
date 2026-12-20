@@ -1,3 +1,6 @@
+@can('create', \App\Models\Team::class)
+    <a href="{{ route('dashboard.teams.create') }}" class="tw:mb-4 tw:inline-block tw:rounded-lg tw:bg-indigo-700 tw:px-4 tw:py-2 tw:text-white">ایجاد تیم</a>
+@endcan
 <div class="tw:grid tw:gap-4 tw:md:grid-cols-2">
     @foreach ([['تیم‌های تحت مالکیت', $owned], ['تیم‌های عضو', $joined]] as [$heading, $items])
         <section class="tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-4">
@@ -19,6 +22,9 @@
 @if ($team)
     <section class="tw:mt-6 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-4">
         <h2 class="tw:text-xl tw:font-bold">{{ $team->name }}</h2>
+        @can('update', $team)
+            <a href="{{ route('dashboard.teams.edit', $team->public_id) }}" class="tw:inline-block tw:py-2 tw:text-indigo-700">ویرایش تیم</a>
+        @endcan
         <p class="tw:whitespace-pre-wrap tw:text-slate-600">{{ $team->description }}</p>
         <p class="tw:text-sm">{{ (int) $team->owner_id === (int) $user->id ? 'نقش شما: مالک' : 'نقش شما: عضو' }}</p>
         <h3 class="tw:mt-4 tw:font-semibold">اعضای فعلی</h3>
