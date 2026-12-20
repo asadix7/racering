@@ -26,8 +26,8 @@ class PublicTeamController extends Controller
     public function index(Request $request): Response
     {
         $query = $this->visible();
-        $search = $request->query('q', '');
-        $game = $request->query('game', '');
+        $search = ($request->query('q') ?? '');
+        $game = ($request->query('game') ?? '');
         abort_unless(is_string($search) && mb_strlen($search) <= 100 && is_string($game)
             && ($game === '' || preg_match('/^[1-9][0-9]{0,18}$/D', $game)), 404);
         $search = trim($search);
