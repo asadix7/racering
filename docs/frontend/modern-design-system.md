@@ -20,3 +20,7 @@
 تم پیش‌فرض روشن، data-theme=dark فقط opt-in در layout. صفحات قبلی که هنوز رنگ‌های ثابت دارند dark-ready نیستند. فعال‌سازی سراسری بعد از مهاجرت و بررسی تضاد رنگ. نام‌های کاربری و شناسه‌ها در مصرف‌کننده با dir=ltr یا bdi، متن آزاد dir=auto. شناسه ورودی در فرم تکراری باید صریح و یکتا باشد. هیچ JavaScript برای submit پایه لازم نیست. لینک href فقط از route یا URL معتبر برنامه؛ عدم استفاده برای URL کنترل‌شده توسط کاربر بدون اعتبارسنجی.
 
 گالری اجزای واقعی Blade در گام بعد، بدون route تولید عمومی؛ بررسی Chromium، صفحه‌کلید، 320/375/768/1280px و RTL/light/dark. اجزای پیچیده نظیر modal و OTP با نیاز واقعی و آزمون focus/escape ساخته شوند. این قرارداد اولیه است و نسخه نهایی طراحی برند نیست.
+
+## افزوده‌های 05.3b
+
+ui.section-heading، ui.status (labels/tones از مصرف‌کننده)، forms.checkbox، forms.otp (کد شش‌رقمی بدون value)، feedback.form-notices، feedback.countdown (ISO timestamp، صرفاً نمایشی و بدون تغییر اعتبار سرور)، feedback.confirm-panel، navigation.section-links (شناسه anchor محلی). جلوگیری ارسال دوباره POST فقط در modern-shell با حفظ submitter، reset در pageshow. اجزای فرم همچنان بدون JS کار می‌کنند. گالری و آزمون مرورگر در 05.3e.

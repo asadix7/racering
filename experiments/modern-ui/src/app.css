@@ -95,3 +95,21 @@
     .modern-shell .ui-page { padding: 2rem; }
     .modern-shell .ui-card { padding: 1.5rem; }
 }
+
+.modern-shell .ui-section-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; margin-block-end:.75rem; }
+.modern-shell .ui-section-heading h2 { margin:0; font-size:1.125rem; overflow-wrap:anywhere; }
+.modern-shell .ui-section-links,.modern-shell .ui-live-bar { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-block-end:1rem; }
+.modern-shell .ui-live-bar { justify-content:space-between; }
+.modern-shell .ui-choice-card { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-block:.5rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); padding:.875rem; text-decoration:none; color:var(--ui-text); overflow-wrap:anywhere; }
+.modern-shell .ui-choice-card[aria-current="true"] { border-color:var(--ui-primary); box-shadow:inset 0 0 0 1px var(--ui-primary); }
+.modern-shell .ui-list { list-style:none; margin:0; padding:0; }
+.modern-shell .ui-list li { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding:.75rem 0; border-block-start:1px solid var(--ui-border); min-width:0; }
+.modern-shell .ui-checkbox { display:flex; align-items:center; gap:.625rem; min-height:44px; cursor:pointer; }
+.modern-shell .ui-checkbox input { width:1.125rem; height:1.125rem; accent-color:var(--ui-primary); flex:none; }
+.modern-shell .ui-otp { font-variant-numeric:tabular-nums; letter-spacing:.2em; text-align:center; }
+.modern-shell .ui-transition-summary { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; padding:.75rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); }
+.modern-shell .ui-transition-summary > div { display:grid; gap:.25rem; min-width:0; flex:1 1 7rem; overflow-wrap:anywhere; }
+.modern-shell .ui-details { margin-block:1rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); padding:.75rem; }
+.modern-shell .ui-details > summary { cursor:pointer; min-height:44px; font-weight:600; }
+.modern-shell .ui-confirm-panel { border:1px solid var(--ui-danger); background:var(--ui-danger-bg); border-radius:var(--ui-radius); padding:1rem; }
+.modern-shell form[data-ui-submitting="true"] [type="submit"] { opacity:.7; cursor:progress; }

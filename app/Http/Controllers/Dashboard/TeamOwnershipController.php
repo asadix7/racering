@@ -59,7 +59,7 @@ class TeamOwnershipController extends Controller
             ->where(fn ($q) => $q->where('tr.owner_id', $actor->id)->orWhere('tr.recipient_id', $actor->id))
             ->where('tr.status', 'pending')->where('tr.expires_at', '>', now())
             ->orderByDesc('tr.id')->select('tr.id', 't.name', 'tr.owner_id', 'tr.recipient_id',
-                'o.username as owner_name', 'n.username as recipient_name', 'tr.owner_confirmed_at', 'tr.recipient_confirmed_at')
+                'o.username as owner_name', 'n.username as recipient_name', 'tr.owner_confirmed_at', 'tr.recipient_confirmed_at', 'tr.expires_at')
             ->selectRaw('CASE WHEN tr.owner_id = ? THEN tr.owner_attempts ELSE tr.recipient_attempts END as my_attempts', [$actor->id])
             ->paginate(20)->withQueryString();
         $verified = $actor->hasVerifiedPhone();
