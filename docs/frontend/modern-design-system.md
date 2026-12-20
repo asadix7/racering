@@ -24,3 +24,7 @@
 ## افزوده‌های 05.3b
 
 ui.section-heading، ui.status (labels/tones از مصرف‌کننده)، forms.checkbox، forms.otp (کد شش‌رقمی بدون value)، feedback.form-notices، feedback.countdown (ISO timestamp، صرفاً نمایشی و بدون تغییر اعتبار سرور)، feedback.confirm-panel، navigation.section-links (شناسه anchor محلی). جلوگیری ارسال دوباره POST فقط در modern-shell با حفظ submitter، reset در pageshow. اجزای فرم همچنان بدون JS کار می‌کنند. گالری و آزمون مرورگر در 05.3e.
+
+## افزوده‌های 05.3c
+
+ui.avatar (حرف اول، بدون تصویر/درخواست خارجی)، ui.identity (نام و توضیح)، ui.date-time (زمان معتبر ISO در datetime، نمایش میلادی YYYY/MM/DD HH:mm با bdi؛ تبدیل شمسی در بازبینی مشترک). ui-filter-grid و ui-feed-item الگوهای scoped. داده‌های عمومی فقط projection قبلی + نوع عضویت و وضعیت درخواست خود کاربر مجاز؛ تصاویر/هویت نویسنده و شرایط خصوصی منتشر نمی‌شوند.

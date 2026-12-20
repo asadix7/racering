@@ -393,6 +393,28 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.show', $active->public_id))->assertNotFound();
     }
 
+    public function test_public_membership_state_is_private_to_the_signed_in_visitor(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['membership_mode' => 'approval']);
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        config(['teams.public_enabled' => true]);
+        $url = route('teams.public.show', $team->public_id);
+        $this->get($url)->assertOk()->assertSee('ورود برای عضویت');
+        \Illuminate\Support\Facades\DB::table('team_membership_requests')->insert([
+            'team_id' => $team->id, 'user_id' => $member->id, 'actor_id' => $member->id,
+            'kind' => 'request', 'status' => 'pending', 'expires_at' => now()->addDay(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->actingAs($member)->get($url)->assertOk()
+            ->assertSee('درخواست عضویت شما در انتظار بررسی است.')->assertDontSee('ارسال درخواست عضویت');
+        $this->actingAs($other)->get($url)->assertOk()
+            ->assertSee('ارسال درخواست عضویت')->assertDontSee('درخواست عضویت شما در انتظار بررسی است.');
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('ورود به پنل تیم');
+    }
+
     public function test_content_permissions_revocation_and_history(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);

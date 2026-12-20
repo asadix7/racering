@@ -188,7 +188,8 @@ class TeamMembershipController extends Controller
             $service->request($actor, $team);
         }
 
-        return redirect()->route('dashboard.teams.membership.index');
+        return redirect()->route('dashboard.teams.membership.index')->with('team_notice',
+            $team->membership_mode === 'open' ? 'عضویت شما ثبت شد.' : 'درخواست عضویت ارسال شد؛ منتظر تأیید مدیر تیم باشید.');
     }
 
     public function resolveCreation(Request $request, TeamService $service): RedirectResponse

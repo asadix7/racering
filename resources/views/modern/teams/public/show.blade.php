@@ -1,56 +1,65 @@
 <x-modern.layout :title="$team->name">
-    <main class="tw:mx-auto tw:max-w-4xl tw:p-4 tw:sm:p-8">
-        <a href="{{ route('teams.public.index') }}" class="tw:text-indigo-700">همه تیم‌ها</a>
-        <header class="tw:my-4 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-5">
-            <h1 class="tw:text-2xl tw:font-bold">{{ $team->name }}</h1>
-            <p class="tw:text-slate-600">{{ $team->game?->faName ?: $team->game?->name }}</p>
-            @if ($owner)
-                <p>مالک: {{ $owner }}</p>
+    <x-modern.layouts.page>
+        <x-modern.layouts.page-header :title="$team->name" description="پروفایل عمومی تیم">
+            <x-modern.ui.button variant="secondary" :href="route('teams.public.index')">همه تیم‌ها</x-modern.ui.button>
+        </x-modern.layouts.page-header>
+        <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
+        <x-modern.ui.card class="tw:mb-4">
+            <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" size="lg" />
+            <div class="tw:my-3 tw:flex tw:flex-wrap tw:gap-2">
+                <x-modern.ui.status :value="$team->membership_mode" :labels="['open'=>'عضویت آزاد','approval'=>'با تأیید مدیر','invite'=>'فقط دعوت']" :tones="['open'=>'success','approval'=>'warning']" />
+                <x-modern.ui.badge>{{ $members->total() }} عضو قابل نمایش</x-modern.ui.badge>
+            </div>
+            @if ($owner)<p>مالک: <bdi>{{ $owner }}</bdi></p>@endif
+            @if ($team->description)<p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $team->description }}</p>@endif
+            @if ($membershipState === 'member')
+                <x-modern.ui.button :href="route('dashboard.teams.index', ['team' => $team->public_id])">ورود به پنل تیم</x-modern.ui.button>
+            @elseif (in_array($membershipState, ['pending','invited','transfer_ready'], true))
+                <x-modern.feedback.alert tone="info" class="tw:my-3">
+                    {{ ['pending'=>'درخواست عضویت شما در انتظار بررسی است.','invited'=>'دعوت عضویت برای شما وجود دارد.','transfer_ready'=>'برای تکمیل انتقال، تأیید پیامکی لازم است.'][$membershipState] }}
+                </x-modern.feedback.alert>
+                <x-modern.ui.button :href="route('dashboard.teams.membership.index')">پیگیری عضویت</x-modern.ui.button>
+            @elseif ($membershipState === 'eligible' && in_array($team->membership_mode, ['open','approval'], true))
+                <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:mt-3">
+                    @csrf
+                    <input type="hidden" name="team" value="{{ $team->public_id }}">
+                    <p class="ui-muted">{{ $team->membership_mode === 'open' ? 'عضویت پس از بررسی شرایط ثبت می‌شود؛ اگر عضو تیم دیگری در همین بازی باشید، فرایند انتقال لازم است.' : 'درخواست شما برای بررسی به مدیر تیم ارسال می‌شود.' }}</p>
+                    <x-modern.ui.button type="submit">{{ $team->membership_mode === 'open' ? 'عضویت در تیم' : 'ارسال درخواست عضویت' }}</x-modern.ui.button>
+                </form>
+            @elseif ($membershipState === 'eligible')
+                <x-modern.feedback.alert tone="info">عضویت در این تیم فقط با دعوت مدیر تیم امکان‌پذیر است.</x-modern.feedback.alert>
+            @elseif (auth()->guest() && config('teams.dashboard_enabled') && in_array($team->membership_mode, ['open','approval'], true))
+                <x-modern.ui.button :href="route('login', ['redirect' => route('teams.public.show', $team->public_id)])">ورود برای عضویت</x-modern.ui.button>
             @endif
-            <p class="tw:my-3 tw:whitespace-pre-wrap">{{ $team->description }}</p>
-            <p class="tw:text-sm">نوع عضویت: {{ ['open' => 'آزاد', 'approval' => 'با تأیید', 'invite' => 'دعوتی'][$team->membership_mode] ?? 'دعوتی' }}</p>
-            @auth
-                @if (config('teams.dashboard_enabled'))
-                    @can('accessDashboard', \App\Models\Team::class)
-                        @can('viewDashboard', $team)
-                            <a href="{{ route('dashboard.teams.index', ['team' => $team->public_id]) }}" class="tw:block tw:py-2 tw:text-indigo-700">پنل تیم</a>
-                        @else
-                            @if (in_array($team->membership_mode, ['open', 'approval'], true))
-                                <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:mt-3">
-                                    @csrf
-                                    <input type="hidden" name="team" value="{{ $team->public_id }}">
-                                    <button class="tw:rounded-lg tw:bg-indigo-700 tw:px-4 tw:py-2 tw:text-white">{{ $team->membership_mode === 'open' ? 'درخواست عضویت' : 'ارسال درخواست عضویت' }}</button>
-                                </form>
-                            @endif
-                        @endcan
-                    @endcan
-                @endif
-            @endauth
-        </header>
-        <section class="tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-5">
-            <h2 class="tw:font-bold">اعضای فعلی</h2>
-            <ul class="tw:divide-y tw:divide-slate-100">
-                @forelse ($members as $member)
-                    <li class="tw:flex tw:justify-between tw:gap-3 tw:py-3">
-                        <span>{{ $member->username }}</span>
-                        <span class="tw:text-sm tw:text-slate-600">{{ (int) $member->user_id === (int) $team->owner_id ? 'مالک' : ($member->captain_priority ? 'کاپیتان '.$member->captain_priority : 'عضو') }}</span>
-                    </li>
+        </x-modern.ui.card>
+        <x-modern.navigation.section-links :items="[['id'=>'posts','label'=>'محتوای تیم'],['id'=>'members','label'=>'اعضای تیم']]" />
+        <div class="tw:grid tw:gap-4 tw:lg:grid-cols-[2fr_1fr]">
+            <x-modern.ui.card id="posts">
+                <x-modern.ui.section-heading title="محتوای تیم" />
+                @forelse ($posts as $post)
+                    <article class="ui-feed-item">
+                        <x-modern.ui.date-time :value="$post->created_at" />
+                        <p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
+                    </article>
                 @empty
-                    <li class="tw:py-3">عضوی برای نمایش وجود ندارد.</li>
+                    <x-modern.feedback.empty-state title="هنوز محتوایی منتشر نشده است." />
                 @endforelse
-            </ul>
-            {{ $members->links('modern.teams.pagination') }}
-        </section>
-        <section class="tw:mt-4 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-5">
-            <h2 class="tw:font-bold">محتوای تیم</h2>
-            @forelse ($posts as $post)
-                <article class="tw:border-t tw:border-slate-100 tw:py-3">
-                    <p class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
-                </article>
-            @empty
-                <p>هنوز محتوایی منتشر نشده است.</p>
-            @endforelse
-            {{ $posts->links('modern.teams.pagination') }}
-        </section>
-    </main>
+                <x-modern.navigation.pagination :paginator="$posts" label="صفحه‌بندی محتوا" />
+            </x-modern.ui.card>
+            <x-modern.ui.card id="members">
+                <x-modern.ui.section-heading title="اعضای فعلی" />
+                <ul class="ui-list">
+                    @forelse ($members as $member)
+                        <li class="tw:flex-wrap">
+                            <x-modern.ui.identity :name="$member->username" size="sm" />
+                            <x-modern.ui.badge>{{ (int) $member->user_id === (int) $team->owner_id ? 'مالک' : ($member->captain_priority ? 'کاپیتان '.$member->captain_priority : 'عضو') }}</x-modern.ui.badge>
+                        </li>
+                    @empty
+                        <li>عضوی برای نمایش وجود ندارد.</li>
+                    @endforelse
+                </ul>
+                <x-modern.navigation.pagination :paginator="$members" label="صفحه‌بندی اعضا" />
+            </x-modern.ui.card>
+        </div>
+    </x-modern.layouts.page>
 </x-modern.layout>
