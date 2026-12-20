@@ -1,4 +1,8 @@
-<nav aria-label="عملیات تیم‌ها" class="tw:mb-4 tw:flex tw:flex-wrap tw:gap-2">
+<dl class="ui-metric-grid" aria-label="خلاصه تیم‌های من">
+    <div class="ui-metric"><dt>تیم‌های تحت مالکیت</dt><dd>{{ $owned->total() }}</dd></div>
+    <div class="ui-metric"><dt>عضویت در سایر تیم‌ها</dt><dd>{{ $joined->total() }}</dd></div>
+</dl>
+<nav aria-label="عملیات تیم‌ها" class="ui-action-bar">
     @can('create', \App\Models\Team::class)
         <x-modern.ui.button :href="route('dashboard.teams.create')">ایجاد تیم</x-modern.ui.button>
     @endcan
@@ -17,10 +21,7 @@
             @forelse ($items as $item)
                 <a class="ui-choice-card" @if ($team?->id === $item->id) aria-current="true" @endif
                    href="{{ route('dashboard.teams.index', ['team' => $item->public_id]) }}">
-                    <div class="tw:min-w-0">
-                        <strong class="tw:block tw:break-words" dir="auto">{{ $item->name }}</strong>
-                        <span class="ui-muted">{{ $item->game?->faName ?: $item->game?->name }} · {{ $item->members_count }} عضو</span>
-                    </div>
+                    <x-modern.ui.identity :name="$item->name" :description="($item->game?->faName ?: $item->game?->name).' · '.$item->members_count.' عضو'" />
                     <x-modern.ui.status :value="$item->lifecycle_status" :labels="['active' => 'فعال', 'suspended' => 'معلق', 'dissolved' => 'منحل‌شده']" :tones="['active' => 'success', 'suspended' => 'warning', 'dissolved' => 'error']" />
                 </a>
             @empty
@@ -32,9 +33,10 @@
 </div>
 @if ($team)
     <x-modern.ui.card class="tw:mt-4">
-        <x-modern.ui.section-heading :title="$team->name">
+        <div class="ui-hero">
+            <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" size="lg" />
             <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active' => 'فعال', 'suspended' => 'معلق', 'dissolved' => 'منحل‌شده']" :tones="['active' => 'success', 'suspended' => 'warning', 'dissolved' => 'error']" />
-        </x-modern.ui.section-heading>
+        </div>
         <p class="ui-muted">{{ (int) $team->owner_id === (int) $user->id ? 'نقش شما: مالک' : 'نقش شما: عضو' }}</p>
         @if ($team->description)<p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $team->description }}</p>@endif
         <nav aria-label="عملیات تیم انتخاب‌شده" class="tw:my-4 tw:flex tw:flex-wrap tw:gap-2">
@@ -59,7 +61,7 @@
         <ul class="ui-list">
             @forelse ($members as $member)
                 <li>
-                    <bdi class="tw:break-all">{{ $member->username }}</bdi>
+                    <x-modern.ui.identity :name="$member->username" size="sm" />
                     <x-modern.ui.badge>{{ (int) $member->user_id === (int) $team->owner_id ? 'مالک' : ($member->captain_priority ? 'کاپیتان '.$member->captain_priority : 'عضو') }}</x-modern.ui.badge>
                 </li>
             @empty
