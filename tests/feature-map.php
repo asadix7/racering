@@ -102,6 +102,7 @@ return [
 
         // User dashboard
         'GET /dashboard' => ['DASH-01'],
+        'GET /dashboard/teams' => ['DASH-01'],
         'GET /dashboard/tournament' => ['DASH-01'],
         'GET /dashboard/tweets/{id}' => ['DASH-01'],
         'GET /dashboard/suggested-users' => ['DASH-01'],
@@ -503,6 +504,8 @@ return [
 
         // Dashboard
         'resources/views/frontend/dashboard' => ['DASH-01'],
+        'resources/views/modern' => ['DASH-01'],
+        'resources/views/components/modern' => ['DASH-01'],
         'resources/views/frontend/dashboard/layouts' => ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-05', 'ACC-02', 'ACC-03', 'TRN-01', 'TRN-08', 'MAT-01', 'MAT-04', 'PAY-06', 'PAY-07', 'PAY-08', 'PAY-10', 'PAY-11', 'COM-05', 'COM-06', 'SUP-01', 'NOT-01'],
         'resources/views/frontend/dashboard/partials' => ['DASH-01', 'COM-02', 'PAY-08', 'PAY-10'],
         'resources/views/frontend/dashboard/awards' => ['DASH-02'],

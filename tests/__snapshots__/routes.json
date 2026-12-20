@@ -527,6 +527,16 @@
             "uri": "dashboard"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamDashboardController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.index",
+            "uri": "dashboard/teams"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [
