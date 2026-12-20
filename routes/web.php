@@ -100,6 +100,9 @@ Route::get('/dashboard/teams/ownership', [\App\Http\Controllers\Dashboard\TeamOw
 Route::post('/dashboard/teams/ownership/issue', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'issue'])->middleware('auth')->name('dashboard.teams.ownership.issue');
 Route::post('/dashboard/teams/ownership/confirm', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'confirm'])->middleware('auth')->name('dashboard.teams.ownership.confirm');
 Route::post('/dashboard/teams/ownership/reject', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'reject'])->middleware('auth')->name('dashboard.teams.ownership.reject');
+Route::get('/teams', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'index'])->name('teams.public.index');
+Route::get('/teams/{publicId}', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'show'])->name('teams.public.show');
+
 Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
     Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
     Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');

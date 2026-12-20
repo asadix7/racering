@@ -72,6 +72,7 @@ final class RouteParams
         }
 
         $values = [
+            '/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/{publicId}/edit' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/@{username}'                               => ['username' => Seeded::MEMBER],
