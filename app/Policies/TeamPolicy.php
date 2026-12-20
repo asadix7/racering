@@ -34,6 +34,18 @@ class TeamPolicy
             || $this->captainMembership($user, $team) !== null;
     }
 
+    // Personal dashboard access does not inherit administrative read privileges.
+    public function viewDashboard(User $user, Team $team): bool
+    {
+        return $this->owns($user, $team) || DB::table('team_memberships')
+            ->where('team_id', $team->id)->where('user_id', $user->id)->exists();
+    }
+
+    public function accessDashboard(User $user): bool
+    {
+        return $user->exists;
+    }
+
     public function update(User $user, Team $team): bool
     {
         return $team->isActive() && $this->owns($user, $team);
