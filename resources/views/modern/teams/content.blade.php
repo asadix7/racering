@@ -24,6 +24,9 @@
 @if ($team)
     <section class="tw:mt-6 tw:rounded-xl tw:border tw:border-slate-200 tw:bg-white tw:p-4">
         <h2 class="tw:text-xl tw:font-bold">{{ $team->name }}</h2>
+        @if (config('teams.public_enabled') && $team->isActive() && $team->game?->teams_enabled && $team->game?->publish)
+            <a href="{{ route('teams.public.show', $team->public_id) }}" class="tw:block tw:py-2 tw:text-indigo-700">صفحه عمومی تیم</a>
+        @endif
         @can('update', $team)
             <a href="{{ route('dashboard.teams.edit', $team->public_id) }}" class="tw:inline-block tw:py-2 tw:text-indigo-700">ویرایش تیم</a>
         @endcan

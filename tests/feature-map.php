@@ -102,6 +102,8 @@ return [
 
         // User dashboard
         'GET /dashboard' => ['DASH-01'],
+        'GET /teams' => ['PUB-04'],
+        'GET /teams/{publicId}' => ['PUB-04'],
         'GET /dashboard/teams' => ['DASH-01'],
         'GET /dashboard/teams/ownership' => ['DASH-01'],
         'POST /dashboard/teams/ownership/issue' => ['DASH-01'],
@@ -526,6 +528,7 @@ return [
 
         // Dashboard
         'resources/views/frontend/dashboard' => ['DASH-01'],
+        'resources/views/modern/teams/public' => ['PUB-04'],
         'resources/views/modern' => ['DASH-01'],
         'resources/views/components/modern' => ['DASH-01'],
         'resources/views/frontend/dashboard/layouts' => ['DASH-01', 'DASH-02', 'DASH-03', 'DASH-04', 'DASH-05', 'ACC-02', 'ACC-03', 'TRN-01', 'TRN-08', 'MAT-01', 'MAT-04', 'PAY-06', 'PAY-07', 'PAY-08', 'PAY-10', 'PAY-11', 'COM-05', 'COM-06', 'SUP-01', 'NOT-01'],

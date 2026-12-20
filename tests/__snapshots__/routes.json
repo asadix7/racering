@@ -747,6 +747,24 @@
             "uri": "dashboard/teams/ownership/reject"
         },
         {
+            "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "teams.public.index",
+            "uri": "teams"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@show",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "teams.public.show",
+            "uri": "teams/{publicId}"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [

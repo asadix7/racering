@@ -349,4 +349,21 @@ class TeamDashboardTest extends TestCase
             ->assertRedirect(route('dashboard.teams.transfer.index'))->assertSessionHasErrors('transfer');
         $this->get(route('dashboard.teams.transfer.index'))->assertOk();
     }
+
+    public function test_public_team_directory_is_opt_in_and_excludes_hidden_teams(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $active = Team::factory()->for($owner, 'owner')->create(['name' => 'Public Alpha']);
+        $active->members()->attach($member->id, ['game_id' => $active->game_id]);
+        $hidden = Team::factory()->for($owner, 'owner')->create(['name' => 'Hidden Beta', 'lifecycle_status' => 'suspended']);
+        $this->get(route('teams.public.index'))->assertNotFound();
+        config(['teams.public_enabled' => true]);
+        $this->get(route('teams.public.index'))->assertOk()->assertSee('Public Alpha')->assertDontSee('Hidden Beta');
+        $this->get(route('teams.public.index', ['q' => 'Beta']))->assertOk()->assertDontSee('Public Alpha')->assertDontSee('Hidden Beta');
+        $this->get(route('teams.public.show', $active->public_id))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone);
+        $this->get(route('teams.public.show', $hidden->public_id))->assertNotFound();
+        $active->game()->update(['teams_enabled' => false]);
+        $this->get(route('teams.public.show', $active->public_id))->assertNotFound();
+    }
 }
