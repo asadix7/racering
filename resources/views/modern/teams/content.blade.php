@@ -1,3 +1,4 @@
+<a href="{{ route('dashboard.teams.membership.index') }}" class="tw:mb-4 tw:mr-2 tw:inline-block tw:rounded-lg tw:border tw:border-slate-300 tw:px-4 tw:py-2">دعوت‌ها و عضویت</a>
 @can('create', \App\Models\Team::class)
     <a href="{{ route('dashboard.teams.create') }}" class="tw:mb-4 tw:inline-block tw:rounded-lg tw:bg-indigo-700 tw:px-4 tw:py-2 tw:text-white">ایجاد تیم</a>
 @endcan
@@ -27,6 +28,7 @@
         @endcan
         <p class="tw:whitespace-pre-wrap tw:text-slate-600">{{ $team->description }}</p>
         <p class="tw:text-sm">{{ (int) $team->owner_id === (int) $user->id ? 'نقش شما: مالک' : 'نقش شما: عضو' }}</p>
+        <a href="{{ route('dashboard.teams.membership.index', ['team' => $team->public_id]) }}" class="tw:block tw:py-2 tw:text-indigo-700">مدیریت عضویت این تیم</a>
         <h3 class="tw:mt-4 tw:font-semibold">اعضای فعلی</h3>
         <ul class="tw:divide-y tw:divide-slate-100">
             @foreach ($members as $member)

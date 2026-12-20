@@ -160,4 +160,32 @@ class TeamDashboardTest extends TestCase
             ->post(route('dashboard.teams.store'), ['game_id' => $game->id, 'name' => 'Forbidden creation'])->assertForbidden();
         $this->assertDatabaseMissing('teams', ['name' => 'Forbidden creation']);
     }
+
+    public function test_dashboard_invitation_requires_recipient_and_is_private(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private invite team']);
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.invite'), ['team' => $team->public_id, 'username' => $member->username])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_membership_requests')->where('team_id', $team->id)->value('id');
+        $this->actingAs($outsider)->get(route('dashboard.teams.membership.index'))->assertOk()->assertDontSee('Private invite team');
+        $this->post(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertNotFound();
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Private invite team');
+        $this->post(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertRedirect();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+    }
+
+    public function test_dashboard_departure_preserves_last_member_and_manager_authority(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($member)->postJson(route('dashboard.teams.membership.leave'), ['team' => $team->public_id])->assertUnprocessable();
+        $this->post(route('dashboard.teams.membership.invite'), ['team' => $team->public_id, 'username' => $owner->username])->assertForbidden();
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.kick'), ['team' => $team->public_id, 'member_id' => $member->id])->assertRedirect();
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+    }
 }
