@@ -21,6 +21,13 @@ class Team extends Model
         'description',
     ];
 
+    protected $attributes = ['lifecycle_status' => 'active'];
+
+    public function isActive(): bool
+    {
+        return $this->lifecycle_status === 'active';
+    }
+
     public function uniqueIds(): array
     {
         return ['public_id'];

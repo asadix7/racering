@@ -171,7 +171,7 @@ class TeamOwnershipTransfer
 
     private function eligible(User $owner, User $recipient, Team $team): object
     {
-        if ((int) $team->owner_id !== (int) $owner->id || $owner->trashed() || $recipient->trashed()
+        if (!$team->isActive() || (int) $team->owner_id !== (int) $owner->id || $owner->trashed() || $recipient->trashed()
             || $owner->inactive || $recipient->inactive || $owner->isFullyBlocked() || $recipient->isFullyBlocked()
             || !$owner->hasVerifiedPhone() || !$recipient->hasVerifiedPhone() || (string) $owner->phone === (string) $recipient->phone) {
             $this->fail('Eligible participants with distinct verified phones are required.');
