@@ -119,6 +119,22 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('private-secret-not-for-browser');
     }
 
+    public function test_shared_form_components_render_accessible_errors_and_reject_array_old_input(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $url = route('dashboard.teams.edit', $team->public_id);
+        $this->actingAs($owner)->from($url)->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => ['invalid'], 'description' => ['invalid'],
+        ])->assertRedirect($url)->assertSessionHasErrors(['name', 'description']);
+        $this->get($url)->assertOk()
+            ->assertSee('for="field-name"', false)
+            ->assertSee('id="field-name"', false)
+            ->assertSee('aria-invalid="true"', false)
+            ->assertSee('aria-describedby="field-name-error"', false)
+            ->assertSee('id="field-name-error"', false);
+    }
+
     public function test_owner_can_edit_without_pro_and_cannot_change_identity(): void
     {
         $owner = User::findOrFail(Seeded::MEMBER_ID);

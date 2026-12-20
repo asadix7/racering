@@ -1,4 +1,4 @@
-@props(['title' => 'آتوریت', 'realtime' => false])
+@props(['title' => 'آتوریت', 'realtime' => false, 'theme' => 'light'])
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -18,7 +18,7 @@
     @endif
     {{ $modernVite(['src/app.js'], 'build-modern') }}
 </head>
-<body class="modern-shell tw:m-0 tw:min-h-screen tw:bg-slate-50 tw:text-slate-900">
+<body class="modern-shell tw:m-0 tw:min-h-screen" data-theme="{{ $theme === 'dark' ? 'dark' : 'light' }}">
     {{ $slot }}
 </body>
 </html>

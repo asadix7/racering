@@ -1,0 +1,22 @@
+# سیستم طراحی مدرن آتوریت — قرارداد اولیه
+
+کامپوننت‌های anonymous Blade در resources/views/components/modern مستقل از Team و مدل‌های تجاری‌اند. خروجی HTML سمت سرور، Tailwind 4 با پیشوند tw: برای layout، CSS معنایی scoped برای primitives، Alpine فقط برای تعامل لازم. نه preflight سراسری، نه پکیج جدید. تمام کنترل‌های تعاملی هدف لمس حداقل 44px و focus قابل مشاهده دارند.
+
+| کامپوننت | قرارداد |
+|---|---|
+| layouts.page | size=compact/default/wide، main و slot |
+| layouts.page-header | title، description اختیاری، slot عملیات |
+| ui.card | section و slot |
+| ui.button | variant=primary/secondary/danger/ghost؛ href برای لینک داخلی معتبر یا type برای button؛ پیش‌فرض button |
+| ui.badge | tone=neutral/success/warning/error؛ متن وضعیت الزامی |
+| forms.field | id یکتا، label، hint، error، required؛ slot کنترل |
+| forms.input / textarea / select | name، label، id اختیاری، hint/error/required؛ input و textarea value اسکالر؛ select options در slot؛ attribute bag برای constraints |
+| feedback.alert | tone=info/success/warning/error؛ role مناسب |
+| feedback.empty-state | title، description، slot اقدام |
+| navigation.pagination | paginator، label؛ لینک‌های واقعی، prev/next، adapter قدیمی حفظ شده |
+
+نمونه: `<x-modern.forms.input name="name" label="نام" :value="old('name')" :error="$errors->first('name')" required maxlength="255" />`
+
+تم پیش‌فرض روشن، data-theme=dark فقط opt-in در layout. صفحات قبلی که هنوز رنگ‌های ثابت دارند dark-ready نیستند. فعال‌سازی سراسری بعد از مهاجرت و بررسی تضاد رنگ. نام‌های کاربری و شناسه‌ها در مصرف‌کننده با dir=ltr یا bdi، متن آزاد dir=auto. شناسه ورودی در فرم تکراری باید صریح و یکتا باشد. هیچ JavaScript برای submit پایه لازم نیست. لینک href فقط از route یا URL معتبر برنامه؛ عدم استفاده برای URL کنترل‌شده توسط کاربر بدون اعتبارسنجی.
+
+گالری اجزای واقعی Blade در گام بعد، بدون route تولید عمومی؛ بررسی Chromium، صفحه‌کلید، 320/375/768/1280px و RTL/light/dark. اجزای پیچیده نظیر modal و OTP با نیاز واقعی و آزمون focus/escape ساخته شوند. این قرارداد اولیه است و نسخه نهایی طراحی برند نیست.
