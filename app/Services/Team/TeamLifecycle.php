@@ -62,12 +62,15 @@ class TeamLifecycle
                 throw ValidationException::withMessages(['team' => 'An active team requires a member.']);
             }
 
+            // Capture current recipients before dissolution removes memberships.
+            app(TeamRealtime::class)->teamChanged($team);
             $team->forceFill(['lifecycle_status' => $next])->save();
             if ($next !== 'active') {
                 // Invalidate outstanding consent and secrets rather than restoring stale grants.
                 $requests = DB::table('team_membership_requests')->where('team_id', $team->id)
                     ->whereIn('status', ['pending', 'transfer_ready'])->lockForUpdate()->get();
                 foreach ($requests as $request) {
+                    app(TeamRealtime::class)->usersChanged([(int) $request->user_id]);
                     DB::table('team_membership_requests')->where('id', $request->id)->update(['status' => 'cancelled', 'updated_at' => now()]);
                     DB::table('team_membership_events')->insert([
                         'team_id' => $team->id, 'user_id' => $request->user_id, 'actor_id' => $actor->id,

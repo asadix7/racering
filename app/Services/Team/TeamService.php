@@ -93,6 +93,8 @@ class TeamService
                 'actor_id' => $member->getKey(), 'event' => 'joined', 'created_at' => now(),
             ]);
 
+            app(TeamRealtime::class)->teamChanged($team);
+
             return $team;
         }, 3);
     }
@@ -130,11 +132,14 @@ class TeamService
                 throw ValidationException::withMessages(['offer' => 'A pending creation offer already exists.']);
             }
 
-            return DB::table('team_creation_offers')->insertGetId([
+            $id = DB::table('team_creation_offers')->insertGetId([
                 'owner_id' => $owner->id, 'member_id' => $member->id, 'game_id' => $game->id,
                 'attributes' => json_encode($data, JSON_THROW_ON_ERROR), 'status' => 'pending',
                 'expires_at' => now()->addDays(7), 'created_at' => now(), 'updated_at' => now(),
             ]);
+            app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $member->id]);
+
+            return $id;
         }, 3);
     }
 
@@ -165,6 +170,8 @@ class TeamService
             if (!$accept) {
                 DB::table('team_creation_offers')->where('id', $offerId)->update(['status' => 'rejected', 'updated_at' => now()]);
 
+                app(TeamRealtime::class)->usersChanged([(int) $preview->owner_id, (int) $member->id]);
+
                 return null;
             }
             if (!$owner) {
@@ -194,6 +201,7 @@ class TeamService
             $team->fill($this->validate($attributes, false));
             if ($team->isDirty()) {
                 $team->save();
+                app(TeamRealtime::class)->teamChanged($team);
             }
 
             return $team;

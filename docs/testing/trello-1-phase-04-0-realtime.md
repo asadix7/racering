@@ -1,0 +1,5 @@
+# 04.0a — Team realtime foundation
+
+Reuse the existing Pusher-compatible broadcaster and private App.Models.User.{id} authorization. TeamDashboardUpdated is a queued after-commit invalidation event: teams.updated, payload only refresh=true. Per-user delivery intentionally avoids persistent team channel subscriptions after removal; no IDs, OTPs, phone numbers, permissions or financial data in payload. The authorized HTTP endpoint must remain the source of truth. Deduplicate recipients and batch at 100 channels. Queue/transport failure cannot change a committed domain outcome; clients must support reconnect/refetch and manual refresh. Use an asynchronous queue worker in deployment (sync is still the framework default if QUEUE_CONNECTION is unset).
+
+Initial hooks: team creation/update and offers, membership request/accept/reject/join, departure, captain changes, lifecycle changes. Transfer completion/status and scheduled expiry hooks plus browser listeners and cross-user authorization/end-to-end tests remain follow-up work. No public routes, admin feed or separate socket infrastructure. Three tests cover the event contract, targeting and rollback. CI required.
