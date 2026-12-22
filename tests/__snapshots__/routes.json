@@ -527,6 +527,284 @@
             "uri": "dashboard"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamDashboardController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.index",
+            "uri": "dashboard/teams"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@create",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.create",
+            "uri": "dashboard/teams/create"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.store",
+            "uri": "dashboard/teams"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@edit",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.edit",
+            "uri": "dashboard/teams/{publicId}/edit"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@update",
+            "method": "PATCH",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.update",
+            "uri": "dashboard/teams/{publicId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.index",
+            "uri": "dashboard/teams/membership"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@invite",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.invite",
+            "uri": "dashboard/teams/membership/invite"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@resolve",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.resolve",
+            "uri": "dashboard/teams/membership/resolve"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@leave",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.leave",
+            "uri": "dashboard/teams/membership/leave"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@kick",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.kick",
+            "uri": "dashboard/teams/membership/kick"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@configure",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.configure",
+            "uri": "dashboard/teams/membership/configure"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@join",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.join",
+            "uri": "dashboard/teams/membership/join"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@resolveCreation",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.membership.resolveCreation",
+            "uri": "dashboard/teams/membership/creation-resolve"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.captains.index",
+            "uri": "dashboard/teams/captains"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.captains.update",
+            "uri": "dashboard/teams/captains"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.transfer.index",
+            "uri": "dashboard/teams/transfer"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@issue",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.transfer.issue",
+            "uri": "dashboard/teams/transfer/issue"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@confirm",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.transfer.confirm",
+            "uri": "dashboard/teams/transfer/confirm"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.index",
+            "uri": "dashboard/teams/ownership"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@issue",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.issue",
+            "uri": "dashboard/teams/ownership/issue"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@confirm",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.confirm",
+            "uri": "dashboard/teams/ownership/confirm"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@reject",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.ownership.reject",
+            "uri": "dashboard/teams/ownership/reject"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "teams.public.index",
+            "uri": "teams"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@show",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "teams.public.show",
+            "uri": "teams/{publicId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.index",
+            "uri": "dashboard/teams/content"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@publish",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.publish",
+            "uri": "dashboard/teams/content/publish"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@remove",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.remove",
+            "uri": "dashboard/teams/content/remove"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@grant",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.content.grant",
+            "uri": "dashboard/teams/content/grant"
+        },
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [
@@ -1269,6 +1547,18 @@
             ],
             "name": "api.repost",
             "uri": "api/repost"
+        },
+        {
+            "action": "App\\Http\\Controllers\\api\\ChatController@search",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:60,1",
+                "Closure in app/Http/Controllers/api/ChatController.php"
+            ],
+            "name": "api.chat.search",
+            "uri": "api/chat/search"
         },
         {
             "action": "App\\Http\\Controllers\\api\\ChatController@chatList",
@@ -2634,6 +2924,66 @@
             ],
             "name": "api.upload.images",
             "uri": "admin/media/uploadImages"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.index",
+            "uri": "admin/teams"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@settings",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.settings",
+            "uri": "admin/teams/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@saveSettings",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.settings.save",
+            "uri": "admin/teams/settings"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.show",
+            "uri": "admin/teams/{publicId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamController@lifecycle",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.lifecycle",
+            "uri": "admin/teams/{publicId}/lifecycle"
         },
         {
             "action": "App\\Http\\Controllers\\Dashboard\\HeadToHeadController@search",

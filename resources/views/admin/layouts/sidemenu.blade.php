@@ -110,6 +110,11 @@
                     </li>
                 </ul>
             </li>
+            @can('manageSettings', \App\Models\Team::class)
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('admin.teams.index') }}"><span class="shape1"></span><span class="shape2"></span><i class="fe fe-users sidemenu-icon"></i><span class="sidemenu-label">مدیریت تیم‌ها</span></a>
+                </li>
+            @endcan
             <li class="nav-item">
                 <a class="nav-link" href="{{route('admin.competitions.all')}}"><span class="shape1"></span><span
                             class="shape2"></span><i class="fe fe-award sidemenu-icon"></i><span class="sidemenu-label">مسابقات</span>

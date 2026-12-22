@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+set -eu
+cd "$(dirname "$0")/../experiments/modern-ui"
+# Deliberately fail if the reviewed npm lock is absent or out of sync.
+npm ci --no-audit --no-fund
+npm run build:product
+node check-product-build.mjs

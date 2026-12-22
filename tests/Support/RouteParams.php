@@ -72,6 +72,11 @@ final class RouteParams
         }
 
         $values = [
+            '/admin/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/admin/teams/{publicId}/lifecycle' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/dashboard/teams/{publicId}/edit' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/dashboard/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/@{username}'                               => ['username' => Seeded::MEMBER],
             '/u/{username}'                              => ['username' => Seeded::MEMBER],
             '/u/{id}/action'                             => ['id' => Seeded::MEMBER], // the controller expects a username

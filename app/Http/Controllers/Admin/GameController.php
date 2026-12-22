@@ -64,11 +64,12 @@ class GameController extends Controller
     }
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
            'title'       => 'required|string|max:255',
            'fa_name'     => 'nullable|string|max:255',
             'slug'       => 'required|string|unique:games|min:1|max:255',
             'publish'    => 'required|integer|in:0,1',
+            'teams_enabled' => 'sometimes|boolean',
             'winRank'    => 'required|integer|min:0|max:10',
             'loseRank'   => 'required|integer|min:0|max:10',
             'drawRank'   => 'required|integer|min:0|max:10',
@@ -86,6 +87,10 @@ class GameController extends Controller
 
         //Set Publish Status
         $game->publish = $request->get('publish');
+
+        if (array_key_exists('teams_enabled', $validated)) {
+            $game->teams_enabled = (bool) $validated['teams_enabled'];
+        }
 
         //Set Slug and Validate
         $game->slug = slugify($request->get('slug'));
@@ -210,6 +215,7 @@ class GameController extends Controller
             'title'      => 'required|string|max:255',
             'fa_name'    => 'nullable|string|max:255',
             'publish'    => 'required|integer|in:0,1',
+            'teams_enabled' => 'sometimes|boolean',
             'winRank'    => 'required|integer|min:0|max:10',
             'loseRank'   => 'required|integer|min:0|max:10',
             'drawRank'   => 'required|integer|min:0|max:10',
@@ -234,6 +240,10 @@ class GameController extends Controller
 
         //Set Publish Status
         $game->publish = $request->get('publish');
+
+        if (array_key_exists('teams_enabled', $validated)) {
+            $game->teams_enabled = (bool) $validated['teams_enabled'];
+        }
 
         //Set Name
         $game->name   = $request->get('title');

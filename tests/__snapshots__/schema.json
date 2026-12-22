@@ -3693,6 +3693,20 @@
                     "nullable": false,
                     "type": "varchar(255)"
                 },
+                "team_membership_conditions": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "json"
+                },
+                "teams_enabled": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint(1)"
+                },
                 "updated_at": {
                     "collation": null,
                     "default": null,
@@ -7007,6 +7021,1505 @@
                 "tags_slug_unique": {
                     "columns": [
                         "slug"
+                    ],
+                    "unique": true
+                }
+            }
+        },
+        "team_captain_revisions": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "new_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "old_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_captain_revisions_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_captain_revisions_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_captain_revisions_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_captain_revisions_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_creation_offers": {
+            "columns": {
+                "attributes": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "expires_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "timestamp"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "member_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "owner_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "pending",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_creation_offers_game_id_foreign": [
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "games.id"
+                    }
+                ],
+                "team_creation_offers_member_id_foreign": [
+                    {
+                        "column": "member_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_creation_offers_owner_id_foreign": [
+                    {
+                        "column": "owner_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_creation_offers_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_creation_offers_game_id_foreign": {
+                    "columns": [
+                        "game_id"
+                    ],
+                    "unique": false
+                },
+                "team_creation_offers_lookup": {
+                    "columns": [
+                        "owner_id",
+                        "game_id",
+                        "member_id",
+                        "status"
+                    ],
+                    "unique": false
+                },
+                "team_creation_offers_member_id_foreign": {
+                    "columns": [
+                        "member_id"
+                    ],
+                    "unique": false
+                },
+                "team_creation_offers_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                },
+                "team_expiry_scan_index": {
+                    "columns": [
+                        "status",
+                        "expires_at",
+                        "id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_lifecycle_revisions": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "new_status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "previous_status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "reason": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "text"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_lifecycle_revisions_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_lifecycle_revisions_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_lifecycle_revisions_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_lifecycle_revisions_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_membership_events": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "details": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "json"
+                },
+                "event": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(32)"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "request_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_membership_events_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_membership_events_request_id_foreign": [
+                    {
+                        "column": "request_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_membership_requests.id"
+                    }
+                ],
+                "team_membership_events_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_membership_events_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_membership_events_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_events_request_id_foreign": {
+                    "columns": [
+                        "request_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_events_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_events_user_id_foreign": {
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_membership_requests": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "expires_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "pending",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_membership_requests_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_membership_requests_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_membership_requests_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_expiry_scan_index": {
+                    "columns": [
+                        "status",
+                        "expires_at",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_requests_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_requests_lookup": {
+                    "columns": [
+                        "team_id",
+                        "user_id",
+                        "status"
+                    ],
+                    "unique": false
+                },
+                "team_membership_requests_user_id_foreign": {
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_membership_transfers": {
+            "columns": {
+                "attempts": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint unsigned"
+                },
+                "code_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(64)"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "expires_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "phone_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(64)"
+                },
+                "request_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "source_membership_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "source_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "sending",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "target_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_membership_transfers_request_id_foreign": [
+                    {
+                        "column": "request_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_membership_requests.id"
+                    }
+                ],
+                "team_membership_transfers_source_team_id_foreign": [
+                    {
+                        "column": "source_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_membership_transfers_target_team_id_foreign": [
+                    {
+                        "column": "target_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_membership_transfers_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_membership_transfers_request_id_foreign": {
+                    "columns": [
+                        "request_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_transfers_source_team_id_foreign": {
+                    "columns": [
+                        "source_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_membership_transfers_target_team_id_foreign": {
+                    "columns": [
+                        "target_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_transfer_expiry_index": {
+                    "columns": [
+                        "status",
+                        "expires_at",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "team_transfers_rate_index": {
+                    "columns": [
+                        "user_id",
+                        "created_at"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_memberships": {
+            "columns": {
+                "captain_permissions": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "json"
+                },
+                "captain_priority": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "tinyint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "may_publish": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint(1)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_memberships_team_game_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    },
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.game_id"
+                    }
+                ],
+                "team_memberships_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_memberships_captain_priority_unique": {
+                    "columns": [
+                        "team_id",
+                        "captain_priority"
+                    ],
+                    "unique": true
+                },
+                "team_memberships_team_game_index": {
+                    "columns": [
+                        "team_id",
+                        "game_id"
+                    ],
+                    "unique": false
+                },
+                "team_memberships_user_game_unique": {
+                    "columns": [
+                        "user_id",
+                        "game_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
+        "team_ownership_transfers": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "expires_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "owner_attempts": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint unsigned"
+                },
+                "owner_code_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(64)"
+                },
+                "owner_confirmed_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "owner_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "owner_phone_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(64)"
+                },
+                "recipient_attempts": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint unsigned"
+                },
+                "recipient_code_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(64)"
+                },
+                "recipient_confirmed_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "recipient_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "recipient_membership_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "recipient_phone_digest": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(64)"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "sending",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_ownership_transfers_owner_id_foreign": [
+                    {
+                        "column": "owner_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_ownership_transfers_recipient_id_foreign": [
+                    {
+                        "column": "recipient_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_ownership_transfers_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_ownership_expiry_index": {
+                    "columns": [
+                        "status",
+                        "expires_at",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "team_ownership_pending_index": {
+                    "columns": [
+                        "team_id",
+                        "status"
+                    ],
+                    "unique": false
+                },
+                "team_ownership_rate_index": {
+                    "columns": [
+                        "owner_id",
+                        "created_at"
+                    ],
+                    "unique": false
+                },
+                "team_ownership_transfers_recipient_id_foreign": {
+                    "columns": [
+                        "recipient_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_posts": {
+            "columns": {
+                "author_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "body": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "text"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "removed_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "removed_by": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_posts_author_id_foreign": [
+                    {
+                        "column": "author_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_posts_removed_by_foreign": [
+                    {
+                        "column": "removed_by",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_posts_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_posts_author_id_foreign": {
+                    "columns": [
+                        "author_id"
+                    ],
+                    "unique": false
+                },
+                "team_posts_feed_index": {
+                    "columns": [
+                        "team_id",
+                        "removed_at",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "team_posts_removed_by_foreign": {
+                    "columns": [
+                        "removed_by"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_roster_locks": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "released_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "roster_reference": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(100)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_roster_locks_team_game_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    },
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.game_id"
+                    }
+                ],
+                "team_roster_locks_user_id_foreign": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_roster_locks_active_index": {
+                    "columns": [
+                        "user_id",
+                        "game_id",
+                        "released_at"
+                    ],
+                    "unique": false
+                },
+                "team_roster_locks_reference_unique": {
+                    "columns": [
+                        "user_id",
+                        "roster_reference"
+                    ],
+                    "unique": true
+                },
+                "team_roster_locks_team_game_index": {
+                    "columns": [
+                        "team_id",
+                        "game_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_setting_revisions": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "new_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "old_values": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "scope": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(64)"
+                }
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_setting_revisions_scope_index": {
+                    "columns": [
+                        "scope"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "teams": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "creator_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "description": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "text"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "lifecycle_status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "active",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "membership_conditions": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "json"
+                },
+                "membership_mode": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "invite",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "name": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(255)"
+                },
+                "owner_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "public_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "char(26)"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "teams_creator_id_foreign": [
+                    {
+                        "column": "creator_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "teams_game_id_foreign": [
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "games.id"
+                    }
+                ],
+                "teams_owner_id_foreign": [
+                    {
+                        "column": "owner_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "teams_creator_game_index": {
+                    "columns": [
+                        "creator_id",
+                        "game_id"
+                    ],
+                    "unique": false
+                },
+                "teams_game_lifecycle_index": {
+                    "columns": [
+                        "game_id",
+                        "lifecycle_status"
+                    ],
+                    "unique": false
+                },
+                "teams_id_game_unique": {
+                    "columns": [
+                        "id",
+                        "game_id"
+                    ],
+                    "unique": true
+                },
+                "teams_owner_id_foreign": {
+                    "columns": [
+                        "owner_id"
+                    ],
+                    "unique": false
+                },
+                "teams_public_id_unique": {
+                    "columns": [
+                        "public_id"
                     ],
                     "unique": true
                 }

@@ -1,0 +1,38 @@
+# سیستم طراحی مدرن آتوریت — قرارداد اولیه
+
+کامپوننت‌های anonymous Blade در resources/views/components/modern مستقل از Team و مدل‌های تجاری‌اند. خروجی HTML سمت سرور، Tailwind 4 با پیشوند tw: برای layout، CSS معنایی scoped برای primitives، Alpine فقط برای تعامل لازم. نه preflight سراسری، نه پکیج جدید. تمام کنترل‌های تعاملی هدف لمس حداقل 44px و focus قابل مشاهده دارند.
+
+| کامپوننت | قرارداد |
+|---|---|
+| layouts.page | size=compact/default/wide، main و slot |
+| layouts.page-header | title، description اختیاری، slot عملیات |
+| ui.card | section و slot |
+| ui.button | variant=primary/secondary/danger/ghost؛ href برای لینک داخلی معتبر یا type برای button؛ پیش‌فرض button |
+| ui.badge | tone=neutral/success/warning/error؛ متن وضعیت الزامی |
+| forms.field | id یکتا، label، hint، error، required؛ slot کنترل |
+| forms.input / textarea / select | name، label، id اختیاری، hint/error/required؛ input و textarea value اسکالر؛ select options در slot؛ attribute bag برای constraints |
+| feedback.alert | tone=info/success/warning/error؛ role مناسب |
+| feedback.empty-state | title، description، slot اقدام |
+| navigation.pagination | paginator، label؛ لینک‌های واقعی، prev/next، adapter قدیمی حفظ شده |
+
+نمونه: `<x-modern.forms.input name="name" label="نام" :value="old('name')" :error="$errors->first('name')" required maxlength="255" />`
+
+تم پیش‌فرض روشن، data-theme=dark فقط opt-in در layout. صفحات قبلی که هنوز رنگ‌های ثابت دارند dark-ready نیستند. فعال‌سازی سراسری بعد از مهاجرت و بررسی تضاد رنگ. نام‌های کاربری و شناسه‌ها در مصرف‌کننده با dir=ltr یا bdi، متن آزاد dir=auto. شناسه ورودی در فرم تکراری باید صریح و یکتا باشد. هیچ JavaScript برای submit پایه لازم نیست. لینک href فقط از route یا URL معتبر برنامه؛ عدم استفاده برای URL کنترل‌شده توسط کاربر بدون اعتبارسنجی.
+
+گالری اجزای واقعی Blade در گام بعد، بدون route تولید عمومی؛ بررسی Chromium، صفحه‌کلید، 320/375/768/1280px و RTL/light/dark. اجزای پیچیده نظیر modal و OTP با نیاز واقعی و آزمون focus/escape ساخته شوند. این قرارداد اولیه است و نسخه نهایی طراحی برند نیست.
+
+## افزوده‌های 05.3b
+
+ui.section-heading، ui.status (labels/tones از مصرف‌کننده)، forms.checkbox، forms.otp (کد شش‌رقمی بدون value)، feedback.form-notices، feedback.countdown (ISO timestamp، صرفاً نمایشی و بدون تغییر اعتبار سرور)، feedback.confirm-panel، navigation.section-links (شناسه anchor محلی). جلوگیری ارسال دوباره POST فقط در modern-shell با حفظ submitter، reset در pageshow. اجزای فرم همچنان بدون JS کار می‌کنند. گالری و آزمون مرورگر در 05.3e.
+
+## افزوده‌های 05.3c
+
+ui.avatar (حرف اول، بدون تصویر/درخواست خارجی)، ui.identity (نام و توضیح)، ui.date-time (زمان معتبر ISO در datetime، نمایش میلادی YYYY/MM/DD HH:mm با bdi؛ تبدیل شمسی در بازبینی مشترک). ui-filter-grid و ui-feed-item الگوهای scoped. داده‌های عمومی فقط projection قبلی + نوع عضویت و وضعیت درخواست خود کاربر مجاز؛ تصاویر/هویت نویسنده و شرایط خصوصی منتشر نمی‌شوند.
+
+## افزوده‌های 05.3d
+
+ui.table (جدول معنایی با slot head، caption و ناحیه اسکرول قابل دسترسی)، ui.key-value (داخل dl)، ui.audit-entry (actor/date/title)، ui.change-list (قبل/بعد اسکالر، فقط کلیدهای مجاز labels، missing برای ارث‌بری). ui.date-time اکنون با پکیج موجود morilog/jalali تاریخ شمسی نمایش می‌دهد و datetime استاندارد ISO را حفظ می‌کند. بدون وابستگی جدید. جزئیات کاپیتان‌ها به‌صورت ساختاریافته با شناسه کاربر و برچسب مجوز، بدون JSON خام.
+
+## گالری و قرارداد مرورگر (05.3e)
+
+گالری واقعی Blade در tests/Fixtures/modern/component-gallery.blade.php، export فقط CLI با safety gate دیتابیس تست، بدون route عمومی. Full CI در Surface بعد از build واقعی مدرن خروجی HTML روشن/تیره را رندر می‌کند؛ Chromium در 320/375/768/1280، عدم overflow کلی، اسکرول محلی جدول، خطای فرم و ARIA، OTP، escaping، focus و submitter را بررسی می‌کند. تصاویر 8 حالت در artifact surface/modern-gallery. بدون پکیج جدید. گالری اجزای مشترک است نه تأیید عملیاتی تمام صفحات تیم؛ dark عمومی فعال نشده.

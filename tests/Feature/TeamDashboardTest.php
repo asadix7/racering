@@ -1,0 +1,547 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Team;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
+use Tests\Support\Seeded;
+use Tests\TestCase;
+
+class TeamDashboardTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private string $originalPublic;
+    private string $temporaryPublic;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->originalPublic = public_path();
+        $this->temporaryPublic = sys_get_temp_dir().'/atorit-dashboard-'.Str::uuid();
+        File::ensureDirectoryExists($this->temporaryPublic.'/build-modern');
+        // Preserve the entire existing public surface for real error pages.
+        // Only the modern build is replaced by an isolated fixture.
+        foreach (File::glob($this->originalPublic.'/*') as $entry) {
+            if (basename($entry) !== 'build-modern') {
+                symlink($entry, $this->temporaryPublic.'/'.basename($entry));
+            }
+        }
+        app()->usePublicPath($this->temporaryPublic);
+        File::put($this->temporaryPublic.'/build-modern/manifest.json', json_encode([
+            'src/app.js' => ['file' => 'assets/app-test.js', 'src' => 'src/app.js', 'isEntry' => true, 'css' => ['assets/app-test.css']],
+        ], JSON_THROW_ON_ERROR));
+        config(['teams.dashboard_enabled' => true]);
+    }
+
+    protected function tearDown(): void
+    {
+        app()->usePublicPath($this->originalPublic);
+        // Unlink explicitly: never recurse into the original public tree.
+        foreach (File::glob($this->temporaryPublic.'/*') as $entry) {
+            if (is_link($entry)) {
+                unlink($entry);
+            }
+        }
+        File::deleteDirectory($this->temporaryPublic);
+        parent::tearDown();
+    }
+
+    public function test_guest_and_disabled_feature_cannot_open_dashboard(): void
+    {
+        $this->get(route('dashboard.teams.index'))->assertRedirect();
+        config(['teams.dashboard_enabled' => false]);
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->get(route('dashboard.teams.index'))->assertNotFound();
+    }
+
+    public function test_owner_and_member_lists_and_detail_are_scoped(): void
+    {
+        $user = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $owned = Team::factory()->for($user, 'owner')->create(['name' => 'Owned unique']);
+        $joined = Team::factory()->for($other, 'owner')->create(['name' => 'Joined unique']);
+        $foreign = Team::factory()->for($other, 'owner')->create(['name' => 'Foreign unique']);
+        $joined->members()->attach($user->id, ['game_id' => $joined->game_id]);
+        $this->actingAs($user)->get(route('dashboard.teams.index'))
+            ->assertOk()->assertSee('Owned unique')->assertSee('Joined unique')->assertDontSee('Foreign unique');
+        $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))
+            ->assertOk()->assertSee('نقش شما: عضو')->assertSee($user->username);
+        $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
+            ->assertOk()->assertSee('نقش شما: مالک');
+        $this->get(route('dashboard.teams.index', ['team' => $foreign->public_id]))->assertNotFound();
+        $this->assertFalse(Gate::forUser($user)->allows('update', $joined));
+        $joined->members()->detach($user->id);
+        $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))->assertNotFound();
+    }
+
+    public function test_owned_membership_is_not_duplicated_in_dashboard_lists(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Unique owner roster']);
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        $response = $this->actingAs($owner)->get(route('dashboard.teams.index'))->assertOk();
+        $this->assertSame(1, substr_count($response->getContent(), 'Unique owner roster'));
+        $response->assertSee('عضویت در سایر تیم‌ها');
+    }
+
+    public function test_personal_dashboard_does_not_inherit_admin_access(): void
+    {
+        $team = Team::factory()->for(User::findOrFail(Seeded::MEMBER_ID), 'owner')->create();
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $this->assertTrue(Gate::forUser($admin)->allows('view', $team));
+        $this->assertFalse(Gate::forUser($admin)->allows('viewDashboard', $team));
+        $this->actingAs($admin)->get(route('dashboard.teams.index', ['team' => $team->public_id]))->assertNotFound();
+    }
+
+    public function test_inactive_account_denied_and_invalid_selection_rejected(): void
+    {
+        $user = User::findOrFail(Seeded::MEMBER_ID);
+        $this->actingAs($user)->get(route('dashboard.teams.index', ['team' => ['invalid']]))->assertNotFound();
+        $user->forceFill(['inactive' => 1])->saveQuietly();
+        $this->assertFalse(Gate::forUser($user)->allows('accessDashboard', Team::class));
+    }
+
+    public function test_fragment_is_private_and_revocation_removes_access(): void
+    {
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $owner = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private fragment team']);
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($member)->get(route('dashboard.teams.index', ['team' => $team->public_id]), ['X-Team-Fragment' => '1'])
+            ->assertOk()->assertHeader('X-Team-Fragment', '1')->assertSee('Private fragment team')
+            ->assertDontSee('<html', false)->assertDontSee('pusher.min.js');
+        $team->members()->detach($member->id);
+        $this->get(route('dashboard.teams.index', ['team' => $team->public_id]), ['X-Team-Fragment' => '1'])->assertNotFound();
+        $this->get(route('dashboard.teams.index'), ['X-Team-Fragment' => '1'])
+            ->assertOk()->assertDontSee('Private fragment team');
+    }
+
+    public function test_realtime_settings_do_not_expose_server_secret(): void
+    {
+        config(['broadcasting.default' => 'pusher', 'broadcasting.connections.pusher.key' => 'public-test-key',
+            'broadcasting.connections.pusher.secret' => 'private-secret-not-for-browser']);
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->get(route('dashboard.teams.index'))
+            ->assertOk()->assertSee('data-team-live', false)->assertSee('public-test-key')
+            ->assertDontSee('private-secret-not-for-browser');
+    }
+
+    public function test_shared_form_components_render_accessible_errors_and_reject_array_old_input(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $url = route('dashboard.teams.edit', $team->public_id);
+        $this->actingAs($owner)->from($url)->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => ['invalid'], 'description' => ['invalid'],
+        ])->assertRedirect($url)->assertSessionHasErrors(['name', 'description']);
+        $this->get($url)->assertOk()
+            ->assertSee('for="field-name"', false)
+            ->assertSee('id="field-name"', false)
+            ->assertSee('aria-invalid="true"', false)
+            ->assertSee('aria-describedby="field-name-error"', false)
+            ->assertSee('id="field-name-error"', false);
+    }
+
+    public function test_owner_can_edit_without_pro_and_cannot_change_identity(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $this->actingAs($owner)->get(route('dashboard.teams.edit', $team->public_id))->assertOk();
+        $this->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => 'Updated team', 'description' => 'Updated description',
+            'owner_id' => Seeded::VERIFIED_ID, 'game_id' => 999999,
+        ])->assertRedirect(route('dashboard.teams.index', ['team' => $team->public_id]));
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => 'Updated team',
+            'owner_id' => $owner->id, 'game_id' => $team->game_id]);
+    }
+
+    public function test_non_owner_and_disabled_feature_cannot_write(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $member = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($member)->get(route('dashboard.teams.edit', $team->public_id))->assertNotFound();
+        $this->patch(route('dashboard.teams.update', $team->public_id), ['name' => 'Forbidden'])->assertNotFound();
+        config(['teams.dashboard_enabled' => false]);
+        $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), ['name' => 'Forbidden'])->assertNotFound();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => $team->name]);
+    }
+
+    public function test_creation_uses_existing_service_and_checks_pro(): void
+    {
+        $actor = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = \App\Models\Game::query()->findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $this->actingAs($actor)->get(route('dashboard.teams.create'))->assertOk();
+        $this->post(route('dashboard.teams.store'), ['game_id' => $game->id, 'name' => 'Created through dashboard'])
+            ->assertRedirect();
+        $team = Team::query()->where('name', 'Created through dashboard')->firstOrFail();
+        $this->assertSame((int) $actor->id, (int) $team->owner_id);
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $actor->id]);
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
+            ->post(route('dashboard.teams.store'), ['game_id' => $game->id, 'name' => 'Forbidden creation'])->assertForbidden();
+        $this->assertDatabaseMissing('teams', ['name' => 'Forbidden creation']);
+    }
+
+    public function test_dashboard_invitation_requires_recipient_and_is_private(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private invite team']);
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.invite'), ['team' => $team->public_id, 'username' => $member->username])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_membership_requests')->where('team_id', $team->id)->value('id');
+        $this->actingAs($outsider)->get(route('dashboard.teams.membership.index'))->assertOk()->assertDontSee('Private invite team');
+        $this->post(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertNotFound();
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Private invite team');
+        $this->post(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertRedirect();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+    }
+
+    public function test_dashboard_departure_preserves_last_member_and_manager_authority(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($member)->postJson(route('dashboard.teams.membership.leave'), ['team' => $team->public_id])->assertUnprocessable();
+        $this->post(route('dashboard.teams.membership.invite'), ['team' => $team->public_id, 'username' => $owner->username])->assertForbidden();
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.kick'), ['team' => $team->public_id, 'member_id' => $member->id])->assertRedirect();
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+    }
+
+    public function test_dashboard_membership_mode_and_request_use_domain_rules(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_age' => '', 'min_rank' => ''],
+        ])->assertRedirect();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'membership_mode' => 'approval']);
+        $this->actingAs($member)->post(route('dashboard.teams.membership.join'), ['team' => $team->public_id])->assertRedirect();
+        $this->assertDatabaseHas('team_membership_requests', ['team_id' => $team->id, 'user_id' => $member->id, 'kind' => 'request', 'status' => 'pending']);
+        $this->post(route('dashboard.teams.membership.configure'), ['team' => $team->public_id, 'mode' => 'open', 'conditions' => []])->assertForbidden();
+    }
+
+    public function test_dashboard_creation_offer_requires_first_member_consent(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $game = \App\Models\Game::query()->findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $this->actingAs($owner)->post(route('dashboard.teams.store'), [
+            'game_id' => $game->id, 'name' => 'Consent team', 'first_member_username' => $member->username,
+        ])->assertRedirect();
+        $this->assertDatabaseMissing('teams', ['name' => 'Consent team']);
+        $id = \Illuminate\Support\Facades\DB::table('team_creation_offers')->where('member_id', $member->id)->value('id');
+        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertNotFound();
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Consent team');
+        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertRedirect();
+        $team = Team::query()->where('name', 'Consent team')->firstOrFail();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
+    }
+
+    public function test_membership_selectors_use_canonical_labels_and_preserve_conditions(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        \App\Models\Options::updateOrCreate(['key' => 'levels'], ['value' => json_encode(['سطح پیشرفته' => 20, 'سطح ابتدایی' => 0])]);
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval',
+            'conditions' => ['min_level' => 1, 'country_id' => Seeded::COUNTRY_ID, 'province_id' => Seeded::PROVINCE_ID, 'gender' => 1],
+        ])->assertRedirect();
+        $this->get(route('dashboard.teams.membership.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee('سطح ابتدایی')->assertSee('سطح پیشرفته')->assertSee('ایران')->assertSee('تهران')->assertSee('آقا')->assertSee('خانم');
+        // MySQL JSON objects do not preserve application key ordering.
+        $conditions = json_decode($team->fresh()->membership_conditions, true, 512, JSON_THROW_ON_ERROR);
+        ksort($conditions);
+        $this->assertSame(['country_id' => 1, 'gender' => 1, 'min_level' => 1, 'province_id' => 1], $conditions);
+        $this->postJson(route('dashboard.teams.membership.configure'), [
+            'team' => $team->public_id, 'mode' => 'approval', 'conditions' => ['min_level' => 3],
+        ])->assertUnprocessable();
+    }
+
+    public function test_dashboard_captain_assignment_is_owner_only_and_versioned(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $member = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->actingAs($owner)->get(route('dashboard.teams.captains.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee($member->username)->assertSee('مدیریت عضویت');
+        $payload = ['team' => $team->public_id, 'revision' => 0, 'slots' => [
+            1 => ['user_id' => $member->id, 'permissions' => ['manage_membership']],
+            2 => ['user_id' => null], 3 => ['user_id' => null],
+        ]];
+        $this->post(route('dashboard.teams.captains.update'), $payload)->assertRedirect();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id, 'captain_priority' => 1]);
+        $this->assertDatabaseCount('team_captain_revisions', 1);
+        $this->postJson(route('dashboard.teams.captains.update'), $payload)->assertUnprocessable();
+        $this->assertDatabaseCount('team_captain_revisions', 1);
+        $payload['revision'] = app(\App\Services\Team\TeamCaptainService::class)->revision($team);
+        $this->actingAs($member)->post(route('dashboard.teams.captains.update'), $payload)->assertNotFound();
+        $this->actingAs($owner);
+        $payload['slots'][1]['permissions'] = ['withdraw'];
+        $this->postJson(route('dashboard.teams.captains.update'), $payload)->assertUnprocessable();
+        $payload['slots'][1] = ['user_id' => null];
+        $this->post(route('dashboard.teams.captains.update'), $payload)->assertRedirect();
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id, 'captain_priority' => null]);
+        $this->assertDatabaseCount('team_captain_revisions', 2);
+    }
+
+    public function test_dashboard_transfer_requires_acknowledgement_and_private_otp(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        \Illuminate\Support\Facades\DB::table('users')->where('id', $member->id)->update(['phone_verified_at' => now()]);
+        $member->refresh();
+        $source = Team::factory()->for($owner, 'owner')->create(['name' => 'Transfer source']);
+        $target = Team::factory()->for($source->game)->for($owner, 'owner')->create(['name' => 'Transfer target']);
+        $source->members()->attach([$owner->id, $member->id], ['game_id' => $source->game_id]);
+        app(\App\Services\Team\TeamMembershipService::class)->configure($owner, $target, 'open');
+        $code = null;
+        $this->mock(\App\Services\Team\TeamTransferSms::class, function ($mock) use (&$code) {
+            $mock->shouldReceive('send')->once()->andReturnUsing(function ($phone, $otp) use (&$code) {
+                $code = $otp;
+            });
+        });
+        $this->actingAs($member)->post(route('dashboard.teams.membership.join'), ['team' => $target->public_id])
+            ->assertRedirect(route('dashboard.teams.transfer.index', ['target' => $target->public_id]));
+        $this->get(route('dashboard.teams.transfer.index', ['target' => $target->public_id]))
+            ->assertOk()->assertSee('Transfer source')->assertSee('Transfer target');
+        $this->postJson(route('dashboard.teams.transfer.issue'), ['target' => $target->public_id])->assertUnprocessable();
+        $this->post(route('dashboard.teams.transfer.issue'), ['target' => $target->public_id, 'acknowledge' => 1])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_membership_transfers')->where('user_id', $member->id)->value('id');
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+        $this->actingAs(User::findOrFail(Seeded::VERIFIED_ID))->get(route('dashboard.teams.transfer.index'))->assertOk()->assertDontSee('Transfer source');
+        $this->post(route('dashboard.teams.transfer.confirm'), ['transfer_id' => $id, 'code' => $code])->assertNotFound();
+        $this->actingAs($member)->post(route('dashboard.teams.transfer.confirm'), ['transfer_id' => $id, 'code' => '000000'])
+            ->assertRedirect()->assertSessionHasErrors('transfer')->assertSessionMissing('_old_input.code');
+        $this->post(route('dashboard.teams.transfer.confirm'), ['transfer_id' => $id, 'code' => $code])->assertRedirect();
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $target->id, 'user_id' => $member->id]);
+        $this->assertDatabaseHas('team_membership_transfers', ['id' => $id, 'status' => 'completed', 'code_digest' => null]);
+    }
+
+    public function test_dashboard_ownership_requires_two_private_confirmations(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $recipient = User::findOrFail(Seeded::MEMBER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        \Illuminate\Support\Facades\DB::table('users')->whereIn('id', [$owner->id, $recipient->id])->update(['phone_verified_at' => now()]);
+        $owner->refresh();
+        $recipient->refresh();
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private ownership transfer']);
+        $team->members()->attach([$owner->id, $recipient->id], ['game_id' => $team->game_id]);
+        $codes = [];
+        $this->mock(\App\Services\Team\TeamOwnershipSms::class, function ($mock) use (&$codes) {
+            $mock->shouldReceive('send')->twice()->andReturnUsing(function ($phone, $code, $side) use (&$codes) {
+                $codes[$side] = $code;
+            });
+        });
+        $this->actingAs($owner)->get(route('dashboard.teams.ownership.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee($recipient->username);
+        $payload = ['team' => $team->public_id, 'recipient_id' => $recipient->id];
+        $this->postJson(route('dashboard.teams.ownership.issue'), $payload)->assertUnprocessable();
+        $this->post(route('dashboard.teams.ownership.issue'), $payload + ['acknowledge' => 1])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_ownership_transfers')->where('team_id', $team->id)->value('id');
+        $this->actingAs($outsider)->get(route('dashboard.teams.ownership.index'))->assertOk()->assertDontSee('Private ownership transfer');
+        $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])->assertNotFound();
+        $this->actingAs($owner)->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])->assertRedirect();
+        $this->assertEquals($owner->id, $team->fresh()->owner_id);
+        $this->actingAs($recipient)->get(route('dashboard.teams.ownership.index'))->assertOk()->assertSee('Private ownership transfer');
+        $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])
+            ->assertRedirect()->assertSessionHasErrors('ownership')->assertSessionMissing('_old_input.code');
+        $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['recipient']])->assertRedirect();
+        $this->assertEquals($recipient->id, $team->fresh()->owner_id);
+        $this->assertEquals($owner->id, $team->fresh()->creator_id);
+        $this->assertDatabaseHas('team_ownership_transfers', ['id' => $id, 'status' => 'completed', 'owner_code_digest' => null, 'recipient_code_digest' => null]);
+    }
+
+    public function test_transfer_preview_without_current_membership_redirects_to_safe_page(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        app(\App\Services\Team\TeamMembershipService::class)->configure($owner, $team, 'open');
+        $this->actingAs($member)->get(route('dashboard.teams.transfer.index', ['target' => $team->public_id]))
+            ->assertRedirect(route('dashboard.teams.transfer.index'))->assertSessionHasErrors('transfer');
+        $this->get(route('dashboard.teams.transfer.index'))->assertOk();
+    }
+
+    public function test_public_team_directory_is_opt_in_and_excludes_hidden_teams(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $active = Team::factory()->for($owner, 'owner')->create(['name' => 'Public Alpha']);
+        $active->members()->attach($member->id, ['game_id' => $active->game_id]);
+        $hidden = Team::factory()->for($owner, 'owner')->create(['name' => 'Hidden Beta', 'lifecycle_status' => 'suspended']);
+        $this->get(route('teams.public.index'))->assertNotFound();
+        config(['teams.public_enabled' => true]);
+        $this->get(route('teams.public.index'))->assertOk()->assertSee('Public Alpha')->assertDontSee('Hidden Beta');
+        $this->get(route('teams.public.index', ['q' => 'Beta']))->assertOk()->assertDontSee('Public Alpha')->assertDontSee('Hidden Beta');
+        $this->get(route('teams.public.show', $active->public_id))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone);
+        $this->get(route('teams.public.show', $hidden->public_id))->assertNotFound();
+        $active->game()->update(['teams_enabled' => false]);
+        $this->get(route('teams.public.show', $active->public_id))->assertNotFound();
+    }
+
+    public function test_public_directory_accepts_empty_filters_and_rejects_invalid_values(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Filter target alpha']);
+        $url = route('teams.public.index');
+
+        foreach (['?q=&game=', '?q=Filter+target&game=', '?q=&game='.$team->game_id, '?q=%20&game='] as $query) {
+            $this->get($url.$query)->assertOk()->assertSee('Filter target alpha');
+        }
+        $this->get($url.'?q=Unmatched+name&game=')->assertOk()->assertDontSee('Filter target alpha');
+        foreach (['?q%5B%5D=invalid', '?game%5B%5D=1', '?game=0', '?game=invalid'] as $query) {
+            $this->get($url.$query)->assertNotFound();
+        }
+    }
+
+    public function test_admin_directory_and_settings_accept_empty_filters_but_reject_invalid_values(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Admin filter target']);
+        $this->actingAs(User::findOrFail(Seeded::GOD_ID));
+        $url = route('admin.teams.index');
+
+        foreach (['?q=&game=&status=', '?q=Admin+filter&game=&status=', '?q=&game='.$team->game_id.'&status=', '?q=&game=&status=active'] as $query) {
+            $this->get($url.$query)->assertOk()->assertSee('Admin filter target');
+        }
+        $this->get($url.'?q=&game=&status=suspended')->assertOk()->assertDontSee('Admin filter target');
+        foreach (['?q%5B%5D=invalid', '?game%5B%5D=1', '?status%5B%5D=active', '?status=invalid', '?game=0'] as $query) {
+            $this->get($url.$query)->assertNotFound();
+        }
+
+        $settings = route('admin.teams.settings');
+        $this->get($settings.'?game=')->assertOk()->assertViewHas('game', null);
+        $this->get($settings.'?game=%20')->assertOk()->assertViewHas('game', null);
+        $this->get($settings.'?game='.$team->game_id)->assertOk();
+        $this->get($settings.'?game%5B%5D=1')->assertNotFound();
+        $this->get($settings.'?game=invalid')->assertNotFound();
+    }
+
+    public function test_public_membership_state_is_private_to_the_signed_in_visitor(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['membership_mode' => 'approval']);
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        config(['teams.public_enabled' => true]);
+        $url = route('teams.public.show', $team->public_id);
+        $this->get($url)->assertOk()->assertSee('ورود برای عضویت');
+        \Illuminate\Support\Facades\DB::table('team_membership_requests')->insert([
+            'team_id' => $team->id, 'user_id' => $member->id, 'actor_id' => $member->id,
+            'kind' => 'request', 'status' => 'pending', 'expires_at' => now()->addDay(),
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->actingAs($member)->get($url)->assertOk()
+            ->assertSee('درخواست عضویت شما در انتظار بررسی است.')->assertDontSee('ارسال درخواست عضویت');
+        $this->actingAs($other)->get($url)->assertOk()
+            ->assertSee('ارسال درخواست عضویت')->assertDontSee('درخواست عضویت شما در انتظار بررسی است.');
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('ورود به پنل تیم');
+    }
+
+    public function test_content_permissions_revocation_and_history(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach([$owner->id, $member->id], ['game_id' => $team->game_id]);
+        config(['teams.public_enabled' => true]);
+        $payload = ['team' => $team->public_id];
+        $this->actingAs($member)->postJson(route('dashboard.teams.content.publish'), $payload + ['body' => 'Denied'])->assertForbidden();
+        $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 1])->assertRedirect();
+        $this->actingAs($member)->post(route('dashboard.teams.content.publish'), $payload + ['body' => '<script>Team history</script>'])->assertRedirect();
+        $id = \Illuminate\Support\Facades\DB::table('team_posts')->where('team_id', $team->id)->value('id');
+        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertSee('Team history')->assertDontSee('<script>Team history</script>', false);
+        $this->postJson(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertForbidden();
+        $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 0])->assertRedirect();
+        $this->actingAs($member)->postJson(route('dashboard.teams.content.publish'), $payload + ['body' => 'Denied again'])->assertForbidden();
+        app(\App\Services\Team\TeamMembershipDeparture::class)->leave($member, $team);
+        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertSee('Team history');
+        $this->actingAs($owner)->post(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertRedirect();
+        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertDontSee('Team history');
+        $this->assertDatabaseHas('team_posts', ['id' => $id, 'author_id' => $member->id, 'removed_by' => $owner->id]);
+    }
+
+    public function test_admin_team_review_and_lifecycle_are_super_admin_only(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Admin review team']);
+        $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
+        $this->actingAs($admin)->get(route('admin.teams.index', ['q' => 'Admin review']))->assertOk()->assertSee('Admin review team');
+        $candidate = User::findOrFail(Seeded::VERIFIED_ID);
+        $team->members()->attach($candidate->id, ['game_id' => $team->game_id]);
+        app(\App\Services\Team\TeamCaptainService::class)->replace($owner, $team, [['user_id' => $candidate->id, 'priority' => 1]]);
+        \Illuminate\Support\Facades\DB::table('team_ownership_transfers')->insert([
+            'team_id' => $team->id, 'owner_id' => $owner->id, 'recipient_id' => $candidate->id,
+            'recipient_membership_id' => \Illuminate\Support\Facades\DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $candidate->id)->value('id'),
+            'owner_phone_digest' => str_repeat('a', 64), 'recipient_phone_digest' => str_repeat('b', 64),
+            'owner_code_digest' => str_repeat('c', 64), 'recipient_code_digest' => str_repeat('d', 64),
+            'status' => 'pending', 'expires_at' => now()->addMinutes(5), 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $this->get(route('admin.teams.show', $team->public_id))->assertOk()->assertSee('Admin review team')
+            ->assertSee('تاریخچه کاپیتان‌ها')->assertSee('انتشار محتوا')->assertSee('تاریخچه انتقال مالکیت')
+            ->assertSee($candidate->username)->assertSee('در انتظار تأیید')
+            ->assertDontSee(str_repeat('a', 64))->assertDontSee(str_repeat('b', 64))
+            ->assertDontSee(str_repeat('c', 64))->assertDontSee(str_repeat('d', 64));
+        $this->postJson(route('admin.teams.lifecycle', $team->public_id), ['action' => 'dissolve', 'reason' => 'Denied', 'acknowledge' => 1])->assertUnprocessable();
+        $this->post(route('admin.teams.lifecycle', $team->public_id), ['action' => 'suspend', 'reason' => 'Review required', 'acknowledge' => 1])->assertRedirect();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'suspended']);
+        $this->get(route('admin.teams.show', $team->public_id))->assertOk()->assertSee('Review required');
+        $this->post(route('admin.teams.lifecycle', $team->public_id), ['action' => 'restore', 'reason' => 'Review complete', 'acknowledge' => 1])->assertRedirect();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
+        // The existing admin middleware redirects ordinary users home.
+        $this->actingAs($owner)->get(route('admin.teams.index'))->assertRedirect(route('home'));
+        $this->post(route('admin.teams.lifecycle', $team->public_id), [
+            'action' => 'suspend', 'reason' => 'Unauthorized change', 'acknowledge' => 1,
+        ])->assertRedirect(route('home'));
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
+        // Staff without route permission are rejected by the existing ACL.
+        $staff = User::findOrFail(Seeded::STAFF_NONE_ID);
+        $this->actingAs($staff)->get(route('admin.teams.index'))->assertRedirect(route('admin.home'));
+        $this->assertFalse(Gate::forUser($staff)->allows('manageSettings', Team::class));
+        // Even when the outer ACL admits staff, the independent team policy denies access.
+        $this->withoutMiddleware(\App\Http\Middleware\Privileges::class);
+        $this->get(route('admin.teams.index'))->assertForbidden();
+        $this->postJson(route('admin.teams.lifecycle', $team->public_id), [
+            'action' => 'suspend', 'reason' => 'Unauthorized staff change', 'acknowledge' => 1,
+        ])->assertForbidden();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'active']);
+        $this->assertFalse(Gate::forUser($owner)->allows('manageSettings', Team::class));
+    }
+
+    public function test_admin_settings_reject_stale_writes_and_allow_inheritance(): void
+    {
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $service = app(\App\Services\Team\TeamSettings::class);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $revision = $service->revision($game);
+        $this->actingAs($admin)->get(route('admin.teams.settings', ['game' => $game->id]))->assertOk();
+        $data = ['game_id' => $game->id, 'revision' => $revision, 'settings' => ['max_members' => 40]];
+        $this->post(route('admin.teams.settings.save'), $data)->assertRedirect();
+        $this->assertSame(40, $service->forGame($game)['max_members']);
+        $this->get(route('admin.teams.settings', ['game' => $game->id]))->assertOk()
+            ->assertSee('ارث‌بری از سراسری')->assertSee('تاریخچه تغییرات')->assertSee('بعد:')->assertSee('40');
+        $data['settings']['max_members'] = 41;
+        $this->postJson(route('admin.teams.settings.save'), $data)->assertUnprocessable();
+        $data['revision'] = $service->revision($game);
+        $data['settings']['max_members'] = null;
+        $this->post(route('admin.teams.settings.save'), $data)->assertRedirect();
+        $this->assertSame($service->defaults()['max_members'], $service->forGame($game)['max_members']);
+    }
+}

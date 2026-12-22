@@ -27,3 +27,11 @@ yarn-error.log
 
 # Generated frontend script variants
 /public/assets/js/frontend/*.min.js
+
+# Isolated modern UI feasibility experiment
+/experiments/modern-ui/node_modules/
+/experiments/modern-ui/dist/
+
+# Independent generated Laravel Vite build
+/public/build-modern/
+/storage/framework/modern-vite.hot

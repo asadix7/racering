@@ -1,0 +1,17 @@
+{
+  "name": "atorit-modern-ui-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --host 127.0.0.1 --strictPort",
+    "build:product": "vite build --config vite.product.config.js",
+    "watch:product": "vite build --watch --config vite.product.config.js"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0",
+    "tailwindcss": "^4.1.11",
+    "@tailwindcss/vite": "^4.1.11",
+    "alpinejs": "^3.14.9"
+  }
+}

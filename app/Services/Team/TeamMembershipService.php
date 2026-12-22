@@ -1,0 +1,195 @@
+<?php
+
+namespace App\Services\Team;
+
+use App\Enums\TeamCaptainPermission;
+use App\Models\Team;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+
+class TeamMembershipService
+{
+    public function __construct(private TeamSettings $settings, private TeamMembershipConditions $conditions, private TeamRosterLocks $rosterLocks)
+    {
+    }
+
+    public function configure(User $actor, Team $team, string $mode, array $conditions = []): void
+    {
+        Validator::make(['mode' => $mode], ['mode' => ['required', 'in:open,approval,invite']])->validate();
+        $data = ['mode' => $mode, 'conditions' => $this->conditions->normalize($conditions)];
+        $this->locked($actor, $actor, $team, function (User $actor, User $member, Team $team, int $capacity) use ($data): void {
+            Gate::forUser($actor)->authorize('update', $team);
+            $before = ['mode' => $team->membership_mode, 'conditions' => $this->conditions->decode($team->membership_conditions)];
+            if ($before == $data) {
+                return;
+            }
+            $team->forceFill([
+                'membership_mode' => $data['mode'],
+                'membership_conditions' => $data['conditions'] === [] ? null : json_encode($data['conditions'], JSON_THROW_ON_ERROR),
+            ])->save();
+            $this->record($actor, $actor, $team, 'settings_changed', null, ['before' => $before, 'after' => $data]);
+        });
+    }
+
+    public function join(User $member, Team $team): void
+    {
+        $this->locked($member, $member, $team, function (User $actor, User $member, Team $team, int $capacity): void {
+            if ($team->membership_mode !== 'open') {
+                $this->fail('Open membership is unavailable.');
+            }
+            $this->admit($actor, $member, $team, $capacity);
+        });
+    }
+
+    public function request(User $member, Team $team): int
+    {
+        return $this->offer($member, $member, $team, 'request');
+    }
+
+    public function invite(User $actor, User $member, Team $team): int
+    {
+        return $this->offer($actor, $member, $team, 'invite');
+    }
+
+    private function offer(User $actor, User $member, Team $team, string $kind): int
+    {
+        return $this->locked($actor, $member, $team, function (User $actor, User $member, Team $team, int $capacity) use ($kind): int {
+            if ($kind === 'invite') {
+                $this->authorizeManager($actor, $team);
+            } elseif ($team->membership_mode !== 'approval') {
+                $this->fail('Membership requests are unavailable.');
+            }
+            $this->eligible($member, $team, $capacity, true);
+            $query = DB::table('team_membership_requests')->where('team_id', $team->id)
+                ->where('user_id', $member->id)->whereIn('status', ['pending', 'transfer_ready']);
+            foreach ((clone $query)->where('expires_at', '<=', now())->lockForUpdate()->get(['id']) as $expired) {
+                DB::table('team_membership_requests')->where('id', $expired->id)->update(['status' => 'expired', 'updated_at' => now()]);
+                $this->record($actor, $member, $team, 'expired', (int) $expired->id, ['source' => 'request_retry', 'reason' => 'deadline']);
+            }
+            if ($query->lockForUpdate()->first(['id'])) {
+                $this->fail('A pending membership request or invitation already exists.');
+            }
+            $id = DB::table('team_membership_requests')->insertGetId([
+                'team_id' => $team->id, 'user_id' => $member->id, 'actor_id' => $actor->id,
+                'kind' => $kind, 'status' => 'pending', 'expires_at' => now()->addDays(7),
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $this->record($actor, $member, $team, $kind, $id);
+
+            return $id;
+        });
+    }
+
+    public function resolve(User $actor, int $requestId, bool $accept): void
+    {
+        $request = DB::table('team_membership_requests')->where('id', $requestId)->first();
+        if (!$request) {
+            $this->fail('Membership request not found.');
+        }
+        $team = Team::query()->findOrFail($request->team_id);
+        $member = User::query()->findOrFail($request->user_id);
+        $this->locked($actor, $member, $team, function (User $actor, User $member, Team $team, int $capacity) use ($requestId, $accept): void {
+            $request = DB::table('team_membership_requests')->where('id', $requestId)->lockForUpdate()->first();
+            if (!$request || (int) $request->team_id !== (int) $team->id || (int) $request->user_id !== (int) $member->id) {
+                $this->fail('Membership request not found.');
+            }
+            if ($request->kind === 'invite') {
+                if ((int) $actor->id !== (int) $member->id) {
+                    throw new AuthorizationException();
+                }
+            } else {
+                $this->authorizeManager($actor, $team);
+            }
+            if ($request->status !== 'pending' || CarbonImmutable::parse($request->expires_at)->lte(now())) {
+                $this->fail('Membership request is no longer pending.');
+            }
+            $status = $accept ? 'accepted' : 'rejected';
+            if ($accept) {
+                $current = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)->lockForUpdate()->first();
+                if ($current && (int) $current->team_id !== (int) $team->id) {
+                    $this->eligible($member, $team, $capacity, true);
+                    // Destination consent only; the member must complete a separate SMS transfer.
+                    $status = 'transfer_ready';
+                } else {
+                    $this->admit($actor, $member, $team, $capacity, $requestId);
+                }
+            }
+            DB::table('team_membership_requests')->where('id', $requestId)->update(['status' => $status, 'updated_at' => now()]);
+            $this->record($actor, $member, $team, $status, $requestId);
+        });
+    }
+
+    private function locked(User $actor, User $member, Team $team, callable $operation): mixed
+    {
+        if (!$actor->exists || !$member->exists || !$team->exists) {
+            throw new AuthorizationException();
+        }
+        return DB::transaction(function () use ($actor, $member, $team, $operation) {
+            $context = $this->settings->lockGameAndSettings($team->game()->firstOrFail());
+            $game = $context['game'];
+            $users = User::query()->whereIn('id', [$actor->id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $actor = $users->get($actor->id);
+            $member = $users->get($member->id);
+            if (!$actor || !$member || $actor->inactive || $actor->isFullyBlocked()) {
+                throw new AuthorizationException();
+            }
+            $team = Team::query()->lockForUpdate()->findOrFail($team->id);
+            if (!$team->isActive() || !$game->teams_enabled || !$game->publish || (int) $team->game_id !== (int) $game->id) {
+                $this->fail('Team membership is unavailable.');
+            }
+
+            return $operation($actor, $member, $team, $context['settings']['max_members']);
+        }, 3);
+    }
+
+    private function authorizeManager(User $actor, Team $team): void
+    {
+        Gate::forUser($actor)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
+    }
+
+    private function admit(User $actor, User $member, Team $team, int $capacity, ?int $requestId = null): void
+    {
+        $this->eligible($member, $team, $capacity);
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $this->record($actor, $member, $team, 'joined', $requestId);
+    }
+
+    private function eligible(User $member, Team $team, int $capacity, bool $allowTransfer = false): void
+    {
+        if ($member->inactive || $member->isFullyBlocked()) {
+            $this->fail('Member is not eligible.');
+        }
+        $current = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)
+            ->lockForUpdate()->first(['id', 'team_id']);
+        if ($current && (!$allowTransfer || (int) $current->team_id === (int) $team->id)) {
+            $this->fail('An active membership already exists in this game.');
+        }
+        if (DB::table('team_memberships')->where('team_id', $team->id)->orderBy('id')
+            ->offset($capacity - 1)->lockForUpdate()->first(['id'])) {
+            $this->fail('Team capacity reached.');
+        }
+        $this->rosterLocks->assertMayJoin($member, $team);
+        $this->conditions->assertEligible($member, $team->game()->lockForUpdate()->firstOrFail(), $team);
+    }
+
+    private function record(User $actor, User $member, Team $team, string $event, ?int $requestId = null, ?array $details = null): void
+    {
+        DB::table('team_membership_events')->insert([
+            'team_id' => $team->id, 'user_id' => $member->id, 'actor_id' => $actor->id,
+            'event' => $event, 'request_id' => $requestId,
+            'details' => $details === null ? null : json_encode($details, JSON_THROW_ON_ERROR), 'created_at' => now(),
+        ]);
+        app(TeamRealtime::class)->teamChanged($team, [(int) $actor->id, (int) $member->id],
+            !in_array($event, ['joined', 'settings_changed'], true));
+    }
+
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['membership' => $message]);
+    }
+}

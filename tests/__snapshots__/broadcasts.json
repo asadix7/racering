@@ -67,6 +67,16 @@
                 },
                 "queued": false
             },
+            "App\\Events\\TeamDashboardUpdated": {
+                "channels": [
+                    "private-App.Models.User.2"
+                ],
+                "name": "teams.updated",
+                "payload": {
+                    "refresh": "bool"
+                },
+                "queued": true
+            },
             "App\\Events\\messageSent": {
                 "channels": [
                     "private-iChat.3"

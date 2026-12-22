@@ -358,3 +358,10 @@ Route::prefix('/theme-options')->group(function () {
 Route::prefix('/media')->group(function () {
     Route::post('/uploadImages', ['as' => 'api.upload.images', 'uses' => 'App\Http\Controllers\Admin\MediaController@uploadImages']); // آپلود تصاویر ادمین
 });
+
+// Team administration: the existing admin group plus TeamPolicy's super-admin gate.
+Route::get('/teams', [\App\Http\Controllers\Admin\TeamController::class, 'index'])->name('admin.teams.index');
+Route::get('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class, 'settings'])->name('admin.teams.settings');
+Route::post('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class, 'saveSettings'])->name('admin.teams.settings.save');
+Route::get('/teams/{publicId}', [\App\Http\Controllers\Admin\TeamController::class, 'show'])->name('admin.teams.show');
+Route::post('/teams/{publicId}/lifecycle', [\App\Http\Controllers\Admin\TeamController::class, 'lifecycle'])->name('admin.teams.lifecycle');

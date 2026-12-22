@@ -5,7 +5,9 @@ on:
     branches:
       - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
+      - 'feature/trello-1-teams-phase-*'
   schedule:
     - cron: '30 23 * * *' # 03:00 Asia/Tehran, following calendar day
   workflow_dispatch:
@@ -23,7 +25,7 @@ concurrency:
   group: racering-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'interactive' }}
   cancel-in-progress: true
 
-# Main pushes and PRs: select affected domains. Nightly/manual full retain broad diagnostics.
+# Main pushes and main/team-stack PRs: select affected domains. Nightly/manual full retain broad diagnostics.
 # No production deployment.
 jobs:
   plan:
@@ -113,7 +115,28 @@ jobs:
       - name: Migrate and seed isolated MySQL
         id: seed
         run: docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php artisan migrate:fresh --seed --seeder=TestBaselineSeeder --force
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: experiments/modern-ui/package-lock.json
+      - name: Build actual modern assets for HTML route contracts
+        id: modern_assets
+        run: sh bin/build-modern-ui
+      - name: Render isolated Blade component gallery
+        run: |
+          mkdir -p build/ci/modern-gallery
+          docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T php php tests/tools/render-modern-gallery.php
+          test -r build/ci/modern-gallery/light.html
+          test -r build/ci/modern-gallery/dark.html
+          test -w build/ci/modern-gallery
+      - name: Install existing browser tools for component gallery
+        working-directory: tests/e2e
+        run: npm ci --no-audit --no-fund && npx --no-install playwright install chromium
+      - name: Verify responsive and accessible Blade components
+        run: node tests/e2e/modern-gallery-smoke.mjs
       - name: Run selected Surface regression contracts
+        if: ${{ !cancelled() && steps.seed.outcome == 'success' && steps.modern_assets.outcome == 'success' }}
         run: python3 tests/tools/ci-select.py surface
       - name: Summarize remaining snapshot differences
         if: ${{ !cancelled() && steps.seed.outcome == 'success' }}
@@ -145,6 +168,7 @@ jobs:
           path: |
             build/ci/junit*.xml
             tests/__snapshots__/**/*.new
+            build/ci/modern-gallery/
           if-no-files-found: warn
           retention-days: 14
       - name: Clean up isolated containers
@@ -257,6 +281,8 @@ jobs:
         run: node tests/tools/font-assets.mjs
       - name: Verify generated assets and performance budgets
         run: node tests/tools/css-impact.mjs --check-production --out build/ci/asset-check.json
+      - name: Verify modern release assets coexist with legacy production build
+        run: node experiments/modern-ui/check-release.mjs
       - name: Report CSS and asset snapshot differences (nightly or manual full)
         if: ${{ needs.plan.outputs.browser == 'full' }}
         run: |

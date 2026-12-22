@@ -1,0 +1,152 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Team;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+use Tests\Support\Seeded;
+use Tests\TestCase;
+
+// MySQL DDL is not transactional. Always restore the empty schema in finally.
+class TeamIdentityMigrationTest extends TestCase
+{
+    public function test_empty_schema_rolls_back_and_reapplies_without_touching_legacy_clans(): void
+    {
+        $migration = require database_path('migrations/2026_12_17_000002_create_teams_table.php');
+        $this->assertFalse(DB::table('teams')->exists());
+        $clans = DB::table('clans')->count();
+        $memberships = require database_path('migrations/2026_12_19_000004_add_team_creation_and_memberships.php');
+
+        $captains = require database_path('migrations/2026_12_19_000005_add_team_captains.php');
+
+        $workflow = require database_path('migrations/2026_12_19_000006_add_team_membership_workflow.php');
+
+        $offers = require database_path('migrations/2026_12_19_000007_create_team_creation_offers.php');
+
+        $conditions = require database_path('migrations/2026_12_19_000008_add_membership_conditions_and_history.php');
+
+        $expiry = require database_path('migrations/2026_12_20_000009_add_team_expiry_indexes.php');
+
+        $roster = require database_path('migrations/2026_12_20_000010_create_team_roster_locks.php');
+
+        $transfers = require database_path('migrations/2026_12_20_000011_create_team_membership_transfers.php');
+
+        $consent = require database_path('migrations/2026_12_20_000012_add_transfer_consent.php');
+
+        $ownership = require database_path('migrations/2026_12_20_000013_create_team_ownership_transfers.php');
+
+        $lifecycle = require database_path('migrations/2026_12_20_000014_add_team_lifecycle.php');
+
+        $content = require database_path('migrations/2026_12_20_235900_create_team_posts_and_publication_grants.php');
+
+        try {
+            $content->down();
+            $this->assertFalse(Schema::hasTable('team_posts'));
+            $this->assertFalse(Schema::hasColumn('team_memberships', 'may_publish'));
+            $lifecycle->down();
+            $this->assertTrue(Schema::hasIndex('teams', 'teams_game_id_foreign'));
+            $this->assertFalse(Schema::hasColumn('teams', 'lifecycle_status'));
+            $ownership->down();
+            $consent->down();
+            $transfers->down();
+            $roster->down();
+            $expiry->down();
+            $conditions->down();
+            $offers->down();
+            $workflow->down();
+            $captains->down();
+            $memberships->down();
+            $migration->down();
+            $this->assertFalse(Schema::hasTable('teams'));
+            $this->assertTrue(Schema::hasTable('clans'));
+            $migration->up();
+            $memberships->up();
+            $captains->up();
+            $workflow->up();
+            $offers->up();
+            $conditions->up();
+            $expiry->up();
+            $roster->up();
+            $transfers->up();
+            $consent->up();
+            $ownership->up();
+            $lifecycle->up();
+            $content->up();
+            $this->assertTrue(Schema::hasTable('team_posts'));
+            $this->assertTrue(Schema::hasColumn('team_memberships', 'may_publish'));
+            $this->assertTrue(Schema::hasIndex('teams', 'teams_game_lifecycle_index'));
+            $this->assertFalse(Schema::hasIndex('teams', 'teams_game_id_foreign'));
+            $this->assertTrue(Schema::hasColumns('teams', ['id', 'public_id', 'game_id', 'owner_id', 'creator_id']));
+            $this->assertTrue(Schema::hasTable('team_memberships'));
+            $this->assertSame($clans, DB::table('clans')->count());
+        } finally {
+            if (!Schema::hasTable('teams')) {
+                $migration->up();
+            }
+            if (!Schema::hasTable('team_memberships')) {
+                $memberships->up();
+            }
+            if (!Schema::hasTable('team_captain_revisions')) {
+                $captains->up();
+            }
+            if (!Schema::hasTable('team_membership_events')) {
+                $workflow->up();
+            }
+            if (!Schema::hasTable('team_creation_offers')) {
+                $offers->up();
+            }
+            if (!Schema::hasColumn('games', 'team_membership_conditions')) {
+                $conditions->up();
+            }
+            if (!Schema::hasTable('team_roster_locks')) {
+                $roster->up();
+            }
+            if (!Schema::hasTable('team_membership_transfers')) {
+                $transfers->up();
+            }
+            if (!Schema::hasColumn('team_membership_transfers', 'request_id')) {
+                $consent->up();
+            }
+            if (!Schema::hasTable('team_ownership_transfers')) {
+                $ownership->up();
+            }
+            if (!Schema::hasTable('team_lifecycle_revisions')) {
+                $lifecycle->up();
+            }
+            if (!Schema::hasColumn('team_memberships', 'may_publish') && !Schema::hasTable('team_posts')) {
+                $content->up();
+            }
+            foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
+                if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {
+                    Schema::table($table, function (\Illuminate\Database\Schema\Blueprint $blueprint) {
+                        $blueprint->index(['status', 'expires_at', 'id'], 'team_expiry_scan_index');
+                    });
+                }
+            }
+        }
+    }
+
+    public function test_rollback_refuses_to_delete_team_records(): void
+    {
+        $migration = require database_path('migrations/2026_12_17_000002_create_teams_table.php');
+        $team = Team::factory()->create(['game_id' => Seeded::GAME_ID, 'owner_id' => Seeded::MEMBER_ID]);
+
+        try {
+            try {
+                $migration->down();
+                $this->fail('Rollback must preserve existing teams.');
+            } catch (RuntimeException $exception) {
+                $this->assertStringContainsString('Cannot roll back teams', $exception->getMessage());
+            }
+            $this->assertDatabaseHas('teams', ['id' => $team->id]);
+        } finally {
+            if (Schema::hasTable('teams')) {
+                DB::table('teams')->where('id', $team->id)->delete();
+            } else {
+                $migration->up();
+            }
+        }
+    }
+}

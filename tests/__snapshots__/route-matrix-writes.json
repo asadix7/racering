@@ -37,6 +37,10 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fstatus q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "PATCH /dashboard/teams/{publicId}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /ConfirmToken": {
             "guest": "302 -> /dashboard/settings q=3",
             "guest_without_csrf_token": "blocked (419)"
@@ -167,6 +171,14 @@
         },
         "POST /admin/tags/tags": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftags%2Ftags q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/teams/settings": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Fsettings q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/teams/{publicId}/lifecycle": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Flifecycle q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /admin/theme-options": {
@@ -451,6 +463,74 @@
         },
         "POST /dashboard/settings/verify-token": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fverify-token q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/captains": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcaptains q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/content/grant": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fgrant q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/content/publish": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fpublish q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/content/remove": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fremove q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/membership/configure": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmembership%2Fconfigure q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/membership/creation-resolve": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmembership%2Fcreation-resolve q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/membership/invite": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmembership%2Finvite q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/membership/join": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmembership%2Fjoin q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/membership/kick": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmembership%2Fkick q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/membership/leave": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmembership%2Fleave q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/membership/resolve": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmembership%2Fresolve q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/ownership/confirm": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fownership%2Fconfirm q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/ownership/issue": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fownership%2Fissue q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/ownership/reject": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fownership%2Freject q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/transfer/confirm": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ftransfer%2Fconfirm q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/transfer/issue": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ftransfer%2Fissue q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /dashboard/tickets/store": {

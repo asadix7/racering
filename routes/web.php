@@ -78,6 +78,35 @@ Route::view('/moderators', 'frontend.moderators')->name('moderators');
 Route::get('/', ['as' => 'home', 'uses' => 'App\Http\Controllers\Frontend\HomeController@index']); // Home Page
 
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); // Dashboard Home Page
+Route::get('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamDashboardController::class, 'index'])->middleware('auth')->name('dashboard.teams.index');
+Route::get('/dashboard/teams/create', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'create'])->middleware('auth')->name('dashboard.teams.create');
+Route::post('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'store'])->middleware('auth')->name('dashboard.teams.store');
+Route::get('/dashboard/teams/{publicId}/edit', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'edit'])->middleware('auth')->name('dashboard.teams.edit');
+Route::patch('/dashboard/teams/{publicId}', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'update'])->middleware('auth')->name('dashboard.teams.update');
+Route::get('/dashboard/teams/membership', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'index'])->middleware('auth')->name('dashboard.teams.membership.index');
+Route::post('/dashboard/teams/membership/invite', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'invite'])->middleware('auth')->name('dashboard.teams.membership.invite');
+Route::post('/dashboard/teams/membership/resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolve'])->middleware('auth')->name('dashboard.teams.membership.resolve');
+Route::post('/dashboard/teams/membership/leave', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'leave'])->middleware('auth')->name('dashboard.teams.membership.leave');
+Route::post('/dashboard/teams/membership/kick', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'kick'])->middleware('auth')->name('dashboard.teams.membership.kick');
+Route::post('/dashboard/teams/membership/configure', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'configure'])->middleware('auth')->name('dashboard.teams.membership.configure');
+Route::post('/dashboard/teams/membership/join', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'join'])->middleware('auth')->name('dashboard.teams.membership.join');
+Route::post('/dashboard/teams/membership/creation-resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolveCreation'])->middleware('auth')->name('dashboard.teams.membership.resolveCreation');
+Route::get('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'index'])->middleware('auth')->name('dashboard.teams.captains.index');
+Route::post('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'update'])->middleware('auth')->name('dashboard.teams.captains.update');
+Route::get('/dashboard/teams/transfer', [\App\Http\Controllers\Dashboard\TeamTransferController::class, 'index'])->middleware('auth')->name('dashboard.teams.transfer.index');
+Route::post('/dashboard/teams/transfer/issue', [\App\Http\Controllers\Dashboard\TeamTransferController::class, 'issue'])->middleware('auth')->name('dashboard.teams.transfer.issue');
+Route::post('/dashboard/teams/transfer/confirm', [\App\Http\Controllers\Dashboard\TeamTransferController::class, 'confirm'])->middleware('auth')->name('dashboard.teams.transfer.confirm');
+Route::get('/dashboard/teams/ownership', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'index'])->middleware('auth')->name('dashboard.teams.ownership.index');
+Route::post('/dashboard/teams/ownership/issue', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'issue'])->middleware('auth')->name('dashboard.teams.ownership.issue');
+Route::post('/dashboard/teams/ownership/confirm', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'confirm'])->middleware('auth')->name('dashboard.teams.ownership.confirm');
+Route::post('/dashboard/teams/ownership/reject', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'reject'])->middleware('auth')->name('dashboard.teams.ownership.reject');
+Route::get('/teams', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'index'])->name('teams.public.index');
+Route::get('/teams/{publicId}', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'show'])->name('teams.public.show');
+
+Route::get('/dashboard/teams/content', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'index'])->middleware('auth')->name('dashboard.teams.content.index');
+Route::post('/dashboard/teams/content/publish', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'publish'])->middleware('auth')->name('dashboard.teams.content.publish');
+Route::post('/dashboard/teams/content/remove', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'remove'])->middleware('auth')->name('dashboard.teams.content.remove');
+Route::post('/dashboard/teams/content/grant', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'grant'])->middleware('auth')->name('dashboard.teams.content.grant');
 Route::middleware('auth')->prefix('profile-wizard')->name('profile.')->group(function () {
     Route::get('/', [\App\Http\Controllers\ProfileWizardController::class, 'show'])->name('wizard');
     Route::post('/username', [\App\Http\Controllers\ProfileWizardController::class, 'username'])->name('wizard.username');
