@@ -9,6 +9,7 @@ use App\Models\SmsToken;
 use App\Models\User;
 use App\Models\ShortLink;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 
 use Illuminate\Support\Facades\Session;
 
@@ -193,8 +194,12 @@ private string $sessionName = "opt_token";
 
     public function get_message_list($page = 1, $limit = 40)
     {
-        $this->setSmsPort();
-        [$messages, $paginationInfo] = $this->sms_port->get_received_message($page, $limit);
+        try {
+            $this->setSmsPort();
+            [$messages, $paginationInfo] = $this->sms_port->get_received_message($page, $limit);
+        } catch (\Exception $e) {
+            $this->handleSmsFailure($e);
+        }
 
         return collect($messages);
     }
@@ -255,13 +260,27 @@ private string $sessionName = "opt_token";
      */
     private function handel_user_with_phone()
     {
-        $this->store_token()->setSmsPort();
+        $this->store_token();
 
-
-        if ($this->sms_port->get_balance() <= 0) {
-            $this->set_error();
+        // Incoming SMS mode does not need a provider request at issuance.
+        if ((int) $this->otp_type === self::GET_OTP) {
+            return $this->handel_type_of_message();
         }
-        return $this->handel_type_of_message();
+
+        try {
+            $this->setSmsPort();
+            $messageId = $this->sms_port->send_code_with_pattern($this->token, $this->receiver_address);
+            if (!is_int($messageId) || $messageId <= 0) {
+                throw new \RuntimeException('SMS provider did not accept the request.');
+            }
+
+            return true;
+        } catch (\Exception $e) {
+            // Preserve the existing request counter, but remove the failed
+            // challenge from the requesting session. Do not log OTPs or contacts.
+            Session::forget($this->sessionName);
+            $this->handleSmsFailure($e);
+        }
     }
 
 
@@ -317,11 +336,20 @@ private string $sessionName = "opt_token";
 
     private function handel_send_message()
     {
-        $messageId = $this->sms_port->send_code_with_pattern($this->token, $this->receiver_address);
-        if ($messageId && is_int($messageId)) {
-            return  true;
-        }
-        $this->set_error();
+        return $this->sms_port->send_code_with_pattern($this->token, $this->receiver_address);
+    }
+
+    private function handleSmsFailure(\Exception $exception): never
+    {
+        Log::warning('OTP SMS provider request failed', [
+            'exception_type' => get_class($exception),
+            'error_code' => $exception->getCode(),
+        ]);
+
+        throw new OTPErrors(
+            'در حال حاضر سرویس پیامکی در دسترس نیست. لطفاً کمی بعد دوباره تلاش کنید.',
+            $this->call_back_route_name
+        );
     }
 
     private function handel_get_message()
