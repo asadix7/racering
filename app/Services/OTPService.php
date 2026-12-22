@@ -269,12 +269,7 @@ private string $sessionName = "opt_token";
 
         try {
             $this->setSmsPort();
-            $messageId = $this->sms_port->send_code_with_pattern($this->token, $this->receiver_address);
-            if (!is_int($messageId) || $messageId <= 0) {
-                throw new \RuntimeException('SMS provider did not accept the request.');
-            }
-
-            return true;
+            return $this->handel_type_of_message();
         } catch (\Exception $e) {
             // Preserve the existing request counter, but remove the failed
             // challenge from the requesting session. Do not log OTPs or contacts.
@@ -336,7 +331,12 @@ private string $sessionName = "opt_token";
 
     private function handel_send_message()
     {
-        return $this->sms_port->send_code_with_pattern($this->token, $this->receiver_address);
+        $messageId = $this->sms_port->send_code_with_pattern($this->token, $this->receiver_address);
+        if (!is_int($messageId) || $messageId <= 0) {
+            throw new \RuntimeException('SMS provider did not accept the request.');
+        }
+
+        return true;
     }
 
     private function handleSmsFailure(\Exception $exception): never
