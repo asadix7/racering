@@ -113,7 +113,7 @@ return [
 
     // کد پترن پیامک نتیجه بررسی مسابقه (متغیرها: tornument, status) - باید در پنل IPPanel ساخته شود
     'competitionApprovalSmsPattern' => env('SMS_PATTERN_COMPETITION_APPROVAL', ''),
-    'IPPanel_sms_key' => '-OcVHhNApj09whG8b-xo6A-0u8pvDJ6ZZ9Xog3b5Qa4=',
+    'IPPanel_sms_key' => env('IPPANEL_API_KEY'),
 
     // Media Drivers
     'media' => [
