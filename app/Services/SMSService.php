@@ -40,6 +40,9 @@ class SMSService
      */
     public function setSMSInstance($api_key): SMSService
     {
+        if (!is_string($api_key) || trim($api_key) === '') {
+            throw new \RuntimeException('SMS provider is not configured.');
+        }
         $this->SMS_instance = new \IPPanel\Client($api_key);
         return $this;
     }
@@ -63,20 +66,12 @@ class SMSService
         $patternValues = [
             "code" => $token,
         ];
-        try {
-            $messageId = $this->SMS_instance->sendPattern(
-                "dbadw8r90z6og1x",       // pattern code
-                self::sender_number,    // originator
-                "$recivers",      // recipient
-                $patternValues,  // pattern values
-            );
-        } catch (Exception $e) {
-            dd($e->getMessage());
-        }
-
-
-
-        return  $messageId;
+        return $this->SMS_instance->sendPattern(
+            "dbadw8r90z6og1x",
+            (string) self::sender_number,
+            (string) $recivers,
+            $patternValues,
+        );
     }
 
     public function send_sms_with_pattern($pattern, $patternValues, $receiver)

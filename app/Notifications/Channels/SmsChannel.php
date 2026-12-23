@@ -19,7 +19,6 @@ class SmsChannel
     public function __construct(SMSService $smsService ,protected Options $options,)
     {
         $this->smsService = $smsService;
-        $this->settPort();
     }
 
 
@@ -42,6 +41,8 @@ class SmsChannel
             if (empty($messageData)) {
                 return false;
             }
+
+            $this->settPort();
 
             if ($this->smsPort->get_balance() <= 0) {
                 throw  new Exception("زمان ثبت شد اما در ارسال پیامک با مشکل روبروشدیم به مدیریت تیکت ارسال کنید");
