@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Dashboard;
-
+use Illuminate\Validation\ValidationException;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Team;
@@ -35,31 +35,69 @@ class TeamWriteController extends Controller
             ->header('Cache-Control', 'private, no-store');
     }
 
-    public function store(Request $request, TeamService $service): RedirectResponse
-    {
-        $actor = $this->actor($request);
-        Gate::authorize('create', Team::class);
-        $data = $request->validate([
-            'game_id' => ['required', 'integer', 'exists:games,id'],
-            'first_member_username' => ['nullable', 'string', 'max:255'],
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
-        ]);
-        $game = Game::query()->findOrFail($data['game_id']);
-        if (!empty($data['first_member_username'])) {
-            $member = User::query()->where('username', $data['first_member_username'])->firstOrFail();
-            $service->offerCreation($actor, $member, $game, [
-                'name' => $data['name'], 'description' => $data['description'] ?? null,
+ 
+public function store(Request $request, TeamService $service): RedirectResponse
+{
+    $actor = $this->actor($request);
+    Gate::authorize('create', Team::class);
+
+    $data = $request->validate([
+        'game_id' => ['required', 'integer', 'exists:games,id'],
+        'first_member_username' => ['nullable', 'string', 'max:255'],
+        'name' => ['required', 'string', 'max:255'],
+        'description' => ['nullable', 'string', 'max:5000'],
+    ]);
+
+    $game = Game::query()->findOrFail($data['game_id']);
+
+    $username = trim($data['first_member_username'] ?? '');
+
+    if ($username !== '') {
+        $member = User::query()
+            ->where('username', $username)
+            ->first();
+
+        if (!$member) {
+            throw ValidationException::withMessages([
+                'first_member_username' =>
+                    'کاربری با این نام کاربری یافت نشد.',
             ]);
-
-            return redirect()->route('dashboard.teams.membership.index')->with('team_notice', 'پیشنهاد ایجاد تیم برای عضو اول ارسال شد.');
         }
-        $team = $service->create($actor, $game, [
-            'name' => $data['name'], 'description' => $data['description'] ?? null,
+
+        if ($member->is($actor)) {
+            throw ValidationException::withMessages([
+                'first_member_username' =>
+                    'برای انتخاب خودتان، این فیلد را خالی بگذارید.',
+            ]);
+        }
+
+        if ($member->inactive || $member->isFullyBlocked()) {
+            throw ValidationException::withMessages([
+                'first_member_username' =>
+                    'کاربر انتخاب‌شده امکان عضویت در تیم را ندارد.',
+            ]);
+        }
+
+        $service->offerCreation($actor, $member, $game, [
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
         ]);
 
-        return redirect()->route('dashboard.teams.index', ['team' => $team->public_id]);
+        return redirect()
+            ->route('dashboard.teams.membership.index')
+            ->with('team_notice', 'پیشنهاد ایجاد تیم برای عضو اول ارسال شد.');
     }
+
+    $team = $service->create($actor, $game, [
+        'name' => $data['name'],
+        'description' => $data['description'] ?? null,
+    ]);
+
+    return redirect()->route('dashboard.teams.index', [
+        'team' => $team->public_id,
+    ]);
+}
+
 
     public function edit(Request $request, string $publicId): Response
     {
