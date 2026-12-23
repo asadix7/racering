@@ -30,3 +30,7 @@ chmod -R ug+rwX bootstrap/cache storage/framework storage/logs storage/app/publi
 
 # Database-backed config must remain dynamic; duplicate route names block route caching.
 su -s /bin/sh www-data -c 'php artisan optimize:clear && php artisan optimize --except=config,routes'
+
+# Build and validate modern frontend assets.
+echo 'Building modern frontend assets...'
+/bin/sh /var/www/bin/build-modern-ui
