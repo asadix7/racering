@@ -141,7 +141,7 @@ class RegisterController extends Controller
         $res = $OTPService->setReceiverAddress($username)
             ->setToken(generateNDigitRandomNumber(4))
             ->set_for($OTPService::request_for_register)
-            ->setCallBackRouteName('auth.register')
+            ->setCallBackRouteName('register')
             ->set_otp_type(Options::firstWhere('key', 'OTPtype')->value)
             ->handel_OTP();
 
