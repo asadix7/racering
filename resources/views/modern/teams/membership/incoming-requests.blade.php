@@ -4,7 +4,7 @@
         </x-modern.ui.section-heading>
         <form method="GET" action="{{ route('dashboard.teams.membership.index') }}" class="tw:my-3 tw:flex tw:flex-wrap tw:items-end tw:gap-2">
             <input type="hidden" name="section" value="management">
-        <label class="tw:flex-1">فیلتر بر اساس تیم
+            <label class="tw:flex-1">فیلتر بر اساس تیم
                 <select name="team" class="ui-control">
                     <option value="">همه تیم‌ها</option>
                     @foreach ($manageableTeams as $candidate)
