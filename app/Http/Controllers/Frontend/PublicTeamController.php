@@ -34,7 +34,8 @@ class PublicTeamController extends Controller
             && ($game === '' || preg_match('/^[1-9][0-9]{0,18}$/D', $game)), 404);
         $search = trim($search);
         if ($search !== '') {
-            $query->where('name', 'like', '%'.addcslashes($search, '\\%_').'%');
+            $pattern = '%'.addcslashes($search, '\\%_').'%';
+            $query->where(fn ($match) => $match->where('name', 'like', $pattern)->orWhere('username', 'like', $pattern));
         }
         if ($game !== '') {
             $query->where('game_id', $game);
