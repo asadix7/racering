@@ -11,6 +11,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\File;
 
 class TeamWriteController extends Controller
 {
@@ -46,6 +48,8 @@ public function store(Request $request, TeamService $service): RedirectResponse
         'first_member_username' => ['nullable', 'string', 'max:255'],
         'name' => ['required', 'string', 'max:255'],
         'description' => ['nullable', 'string', 'max:5000'],
+    'tagline' => ['nullable', 'string', 'max:255'],
+    'region' => ['nullable', 'string', 'max:120'],
     ]);
 
     $game = Game::query()->findOrFail($data['game_id']);
@@ -81,6 +85,8 @@ public function store(Request $request, TeamService $service): RedirectResponse
         $service->offerCreation($actor, $member, $game, [
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
+        'tagline' => $data['tagline'] ?? null,
+        'region' => $data['region'] ?? null,
         ]);
 
         return redirect()
@@ -91,6 +97,8 @@ public function store(Request $request, TeamService $service): RedirectResponse
     $team = $service->create($actor, $game, [
         'name' => $data['name'],
         'description' => $data['description'] ?? null,
+        'tagline' => $data['tagline'] ?? null,
+        'region' => $data['region'] ?? null,
     ]);
 
     return redirect()->route('dashboard.teams.index', [
@@ -117,10 +125,47 @@ public function store(Request $request, TeamService $service): RedirectResponse
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:5000'],
+            'tagline' => ['nullable', 'string', 'max:255'],
+            'region' => ['nullable', 'string', 'max:120'],
+            'avatar' => ['nullable', File::image()->types(['jpeg', 'png', 'webp'])->max('2mb')],
+            'remove_avatar' => ['sometimes', 'boolean'],
         ]);
-        $service->update($actor, $team, [
-            'name' => $data['name'], 'description' => $data['description'] ?? null,
-        ]);
+        if ($request->hasFile('avatar') && ($data['remove_avatar'] ?? false)) {
+            throw ValidationException::withMessages([
+                'avatar' => 'برای تصویر تیم، فقط یکی از گزینه‌های بارگذاری یا حذف را انتخاب کنید.',
+            ]);
+        }
+
+        $attributes = [
+            'name' => $data['name'],
+            'description' => $data['description'] ?? null,
+            'tagline' => $data['tagline'] ?? null,
+            'region' => $data['region'] ?? null,
+        ];
+        $previousAvatar = $team->avatar_path;
+        $newAvatar = null;
+        if ($request->hasFile('avatar')) {
+            $newAvatar = $request->file('avatar')->store('teams/avatars', 'public');
+            if (!$newAvatar) {
+                throw ValidationException::withMessages(['avatar' => 'ذخیره تصویر تیم انجام نشد. دوباره تلاش کنید.']);
+            }
+            $attributes['avatar_path'] = $newAvatar;
+        } elseif ($data['remove_avatar'] ?? false) {
+            $attributes['avatar_path'] = null;
+        }
+
+        try {
+            $service->update($actor, $team, $attributes);
+        } catch (\Throwable $exception) {
+            if ($newAvatar !== null) {
+                Storage::disk('public')->delete($newAvatar);
+            }
+            throw $exception;
+        }
+
+        if ($previousAvatar && array_key_exists('avatar_path', $attributes) && $previousAvatar !== $attributes['avatar_path']) {
+            Storage::disk('public')->delete($previousAvatar);
+        }
 
         return redirect()->route('dashboard.teams.index', ['team' => $team->public_id]);
     }
