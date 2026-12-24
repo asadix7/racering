@@ -518,6 +518,57 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.show', $active->public_id))->assertNotFound();
     }
 
+    public function test_dashboard_public_link_uses_ulid_and_opens_public_profile_for_guest_owner_and_member(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Shareable public team']);
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        config(['teams.public_enabled' => true]);
+
+        $publicUrl = route('teams.public.show', $team->public_id);
+        $dashboardUrl = route('dashboard.teams.index', ['team' => $team->public_id]);
+        $this->assertSame('/teams/'.$team->public_id, parse_url($publicUrl, PHP_URL_PATH));
+        $this->assertNotSame('/teams/'.$team->id, parse_url($publicUrl, PHP_URL_PATH));
+
+        foreach ([$owner, $member] as $viewer) {
+            $this->actingAs($viewer)->get($dashboardUrl)->assertOk()
+                ->assertSee('href="'.$publicUrl.'"', false)
+                ->assertDontSee('صفحه عمومی تیم در حال حاضر در دسترس نیست.');
+        }
+
+        $this->app['auth']->forgetGuards();
+        $this->get($publicUrl)->assertOk()->assertSee('Shareable public team');
+    }
+
+    public function test_unavailable_public_link_is_replaced_with_status_and_stays_404(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Unavailable public team']);
+        $dashboardUrl = route('dashboard.teams.index', ['team' => $team->public_id]);
+        $publicUrl = route('teams.public.show', $team->public_id);
+
+        config(['teams.public_enabled' => false]);
+        $this->actingAs($owner)->get($dashboardUrl)->assertOk()
+            ->assertDontSee('href="'.$publicUrl.'"', false)
+            ->assertSee('صفحه عمومی تیم در حال حاضر در دسترس نیست.');
+        $this->get($publicUrl)->assertNotFound();
+
+        config(['teams.public_enabled' => true]);
+        $team->forceFill(['lifecycle_status' => 'suspended'])->save();
+        $this->actingAs($owner)->get($dashboardUrl)->assertOk()
+            ->assertDontSee('href="'.$publicUrl.'"', false)
+            ->assertSee('صفحه عمومی تیم در حال حاضر در دسترس نیست.');
+        $this->get($publicUrl)->assertNotFound();
+
+        $team->forceFill(['lifecycle_status' => 'active'])->save();
+        $team->game()->update(['publish' => 0]);
+        $this->actingAs($owner)->get($dashboardUrl)->assertOk()
+            ->assertDontSee('href="'.$publicUrl.'"', false)
+            ->assertSee('صفحه عمومی تیم در حال حاضر در دسترس نیست.');
+        $this->get($publicUrl)->assertNotFound();
+    }
+
     public function test_public_directory_accepts_empty_filters_and_rejects_invalid_values(): void
     {
         config(['teams.public_enabled' => true]);
