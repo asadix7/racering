@@ -8372,6 +8372,13 @@
         },
         "teams": {
             "columns": {
+                "avatar_path": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(255)"
+                },
                 "created_at": {
                     "collation": null,
                     "default": null,
@@ -8448,6 +8455,20 @@
                     "extra": "",
                     "nullable": false,
                     "type": "char(26)"
+                },
+                "region": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(120)"
+                },
+                "tagline": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(255)"
                 },
                 "updated_at": {
                     "collation": null,

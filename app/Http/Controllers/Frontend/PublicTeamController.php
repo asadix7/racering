@@ -39,7 +39,7 @@ class PublicTeamController extends Controller
         }
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)->orderBy('name')->get(['id', 'name', 'faName']);
         $teams = $query->with('game:id,name,faName')->orderBy('name')->orderBy('id')
-            ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'membership_mode'])->withQueryString();
+            ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'tagline', 'region', 'avatar_path', 'membership_mode'])->withQueryString();
 
         return response()->view('modern.teams.public.index', compact('teams', 'games', 'search', 'game'))
             ->header('Cache-Control', 'private, no-store');
@@ -50,7 +50,7 @@ class PublicTeamController extends Controller
         $query = $this->visible();
         abort_unless(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $publicId), 404);
         $team = $query->with('game:id,name,faName')->where('public_id', $publicId)
-            ->firstOrFail(['id', 'public_id', 'game_id', 'owner_id', 'name', 'description', 'membership_mode']);
+            ->firstOrFail(['id', 'public_id', 'game_id', 'owner_id', 'name', 'description', 'tagline', 'region', 'avatar_path', 'membership_mode']);
         // Explicit public projection: no contact, condition, audit, financial or transfer data.
         $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0)

@@ -19,6 +19,9 @@ class Team extends Model
         'owner_id',
         'name',
         'description',
+        'tagline',
+        'region',
+        'avatar_path',
     ];
 
     protected $attributes = ['lifecycle_status' => 'active'];
