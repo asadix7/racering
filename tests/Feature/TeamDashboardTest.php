@@ -202,6 +202,50 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
     }
 
+    public function test_invitation_reports_validation_error_for_unknown_username_without_creating_request(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $url = route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+
+        $this->actingAs($owner)->from($url)
+            ->post(route('dashboard.teams.membership.invite'), [
+                'team' => $team->public_id,
+                'username' => 'no-such-team-member-987654321',
+            ])
+            ->assertRedirect($url)
+            ->assertSessionHasErrors(['username']);
+
+        $this->assertDatabaseMissing('team_membership_requests', ['team_id' => $team->id]);
+    }
+
+    public function test_invitation_confirms_creation_in_recipient_inbox_and_preserves_privacy(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Invitation feedback team']);
+
+        $this->actingAs($owner)
+            ->post(route('dashboard.teams.membership.invite'), [
+                'team' => $team->public_id,
+                'username' => $member->username,
+            ])
+            ->assertRedirect(route('dashboard.teams.membership.index', ['team' => $team->public_id]))
+            ->assertSessionHas('team_notice');
+
+        $this->assertDatabaseHas('team_membership_requests', [
+            'team_id' => $team->id,
+            'user_id' => $member->id,
+            'kind' => 'invite',
+            'status' => 'pending',
+        ]);
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))
+            ->assertOk()->assertSee('Invitation feedback team');
+        $this->actingAs($outsider)->get(route('dashboard.teams.membership.index'))
+            ->assertOk()->assertDontSee('Invitation feedback team');
+    }
+
     public function test_dashboard_departure_preserves_last_member_and_manager_authority(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);

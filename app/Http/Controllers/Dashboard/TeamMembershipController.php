@@ -108,10 +108,17 @@ class TeamMembershipController extends Controller
         $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'username' => ['required', 'string', 'max:255']]);
         $team = $this->team($data['team']);
         Gate::authorize('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
-        $member = User::query()->where('username', $data['username'])->firstOrFail();
+        $username = trim($data['username']);
+        $member = User::query()->where('username', $username)->first();
+        if (!$member) {
+            throw ValidationException::withMessages([
+                'username' => 'کاربری با این نام کاربری یافت نشد.',
+            ]);
+        }
         $service->invite($actor, $member, $team);
 
-        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id])
+            ->with('team_notice', 'دعوت ثبت شد و در بخش دعوت‌های دریافتی کاربر نمایش داده می‌شود.');
     }
 
     public function resolve(Request $request, TeamMembershipService $service): RedirectResponse

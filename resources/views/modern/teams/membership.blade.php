@@ -140,7 +140,7 @@
                     <form method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
                         @csrf
                         <input type="hidden" name="team" value="{{ $team->public_id }}">
-                        <x-modern.forms.input name="username" id="invite-username" label="نام کاربری عضو پیشنهادی" required maxlength="255" dir="ltr" />
+                        <x-modern.forms.input name="username" id="invite-username" label="نام کاربری عضو پیشنهادی" required maxlength="255" dir="ltr" hint="نام کاربری دقیق گیرنده را وارد کنید. دعوت در پنل او نمایش داده می‌شود." />
                         <x-modern.ui.button type="submit" variant="primary">ارسال دعوت</x-modern.ui.button>
                     </form>
                     <h3 class="tw:font-semibold">درخواست‌های عضویت</h3>
