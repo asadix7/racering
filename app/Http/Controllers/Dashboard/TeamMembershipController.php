@@ -118,7 +118,7 @@ class TeamMembershipController extends Controller
         $service->invite($actor, $member, $team);
 
         return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id])
-            ->with('team_notice', 'دعوت برای کاربر ارسال شد. نتیجه پس از پذیرش یا رد در بخش عضویت قابل پیگیری است.');
+            ->with('team_notice', 'دعوت ثبت شد و در بخش دعوت‌های دریافتی کاربر نمایش داده می‌شود.');
     }
 
     public function resolve(Request $request, TeamMembershipService $service): RedirectResponse
