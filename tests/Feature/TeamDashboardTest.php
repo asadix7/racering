@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Tests\Support\Seeded;
 use Tests\TestCase;
@@ -156,6 +158,83 @@ class TeamDashboardTest extends TestCase
         ])->assertRedirect(route('dashboard.teams.index', ['team' => $team->public_id]));
         $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => 'Updated team',
             'owner_id' => $owner->id, 'game_id' => $team->game_id]);
+    }
+
+    public function test_team_profile_fields_and_avatar_are_editable_and_public(): void
+    {
+        Storage::fake('public');
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Team original']);
+
+        $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => 'Team updated',
+            'description' => 'Team introduction',
+            'tagline' => 'Team spirit',
+            'region' => 'Tehran, Iran',
+            'avatar' => UploadedFile::fake()->image('logo.png', 100, 100),
+            'public_id' => 'malicious-override',
+            'game_id' => 99999,
+        ])->assertRedirect();
+
+        $team->refresh();
+        $this->assertSame('Team updated', $team->name);
+        $this->assertSame('Team spirit', $team->tagline);
+        $this->assertSame('Tehran, Iran', $team->region);
+        $this->assertSame(26, strlen($team->public_id));
+        $this->assertNotNull($team->avatar_path);
+        Storage::disk('public')->assertExists($team->avatar_path);
+
+        config(['teams.public_enabled' => true]);
+        $this->get(route('teams.public.show', $team->public_id))->assertOk()
+            ->assertSee('Team spirit')->assertSee('Tehran, Iran')
+            ->assertSee('teams/avatars/', false);
+        $this->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
+            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم');
+
+        $oldPath = $team->avatar_path;
+        $this->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => $team->name,
+            'tagline' => '',
+            'region' => '',
+            'remove_avatar' => 1,
+        ])->assertRedirect();
+        $team->refresh();
+        $this->assertNull($team->tagline);
+        $this->assertNull($team->region);
+        $this->assertNull($team->avatar_path);
+        Storage::disk('public')->assertMissing($oldPath);
+    }
+
+    public function test_avatar_rejects_unsupported_files_and_non_owner_updates(): void
+    {
+        Storage::fake('public');
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Protected avatar team']);
+
+        $this->actingAs($owner)->postJson(route('dashboard.teams.update', $team->public_id), [
+            '_method' => 'PATCH',
+            'name' => $team->name,
+            'avatar' => UploadedFile::fake()->create('payload.svg', 20, 'image/svg+xml'),
+        ])->assertUnprocessable()->assertJsonValidationErrors('avatar');
+        $this->assertNull($team->fresh()->avatar_path);
+
+        $this->actingAs($outsider)->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => 'Unauthorized update', 'tagline' => 'Not allowed',
+            'avatar' => UploadedFile::fake()->image('avatar.png'),
+        ])->assertNotFound();
+        $this->assertSame('Protected avatar team', $team->fresh()->name);
+        $this->assertNull($team->fresh()->avatar_path);
+    }
+
+    public function test_membership_page_prioritizes_search_and_retains_id_fallback(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
+            ->get(route('dashboard.teams.membership.index'))->assertOk()
+            ->assertSee('جستجو و انتخاب تیم')
+            ->assertSee('ورود شناسه تیم (روش جایگزین)')
+            ->assertDontSee('شناسه را از صاحب تیم یا صفحه عمومی دریافت کنید.');
     }
 
     public function test_non_owner_and_disabled_feature_cannot_write(): void
