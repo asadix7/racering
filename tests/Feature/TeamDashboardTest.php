@@ -833,7 +833,6 @@ class TeamDashboardTest extends TestCase
         ] as $url) {
             $response = $this->get($url)->assertOk()
                 ->assertSee('class="ui-admin-shell"', false)
-                ->assertSee('data-nav-id="teams" data-active="true"', false)
                 ->assertSee('aria-label="مسیر راهنما"', false)
                 ->assertSee('href="'.route('admin.home').'"', false)
                 ->assertSee('href="'.route('admin.users.all').'"', false)
@@ -841,6 +840,7 @@ class TeamDashboardTest extends TestCase
                 ->assertSee('/build-modern/assets/app-test.js', false)
                 ->assertDontSee('/assets/admin/plugins/', false)
                 ->assertDontSee('/assets/admin/js/', false);
+            $this->assertMatchesRegularExpression('/<li\s+data-nav-id="teams"\s+data-active="true"\s*>/', $response->getContent());
             $this->assertTrue($response->baseResponse->headers->hasCacheControlDirective('private'));
             $this->assertTrue($response->baseResponse->headers->hasCacheControlDirective('no-store'));
         }
