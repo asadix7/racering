@@ -14,12 +14,12 @@
             <div>
                 <div class="ui-hero-eyebrow">جامعه بازیکنان آتوریت</div>
                 <strong class="tw:text-xl">هم‌تیمی بعدی خود را پیدا کنید</strong>
-                <p class="ui-muted">تیم‌ها را بر اساس بازی و نام بررسی کنید.</p>
+                <p class="ui-muted">تیم‌ها را بر اساس بازی، نام یا نام کاربری پیدا کنید.</p>
             </div>
         </div>
         <x-modern.ui.card class="tw:mb-4">
             <form method="GET" action="{{ route('teams.public.index') }}" class="ui-filter-grid" role="search" aria-label="جستجوی تیم‌ها">
-                <x-modern.forms.input name="q" label="نام تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام تیم را وارد کنید" />
+                <x-modern.forms.input name="q" label="نام یا نام کاربری تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام یا نام کاربری تیم را وارد کنید" />
                 <x-modern.forms.select name="game" label="بازی">
                     <option value="">همه بازی‌ها</option>
                     @foreach ($games as $item)
@@ -51,6 +51,7 @@
                             <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) }}" alt="تصویر تیم {{ $team->name }}" class="tw:h-16 tw:w-16 tw:rounded-lg tw:object-cover" width="64" height="64" loading="lazy">
                         @endif
                         <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" />
+                        <p class="ui-muted tw:text-sm"><bdi dir="ltr">{{ $team->username }}</bdi></p>
                         @if ($team->tagline)<p dir="auto" class="ui-muted tw:text-sm">{{ $team->tagline }}</p>@endif
                         @if ($team->region)<p dir="auto" class="ui-muted tw:text-sm">منطقه: {{ $team->region }}</p>@endif
                         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
