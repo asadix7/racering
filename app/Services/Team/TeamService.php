@@ -210,22 +210,26 @@ class TeamService
 
     private function validate(array $attributes, bool $creating): array
     {
-        if (array_diff(array_keys($attributes), ['name', 'description'])) {
+        if (array_diff(array_keys($attributes), ['name', 'description', 'tagline', 'region'])) {
             throw ValidationException::withMessages(['team' => 'Unknown team attribute.']);
         }
 
-        foreach (['name', 'description'] as $field) {
+        foreach (['name', 'description', 'tagline', 'region'] as $field) {
             if (isset($attributes[$field]) && is_string($attributes[$field])) {
                 $attributes[$field] = trim($attributes[$field]);
             }
         }
-        if (($attributes['description'] ?? null) === '') {
-            $attributes['description'] = null;
+        foreach (['description', 'tagline', 'region'] as $field) {
+            if (($attributes[$field] ?? null) === '') {
+                $attributes[$field] = null;
+            }
         }
 
         return Validator::make($attributes, [
             'name' => [$creating ? 'required' : 'sometimes', 'required', 'string', 'max:255'],
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
+            'tagline' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'region' => ['sometimes', 'nullable', 'string', 'max:120'],
         ])->validate();
     }
 }
