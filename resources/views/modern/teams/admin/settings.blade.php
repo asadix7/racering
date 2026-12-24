@@ -1,4 +1,4 @@
-<x-modern.layout title="تنظیمات تیم‌ها">
+<x-modern.admin.layout title="تنظیمات تیم‌ها" :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">
     <x-modern.layouts.page>
         <x-modern.layouts.page-header title="تنظیمات تیم‌ها" description="مدیریت پیش‌فرض‌ها و محدودیت‌های اختصاصی بازی">
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">مدیریت تیم‌ها</x-modern.ui.button>
@@ -59,4 +59,4 @@
             <x-modern.navigation.pagination :paginator="$history" label="صفحه‌بندی تغییرات تنظیمات" />
         </x-modern.ui.card>
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.admin.layout>

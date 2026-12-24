@@ -1,7 +1,6 @@
-<x-modern.layout title="مدیریت تیم‌ها">
+<x-modern.admin.layout title="مدیریت تیم‌ها">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header title="مدیریت تیم‌ها" description="بررسی تیم‌ها، وضعیت عضویت و تنظیمات">
-            <x-modern.ui.button variant="secondary" :href="route('admin.home')">مدیریت سایت</x-modern.ui.button>
             <x-modern.ui.button :href="route('admin.teams.settings')">تنظیمات تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <dl class="ui-metric-grid" aria-label="خلاصه نتایج">
@@ -57,4 +56,4 @@
             @endif
         </x-modern.ui.card>
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.admin.layout>

@@ -58,3 +58,17 @@
     .modern-shell .ui-admin-header-actions { width: 100%; }
     .modern-shell .ui-admin-account { flex-basis: 100%; }
 }
+
+/* Team pages must respond to the available content width, not the viewport plus sidebar. */
+.modern-shell .ui-admin-content { container-type: inline-size; container-name: admin-content; }
+.modern-shell .ui-admin-content .ui-admin-team-audit-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@container admin-content (min-width: 900px) {
+    .modern-shell .ui-admin-content .ui-admin-team-audit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container admin-content (max-width: 899px) {
+    .modern-shell .ui-admin-content .ui-admin-filters { grid-template-columns: minmax(0, 1fr); }
+}
+@container admin-content (min-width: 600px) and (max-width: 899px) {
+    .modern-shell .ui-admin-content .ui-admin-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modern-shell .ui-admin-content .ui-admin-filters > :last-child { grid-column: 1 / -1; }
+}
