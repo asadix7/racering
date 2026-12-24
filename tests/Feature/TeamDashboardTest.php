@@ -212,11 +212,10 @@ class TeamDashboardTest extends TestCase
         $outsider = User::findOrFail(Seeded::VERIFIED_ID);
         $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Protected avatar team']);
 
-        $this->actingAs($owner)->postJson(route('dashboard.teams.update', $team->public_id), [
-            '_method' => 'PATCH',
+        $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), [
             'name' => $team->name,
             'avatar' => UploadedFile::fake()->create('payload.svg', 20, 'image/svg+xml'),
-        ])->assertUnprocessable()->assertJsonValidationErrors('avatar');
+        ])->assertRedirect()->assertSessionHasErrors('avatar');
         $this->assertNull($team->fresh()->avatar_path);
 
         $this->actingAs($outsider)->patch(route('dashboard.teams.update', $team->public_id), [
