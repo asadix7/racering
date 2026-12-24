@@ -109,10 +109,12 @@ class TeamMembershipController extends Controller
             ->paginate(20, ['*'], 'offers_page')->withQueryString();
         $outgoing = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
             ->where('r.user_id', $actor->id)->where('r.kind', 'request')
-            ->where('r.status', 'pending')->where('r.expires_at', '>', now())
-            ->orderBy('r.id')->select('r.id', 't.name')->paginate(20, ['*'], 'outgoing_page')->withQueryString();
+            ->orderByDesc('r.id')->select('r.id', 't.name', 'r.status', 'r.expires_at', 'r.created_at')
+            ->paginate(20, ['*'], 'outgoing_page')->withQueryString();
+        $hasPendingTransfer = DB::table('team_membership_transfers')->where('user_id', $actor->id)
+            ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
-        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
+        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -199,7 +201,7 @@ class TeamMembershipController extends Controller
     public function join(Request $request, TeamMembershipService $service): RedirectResponse
     {
         $actor = $this->actor($request);
-        $data = $request->validate(['team' => ['required', 'string', 'size:26']]);
+        $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'from_public' => ['sometimes', 'boolean']]);
         $team = Team::query()->where('public_id', $data['team'])->where('lifecycle_status', 'active')
             ->whereIn('membership_mode', ['open', 'approval'])
             ->whereHas('game', fn ($q) => $q->where('teams_enabled', true)->where('publish', 1))->firstOrFail();
@@ -213,8 +215,13 @@ class TeamMembershipController extends Controller
             $service->request($actor, $team);
         }
 
-        return redirect()->route('dashboard.teams.membership.index')->with('team_notice',
-            $team->membership_mode === 'open' ? 'عضویت شما ثبت شد.' : 'درخواست عضویت ارسال شد؛ منتظر تأیید مدیر تیم باشید.');
+        $notice = $team->membership_mode === 'open' ? 'عضویت شما ثبت شد.' : 'درخواست عضویت ارسال شد.';
+        if (($data['from_public'] ?? false) && config('teams.public_enabled')) {
+            return redirect()->route('teams.public.show', app(\App\Services\Team\TeamUsernameService::class)->ensure($team))
+                ->with('team_notice', $notice);
+        }
+
+        return redirect()->to(route('dashboard.teams.membership.index').'#my-requests')->with('team_notice', $notice);
     }
 
     public function resolveCreation(Request $request, TeamService $service): RedirectResponse
