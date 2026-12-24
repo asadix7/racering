@@ -47,7 +47,12 @@
             <div class="tw:grid tw:gap-4 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
                 @foreach ($teams as $team)
                     <x-modern.ui.card class="ui-directory-card">
+                        @if ($team->avatar_path)
+                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) }}" alt="تصویر تیم {{ $team->name }}" class="tw:h-16 tw:w-16 tw:rounded-lg tw:object-cover" width="64" height="64" loading="lazy">
+                        @endif
                         <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" />
+                        @if ($team->tagline)<p dir="auto" class="ui-muted tw:text-sm">{{ $team->tagline }}</p>@endif
+                        @if ($team->region)<p dir="auto" class="ui-muted tw:text-sm">منطقه: {{ $team->region }}</p>@endif
                         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
                             <x-modern.ui.status :value="$team->membership_mode" :labels="['open'=>'عضویت آزاد','approval'=>'با تأیید مدیر','invite'=>'فقط دعوت']" :tones="['open'=>'success','approval'=>'warning']" />
                             <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->public_id)" :aria-label="'مشاهده تیم '.$team->name">مشاهده تیم</x-modern.ui.button>
