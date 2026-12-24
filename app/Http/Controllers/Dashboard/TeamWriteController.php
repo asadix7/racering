@@ -48,8 +48,8 @@ public function store(Request $request, TeamService $service): RedirectResponse
         'first_member_username' => ['nullable', 'string', 'max:255'],
         'name' => ['required', 'string', 'max:255'],
         'description' => ['nullable', 'string', 'max:5000'],
-    'tagline' => ['nullable', 'string', 'max:255'],
-    'region' => ['nullable', 'string', 'max:120'],
+        'tagline' => ['nullable', 'string', 'max:255'],
+        'region' => ['nullable', 'string', 'max:120'],
     ]);
 
     $game = Game::query()->findOrFail($data['game_id']);
@@ -85,8 +85,8 @@ public function store(Request $request, TeamService $service): RedirectResponse
         $service->offerCreation($actor, $member, $game, [
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
-        'tagline' => $data['tagline'] ?? null,
-        'region' => $data['region'] ?? null,
+            'tagline' => $data['tagline'] ?? null,
+            'region' => $data['region'] ?? null,
         ]);
 
         return redirect()
@@ -163,7 +163,8 @@ public function store(Request $request, TeamService $service): RedirectResponse
             throw $exception;
         }
 
-        if ($previousAvatar && array_key_exists('avatar_path', $attributes) && $previousAvatar !== $attributes['avatar_path']) {
+        if ($previousAvatar && str_starts_with($previousAvatar, 'teams/avatars/')
+            && array_key_exists('avatar_path', $attributes) && $previousAvatar !== $attributes['avatar_path']) {
             Storage::disk('public')->delete($previousAvatar);
         }
 
