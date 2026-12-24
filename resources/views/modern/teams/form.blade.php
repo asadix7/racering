@@ -25,6 +25,9 @@
                         hint="اگر خالی باشد، خودتان نخستین عضو هستید. در غیر این صورت ایجاد تیم منوط به پذیرش پیشنهاد توسط عضو دیگر است." />
                 @endif
                 <x-modern.forms.input name="name" label="نام تیم" required maxlength="255" dir="auto" :value="old('name', $team?->name)" :error="$errors->first('name')" />
+                <x-modern.forms.input name="username" label="نام کاربری عمومی تیم" :required="(bool) $team" maxlength="30" dir="ltr"
+                    :value="old('username', $team?->username)" :error="$errors->first('username')"
+                    hint="نشانی عمومی تیم به شکل /teams/نام‌کاربری است. ۳ تا ۳۰ نویسه انگلیسی کوچک، عدد، خط تیره یا زیرخط؛ در صورت خالی بودن هنگام ایجاد، خودکار تولید می‌شود." />
                 <x-modern.forms.input name="tagline" label="شعار تیم" maxlength="255" dir="auto" :value="old('tagline', $team?->tagline)" :error="$errors->first('tagline')" />
                 <x-modern.forms.input name="region" label="منطقه جغرافیایی تیم" maxlength="120" dir="auto" :value="old('region', $team?->region)" :error="$errors->first('region')" hint="مانند تهران، ایران؛ این فیلد صرفاً برای معرفی تیم است و شرایط عضویت را تغییر نمی‌دهد." />
                 <x-modern.forms.textarea name="description" label="توضیحات" rows="5" maxlength="5000" dir="auto" :value="old('description', $team?->description)" :error="$errors->first('description')" />

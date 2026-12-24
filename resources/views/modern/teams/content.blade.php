@@ -47,7 +47,7 @@
         @php($publicTeamAvailable = config('teams.public_enabled') && $team->isActive() && $team->game?->teams_enabled && $team->game?->publish)
         <nav aria-label="عملیات تیم انتخاب‌شده" class="tw:my-4 tw:flex tw:flex-wrap tw:gap-2">
             @if ($publicTeamAvailable)
-                <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->public_id)">صفحه عمومی تیم</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->username)">صفحه عمومی تیم</x-modern.ui.button>
             @endif
             @can('update', $team)
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.edit', $team->public_id)">ویرایش تیم</x-modern.ui.button>

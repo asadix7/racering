@@ -41,7 +41,12 @@ class TeamIdentityMigrationTest extends TestCase
 
         $content = require database_path('migrations/2026_12_20_235900_create_team_posts_and_publication_grants.php');
 
+        $usernames = require database_path('migrations/2026_12_24_110000_add_team_usernames.php');
+
         try {
+            $usernames->down();
+            $this->assertFalse(Schema::hasTable('team_usernames'));
+            $this->assertFalse(Schema::hasColumn('teams', 'username'));
             $content->down();
             $this->assertFalse(Schema::hasTable('team_posts'));
             $this->assertFalse(Schema::hasColumn('team_memberships', 'may_publish'));
@@ -74,7 +79,10 @@ class TeamIdentityMigrationTest extends TestCase
             $ownership->up();
             $lifecycle->up();
             $content->up();
+            $usernames->up();
             $this->assertTrue(Schema::hasTable('team_posts'));
+            $this->assertTrue(Schema::hasTable('team_usernames'));
+            $this->assertTrue(Schema::hasColumn('teams', 'username'));
             $this->assertTrue(Schema::hasColumn('team_memberships', 'may_publish'));
             $this->assertTrue(Schema::hasIndex('teams', 'teams_game_lifecycle_index'));
             $this->assertFalse(Schema::hasIndex('teams', 'teams_game_id_foreign'));
@@ -118,6 +126,9 @@ class TeamIdentityMigrationTest extends TestCase
             if (!Schema::hasColumn('team_memberships', 'may_publish') && !Schema::hasTable('team_posts')) {
                 $content->up();
             }
+            if (!Schema::hasTable('team_usernames') || !Schema::hasColumn('teams', 'username')) {
+                $usernames->up();
+            }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {
                     Schema::table($table, function (\Illuminate\Database\Schema\Blueprint $blueprint) {
@@ -145,6 +156,45 @@ class TeamIdentityMigrationTest extends TestCase
             if (Schema::hasTable('teams')) {
                 DB::table('teams')->where('id', $team->id)->delete();
             } else {
+                $migration->up();
+            }
+        }
+    }
+
+    public function test_username_migration_backfills_legacy_teams_and_rollback_refuses_to_drop_data(): void
+    {
+        $migration = require database_path('migrations/2026_12_24_110000_add_team_usernames.php');
+        $this->assertFalse(DB::table('teams')->exists());
+        $migration->down();
+
+        $id = DB::table('teams')->insertGetId([
+            'public_id' => (string) \Illuminate\Support\Str::ulid(),
+            'game_id' => Seeded::GAME_ID,
+            'owner_id' => Seeded::MEMBER_ID,
+            'creator_id' => Seeded::MEMBER_ID,
+            'name' => 'Legacy team without username',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        try {
+            $migration->up();
+            $team = DB::table('teams')->where('id', $id)->first(['username']);
+            $this->assertNotNull($team->username);
+            $this->assertMatchesRegularExpression('/\Ateam-[a-z0-9]{8}\z/', $team->username);
+            $this->assertDatabaseHas('team_usernames', ['team_id' => $id, 'username' => $team->username]);
+
+            try {
+                $migration->down();
+                $this->fail('Rollback must preserve usernames.');
+            } catch (RuntimeException $exception) {
+                $this->assertStringContainsString('Cannot roll back team usernames', $exception->getMessage());
+            }
+            $this->assertTrue(Schema::hasColumn('teams', 'username'));
+            $this->assertTrue(Schema::hasTable('team_usernames'));
+        } finally {
+            DB::table('teams')->where('id', $id)->delete();
+            if (!Schema::hasTable('team_usernames') || !Schema::hasColumn('teams', 'username')) {
                 $migration->up();
             }
         }

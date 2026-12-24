@@ -47,6 +47,7 @@ public function store(Request $request, TeamService $service): RedirectResponse
         'game_id' => ['required', 'integer', 'exists:games,id'],
         'first_member_username' => ['nullable', 'string', 'max:255'],
         'name' => ['required', 'string', 'max:255'],
+        'username' => ['nullable', 'string', 'max:30'],
         'description' => ['nullable', 'string', 'max:5000'],
         'tagline' => ['nullable', 'string', 'max:255'],
         'region' => ['nullable', 'string', 'max:120'],
@@ -84,6 +85,7 @@ public function store(Request $request, TeamService $service): RedirectResponse
 
         $service->offerCreation($actor, $member, $game, [
             'name' => $data['name'],
+            'username' => $data['username'] ?? null,
             'description' => $data['description'] ?? null,
             'tagline' => $data['tagline'] ?? null,
             'region' => $data['region'] ?? null,
@@ -96,6 +98,7 @@ public function store(Request $request, TeamService $service): RedirectResponse
 
     $team = $service->create($actor, $game, [
         'name' => $data['name'],
+        'username' => $data['username'] ?? null,
         'description' => $data['description'] ?? null,
         'tagline' => $data['tagline'] ?? null,
         'region' => $data['region'] ?? null,
@@ -124,6 +127,7 @@ public function store(Request $request, TeamService $service): RedirectResponse
         Gate::authorize('update', $team);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'username' => ['sometimes', 'required', 'string', 'max:30'],
             'description' => ['nullable', 'string', 'max:5000'],
             'tagline' => ['nullable', 'string', 'max:255'],
             'region' => ['nullable', 'string', 'max:120'],
@@ -142,6 +146,9 @@ public function store(Request $request, TeamService $service): RedirectResponse
             'tagline' => $data['tagline'] ?? null,
             'region' => $data['region'] ?? null,
         ];
+        if (array_key_exists('username', $data)) {
+            $attributes['username'] = $data['username'];
+        }
         $previousAvatar = $team->avatar_path;
         $newAvatar = null;
         if ($request->hasFile('avatar')) {

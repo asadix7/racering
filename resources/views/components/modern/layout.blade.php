@@ -1,4 +1,4 @@
-@props(['title' => 'آتوریت', 'realtime' => false, 'theme' => 'light'])
+@props(['title' => 'آتوریت', 'realtime' => false, 'theme' => 'light', 'canonical' => null])
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }}</title>
+    @if ($canonical)
+        <link rel="canonical" href="{{ $canonical }}">
+    @endif
     <link rel="stylesheet" href="{{ asset('assets/vendor/vazirmatn/Vazirmatn-font-face.css') }}">
     @php
         // Do not mutate the shared Laravel Vite instance or read legacy public/hot.

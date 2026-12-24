@@ -17,6 +17,7 @@
             </x-modern.ui.section-heading>
             <dl class="ui-key-grid">
                 <x-modern.ui.key-value label="شناسه عمومی"><bdi class="tw:break-all">{{ $team->public_id }}</bdi></x-modern.ui.key-value>
+                <x-modern.ui.key-value label="نام کاربری عمومی"><bdi dir="ltr">{{ $team->username }}</bdi></x-modern.ui.key-value>
                 <x-modern.ui.key-value label="بازی">{{ $team->game?->faName ?: $team->game?->name }}</x-modern.ui.key-value>
                 <x-modern.ui.key-value label="مالک"><bdi>{{ $team->owner?->username }}</bdi></x-modern.ui.key-value>
                 <x-modern.ui.key-value label="سازنده"><bdi>{{ $team->creator?->username }}</bdi></x-modern.ui.key-value>

@@ -1,4 +1,4 @@
-<x-modern.layout :title="$team->name">
+<x-modern.layout :title="$team->name" :canonical="route('teams.public.show', $team->username)">
     <x-modern.layouts.page>
         <x-modern.layouts.page-header :title="$team->name" description="پروفایل عمومی تیم">
             <x-modern.ui.button variant="secondary" :href="route('teams.public.index')">همه تیم‌ها</x-modern.ui.button>
@@ -36,7 +36,7 @@
             @elseif ($membershipState === 'eligible')
                 <x-modern.feedback.alert tone="info">عضویت در این تیم فقط با دعوت مدیر تیم امکان‌پذیر است.</x-modern.feedback.alert>
             @elseif (auth()->guest() && config('teams.dashboard_enabled') && in_array($team->membership_mode, ['open','approval'], true))
-                <x-modern.ui.button :href="route('login', ['redirect' => route('teams.public.show', $team->public_id)])">ورود برای عضویت</x-modern.ui.button>
+                <x-modern.ui.button :href="route('login', ['redirect' => route('teams.public.show', $team->username)])">ورود برای عضویت</x-modern.ui.button>
             @endif
         </x-modern.ui.card>
         <x-modern.navigation.section-links :items="[['id'=>'posts','label'=>'محتوای تیم'],['id'=>'members','label'=>'اعضای تیم']]" />

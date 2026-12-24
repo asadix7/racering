@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Team\TeamUsernameService;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -23,7 +25,7 @@ class PublicTeamController extends Controller
             ->whereHas('game', fn ($query) => $query->where('teams_enabled', true)->where('publish', 1));
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request, TeamUsernameService $usernames): Response
     {
         $query = $this->visible();
         $search = ($request->query('q') ?? '');
@@ -39,18 +41,51 @@ class PublicTeamController extends Controller
         }
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)->orderBy('name')->get(['id', 'name', 'faName']);
         $teams = $query->with('game:id,name,faName')->orderBy('name')->orderBy('id')
-            ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'tagline', 'region', 'avatar_path', 'membership_mode'])->withQueryString();
+            ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'membership_mode'])->withQueryString();
+        $usernames->ensureMany($teams->getCollection());
 
         return response()->view('modern.teams.public.index', compact('teams', 'games', 'search', 'game'))
             ->header('Cache-Control', 'private, no-store');
     }
 
-    public function show(Request $request, string $publicId): Response
+    public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse
     {
         $query = $this->visible();
-        abort_unless(preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $publicId), 404);
-        $team = $query->with('game:id,name,faName')->where('public_id', $publicId)
-            ->firstOrFail(['id', 'public_id', 'game_id', 'owner_id', 'name', 'description', 'tagline', 'region', 'avatar_path', 'membership_mode']);
+        $isUlid = (bool) preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $publicId);
+        $isUsername = (bool) preg_match('/\A[a-z0-9][a-z0-9_-]{1,28}[a-z0-9]\z/D', $publicId);
+        abort_unless($isUlid || $isUsername, 404);
+
+        if ($isUlid) {
+            $team = $query->where('public_id', $publicId)->first(['id', 'public_id', 'username']);
+            if (!$team instanceof Team) {
+                abort(404);
+            }
+
+            return $this->redirectToCurrent($usernames->ensure($team));
+        }
+
+        $team = (clone $query)->with('game:id,name,faName')->where('username', $publicId)
+            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'membership_mode']);
+
+        if (!$team instanceof Team) {
+            // A historical username resolves through the permanent registry,
+            // then redirects directly to the current name (never to another old name).
+            $registered = DB::table('team_usernames')->where('username', $publicId)->first(['team_id']);
+            if ($registered === null) {
+                abort(404);
+            }
+            $historicalTeam = $query->where('id', $registered->team_id)->first(['id', 'username']);
+            if (!$historicalTeam instanceof Team) {
+                abort(404);
+            }
+            $current = $usernames->ensure($historicalTeam);
+            if ($current === $publicId) {
+                abort(404);
+            }
+
+            return $this->redirectToCurrent($current);
+        }
+
         // Explicit public projection: no contact, condition, audit, financial or transfer data.
         $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0)
@@ -78,5 +113,13 @@ class PublicTeamController extends Controller
 
         return response()->view('modern.teams.public.show', compact('team', 'members', 'owner', 'posts', 'membershipState'))
             ->header('Cache-Control', 'private, no-store');
+    }
+
+    private function redirectToCurrent(string $username): RedirectResponse
+    {
+        return redirect()->route('teams.public.show', $username, 301)
+            ->header('Cache-Control', 'no-store, private')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', '0');
     }
 }

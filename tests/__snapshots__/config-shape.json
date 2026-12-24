@@ -1425,6 +1425,7 @@
             "teams.ownership_owner_sms_pattern",
             "teams.ownership_recipient_sms_pattern",
             "teams.public_enabled",
+            "teams.reserved_usernames",
             "teams.transfer_sms_pattern",
             "tinker",
             "tinker.alias",

@@ -8,6 +8,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamLifecycle;
 use App\Services\Team\TeamSettings;
+use App\Services\Team\TeamUsernameService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -53,11 +54,12 @@ class TeamController extends Controller
             ->header('Cache-Control', 'private, no-store');
     }
 
-    public function show(Request $request, string $publicId): Response
+    public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response
     {
         $this->actor($request);
         $team = Team::query()->with('game:id,name,faName', 'owner:id,username', 'creator:id,username')
             ->where('public_id', $publicId)->firstOrFail();
+        $usernames->ensure($team);
         $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->orderBy('m.id')
             ->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority', 'm.may_publish'], 'members_page')->withQueryString();
