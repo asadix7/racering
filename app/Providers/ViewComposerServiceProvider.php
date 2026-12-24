@@ -5,13 +5,11 @@
 namespace App\Providers;
 
 use App\Enums\ComplaintStatus;
-use App\Enums\ReportStatusEnum;
 use App\Models\Message;
 use App\Models\User;
 use App\Services\Complaint\ComplaintService;
 use App\Services\Complaint\ComplaintServiceInterface;
-use App\Services\UserReport\Interfaces\UserReportQueryInterface;
-use App\Services\UserReport\Query\UserReportQueryService;
+use App\Services\Navigation\AdminNavigation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -34,15 +32,8 @@ class ViewComposerServiceProvider extends ServiceProvider
         });
 
         View::composer('admin.layouts.sidemenu', function ($view) {
-            if (request()->is('admin*')) {
-
-                /** @var UserReportQueryService $userReportQueryService */
-                $userReportQueryService = app(UserReportQueryInterface::class);
-                $unreadReportsCount  =   $userReportQueryService->getReportsCountByStatus(ReportStatusEnum::PENDING->value);
-
-                $view->with('unreadReportsCount', $unreadReportsCount);
-
-            }
+            $user = Auth::user();
+            $view->with('adminNavigation', app(AdminNavigation::class)->items($user instanceof User ? $user : null));
         });
         View::composer('frontend.dashboard.layouts.left-sidebar', function ($view) {
             if (request()->is('dashboard*')) {
