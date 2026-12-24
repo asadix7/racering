@@ -5,7 +5,45 @@
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :messages="$errors->all()" />
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
-        <x-modern.navigation.section-links :items="array_merge([['id'=>'join','label'=>'عضویت'], ['id'=>'offers','label'=>'پیشنهادها'], ['id'=>'invitations','label'=>'دعوت‌ها']], $team ? [['id'=>'manage','label'=>'مدیریت تیم']] : [])" />
+        <x-modern.navigation.section-links :items="array_merge($manageableTeams->isNotEmpty() ? [['id'=>'incoming-requests','label'=>'درخواست‌های دریافتی']] : [], [['id'=>'join','label'=>'عضویت'], ['id'=>'offers','label'=>'پیشنهادها'], ['id'=>'invitations','label'=>'دعوت‌ها']], $team ? [['id'=>'manage','label'=>'مدیریت تیم']] : [])" />
+        @if ($manageableTeams->isNotEmpty())
+            <x-modern.ui.card id="incoming-requests" class="tw:mb-4">
+                <x-modern.ui.section-heading title="درخواست‌های عضویت دریافتی">
+                    <x-modern.ui.badge>{{ $incomingCount }} در انتظار بررسی</x-modern.ui.badge>
+                </x-modern.ui.section-heading>
+                <form method="GET" action="{{ route('dashboard.teams.membership.index') }}" class="tw:my-3 tw:flex tw:flex-wrap tw:items-end tw:gap-2">
+                    <label class="tw:flex-1">فیلتر بر اساس تیم
+                        <select name="team" class="ui-control">
+                            <option value="">همه تیم‌ها</option>
+                            @foreach ($manageableTeams as $candidate)
+                                <option value="{{ $candidate->public_id }}" @selected($team?->id === $candidate->id)>{{ $candidate->name }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                    <x-modern.ui.button type="submit" variant="secondary">نمایش</x-modern.ui.button>
+                </form>
+                @forelse ($requests as $item)
+                    <div class="tw:my-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+                        <div>
+                            <bdi>{{ $item->username }}</bdi>
+                            <p class="ui-muted">{{ $item->team_name }}</p>
+                        </div>
+                        <form method="POST" action="{{ route('dashboard.teams.membership.resolve') }}" class="tw:flex tw:gap-2">
+                            @csrf
+                            <input type="hidden" name="request_id" value="{{ $item->id }}">
+                            @if ($team)
+                                <input type="hidden" name="selected_team" value="{{ $team->public_id }}">
+                            @endif
+                            <x-modern.ui.button type="submit" variant="primary" name="accept" value="1">پذیرش</x-modern.ui.button>
+                            <x-modern.ui.button type="submit" variant="secondary" name="accept" value="0">رد</x-modern.ui.button>
+                        </form>
+                    </div>
+                @empty
+                    <x-modern.feedback.empty-state title="درخواست عضویت فعالی وجود ندارد." />
+                @endforelse
+                {{ $requests->links('modern.teams.pagination') }}
+            </x-modern.ui.card>
+        @endif
         <x-modern.ui.card id="join" class="tw:mb-4">
             <x-modern.ui.section-heading title="پیوستن به تیم" />
             @if (config('teams.public_enabled'))
@@ -148,16 +186,6 @@
                         <x-modern.forms.input name="username" id="invite-username" label="نام کاربری عضو پیشنهادی" required maxlength="255" dir="ltr" hint="نام کاربری دقیق گیرنده را وارد کنید. دعوت در پنل او نمایش داده می‌شود." />
                         <x-modern.ui.button type="submit" variant="primary">ارسال دعوت</x-modern.ui.button>
                     </form>
-                    <h3 class="tw:font-semibold">درخواست‌های عضویت</h3>
-                    @forelse ($requests as $item)
-                        <div class="tw:my-2 tw:flex tw:flex-wrap tw:justify-between tw:gap-2">
-                            <span>{{ $item->username }}</span>
-                            @include('modern.teams.resolve-form', ['requestId' => $item->id])
-                        </div>
-                    @empty
-                        <x-modern.feedback.empty-state title="درخواست عضویت فعالی وجود ندارد." />
-                    @endforelse
-                    {{ $requests->links('modern.teams.pagination') }}
                     <h3 class="tw:mt-4 tw:font-semibold">اعضا</h3>
                     @foreach ($members as $member)
                         <div class="tw:my-2 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
