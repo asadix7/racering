@@ -227,14 +227,17 @@ class TeamDashboardTest extends TestCase
         $this->assertNull($team->fresh()->avatar_path);
     }
 
-    public function test_membership_page_prioritizes_search_and_retains_id_fallback(): void
+    public function test_membership_page_prioritizes_search_and_only_shows_id_fallback_when_needed(): void
     {
         config(['teams.public_enabled' => true]);
         $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
             ->get(route('dashboard.teams.membership.index'))->assertOk()
             ->assertSee('جستجو و انتخاب تیم')
-            ->assertSee('ورود شناسه تیم (روش جایگزین)')
+            ->assertDontSee('ورود شناسه تیم (روش جایگزین)')
             ->assertDontSee('شناسه را از صاحب تیم یا صفحه عمومی دریافت کنید.');
+        config(['teams.public_enabled' => false]);
+        $this->get(route('dashboard.teams.membership.index'))->assertOk()
+            ->assertSee('ورود شناسه تیم (روش جایگزین)');
     }
 
     public function test_non_owner_and_disabled_feature_cannot_write(): void
@@ -816,6 +819,43 @@ class TeamDashboardTest extends TestCase
         $this->get($settings.'?game='.$team->game_id)->assertOk();
         $this->get($settings.'?game%5B%5D=1')->assertNotFound();
         $this->get($settings.'?game=invalid')->assertNotFound();
+    }
+
+    public function test_public_join_returns_to_team_and_personal_request_history_is_private(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Personal request target', 'username' => 'personal-request-target', 'membership_mode' => 'approval']);
+        config(['teams.public_enabled' => true]);
+        $public = route('teams.public.show', $team->username);
+        $inbox = route('dashboard.teams.membership.index');
+        $this->actingAs($member)->from($public)->post(route('dashboard.teams.membership.join'), [
+            'team' => $team->public_id, 'from_public' => 1,
+        ])->assertRedirect($public)->assertSessionHas('team_notice', 'درخواست عضویت ارسال شد.');
+        $this->get($public)->assertOk()->assertSee('مشاهده وضعیت درخواست')
+            ->assertSee($inbox.'#my-requests', false)->assertDontSee('ارسال درخواست عضویت');
+        $this->get($inbox)->assertOk()->assertSee('درخواست‌های من')
+            ->assertSee('Personal request target')->assertSee('در انتظار بررسی')
+            ->assertDontSee('ادامه تغییر تیم');
+        $id = \Illuminate\Support\Facades\DB::table('team_membership_requests')->where('team_id', $team->id)->value('id');
+        $this->actingAs($other)->get($inbox)->assertOk()
+            ->assertViewHas('outgoing', fn ($outgoing) => $outgoing->total() === 0)
+            ->assertDontSee('Personal request target');
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.resolve'), [
+            'request_id' => $id, 'accept' => 0,
+        ])->assertRedirect();
+        $this->actingAs($member)->get($inbox)->assertOk()->assertSee('Personal request target')->assertSee('رد شده');
+    }
+
+    public function test_public_directory_searches_username_without_bypassing_visibility(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        Team::factory()->for($owner, 'owner')->create(['name' => 'Visible search result', 'username' => 'lookup-visible']);
+        Team::factory()->for($owner, 'owner')->create(['name' => 'Hidden search result', 'username' => 'lookup-hidden', 'lifecycle_status' => 'suspended']);
+        config(['teams.public_enabled' => true]);
+        $this->get(route('teams.public.index', ['q' => 'lookup']))->assertOk()
+            ->assertSee('Visible search result')->assertDontSee('Hidden search result');
     }
 
     public function test_public_membership_state_is_private_to_the_signed_in_visitor(): void
