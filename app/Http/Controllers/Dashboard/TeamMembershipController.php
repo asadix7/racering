@@ -39,6 +39,8 @@ class TeamMembershipController extends Controller
     public function index(Request $request): Response
     {
         $actor = $this->actor($request);
+        $membershipSection = $request->query('section', 'personal');
+        abort_unless(in_array($membershipSection, ['personal', 'management'], true), 404);
         $team = null;
         $canManage = false;
         $isMember = false;
@@ -62,6 +64,9 @@ class TeamMembershipController extends Controller
                     ->where('user_id', $actor->id)->whereBetween('captain_priority', [1, 3])->select('team_id'));
             })->orderBy('name')->orderBy('id')->get()
             ->filter(fn (Team $candidate) => Gate::allows('hasCaptainCapability', [$candidate, TeamCaptainPermission::ManageMembership]));
+        if ($membershipSection === 'management' && !$team) {
+            abort_unless($manageableTeams->isNotEmpty(), 403);
+        }
         $incoming = DB::table('team_membership_requests as r')
             ->join('users as u', 'u.id', '=', 'r.user_id')
             ->join('teams as t', 't.id', '=', 'r.team_id')
@@ -114,7 +119,7 @@ class TeamMembershipController extends Controller
         $hasPendingTransfer = DB::table('team_membership_transfers')->where('user_id', $actor->id)
             ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
-        return response()->view('modern.teams.membership', compact('actor', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
+        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
             ->header('Cache-Control', 'private, no-store');
     }
 
@@ -140,7 +145,7 @@ class TeamMembershipController extends Controller
     public function resolve(Request $request, TeamMembershipService $service): RedirectResponse
     {
         $actor = $this->actor($request);
-        $data = $request->validate(['request_id' => ['required', 'integer', 'min:1'], 'accept' => ['required', 'boolean'], 'selected_team' => ['nullable', 'string', 'size:26']]);
+        $data = $request->validate(['request_id' => ['required', 'integer', 'min:1'], 'accept' => ['required', 'boolean'], 'selected_team' => ['nullable', 'string', 'size:26'], 'management' => ['sometimes', 'boolean']]);
         $row = DB::table('team_membership_requests')->where('id', $data['request_id'])->first();
         abort_unless($row instanceof \stdClass, 404);
         $team = Team::query()->findOrFail($row->team_id);
@@ -155,7 +160,7 @@ class TeamMembershipController extends Controller
         }
         $service->resolve($actor, (int) $data['request_id'], (bool) $data['accept']);
 
-        return redirect()->route('dashboard.teams.membership.index', $selectedTeam === null ? [] : ['team' => $selectedTeam]);
+        return redirect()->route('dashboard.teams.membership.index', $selectedTeam === null ? (($data['management'] ?? false) && $row->kind === 'request' ? ['section' => 'management'] : []) : ['team' => $selectedTeam]);
     }
 
     public function leave(Request $request, TeamMembershipDeparture $service): RedirectResponse
