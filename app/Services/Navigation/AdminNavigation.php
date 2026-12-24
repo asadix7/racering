@@ -46,9 +46,13 @@ final class AdminNavigation
 
             $item['children'] = $children;
             $item['url'] = $allowed ? route($item['route'], $item['parameters']) : null;
-            if ($item['url'] === null) {
+            if (!$allowed) {
+                $item['route'] = null;
+                $item['parameters'] = [];
                 foreach ($children as $child) {
                     if ($child['url'] !== null) {
+                        $item['route'] = $child['route'];
+                        $item['parameters'] = $child['parameters'];
                         $item['url'] = $child['url'];
                         break;
                     }
