@@ -30,7 +30,7 @@ class ModernAdminLayoutTest extends TestCase
         $this->assertStringNotContainsString('/assets/admin/js/', $html);
         $this->assertStringContainsString('id="admin-content"', $html);
         $this->assertStringContainsString('aria-label="مسیر راهنما"', $html);
-        $this->assertStringContainsString('data-nav-id="teams" data-active="true"', $html);
+        $this->assertMatchesRegularExpression('/<li\s+data-nav-id="teams"\s+data-active="true"\s*>/', $html);
         $this->assertStringContainsString('aria-current="location"', $html);
         $this->assertStringContainsString('open=create-user#new-user', $html);
         $this->assertStringContainsString('action="'.route('logout').'" method="POST"', $html);
