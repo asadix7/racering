@@ -352,6 +352,53 @@ class TeamDashboardTest extends TestCase
         $this->post(route('dashboard.teams.membership.configure'), ['team' => $team->public_id, 'mode' => 'open', 'conditions' => []])->assertForbidden();
     }
 
+    public function test_incoming_membership_requests_are_visible_without_team_selection_and_scoped_by_permission(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $first = Team::factory()->for($owner, 'owner')->create(['name' => 'Inbox owned alpha']);
+        $second = Team::factory()->for($owner, 'owner')->create(['name' => 'Inbox owned beta']);
+        $foreign = Team::factory()->for($other, 'owner')->create(['name' => 'Inbox foreign']);
+        $service = app(\App\Services\Team\TeamMembershipService::class);
+        foreach ([$first, $second, $foreign] as $team) {
+            $service->configure($team->owner, $team, 'approval');
+            $team->refresh();
+            $service->request($member, $team);
+        }
+
+        $url = route('dashboard.teams.membership.index');
+        $this->actingAs($owner)->get($url)->assertOk()
+            ->assertViewHas('incomingCount', 2)
+            ->assertViewHas('requests', fn ($requests) => $requests->total() === 2)
+            ->assertSee('Inbox owned alpha')->assertSee('Inbox owned beta')->assertDontSee('Inbox foreign');
+        $filtered = route('dashboard.teams.membership.index', ['team' => $first->public_id]);
+        $this->get($filtered)->assertOk()
+            ->assertViewHas('incomingCount', 2)
+            ->assertViewHas('requests', fn ($requests) => $requests->total() === 1 && $requests->first()->team_name === 'Inbox owned alpha');
+        $this->get($url.'?team=')->assertOk()->assertViewHas('incomingCount', 2);
+
+        $id = \Illuminate\Support\Facades\DB::table('team_membership_requests')->where('team_id', $first->id)->value('id');
+        $this->post(route('dashboard.teams.membership.resolve'), [
+            'request_id' => $id, 'accept' => 0, 'selected_team' => $first->public_id,
+        ])->assertRedirect($filtered);
+        $this->assertDatabaseHas('team_membership_requests', ['id' => $id, 'status' => 'rejected']);
+        $this->get($url)->assertOk()->assertViewHas('incomingCount', 1);
+
+        $this->actingAs($member)->get($url)->assertOk()->assertViewHas('incomingCount', 0);
+        $this->get($filtered)->assertForbidden();
+        $foreignId = \Illuminate\Support\Facades\DB::table('team_membership_requests')->where('team_id', $foreign->id)->value('id');
+        $this->actingAs($owner)->post(route('dashboard.teams.membership.resolve'), [
+            'request_id' => $foreignId, 'accept' => 0,
+        ])->assertForbidden();
+
+        $foreign->members()->attach($owner->id, ['game_id' => $foreign->game_id, 'captain_priority' => 1,
+            'captain_permissions' => json_encode(['manage_membership'])]);
+        $this->get($url)->assertOk()->assertViewHas('incomingCount', 2)->assertSee('Inbox foreign');
+        $foreign->members()->updateExistingPivot($owner->id, ['captain_permissions' => json_encode(['publish_content'])]);
+        $this->get($url)->assertOk()->assertViewHas('incomingCount', 1)->assertDontSee('Inbox foreign');
+    }
+
     public function test_dashboard_creation_offer_requires_first_member_consent(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
