@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - 'feature/trello-1-teams-phase-*'
+      - 'fix/teams-membership-ux-phase-*'
   schedule:
     - cron: '30 23 * * *' # 03:00 Asia/Tehran, following calendar day
   workflow_dispatch:
@@ -25,7 +26,7 @@ concurrency:
   group: racering-ci-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name == 'schedule' && 'nightly' || 'interactive' }}
   cancel-in-progress: true
 
-# Main pushes and main/team-stack PRs: select affected domains. Nightly/manual full retain broad diagnostics.
+# Main pushes and stack PRs: select affected domains. Browser execution is nightly or explicitly dispatched.
 # No production deployment.
 jobs:
   plan:
@@ -306,9 +307,9 @@ jobs:
           retention-days: 14
 
   browser:
-    name: Browser / Playwright
+    name: Nightly / Playwright
     needs: plan
-    if: ${{ needs.plan.outputs.browser != 'none' }}
+    if: ${{ needs.plan.outputs.browser != 'none' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     env:
       BROWSER_LEVEL: ${{ needs.plan.outputs.browser }}
     runs-on: ubuntu-24.04
