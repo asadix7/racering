@@ -25,7 +25,7 @@
                 <x-modern.feedback.alert tone="info" class="tw:my-3">
                     {{ ['pending'=>'درخواست عضویت شما در انتظار بررسی است.','invited'=>'دعوت عضویت برای شما وجود دارد.','transfer_ready'=>'برای تکمیل انتقال، تأیید پیامکی لازم است.'][$membershipState] }}
                 </x-modern.feedback.alert>
-                <x-modern.ui.button :href="route('dashboard.teams.membership.index').($membershipState === 'invited' ? '#invitations' : '#my-requests')">مشاهده وضعیت درخواست</x-modern.ui.button>
+                <x-modern.ui.button :href="route('dashboard.teams.membership.index').($membershipKind === 'invite' ? '#invitations' : '#my-requests')">مشاهده وضعیت درخواست</x-modern.ui.button>
             @elseif ($membershipState === 'eligible' && in_array($team->membership_mode, ['open','approval'], true))
                 <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:mt-3">
                     @csrf
