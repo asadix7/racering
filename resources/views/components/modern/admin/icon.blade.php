@@ -44,6 +44,12 @@
         @case('theme')
             <path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z" />
             @break
+        @case('sun')
+            <circle cx="12" cy="12" r="4" /><path d="M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1.5 1.5 M17.5 17.5 19 19 M19 5l-1.5 1.5 M6.5 17.5 5 19" />
+            @break
+        @case('external')
+            <path d="M13 4h7v7 M20 4l-9 9 M10 4H4v16h16v-6" />
+            @break
         @case('chevron')
             <path d="m9 6-6 6 6 6" transform="translate(6 0)" />
             @break

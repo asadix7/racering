@@ -1,6 +1,9 @@
 @props(['items', 'activeGroup' => null])
 <aside class="ui-admin-sidebar" aria-label="سایدبار مدیریت">
-    <details class="ui-admin-menu" data-admin-menu open>
+    <a class="ui-admin-brand" href="{{ route('admin.home') }}">
+        <img src="{{ config('app.logo') }}" alt="{{ config('app.name', 'آتوریت') }}" width="130" height="44">
+    </a>
+    <details class="ui-admin-menu" id="admin-navigation" data-admin-menu open @toggle="syncMenu($event)">
         <summary class="ui-admin-menu-heading">
             <x-modern.admin.icon name="menu" />
             <span>منوی مدیریت</span>

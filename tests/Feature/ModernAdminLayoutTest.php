@@ -24,6 +24,13 @@ class ModernAdminLayoutTest extends TestCase
         $this->assertStringContainsString('lang="fa" dir="rtl"', $html);
         $this->assertStringContainsString('data-theme="dark"', $html);
         $this->assertStringContainsString('x-data="adminShell"', $html);
+        $this->assertStringContainsString('src="'.config('app.logo').'"', $html);
+        $this->assertStringContainsString('class="ui-admin-avatar"', $html);
+        $this->assertStringContainsString('aria-label="تغییر حالت روشن و تاریک"', $html);
+        $this->assertStringNotContainsString('x-text="theme', $html);
+        $this->assertStringContainsString('aria-controls="admin-navigation"', $html);
+        $this->assertStringContainsString('class="ui-admin-icon-button ui-admin-shortcut"', $html);
+
         $this->assertStringContainsString('/build-modern/assets/admin-test.js', $html);
         $this->assertStringContainsString('/build-modern/assets/admin-test.css', $html);
         $this->assertStringNotContainsString('/assets/admin/plugins/', $html);
@@ -58,6 +65,7 @@ class ModernAdminLayoutTest extends TestCase
         $this->assertStringContainsString('data-nav-id="dashboard"', $html);
         $this->assertStringNotContainsString('data-nav-id="users"', $html);
         $this->assertStringNotContainsString('open=create-user', $html);
+        $this->assertStringNotContainsString('ui-admin-icon-button ui-admin-shortcut', $html);
     }
 
     public function test_active_section_uses_visible_route_families_and_exact_matches(): void
