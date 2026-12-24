@@ -221,6 +221,10 @@ class TeamMembershipController extends Controller
                 ->with('team_notice', $notice);
         }
 
+        if ($team->membership_mode === 'open') {
+            return redirect()->route('dashboard.teams.index', ['team' => $team->public_id])->with('team_notice', $notice);
+        }
+
         return redirect()->to(route('dashboard.teams.membership.index').'#my-requests')->with('team_notice', $notice);
     }
 
