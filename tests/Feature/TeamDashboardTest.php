@@ -819,6 +819,49 @@ class TeamDashboardTest extends TestCase
         }
     }
 
+    public function test_admin_team_pages_use_the_shared_shell_without_changing_public_or_personal_layouts(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Shell integration team']);
+        $this->actingAs($admin);
+
+        foreach ([
+            route('admin.teams.index'),
+            route('admin.teams.settings'),
+            route('admin.teams.show', $team->public_id),
+        ] as $url) {
+            $response = $this->get($url)->assertOk()
+                ->assertSee('class="ui-admin-shell"', false)
+                ->assertSee('data-nav-id="teams" data-active="true"', false)
+                ->assertSee('aria-label="مسیر راهنما"', false)
+                ->assertSee('href="'.route('admin.home').'"', false)
+                ->assertSee('href="'.route('admin.users.all').'"', false)
+                ->assertSee('href="'.route('admin.financial.all').'"', false)
+                ->assertSee('/build-modern/assets/app-test.js', false)
+                ->assertDontSee('/assets/admin/plugins/', false)
+                ->assertDontSee('/assets/admin/js/', false);
+            $this->assertTrue($response->baseResponse->headers->hasCacheControlDirective('private'));
+            $this->assertTrue($response->baseResponse->headers->hasCacheControlDirective('no-store'));
+        }
+
+        $this->get(route('admin.teams.index'))->assertOk()
+            ->assertSee('href="'.route('admin.teams.settings').'"', false);
+        $this->get(route('admin.teams.settings'))->assertOk()
+            ->assertSee('action="'.route('admin.teams.settings.save').'"', false);
+        $this->get(route('admin.teams.show', $team->public_id))->assertOk()
+            ->assertSee('Shell integration team')
+            ->assertSee('action="'.route('admin.teams.lifecycle', $team->public_id).'"', false);
+        $this->assertStringContainsString('href="'.route('admin.teams.index').'"', view('admin.layouts.sidemenu')->render());
+
+        $this->actingAs($owner)->get(route('dashboard.teams.index'))->assertOk()
+            ->assertDontSee('class="ui-admin-shell"', false)
+            ->assertDontSee('data-nav-id="teams"', false);
+        config(['teams.public_enabled' => true]);
+        $this->get(route('teams.public.index'))->assertOk()
+            ->assertDontSee('class="ui-admin-shell"', false);
+    }
+
     public function test_admin_directory_and_settings_accept_empty_filters_but_reject_invalid_values(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
