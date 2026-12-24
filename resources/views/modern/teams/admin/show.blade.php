@@ -1,4 +1,4 @@
-<x-modern.layout :title="$team->name">
+<x-modern.admin.layout :title="$team- :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">name">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header :title="$team->name" description="جزئیات و سوابق مدیریتی تیم">
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">همه تیم‌ها</x-modern.ui.button>
@@ -53,7 +53,7 @@
             </ul>
             <x-modern.navigation.pagination :paginator="$members" label="صفحه‌بندی اعضا" />
         </x-modern.ui.card>
-        <div class="tw:grid tw:gap-4 tw:lg:grid-cols-2">
+        <div class="ui-admin-team-audit-grid">
             <x-modern.ui.card id="lifecycle">
                 <x-modern.ui.section-heading title="تاریخچه وضعیت" />
                 @forelse ($history as $row)
@@ -125,4 +125,4 @@
             </x-modern.ui.card>
         </div>
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.admin.layout>
