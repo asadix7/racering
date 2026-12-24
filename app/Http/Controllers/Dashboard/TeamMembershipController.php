@@ -81,7 +81,7 @@ class TeamMembershipController extends Controller
             ->where('t.lifecycle_status', 'active')->orderBy('r.id')
             ->select('r.id', 't.name')->paginate(20, ['*'], 'invitations_page')->withQueryString();
         $consents = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
-            ->where('r.user_id', $actor->id)->where('r.status', 'transfer_ready')
+            ->where('r.user_id', $actor->id)->where('r.kind', 'invite')->where('r.status', 'transfer_ready')
             ->where('r.expires_at', '>', now())->where('t.lifecycle_status', 'active')
             ->orderBy('r.id')->select('r.id', 't.name')->paginate(20, ['*'], 'consents_page')->withQueryString();
 
