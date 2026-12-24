@@ -1,4 +1,4 @@
-<x-modern.admin.layout :title="$team- :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">name">
+<x-modern.admin.layout :title="$team->name" :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header :title="$team->name" description="جزئیات و سوابق مدیریتی تیم">
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">همه تیم‌ها</x-modern.ui.button>
