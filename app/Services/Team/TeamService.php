@@ -210,7 +210,7 @@ class TeamService
 
     private function validate(array $attributes, bool $creating): array
     {
-        if (array_diff(array_keys($attributes), ['name', 'description', 'tagline', 'region'])) {
+        if (array_diff(array_keys($attributes), ['name', 'description', 'tagline', 'region', 'avatar_path'])) {
             throw ValidationException::withMessages(['team' => 'Unknown team attribute.']);
         }
 
@@ -230,6 +230,7 @@ class TeamService
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'tagline' => ['sometimes', 'nullable', 'string', 'max:255'],
             'region' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'avatar_path' => [$creating ? 'prohibited' : 'sometimes', 'nullable', 'string', 'max:255', 'regex:/\\Ateams\\/avatars\\/[A-Za-z0-9._-]+\\z/'],
         ])->validate();
     }
 }
