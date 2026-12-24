@@ -44,7 +44,7 @@ class TeamMembershipController extends Controller
         $isMember = false;
         $members = collect();
         $selected = $request->query('team');
-        if ($selected !== null) {
+        if ($selected !== null && $selected !== '') {
             abort_unless(is_string($selected), 404);
             $team = $this->team($selected);
             Gate::authorize('viewDashboard', $team);
@@ -52,7 +52,6 @@ class TeamMembershipController extends Controller
             $isMember = $team->members()->where('users.id', $actor->id)->exists();
             if ($canManage) {
                 $members = $team->members()->orderBy('users.id')->paginate(30, ['users.id', 'users.username'], 'members_page')->withQueryString();
-
             }
         }
         // Scope candidates to owned teams or current captain memberships, then
@@ -73,7 +72,7 @@ class TeamMembershipController extends Controller
         if ($team) {
             $incoming->where('r.team_id', $team->id);
         }
-        $requests = $incoming->orderBy('r.id')->select('r.id', 'u.username', 't.name as team_name', 't.public_id as team_public_id')
+        $requests = $incoming->orderBy('r.id')->select('r.id', 'u.username', 't.name as team_name')
             ->paginate(20, ['*'], 'requests_page')->withQueryString();
 
         $invitations = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
