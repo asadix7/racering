@@ -3,7 +3,8 @@
             <x-modern.ui.badge>{{ $incomingCount }} در انتظار بررسی</x-modern.ui.badge>
         </x-modern.ui.section-heading>
         <form method="GET" action="{{ route('dashboard.teams.membership.index') }}" class="tw:my-3 tw:flex tw:flex-wrap tw:items-end tw:gap-2">
-            <label class="tw:flex-1">فیلتر بر اساس تیم
+            <input type="hidden" name="section" value="management">
+        <label class="tw:flex-1">فیلتر بر اساس تیم
                 <select name="team" class="ui-control">
                     <option value="">همه تیم‌ها</option>
                     @foreach ($manageableTeams as $candidate)
@@ -21,6 +22,7 @@
                 </div>
                 <form method="POST" action="{{ route('dashboard.teams.membership.resolve') }}" class="tw:flex tw:gap-2">
                     @csrf
+                    <input type="hidden" name="management" value="1">
                     <input type="hidden" name="request_id" value="{{ $item->id }}">
                     @if ($team)
                         <input type="hidden" name="selected_team" value="{{ $team->public_id }}">
