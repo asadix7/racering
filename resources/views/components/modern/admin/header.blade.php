@@ -21,8 +21,8 @@
             <span x-show="theme === 'dark'" x-cloak><x-modern.admin.icon name="sun" /></span>
         </button>
         @foreach (['notifications' => 'fas fa-bell', 'tickets' => 'fe fe-message-square'] as $id => $icon)
-            @if ($shortcut = $shortcuts->get($id))
-                @if ($shortcut['url'])
+            @php($shortcut = $shortcuts->get($id))
+            @if ($shortcut && $shortcut['url'])
                     <a class="ui-admin-icon-button ui-admin-shortcut" href="{{ $shortcut['url'] }}"
                        aria-label="{{ $shortcut['label'] }}{{ $shortcut['count'] > 0 ? '، '.$shortcut['count'].' مورد' : '' }}" title="{{ $shortcut['label'] }}">
                         <x-modern.admin.icon :name="$icon" />
@@ -30,7 +30,6 @@
                             <span class="ui-admin-shortcut-count" aria-hidden="true">{{ $shortcut['count'] }}</span>
                         @endif
                     </a>
-                @endif
             @endif
         @endforeach
         <details class="ui-admin-account">
