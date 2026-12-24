@@ -46,6 +46,7 @@ use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
@@ -212,7 +213,7 @@ class Competition extends Model {
         return CompetitionApprovalStatus::label((int) $this->approval_status);
     }
 
-    public function revisions()
+    public function revisions(): HasMany
     {
         return $this->hasMany(CompetitionRevision::class, 'competition_id');
     }
