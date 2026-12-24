@@ -359,6 +359,7 @@ class TeamDashboardTest extends TestCase
         $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
         $this->actingAs($owner)->post(route('dashboard.teams.store'), [
             'game_id' => $game->id, 'name' => 'Consent team', 'first_member_username' => $member->username,
+            'tagline' => 'Together we win', 'region' => 'Shiraz',
         ])->assertRedirect();
         $this->assertDatabaseMissing('teams', ['name' => 'Consent team']);
         $id = \Illuminate\Support\Facades\DB::table('team_creation_offers')->where('member_id', $member->id)->value('id');
@@ -366,6 +367,8 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Consent team');
         $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertRedirect();
         $team = Team::query()->where('name', 'Consent team')->firstOrFail();
+        $this->assertSame('Together we win', $team->tagline);
+        $this->assertSame('Shiraz', $team->region);
         $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
         $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
     }
