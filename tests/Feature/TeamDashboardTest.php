@@ -402,6 +402,27 @@ class TeamDashboardTest extends TestCase
         $this->get($url)->assertOk()->assertViewHas('incomingCount', 1)->assertDontSee('Inbox foreign');
     }
 
+    public function test_membership_navigation_separates_personal_and_management_actions(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Navigation test team']);
+        $personal = route('dashboard.teams.membership.index');
+        $management = route('dashboard.teams.membership.index', ['section' => 'management']);
+        $this->actingAs($owner)->get($personal)->assertOk()
+            ->assertSee('عضویت و دعوت‌نامه‌ها')->assertSee('دعوت‌نامه‌ها')
+            ->assertSee('متقاضیان عضویت')->assertDontSee('invite-username');
+        $this->get($management)->assertOk()
+            ->assertSee('متقاضیان عضویت')->assertDontSee('id="my-requests"', false)
+            ->assertDontSee('id="invitations"', false);
+        $this->get(route('dashboard.teams.membership.index', ['team' => $team->public_id]))
+            ->assertOk()->assertSee('invite-username')->assertSee('مدیریت اعضا')
+            ->assertDontSee('id="my-requests"', false);
+        $this->actingAs($member)->get($personal)->assertOk()->assertDontSee('متقاضیان عضویت');
+        $this->get($management)->assertForbidden();
+        $this->get($personal.'?section=invalid')->assertNotFound();
+    }
+
     public function test_dashboard_creation_offer_requires_first_member_consent(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
