@@ -44,8 +44,9 @@
         @if ($team->tagline)<p dir="auto" class="tw:font-semibold">{{ $team->tagline }}</p>@endif
         @if ($team->region)<p dir="auto" class="ui-muted">منطقه: {{ $team->region }}</p>@endif
         @if ($team->description)<p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $team->description }}</p>@endif
+        @php($publicTeamAvailable = config('teams.public_enabled') && $team->isActive() && $team->game?->teams_enabled && $team->game?->publish)
         <nav aria-label="عملیات تیم انتخاب‌شده" class="tw:my-4 tw:flex tw:flex-wrap tw:gap-2">
-            @if (config('teams.public_enabled') && $team->isActive() && $team->game?->teams_enabled && $team->game?->publish)
+            @if ($publicTeamAvailable)
                 <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->public_id)">صفحه عمومی تیم</x-modern.ui.button>
             @endif
             @can('update', $team)
@@ -62,6 +63,9 @@
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.content.index', ['team' => $team->public_id])">محتوای تیم</x-modern.ui.button>
             @endif
         </nav>
+        @unless ($publicTeamAvailable)
+            <p class="ui-muted tw:text-sm" role="status">صفحه عمومی تیم در حال حاضر در دسترس نیست.</p>
+        @endunless
         <x-modern.ui.section-heading title="اعضای فعلی" />
         <ul class="ui-list">
             @forelse ($members as $member)
