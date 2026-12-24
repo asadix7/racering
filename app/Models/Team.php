@@ -42,7 +42,7 @@ class Team extends Model
     {
         static::creating(function (self $team): void {
             if ($team->username !== null) {
-                $team->username = app(TeamUsernameService::class)->normalize($team->username);
+                $team->username = app(TeamUsernameService::class)->validateCandidate($team->username);
             }
         });
 
