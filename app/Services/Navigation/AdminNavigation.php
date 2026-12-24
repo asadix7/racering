@@ -67,6 +67,46 @@ final class AdminNavigation
         return $items;
     }
 
+    /**
+     * Resolve the current section from visible destinations only. Exact names
+     * win over family matches (e.g. comment reports versus comments).
+     *
+     * @param list<array<string, mixed>> $items
+     */
+    public function activeGroup(array $items, ?string $routeName): ?string
+    {
+        if ($routeName === null) {
+            return null;
+        }
+
+        $best = null;
+        $bestLength = 0;
+        foreach ($items as $item) {
+            foreach ([$item, ...$item['children']] as $destination) {
+                $name = $destination['route'];
+                if (!is_string($name)) {
+                    continue;
+                }
+                if ($routeName === $name) {
+                    return $item['id'];
+                }
+                if ($name === 'admin.home') {
+                    continue;
+                }
+                $parts = explode('.', $name);
+                $prefix = count($parts) > 2
+                    ? implode('.', array_slice($parts, 0, -1)).'.'
+                    : $name.'.';
+                if (strlen($prefix) > $bestLength && str_starts_with($routeName, $prefix)) {
+                    $best = $item['id'];
+                    $bestLength = strlen($prefix);
+                }
+            }
+        }
+
+        return $best;
+    }
+
     private function allows(User $user, string $name): bool
     {
         if (!Route::has($name)) {

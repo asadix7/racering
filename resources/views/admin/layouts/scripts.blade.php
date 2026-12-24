@@ -201,3 +201,12 @@
         $(element).parents('form').attr('action',actions[$(element).val()]);
     }
 </script>
+
+{{-- Bridge the shared create-user action to the existing, authorized legacy modal. --}}
+@if (request()->query('open') === 'create-user')
+    <script>
+        $(function () {
+            document.querySelector('.main-sidebar [data-target="#new-user"][data-toggle="modal"]')?.click();
+        });
+    </script>
+@endif
