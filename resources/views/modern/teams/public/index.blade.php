@@ -55,7 +55,7 @@
                         @if ($team->region)<p dir="auto" class="ui-muted tw:text-sm">منطقه: {{ $team->region }}</p>@endif
                         <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
                             <x-modern.ui.status :value="$team->membership_mode" :labels="['open'=>'عضویت آزاد','approval'=>'با تأیید مدیر','invite'=>'فقط دعوت']" :tones="['open'=>'success','approval'=>'warning']" />
-                            <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->public_id)" :aria-label="'مشاهده تیم '.$team->name">مشاهده تیم</x-modern.ui.button>
+                            <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->username)" :aria-label="'مشاهده تیم '.$team->name">مشاهده تیم</x-modern.ui.button>
                         </div>
                     </x-modern.ui.card>
                 @endforeach

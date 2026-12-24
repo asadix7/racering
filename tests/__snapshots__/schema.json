@@ -8370,6 +8370,76 @@
                 }
             }
         },
+        "team_usernames": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "username": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(30)"
+                }
+            },
+            "foreign_keys": {
+                "team_usernames_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "CASCADE",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_usernames_team_id_id_index": {
+                    "columns": [
+                        "team_id",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "team_usernames_username_unique": {
+                    "columns": [
+                        "username"
+                    ],
+                    "unique": true
+                }
+            }
+        },
         "teams": {
             "columns": {
                 "avatar_path": {
@@ -8476,6 +8546,13 @@
                     "extra": "",
                     "nullable": true,
                     "type": "timestamp"
+                },
+                "username": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(30)"
                 }
             },
             "foreign_keys": {
@@ -8541,6 +8618,12 @@
                 "teams_public_id_unique": {
                     "columns": [
                         "public_id"
+                    ],
+                    "unique": true
+                },
+                "teams_username_unique": {
+                    "columns": [
+                        "username"
                     ],
                     "unique": true
                 }

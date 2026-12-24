@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Team\TeamUsernameService;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -18,6 +19,7 @@ class Team extends Model
         'game_id',
         'owner_id',
         'name',
+        'username',
         'description',
         'tagline',
         'region',
@@ -38,9 +40,29 @@ class Team extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (self $team): void {
+            if ($team->username !== null) {
+                $team->username = app(TeamUsernameService::class)->validateCandidate($team->username);
+            }
+        });
+
+        static::created(function (self $team): void {
+            try {
+                app(TeamUsernameService::class)->registerCreated($team);
+            } catch (\Throwable $exception) {
+                // Direct model creation is not wrapped by TeamService. Remove the
+                // just-inserted row so a rejected username cannot leave an orphan.
+                Team::query()->whereKey($team->getKey())->delete();
+                throw $exception;
+            }
+        });
+
         static::updating(function (self $team): void {
             if ($team->isDirty(['game_id', 'public_id', 'creator_id'])) {
                 throw new LogicException('A team cannot change its game, creator or public identity.');
+            }
+            if ($team->isDirty('username')) {
+                throw new LogicException('A team username must be changed through TeamUsernameService.');
             }
         });
     }

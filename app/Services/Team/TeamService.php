@@ -13,7 +13,12 @@ use Illuminate\Validation\ValidationException;
 
 class TeamService
 {
-    public function __construct(private TeamSettings $settings, private TeamMembershipConditions $conditions, private TeamRosterLocks $rosterLocks)
+    public function __construct(
+        private TeamSettings $settings,
+        private TeamMembershipConditions $conditions,
+        private TeamRosterLocks $rosterLocks,
+        private TeamUsernameService $usernames,
+    )
     {
     }
 
@@ -106,6 +111,10 @@ class TeamService
             throw new AuthorizationException();
         }
         $data = $this->validate($attributes, true);
+        if (($data['username'] ?? null) !== null) {
+            // Fail early for an already reserved name; acceptance rechecks atomically.
+            $this->usernames->validateCandidate($data['username'], null, true);
+        }
 
         return DB::transaction(function () use ($owner, $member, $game, $data): int {
             $context = $this->settings->lockGameAndSettings($game);
@@ -198,9 +207,22 @@ class TeamService
             $team = Team::query()->lockForUpdate()->findOrFail($team->getKey());
             Gate::forUser($actor)->authorize('update', $team);
 
-            $team->fill($this->validate($attributes, false));
+            $data = $this->validate($attributes, false);
+            $usernameProvided = array_key_exists('username', $data);
+            $username = $data['username'] ?? null;
+            unset($data['username']);
+
+            $changed = false;
+            $team->fill($data);
             if ($team->isDirty()) {
                 $team->save();
+                $changed = true;
+            }
+            if ($usernameProvided) {
+                $this->usernames->rename($team, $username);
+                $changed = true;
+            }
+            if ($changed) {
                 app(TeamRealtime::class)->teamChanged($team);
             }
 
@@ -210,7 +232,7 @@ class TeamService
 
     private function validate(array $attributes, bool $creating): array
     {
-        if (array_diff(array_keys($attributes), ['name', 'description', 'tagline', 'region', 'avatar_path'])) {
+        if (array_diff(array_keys($attributes), ['name', 'username', 'description', 'tagline', 'region', 'avatar_path'])) {
             throw ValidationException::withMessages(['team' => 'Unknown team attribute.']);
         }
 
@@ -224,13 +246,25 @@ class TeamService
                 $attributes[$field] = null;
             }
         }
+        if (array_key_exists('username', $attributes) && (is_string($attributes['username']) || $attributes['username'] === null)) {
+            $attributes['username'] = $this->usernames->normalize($attributes['username']);
+        }
 
-        return Validator::make($attributes, [
+        $validated = Validator::make($attributes, [
             'name' => [$creating ? 'required' : 'sometimes', 'required', 'string', 'max:255'],
+            'username' => $creating
+                ? ['nullable', 'string', 'max:'.TeamUsernameService::MAX_LENGTH]
+                : ['sometimes', 'required', 'string', 'max:'.TeamUsernameService::MAX_LENGTH],
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'tagline' => ['sometimes', 'nullable', 'string', 'max:255'],
             'region' => ['sometimes', 'nullable', 'string', 'max:120'],
             'avatar_path' => [$creating ? 'prohibited' : 'sometimes', 'nullable', 'string', 'max:255', 'regex:/\\Ateams\\/avatars\\/[A-Za-z0-9._-]+\\z/'],
         ])->validate();
+
+        if (array_key_exists('username', $validated) && $validated['username'] !== null) {
+            $this->usernames->validateCandidate($validated['username'], null, false);
+        }
+
+        return $validated;
     }
 }

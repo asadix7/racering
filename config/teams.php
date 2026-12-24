@@ -7,4 +7,19 @@ return [
     'transfer_sms_pattern' => env('TEAM_TRANSFER_SMS_PATTERN'),
     'ownership_owner_sms_pattern' => env('TEAM_OWNERSHIP_OWNER_SMS_PATTERN'),
     'ownership_recipient_sms_pattern' => env('TEAM_OWNERSHIP_RECIPIENT_SMS_PATTERN'),
+    // Public route words and common reserved labels that must never become team usernames.
+    'reserved_usernames' => [
+        'about', 'admin', 'api', 'assets', 'auth', 'blog', 'broadcasting', 'build', 'callback',
+        'captains', 'cart', 'cdn', 'checkout', 'competition', 'competitions', 'confirm-password',
+        'contact', 'content', 'create', 'dashboard', 'debugbar', 'edit', 'email', 'faq',
+        'favicon', 'forgot-password', 'ftp', 'game', 'games', 'grant', 'health', 'help',
+        'horizon', 'ignition', 'index', 'invite', 'join', 'kick', 'leave', 'livewire', 'login',
+        'logout', 'mail', 'match', 'matches', 'members', 'membership', 'new', 'news',
+        'notifications', 'oauth', 'ownership', 'password', 'payment', 'posts', 'privacy',
+        'private', 'profile', 'public', 'publish', 'pulse', 'register', 'remove', 'reset-password',
+        'resolve', 'robots', 'sanctum', 'search', 'settings', 'shop', 'show', 'sitemap',
+        'social', 'static', 'storage', 'store', 'support', 'team', 'teams', 'telescope',
+        'terms', 'tickets', 'tournament', 'tournaments', 'transactions', 'transfer', 'up',
+        'update', 'user', 'users', 'vendor', 'verify-email', 'wallet', 'www',
+    ],
 ];

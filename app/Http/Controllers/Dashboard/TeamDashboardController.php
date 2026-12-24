@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Dashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Team\TeamUsernameService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 
 class TeamDashboardController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(Request $request, TeamUsernameService $usernames): Response
     {
         abort_unless(config('teams.dashboard_enabled'), 404);
         $user = $request->user();
@@ -38,6 +39,7 @@ class TeamDashboardController extends Controller
                     ->orWhereHas('members', fn ($q) => $q->where('users.id', $user->id)))
                 ->with('game:id,name,faName,teams_enabled,publish')->firstOrFail();
             Gate::authorize('viewDashboard', $team);
+            $usernames->ensure($team);
             $members = DB::table('team_memberships')
                 ->join('users', 'users.id', '=', 'team_memberships.user_id')
                 ->where('team_memberships.team_id', $team->id)

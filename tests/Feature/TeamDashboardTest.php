@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Team\TeamService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Gate;
@@ -185,7 +186,7 @@ class TeamDashboardTest extends TestCase
         Storage::disk('public')->assertExists($team->avatar_path);
 
         config(['teams.public_enabled' => true]);
-        $this->get(route('teams.public.show', $team->public_id))->assertOk()
+        $this->get(route('teams.public.show', $team->username))->assertOk()
             ->assertSee('Team spirit')->assertSee('Tehran, Iran')
             ->assertSee('teams/avatars/', false);
         $this->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
@@ -511,14 +512,15 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.index'))->assertNotFound();
         config(['teams.public_enabled' => true]);
         $this->get(route('teams.public.index'))->assertOk()->assertSee('Public Alpha')->assertDontSee('Hidden Beta');
+        $this->get(route('teams.public.index'))->assertSee('href="'.route('teams.public.show', $active->username).'"', false);
         $this->get(route('teams.public.index', ['q' => 'Beta']))->assertOk()->assertDontSee('Public Alpha')->assertDontSee('Hidden Beta');
-        $this->get(route('teams.public.show', $active->public_id))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone);
-        $this->get(route('teams.public.show', $hidden->public_id))->assertNotFound();
+        $this->get(route('teams.public.show', $active->username))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone);
+        $this->get(route('teams.public.show', $hidden->username))->assertNotFound();
         $active->game()->update(['teams_enabled' => false]);
-        $this->get(route('teams.public.show', $active->public_id))->assertNotFound();
+        $this->get(route('teams.public.show', $active->username))->assertNotFound();
     }
 
-    public function test_dashboard_public_link_uses_ulid_and_opens_public_profile_for_guest_owner_and_member(): void
+    public function test_dashboard_public_link_uses_username_and_opens_public_profile_for_guest_owner_and_member(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
         $member = User::findOrFail(Seeded::MEMBER_ID);
@@ -526,9 +528,10 @@ class TeamDashboardTest extends TestCase
         $team->members()->attach($member->id, ['game_id' => $team->game_id]);
         config(['teams.public_enabled' => true]);
 
-        $publicUrl = route('teams.public.show', $team->public_id);
+        $publicUrl = route('teams.public.show', $team->username);
         $dashboardUrl = route('dashboard.teams.index', ['team' => $team->public_id]);
-        $this->assertSame('/teams/'.$team->public_id, parse_url($publicUrl, PHP_URL_PATH));
+        $this->assertSame('/teams/'.$team->username, parse_url($publicUrl, PHP_URL_PATH));
+        $this->assertNotSame('/teams/'.$team->public_id, parse_url($publicUrl, PHP_URL_PATH));
         $this->assertNotSame('/teams/'.$team->id, parse_url($publicUrl, PHP_URL_PATH));
 
         foreach ([$owner, $member] as $viewer) {
@@ -546,7 +549,7 @@ class TeamDashboardTest extends TestCase
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
         $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Unavailable public team']);
         $dashboardUrl = route('dashboard.teams.index', ['team' => $team->public_id]);
-        $publicUrl = route('teams.public.show', $team->public_id);
+        $publicUrl = route('teams.public.show', $team->username);
 
         config(['teams.public_enabled' => false]);
         $this->actingAs($owner)->get($dashboardUrl)->assertOk()
@@ -567,6 +570,166 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('href="'.$publicUrl.'"', false)
             ->assertSee('صفحه عمومی تیم در حال حاضر در دسترس نیست.');
         $this->get($publicUrl)->assertNotFound();
+    }
+
+    public function test_owner_can_create_and_rename_username_with_canonical_and_direct_301_redirects(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = \App\Models\Game::factory()->teamsEnabled()->create();
+        config(['teams.public_enabled' => true]);
+
+        $this->actingAs($owner)->post(route('dashboard.teams.store'), [
+            'game_id' => $game->id,
+            'name' => 'Public team',
+            'username' => '  Public_Team  ',
+        ])->assertRedirect();
+        $team = Team::query()->where('username', 'public_team')->firstOrFail();
+        $this->assertSame('public_team', $team->username);
+        $this->assertDatabaseHas('team_usernames', ['team_id' => $team->id, 'username' => 'public_team']);
+
+        $publicUrl = route('teams.public.show', 'public_team');
+        $this->get($publicUrl)->assertOk()
+            ->assertSee('Public team')
+            ->assertSee('<link rel="canonical" href="'.$publicUrl.'">', false);
+
+        $ulidUrl = route('teams.public.show', $team->public_id);
+        $this->get($ulidUrl)->assertStatus(301)->assertRedirect($publicUrl)
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertHeader('Pragma', 'no-cache')
+            ->assertHeader('Expires', '0');
+
+        $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => 'Public team',
+            'username' => 'renamed_team',
+        ])->assertRedirect(route('dashboard.teams.index', ['team' => $team->public_id]));
+        $team->refresh();
+        $this->assertSame('renamed_team', $team->username);
+        $renamedUrl = route('teams.public.show', 'renamed_team');
+        $this->get($publicUrl)->assertStatus(301)->assertRedirect($renamedUrl);
+        $this->get($ulidUrl)->assertStatus(301)->assertRedirect($renamedUrl);
+        $this->get($renamedUrl)->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$renamedUrl.'">', false);
+
+        $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => 'Public team',
+            'username' => 'final_team',
+        ])->assertRedirect();
+        $finalUrl = route('teams.public.show', 'final_team');
+        $this->get($publicUrl)->assertStatus(301)->assertRedirect($finalUrl);
+        $this->get($renamedUrl)->assertStatus(301)->assertRedirect($finalUrl);
+        $this->get($ulidUrl)->assertStatus(301)->assertRedirect($finalUrl);
+
+        $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), [
+            'name' => 'Public team',
+            'username' => 'public_team',
+        ])->assertRedirect();
+        $this->get($renamedUrl)->assertStatus(301)->assertRedirect($publicUrl);
+        $this->get($finalUrl)->assertStatus(301)->assertRedirect($publicUrl);
+        $this->get($ulidUrl)->assertStatus(301)->assertRedirect($publicUrl);
+        $this->get($publicUrl)->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$publicUrl.'">', false);
+        $this->assertDatabaseHas('team_usernames', ['team_id' => $team->id, 'username' => 'public_team']);
+        $this->assertDatabaseHas('team_usernames', ['team_id' => $team->id, 'username' => 'renamed_team']);
+        $this->assertDatabaseHas('team_usernames', ['team_id' => $team->id, 'username' => 'final_team']);
+
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->create(['username' => 'other_team']);
+        $this->actingAs($otherOwner)->patch(route('dashboard.teams.update', $other->public_id), [
+            'name' => $other->name,
+            'username' => 'renamed_team',
+        ])->assertSessionHasErrors('username');
+        $this->assertSame('other_team', $other->fresh()->username);
+    }
+
+    public function test_username_redirects_preserve_visibility_restrictions(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Visibility team', 'username' => 'visible_team']);
+        app(TeamService::class)->update($owner, $team, ['username' => 'hidden_team']);
+        $team->refresh();
+        config(['teams.public_enabled' => true]);
+
+        $current = route('teams.public.show', 'hidden_team');
+        $historical = route('teams.public.show', 'visible_team');
+        $ulid = route('teams.public.show', $team->public_id);
+        $this->get($current)->assertOk();
+        $this->get($historical)->assertStatus(301)->assertRedirect($current);
+        $this->get($ulid)->assertStatus(301)->assertRedirect($current);
+
+        $team->forceFill(['lifecycle_status' => 'suspended'])->save();
+        $this->get($current)->assertNotFound();
+        $this->get($historical)->assertNotFound();
+        $this->get($ulid)->assertNotFound();
+
+        $team->forceFill(['lifecycle_status' => 'active'])->save();
+        $team->game()->update(['publish' => 0]);
+        $this->get($current)->assertNotFound();
+        $this->get($historical)->assertNotFound();
+        $this->get($ulid)->assertNotFound();
+
+        $team->game()->update(['publish' => 1, 'teams_enabled' => false]);
+        $this->get($current)->assertNotFound();
+        $this->get($historical)->assertNotFound();
+        $this->get($ulid)->assertNotFound();
+
+        $team->game()->update(['teams_enabled' => true]);
+        config(['teams.public_enabled' => false]);
+        $this->get($current)->assertNotFound();
+        $this->get($historical)->assertNotFound();
+        $this->get($ulid)->assertNotFound();
+    }
+
+    public function test_legacy_team_without_username_redirects_ulid_to_generated_username(): void
+    {
+        $game = \App\Models\Game::factory()->teamsEnabled()->create();
+        $publicId = (string) Str::ulid();
+        $id = \Illuminate\Support\Facades\DB::table('teams')->insertGetId([
+            'public_id' => $publicId,
+            'game_id' => $game->id,
+            'owner_id' => Seeded::ORGANIZER_ID,
+            'creator_id' => Seeded::ORGANIZER_ID,
+            'name' => 'Legacy public team',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        config(['teams.public_enabled' => true]);
+
+        $response = $this->get(route('teams.public.show', $publicId));
+        $response->assertStatus(301);
+        $location = $response->headers->get('Location');
+        $username = basename((string) parse_url((string) $location, PHP_URL_PATH));
+        $this->assertMatchesRegularExpression('/\Ateam-[a-z0-9]{8}\z/', $username);
+        $this->assertDatabaseHas('teams', ['id' => $id, 'username' => $username]);
+        $this->assertDatabaseHas('team_usernames', ['team_id' => $id, 'username' => $username]);
+        $this->get($location)->assertOk()
+            ->assertSee('<link rel="canonical" href="'.$location.'">', false);
+    }
+
+    public function test_username_form_is_rendered_and_dashboard_rejects_duplicate_username(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = \App\Models\Game::factory()->teamsEnabled()->create();
+        $this->actingAs($owner)->get(route('dashboard.teams.create'))->assertOk()
+            ->assertSee('name="username"', false)
+            ->assertSee('نام کاربری عمومی تیم');
+
+        $this->actingAs($owner)->post(route('dashboard.teams.store'), [
+            'game_id' => $game->id,
+            'name' => 'Form team',
+            'username' => '',
+        ])->assertRedirect();
+        $team = Team::query()->where('name', 'Form team')->firstOrFail();
+        $this->assertMatchesRegularExpression('/\Ateam-[a-z0-9]{8}\z/', $team->username);
+        $this->actingAs($owner)->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
+            ->assertSee('value="'.$team->username.'"', false);
+
+        $otherGame = \App\Models\Game::factory()->teamsEnabled()->create();
+        $this->actingAs($owner)->from(route('dashboard.teams.create'))->post(route('dashboard.teams.store'), [
+            'game_id' => $otherGame->id,
+            'name' => 'Duplicate form team',
+            'username' => $team->username,
+        ])->assertRedirect(route('dashboard.teams.create'))->assertSessionHasErrors('username');
+        $this->assertDatabaseMissing('teams', ['name' => 'Duplicate form team']);
     }
 
     public function test_public_directory_accepts_empty_filters_and_rejects_invalid_values(): void
@@ -616,7 +779,7 @@ class TeamDashboardTest extends TestCase
         $team = Team::factory()->for($owner, 'owner')->create(['membership_mode' => 'approval']);
         $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
         config(['teams.public_enabled' => true]);
-        $url = route('teams.public.show', $team->public_id);
+        $url = route('teams.public.show', $team->username);
         $this->get($url)->assertOk()->assertSee('ورود برای عضویت');
         \Illuminate\Support\Facades\DB::table('team_membership_requests')->insert([
             'team_id' => $team->id, 'user_id' => $member->id, 'actor_id' => $member->id,
@@ -642,14 +805,14 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 1])->assertRedirect();
         $this->actingAs($member)->post(route('dashboard.teams.content.publish'), $payload + ['body' => '<script>Team history</script>'])->assertRedirect();
         $id = \Illuminate\Support\Facades\DB::table('team_posts')->where('team_id', $team->id)->value('id');
-        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertSee('Team history')->assertDontSee('<script>Team history</script>', false);
+        $this->get(route('teams.public.show', $team->username))->assertOk()->assertSee('Team history')->assertDontSee('<script>Team history</script>', false);
         $this->postJson(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertForbidden();
         $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 0])->assertRedirect();
         $this->actingAs($member)->postJson(route('dashboard.teams.content.publish'), $payload + ['body' => 'Denied again'])->assertForbidden();
         app(\App\Services\Team\TeamMembershipDeparture::class)->leave($member, $team);
-        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertSee('Team history');
+        $this->get(route('teams.public.show', $team->username))->assertOk()->assertSee('Team history');
         $this->actingAs($owner)->post(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertRedirect();
-        $this->get(route('teams.public.show', $team->public_id))->assertOk()->assertDontSee('Team history');
+        $this->get(route('teams.public.show', $team->username))->assertOk()->assertDontSee('Team history');
         $this->assertDatabaseHas('team_posts', ['id' => $id, 'author_id' => $member->id, 'removed_by' => $owner->id]);
     }
 
