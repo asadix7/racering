@@ -98,6 +98,7 @@ class PublicTeamController extends Controller
 
         // Only the signed-in visitor's own unexpired request; never expose other requests.
         $membershipState = null;
+        $membershipKind = null;
         $visitor = $request->user();
         if ($visitor instanceof User && config('teams.dashboard_enabled') && Gate::forUser($visitor)->allows('accessDashboard', Team::class)) {
             if (Gate::forUser($visitor)->allows('viewDashboard', $team)) {
@@ -106,13 +107,14 @@ class PublicTeamController extends Controller
                 $pending = DB::table('team_membership_requests')->where('team_id', $team->id)
                     ->where('user_id', $visitor->id)->whereIn('status', ['pending', 'transfer_ready'])
                     ->where('expires_at', '>', now())->orderByDesc('id')->first(['kind', 'status']);
+                $membershipKind = $pending?->kind;
                 $membershipState = $pending
                     ? ($pending->status === 'transfer_ready' ? 'transfer_ready' : ($pending->kind === 'invite' ? 'invited' : 'pending'))
                     : 'eligible';
             }
         }
 
-        return response()->view('modern.teams.public.show', compact('team', 'members', 'owner', 'posts', 'membershipState'))
+        return response()->view('modern.teams.public.show', compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind'))
             ->header('Cache-Control', 'private, no-store');
     }
 
