@@ -5,7 +5,7 @@
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :messages="$errors->all()" />
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
-        <x-modern.navigation.section-links :items="array_merge($manageableTeams->isNotEmpty() ? [['id'=>'incoming-requests','label'=>'درخواست‌های دریافتی']] : [], [['id'=>'join','label'=>'عضویت'], ['id'=>'offers','label'=>'پیشنهادها'], ['id'=>'invitations','label'=>'دعوت‌ها']], $team ? [['id'=>'manage','label'=>'مدیریت تیم']] : [])" />
+        <x-modern.navigation.section-links :items="array_merge($manageableTeams->isNotEmpty() ? [['id'=>'incoming-requests','label'=>'درخواست‌های دریافتی']] : [], [['id'=>'join','label'=>'عضویت'], ['id'=>'my-requests','label'=>'درخواست‌های من'], ['id'=>'offers','label'=>'پیشنهادها'], ['id'=>'invitations','label'=>'دعوت‌ها']], $team ? [['id'=>'manage','label'=>'مدیریت تیم']] : [])" />
         @if ($manageableTeams->isNotEmpty())
             <x-modern.ui.card id="incoming-requests" class="tw:mb-4">
                 <x-modern.ui.section-heading title="درخواست‌های عضویت دریافتی">
@@ -52,19 +52,38 @@
             @else
                 <p class="ui-muted tw:mb-3">فهرست عمومی تیم‌ها در حال حاضر در دسترس نیست. اگر شناسه تیم را دارید، از روش جایگزین استفاده کنید.</p>
             @endif
-            <a href="{{ route('dashboard.teams.transfer.index') }}" class="tw:text-indigo-700">پیگیری انتقال عضویت پیامکی</a>
-            <details class="ui-details tw:my-3" @if ($errors->has('team')) open @endif>
-                <summary>ورود شناسه تیم (روش جایگزین)</summary>
-                <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:my-3 tw:grid tw:gap-2">
-                    @csrf
-                    <x-modern.forms.input name="team" id="join-team" label="شناسه ۲۶ کاراکتری تیم" required minlength="26" maxlength="26" dir="ltr" hint="اگر شناسه تیم را در اختیار دارید، آن را اینجا وارد کنید؛ در غیر این صورت از جستجوی تیم‌ها استفاده کنید." />
-                    <x-modern.ui.button type="submit" variant="secondary">عضویت با شناسه</x-modern.ui.button>
-                </form>
-            </details>
-            @foreach ($outgoing as $item)
-                <p>{{ $item->name }} — در انتظار تصمیم مدیر</p>
-            @endforeach
+            @if (!config('teams.public_enabled') || $errors->has('team'))
+                <details class="ui-details tw:my-3" @if ($errors->has('team')) open @endif>
+                    <summary>ورود شناسه تیم (روش جایگزین)</summary>
+                    <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:my-3 tw:grid tw:gap-2">
+                        @csrf
+                        <x-modern.forms.input name="team" id="join-team" label="شناسه تیم" required minlength="26" maxlength="26" dir="ltr" hint="شناسه تیم را از مالک تیم دریافت کنید." />
+                        <x-modern.ui.button type="submit" variant="secondary">عضویت با شناسه</x-modern.ui.button>
+                    </form>
+                </details>
+            @endif
+        </x-modern.ui.card>
+        <x-modern.ui.card id="my-requests" class="tw:mb-4">
+            <x-modern.ui.section-heading title="درخواست‌های من" description="وضعیت درخواست‌های عضویت ارسالی شما" />
+            @forelse ($outgoing as $item)
+                @php($status = in_array($item->status, ['pending', 'transfer_ready'], true) && \Illuminate\Support\Carbon::parse($item->expires_at)->lte(now()) ? 'expired' : $item->status)
+                <div class="tw:my-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+                    <div>
+                        <strong dir="auto">{{ $item->name }}</strong>
+                        <p class="ui-muted"><x-modern.ui.date-time :value="$item->created_at" /></p>
+                    </div>
+                    <x-modern.ui.status :value="$status" :labels="['pending'=>'در انتظار بررسی','accepted'=>'پذیرفته شده','rejected'=>'رد شده','expired'=>'منقضی شده','transfer_ready'=>'آماده تغییر تیم','cancelled'=>'لغو شده']" :tones="['pending'=>'warning','accepted'=>'success','transfer_ready'=>'info']" />
+                    @if ($status === 'transfer_ready')
+                        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.transfer.index', ['consent' => $item->id])">ادامه تغییر تیم</x-modern.ui.button>
+                    @endif
+                </div>
+            @empty
+                <x-modern.feedback.empty-state title="هنوز درخواست عضویتی ارسال نکرده‌اید." />
+            @endforelse
             {{ $outgoing->links('modern.teams.pagination') }}
+            @if ($hasPendingTransfer)
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.transfer.index')">پیگیری تغییر تیم در انتظار تأیید پیامکی</x-modern.ui.button>
+            @endif
         </x-modern.ui.card>
         <x-modern.ui.card id="offers" class="tw:mb-4">
             <x-modern.ui.section-heading title="پیشنهادهای ایجاد تیم" />
@@ -97,7 +116,7 @@
             @endforelse
             {{ $invitations->links('modern.teams.pagination') }}
             @foreach ($consents as $consent)
-                <p class="tw:mt-3 tw:text-sm">{{ $consent->name }} — رضایت ثبت شده.
+                <p class="tw:mt-3 tw:text-sm">{{ $consent->name }} — دعوت پذیرفته شده؛ تغییر تیم لازم است.
                     <a href="{{ route('dashboard.teams.transfer.index', ['consent' => $consent->id]) }}" class="tw:text-indigo-700">ادامه انتقال عضویت</a>
                 </p>
             @endforeach

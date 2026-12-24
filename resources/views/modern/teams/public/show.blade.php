@@ -25,12 +25,13 @@
                 <x-modern.feedback.alert tone="info" class="tw:my-3">
                     {{ ['pending'=>'درخواست عضویت شما در انتظار بررسی است.','invited'=>'دعوت عضویت برای شما وجود دارد.','transfer_ready'=>'برای تکمیل انتقال، تأیید پیامکی لازم است.'][$membershipState] }}
                 </x-modern.feedback.alert>
-                <x-modern.ui.button :href="route('dashboard.teams.membership.index')">پیگیری عضویت</x-modern.ui.button>
+                <x-modern.ui.button :href="route('dashboard.teams.membership.index').($membershipKind === 'invite' ? '#invitations' : '#my-requests')">مشاهده وضعیت درخواست</x-modern.ui.button>
             @elseif ($membershipState === 'eligible' && in_array($team->membership_mode, ['open','approval'], true))
                 <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:mt-3">
                     @csrf
                     <input type="hidden" name="team" value="{{ $team->public_id }}">
-                    <p class="ui-muted">{{ $team->membership_mode === 'open' ? 'عضویت پس از بررسی شرایط ثبت می‌شود؛ اگر عضو تیم دیگری در همین بازی باشید، فرایند انتقال لازم است.' : 'درخواست شما برای بررسی به مدیر تیم ارسال می‌شود.' }}</p>
+                    <input type="hidden" name="from_public" value="1">
+                    <p class="ui-muted">{{ $team->membership_mode === 'open' ? 'عضویت پس از بررسی شرایط ثبت می‌شود.' : 'درخواست شما برای بررسی به مدیر تیم ارسال می‌شود.' }}</p>
                     <x-modern.ui.button type="submit">{{ $team->membership_mode === 'open' ? 'عضویت در تیم' : 'ارسال درخواست عضویت' }}</x-modern.ui.button>
                 </form>
             @elseif ($membershipState === 'eligible')
