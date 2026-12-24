@@ -6,7 +6,7 @@
     @can('create', \App\Models\Team::class)
         <x-modern.ui.button :href="route('dashboard.teams.create')">ایجاد تیم</x-modern.ui.button>
     @endcan
-    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index')">دعوت‌ها و عضویت</x-modern.ui.button>
+    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index')">عضویت و دعوت‌نامه‌ها</x-modern.ui.button>
     <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.ownership.index')">پیگیری انتقال مالکیت</x-modern.ui.button>
     @if (config('teams.public_enabled'))
         <x-modern.ui.button variant="ghost" :href="route('teams.public.index')">جستجوی تیم‌ها</x-modern.ui.button>
@@ -52,7 +52,7 @@
             @can('update', $team)
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.edit', $team->public_id)">ویرایش تیم</x-modern.ui.button>
             @endcan
-            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', ['team' => $team->public_id])">مدیریت عضویت این تیم</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', ['team' => $team->public_id])">عضویت و اعضای تیم</x-modern.ui.button>
             @can('manageCaptains', $team)
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.captains.index', ['team' => $team->public_id])">مدیریت کاپیتان‌ها</x-modern.ui.button>
             @endcan
