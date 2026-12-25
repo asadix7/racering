@@ -28,6 +28,10 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         // Keep this fixture complete instead of masking the expected 404 as a 500.
         File::copyDirectory($this->originalPublic.'/assets/css/frontend', $this->temporaryPublic.'/assets/css/frontend');
         File::copyDirectory($this->originalPublic.'/assets/js/frontend', $this->temporaryPublic.'/assets/js/frontend');
+        // Authenticated 404 pages also render legacy notification/chat assets.
+        foreach (['web-push.js', 'chat-alerts.js'] as $asset) {
+            File::copy($this->originalPublic.'/assets/js/'.$asset, $this->temporaryPublic.'/assets/js/'.$asset);
+        }
         if (File::exists($this->originalPublic.'/mix-manifest.json')) {
             File::copy($this->originalPublic.'/mix-manifest.json', $this->temporaryPublic.'/mix-manifest.json');
         }
