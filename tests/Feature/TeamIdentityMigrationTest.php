@@ -43,7 +43,13 @@ class TeamIdentityMigrationTest extends TestCase
 
         $usernames = require database_path('migrations/2026_12_24_110000_add_team_usernames.php');
 
+        $wallet = require database_path('migrations/2026_12_25_210000_create_team_wallet_ledger.php');
+
         try {
+            $wallet->down();
+            $this->assertFalse(Schema::hasTable('team_wallet_entries'));
+            $this->assertFalse(Schema::hasTable('team_wallet_reservations'));
+            $this->assertFalse(Schema::hasTable('team_wallets'));
             $usernames->down();
             $this->assertFalse(Schema::hasTable('team_usernames'));
             $this->assertFalse(Schema::hasColumn('teams', 'username'));
@@ -80,6 +86,8 @@ class TeamIdentityMigrationTest extends TestCase
             $lifecycle->up();
             $content->up();
             $usernames->up();
+            $wallet->up();
+            $this->assertTrue(Schema::hasTable('team_wallet_entries'));
             $this->assertTrue(Schema::hasTable('team_posts'));
             $this->assertTrue(Schema::hasTable('team_usernames'));
             $this->assertTrue(Schema::hasColumn('teams', 'username'));
@@ -128,6 +136,9 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasTable('team_usernames') || !Schema::hasColumn('teams', 'username')) {
                 $usernames->up();
+            }
+            if (!Schema::hasTable('team_wallets')) {
+                $wallet->up();
             }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {

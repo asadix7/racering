@@ -5,13 +5,15 @@ namespace App\Services\Competition;
 use App\Models\Competition\Competition;
 use App\Models\User;
 use App\Notifications\Match\TeamMatchNotice;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Competition\Elimination\Matches;
+use App\Models\Competition\Grouping\GroupMatch;
+use App\Models\Competition\Leauge\LeagueMatch;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 final class TeamMatchNotifications
 {
-    public function recipients(Competition $competition, Model $match): array
+    public function recipients(Competition $competition, Matches|GroupMatch|LeagueMatch $match): array
     {
         if (!$competition->is_team || (int) $match->competition_id !== (int) $competition->id) {
             return [];
@@ -33,7 +35,7 @@ final class TeamMatchNotifications
         return array_values(array_unique(array_filter($ids)));
     }
 
-    public function send(Competition $competition, Model $match, string $kind): void
+    public function send(Competition $competition, Matches|GroupMatch|LeagueMatch $match, string $kind): void
     {
         if (!app()->environment('testing') || !$competition->is_team) {
             return;

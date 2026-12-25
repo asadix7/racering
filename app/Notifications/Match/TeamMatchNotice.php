@@ -3,12 +3,14 @@
 namespace App\Notifications\Match;
 
 use App\Models\Competition\Competition;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Competition\Elimination\Matches;
+use App\Models\Competition\Grouping\GroupMatch;
+use App\Models\Competition\Leauge\LeagueMatch;
 use Illuminate\Notifications\Notification;
 
 final class TeamMatchNotice extends Notification
 {
-    public function __construct(private Competition $competition, private Model $match, private string $kind)
+    public function __construct(private Competition $competition, private Matches|GroupMatch|LeagueMatch $match, private string $kind)
     {
     }
 

@@ -14,7 +14,6 @@ use App\Models\Competition\Leauge\LeagueWeek;
 use App\Models\Participant;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 /** Isolated, test-only result settlement. No personal ranking or wallet writes. */
 final class TeamMatchService
 {
-    public static function kind(Model $match): string
+    public static function kind(Matches|GroupMatch|LeagueMatch $match): string
     {
         return match (true) {
             $match instanceof Matches => 'elimination',
@@ -32,14 +31,14 @@ final class TeamMatchService
         };
     }
 
-    public function settle(User $actor, Model $match, int $hostScore, int $guestScore,
-        array $hostPlayers, array $guestPlayers): Model
+    public function settle(User $actor, Matches|GroupMatch|LeagueMatch $match, int $hostScore, int $guestScore,
+        array $hostPlayers, array $guestPlayers): Matches|GroupMatch|LeagueMatch
     {
         return $this->settleInternal($actor, $match, $hostScore, $guestScore, $hostPlayers, $guestPlayers, null);
     }
 
     /** Only the opposite side of a locked pending proposal can finalize it. */
-    public function acceptProposal(User $actor, Model $match, int $proposalId): Model
+    public function acceptProposal(User $actor, Matches|GroupMatch|LeagueMatch $match, int $proposalId): Matches|GroupMatch|LeagueMatch
     {
         if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
             throw new AuthorizationException();
@@ -54,8 +53,8 @@ final class TeamMatchService
             $payload['host_players'], $payload['guest_players'], $proposalId);
     }
 
-    private function settleInternal(User $actor, Model $match, int $hostScore, int $guestScore,
-        array $hostPlayers, array $guestPlayers, ?int $proposalId): Model
+    private function settleInternal(User $actor, Matches|GroupMatch|LeagueMatch $match, int $hostScore, int $guestScore,
+        array $hostPlayers, array $guestPlayers, ?int $proposalId): Matches|GroupMatch|LeagueMatch
     {
         if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
             throw new AuthorizationException();
@@ -66,10 +65,10 @@ final class TeamMatchService
             $this->fail('نتیجه بازی معتبر نیست.');
         }
 
-        return DB::transaction(function () use ($actor, $match, $kind, $hostScore, $guestScore, $hostPlayers, $guestPlayers, $proposalId): Model {
+        return DB::transaction(function () use ($actor, $match, $kind, $hostScore, $guestScore, $hostPlayers, $guestPlayers, $proposalId): Matches|GroupMatch|LeagueMatch {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $competition = Competition::query()->lockForUpdate()->findOrFail($match->competition_id);
-            $match = $match->newQuery()->lockForUpdate()->findOrFail($match->getKey());
+            $match = $match->newQuery()->lockForUpdate()->whereKey($match->getKey())->firstOrFail();
             $admin = $competition->competitionAdmins()->active()->where('user_id', $actor->id)->lockForUpdate()->first();
             if ($actor->inactive || $actor->isFullyBlocked()
                 || $actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
