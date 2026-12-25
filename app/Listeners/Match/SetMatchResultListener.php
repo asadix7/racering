@@ -21,6 +21,10 @@ class SetMatchResultListener
     {
         $match       = $event->match;
         $competition = $event->competition;
+        if ($competition->is_team) {
+            app(\App\Services\Competition\TeamMatchNotifications::class)->send($competition, $match, 'result');
+            return;
+        }
         $this->setCompetitionLogChanges($competition, $match);
         $this->sendNotification($competition, $match);
     }

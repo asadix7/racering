@@ -29,6 +29,11 @@ class SendNotificationAndSelCompetitionLogToParticipants
     public function handle(SetFinalTimeForMatchEvent $event)
     {
         $matchable       = $event->match;
+        $competition = $matchable->competition()->first();
+        if ($competition?->is_team) {
+            app(\App\Services\Competition\TeamMatchNotifications::class)->send($competition, $matchable, 'time');
+            return;
+        }
         $originalStartAt = $event->originalStartAt;
         $newStartAt      = $event->newStartAt;
         $this->matchTime = $matchable->start_at;

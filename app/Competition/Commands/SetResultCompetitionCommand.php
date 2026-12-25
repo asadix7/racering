@@ -49,6 +49,9 @@ class SetResultCompetitionCommand implements Command
     {
         $this->user        = Auth()->user();
         $this->competition = $competition;
+        if ($competition->is_team) {
+            throw new Exception('ثبت نتیجه تیمی از مسیر اختصاصی انجام می‌شود.');
+        }
 
 
         /** @var MatchModelTrait $match */
@@ -198,6 +201,9 @@ class SetResultCompetitionCommand implements Command
 
     public function invokeSetResult($competition, $match, $isEnd, $winner, $host_score, $guest_score)
     {
+        if ($competition->is_team || $match->competition()->where('is_team', 1)->exists()) {
+            throw new Exception('ثبت نتیجه تیمی از مسیر اختصاصی انجام می‌شود.');
+        }
         $this->canHaveTieResult($competition, $winner, $host_score, $guest_score);
 
         /** @var MatchModelTrait $match */

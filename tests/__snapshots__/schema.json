@@ -7465,6 +7465,84 @@
                 }
             }
         },
+        "team_match_appearances": {
+            "columns": {
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "match_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(36)"
+                },
+                "match_kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "player_ids": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "roster_revision_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_match_appearances_roster_revision_id_foreign": [
+                    {
+                        "column": "roster_revision_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_competition_roster_revisions.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_match_appearances_roster_revision_id_foreign": {
+                    "columns": [
+                        "roster_revision_id"
+                    ],
+                    "unique": false
+                },
+                "tma_match_roster_unique": {
+                    "columns": [
+                        "match_kind",
+                        "match_id",
+                        "roster_revision_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
         "team_membership_events": {
             "columns": {
                 "actor_id": {

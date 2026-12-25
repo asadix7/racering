@@ -135,8 +135,11 @@ trait MatchModelTrait
         if ($winner === 'tie') {
             return 'مساوی';
         }
-        $url = optional($this->participant)?->url() ?? '#';
+        $url = $winner->isTeam() ? e($winner->getPlayerProfileLink()) : (optional($this->participant)?->url() ?? '#');
         $displayName = Str::limit($winner->displayName(false), 20);
+        if ($winner->isTeam()) {
+            $displayName = e($displayName);
+        }
         return "<span class='d-block'>(<a class=\"winner-name\" href=\"{$url}\"> <i class=\"icon-crown\"></i> {$displayName} </a>)</span>";
     }
 
@@ -506,10 +509,16 @@ trait MatchModelTrait
 
     public function getHostName()
     {
+        if ($this->host?->isTeam()) {
+            return $this->host->displayName();
+        }
         return $this->host->user()->first("username")->username ?? '';
     }
     public function getGuestName()
     {
+        if ($this->guest?->isTeam()) {
+            return $this->guest->displayName();
+        }
         return $this->guest->user()->first("username")->username ?? '';
     }
 
