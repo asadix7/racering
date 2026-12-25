@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from '@playwright/test';
+import { chromium, expect } from '@playwright/test';
 
 const root = fileURLToPath(new URL('../../experiments/modern-ui/dist/', import.meta.url));
 const server = createServer(async (req, res) => {
@@ -49,50 +49,92 @@ try {
         const shell = document.createElement('div');
         shell.className = 'ui-admin-shell';
         shell.setAttribute('x-data', 'adminShell');
-        shell.setAttribute(':data-menu-open', 'menuOpen');
+        shell.setAttribute('data-menu-open', 'true');
+        shell.setAttribute(':data-menu-open', "menuOpen ? 'true' : 'false'");
         shell.innerHTML = `
             <header class="ui-admin-header">
                 <button class="ui-admin-icon-button" type="button" @click="toggleMenu()" :aria-expanded="menuOpen" aria-label="منوی مدیریت">☰</button>
                 <button class="ui-admin-icon-button" type="button" @click="toggleTheme()" :aria-pressed="theme === 'dark'" aria-label="تغییر تم">
-                    <svg x-show="theme === 'light'" data-icon="moon"></svg>
-                    <svg x-show="theme === 'dark'" data-icon="sun"></svg>
+                    <span x-show="theme === 'light'" data-icon="moon"><svg width="20" height="20"></svg></span>
+                    <span x-show="theme === 'dark'" data-icon="sun"><svg width="20" height="20"></svg></span>
                 </button>
             </header>
-            <div class="ui-admin-grid"><aside class="ui-admin-sidebar"><details class="ui-admin-menu" data-admin-menu open @toggle="syncMenu($event)"><summary class="ui-admin-menu-heading">منوی مدیریت</summary><nav>ناوبری</nav></details></aside><div class="ui-admin-content"><main class="ui-page" data-size="wide"><div class="ui-card">محتوا<table class="ui-table"><tbody><tr><td>۱</td></tr><tr><td>۲</td></tr></tbody></table></div></main></div></div>`;
+            <div class="ui-admin-grid"><aside class="ui-admin-sidebar"><div class="ui-admin-brand"><img alt="آتوریت" width="130" height="44"></div><div class="ui-admin-menu" data-admin-menu><nav><ul class="ui-admin-nav"><li data-active="true"><a class="ui-admin-nav-entry" href="#teams"><svg class="ui-admin-icon" width="20" height="20"></svg><span>مدیریت تیم‌ها</span></a></li><li><details class="ui-admin-submenu"><summary>کاربران</summary><a href="#users">فهرست کاربران</a></details></li></ul></nav></div></aside><div class="ui-admin-content"><main class="ui-page" data-size="wide"><div class="ui-card">محتوا<div class="ui-table-scroll"><table class="ui-table"><tbody><tr><td>۱</td></tr><tr><td>۲</td></tr></tbody></table></div></div></main></div></div>`;
         document.body.replaceChildren(shell);
     });
     const theme = page.getByRole('button', { name: 'تغییر تم' });
     const menuToggle = page.getByRole('button', { name: 'منوی مدیریت' });
     const sidebar = page.locator('.ui-admin-sidebar');
-    const menu = page.locator('[data-admin-menu]');
-    await page.waitForFunction(() => document.querySelector('[data-admin-menu]')?.open === false);
+    const shell = page.locator('.ui-admin-shell');
+    const content = page.locator('.ui-admin-content');
+    await expect(shell).toHaveAttribute('data-menu-open', 'false');
+    await expect(sidebar).toBeHidden();
+    await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
     await menuToggle.click();
-    await page.waitForFunction(() => document.querySelector('[data-admin-menu]')?.open === true);
-    assert.equal(await menuToggle.getAttribute('aria-expanded'), 'true');
-    assert.equal(await sidebar.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(35, 34, 57)');
-    assert.equal(await theme.textContent().then(value => value.trim()), '');
+    await expect(shell).toHaveAttribute('data-menu-open', 'true');
+    await expect(sidebar).toBeVisible();
+    await expect(menuToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(sidebar).toHaveCSS('background-color', 'rgb(35, 34, 57)');
+    await expect(sidebar).toHaveCSS('scrollbar-width', 'none');
+    await expect(sidebar.locator('.ui-admin-brand img')).toHaveCSS('filter', 'brightness(0) invert(1)');
+    await expect(theme).toHaveText('');
+    await expect(theme.locator('[data-icon="moon"]')).toBeVisible();
     await theme.click();
-    await page.waitForFunction(() => document.body.dataset.theme === 'dark');
-    assert.equal(await theme.getAttribute('aria-pressed'), 'true');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'dark');
+    await expect(theme).toHaveAttribute('aria-pressed', 'true');
+    await expect(theme.locator('[data-icon="sun"]')).toBeVisible();
+    await expect(theme.locator('[data-icon="moon"]')).toBeHidden();
     assert.equal(await page.evaluate(() => localStorage.getItem('atorit.modern-admin.theme')), 'dark');
-    assert.equal(await page.locator('[data-icon="sun"]').evaluate(node => getComputedStyle(node).display !== 'none'), true);
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.waitForFunction(() => document.querySelector('[data-admin-menu]')?.open === true);
-    assert.equal(await sidebar.evaluate(node => getComputedStyle(node).position), 'sticky');
-    const expandedWidth = await page.locator('.ui-admin-content').evaluate(node => node.clientWidth);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(shell).toHaveAttribute('data-menu-open', 'true');
+    await expect(sidebar).toHaveCSS('position', 'sticky');
+    const expandedWidth = await content.evaluate(node => node.clientWidth);
+    const sidebarWidth = await sidebar.evaluate(node => node.clientWidth);
     await menuToggle.click();
-    await sidebar.waitFor({ state: 'hidden' });
-    assert.ok(await page.locator('.ui-admin-content').evaluate(node => node.clientWidth) > expandedWidth);
+    await expect(shell).toHaveAttribute('data-menu-open', 'false');
+    await expect(sidebar).toBeHidden();
+    await expect(menuToggle).toHaveAttribute('aria-expanded', 'false');
+    assert.ok(await content.evaluate(node => node.clientWidth) >= expandedWidth + sidebarWidth - 2);
     await menuToggle.click();
-    await sidebar.waitFor({ state: 'visible' });
+    await expect(sidebar).toBeVisible();
+    await expect(shell).toHaveAttribute('data-menu-open', 'true');
+    assert.ok(Math.abs(await content.evaluate(node => node.clientWidth) - expandedWidth) <= 2);
     await theme.click();
-    await page.waitForFunction(() => document.body.dataset.theme === 'light');
-    assert.equal(await page.locator('.ui-page').evaluate(node => getComputedStyle(node).maxWidth), 'none');
-    assert.equal(await page.locator('.ui-table tbody tr:nth-child(2)').evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(245, 246, 251)');
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
+    await expect(theme.locator('[data-icon="moon"]')).toBeVisible();
+    await expect(page.locator('.ui-page')).toHaveCSS('max-width', 'none');
+    await expect(page.locator('.ui-table tbody tr:nth-child(2)')).toHaveCSS('background-color', 'rgb(245, 246, 251)');
+    const active = sidebar.locator('[data-active="true"] > .ui-admin-nav-entry');
+    await expect(active).toHaveCSS('background-color', 'rgb(233, 235, 245)');
+    assert.equal(await active.evaluate(node => getComputedStyle(node, '::before').content), '""');
+    await sidebar.locator('.ui-admin-submenu summary').click();
+    await expect(sidebar.locator('.ui-admin-submenu')).toHaveAttribute('open', '');
     await page.setViewportSize({ width: 320, height: 800 });
-    await page.waitForFunction(() => document.querySelector('[data-admin-menu]')?.open === false);
-    assert.equal(await menu.evaluate(node => node.open), false);
+    await expect(shell).toHaveAttribute('data-menu-open', 'false');
+    await expect(sidebar).toBeHidden();
+    await menuToggle.click();
+    await expect(sidebar).toBeVisible();
+    await menuToggle.click();
+    await expect(sidebar).toBeHidden();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+
+    // The shared layout is full-width outside admin too; compact forms remain constrained.
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => {
+        document.body.replaceChildren();
+        for (const size of ['default', 'wide', 'compact']) {
+            const main = document.createElement('main');
+            main.className = 'ui-page';
+            main.dataset.size = size;
+            main.textContent = size;
+            document.body.append(main);
+        }
+    });
+    for (const size of ['default', 'wide']) {
+        await expect(page.locator('.ui-page[data-size="'+size+'"]')).toHaveCSS('max-width', 'none');
+        assert.ok(await page.locator('.ui-page[data-size="'+size+'"]').evaluate(node => Math.abs(node.clientWidth - document.documentElement.clientWidth) <= 2));
+    }
+    await expect(page.locator('.ui-page[data-size="compact"]')).toHaveCSS('max-width', '640px');
     assert.deepEqual(errors, []);
     console.log('Modern RTL page, prefixed CSS, admin theme and responsive disclosure passed');
 } finally {
