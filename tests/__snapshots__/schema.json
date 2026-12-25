@@ -7131,6 +7131,174 @@
                 }
             }
         },
+        "team_competition_payments": {
+            "columns": {
+                "amount": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "debit_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "participant_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "char(36)"
+                },
+                "payer_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "refund_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "refund_percentage": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint unsigned"
+                },
+                "refunded_amount": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "settled_by": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "tcp_participant_fk": [
+                    {
+                        "column": "participant_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "participants.id"
+                    }
+                ],
+                "team_competition_payments_debit_id_foreign": [
+                    {
+                        "column": "debit_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ],
+                "team_competition_payments_payer_id_foreign": [
+                    {
+                        "column": "payer_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_competition_payments_refund_id_foreign": [
+                    {
+                        "column": "refund_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ],
+                "team_competition_payments_settled_by_foreign": [
+                    {
+                        "column": "settled_by",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_debit_id_unique": {
+                    "columns": [
+                        "debit_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_participant_id_unique": {
+                    "columns": [
+                        "participant_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_payer_id_foreign": {
+                    "columns": [
+                        "payer_id"
+                    ],
+                    "unique": false
+                },
+                "team_competition_payments_refund_id_unique": {
+                    "columns": [
+                        "refund_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_settled_by_foreign": {
+                    "columns": [
+                        "settled_by"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_competition_roster_revisions": {
             "columns": {
                 "actor_id": {

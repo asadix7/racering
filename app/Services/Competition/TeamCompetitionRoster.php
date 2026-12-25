@@ -91,7 +91,9 @@ final class TeamCompetitionRoster
                 || !$competition->isVisible() || $competition->is_fake
                 || !$competition->registration_deadline || !$competition->start_at
                 || $competition->end_at !== null
-                || !is_numeric($competition->entry_price) || (float) $competition->entry_price !== 0.0
+                || !is_numeric($competition->entry_price)
+                || ((float) $competition->entry_price !== 0.0 && !DB::table('team_competition_payments')
+                    ->where('participant_id', $participant->id)->where('status', 'held')->exists())
                 || $competition->totalPrizesAmount() > 0) {
                 $this->fail('مهلت ثبت یا تغییر ترکیب پایان یافته یا مسابقه معتبر نیست.');
             }

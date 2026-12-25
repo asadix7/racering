@@ -109,6 +109,37 @@ class TeamCompetitionRegistrationTest extends TestCase
         }
     }
 
+    public function test_paid_enrollment_and_withdrawal_use_original_payer_and_policy(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => 100000])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
+        $registration = app(TeamCompetitionRegistration::class);
+        $ids = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        foreach ([[20001, 50, $ids], [20000, 50, [$ids[0], $ids[0]]]] as [$amount, $percentage, $players]) {
+            try {
+                $registration->registerPaid($owner, $team, $competition, $players, [], $amount, $percentage);
+                $this->fail('Invalid payment accepted.');
+            } catch (ValidationException) {
+                $this->assertSame(100000, (int) $owner->fresh()->wallet);
+                $this->assertDatabaseCount('team_competition_payments', 0);
+                $this->assertSame(0, $competition->participants()->count());
+            }
+        }
+        $participant = $registration->registerPaid($owner, $team, $competition, $ids, [], 20000, 50);
+        $this->assertSame(80000, (int) $owner->fresh()->wallet);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $participant->id, 'payer_id' => $owner->id, 'amount' => 20000, 'refund_percentage' => 50, 'status' => 'held']);
+        $competition->forceFill(['team_refund_percentage' => 100])->saveQuietly();
+        $service = app(\App\Services\Competition\TeamCompetitionPayment::class);
+        $this->assertSame(10000, $service->withdraw($owner, $participant));
+        $this->assertSame(10000, $service->withdraw($owner, $participant));
+        $this->assertSame(90000, (int) $owner->fresh()->wallet);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $participant->id, 'refunded_amount' => 10000, 'status' => 'withdrawn']);
+        $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());
+        $this->assertSame(2, DB::table('wallet_transactions')->where('transactionable_id', $competition->id)
+            ->whereIn('description', ['استرداد ورودی مسابقه تیمی', 'پرداخت ورودی مسابقه تیمی'])->count());
+    }
+
     public function test_roster_history_and_stale_revision(): void
     {
         [$owner, $team, $competition] = $this->fixture();

@@ -41,6 +41,9 @@ class CancelCompetitionCommand implements Command
      */
     public function execute($competition)
     {
+        if ($competition->is_team || Competition::whereKey($competition->id)->where('is_team', 1)->exists()) {
+            throw new \LogicException('Team cancellation requires its dedicated settlement workflow.');
+        }
         $this->user = Auth()->user();
 
         if (!$competition->canCancelAction()) {
@@ -76,6 +79,9 @@ class CancelCompetitionCommand implements Command
 
     public function invokeCancelCompetition(Competition $competition, bool $calcPenalty)
     {
+        if ($competition->is_team || Competition::whereKey($competition->id)->where('is_team', 1)->exists()) {
+            return false;
+        }
         try {
             return DB::transaction(function () use ($competition, $calcPenalty) {
                 $this->refundParticipantsRegistration($competition);
