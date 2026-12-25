@@ -140,6 +140,79 @@ class TeamCompetitionRegistrationTest extends TestCase
             ->whereIn('description', ['استرداد ورودی مسابقه تیمی', 'پرداخت ورودی مسابقه تیمی'])->count());
     }
 
+    public function test_cancellation_refunds_remaining_amount_to_original_payer_once(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => 100000])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
+        $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner, $team, $competition,
+            array_slice(Seeded::PLAYER_IDS, 0, 2), [], 20000, 50);
+        app(\App\Services\Competition\TeamCompetitionPayment::class)->withdraw($owner, $participant);
+        $newOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $team->forceFill(['owner_id' => $newOwner->id])->saveQuietly();
+        $newWallet = $newOwner->wallet;
+        $organizer = User::findOrFail($competition->user_id);
+        $service = app(\App\Services\Competition\TeamCompetitionCancellation::class);
+        try {
+            $service->cancel($newOwner, $competition, 'لغو آزمایشی');
+            $this->fail('Unauthorized cancellation.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseCount('team_competition_cancellations', 0);
+        }
+        $result = $service->cancel($organizer, $competition, 'لغو آزمایشی');
+        $this->assertSame(['participants' => 1, 'refunded' => 10000], $result);
+        $this->assertSame($result, $service->cancel($organizer, $competition, 'لغو آزمایشی'));
+        $this->assertSame(100000, (int) $owner->fresh()->wallet);
+        $this->assertEquals($newWallet, $newOwner->fresh()->wallet);
+        $this->assertSame(5, (int) $competition->fresh()->status);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $participant->id,
+            'status' => 'canceled', 'refunded_amount' => 10000, 'cancellation_refunded_amount' => 10000]);
+        $this->assertDatabaseCount('team_competition_cancellations', 1);
+    }
+
+    public function test_cancellation_releases_only_this_competition_roster_and_refunds_full_entry(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => 100000])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 0])->saveQuietly();
+        $ids = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner, $team, $competition, $ids, [], 20000, 0);
+        app(\App\Services\Team\TeamRosterLocks::class)->acquire(User::findOrFail($ids[0]), $team, 'official:another-competition');
+        $organizer = User::findOrFail($competition->user_id);
+        $result = app(\App\Services\Competition\TeamCompetitionCancellation::class)->cancel($organizer, $competition, 'لغو آزمایشی');
+        $this->assertSame(20000, $result['refunded']);
+        $this->assertSame(100000, (int) $owner->fresh()->wallet);
+        $this->assertDatabaseHas('participants', ['id' => $participant->id, 'status' => 4]);
+        $this->assertSame(['official:another-competition'], DB::table('team_roster_locks')->whereNull('released_at')->pluck('roster_reference')->all());
+    }
+
+    public function test_corrupt_payment_origin_blocks_withdrawal_and_cancellation_atomically(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => 100000])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
+        $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner, $team, $competition,
+            array_slice(Seeded::PLAYER_IDS, 0, 2), [], 20000, 50);
+        DB::table('team_competition_payments')->where('participant_id', $participant->id)
+            ->update(['payer_id' => Seeded::VERIFIED_ID]);
+        $organizer = User::findOrFail($competition->user_id);
+        foreach ([
+            fn () => app(\App\Services\Competition\TeamCompetitionPayment::class)->withdraw($owner, $participant),
+            fn () => app(\App\Services\Competition\TeamCompetitionCancellation::class)->cancel($organizer, $competition, 'لغو آزمایشی'),
+        ] as $operation) {
+            try {
+                $operation();
+                $this->fail('Corrupt origin accepted.');
+            } catch (ValidationException) {
+                $this->assertSame(80000, (int) $owner->fresh()->wallet);
+                $this->assertSame(1, (int) $competition->fresh()->status);
+                $this->assertDatabaseCount('team_competition_cancellations', 0);
+                $this->assertSame(2, DB::table('team_roster_locks')->whereNull('released_at')->count());
+                $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $participant->id, 'status' => 'held', 'refunded_amount' => 0]);
+            }
+        }
+    }
+
     public function test_roster_history_and_stale_revision(): void
     {
         [$owner, $team, $competition] = $this->fixture();

@@ -7131,11 +7131,103 @@
                 }
             }
         },
+        "team_competition_cancellations": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "competition_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "reason": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "text"
+                }
+            },
+            "foreign_keys": {
+                "team_competition_cancellations_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_competition_cancellations_competition_id_foreign": [
+                    {
+                        "column": "competition_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "competitions.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "competition_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_cancellations_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_competition_payments": {
             "columns": {
                 "amount": {
                     "collation": null,
                     "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "canceled_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "canceled_by": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "cancellation_refund_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "cancellation_refunded_amount": {
+                    "collation": null,
+                    "default": "0",
                     "extra": "",
                     "nullable": false,
                     "type": "bigint unsigned"
@@ -7227,6 +7319,22 @@
                         "references": "participants.id"
                     }
                 ],
+                "team_competition_payments_canceled_by_foreign": [
+                    {
+                        "column": "canceled_by",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_competition_payments_cancellation_refund_id_foreign": [
+                    {
+                        "column": "cancellation_refund_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ],
                 "team_competition_payments_debit_id_foreign": [
                     {
                         "column": "debit_id",
@@ -7264,6 +7372,18 @@
                 "PRIMARY": {
                     "columns": [
                         "id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_canceled_by_foreign": {
+                    "columns": [
+                        "canceled_by"
+                    ],
+                    "unique": false
+                },
+                "team_competition_payments_cancellation_refund_id_unique": {
+                    "columns": [
+                        "cancellation_refund_id"
                     ],
                     "unique": true
                 },
