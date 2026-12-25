@@ -5,6 +5,7 @@ import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { runAsyncFoundationChecks } from './async-foundations-smoke.mjs';
+import { runTeamDirectoryChecks } from './team-directory-async-smoke.mjs';
 
 const root = fileURLToPath(new URL('../../experiments/modern-ui/dist/', import.meta.url));
 const server = createServer(async (req, res) => {
@@ -167,7 +168,8 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
     assert.deepEqual(errors, []);
     await runAsyncFoundationChecks(browser);
-    console.log('Modern RTL, admin and public layout isolation and responsive theme checks passed');
+    await runTeamDirectoryChecks(browser);
+    console.log('Modern RTL, admin and public layout isolation, async foundation and team directory checks passed');
 } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));

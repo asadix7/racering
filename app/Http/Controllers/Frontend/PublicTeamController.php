@@ -27,6 +27,20 @@ class PublicTeamController extends Controller
 
     public function index(Request $request, TeamUsernameService $usernames): Response
     {
+        $data = $this->directoryData($request, $usernames);
+        $isFragment = $request->header('X-Async-Fragment') === '1';
+        $view = $isFragment ? 'modern.teams.public.partials.results' : 'modern.teams.public.index';
+        $response = response()->view($view, $data)->header('Cache-Control', 'private, no-store');
+        if ($isFragment) {
+            $response->header('X-Async-Fragment', '1');
+        }
+
+        return $response;
+    }
+
+    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string} */
+    private function directoryData(Request $request, TeamUsernameService $usernames): array
+    {
         $query = $this->visible();
         $search = ($request->query('q') ?? '');
         $game = ($request->query('game') ?? '');
@@ -45,8 +59,7 @@ class PublicTeamController extends Controller
             ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'membership_mode'])->withQueryString();
         $usernames->ensureMany($teams->getCollection());
 
-        return response()->view('modern.teams.public.index', compact('teams', 'games', 'search', 'game'))
-            ->header('Cache-Control', 'private, no-store');
+        return compact('teams', 'games', 'search', 'game');
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse
