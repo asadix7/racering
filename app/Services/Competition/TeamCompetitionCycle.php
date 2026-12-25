@@ -25,6 +25,7 @@ final class TeamCompetitionCycle
         }
 
         return DB::transaction(function () use ($actor, $competition): array {
+            $game = app(TeamCompetitionObligations::class)->lockGame(\App\Models\Game::findOrFail($competition->game_id));
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
             $delegate = $competition->competitionAdmins()->active()->where('user_id', $actor->id)->lockForUpdate()->first();
@@ -34,7 +35,7 @@ final class TeamCompetitionCycle
                     && !$delegate?->has(CompetitionAdminPermission::START_END->value))) {
                 throw new AuthorizationException();
             }
-            if (!$competition->is_team || !$competition->isVisible() || $competition->is_fake
+            if ((int) $competition->game_id !== (int) $game->id || !$competition->is_team || !$competition->isVisible() || $competition->is_fake
                 || !in_array((int) $competition->status, [CompetitionStatus::IN_PROGRESS, CompetitionStatus::BREAK_TIME], true)
                 || $competition->end_at !== null || !$competition->registration_deadline
                 || \Illuminate\Support\Carbon::parse($competition->registration_deadline)->isFuture()
@@ -265,6 +266,7 @@ final class TeamCompetitionCycle
     private function finish(Competition $competition): array
     {
         $competition->forceFill(['status' => CompetitionStatus::FINISHED, 'end_at' => now()])->saveQuietly();
+        app(TeamCompetitionObligations::class)->releaseFreeFinished($competition);
         return ['status' => 'finished'];
     }
 

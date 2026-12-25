@@ -24,6 +24,7 @@ final class TeamCompetitionDraw
             throw new AuthorizationException();
         }
         DB::transaction(function () use ($actor, $competition): void {
+            $game = app(TeamCompetitionObligations::class)->lockGame(\App\Models\Game::findOrFail($competition->game_id));
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
             $delegate = $competition->competitionAdmins()->active()->where('user_id', $actor->id)->lockForUpdate()->first();
@@ -31,7 +32,7 @@ final class TeamCompetitionDraw
                 || ((int) $actor->id !== (int) $competition->user_id && !$delegate?->has(CompetitionAdminPermission::DRAW->value))) {
                 throw new AuthorizationException();
             }
-            if (!$competition->is_team || !$competition->isVisible() || $competition->is_fake
+            if ((int) $competition->game_id !== (int) $game->id || !$competition->is_team || !$competition->isVisible() || $competition->is_fake
                 || (int) $competition->status !== CompetitionStatus::SIGNING_UP || $competition->end_at
                 || !$competition->registration_deadline || Carbon::parse($competition->registration_deadline)->isFuture()
                 || !$competition->start_at || !Carbon::parse($competition->start_at)->isFuture()
@@ -65,6 +66,7 @@ final class TeamCompetitionDraw
                     || count(array_unique($ids)) !== count($ids) || array_intersect($seen, $ids)) {
                     $this->fail('ترکیب رسمی تیم‌ها معتبر نیست.');
                 }
+                app(TeamCompetitionObligations::class)->assertOfficial($participant, $roster);
                 $seen = array_merge($seen, $ids);
             }
 

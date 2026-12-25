@@ -47,7 +47,7 @@ final class TeamCompetitionRoster
         }
 
         return DB::transaction(function () use ($actor, $team, $competition, $participant, $starters, $reserves, $ids, $expectedRevision): int {
-            $game = Game::query()->lockForUpdate()->findOrFail($team->game_id);
+            $game = app(TeamCompetitionObligations::class)->lockGame(Game::findOrFail($team->game_id));
             $users = User::query()->whereIn('id', array_unique(array_merge($ids, [$actor->id])))
                 ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             $actor = $users->get($actor->id);
@@ -101,8 +101,10 @@ final class TeamCompetitionRoster
             }
             if ($latest && json_decode($latest->starters, true) === $starters
                 && json_decode($latest->reserves, true) === $reserves) {
+                app(TeamCompetitionObligations::class)->assertOfficial($participant, $latest);
                 return $revision;
             }
+            app(TeamCompetitionObligations::class)->replace($participant, $team, $revision + 1, $ids, $latest);
             DB::table('team_competition_roster_revisions')->insert([
                 'participant_id' => $participant->id, 'actor_id' => $actor->id,
                 'revision' => $revision + 1, 'starters' => json_encode($starters, JSON_THROW_ON_ERROR),

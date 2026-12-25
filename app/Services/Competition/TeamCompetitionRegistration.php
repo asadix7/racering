@@ -31,7 +31,7 @@ final class TeamCompetitionRegistration
 
         return DB::transaction(function () use ($actor, $team, $competition, $starters, $reserves): Participant {
             // Game -> actor -> team -> competition, consistent with team membership writes.
-            $game = Game::query()->lockForUpdate()->findOrFail($team->game_id);
+            $game = app(TeamCompetitionObligations::class)->lockGame(Game::findOrFail($team->game_id));
             // Lock all roster users in stable order before the team, also used by roster edits.
             $ids = array_merge([$actor->id], array_filter(array_merge($starters, $reserves), fn ($id) => is_int($id) || is_string($id)));
             $actor = User::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id')->get($actor->id);
