@@ -53,6 +53,10 @@ protected CompetitionService  $competitionService;
     public function execute($competition)
     {
         $this->user = Auth()->user();
+        if ($competition->is_team || Competition::query()->whereKey($competition->id)->where('is_team', 1)->exists()) {
+            app(\App\Services\Competition\TeamCompetitionCycle::class)->advance($this->user, $competition);
+            return ['ok' => true, 'msg' => 'نتایج تیمی با موفقیت ثبت شد'];
+        }
 
         if (!$competition->canMakeNewStep()) {
             if ($competition->isLeague()) {

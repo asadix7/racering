@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 final class TeamMatchProposals
 {
-    /** Result representation uses the existing explicit competition delegation; no new default rights. */
+    /** Match result authority is explicit and independent of registration. */
     public function mayRepresent(User $actor, Competition $competition, Participant $side): bool
     {
         if (!$side->isTeam() || (int) $side->competition_id !== (int) $competition->id
@@ -28,7 +28,7 @@ final class TeamMatchProposals
         }
         $team = Team::query()->lockForUpdate()->find($side->participant_id);
         return $team && (int) $team->game_id === (int) $competition->game_id
-            && Gate::forUser($actor)->allows('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
+            && Gate::forUser($actor)->allows('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMatchResults]);
     }
 
     public function authorizeSide(User $actor, Competition $competition, Participant $side): void

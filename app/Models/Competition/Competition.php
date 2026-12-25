@@ -1387,6 +1387,9 @@ class Competition extends Model {
 
     public function endAction()
     {
+        if ($this->is_team || static::query()->whereKey($this->id)->where('is_team', 1)->exists()) {
+            return false;
+        }
         // An elimination tournament must not be finalized merely because a
         // non-final step happens to have one winner (for example after a bye).
         // Finalization creates placements, medals and wallet transactions, so

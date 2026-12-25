@@ -8,6 +8,7 @@ enum TeamCaptainPermission: string
     case PublishContent = 'publish_content';
     case ManageContent = 'manage_content';
     case RegisterCompetition = 'register_competition';
+    case ManageMatchResults = 'manage_match_results';
 
     /** Financial delegation is intentionally outside this phase. */
     public static function defaults(): array
