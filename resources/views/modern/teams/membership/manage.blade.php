@@ -36,7 +36,7 @@
                         </label>
                     @endforeach
                     @if ($levelsUnavailable)
-                        <p role="alert" class="tw:col-span-full tw:text-sm tw:text-red-700">تنظیمات سطح در دسترس نیست؛ فقط حذف محدودیت سطح یا اصلاح تنظیمات سیستم امکان‌پذیر است.</p>
+                        <p role="alert" class="tw:col-span-full tw:text-sm ui-error">تنظیمات سطح در دسترس نیست؛ فقط حذف محدودیت سطح یا اصلاح تنظیمات سیستم امکان‌پذیر است.</p>
                     @endif
                     <label class="tw:text-sm">کشور
                         <select name="conditions[country_id]" class="ui-control">

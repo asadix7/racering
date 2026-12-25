@@ -6,7 +6,7 @@
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
         <x-modern.feedback.form-notices :messages="$errors->all()" />
         @if ($canPublish)
-            <form method="POST" action="{{ route('dashboard.teams.content.publish') }}" class="tw:my-4 tw:grid tw:gap-3 tw:rounded-xl tw:bg-white tw:p-4">
+            <form method="POST" action="{{ route('dashboard.teams.content.publish') }}" class="ui-card ui-team-form">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.textarea name="body" label="متن قابل نمایش عمومی" :value="old('body')" :error="$errors->first('body')" required maxlength="5000" rows="5" dir="auto" hint="این متن در صفحه عمومی تیم قابل مشاهده خواهد بود." />
@@ -17,7 +17,7 @@
             <x-modern.ui.card class="tw:my-4">
                 <h2 class="tw:font-bold">مجوز انتشار اعضای عادی</h2>
                 @foreach ($members as $member)
-                    <form method="POST" action="{{ route('dashboard.teams.content.grant') }}" class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-t tw:py-2">
+                    <form method="POST" action="{{ route('dashboard.teams.content.grant') }}" class="ui-team-row">
                         @csrf
                         <input type="hidden" name="team" value="{{ $team->public_id }}">
                         <input type="hidden" name="member_id" value="{{ $member->user_id }}">
@@ -32,7 +32,7 @@
         <x-modern.ui.card>
             <h2 class="tw:font-bold">محتوای منتشرشده</h2>
             @forelse ($posts as $post)
-                <article class="tw:border-t tw:py-3">
+                <article class="ui-team-entry">
                     <p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
                     <time class="ui-muted" dir="ltr">{{ $post->created_at }}</time>
                     @if ($canManage)
