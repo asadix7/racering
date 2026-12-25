@@ -67,6 +67,14 @@ class Team extends Model
         });
     }
 
+    /** Legacy tournament image contract; team media uses the public disk. */
+    public function avatar(?string $size = null): string
+    {
+        return $this->avatar_path
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar_path)
+            : asset('assets/img/default.jpg');
+    }
+
     public function displayName(bool $showVipIcon = false): string
     {
         return $this->name;

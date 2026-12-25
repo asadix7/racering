@@ -7601,6 +7601,13 @@
                     "nullable": true,
                     "type": "text"
                 },
+                "resolved_by": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
                 "responder_id": {
                     "collation": null,
                     "default": null,
@@ -7627,6 +7634,14 @@
                 "team_match_result_proposals_actor_id_foreign": [
                     {
                         "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_match_result_proposals_resolved_by_foreign": [
+                    {
+                        "column": "resolved_by",
                         "on_delete": "RESTRICT",
                         "on_update": "NO ACTION",
                         "references": "users.id"
@@ -7659,6 +7674,12 @@
                 "team_match_result_proposals_actor_id_foreign": {
                     "columns": [
                         "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_match_result_proposals_resolved_by_foreign": {
+                    "columns": [
+                        "resolved_by"
                     ],
                     "unique": false
                 },

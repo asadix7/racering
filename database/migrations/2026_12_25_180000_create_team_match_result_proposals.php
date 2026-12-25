@@ -15,6 +15,7 @@ return new class extends Migration {
             $table->foreign('proposer_participant_id', 'tmrp_proposer_fk')->references('id')->on('participants')->restrictOnDelete();
             $table->foreignId('actor_id')->constrained('users')->restrictOnDelete();
             $table->foreignId('responder_id')->nullable()->constrained('users')->restrictOnDelete();
+            $table->foreignId('resolved_by')->nullable()->constrained('users')->restrictOnDelete();
             $table->json('payload');
             $table->string('status', 16);
             $table->text('reason')->nullable();

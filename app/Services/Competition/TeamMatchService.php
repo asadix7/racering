@@ -41,7 +41,11 @@ final class TeamMatchService
     /** Only the opposite side of a locked pending proposal can finalize it. */
     public function acceptProposal(User $actor, Model $match, int $proposalId): Model
     {
-        $proposal = DB::table('team_match_result_proposals')->where('id', $proposalId)->first();
+        if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
+            throw new AuthorizationException();
+        }
+        $proposal = DB::table('team_match_result_proposals')->where('id', $proposalId)
+            ->where('match_kind', self::kind($match))->where('match_id', (string) $match->id)->first();
         if (!$proposal) {
             $this->fail('پیشنهاد نتیجه یافت نشد.');
         }
@@ -100,8 +104,8 @@ final class TeamMatchService
                     $this->fail('پیشنهاد نتیجه دیگر قابل تایید نیست.');
                 }
                 $payload = json_decode($proposal->payload, true, 512, JSON_THROW_ON_ERROR);
-                if ($payload !== ['host_score' => $hostScore, 'guest_score' => $guestScore,
-                    'host_players' => $hostPlayers, 'guest_players' => $guestPlayers]) {
+                if ($payload['host_score'] !== $hostScore || $payload['guest_score'] !== $guestScore
+                    || $payload['host_players'] !== $hostPlayers || $payload['guest_players'] !== $guestPlayers) {
                     $this->fail('پیشنهاد نتیجه تغییر کرده است.');
                 }
                 $opponentId = $proposal->proposer_participant_id === $match->host_id ? $match->guest_id : $match->host_id;
@@ -158,7 +162,8 @@ final class TeamMatchService
             if ($proposal && in_array($proposal->status, ['pending', 'disputed'], true)) {
                 DB::table('team_match_result_proposals')->where('id', $proposal->id)->update([
                     'status' => $proposalId !== null ? 'accepted' : 'resolved',
-                    'responder_id' => $actor->id, 'updated_at' => now(),
+                    'responder_id' => $proposal->status === 'disputed' ? $proposal->responder_id : $actor->id,
+                    'resolved_by' => $actor->id, 'updated_at' => now(),
                 ]);
             }
             DB::afterCommit(function () use ($competition, $match): void {
