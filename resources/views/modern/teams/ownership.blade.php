@@ -18,7 +18,7 @@
                         @csrf
                         <input type="hidden" name="team" value="{{ $team->public_id }}">
                         <label>مالک پیشنهادی
-                            <select name="recipient_id" required class="ui-control">
+                            <select name="recipient_id" required class="ui-control" aria-describedby="ownership-recipient-hint">
                                 <option value="">انتخاب عضو</option>
                                 @foreach ($members as $member)
                                     <option value="{{ $member->id }}" @selected((string) (is_scalar(old('recipient_id')) ? old('recipient_id') : '') === (string) $member->id)>{{ $member->username }}</option>
@@ -29,6 +29,7 @@
                         <x-modern.ui.button type="submit" variant="primary">ارسال کد به هر دو طرف</x-modern.ui.button>
                     </form>
                 @endif
+                <p id="ownership-recipient-hint" class="ui-muted tw:mt-3">فقط اعضای فعلی تیم که حساب کاربری فعال و شماره تلفن تأییدشده دارند، واجد شرایط اولیه دریافت مالکیت هستند.</p>
             </x-modern.ui.card>
         @endif
         <x-modern.ui.card>
