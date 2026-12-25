@@ -124,7 +124,10 @@ const deploymentAssets = new Set([
     'uploads/assets/enamad.jpg',
     'uploads/assets/saman.webp',
 ]);
-const badgeView = 'resources/views/frontend/layouts/footer.blade.php';
+const badgeViews = new Set([
+    'resources/views/frontend/layouts/footer.blade.php',
+    'resources/views/components/modern/public/footer.blade.php',
+]);
 
 function missingReferences(manifest) {
     const missing = new Map();
@@ -134,7 +137,7 @@ function missingReferences(manifest) {
         for (const [, helper, , raw] of text.matchAll(/(?<![\w>:])(asset|mix)\(\s*(['"])([^'"$]+?)\2\s*\)/g)) {
             const target = raw.split(/[?#]/)[0].replace(/^\/+/, '');
             if (!/\.[A-Za-z0-9]{2,5}$/.test(target) || /^(https?:|storage\/)/.test(target)) continue;
-            if (helper === 'asset' && relativeResource(file) === badgeView && deploymentAssets.has(target)) continue;
+            if (helper === 'asset' && badgeViews.has(relativeResource(file)) && deploymentAssets.has(target)) continue;
             const found = fs.existsSync(path.join(root, 'public', target))
                 || target in scripts || target in styles
                 || (helper === 'mix' && '/' + target in manifest);
