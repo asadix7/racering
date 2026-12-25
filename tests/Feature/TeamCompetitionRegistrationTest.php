@@ -138,6 +138,51 @@ class TeamCompetitionRegistrationTest extends TestCase
         }
     }
 
+    public function test_team_match_result_preserves_personal_ranks_and_records_actual_players(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        foreach (array_slice($ids, 2, 2) as $id) {
+            $team->members()->detach($id);
+            $other->members()->attach($id, ['game_id' => $team->game_id]);
+        }
+        $registration = app(TeamCompetitionRegistration::class);
+        $host = $registration->register($owner, $team, $competition, array_slice($ids, 0, 2));
+        $guest = $registration->register($otherOwner, $other, $competition, array_slice($ids, 2, 2));
+        $competition->forceFill(['status' => 3, 'start_at' => now()->subHour(), 'registration_deadline' => now()->subDay()])->saveQuietly();
+        $match = \App\Models\Competition\Elimination\Matches::create([
+            'competition_id' => $competition->id, 'host_id' => $host->id, 'guest_id' => $guest->id,
+            'step' => 1, 'start_at' => now()->subMinute(), 'status' => 3,
+        ]);
+        $organizer = User::findOrFail($competition->user_id);
+        $ranks = User::whereIn('id', $ids)->pluck('rank', 'id')->all();
+        $service = app(\App\Services\Competition\TeamMatchService::class);
+        try {
+            $service->settle($owner, $match, 2, 1, array_slice($ids, 0, 2), array_slice($ids, 2, 2));
+            $this->fail('Team owner cannot settle a competition result.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseCount('team_match_appearances', 0);
+        }
+        try {
+            $service->settle($organizer, $match, 2, 1, array_slice($ids, 0, 2), [$ids[0], $ids[3]]);
+            $this->fail('Cross-team player accepted.');
+        } catch (ValidationException) {
+            $this->assertDatabaseCount('team_match_appearances', 0);
+            $this->assertNull($match->fresh()->end_at);
+        }
+        $result = $service->settle($organizer, $match, 2, 1, array_slice($ids, 0, 2), array_slice($ids, 2, 2));
+        $this->assertSame($host->id, $result->winner);
+        $this->assertNotNull($result->end_at);
+        $this->assertDatabaseCount('team_match_appearances', 2);
+        $this->assertSame($ranks, User::whereIn('id', $ids)->pluck('rank', 'id')->all());
+        $this->assertEqualsCanonicalizing(array_merge($ids, [$owner->id, $otherOwner->id]),
+            app(\App\Services\Competition\TeamMatchNotifications::class)->recipients($competition, $result));
+        $this->expectException(ValidationException::class);
+        $service->settle($organizer, $match, 2, 1, array_slice($ids, 0, 2), array_slice($ids, 2, 2));
+    }
+
     public function test_legacy_registration_rejects_team_even_with_stale_competition_instance(): void
     {
         [$owner, $team, $competition] = $this->fixture();
