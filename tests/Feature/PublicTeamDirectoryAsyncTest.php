@@ -24,6 +24,12 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->originalPublic = public_path();
         $this->temporaryPublic = sys_get_temp_dir().'/atorit-public-directory-'.Str::uuid();
         File::ensureDirectoryExists($this->temporaryPublic.'/build-modern');
+        // 404 responses use the legacy error view, which hashes its three CSS sources.
+        // Keep this fixture complete instead of masking the expected 404 as a 500.
+        File::copyDirectory($this->originalPublic.'/assets/css/frontend', $this->temporaryPublic.'/assets/css/frontend');
+        if (File::exists($this->originalPublic.'/mix-manifest.json')) {
+            File::copy($this->originalPublic.'/mix-manifest.json', $this->temporaryPublic.'/mix-manifest.json');
+        }
         app()->usePublicPath($this->temporaryPublic);
         File::put($this->temporaryPublic.'/build-modern/manifest.json', json_encode([
             'src/app.js' => ['file' => 'assets/app-test.js', 'src' => 'src/app.js', 'isEntry' => true, 'css' => ['assets/app-test.css']],
