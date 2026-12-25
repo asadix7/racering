@@ -11,7 +11,7 @@
     }
 @endphp
 <x-modern.layout :title="$title" :theme="$theme">
-    <div class="ui-admin-shell" x-data="adminShell" :data-menu-open="menuOpen">
+    <div class="ui-admin-shell" x-data="adminShell" data-menu-open="true" :data-menu-open="menuOpen ? 'true' : 'false'">
         <a class="ui-admin-skip" href="#admin-content">رفتن به محتوای اصلی</a>
         <x-modern.admin.header :actor="$actor" :items="$items" />
         <div class="ui-admin-grid">
