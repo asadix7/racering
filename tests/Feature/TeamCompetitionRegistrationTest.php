@@ -208,7 +208,7 @@ class TeamCompetitionRegistrationTest extends TestCase
         $id = $proposals->propose($owner, $match, $host, 2, 1, $a, $b);
         $captain = User::findOrFail($ids[0]);
         DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $captain->id)->update([
-            'captain_priority' => 1, 'captain_permissions' => json_encode([TeamCaptainPermission::RegisterCompetition->value]),
+            'captain_priority' => 1, 'captain_permissions' => json_encode([TeamCaptainPermission::ManageMatchResults->value]),
         ]);
         foreach ([$owner, $captain] as $actor) {
             try {
