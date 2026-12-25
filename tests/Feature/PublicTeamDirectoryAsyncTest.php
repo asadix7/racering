@@ -74,7 +74,10 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertHeader('X-Async-Fragment', '1')
             ->assertSee($team->name)
             ->assertSee('ui-section-heading', false)
-            ->assertSee('ui-public-team-card', false);
+            ->assertSee('ui-public-team-card', false)
+            ->assertSee('ui-public-team-name', false)
+            ->assertSee('ui-public-team-actions', false)
+            ->assertSee($team->username);
         $this->assertMatchesRegularExpression('/^text\/html\b/i', (string) $fragment->headers->get('Content-Type'));
         $this->assertStringContainsString('private', (string) $fragment->headers->get('Cache-Control'));
         $this->assertStringContainsString('no-store', (string) $fragment->headers->get('Cache-Control'));
@@ -201,9 +204,19 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $team->members()->attach($member->id, ['game_id' => $team->game_id]);
         $url = route('teams.public.show', $team->username);
 
-        $this->get($url)->assertOk()->assertSee('x-data="teamProfile"', false)
+        $profile = $this->get($url)->assertOk()->assertSee('x-data="teamProfile"', false)
             ->assertSee('data-team-panel="members"', false)
-            ->assertSee('data-team-panel="posts"', false);
+            ->assertSee('data-team-panel="posts"', false)
+            ->assertSee('ui-public-team-name', false)
+            ->assertSee('ui-public-profile-toolbar', false)
+            ->assertSee('ui-public-profile-membership', false)
+            ->assertSee($team->username);
+        $this->assertSame(1, preg_match_all('/<h1(?:\\s|>)/i', $profile->getContent()));
+        $this->get($url.'?section=header', ['X-Async-Fragment' => '1'])
+            ->assertOk()->assertHeader('X-Async-Fragment', '1')
+            ->assertSee('<h1 dir="auto">Async profile team</h1>', false)
+            ->assertSee('ui-public-team-name', false)
+            ->assertDontSee('ui-public-profile-toolbar', false);
         foreach (['posts' => 'محتوای تیم', 'members' => 'اعضای فعلی'] as $section => $label) {
             $response = $this->get($url.'?section='.$section, ['X-Async-Fragment' => '1'])
                 ->assertOk()->assertHeader('X-Async-Fragment', '1')
