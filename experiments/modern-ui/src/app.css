@@ -60,9 +60,9 @@
     outline: 3px solid var(--ui-focus);
     outline-offset: 3px;
 }
-.modern-shell .ui-page { margin-inline: auto; width: 100%; padding: 1rem; max-width: 64rem; }
+.modern-shell .ui-page { margin-inline: auto; width: 100%; min-width: 0; padding: 1rem; max-width: none; }
 .modern-shell .ui-page[data-size="compact"] { max-width: 40rem; }
-.modern-shell .ui-page[data-size="wide"] { max-width: 76rem; }
+
 .modern-shell .ui-page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block: 1rem 1.5rem; }
 .modern-shell .ui-page-header h1 { font-size: clamp(1.25rem, 3vw, 1.75rem); line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
 .modern-shell .ui-muted { color: var(--ui-muted); font-size: .875rem; }
@@ -93,7 +93,7 @@
 .modern-shell .ui-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-block-start: 1rem; }
 .modern-shell .ui-pagination [aria-disabled="true"] { color: var(--ui-muted); padding: .625rem 1rem; }
 @media (min-width: 640px) {
-    .modern-shell .ui-page { padding: 2rem; }
+    .modern-shell .ui-page { padding: 1.5rem; }
     .modern-shell .ui-card { padding: 1.5rem; }
 }
 
