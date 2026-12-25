@@ -72,6 +72,7 @@ final class RouteParams
         }
 
         $values = [
+            '/dashboard/teams/match-operations/{kind}/{id}' => ['kind' => 'elimination', 'id' => Seeded::MATCH_ELIMINATION_UUID],
             '/admin/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/admin/teams/{publicId}/lifecycle' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],

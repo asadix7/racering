@@ -1,0 +1,3 @@
+# Full CI reconciliation
+
+Run 51828266016: backend and PHPStan successful; Surface 10 failures. Keep unpublished team settings out of legacy serialized competition payloads, register test-only match operations in feature map and route parameter fixtures, add deterministic database-only team notification contract, reconcile Team morph alias, config key names (not secrets), and Composer versions from committed lockfile. Route matrix actual results must be reviewed on the next run; no guessed status/query counts or report-only page snapshots accepted. No financial or individual match behavior changed.

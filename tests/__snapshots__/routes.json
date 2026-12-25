@@ -657,6 +657,26 @@
             "uri": "dashboard/teams/membership/creation-resolve"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMatchController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.match-operations.show",
+            "uri": "dashboard/teams/match-operations/{kind}/{id}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamMatchController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.match-operations.update",
+            "uri": "dashboard/teams/match-operations/{kind}/{id}"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@index",
             "method": "GET",
             "middleware": [
