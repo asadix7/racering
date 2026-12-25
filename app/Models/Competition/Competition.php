@@ -84,6 +84,9 @@ class Competition extends Model {
     public const ELIMINATION_SINGLE = 'single';
     public const ELIMINATION_DOUBLE = 'double';
 
+    // Team draft settings are internal until the dedicated team enrollment contract is published.
+    protected $hidden = ['team_starter_count', 'team_reserve_count', 'team_refund_percentage'];
+
     protected $table = 'competitions';
     public const EXCERPT_LENGTH = 150;
     public $timestamps = true;

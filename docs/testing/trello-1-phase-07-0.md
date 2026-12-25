@@ -1,0 +1,7 @@
+# 07.0 — team financial foundation
+
+Internal test-only accounting primitive. Existing users.wallet is unsigned bigint and legacy wallet transaction amount is decimal(15,2); gateway IDPay explicitly converts toman to rial by multiplying by ten for currency T. New team amounts are whole tomans, integer-only, capped at 999999999999999 to avoid overflow. No implicit rounding, conversion or changes to legacy payments.
+
+Three tables: team_wallets (available/reserved), append-only team_wallet_entries (actor, source account, operation key, amount, balance deltas and post-state), team_wallet_reservations (one named hold, full capture or release). Transactions serialize on the team and wallet, immutable historical origins reference actual user/team IDs, same operation key with same payload replays the original entry; conflicts fail. Reservation cannot be captured/released twice. Rollback refuses financial history loss.
+
+This is not a payment system yet. Credit is a trusted internal accounting operation, not evidence that a personal wallet was debited or a gateway settled. No HTTP routes, public write permissions, real money, external gateway, withdrawal, financial clearance or direct team payment is activated. Phase 07.1 must connect verified funding/refund events, unique business references and authorization to the ledger. Q10/Q20 remains unresolved before direct team-funded entry. Phase 07.2 will add delegated withdrawal authority, KYC, fee cycles and dissolution. Full CI and financial concurrency tests required before release.

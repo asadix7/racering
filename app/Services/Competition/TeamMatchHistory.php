@@ -3,13 +3,15 @@
 namespace App\Services\Competition;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Competition\Elimination\Matches;
+use App\Models\Competition\Grouping\GroupMatch;
+use App\Models\Competition\Leauge\LeagueMatch;
 use Illuminate\Support\Facades\DB;
 
 final class TeamMatchHistory
 {
     /** No current-membership lookup: the saved roster revision is the historical source. */
-    public function appearances(Model $match): array
+    public function appearances(Matches|GroupMatch|LeagueMatch $match): array
     {
         if (!app()->environment('testing') || !$match->competition?->is_team || !$match->end_at) {
             return [];

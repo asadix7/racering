@@ -7,6 +7,19 @@ use App\Models\Traits\MatchModelTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property int $competition_id
+ * @property string|null $host_id
+ * @property string|null $guest_id
+ * @property string|int|null $host_score
+ * @property string|int|null $guest_score
+ * @property string|null $start_at
+ * @property string|null $end_at
+ * @property-read Participant|null $host
+ * @property-read Participant|null $guest
+ * @property-read \App\Models\Competition\Competition|null $competition
+ */
 class GroupMatch extends Model
 {
     use HasFactory;

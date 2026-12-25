@@ -11,7 +11,9 @@ use App\Models\Participant;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Auth\Access\AuthorizationException;
-use Illuminate\Database\Eloquent\Model;
+use App\Models\Competition\Elimination\Matches;
+use App\Models\Competition\Grouping\GroupMatch;
+use App\Models\Competition\Leauge\LeagueMatch;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +42,7 @@ final class TeamMatchProposals
         }
     }
 
-    public function propose(User $actor, Model $match, Participant $side, int $hostScore, int $guestScore,
+    public function propose(User $actor, Matches|GroupMatch|LeagueMatch $match, Participant $side, int $hostScore, int $guestScore,
         array $hostPlayers, array $guestPlayers): int
     {
         $kind = TeamMatchService::kind($match);
@@ -49,7 +51,7 @@ final class TeamMatchProposals
             $this->fail('نتیجه معتبر نیست.');
         }
 
-        return $this->withMatch($actor, $match, function (User $actor, Competition $competition, Model $match) use ($side, $kind, $hostScore, $guestScore, $hostPlayers, $guestPlayers): int {
+        return $this->withMatch($actor, $match, function (User $actor, Competition $competition, Matches|GroupMatch|LeagueMatch $match) use ($side, $kind, $hostScore, $guestScore, $hostPlayers, $guestPlayers): int {
             if (!in_array($side->id, [$match->host_id, $match->guest_id], true)) {
                 throw new AuthorizationException();
             }
@@ -90,13 +92,13 @@ final class TeamMatchProposals
         });
     }
 
-    public function reject(User $actor, Model $match, int $proposalId, string $reason): void
+    public function reject(User $actor, Matches|GroupMatch|LeagueMatch $match, int $proposalId, string $reason): void
     {
         $reason = trim($reason);
         if ($reason === '' || mb_strlen($reason) > 2000) {
             $this->fail('دلیل اعتراض الزامی است.');
         }
-        $this->withMatch($actor, $match, function (User $actor, Competition $competition, Model $match) use ($proposalId, $reason): void {
+        $this->withMatch($actor, $match, function (User $actor, Competition $competition, Matches|GroupMatch|LeagueMatch $match) use ($proposalId, $reason): void {
             $proposal = DB::table('team_match_result_proposals')->where('id', $proposalId)
                 ->where('match_kind', TeamMatchService::kind($match))->where('match_id', (string) $match->id)
                 ->lockForUpdate()->first();
@@ -116,7 +118,7 @@ final class TeamMatchProposals
         });
     }
 
-    private function withMatch(User $actor, Model $match, callable $action): mixed
+    private function withMatch(User $actor, Matches|GroupMatch|LeagueMatch $match, callable $action): mixed
     {
         if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
             throw new AuthorizationException();
@@ -124,7 +126,7 @@ final class TeamMatchProposals
         return DB::transaction(function () use ($actor, $match, $action) {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $competition = Competition::query()->lockForUpdate()->findOrFail($match->competition_id);
-            $match = $match->newQuery()->lockForUpdate()->findOrFail($match->getKey());
+            $match = $match->newQuery()->lockForUpdate()->whereKey($match->getKey())->firstOrFail();
             if (!$competition->is_team || !$competition->isVisible() || $competition->is_fake
                 || (int) $match->competition_id !== (int) $competition->id
                 || (int) $competition->status !== CompetitionStatus::IN_PROGRESS || $competition->end_at !== null

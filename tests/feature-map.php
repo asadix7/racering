@@ -116,6 +116,8 @@ return [
         'GET /dashboard/teams/transfer' => ['DASH-01'],
         'POST /dashboard/teams/transfer/issue' => ['DASH-01'],
         'POST /dashboard/teams/transfer/confirm' => ['DASH-01'],
+        'GET /dashboard/teams/match-operations/{kind}/{id}' => ['DASH-01', 'MAT-03'],
+        'POST /dashboard/teams/match-operations/{kind}/{id}' => ['DASH-01', 'MAT-03'],
         'GET /dashboard/teams/captains' => ['DASH-01'],
         'POST /dashboard/teams/captains' => ['DASH-01'],
         'POST /dashboard/teams/membership/configure' => ['DASH-01'],

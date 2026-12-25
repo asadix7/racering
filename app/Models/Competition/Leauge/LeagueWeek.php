@@ -24,7 +24,8 @@ class LeagueWeek extends Model
     }
 
 
-    public function league_matches()
+    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<LeagueMatch, $this> */
+    public function league_matches(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return  $this->hasMany(LeagueMatch::class, "league_weeks_id");
     }

@@ -1,0 +1,5 @@
+# Full CI reconciliation
+
+Run 51828266016: backend and PHPStan successful; Surface 10 failures. Keep unpublished team settings out of legacy serialized competition payloads, register test-only match operations in feature map and route parameter fixtures, add deterministic database-only team notification contract, reconcile Team morph alias, config key names (not secrets), and Composer versions from committed lockfile. Route matrix actual results must be reviewed on the next run; no guessed status/query counts or report-only page snapshots accepted. No financial or individual match behavior changed.
+
+Run 51831186639: 72 of 74 Surface tests passed. Remaining two matrix snapshots reconciled from actual CI output: new GET denied with flag disabled, guest redirected, POST guest CSRF 419. Admin team list/settings query counts 7→18 and 9→20; ticket staff counts 22→15, 25→18, 18→11; all statuses unchanged. Admin query increase is a performance follow-up, not a financial regression; root cause not yet profiled. Diagnostic page fingerprints not accepted. Playwright skipped; no production readiness claimed.

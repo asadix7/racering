@@ -17,6 +17,7 @@ use Korridor\LaravelHasManyMerged\HasManyMergedRelation;
 
 /**
  * @property User $user
+ * @property-read Team|null $team
  */
 class Participant extends Model
 {

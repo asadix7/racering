@@ -14,6 +14,7 @@
         "Order": "App\\Models\\Order",
         "Page": "App\\Models\\Page",
         "Rule": "App\\Models\\Rule",
+        "Team": "App\\Models\\Team",
         "Ticket": "App\\Models\\Ticket",
         "Tweet": "App\\Models\\Tweet",
         "Unregistered": "App\\Models\\Unregistered",

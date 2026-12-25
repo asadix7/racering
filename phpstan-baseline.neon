@@ -163,12 +163,6 @@ parameters:
 			path: app/Competition/Commands/NewStepCompetitionCommand.php
 
 		-
-			message: '#^Relation ''league_matches'' is not found in App\\Models\\Competition\\Leauge\\LeagueWeek model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Competition/Commands/NewStepCompetitionCommand.php
-
-		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$request$#'
 			identifier: parameter.notFound
 			count: 1
@@ -179,12 +173,6 @@ parameters:
 			identifier: varTag.variableNotFound
 			count: 1
 			path: app/Competition/Commands/RestrictCompetitionCommand.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$leagueWeeks\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Competition/Commands/SetResultCompetitionCommand.php
 
 		-
 			message: '#^Access to property \$end_at on an unknown class App\\Models\\Traits\\MatchModelTrait\.$#'
@@ -340,12 +328,6 @@ parameters:
 			message: '#^PHPDoc tag @var for variable \$match has invalid type App\\Models\\Traits\\MatchModelTrait\.$#'
 			identifier: varTag.trait
 			count: 3
-			path: app/Competition/Commands/SetResultCompetitionCommand.php
-
-		-
-			message: '#^Relation ''league_matches'' is not found in App\\Models\\Competition\\Leauge\\LeagueWeek model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
 			path: app/Competition/Commands/SetResultCompetitionCommand.php
 
 		-
@@ -1909,18 +1891,6 @@ parameters:
 			path: app/Models/Competition/Elimination/Matches.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$guest\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Competition/Elimination/Matches.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$host\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Competition/Elimination/Matches.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Competition\\Elimination\\Matches\:\:\$league_weeks_id\.$#'
 			identifier: property.notFound
 			count: 2
@@ -1970,18 +1940,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$competitionGroup\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Competition/Grouping/GroupMatch.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$guest\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Competition/Grouping/GroupMatch.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Grouping\\GroupMatch\:\:\$host\.$#'
 			identifier: property.notFound
 			count: 3
 			path: app/Models/Competition/Grouping/GroupMatch.php
@@ -2053,25 +2011,7 @@ parameters:
 			path: app/Models/Competition/Leauge/LeagueMatch.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$guest\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Competition/Leauge/LeagueMatch.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$host\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Competition/Leauge/LeagueMatch.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$is_third_place\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Competition/Leauge/LeagueMatch.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$leagueWeeks\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Models/Competition/Leauge/LeagueMatch.php
@@ -2899,12 +2839,6 @@ parameters:
 			path: app/Services/Match/MatchDeadlineService.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Competition\\Leauge\\LeagueMatch\:\:\$leagueWeeks\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Services/Match/MatchResponseService.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\MatchResultProposal\:\:\$user\.$#'
 			identifier: property.notFound
 			count: 2
@@ -3062,12 +2996,6 @@ parameters:
 
 		-
 			message: '#^Relation ''competitionAdmins'' is not found in App\\Models\\Competition\\Competition model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Services/Match/MatchResponseService.php
-
-		-
-			message: '#^Relation ''league_matches'' is not found in App\\Models\\Competition\\Leauge\\LeagueWeek model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Services/Match/MatchResponseService.php

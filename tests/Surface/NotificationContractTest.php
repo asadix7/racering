@@ -63,6 +63,7 @@ class NotificationContractTest extends TestCase
         'Match\MatchTimeSet'                                      => ['MAT-02', 'NOT-02'],
         'Match\SetMatchStartTimeByOwnerNotification'              => ['MAT-02'],
         'Match\SetResultCompetitionNotification'                  => ['MAT-03', 'NOT-02'],
+        'Match\TeamMatchNotice' => ['MAT-03', 'NOT-01'],
         'NewAnnouncement'                                         => ['ADM-10'],
         'NewTweetProfile'                                         => ['COM-02'],
         'NewTweetProfileFlowers'                                  => ['COM-02', 'COM-04'],
@@ -340,6 +341,18 @@ class NotificationContractTest extends TestCase
         $at = '2026-02-03 18:30:00';
         $name = 'App\\Notifications\\' . $class;
 
+        if ($class === 'Match\\TeamMatchNotice') {
+            $competition = (new Competition())->forceFill(['id' => 999, 'title' => 'مسابقه تیمی آزمایشی', 'is_team' => 1]);
+            $match = (new Matches())->forceFill(['id' => '00000000-0000-4000-8000-000000000a99',
+                'host_score' => 2, 'guest_score' => 1, 'start_at' => '2026-02-03 18:30:00']);
+            foreach (['host' => 'تیم میزبان', 'guest' => 'تیم مهمان'] as $side => $title) {
+                $team = (new \App\Models\Team())->forceFill(['name' => $title]);
+                $participant = (new \App\Models\Participant())->forceFill(['quota' => 1, 'participant_type' => 'Team']);
+                $participant->setRelation('participant', $team);
+                $match->setRelation($side, $participant);
+            }
+        }
+
         $arguments = match ($class) {
             'Admin\Identify', 'Admin\IdentifyRequestAcceptedNotification', 'Payments', 'SendToAll' => [],
             'Admin\Notice' => ['عنوان اعلان', 'متن اعلان', 'object'],
@@ -354,6 +367,7 @@ class NotificationContractTest extends TestCase
             'Match\MatchTimeSet' => [$competition, $at, $match],
             'Match\SetMatchStartTimeByOwnerNotification' => [$competition, $match, new Collection()],
             'Match\SetResultCompetitionNotification' => [$competition, $match],
+            'Match\TeamMatchNotice' => [$competition, $match, 'result'],
             'NewAnnouncement' => ['عنوان', 'متن'],
             'NewTweetProfile', 'NewTweetProfileFlowers' => [$tweet, $organizer, $member],
             'TweetReply' => [$tweet, $tweet, $member],
