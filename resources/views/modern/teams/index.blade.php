@@ -1,4 +1,4 @@
-<x-modern.layout title="تیم‌های من" :realtime="true">
+<x-modern.team-panel.layout title="تیم‌های من" :realtime="true">
     <x-modern.layouts.page>
         <x-modern.layouts.page-header title="تیم‌های من" description="پنل کاربری آتوریت">
             <x-modern.ui.button variant="secondary" :href="route('dashboard')">بازگشت به داشبورد</x-modern.ui.button>
@@ -14,4 +14,4 @@
             </div>
         </div>
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.team-panel.layout>

@@ -1,4 +1,4 @@
-<x-modern.layout title="انتقال عضویت">
+<x-modern.team-panel.layout title="انتقال عضویت">
     <x-modern.layouts.page size="compact">
         <x-modern.layouts.page-header title="انتقال عضویت تیم" description="انتقال امن با تأیید پیامکی">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index')">بازگشت به عضویت</x-modern.ui.button>
@@ -41,4 +41,4 @@
             <x-modern.ui.card><x-modern.feedback.empty-state title="انتقال فعالی ندارید." description="برای شروع دوباره از دعوت یا شناسه تیم مقصد استفاده کنید." /></x-modern.ui.card>
         @endif
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.team-panel.layout>
