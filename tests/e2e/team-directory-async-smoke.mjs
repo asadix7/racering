@@ -199,6 +199,14 @@ async function createDirectoryPage(browser, base, path = '/teams') {
             /* Superseded or destroyed pages abort their in-flight requests. */
         }
     });
+    // Dedicated navigation response: a card link must leave the AJAX directory and load a full page.
+    await page.route('**/teams/fragment-*', async route => {
+        await route.fulfill({
+            status: 200,
+            contentType: 'text/html; charset=utf-8',
+            body: '<!doctype html><html><body><h1 id="team-detail-page">صفحه تیم</h1></body></html>',
+        });
+    });
     await page.goto(base + '/');
     await mountDirectory(page, base, path);
 
@@ -504,8 +512,11 @@ export async function runTeamDirectoryChecks(browser) {
             await page.locator('[data-clear-directory]').waitFor({ state: 'hidden' });
             assert.equal(await page.locator('input[name="q"]').evaluate(element => document.activeElement === element), true);
             assert.equal(requests.length, 2);
-            await page.locator('[data-fragment-result] a[href^="/teams/fragment-"]').first().click();
-            await page.locator('#team-detail-page').waitFor();
+            await Promise.all([
+                page.waitForURL('**/teams/fragment-1-one'),
+                page.locator('[data-fragment-result] a[href^="/teams/fragment-"]').first().click(),
+            ]);
+            await page.locator('#team-detail-page').waitFor({ timeout: 5000 });
             assert.equal(new URL(page.url()).pathname, '/teams/fragment-1-one');
             assert.deepEqual(errors, []);
             assert.deepEqual(session.routeErrors, []);
