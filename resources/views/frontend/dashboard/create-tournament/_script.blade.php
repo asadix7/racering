@@ -49,13 +49,27 @@
             $form.find('[data-ct-prev-icon]').prop('hidden', isReview);
             $form.find('[data-ct-edit-icon]').prop('hidden', !isReview);
             $form.find('[data-ct-prev-label]').text(isReview ? 'ویرایش' : 'مرحله قبل');
-            $form.find('[data-ct-next-label]').text(isReview ? 'تایید و انتشار' : 'ادامه');
+            $form.find('[data-ct-next-label]').text(isReview ? (isTeamDraft() ? 'ذخیره پیش‌نویس' : 'تایید و انتشار') : 'ادامه');
             $form.find('[data-ct-next-icon]').attr('src', isReview ? icons.rocket : icons.next);
 
             if (isReview) buildSummary();
             if (step === last - 1) initMap();
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
+
+        function isTeamDraft() {
+            return $form.find('[name=is_team]').val() === '1';
+        }
+
+        function syncTeamSettings() {
+            const team = isTeamDraft();
+            $form.find('[data-ct-team-settings] input').prop('disabled', !team);
+            const enabled = $form.find('#ct-game option:selected').attr('data-teams-enabled') === '1';
+            $form.find('[name=is_team] option[value=1]').prop('disabled', !enabled && !team);
+        }
+
+        $form.on('change', '[name=is_team], #ct-game', syncTeamSettings);
+        syncTeamSettings();
 
         function validateStep(step) {
             let valid = true;
@@ -91,6 +105,10 @@
 
         $form.on('click', '[data-ct-next]', function () {
             if (current === last) {
+                if (isTeamDraft()) {
+                    submit(false);
+                    return;
+                }
                 if (!$form.find('input[name=Acceptrules]').is(':checked')) {
                     toast('error', 'لطفاً قوانین را مطالعه کرده و بپذیرید.');
                     return;
@@ -536,7 +554,7 @@
 
         const errorFields = $form.data('error-fields') || [];
         const locationFields = ['address', 'province', 'city', 'latitude', 'longitude', 'is_presence', 'have_restrictions', 'restric_province', 'restric_city', 'min_age', 'max_age', 'ranking_from', 'ranking_to', 'gender'];
-        const settingsFields = ['game_id', 'entry_price', 'start_at', 'registration_deadline', 'platforms'];
+        const settingsFields = ['game_id', 'entry_price', 'start_at', 'registration_deadline', 'platforms', 'is_team', 'team_starter_count', 'team_reserve_count', 'team_refund_percentage'];
         const infoFields = ['title', 'slug', 'description', 'rules', 'capacity', 'count_of_group', 'count_of_each_group_members', 'count_of_each_group_goNext', 'elimination_mode'];
         function stepForFields(fields) {
             const hasError = (list) => fields.some((field) => list.includes(field.split('.')[0]));

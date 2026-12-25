@@ -236,7 +236,7 @@ protected Options $options;
         if (!allow_to_create_tournaments()) {
             return redirect()->route('dashboard.settings')->with(['success' => " تکمیل پروفایل و احراز هویت برای شرکت در مسابقات، برگزاری مسابقات و دریافت جوایز الزامیست "]);
         }
-        $games     = Game::where('publish', '1')->get(['id', 'name', 'faName']);
+        $games     = Game::where('publish', '1')->get(['id', 'name', 'faName', 'teams_enabled']);
         $provinces = $this->getUserProvinces();
 
 
@@ -289,6 +289,10 @@ protected Options $options;
             'description'           => $competition->content,
             'rules'                 => $competition->rules(),
             'game_id'               => $competition->game_id,
+            'is_team'               => (int) $competition->is_team,
+            'team_starter_count'    => $competition->team_starter_count,
+            'team_reserve_count'    => $competition->team_reserve_count,
+            'team_refund_percentage' => $competition->team_refund_percentage,
             'platforms'             => $competition->consoles()->pluck('consoles.id')->all(),
             'capacity'              => $competition->capacity,
             'entry_price'           => $competition->entry_price,

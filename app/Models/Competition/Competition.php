@@ -114,6 +114,9 @@ class Competition extends Model {
         'is_online',
         'is_public',
         'is_team',
+        'team_starter_count',
+        'team_reserve_count',
+        'team_refund_percentage',
         'is_fake',
         'status',
         'capacity',
@@ -623,7 +626,7 @@ class Competition extends Model {
 
     public function purchasable()
     {
-        if ($this->is_fake) {
+        if ($this->is_team || $this->is_fake) {
             return false;
         }
 
@@ -1181,6 +1184,10 @@ class Competition extends Model {
 
     private function registerParticipant($user, $quota)
     {
+        if ($this->is_team) {
+            throw new Exception('ثبت‌نام مسابقات تیمی هنوز فعال نیست.');
+        }
+
         if ($this->is_fake) {
             throw new Exception("این مسابقه غیررسمی است و امکان ثبت‌نام ندارد.");
         }

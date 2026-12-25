@@ -29,6 +29,10 @@ class TicketPurchaseGuard
     {
         abort_unless($competition->isVisible() && $competition->canViewPrivateCompetition($user), 404);
 
+        if ($competition->is_team) {
+            throw new Exception('ثبت‌نام مسابقات تیمی هنوز فعال نیست.');
+        }
+
         if ($competition->is_fake) {
             throw new Exception("این مسابقه غیررسمی است و امکان ثبت‌نام ندارد.");
         }

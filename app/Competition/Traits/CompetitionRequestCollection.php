@@ -76,7 +76,7 @@ trait CompetitionRequestCollection
         }
 
         //Make Competition
-        return collect($competition_data);
+        return collect(array_merge($competition_data, \App\Services\Competition\TeamCompetitionSettings::attributes($data)));
     }
 }
 
