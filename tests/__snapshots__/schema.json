@@ -5952,7 +5952,7 @@
                     "collation": null,
                     "default": null,
                     "extra": "",
-                    "nullable": false,
+                    "nullable": true,
                     "type": "bigint unsigned"
                 }
             },
