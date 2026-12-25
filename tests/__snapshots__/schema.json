@@ -8799,6 +8799,338 @@
                 }
             }
         },
+        "team_wallet_entries": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "amount": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "available_after": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "available_delta": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "operation_key": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(100)"
+                },
+                "reference": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(100)"
+                },
+                "reservation_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "reserved_after": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "reserved_delta": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint"
+                },
+                "source_kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "source_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "source_user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_wallet_entries_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_wallet_entries_reservation_id_foreign": [
+                    {
+                        "column": "reservation_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallet_reservations.id"
+                    }
+                ],
+                "team_wallet_entries_source_team_id_foreign": [
+                    {
+                        "column": "source_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_wallet_entries_source_user_id_foreign": [
+                    {
+                        "column": "source_user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_wallet_entries_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallets.team_id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_wallet_entries_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_wallet_entries_reservation_id_foreign": {
+                    "columns": [
+                        "reservation_id"
+                    ],
+                    "unique": false
+                },
+                "team_wallet_entries_source_team_id_foreign": {
+                    "columns": [
+                        "source_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_wallet_entries_source_user_id_foreign": {
+                    "columns": [
+                        "source_user_id"
+                    ],
+                    "unique": false
+                },
+                "twe_operation_unique": {
+                    "columns": [
+                        "team_id",
+                        "operation_key"
+                    ],
+                    "unique": true
+                }
+            }
+        },
+        "team_wallet_reservations": {
+            "columns": {
+                "amount": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "reference": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(100)"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_wallet_reservations_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallets.team_id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "twr_reference_unique": {
+                    "columns": [
+                        "team_id",
+                        "reference"
+                    ],
+                    "unique": true
+                }
+            }
+        },
+        "team_wallets": {
+            "columns": {
+                "available": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "reserved": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_wallets_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
         "teams": {
             "columns": {
                 "avatar_path": {
