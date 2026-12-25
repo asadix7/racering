@@ -919,6 +919,28 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($member)->get($inbox)->assertOk()->assertSee('Personal request target')->assertSee('رد شده');
     }
 
+    public function test_public_join_json_contract_preserves_native_redirects_and_access_checks(): void
+    {
+        config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create([
+            'membership_mode' => 'approval', 'name' => 'Async join request',
+        ]);
+        $join = route('dashboard.teams.membership.join');
+        $this->actingAs($member)->postJson($join, ['from_public' => 1])
+            ->assertUnprocessable()->assertJsonValidationErrors(['team']);
+        $this->postJson($join, ['team' => str_repeat('0', 26), 'from_public' => 1])->assertNotFound();
+        $response = $this->postJson($join, ['team' => $team->public_id, 'from_public' => 1])
+            ->assertOk()->assertJsonPath('notice', 'درخواست عضویت ارسال شد.')
+            ->assertJsonPath('label', 'مشاهده وضعیت درخواست')
+            ->assertHeader('Cache-Control', 'private, no-store');
+        $this->assertSame(route('dashboard.teams.membership.index').'#my-requests', $response->json('url'));
+        $this->assertDatabaseHas('team_membership_requests', [
+            'team_id' => $team->id, 'user_id' => $member->id, 'status' => 'pending',
+        ]);
+    }
+
     public function test_public_directory_searches_username_without_bypassing_visibility(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
