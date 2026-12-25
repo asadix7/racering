@@ -109,6 +109,16 @@ class PublicTeamController extends Controller
         $posts = DB::table('team_posts')->where('team_id', $team->id)->whereNull('removed_at')
             ->orderByDesc('id')->paginate(20, ['body', 'created_at'], 'posts_page')->withQueryString();
 
+        // Fragment pagination retains the exact public projection and visibility query.
+        if ($request->header('X-Async-Fragment') === '1') {
+            $section = $request->query('section');
+            abort_unless(is_string($section) && in_array($section, ['posts', 'members'], true), 404);
+
+            return response()->view('modern.teams.public.partials.'.$section, compact('team', 'posts', 'members'))
+                ->header('X-Async-Fragment', '1')
+                ->header('Cache-Control', 'private, no-store');
+        }
+
         // Only the signed-in visitor's own unexpired request; never expose other requests.
         $membershipState = null;
         $membershipKind = null;
