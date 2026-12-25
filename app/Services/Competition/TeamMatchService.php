@@ -35,6 +35,24 @@ final class TeamMatchService
     public function settle(User $actor, Model $match, int $hostScore, int $guestScore,
         array $hostPlayers, array $guestPlayers): Model
     {
+        return $this->settleInternal($actor, $match, $hostScore, $guestScore, $hostPlayers, $guestPlayers, null);
+    }
+
+    /** Only the opposite side of a locked pending proposal can finalize it. */
+    public function acceptProposal(User $actor, Model $match, int $proposalId): Model
+    {
+        $proposal = DB::table('team_match_result_proposals')->where('id', $proposalId)->first();
+        if (!$proposal) {
+            $this->fail('پیشنهاد نتیجه یافت نشد.');
+        }
+        $payload = json_decode($proposal->payload, true, 512, JSON_THROW_ON_ERROR);
+        return $this->settleInternal($actor, $match, $payload['host_score'], $payload['guest_score'],
+            $payload['host_players'], $payload['guest_players'], $proposalId);
+    }
+
+    private function settleInternal(User $actor, Model $match, int $hostScore, int $guestScore,
+        array $hostPlayers, array $guestPlayers, ?int $proposalId): Model
+    {
         if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
             throw new AuthorizationException();
         }
@@ -44,14 +62,14 @@ final class TeamMatchService
             $this->fail('نتیجه بازی معتبر نیست.');
         }
 
-        return DB::transaction(function () use ($actor, $match, $kind, $hostScore, $guestScore, $hostPlayers, $guestPlayers): Model {
+        return DB::transaction(function () use ($actor, $match, $kind, $hostScore, $guestScore, $hostPlayers, $guestPlayers, $proposalId): Model {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $competition = Competition::query()->lockForUpdate()->findOrFail($match->competition_id);
             $match = $match->newQuery()->lockForUpdate()->findOrFail($match->getKey());
             $admin = $competition->competitionAdmins()->active()->where('user_id', $actor->id)->lockForUpdate()->first();
             if ($actor->inactive || $actor->isFullyBlocked()
                 || $actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
-                || ((int) $competition->user_id !== (int) $actor->id
+                || ($proposalId === null && (int) $competition->user_id !== (int) $actor->id
                     && !$admin?->has(CompetitionAdminPermission::SET_RESULT->value))) {
                 throw new AuthorizationException();
             }
@@ -71,6 +89,28 @@ final class TeamMatchService
                 if (!$week || LeagueWeek::where('competition_id', $competition->id)->where('week', '<', $week->week)
                     ->whereHas('league_matches', fn ($query) => $query->whereNull('end_at'))->exists()) {
                     $this->fail('ابتدا هفته‌های قبلی لیگ را تکمیل کنید.');
+                }
+            }
+
+            $proposal = DB::table('team_match_result_proposals')->where('match_kind', $kind)
+                ->where('match_id', (string) $match->id)->lockForUpdate()->first();
+            if ($proposalId !== null) {
+                if (!$proposal || (int) $proposal->id !== $proposalId || $proposal->status !== 'pending'
+                    || !in_array($proposal->proposer_participant_id, [$match->host_id, $match->guest_id], true)) {
+                    $this->fail('پیشنهاد نتیجه دیگر قابل تایید نیست.');
+                }
+                $payload = json_decode($proposal->payload, true, 512, JSON_THROW_ON_ERROR);
+                if ($payload !== ['host_score' => $hostScore, 'guest_score' => $guestScore,
+                    'host_players' => $hostPlayers, 'guest_players' => $guestPlayers]) {
+                    $this->fail('پیشنهاد نتیجه تغییر کرده است.');
+                }
+                $opponentId = $proposal->proposer_participant_id === $match->host_id ? $match->guest_id : $match->host_id;
+                $opponent = Participant::query()->findOrFail($opponentId);
+                $proposer = Participant::query()->findOrFail($proposal->proposer_participant_id);
+                app(TeamMatchProposals::class)->authorizeSide($actor, $competition, $opponent);
+                if ((int) $proposal->actor_id === (int) $actor->id
+                    || app(TeamMatchProposals::class)->mayRepresent($actor, $competition, $proposer)) {
+                    throw new AuthorizationException();
                 }
             }
 
@@ -115,6 +155,12 @@ final class TeamMatchService
                 'status' => MatchStatus::FINISHED->value, 'end_at' => now(),
             ])->saveQuietly();
 
+            if ($proposal && in_array($proposal->status, ['pending', 'disputed'], true)) {
+                DB::table('team_match_result_proposals')->where('id', $proposal->id)->update([
+                    'status' => $proposalId !== null ? 'accepted' : 'resolved',
+                    'responder_id' => $actor->id, 'updated_at' => now(),
+                ]);
+            }
             DB::afterCommit(function () use ($competition, $match): void {
                 try {
                     app(TeamMatchNotifications::class)->send($competition, $match, 'result');

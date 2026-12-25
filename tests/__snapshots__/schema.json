@@ -7543,6 +7543,146 @@
                 }
             }
         },
+        "team_match_result_proposals": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "match_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(36)"
+                },
+                "match_kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "payload": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "proposer_participant_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "char(36)"
+                },
+                "reason": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "text"
+                },
+                "responder_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_match_result_proposals_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_match_result_proposals_responder_id_foreign": [
+                    {
+                        "column": "responder_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "tmrp_proposer_fk": [
+                    {
+                        "column": "proposer_participant_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "participants.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_match_result_proposals_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_match_result_proposals_responder_id_foreign": {
+                    "columns": [
+                        "responder_id"
+                    ],
+                    "unique": false
+                },
+                "tmrp_match_unique": {
+                    "columns": [
+                        "match_kind",
+                        "match_id"
+                    ],
+                    "unique": true
+                },
+                "tmrp_proposer_fk": {
+                    "columns": [
+                        "proposer_participant_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_membership_events": {
             "columns": {
                 "actor_id": {
