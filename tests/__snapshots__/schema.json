@@ -2409,6 +2409,27 @@
                     "nullable": false,
                     "type": "int"
                 },
+                "team_refund_percentage": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "tinyint unsigned"
+                },
+                "team_reserve_count": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "smallint unsigned"
+                },
+                "team_starter_count": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "smallint unsigned"
+                },
                 "third_place": {
                     "collation": null,
                     "default": "0",

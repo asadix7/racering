@@ -96,9 +96,7 @@ class CompetitionService
     public function storeCompetition(array $data, User $user)
     {
         \App\Services\Competition\TeamCompetitionSettings::validate($data);
-        if (!empty($data['draft']) && !Competition::where('user_id', $user->id)->where('publish', 0)->whereKey($data['draft'])->exists()) {
-            throw new \Exception('پیش‌نویس معتبر نیست.');
-        }
+
 
 
         /** @var BaseCompetitionStrategy $strategy */
@@ -106,14 +104,24 @@ class CompetitionService
         $strategy = $this->getStrategy($this->competitionTypesToSlug($data['game_type']));
 
         DB::transaction(function () use ($data, $user, $strategy) {
+            if (!empty($data['draft'])) {
+                $draft = Competition::where('user_id', $user->id)->where('publish', 0)
+                    ->whereKey($data['draft'])->lockForUpdate()->first();
+                if (!$draft) {
+                    throw new \Exception('پیش‌نویس معتبر نیست.');
+                }
+                $draft->slug = 'draft-'.\Illuminate\Support\Str::uuid();
+                $draft->save();
+            }
+
             $strategy->storeProcess($data, $user);
+            if (!empty($data['draft'])) {
+                $this->removeDraft($data['draft'], $user);
+            }
         });
 
         $this->handleApproval($strategy->getCreateCompetition(), $user);
 
-        if (isset($data['draft'])) {
-            $this->removeDraft($data['draft'], $user);
-        }
         return $strategy->getCreateCompetition();
     }
     public function editCompetition(Request $request, Competition $competition, User $user)

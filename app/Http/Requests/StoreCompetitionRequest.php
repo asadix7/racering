@@ -108,6 +108,14 @@ class StoreCompetitionRequest extends FormRequest
 
 
 
+        $draftRule = \Illuminate\Validation\Rule::exists('competitions', 'id')
+            ->where('user_id', $this->user()->id)->where('publish', 0);
+        $slugRule = \Illuminate\Validation\Rule::unique('competitions', 'slug');
+        if (filter_var($this->input('draft'), FILTER_VALIDATE_INT) && Competition::where('user_id', $this->user()->id)
+            ->where('publish', 0)->whereKey($this->input('draft'))->exists()) {
+            $slugRule->ignore((int) $this->input('draft'));
+        }
+
         $rules = [
             'game_type' => [$publish ? 'required' : 'nullable', 'integer', 'in:' . $availableTypes], //
             'elimination_mode' => ['nullable', 'in:single,double'], //
@@ -120,14 +128,14 @@ class StoreCompetitionRequest extends FormRequest
 
 
             'awards.*'          => ['nullable', 'integer', 'min:1000'],
-            'slug'              => ['required', 'string', 'max:255', 'unique:competitions,slug'],
+            'slug'              => ['required', 'string', 'max:255', $slugRule],
             'Acceptrules'       => [$publish ? 'required' : 'nullable', 'string', $publish ? 'accepted' : ''],
             'game_id'           => ['required', 'integer', 'exists:games,id'],
             'want_send_sms'     => ['nullable', 'boolean'],
             'have_restrictions' => ['nullable'],
             'gender'            => ['nullable'],
             'publish'           => ['nullable'],
-            'draft'             => ['nullable'],
+            'draft'             => ['nullable', 'integer', $draftRule],
             'status'            => ['nullable', 'integer'],
             'restric_province'  => ['nullable', 'integer'],
             'restric_city'      => ['nullable', 'integer'],
@@ -197,14 +205,7 @@ class StoreCompetitionRequest extends FormRequest
             $this->merge(['status' => CompetitionController::DRAFT_COMPETITION_STATUS]);
         }
 
-        if ($this->get('draft') ?? false) {
-            $draft_id          = (int) $this->get('draft');
-            $draft_competition = Competition::where('user_id', $this->user()->id)->where('publish', 0)->find($draft_id);
-            if ($draft_competition) {
-                $draft_competition->slug = time();
-                $draft_competition->save();
-            }
-        }
+
     }
 
 

@@ -31,6 +31,7 @@ final class TeamCompetitionSettings
         $validator = Validator::make($data, [
             'game_id' => ['required', 'integer'],
             'publish' => ['required', 'in:0'],
+            'status' => ['sometimes', 'in:6'],
             'registration_deadline' => ['required', 'integer', 'min:'.(now()->timestamp + 1)],
             'start_at' => ['required', 'integer', 'gte:registration_deadline'],
             'is_fake' => ['nullable', 'in:0'],

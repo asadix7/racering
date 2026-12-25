@@ -61,6 +61,18 @@ class TeamCompetitionSettingsTest extends TestCase
         $this->assertSame(['is_team' => 0], TeamCompetitionSettings::attributes(['team_starter_count' => 5]));
     }
 
+    public function test_team_settings_are_persisted_and_individual_columns_remain_nullable(): void
+    {
+        $competition = Competition::query()->firstOrFail();
+        $competition->forceFill(TeamCompetitionSettings::attributes($this->payload()))->saveQuietly();
+        $fresh = $competition->fresh();
+        $this->assertSame(5, (int) $fresh->team_starter_count);
+        $this->assertSame(2, (int) $fresh->team_reserve_count);
+        $this->assertSame(50, (int) $fresh->team_refund_percentage);
+        $this->assertTrue((bool) $fresh->is_team);
+        $this->assertFalse($fresh->purchasable());
+    }
+
     public function test_team_competition_is_not_purchasable(): void
     {
         $competition = new Competition(['is_team' => 1]);

@@ -157,7 +157,7 @@
                             <select name="game_id" id="ct-game" required>
                                 <option value="" disabled {{ old('game_id') ? '' : 'selected' }}>بازی را انتخاب کنید</option>
                                 @foreach($games as $game)
-                                    <option value="{{ $game->id }}" {{ old('game_id') == $game->id ? 'selected' : '' }}>{{ $game->name('en') }}</option>
+                                    <option value="{{ $game->id }}" data-teams-enabled="{{ (int) $game->teams_enabled }}" {{ old('game_id') == $game->id ? 'selected' : '' }}>{{ $game->name('en') }}</option>
                                 @endforeach
                             </select>
                             <span class="dl-ico" style="--s:24px;--ico:url('{{ $ico('dl-arrow-down.svg') }}')"></span>
@@ -198,7 +198,7 @@
             </div>
 
             @unless($isFake)
-                <fieldset class="ct-row">
+                <fieldset class="ct-row" data-ct-team-settings>
                     <legend>نوع شرکت‌کننده</legend>
                     <label class="ct-field">
                         <span class="ct-field__label">نوع مسابقه</span>
