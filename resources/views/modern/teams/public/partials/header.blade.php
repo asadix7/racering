@@ -1,4 +1,4 @@
-<x-modern.public.card data-profile-name="{{ $team->name }}" class="ui-public-profile-card tw:mb-4">
+<x-modern.public.card data-profile-name="{{ $team->name }}" data-profile-membership-mode="{{ $team->membership_mode }}" class="ui-public-profile-card tw:mb-4">
     <div class="ui-public-profile-heading">
         <x-modern.public.team-identity :team="$team" size="lg" />
         <div class="tw:flex tw:flex-wrap tw:gap-2">

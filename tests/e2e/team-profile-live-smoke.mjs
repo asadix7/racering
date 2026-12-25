@@ -113,4 +113,24 @@ export async function runTeamProfileLiveChecks() {
     assert.equal(new URL(window.location.href).searchParams.get('posts_page'), '2');
     assert.equal(new URL(window.location.href).searchParams.get('members_page'), '3');
     profile.destroy();
+
+    // A transfer receipt remains useful only while the destination is open.
+    const receiptProfile = createTeamProfile({ window, client: { get: async () => ({}) } });
+    receiptProfile.$root = { dataset: { profileUrl: '/teams/test-profile' } };
+    let membershipMode = 'open';
+    receiptProfile.$refs = { header: {
+        replaceChildren() {},
+        querySelector(selector) {
+            return selector === 'form' ? {} : { dataset: { profileMembershipMode: membershipMode } };
+        },
+    } };
+    receiptProfile.init();
+    receiptProfile.joined = true;
+    receiptProfile.membershipLink = 'https://app.test/dashboard/teams/transfer?target=team';
+    await receiptProfile.fetchLive('header');
+    assert.equal(receiptProfile.joined, true);
+    membershipMode = 'approval';
+    await receiptProfile.fetchLive('header');
+    assert.equal(receiptProfile.joined, false);
+    receiptProfile.destroy();
 }

@@ -81,7 +81,8 @@ export function createTeamProfile(options = {}) {
             }
             // Once the server no longer offers the form, a prior local join receipt
             // must not suppress a form that may reappear after later rejection.
-            const name = this.$refs.header?.querySelector('[data-profile-name]')?.dataset.profileName;
+            const identity = this.$refs.header?.querySelector('[data-profile-name]');
+            const name = identity?.dataset.profileName;
             if (name) {
                 const title = this.$root?.querySelector('h1');
                 if (title) title.textContent = name;
@@ -89,7 +90,7 @@ export function createTeamProfile(options = {}) {
             }
             const form = this.$refs.header?.querySelector('form');
             const transferReceipt = this.membershipLink && new URL(this.membershipLink, windowObject.location.href).pathname.endsWith('/teams/transfer');
-            if (!form || !transferReceipt) this.joined = false;
+            if (!form || !transferReceipt || identity?.dataset.profileMembershipMode !== 'open') this.joined = false;
         },
         async fetchPanel(section, url, { push = false, focus = false } = {}) {
             if (this._ended || !validSections.has(section) || !this.profileUrl) return;
