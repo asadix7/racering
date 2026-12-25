@@ -294,6 +294,7 @@ class TeamCompetitionRegistrationTest extends TestCase
 
     public function test_initial_team_draw_and_private_operation_forms(): void
     {
+        $this->withoutVite();
         [$owner, $team, $competition] = $this->fixture();
         $ids = Seeded::PLAYER_IDS;
         $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
