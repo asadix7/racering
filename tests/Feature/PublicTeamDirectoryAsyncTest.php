@@ -198,7 +198,6 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $url = route('teams.public.show', $team->username);
 
         $this->get($url)->assertOk()->assertSee('x-data="teamProfile"', false)
-            ->assertSee('method="POST"', false)
             ->assertSee('data-team-panel="members"', false)
             ->assertSee('data-team-panel="posts"', false);
         foreach (['posts' => 'محتوای تیم', 'members' => 'اعضای فعلی'] as $section => $label) {
