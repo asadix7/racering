@@ -27,6 +27,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         // 404 responses use the legacy error view, which hashes its three CSS sources.
         // Keep this fixture complete instead of masking the expected 404 as a 500.
         File::copyDirectory($this->originalPublic.'/assets/css/frontend', $this->temporaryPublic.'/assets/css/frontend');
+        File::copyDirectory($this->originalPublic.'/assets/js/frontend', $this->temporaryPublic.'/assets/js/frontend');
         if (File::exists($this->originalPublic.'/mix-manifest.json')) {
             File::copy($this->originalPublic.'/mix-manifest.json', $this->temporaryPublic.'/mix-manifest.json');
         }
