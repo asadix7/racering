@@ -143,3 +143,13 @@ If a request is destroyed or superseded, `fragment` is `undefined`, so no late r
 - It also runs browser checks (loaded from `tests/e2e/modern-ui-smoke.mjs`) for sanitization, real Alpine lifecycle/destroy cleanup, History/back, duplicate form submission, targeted fragment replacement, no-JS native forms, and legacy non-interference.
 - `tests/e2e/team-directory-async-smoke.mjs` adds the Phase 2 directory browser checks listed above.
 - Local syntax/static checks and exported Node checks can run without installing dependencies; browser/build checks run in the existing `modern-ui-spike` GitHub Actions workflow (Docker/MySQL-dependent suites remain in CI).
+
+## Phase 3: public team profile and membership
+
+- The existing public team profile GET URL renders the full SSR page by default. An explicit `X-Async-Fragment: 1` with `section=posts|members` returns the matching Blade card only, with `text/html`, `X-Async-Fragment: 1`, and `Cache-Control: private, no-store`. Invalid section and inaccessible team remain 404.
+- Both fragment sections reuse the public projection, the same visibility predicate, pagination limits, escaped post text, and public member identity fields. No private membership requests, contact numbers, or transfer records are returned.
+- `teamProfile` intercepts only pagination links within its own posts/members containers, preserving independent `posts_page` and `members_page` query parameters and other URL state. Browser back/forward refreshes both public panels without a full reload. Native `href` values remain functional with JavaScript disabled.
+- The existing public membership POST form continues to submit natively without JavaScript. For an authenticated opt-in request (`Accept: application/json` and `from_public=1`), the same service and policy checks return `{notice, url, label}` as JSON rather than a redirect. The frontend displays the result and a same-origin follow-up link. The existing transfer-consent/OTP path is **not** bypassed; its JSON response links to the existing protected transfer page.
+- Existing Laravel validation, session/CSRF checks, permission checks, and error responses remain authoritative. The shared HTTP layer handles JSON errors and sanitized HTML fragments. No new routes, dependencies, migrations, or realtime subscriptions are added.
+
+Tests: `PublicTeamDirectoryAsyncTest` covers the public profile's scoped fragment contract and privacy; `TeamDashboardTest` verifies the join JSON contract and original policies; `team-profile-async-smoke.mjs` exercises the compiled Alpine integration and the shared request tracker.
