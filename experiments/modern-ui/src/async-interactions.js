@@ -106,10 +106,7 @@ export function createAsyncInteraction(options = {}) {
                 return;
             }
             state.destroyed = true;
-            if (state.searchTimer !== null) {
-                clearTimeout(state.searchTimer);
-            }
-            state.searchTimer = null;
+            this.cancelSearch();
             const windowObject = ownWindow(config);
             if (state.popStateHandler && windowObject?.removeEventListener) {
                 windowObject.removeEventListener('popstate', state.popStateHandler);
@@ -129,6 +126,13 @@ export function createAsyncInteraction(options = {}) {
 
         setData(value) {
             this.data = value;
+        },
+
+        cancelSearch() {
+            if (state.searchTimer !== null) {
+                clearTimeout(state.searchTimer);
+                state.searchTimer = null;
+            }
         },
 
         clearError() {

@@ -120,10 +120,26 @@ If a request is destroyed or superseded, `fragment` is `undefined`, so no late r
 - Keep a real `action`, `method`, CSRF field, and submit button on every form. Without JavaScript, forms submit natively and server validation/redirects still work.
 - To enhance a form, opt in with `x-on:submit.prevent="submitForm($el, { key: '...', mode: 'dedupe' })"` and render `loading`/`error`/`errors` near it. Do not use `preventDefault` without an accessible error/loading state and a server fallback.
 - Components should only attach to their own root. Never add global submit/document interceptors that capture legacy pages.
-- This foundation does not convert existing team pages or forms. Phase 2 must add explicit server endpoints, authorization, tests, and opt-in Blade markup.
+- This foundation is not a global form router. Future modules should opt in on their own root and still add explicit server endpoints, authorization/validation, tests, and Blade markup.
+
+## Phase 2: public team directory
+
+`GET /teams` (`teams.public.index`) remains a full semantic page for normal requests and no-JavaScript form submission. A successful request with `X-Async-Fragment: 1` renders only `resources/views/modern/teams/public/partials/results.blade.php`, returns `text/html`, and echoes `X-Async-Fragment: 1`. Both responses share the same visibility query, filter validation, sorting, pagination, field selection, and `Cache-Control: private, no-store`. Invalid filters keep the existing 404 behavior.
+
+`experiments/modern-ui/src/team-directory.js` registers the opt-in `teamDirectory` Alpine component used only on the directory root:
+
+- Initializes `query`, `game`, and normalized `page` from server data/URL state; team cards keep their ordinary same-origin links.
+- Debounces `q` typing (250 ms by default); native form submission, game changes, and clearing apply immediately, reset to page 1 when filters change, cancel pending debounce timers, and reuse an identical pending request.
+- Keeps filters/pagination in the URL through `history.pushState`/`replaceState`, handles `popstate` without pushing another entry, and intercepts only plain left-click pagination links inside the results container.
+- Requests the same-origin directory route with `responseType: 'html'`, ignores aborted/stale responses, replaces only `[data-directory-results]` with the sanitized fragment, focuses the results region after pagination, and aborts requests/listeners/timers on Alpine `destroy()`.
+- Preserves the GET form and clear-all link for no-JavaScript use. Loading/error alerts are hidden by `x-cloak` when JavaScript is unavailable, and the server remains authoritative for visibility and filter validation.
+
+- `tests/Feature/PublicTeamDirectoryAsyncTest.php` covers full/fragment contract, headers/cache, shared visibility/filter/pagination/404 behavior, privacy, and escaping.
+- `tests/e2e/team-directory-async-smoke.mjs` (invoked from `tests/e2e/modern-ui-smoke.mjs`) covers Node dedupe behavior plus browser debounce/loading, cookies, sanitization/targeted replacement, pagination/History/popstate/focus, submit cancel/dedupe/clear, stale responses, invalid fragments/500 error/retry, destroy cleanup, and no-JavaScript GET submission.
 
 ## Verification
 
 - `tests/e2e/async-foundations-smoke.mjs` runs Node checks for all HTTP methods, CSRF, same-origin rules, JSON/fragment validation, 422/auth/status errors, timeout/abort, supersede/stale/dedupe, debounce, URL/History/popstate, destroy cleanup, store-free fragment result, and form submission behavior.
 - It also runs browser checks (loaded from `tests/e2e/modern-ui-smoke.mjs`) for sanitization, real Alpine lifecycle/destroy cleanup, History/back, duplicate form submission, targeted fragment replacement, no-JS native forms, and legacy non-interference.
-- Local syntax/static checks can run without installing dependencies; browser/build checks run in the existing `modern-ui-spike` GitHub Actions workflow (Docker/MySQL-dependent suites remain in CI).
+- `tests/e2e/team-directory-async-smoke.mjs` adds the Phase 2 directory browser checks listed above.
+- Local syntax/static checks and exported Node checks can run without installing dependencies; browser/build checks run in the existing `modern-ui-spike` GitHub Actions workflow (Docker/MySQL-dependent suites remain in CI).

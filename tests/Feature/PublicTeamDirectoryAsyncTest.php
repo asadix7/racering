@@ -1,0 +1,184 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Game;
+use App\Models\Team;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Tests\Support\Seeded;
+use Tests\TestCase;
+
+class PublicTeamDirectoryAsyncTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    private string $originalPublic;
+    private string $temporaryPublic;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->originalPublic = public_path();
+        $this->temporaryPublic = sys_get_temp_dir().'/atorit-public-directory-'.Str::uuid();
+        File::ensureDirectoryExists($this->temporaryPublic.'/build-modern');
+        app()->usePublicPath($this->temporaryPublic);
+        File::put($this->temporaryPublic.'/build-modern/manifest.json', json_encode([
+            'src/app.js' => ['file' => 'assets/app-test.js', 'src' => 'src/app.js', 'isEntry' => true, 'css' => ['assets/app-test.css']],
+        ], JSON_THROW_ON_ERROR));
+    }
+
+    protected function tearDown(): void
+    {
+        app()->usePublicPath($this->originalPublic);
+        File::deleteDirectory($this->temporaryPublic);
+        parent::tearDown();
+    }
+
+    public function test_directory_full_page_and_fragment_contracts_are_distinct(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Directory Contract Team']);
+        $url = route('teams.public.index');
+
+        $full = $this->get($url)->assertOk()
+            ->assertHeaderMissing('X-Async-Fragment')
+            ->assertSee('<!doctype html>', false)
+            ->assertSee('ui-public-team-directory', false)
+            ->assertSee('x-data="teamDirectory"', false)
+            ->assertSee('data-directory-url="'.$url.'"', false)
+            ->assertSee('method="GET"', false)
+            ->assertSee('name="q"', false)
+            ->assertSee('name="game"', false)
+            ->assertSee('ui-public-header', false)
+            ->assertSee('ui-public-footer', false)
+            ->assertSee($team->name);
+        $this->assertStringContainsString('private', (string) $full->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $full->headers->get('Cache-Control'));
+
+        $fragment = $this->get($url, ['X-Async-Fragment' => '1'])->assertOk()
+            ->assertHeader('X-Async-Fragment', '1')
+            ->assertSee($team->name)
+            ->assertSee('ui-section-heading', false)
+            ->assertSee('ui-public-team-card', false);
+        $this->assertMatchesRegularExpression('/^text\/html\b/i', (string) $fragment->headers->get('Content-Type'));
+        $this->assertStringContainsString('private', (string) $fragment->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $fragment->headers->get('Cache-Control'));
+
+        $body = strtolower($fragment->getContent());
+        $this->assertStringNotContainsString('<!doctype', $body);
+        $this->assertStringNotContainsString('<html', $body);
+        $this->assertStringNotContainsString('ui-public-header', $body);
+        $this->assertStringNotContainsString('ui-public-footer', $body);
+        $this->assertStringNotContainsString('ui-public-team-directory', $body);
+        $this->assertStringNotContainsString('ui-public-filters', $body);
+        $this->assertStringNotContainsString('<form', $body);
+        $this->assertStringNotContainsString('ui-page-header', $body);
+
+        $notOptedIn = $this->get($url, ['X-Async-Fragment' => 'true'])->assertOk()
+            ->assertHeaderMissing('X-Async-Fragment')
+            ->assertSee('ui-public-header', false)
+            ->assertSee('<!doctype html>', false);
+        $this->assertStringContainsString('Directory Contract Team', $notOptedIn->getContent());
+    }
+
+    public function test_fragment_uses_the_same_filters_visibility_and_pagination_as_the_full_page(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = Game::factory()->teamsEnabled()->create(['name' => 'Directory Async Game']);
+        $otherGame = Game::factory()->teamsEnabled()->create(['name' => 'Other Async Game']);
+        $other = Team::factory()->for($owner, 'owner')->create([
+            'game_id' => $otherGame->id,
+            'name' => 'Sorted Team Other Game',
+        ]);
+        $hidden = Team::factory()->for($owner, 'owner')->create([
+            'game_id' => $game->id,
+            'name' => 'Sorted Team Hidden',
+            'lifecycle_status' => 'suspended',
+        ]);
+        foreach (range(1, 25) as $index) {
+            Team::factory()->for($owner, 'owner')->create([
+                'game_id' => $game->id,
+                'name' => sprintf('Sorted Team %02d', $index),
+            ]);
+        }
+
+        $url = route('teams.public.index', [
+            'q' => 'Sorted',
+            'game' => (string) $game->id,
+            'page' => 2,
+        ]);
+        $fragment = $this->get($url, ['X-Async-Fragment' => '1'])->assertOk()
+            ->assertHeader('X-Async-Fragment', '1')
+            ->assertSee('Sorted Team 25')
+            ->assertDontSee('Sorted Team 01')
+            ->assertDontSee('Sorted Team Other Game')
+            ->assertDontSee('Sorted Team Hidden')
+            ->assertSee('25 تیم')
+            ->assertSee('ui-pagination', false)
+            ->assertSee('page=1', false);
+        $this->assertSame(1, substr_count($fragment->getContent(), 'ui-public-team-card'));
+
+        $full = $this->get($url)->assertOk()
+            ->assertHeaderMissing('X-Async-Fragment')
+            ->assertSee('Sorted Team 25')
+            ->assertDontSee('Sorted Team 01')
+            ->assertDontSee('Sorted Team Other Game')
+            ->assertDontSee('Sorted Team Hidden');
+        $this->assertStringContainsString('page=1', $full->getContent());
+
+        $this->get(route('teams.public.index', [
+            'q' => 'Sorted',
+            'game' => (string) $game->id,
+            'page' => 'not-a-page',
+        ]), ['X-Async-Fragment' => '1'])->assertOk()
+            ->assertSee('Sorted Team 01')
+            ->assertDontSee('Sorted Team 25');
+
+        $invalidFilters = [
+            ['q' => ['bad']],
+            ['q' => str_repeat('a', 101)],
+            ['game' => '0'],
+            ['game' => ['1']],
+            ['game' => 'invalid'],
+        ];
+        foreach ($invalidFilters as $filters) {
+            $this->get(route('teams.public.index', $filters))->assertNotFound();
+            $this->get(route('teams.public.index', $filters), ['X-Async-Fragment' => '1'])->assertNotFound();
+        }
+    }
+
+    public function test_fragment_never_exposes_private_fields_and_keeps_output_escaped(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create([
+            'name' => 'Escaped Directory Team',
+            'tagline' => '<script>window.fragmentInjected = true</script>',
+        ]);
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+
+        $url = route('teams.public.index', ['q' => 'Escaped']);
+        $fragment = $this->get($url, ['X-Async-Fragment' => '1'])->assertOk()
+            ->assertHeader('X-Async-Fragment', '1')
+            ->assertSee('Escaped Directory Team')
+            ->assertDontSee('<script>window.fragmentInjected = true</script>', false)
+            ->assertSee('&lt;script&gt;window.fragmentInjected = true&lt;/script&gt;', false);
+        $this->assertStringNotContainsString('<script', $fragment->getContent());
+        foreach (array_filter([(string) $owner->phone, (string) $member->phone]) as $private) {
+            $this->assertStringNotContainsString($private, $fragment->getContent());
+        }
+
+        $this->get(route('teams.public.index', ['q' => '<img src=x onerror=alert(1)>']), [
+            'X-Async-Fragment' => '1',
+        ])->assertOk()
+            ->assertDontSee('<img src=x onerror=alert(1)>', false)
+            ->assertDontSee('onerror=alert(1)', false)
+            ->assertSee('ui-empty', false);
+    }
+}
