@@ -26,6 +26,9 @@ class TeamCompetitionRegistrationTest extends TestCase
         $game->forceFill(['teams_enabled' => true, 'publish' => 1])->saveQuietly();
         $owner = User::findOrFail(Seeded::MEMBER_ID);
         $team = Team::factory()->for($owner, 'owner')->for($game)->create();
+        foreach (Seeded::PLAYER_IDS as $id) {
+            $team->members()->attach($id, ['game_id' => $game->id]);
+        }
         $competition = Competition::findOrFail(Seeded::COMPETITION_OPEN);
         $competition->participants()->delete();
         $competition->meta()->delete();
@@ -46,7 +49,7 @@ class TeamCompetitionRegistrationTest extends TestCase
     {
         [$owner, $team, $competition] = $this->fixture();
         $wallet = $owner->wallet;
-        $participant = app(TeamCompetitionRegistration::class)->register($owner, $team, $competition);
+        $participant = app(TeamCompetitionRegistration::class)->register($owner, $team, $competition, array_slice(Seeded::PLAYER_IDS, 0, 2));
         $this->assertTrue(Str::isUuid($participant->id));
         $this->assertSame('Team', $participant->participant_type);
         $this->assertSame((int) $team->id, (int) $participant->participant_id);
@@ -58,33 +61,33 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertSame(1, (int) $competition->remainingCapacity());
         $this->assertEquals($wallet, $owner->fresh()->wallet);
         $this->expectException(ValidationException::class);
-        app(TeamCompetitionRegistration::class)->register($owner, $team, $competition);
+        app(TeamCompetitionRegistration::class)->register($owner, $team, $competition, array_slice(Seeded::PLAYER_IDS, 0, 2));
     }
 
     public function test_outsider_cannot_register(): void
     {
         [, $team, $competition] = $this->fixture();
         $this->expectException(AuthorizationException::class);
-        app(TeamCompetitionRegistration::class)->register(User::findOrFail(Seeded::VERIFIED_ID), $team, $competition);
+        app(TeamCompetitionRegistration::class)->register(User::findOrFail(Seeded::VERIFIED_ID), $team, $competition, array_slice(Seeded::PLAYER_IDS, 0, 2));
     }
 
     public function test_explicit_captain_permission_is_required(): void
     {
         [$owner, $team, $competition] = $this->fixture();
         $captain = User::findOrFail(Seeded::PLAYER_IDS[0]);
-        $team->members()->attach($captain->id, [
+        $team->members()->updateExistingPivot($captain->id, [
             'game_id' => $team->game_id, 'captain_priority' => 1,
             'captain_permissions' => json_encode([]),
         ]);
         try {
-            app(TeamCompetitionRegistration::class)->register($captain, $team, $competition);
+            app(TeamCompetitionRegistration::class)->register($captain, $team, $competition, array_slice(Seeded::PLAYER_IDS, 0, 2));
             $this->fail('Unauthorized captain registered.');
         } catch (AuthorizationException) {
             $this->assertSame(0, $competition->participants()->count());
         }
         DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $captain->id)
             ->update(['captain_permissions' => json_encode([TeamCaptainPermission::RegisterCompetition->value])]);
-        $this->assertTrue(app(TeamCompetitionRegistration::class)->register($captain, $team, $competition)->isTeam());
+        $this->assertTrue(app(TeamCompetitionRegistration::class)->register($captain, $team, $competition, array_slice(Seeded::PLAYER_IDS, 0, 2))->isTeam());
     }
 
     public function test_paid_closed_individual_and_full_competitions_are_rejected(): void
@@ -97,12 +100,41 @@ class TeamCompetitionRegistrationTest extends TestCase
             $original = $competition->getRawOriginal();
             $competition->forceFill($invalid)->saveQuietly();
             try {
-                app(TeamCompetitionRegistration::class)->register($owner, $team, $competition);
+                app(TeamCompetitionRegistration::class)->register($owner, $team, $competition, array_slice(Seeded::PLAYER_IDS, 0, 2));
                 $this->fail('Invalid competition accepted.');
             } catch (ValidationException) {
                 $this->assertSame(0, $competition->participants()->count());
             }
             $competition->forceFill(array_intersect_key($original, $invalid))->saveQuietly();
+        }
+    }
+
+    public function test_roster_history_and_stale_revision(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $participant = app(TeamCompetitionRegistration::class)->register($owner, $team, $competition, [$ids[0], $ids[1]]);
+        $service = app(\App\Services\Competition\TeamCompetitionRoster::class);
+        $this->assertSame(2, $service->replace($owner, $team, $competition, $participant, [$ids[2], $ids[3]], [], 1));
+        $team->members()->detach($ids[0]);
+        $this->assertDatabaseCount('team_competition_roster_revisions', 2);
+        $old = DB::table('team_competition_roster_revisions')->where('participant_id', $participant->id)->where('revision', 1)->first();
+        $this->assertSame([$ids[0], $ids[1]], json_decode($old->starters, true));
+        $this->expectException(ValidationException::class);
+        $service->replace($owner, $team, $competition, $participant, [$ids[2], $ids[3]], [], 1);
+    }
+
+    public function test_invalid_roster_rolls_back_registration(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        foreach ([[Seeded::PLAYER_IDS[0], Seeded::PLAYER_IDS[0]], [Seeded::PLAYER_IDS[0], Seeded::VERIFIED_ID], [Seeded::PLAYER_IDS[0]]] as $ids) {
+            try {
+                app(TeamCompetitionRegistration::class)->register($owner, $team, $competition, $ids);
+                $this->fail('Invalid roster accepted.');
+            } catch (ValidationException) {
+                $this->assertSame(0, $competition->participants()->count());
+                $this->assertDatabaseCount('team_competition_roster_revisions', 0);
+            }
         }
     }
 

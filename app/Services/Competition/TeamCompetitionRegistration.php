@@ -23,16 +23,21 @@ use Illuminate\Validation\ValidationException;
  */
 final class TeamCompetitionRegistration
 {
-    public function register(User $actor, Team $team, Competition $competition): Participant
+    public function register(User $actor, Team $team, Competition $competition, array $starters, array $reserves = []): Participant
     {
         if (!app()->environment('testing') || !$actor->exists || !$team->exists || !$competition->exists) {
             throw new AuthorizationException();
         }
 
-        return DB::transaction(function () use ($actor, $team, $competition): Participant {
+        return DB::transaction(function () use ($actor, $team, $competition, $starters, $reserves): Participant {
             // Game -> actor -> team -> competition, consistent with team membership writes.
             $game = Game::query()->lockForUpdate()->findOrFail($team->game_id);
-            $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            // Lock all roster users in stable order before the team, also used by roster edits.
+            $ids = array_merge([$actor->id], array_filter(array_merge($starters, $reserves), fn ($id) => is_int($id) || is_string($id)));
+            $actor = User::query()->whereIn('id', $ids)->orderBy('id')->lockForUpdate()->get()->keyBy('id')->get($actor->id);
+            if (!$actor) {
+                throw new AuthorizationException();
+            }
             $team = Team::query()->lockForUpdate()->findOrFail($team->id);
             $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
 
@@ -80,12 +85,15 @@ final class TeamCompetitionRegistration
                 $this->fail('ظرفیت مسابقه تکمیل شده است.');
             }
 
-            return $participants->create([
+            $participant = $participants->create([
                 'participant_type' => $team->getMorphClass(),
                 'participant_id' => $team->id,
                 'status' => ParticipantStatus::AWAITING,
                 'quota' => 1,
             ]);
+            app(TeamCompetitionRoster::class)->replace($actor, $team, $competition, $participant, $starters, $reserves, 0);
+
+            return $participant;
         }, 3);
     }
 

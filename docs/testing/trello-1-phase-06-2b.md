@@ -1,0 +1,3 @@
+# Phase 06.2b — roster revisions
+
+Test-only registration now requires an initial roster in the same transaction. Exact starter count, up to configured reserve count (zero permitted), unique current eligible members, no blocked players, owner or delegated captain, deadline, optimistic revision, immutable JSON user-ID history. No public activation or finance. Roster revisions restrict deletion of participant rows to preserve history. Official transfer locks, cross-team locks and tournament lifecycle integration remain phase 06.3b. Match appearance and public UI remain phase 06.3a/08. Reserve count is interpreted as a maximum pending product confirmation.
