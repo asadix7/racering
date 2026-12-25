@@ -93,6 +93,7 @@ export async function runTeamProfileChecks(browser, base) {
     await page.locator('[data-team-panel="members"] .ui-pagination a').click();
     await page.locator('#members-result').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('members_page'), '2');
+    assert.equal(new URL(page.url()).searchParams.get('posts_page'), '2');
     assert.deepEqual(calls, ['posts', 'members']);
     await page.locator('[data-join]').click();
     await expect(page.locator('[data-notice]')).toHaveText('درخواست ثبت شد');
