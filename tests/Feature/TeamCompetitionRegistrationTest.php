@@ -349,6 +349,41 @@ class TeamCompetitionRegistrationTest extends TestCase
         $membership->join($member, $target);
     }
 
+    public function test_only_organizer_can_amend_closed_roster_with_audited_reason(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $participant = app(TeamCompetitionRegistration::class)->register($owner, $team, $competition, [$ids[0], $ids[1]]);
+        $competition->forceFill(['registration_deadline' => now()->subMinute()])->saveQuietly();
+        $service = app(\App\Services\Competition\TeamCompetitionRoster::class);
+        try {
+            $service->replace($owner, $team, $competition, $participant, [$ids[1], $ids[2]], [], 1);
+            $this->fail('Owner bypassed registration deadline.');
+        } catch (ValidationException) {
+            $this->assertDatabaseCount('team_competition_roster_revisions', 1);
+        }
+        try {
+            $service->replaceException($owner, $team, $competition, $participant, [$ids[1], $ids[2]], [], 1, 'Replacement');
+            $this->fail('Owner used organizer exception.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseCount('team_competition_roster_revisions', 1);
+        }
+        $organizer = User::findOrFail($competition->user_id);
+        $this->assertSame(2, $service->replaceException($organizer, $team, $competition, $participant,
+            [$ids[1], $ids[2]], [], 1, 'Approved replacement'));
+        $this->assertDatabaseHas('team_competition_roster_revisions', [
+            'participant_id' => $participant->id, 'revision' => 2, 'actor_id' => $organizer->id,
+            'exception_reason' => 'Approved replacement',
+        ]);
+        $this->assertDatabaseHas('team_roster_locks', [
+            'user_id' => $ids[2], 'roster_reference' => \App\Services\Competition\TeamCompetitionObligations::reference($participant->id, 2), 'released_at' => null,
+        ]);
+        $this->assertSame(0, DB::table('team_roster_locks')->where('user_id', $ids[0])->whereNull('released_at')->count());
+        $this->assertSame(2, DB::table('team_roster_locks')->whereNull('released_at')->count());
+        $this->expectException(ValidationException::class);
+        $service->replaceException($organizer, $team, $competition, $participant, [$ids[1], $ids[3]], [], 1, 'Stale');
+    }
+
     public function test_legacy_registration_rejects_team_even_with_stale_competition_instance(): void
     {
         [$owner, $team, $competition] = $this->fixture();

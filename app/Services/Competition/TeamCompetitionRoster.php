@@ -28,6 +28,21 @@ final class TeamCompetitionRoster
     public function replace(User $actor, Team $team, Competition $competition, Participant $participant,
         array $starters, array $reserves, int $expectedRevision): int
     {
+        return $this->amend($actor, $team, $competition, $participant, $starters, $reserves, $expectedRevision, null);
+    }
+
+    /** Explicit organizer exception, never an owner/captain deadline bypass. */
+    public function replaceException(User $actor, Team $team, Competition $competition, Participant $participant,
+        array $starters, array $reserves, int $expectedRevision, string $reason): int
+    {
+        $reason = trim($reason);
+        Validator::make(['reason' => $reason], ['reason' => ['required', 'string', 'max:2000']])->validate();
+        return $this->amend($actor, $team, $competition, $participant, $starters, $reserves, $expectedRevision, $reason);
+    }
+
+    private function amend(User $actor, Team $team, Competition $competition, Participant $participant,
+        array $starters, array $reserves, int $expectedRevision, ?string $reason): int
+    {
         if (!app()->environment('testing') || !$actor->exists || !$team->exists
             || !$competition->exists || !$participant->exists) {
             throw new AuthorizationException();
@@ -46,7 +61,7 @@ final class TeamCompetitionRoster
             $this->fail('بازیکن تکراری در ترکیب مجاز نیست.');
         }
 
-        return DB::transaction(function () use ($actor, $team, $competition, $participant, $starters, $reserves, $ids, $expectedRevision): int {
+        return DB::transaction(function () use ($actor, $team, $competition, $participant, $starters, $reserves, $ids, $expectedRevision, $reason): int {
             $game = app(TeamCompetitionObligations::class)->lockGame(Game::findOrFail($team->game_id));
             $users = User::query()->whereIn('id', array_unique(array_merge($ids, [$actor->id])))
                 ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
@@ -57,8 +72,12 @@ final class TeamCompetitionRoster
             $team = Team::query()->lockForUpdate()->findOrFail($team->id);
             $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
             $participant = Participant::query()->lockForUpdate()->findOrFail($participant->id);
-            Gate::forUser($actor)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
-            if ($actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
+            if ($reason === null) {
+                Gate::forUser($actor)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
+            } elseif ((int) $actor->id !== (int) $competition->user_id) {
+                throw new AuthorizationException();
+            }
+            if ($actor->inactive || $actor->isFullyBlocked() || $actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
                 throw new AuthorizationException();
             }
             if (!$participant->isTeam() || (int) $participant->participant_id !== (int) $team->id
@@ -67,13 +86,39 @@ final class TeamCompetitionRoster
                 $this->fail('شرکت‌کننده متعلق به این تیم و مسابقه نیست یا فعال نیست.');
             }
             if (!$team->isActive() || !$game->teams_enabled || !$game->publish
+                || (int) $team->game_id !== (int) $game->id
                 || (int) $competition->game_id !== (int) $game->id || !$competition->is_team
                 || !$competition->isVisible() || $competition->is_fake
-                || (int) $competition->status !== CompetitionStatus::SIGNING_UP
-                || !$competition->registration_deadline || Carbon::parse($competition->registration_deadline)->lte(now())
-                || !$competition->start_at || Carbon::parse($competition->start_at)->lte(now())
-                || $competition->end_at !== null) {
+                || !$competition->registration_deadline || !$competition->start_at
+                || $competition->end_at !== null
+                || !is_numeric($competition->entry_price) || (float) $competition->entry_price !== 0.0
+                || $competition->totalPrizesAmount() > 0) {
                 $this->fail('مهلت ثبت یا تغییر ترکیب پایان یافته یا مسابقه معتبر نیست.');
+            }
+            $closed = Carbon::parse($competition->registration_deadline)->lte(now());
+            if ($reason === null) {
+                if ($closed || (int) $competition->status !== CompetitionStatus::SIGNING_UP
+                    || Carbon::parse($competition->start_at)->lte(now()) || !$competition->canViewPrivateCompetition($actor)) {
+                    $this->fail('مهلت تغییر ترکیب پایان یافته است.');
+                }
+            } else {
+                if (!$closed || !in_array((int) $competition->status, [CompetitionStatus::SIGNING_UP,
+                    CompetitionStatus::IN_PROGRESS, CompetitionStatus::BREAK_TIME], true)
+                    || $expectedRevision < 1) {
+                    $this->fail('شرایط تغییر استثنایی ترکیب برقرار نیست.');
+                }
+                // A match already underway may have used the old official roster.
+                // Block amendments until its result/dispute is finalized; never rewrite appearances.
+                foreach ([$competition->CompetitionEliminationMatches(), $competition->CompetitionGroupMatches(),
+                    $competition->CompetitionLeagueMatches()] as $matches) {
+                    $open = $matches->where(fn ($q) => $q->where('host_id', $participant->id)
+                        ->orWhere('guest_id', $participant->id))->whereNull('end_at')
+                        ->where(fn ($q) => $q->where('start_at', '<=', now())
+                            ->orWhereIn('status', [2, 3, 4, 6]))->exists();
+                    if ($open) {
+                        $this->fail('ابتدا نتیجه بازی در جریان یا مورد اعتراض را تعیین تکلیف کنید.');
+                    }
+                }
             }
             if (count($starters) !== (int) $competition->team_starter_count
                 || $competition->team_reserve_count === null
@@ -107,6 +152,7 @@ final class TeamCompetitionRoster
             app(TeamCompetitionObligations::class)->replace($participant, $team, $revision + 1, $ids, $latest);
             DB::table('team_competition_roster_revisions')->insert([
                 'participant_id' => $participant->id, 'actor_id' => $actor->id,
+                'exception_reason' => $reason,
                 'revision' => $revision + 1, 'starters' => json_encode($starters, JSON_THROW_ON_ERROR),
                 'reserves' => json_encode($reserves, JSON_THROW_ON_ERROR), 'created_at' => now(),
             ]);

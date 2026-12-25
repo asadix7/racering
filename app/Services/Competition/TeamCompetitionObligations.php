@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * Official commitments start at successful roster registration, not at kickoff.
  * Every immutable revision has its own reference; removed players are released
- * only when a permitted pre-deadline roster amendment commits.
+ * only when a permitted roster amendment commits.
  */
 final class TeamCompetitionObligations
 {

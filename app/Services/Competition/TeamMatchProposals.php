@@ -73,6 +73,7 @@ final class TeamMatchProposals
                     || count(array_unique($players)) !== count($players)) {
                     $this->fail('ترکیب حاضر معتبر نیست.');
                 }
+                app(TeamCompetitionObligations::class)->assertOfficial(Participant::query()->findOrFail($id), $roster);
                 $eligible = array_merge(json_decode($roster->starters, true), json_decode($roster->reserves, true));
                 if (array_diff($players, $eligible) || array_intersect($seen, $players)) {
                     $this->fail('بازیکن خارج از ترکیب رسمی است.');
