@@ -245,6 +245,53 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseHas('team_match_result_proposals', ['id' => $proposalId, 'status' => 'accepted']);
     }
 
+    public function test_team_sporting_final_does_not_invoke_financial_finalization(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        foreach (array_slice($ids, 2, 2) as $id) {
+            $team->members()->detach($id);
+            $other->members()->attach($id, ['game_id' => $team->game_id]);
+        }
+        $registration = app(TeamCompetitionRegistration::class);
+        $a = array_slice($ids, 0, 2);
+        $b = array_slice($ids, 2, 2);
+        $host = $registration->register($owner, $team, $competition, $a);
+        $guest = $registration->register($otherOwner, $other, $competition, $b);
+        $competition->forceFill(['type' => 1, 'status' => 3, 'start_at' => now()->subHour(),
+            'registration_deadline' => now()->subDay()])->saveQuietly();
+        $match = \App\Models\Competition\Elimination\Matches::create([
+            'competition_id' => $competition->id, 'host_id' => $host->id, 'guest_id' => $guest->id,
+            'step' => 1, 'start_at' => now()->subMinute(), 'status' => 3, 'is_final' => 1,
+        ]);
+        $organizer = User::findOrFail($competition->user_id);
+        $cycle = app(\App\Services\Competition\TeamCompetitionCycle::class);
+        $this->assertFalse($competition->endAction());
+        try {
+            $cycle->advance($organizer, $competition);
+            $this->fail('Unfinished match advanced.');
+        } catch (ValidationException) {
+            $this->assertNull($competition->fresh()->end_at);
+        }
+        app(\App\Services\Competition\TeamMatchService::class)->settle($organizer, $match, 2, 1, $a, $b);
+        $wallets = User::query()->pluck('wallet', 'id')->all();
+        $ranks = User::query()->pluck('rank', 'id')->all();
+        $transactions = DB::table('wallet_transactions')->count();
+        $medals = DB::table('medals')->count();
+        $this->assertSame(['status' => 'finished'], $cycle->advance($organizer, $competition));
+        $this->assertSame(1, (int) $host->fresh()->placement);
+        $this->assertSame(2, (int) $guest->fresh()->placement);
+        $this->assertNotNull($competition->fresh()->end_at);
+        $this->assertSame($wallets, User::query()->pluck('wallet', 'id')->all());
+        $this->assertSame($ranks, User::query()->pluck('rank', 'id')->all());
+        $this->assertDatabaseCount('wallet_transactions', $transactions);
+        $this->assertDatabaseCount('medals', $medals);
+        $this->expectException(ValidationException::class);
+        $cycle->advance($organizer, $competition);
+    }
+
     public function test_legacy_registration_rejects_team_even_with_stale_competition_instance(): void
     {
         [$owner, $team, $competition] = $this->fixture();

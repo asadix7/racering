@@ -97,6 +97,10 @@ final class TeamCompetitionCycle
         $this->completed($competition, $matches, $participants, true);
         $round = $matches->where('step', $matches->max('step'))->values();
         $winners = $round->pluck('winner')->all();
+        $roundSides = $round->flatMap(fn ($m) => array_filter([$m->host_id, $m->guest_id]));
+        if ($roundSides->unique()->count() !== $roundSides->count()) {
+            $this->fail('یک تیم در چند بازی مرحله حضور دارد.');
+        }
         if (count($winners) !== count(array_unique($winners))) {
             $this->fail('براکت دارای تیم تکراری است.');
         }
@@ -153,6 +157,7 @@ final class TeamCompetitionCycle
                 $this->fail('ترکیب گروه‌ها معتبر نیست.');
             }
             $this->completed($competition, $matches, $participants->only($ids));
+            $this->assertRoundRobin($matches, $ids);
             $ranked = $this->standings($matches, $ids, $priority);
             foreach ($ranked as $i => $id) {
                 $group->participants()->updateExistingPivot($id, ['rank' => $i + 1, 'allow_to_go_next_step' => $i < $count]);
@@ -173,12 +178,32 @@ final class TeamCompetitionCycle
     {
         $matches = $competition->CompetitionLeagueMatches()->orderBy('id')->lockForUpdate()->get();
         $this->completed($competition, $matches, $participants);
+        $weeks = \App\Models\Competition\Leauge\LeagueWeek::where('competition_id', $competition->id)->pluck('id');
+        if ($weeks->isEmpty() || $matches->pluck('league_weeks_id')->unique()->sort()->values()->all() !== $weeks->sort()->values()->all()) {
+            $this->fail('برنامه هفته‌های لیگ ناقص است.');
+        }
+        $this->assertRoundRobin($matches, $participants->keys()->all());
         $ranked = $this->standings($matches, $participants->keys()->all(),
             app(WinnerRulesManager::class)->getWinnerPriorityRulesFromCompetition($competition));
         foreach ($ranked as $i => $id) {
             $participants->get($id)->forceFill(['placement' => $i + 1])->saveQuietly();
         }
         return $this->finish($competition);
+    }
+
+    private function assertRoundRobin(Collection $matches, array $ids): void
+    {
+        $pairs = [];
+        foreach ($matches as $match) {
+            $pair = [$match->host_id, $match->guest_id];
+            sort($pair);
+            $key = implode(':', $pair);
+            $pairs[$key] = ($pairs[$key] ?? 0) + 1;
+        }
+        $expected = intdiv(count($ids) * (count($ids) - 1), 2);
+        if (count($pairs) !== $expected || count(array_unique(array_values($pairs))) !== 1) {
+            $this->fail('برنامه بازی‌های دوره‌ای کامل و متوازن نیست.');
+        }
     }
 
     private function standings(Collection $matches, array $ids, string $priority): array
