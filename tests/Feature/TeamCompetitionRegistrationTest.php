@@ -292,6 +292,35 @@ class TeamCompetitionRegistrationTest extends TestCase
         $cycle->advance($organizer, $competition);
     }
 
+    public function test_initial_team_draw_and_private_operation_forms(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        foreach (array_slice($ids, 2, 2) as $id) {
+            $team->members()->detach($id);
+            $other->members()->attach($id, ['game_id' => $team->game_id]);
+        }
+        $registration = app(TeamCompetitionRegistration::class);
+        $host = $registration->register($owner, $team, $competition, array_slice($ids, 0, 2));
+        $guest = $registration->register($otherOwner, $other, $competition, array_slice($ids, 2, 2));
+        $competition->forceFill(['type' => 2, 'registration_deadline' => now()->subMinute()])->saveQuietly();
+        $organizer = User::findOrFail($competition->user_id);
+        $draw = app(\App\Services\Competition\TeamCompetitionDraw::class);
+        $draw->draw($organizer, $competition);
+        $this->assertSame(2, $competition->CompetitionLeagueMatches()->count());
+        $matches = $competition->CompetitionLeagueMatches()->orderBy('id')->get();
+        $this->assertSame($matches[0]->host_id, $matches[1]->guest_id);
+        $this->assertSame($matches[0]->guest_id, $matches[1]->host_id);
+        config(['teams.dashboard_enabled' => true]);
+        $url = route('dashboard.teams.match-operations.show', ['kind' => 'league', 'id' => $matches[0]->id]);
+        $this->actingAs(User::findOrFail(Seeded::PLAYER_IDS[0]))->get($url)->assertForbidden();
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('ارسال پیشنهاد نتیجه');
+        $this->expectException(ValidationException::class);
+        $draw->draw($organizer, $competition);
+    }
+
     public function test_legacy_registration_rejects_team_even_with_stale_competition_instance(): void
     {
         [$owner, $team, $competition] = $this->fixture();
