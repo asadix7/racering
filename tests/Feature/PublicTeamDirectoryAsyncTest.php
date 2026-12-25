@@ -203,7 +203,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         foreach (['posts' => 'محتوای تیم', 'members' => 'اعضای فعلی'] as $section => $label) {
             $response = $this->get($url.'?section='.$section, ['X-Async-Fragment' => '1'])
                 ->assertOk()->assertHeader('X-Async-Fragment', '1')
-                ->assertSee($label)->assertHeader('Cache-Control', 'private, no-store');
+                ->assertSee($label)->assertHeader('Cache-Control', 'no-store, private');
             $this->assertStringNotContainsString('ui-public-header', $response->getContent());
             $this->assertStringNotContainsString('team_membership_requests', $response->getContent());
             $this->assertStringNotContainsString((string) $member->phone, $response->getContent());
