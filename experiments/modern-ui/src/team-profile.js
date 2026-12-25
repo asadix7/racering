@@ -61,8 +61,17 @@ export function createTeamProfile(options = {}) {
             } catch {
                 return;
             }
+            // Links rendered before another panel paginated may contain stale sibling
+            // page parameters. Carry the current URL and update only this section.
+            const pageKey = section === 'posts' ? 'posts_page' : 'members_page';
+            const current = new URL(windowObject.location.href);
+            if (url.searchParams.has(pageKey)) {
+                current.searchParams.set(pageKey, url.searchParams.get(pageKey));
+            } else {
+                current.searchParams.delete(pageKey);
+            }
             event.preventDefault();
-            return this.fetchPanel(section, url.href, { push: true, focus: true });
+            return this.fetchPanel(section, current.href, { push: true, focus: true });
         },
         handlePopState() {
             if (this._ended) return;
