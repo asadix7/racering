@@ -1,0 +1,5 @@
+# Phase 06.3b — official competition commitments
+
+Test-only official locks acquired atomically with initial registration and every allowed pre-deadline roster revision. Existing membership service enforces game-specific admission, creation and transfer locks. A departure, kick or expiry cannot remove a commitment. Each participant UUID and immutable revision has its own reference; replacing a roster acquires the new revision first and retires only the previous revision. Draw and settlement verify official coverage. Free, prize-free sporting completion releases only that competition's references, after checking for orders and frozen assets. Paid, canceled or unresolved competitions fail closed until legal/financial clearance is integrated. Dissolution remains blocked by the existing guard. No new public routes or migration. No personal wallet behavior changes.
+
+Product decision: commitment starts at successful registration; only an authorized roster amendment before registration deadline or verified free competition completion retires the relevant reference. Existing historical experimental data without locks requires explicit reconciliation before activation.

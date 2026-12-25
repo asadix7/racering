@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Services\Competition;
+
+use App\Enums\CompetitionStatus;
+use App\Models\Competition\Competition;
+use App\Models\Game;
+use App\Models\Participant;
+use App\Models\Team;
+use App\Models\User;
+use App\Services\Team\TeamRosterLocks;
+use App\Services\Team\TeamSettings;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Official commitments start at successful roster registration, not at kickoff.
+ * Every immutable revision has its own reference; removed players are released
+ * only when a permitted pre-deadline roster amendment commits.
+ */
+final class TeamCompetitionObligations
+{
+    public function __construct(private TeamRosterLocks $locks, private TeamSettings $settings)
+    {
+    }
+
+    public static function reference(string $participantId, int $revision): string
+    {
+        return 'competition-roster:'.$participantId.':'.$revision;
+    }
+
+    public function lockGame(Game $game): Game
+    {
+        return $this->settings->lockGameAndSettings($game)['game'];
+    }
+
+    /** Caller holds game/settings, users, team, competition and participant locks. */
+    public function replace(Participant $participant, Team $team, int $revision, array $players, ?object $previous): void
+    {
+        $this->requireTransaction();
+        if (!$participant->isTeam() || (int) $participant->participant_id !== (int) $team->id) {
+            $this->fail('شناسه ترکیب رسمی معتبر نیست.');
+        }
+
+        $reference = self::reference($participant->id, $revision);
+        foreach (array_unique($players) as $id) {
+            $this->locks->acquire(User::query()->findOrFail($id), $team, $reference);
+        }
+
+        if ($previous) {
+            $oldReference = self::reference($participant->id, (int) $previous->revision);
+            $rows = DB::table('team_roster_locks')->where('roster_reference', $oldReference)
+                ->where('team_id', $team->id)->whereNull('released_at')->orderBy('user_id')->lockForUpdate()->get();
+            foreach ($rows as $row) {
+                $this->locks->release(User::withTrashed()->findOrFail($row->user_id), $team, $oldReference);
+            }
+        }
+    }
+
+    /** Verify official commitment coverage without consulting current membership. */
+    public function assertOfficial(Participant $participant, object $roster): void
+    {
+        $this->requireTransaction();
+        $expected = array_merge(json_decode($roster->starters, true, 512, JSON_THROW_ON_ERROR),
+            json_decode($roster->reserves, true, 512, JSON_THROW_ON_ERROR));
+        $actual = DB::table('team_roster_locks')
+            ->where('roster_reference', self::reference($participant->id, (int) $roster->revision))
+            ->where('team_id', $participant->participant_id)->whereNull('released_at')
+            ->lockForUpdate()->pluck('user_id')->map(fn ($id) => (int) $id)->all();
+        sort($expected);
+        sort($actual);
+        if ($expected !== $actual) {
+            $this->fail('تعهد رسمی ترکیب بازیکنان کامل نیست.');
+        }
+    }
+
+    /**
+     * Only the trusted sporting-cycle transaction may release a free,
+     * prize-free competition. Financial settlements are deliberately not inferred
+     * from status alone; paid competition support belongs to phase 07.
+     */
+    public function releaseFreeFinished(Competition $competition): void
+    {
+        $this->requireTransaction();
+        $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+        if (!$competition->is_team || (int) $competition->status !== CompetitionStatus::FINISHED
+            || !$competition->end_at || !is_numeric($competition->entry_price)
+            || (float) $competition->entry_price !== 0.0 || $competition->totalPrizesAmount() > 0
+            || $competition->orders()->exists()
+            || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
+            $this->fail('تعهدات مسابقه هنوز قابل آزادسازی نیست.');
+        }
+
+        foreach ($competition->participants()->orderBy('id')->lockForUpdate()->get() as $participant) {
+            if (!$participant->isTeam()) {
+                $this->fail('شرکت‌کننده تیمی معتبر نیست.');
+            }
+            $references = DB::table('team_competition_roster_revisions')
+                ->where('participant_id', $participant->id)->pluck('revision')
+                ->map(fn ($revision) => self::reference($participant->id, (int) $revision))->all();
+            $team = Team::query()->findOrFail($participant->participant_id);
+            $rows = DB::table('team_roster_locks')->where('team_id', $team->id)
+                ->whereIn('roster_reference', $references)->whereNull('released_at')
+                ->orderBy('user_id')->lockForUpdate()->get();
+            foreach ($rows as $row) {
+                $this->locks->release(User::withTrashed()->findOrFail($row->user_id), $team, $row->roster_reference);
+            }
+        }
+    }
+
+    private function requireTransaction(): void
+    {
+        if (!app()->environment('testing') || DB::transactionLevel() === 0) {
+            throw new \LogicException('Official competition commitments require a trusted test transaction.');
+        }
+    }
+
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['roster' => $message]);
+    }
+}

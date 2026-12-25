@@ -138,6 +138,7 @@ final class TeamMatchService
                     || count(array_unique($players)) !== count($players)) {
                     $this->fail('ترکیب حاضر در بازی معتبر نیست.');
                 }
+                app(TeamCompetitionObligations::class)->assertOfficial($participant, $roster);
                 $eligible = array_merge(json_decode($roster->starters, true, 512, JSON_THROW_ON_ERROR),
                     json_decode($roster->reserves, true, 512, JSON_THROW_ON_ERROR));
                 if (array_diff($players, $eligible) || array_intersect($players, $allPlayers)) {

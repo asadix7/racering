@@ -120,6 +120,8 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseCount('team_competition_roster_revisions', 2);
         $old = DB::table('team_competition_roster_revisions')->where('participant_id', $participant->id)->where('revision', 1)->first();
         $this->assertSame([$ids[0], $ids[1]], json_decode($old->starters, true));
+        $this->assertSame(2, DB::table('team_roster_locks')->whereNull('released_at')->count());
+        $this->assertSame(2, DB::table('team_roster_locks')->whereNotNull('released_at')->count());
         $this->expectException(ValidationException::class);
         $service->replace($owner, $team, $competition, $participant, [$ids[2], $ids[3]], [], 1);
     }
@@ -134,6 +136,7 @@ class TeamCompetitionRegistrationTest extends TestCase
             } catch (ValidationException) {
                 $this->assertSame(0, $competition->participants()->count());
                 $this->assertDatabaseCount('team_competition_roster_revisions', 0);
+                $this->assertDatabaseCount('team_roster_locks', 0);
             }
         }
     }
@@ -280,7 +283,12 @@ class TeamCompetitionRegistrationTest extends TestCase
         $ranks = User::query()->pluck('rank', 'id')->all();
         $transactions = DB::table('wallet_transactions')->count();
         $medals = DB::table('medals')->count();
+        // A second independent commitment must survive finishing this tournament.
+        $player = User::findOrFail($a[0]);
+        app(\App\Services\Team\TeamRosterLocks::class)->acquire($player, $team, 'official:another-competition');
         $this->assertSame(['status' => 'finished'], $cycle->advance($organizer, $competition));
+        $this->assertSame(1, DB::table('team_roster_locks')->whereNull('released_at')->count());
+        $this->assertDatabaseHas('team_roster_locks', ['user_id' => $player->id, 'roster_reference' => 'official:another-competition', 'released_at' => null]);
         $this->assertSame(1, (int) $host->fresh()->placement);
         $this->assertSame(2, (int) $guest->fresh()->placement);
         $this->assertNotNull($competition->fresh()->end_at);
@@ -320,6 +328,25 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->actingAs($owner)->get($url)->assertOk()->assertSee('ارسال پیشنهاد نتیجه');
         $this->expectException(ValidationException::class);
         $draw->draw($organizer, $competition);
+    }
+
+    public function test_official_registration_blocks_new_team_after_departure(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        $participant = app(TeamCompetitionRegistration::class)->register($owner, $team, $competition, $ids);
+        $member = User::findOrFail($ids[0]);
+        $target = Team::factory()->for($owner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        $membership = app(\App\Services\Team\TeamMembershipService::class);
+        $membership->configure($owner, $target, 'open');
+        app(\App\Services\Team\TeamMembershipDeparture::class)->leave($member, $team);
+        $this->assertDatabaseHas('team_roster_locks', [
+            'user_id' => $member->id, 'team_id' => $team->id,
+            'roster_reference' => \App\Services\Competition\TeamCompetitionObligations::reference($participant->id, 1),
+            'released_at' => null,
+        ]);
+        $this->expectException(ValidationException::class);
+        $membership->join($member, $target);
     }
 
     public function test_legacy_registration_rejects_team_even_with_stale_competition_instance(): void
