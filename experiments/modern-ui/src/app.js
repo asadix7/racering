@@ -10,11 +10,13 @@ import { adminShell } from './admin-shell.js';
 import { publicShell } from './public-shell.js';
 import { registerAsyncInteraction } from './async-interactions.js';
 import { registerTeamDirectory } from './team-directory.js';
+import { registerTeamProfile } from './team-profile.js';
 
 Alpine.data('publicShell', publicShell);
 Alpine.data('adminShell', adminShell);
 registerAsyncInteraction(Alpine);
 registerTeamDirectory(Alpine);
+registerTeamProfile(Alpine);
 Alpine.start();
 mountUiInteractions();
 const teamDashboard = document.querySelector('[data-team-live]');
