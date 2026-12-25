@@ -137,7 +137,26 @@ try {
     }
     await expect(page.locator('.ui-page[data-size="compact"]')).toHaveCSS('max-width', '640px');
     assert.deepEqual(errors, []);
-    console.log('Modern RTL page, prefixed CSS, admin theme and responsive disclosure passed');
+    // Public styling is opt-in and shares the legacy site's theme key.
+    await page.evaluate(() => {
+        document.body.classList.add('modern-public');
+        document.body.dataset.theme = 'dark';
+        document.body.innerHTML = `<div class="ui-public-shell" x-data="publicShell"><header class="ui-public-header"><div class="ui-public-container"><button class="ui-public-theme" @click="toggleTheme()" :aria-pressed="theme === \'dark\'" aria-label="تم عمومی">تم</button></div></header><main class="ui-public-main ui-public-container"><section class="ui-public-card ui-card">محتوا</section></main><footer class="ui-public-footer">پابرگ</footer></div>`;
+    });
+    const publicTheme = page.getByRole('button', { name: 'تم عمومی' });
+    const publicMain = page.locator('.ui-public-main');
+    await expect(publicTheme).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 11, 13)');
+    assert.equal(await publicMain.evaluate(node => node.clientWidth), 1240);
+    await publicTheme.click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    assert.equal(await page.evaluate(() => localStorage.getItem('site_theme')), 'light');
+    await page.setViewportSize({ width: 320, height: 800 });
+    assert.ok(await publicMain.evaluate(node => node.clientWidth <= 288));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    assert.deepEqual(errors, []);
+    console.log('Modern RTL, admin and public layout isolation and responsive theme checks passed');
 } finally {
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
