@@ -160,6 +160,10 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     }
     public function updateProcess(Competition $competition, array $data, User $user)
     {
+        if ($competition->is_team) {
+            throw new \Exception('پیش‌نویس تیمی را از فرم ایجاد مسابقه ویرایش کنید.');
+        }
+        unset($data['is_team'], $data['team_starter_count'], $data['team_reserve_count'], $data['team_refund_percentage']);
         //when user want update the setting dont have allow to change Online Status (But admin can)
         if($competition->is_online==0 && !isAdmin()){
             $data["forChangeOnline"] =$competition->is_online;

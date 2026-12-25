@@ -95,6 +95,10 @@ class CompetitionService
 
     public function storeCompetition(array $data, User $user)
     {
+        \App\Services\Competition\TeamCompetitionSettings::validate($data);
+        if (!empty($data['draft']) && !Competition::where('user_id', $user->id)->where('publish', 0)->whereKey($data['draft'])->exists()) {
+            throw new \Exception('پیش‌نویس معتبر نیست.');
+        }
 
 
         /** @var BaseCompetitionStrategy $strategy */
@@ -108,7 +112,7 @@ class CompetitionService
         $this->handleApproval($strategy->getCreateCompetition(), $user);
 
         if (isset($data['draft'])) {
-            $this->removeDraft($data['draft']);
+            $this->removeDraft($data['draft'], $user);
         }
         return $strategy->getCreateCompetition();
     }
@@ -163,10 +167,10 @@ class CompetitionService
         $competition->forceFill(['approval_status' => CompetitionApprovalStatus::PENDING])->save();
     }
 
-    private function removeDraft($draftCompetitionId)
+    private function removeDraft($draftCompetitionId, User $user)
     {
         if ($draftCompetitionId) {
-            Competition::where('id', '=', $draftCompetitionId)->delete();
+            Competition::where('id', '=', $draftCompetitionId)->where('user_id', $user->id)->where('publish', 0)->delete();
         }
     }
 

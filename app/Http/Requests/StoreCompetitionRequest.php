@@ -159,7 +159,7 @@ class StoreCompetitionRequest extends FormRequest
 
         $defaultRules = self::COMPETITION_DEFAULT_RULES();
 
-        return  array_merge($defaultRules, $rules);
+        return array_merge($defaultRules, $rules, \App\Services\Competition\TeamCompetitionSettings::rules());
     }
 
     public function attributes()
@@ -199,7 +199,7 @@ class StoreCompetitionRequest extends FormRequest
 
         if ($this->get('draft') ?? false) {
             $draft_id          = (int) $this->get('draft');
-            $draft_competition = Competition::find($draft_id);
+            $draft_competition = Competition::where('user_id', $this->user()->id)->where('publish', 0)->find($draft_id);
             if ($draft_competition) {
                 $draft_competition->slug = time();
                 $draft_competition->save();
@@ -212,6 +212,18 @@ class StoreCompetitionRequest extends FormRequest
     {
         $validator->after(function ($validator) {
 
+
+            if (!$validator->errors()->any()) {
+                try {
+                    \App\Services\Competition\TeamCompetitionSettings::validate($this->all());
+                } catch (\Illuminate\Validation\ValidationException $exception) {
+                    foreach ($exception->errors() as $field => $messages) {
+                        foreach ($messages as $message) {
+                            $validator->errors()->add($field, $message);
+                        }
+                    }
+                }
+            }
 
             $user = auth()->user(); // کاربر جاری
 

@@ -197,6 +197,32 @@
                 </div>
             </div>
 
+            @unless($isFake)
+                <fieldset class="ct-row">
+                    <legend>نوع شرکت‌کننده</legend>
+                    <label class="ct-field">
+                        <span class="ct-field__label">نوع مسابقه</span>
+                        <select class="ct-input" name="is_team">
+                            <option value="0" @selected(!old('is_team'))>انفرادی</option>
+                            <option value="1" @selected(old('is_team'))>تیمی (پیش‌نویس)</option>
+                        </select>
+                    </label>
+                    <label class="ct-field">
+                        <span class="ct-field__label">تعداد بازیکنان اصلی تیم</span>
+                        <input class="ct-input" type="number" name="team_starter_count" min="1" max="65535" value="{{ old('team_starter_count') }}">
+                    </label>
+                    <label class="ct-field">
+                        <span class="ct-field__label">تعداد بازیکنان ذخیره تیم</span>
+                        <input class="ct-input" type="number" name="team_reserve_count" min="0" max="65535" value="{{ old('team_reserve_count', 0) }}">
+                    </label>
+                    <label class="ct-field">
+                        <span class="ct-field__label">درصد بازپرداخت انصراف تیم</span>
+                        <input class="ct-input" type="number" name="team_refund_percentage" min="0" max="100" value="{{ old('team_refund_percentage', 100) }}">
+                    </label>
+                    <p class="ct-field__note">فقط برای بازی‌های دارای قابلیت رقابت تیمی؛ ثبت‌نام و انتشار هنوز فعال نیست. مهلت ثبت‌نام را تعیین و پیش‌نویس را ذخیره کنید.</p>
+                </fieldset>
+            @endunless
+
             <div class="ct-field ct-field--287 ct-multi" data-ct-multi data-old='@json(array_map('intval', (array) old('platforms', [])))'>
                 <span class="ct-field__label" id="ct-platforms-label">پلتفرم ها</span>
                 <span class="ct-select">
