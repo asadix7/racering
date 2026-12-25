@@ -97,7 +97,7 @@ export async function runTeamProfileChecks(browser, base) {
     assert.deepEqual(calls, ['posts', 'members']);
     await page.locator('[data-join]').click();
     await expect(page.locator('[data-notice]')).toHaveText('درخواست ثبت شد');
-    await expect(page.locator('[data-membership-link]')).toHaveAttribute('href', '/dashboard/teams/membership');
+    await expect(page.locator('[data-membership-link]')).toHaveAttribute('href', base + '/dashboard/teams/membership');
     assert.equal(submitted, 1);
     assert.deepEqual(errors, []);
     await context.close();
