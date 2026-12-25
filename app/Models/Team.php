@@ -67,6 +67,22 @@ class Team extends Model
         });
     }
 
+    public function displayName(bool $showVipIcon = false): string
+    {
+        return $this->name;
+    }
+
+    public function url(): string
+    {
+        return config('teams.public_enabled') && $this->isActive() && $this->public_id
+            ? route('teams.public.show', $this->public_id) : '#';
+    }
+
+    public function displayNameWithlink(): string
+    {
+        return '<a href="'.e($this->url()).'">'.e($this->displayName()).'</a>';
+    }
+
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);

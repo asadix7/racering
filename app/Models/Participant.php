@@ -77,19 +77,31 @@ class Participant extends Model
 
     public function displayNameWithlink()
     {
-        return optional($this->user)->displayNameWithlink() ?? '';
-        return $this->user->displayNameWithlink();
+        return $this->isTeam() ? ($this->team?->displayNameWithlink() ?? '') : (optional($this->user)->displayNameWithlink() ?? '');
     }
 
     public function getPlayerProfileLink()
     {
-        return optional($this->user)->url() ?? '';
-
-        return $this->user->url();
+        return $this->isTeam() ? ($this->team?->url() ?? '') : (optional($this->user)->url() ?? '');
     }
 
 
 
+
+    public function isTeam(): bool
+    {
+        return $this->participant_type === morphName(Team::class);
+    }
+
+    public function team()
+    {
+        return $this->belongsTo(Team::class, 'participant_id', 'id');
+    }
+
+    public function getTeamAttribute(): ?Team
+    {
+        return $this->isTeam() ? $this->getRelationValue('team') : null;
+    }
 
     public function isRegistered()
     {
