@@ -25,6 +25,19 @@ final class TeamCompetitionRegistration
 {
     public function register(User $actor, Team $team, Competition $competition, array $starters, array $reserves = []): Participant
     {
+        return $this->enroll($actor, $team, $competition, $starters, $reserves, null);
+    }
+
+    /** Explicit consent to an exact quoted cash-wallet amount and refund policy. */
+    public function registerPaid(User $actor, Team $team, Competition $competition, array $starters,
+        array $reserves, int $quotedAmount, int $quotedRefundPercentage): Participant
+    {
+        return $this->enroll($actor, $team, $competition, $starters, $reserves, [$quotedAmount, $quotedRefundPercentage]);
+    }
+
+    private function enroll(User $actor, Team $team, Competition $competition, array $starters,
+        array $reserves, ?array $quote): Participant
+    {
         if (!app()->environment('testing') || !$actor->exists || !$team->exists || !$competition->exists) {
             throw new AuthorizationException();
         }
@@ -38,7 +51,7 @@ final class TeamCompetitionRegistration
         $starters = array_map('intval', $validated['starters']);
         $reserves = array_map('intval', $validated['reserves']);
 
-        return DB::transaction(function () use ($actor, $team, $competition, $starters, $reserves): Participant {
+        return DB::transaction(function () use ($actor, $team, $competition, $starters, $reserves, $quote): Participant {
             // Game -> actor -> team -> competition, consistent with team membership writes.
             $game = app(TeamCompetitionObligations::class)->lockGame(Game::findOrFail($team->game_id));
             // Lock all roster users in stable order before the team, also used by roster edits.
@@ -74,10 +87,14 @@ final class TeamCompetitionRegistration
                 $this->fail('مسابقه برای ثبت‌نام آزمایشی تیمی آماده نیست.');
             }
 
-            if (!is_numeric($competition->entry_price) || (float) $competition->entry_price !== 0.0
+            $amount = (string) $competition->entry_price;
+            if (!preg_match('/\\A(?:0|[1-9][0-9]{0,12})\\z/', $amount)
+                || ($quote === null ? (int) $amount !== 0
+                    : ((int) $amount < 1 || $quote !== [(int) $amount, (int) $competition->team_refund_percentage]))
+                || (int) $competition->team_refund_percentage > 100
                 || $competition->retryChances() || $competition->restrictions()->exists()
                 || $competition->bans()->exists() || $competition->totalPrizesAmount() > 0) {
-                $this->fail('در این فاز فقط مسابقات رایگان بدون جایزه، سهمیه اضافه یا محدودیت انفرادی مجاز هستند.');
+                $this->fail('مبلغ یا قانون استرداد تغییر کرده یا مسابقه دارای شرایط پشتیبانی‌نشده است.');
             }
 
             $participants = $competition->participants();
@@ -100,6 +117,9 @@ final class TeamCompetitionRegistration
                 'status' => ParticipantStatus::AWAITING,
                 'quota' => 1,
             ]);
+            if ($quote !== null) {
+                app(TeamCompetitionPayment::class)->charge($actor, $competition, $participant, $quote[0], $quote[1]);
+            }
             app(TeamCompetitionRoster::class)->replace($actor, $team, $competition, $participant, $starters, $reserves, 0);
 
             return $participant;
