@@ -7147,6 +7147,13 @@
                     "nullable": true,
                     "type": "timestamp"
                 },
+                "exception_reason": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "text"
+                },
                 "id": {
                     "collation": null,
                     "default": null,

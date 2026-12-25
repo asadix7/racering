@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Phase 06.2a: internal, test-only free enrollment. No routes, payments,
- * individual registration events or official roster locks are activated.
+ * individual registration events are activated; official roster locks are atomic.
  */
 final class TeamCompetitionRegistration
 {
@@ -28,6 +28,15 @@ final class TeamCompetitionRegistration
         if (!app()->environment('testing') || !$actor->exists || !$team->exists || !$competition->exists) {
             throw new AuthorizationException();
         }
+
+        $validated = \Illuminate\Support\Facades\Validator::make(['starters' => $starters, 'reserves' => $reserves], [
+            'starters' => ['required', 'array', 'list', 'max:65535'],
+            'reserves' => ['present', 'array', 'list', 'max:65535'],
+            'starters.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'reserves.*' => ['required', 'integer', 'min:1', 'distinct'],
+        ])->validate();
+        $starters = array_map('intval', $validated['starters']);
+        $reserves = array_map('intval', $validated['reserves']);
 
         return DB::transaction(function () use ($actor, $team, $competition, $starters, $reserves): Participant {
             // Game -> actor -> team -> competition, consistent with team membership writes.
