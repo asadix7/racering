@@ -188,4 +188,32 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertDontSee('onerror=alert(1)', false)
             ->assertSee('ui-empty', false);
     }
+    public function test_public_profile_supports_scoped_posts_and_members_fragments(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Async profile team']);
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $url = route('teams.public.show', $team->username);
+
+        $this->get($url)->assertOk()->assertSee('x-data="teamProfile"', false)
+            ->assertSee('data-team-panel="members"', false)
+            ->assertSee('data-team-panel="posts"', false);
+        foreach (['posts' => 'محتوای تیم', 'members' => 'اعضای فعلی'] as $section => $label) {
+            $response = $this->get($url.'?section='.$section, ['X-Async-Fragment' => '1'])
+                ->assertOk()->assertHeader('X-Async-Fragment', '1')
+                ->assertSee($label)->assertHeader('Cache-Control', 'no-store, private');
+            $this->assertStringNotContainsString('ui-public-header', $response->getContent());
+            $this->assertStringNotContainsString('team_membership_requests', $response->getContent());
+            $this->assertStringNotContainsString((string) $member->phone, $response->getContent());
+        }
+        $this->get($url.'?section=members', ['X-Async-Fragment' => 'true'])
+            ->assertOk()->assertHeaderMissing('X-Async-Fragment')->assertSee('ui-public-header', false);
+        $this->get($url.'?section=invalid', ['X-Async-Fragment' => '1'])->assertNotFound();
+
+        $team->forceFill(['lifecycle_status' => 'suspended'])->save();
+        $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertNotFound();
+    }
+
 }

@@ -14,6 +14,7 @@ use App\Services\Team\TeamMembershipService;
 use App\Services\Team\TeamMembershipConditions;
 use App\Services\Team\TeamService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -203,7 +204,7 @@ class TeamMembershipController extends Controller
         return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
     }
 
-    public function join(Request $request, TeamMembershipService $service): RedirectResponse
+    public function join(Request $request, TeamMembershipService $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'from_public' => ['sometimes', 'boolean']]);
@@ -213,6 +214,13 @@ class TeamMembershipController extends Controller
         if ($team->membership_mode === 'open') {
             $current = DB::table('team_memberships')->where('user_id', $actor->id)->where('game_id', $team->game_id)->value('team_id');
             if ($current !== null && (int) $current !== (int) $team->id) {
+                if ($request->expectsJson() && ($data['from_public'] ?? false)) {
+                    return response()->json([
+                        'notice' => 'برای پیوستن به این تیم، انتقال عضویت فعلی ضروری است.',
+                        'url' => route('dashboard.teams.transfer.index', ['target' => $team->public_id]),
+                        'label' => 'ادامه انتقال عضویت',
+                    ])->header('Cache-Control', 'private, no-store');
+                }
                 return redirect()->route('dashboard.teams.transfer.index', ['target' => $team->public_id]);
             }
             $service->join($actor, $team);
@@ -221,6 +229,15 @@ class TeamMembershipController extends Controller
         }
 
         $notice = $team->membership_mode === 'open' ? 'عضویت شما ثبت شد.' : 'درخواست عضویت ارسال شد.';
+        if ($request->expectsJson() && ($data['from_public'] ?? false) && config('teams.public_enabled')) {
+            return response()->json([
+                'notice' => $notice,
+                'url' => $team->membership_mode === 'open'
+                    ? route('dashboard.teams.index', ['team' => $team->public_id])
+                    : route('dashboard.teams.membership.index').'#my-requests',
+                'label' => $team->membership_mode === 'open' ? 'ورود به پنل تیم' : 'مشاهده وضعیت درخواست',
+            ])->header('Cache-Control', 'private, no-store');
+        }
         if (($data['from_public'] ?? false) && config('teams.public_enabled')) {
             return redirect()->route('teams.public.show', app(\App\Services\Team\TeamUsernameService::class)->ensure($team))
                 ->with('team_notice', $notice);

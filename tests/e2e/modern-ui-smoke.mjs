@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
 import { runAsyncFoundationChecks } from './async-foundations-smoke.mjs';
 import { runTeamDirectoryChecks } from './team-directory-async-smoke.mjs';
+import { runTeamProfileChecks } from './team-profile-async-smoke.mjs';
 
 const root = fileURLToPath(new URL('../../experiments/modern-ui/dist/', import.meta.url));
 const server = createServer(async (req, res) => {
@@ -169,6 +170,7 @@ try {
     assert.deepEqual(errors, []);
     await runAsyncFoundationChecks(browser);
     await runTeamDirectoryChecks(browser);
+    await runTeamProfileChecks(browser, 'http://127.0.0.1:' + server.address().port);
     console.log('Modern RTL, admin and public layout isolation, async foundation and team directory checks passed');
 } finally {
     if (browser) await browser.close();
