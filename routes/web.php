@@ -91,6 +91,11 @@ Route::post('/dashboard/teams/membership/kick', [\App\Http\Controllers\Dashboard
 Route::post('/dashboard/teams/membership/configure', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'configure'])->middleware('auth')->name('dashboard.teams.membership.configure');
 Route::post('/dashboard/teams/membership/join', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'join'])->middleware('auth')->name('dashboard.teams.membership.join');
 Route::post('/dashboard/teams/membership/creation-resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolveCreation'])->middleware('auth')->name('dashboard.teams.membership.resolveCreation');
+// Team match operations remain unavailable outside automated testing.
+if (app()->environment('testing')) {
+    Route::get('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controllers\Dashboard\TeamMatchController::class, 'show'])->middleware('auth')->name('dashboard.teams.match-operations.show');
+    Route::post('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controllers\Dashboard\TeamMatchController::class, 'update'])->middleware('auth')->name('dashboard.teams.match-operations.update');
+}
 Route::get('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'index'])->middleware('auth')->name('dashboard.teams.captains.index');
 Route::post('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'update'])->middleware('auth')->name('dashboard.teams.captains.update');
 Route::get('/dashboard/teams/transfer', [\App\Http\Controllers\Dashboard\TeamTransferController::class, 'index'])->middleware('auth')->name('dashboard.teams.transfer.index');

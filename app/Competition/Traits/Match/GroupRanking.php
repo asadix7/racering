@@ -16,7 +16,7 @@ trait GroupRanking
             // اطمینان حاصل کنید که برای هر شرکت‌کننده یک ورودی در آرایه rankings وجود دارد
             if (!isset($rankings[$match->host_id])) {
                 $host                      = $match->host()->first();
-                $hostUserId                = $match->host->user->id; // یا $match->host->user->uuid برای استفاده از uuid
+                $hostUserId                = $host->isTeam() ? null : $match->host->user->id; // یا $match->host->user->uuid برای استفاده از uuid
                 $rankings[$match->host_id] = [
                     'userId'                   => $hostUserId,
                     'Name'                     => $host->displayName(),
@@ -35,7 +35,7 @@ trait GroupRanking
             if (!isset($rankings[$match->guest_id])) {
                 $guest = $match->guest()->first();
 
-                $guestUserId                = $match->guest->user->id; // یا $match->guest->user->uuid برای استفاده از uuid
+                $guestUserId                = $guest->isTeam() ? null : $match->guest->user->id; // یا $match->guest->user->uuid برای استفاده از uuid
                 $rankings[$match->guest_id] = [
                     'userId'                   => $guestUserId,
                     'Name'                     => $guest->displayName(),

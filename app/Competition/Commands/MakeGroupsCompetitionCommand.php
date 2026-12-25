@@ -29,6 +29,10 @@ class MakeGroupsCompetitionCommand implements Command
     public function execute($competition)
     {
         $this->user = Auth()->user();
+        if ($competition->is_team || Competition::query()->whereKey($competition->id)->where('is_team', 1)->exists()) {
+            app(\App\Services\Competition\TeamCompetitionDraw::class)->draw($this->user, $competition);
+            return ['ok' => true, 'msg' => 'قرعه‌کشی تیمی انجام شد'];
+        }
 
 
         /** @var Competition $competition */
@@ -135,6 +139,9 @@ class MakeGroupsCompetitionCommand implements Command
 
     public function invokeGrouping(Competition $competition)
     {
+        if ($competition->is_team || Competition::query()->whereKey($competition->id)->where('is_team', 1)->exists()) {
+            throw new Exception('قرعه‌کشی تیمی فقط از مسیر اختصاصی مجاز است.');
+        }
         $groupCompetitionConditions = $this->fetchGroupCompetitionConditions($competition);
         $participants               = $this->fetchParticipants($competition);
         $this->groupingOfParticipants($competition, $participants, $groupCompetitionConditions);
