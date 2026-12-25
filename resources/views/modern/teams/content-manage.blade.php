@@ -1,4 +1,4 @@
-<x-modern.layout title="مدیریت محتوای تیم">
+<x-modern.team-panel.layout title="مدیریت محتوای تیم">
     <x-modern.layouts.page size="default">
         <x-modern.layouts.page-header :title="'محتوای '.$team->name" description="انتشار عمومی و مدیریت مجوز اعضا">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team' => $team->public_id])">بازگشت به تیم</x-modern.ui.button>
@@ -51,4 +51,4 @@
             {{ $posts->links('modern.teams.pagination') }}
         </x-modern.ui.card>
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.team-panel.layout>

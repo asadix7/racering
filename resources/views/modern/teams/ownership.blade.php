@@ -1,4 +1,4 @@
-<x-modern.layout title="انتقال مالکیت">
+<x-modern.team-panel.layout title="انتقال مالکیت">
     <x-modern.layouts.page size="compact">
         <x-modern.layouts.page-header title="انتقال مالکیت تیم" description="تأیید مستقل مالک فعلی و پیشنهادی">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', $team ? ['team' => $team->public_id] : [])">بازگشت به تیم‌های من</x-modern.ui.button>
@@ -67,4 +67,4 @@
             {{ $pending->links('modern.teams.pagination') }}
         </x-modern.ui.card>
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.team-panel.layout>

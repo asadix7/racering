@@ -3,6 +3,7 @@
 @import "tailwindcss/utilities.css" layer(utilities) prefix(tw) source(none);
 @import "./admin-layout.css";
 @import "./public-layout.css";
+@import "./team-panel.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";

@@ -1,4 +1,4 @@
-<x-modern.layout :title="$team || $membershipSection === 'management' ? 'مدیریت عضویت تیم' : 'عضویت و دعوت‌نامه‌ها'">
+<x-modern.team-panel.layout :title="$team || $membershipSection === 'management' ? 'مدیریت عضویت تیم' : 'عضویت و دعوت‌نامه‌ها'">
     <x-modern.layouts.page size="default">
         <x-modern.layouts.page-header :title="$team || $membershipSection === 'management' ? 'مدیریت عضویت تیم' : 'عضویت و دعوت‌نامه‌ها'" :description="$team?->name ?? ($membershipSection === 'management' ? 'بررسی درخواست‌های تیم‌های تحت مدیریت' : 'یافتن تیم و پیگیری درخواست‌های شخصی')">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', $team ? ['team' => $team->public_id] : [])">بازگشت به تیم‌های من</x-modern.ui.button>
@@ -44,4 +44,4 @@
             @include('modern.teams.membership.offers')
         @endif
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.team-panel.layout>

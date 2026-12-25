@@ -1,4 +1,4 @@
-<x-modern.layout title="مدیریت کاپیتان‌ها">
+<x-modern.team-panel.layout title="مدیریت کاپیتان‌ها">
     <x-modern.layouts.page size="default">
         <x-modern.layouts.page-header :title="'مدیریت کاپیتان‌ها — '.$team->name" description="ترکیب و اختیارات نمایندگان تیم">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team' => $team->public_id])">بازگشت به تیم</x-modern.ui.button>
@@ -45,4 +45,4 @@
             <x-modern.ui.button variant="primary" type="submit">ذخیره ترکیب کاپیتان‌ها</x-modern.ui.button>
         </form>
     </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.team-panel.layout>

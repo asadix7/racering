@@ -1,0 +1,14 @@
+/* Scoped to the modern team panel. */
+.modern-shell .ui-team-panel { min-width: 0; }
+.modern-shell .ui-team-panel-skip { position: absolute; inset-block-start: -100px; inset-inline-start: 1rem; z-index: 20; }
+.modern-shell .ui-team-panel-skip:focus { inset-block-start: .5rem; padding: .5rem 1rem; background: var(--ui-surface); color: var(--ui-text); }
+.modern-shell .ui-team-panel-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .375rem; padding: .75rem 1rem; background: var(--ui-surface); border-block-end: 1px solid var(--ui-border); }
+.modern-shell .ui-team-panel-label { color: var(--ui-text); font-weight: 700; margin-inline-end: .75rem; }
+.modern-shell .ui-team-panel-nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .5rem .75rem; border-radius: var(--ui-radius); color: var(--ui-muted); text-decoration: none; }
+.modern-shell .ui-team-panel-nav a:hover, .modern-shell .ui-team-panel-nav a[aria-current] { background: var(--ui-canvas); color: var(--ui-primary); }
+.modern-shell .ui-team-panel-nav a[aria-current] { font-weight: 700; box-shadow: inset 0 -2px var(--ui-primary); }
+.modern-shell .ui-team-panel #team-panel-content { min-width: 0; }
+@media (max-width: 40rem) {
+    .modern-shell .ui-team-panel-nav { gap: .25rem; padding: .5rem; }
+    .modern-shell .ui-team-panel-label { width: 100%; }
+}
