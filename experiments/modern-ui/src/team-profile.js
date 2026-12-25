@@ -1,8 +1,18 @@
 import { createAsyncInteraction } from './async-interactions.js';
+import { mountProfileLive } from './team-profile-live.js';
 
 // Progressive enhancement only. Links and POST forms remain fully functional without JS.
 export function createTeamProfile(options = {}) {
-    const interaction = createAsyncInteraction(options);
+    let live, pageHide, pageShow, navigation = 0;
+    const interaction = createAsyncInteraction({
+        ...options,
+        onError(error, context) {
+            options.onError?.call(this, error, context);
+            if (context.key === 'live' && (error.status === 404 || error.code === 'redirect')) {
+                windowObject.location.reload();
+            }
+        },
+    });
     const windowObject = options.window ?? globalThis.window;
     const validSections = new Set(['posts', 'members']);
     return {
@@ -12,14 +22,75 @@ export function createTeamProfile(options = {}) {
         membershipLink: '',
         membershipLabel: '',
         profileUrl: '',
+        liveStatus: '',
         _ended: false,
         init() {
             interaction.init.call(this);
             this.profileUrl = this.$root?.dataset?.profileUrl ?? '';
+            const { publicTeamId, userId } = this.$root?.dataset ?? {};
+            if (!publicTeamId) return;
+            live = mountProfileLive({
+                client: options.realtimeClient ?? windowObject.atoritRealtime?.get(),
+                teamId: publicTeamId,
+                userId,
+                refresh: scope => this.fetchLive(scope),
+                busy: () => this.loading,
+                status: message => { this.liveStatus = message; },
+            });
+            pageHide = () => {
+                live?.destroy();
+                this.cancelAll();
+            };
+            pageShow = event => { if (event.persisted) windowObject.location.reload(); };
+            windowObject.addEventListener('pagehide', pageHide);
+            windowObject.addEventListener('pageshow', pageShow);
         },
         destroy() {
             this._ended = true;
+            live?.destroy();
+            if (pageHide) windowObject.removeEventListener('pagehide', pageHide);
+            if (pageShow) windowObject.removeEventListener('pageshow', pageShow);
             interaction.destroy.call(this);
+        },
+        refreshLive() {
+            if (live) live.schedule();
+            else windowObject.location.reload();
+        },
+        async fetchLive(scope) {
+            const url = new URL(windowObject.location.href);
+            const version = navigation;
+            url.searchParams.set('section', scope);
+            const fragment = await this.runRequest('live',
+                signal => this.http().get(url.href, { responseType: 'html', signal }),
+                { store: false });
+            if (!fragment || this._ended) return;
+            if (version !== navigation) {
+                live?.schedule(scope);
+                return;
+            }
+            if (scope === 'header') {
+                this.$refs.header?.replaceChildren(fragment);
+            } else {
+                const sections = ['header', 'posts', 'members'];
+                const nodes = sections.map(section => fragment.querySelector('[data-profile-fragment="' + section + '"]'));
+                if (nodes.some(node => !node)) {
+                    this.setError();
+                    return;
+                }
+                sections.forEach((section, index) => this.$refs[section]?.replaceChildren(...nodes[index].childNodes));
+            }
+            // Once the server no longer offers the form, a prior local join receipt
+            // must not suppress a form that may reappear after later rejection.
+            const identity = this.$refs.header?.querySelector('[data-profile-name]');
+            const name = identity?.dataset.profileName;
+            if (name) {
+                const title = this.$root?.querySelector('h1');
+                if (title) title.textContent = name;
+                if (windowObject.document) windowObject.document.title = name;
+            }
+            const form = this.$refs.header?.querySelector('form');
+            const transferReceipt = this.membershipLink && new URL(this.membershipLink, windowObject.location.href).pathname.endsWith('/teams/transfer');
+            if (!form || !transferReceipt || identity?.dataset.profileMembershipMode !== 'open') this.joined = false;
         },
         async fetchPanel(section, url, { push = false, focus = false } = {}) {
             if (this._ended || !validSections.has(section) || !this.profileUrl) return;
@@ -31,6 +102,7 @@ export function createTeamProfile(options = {}) {
             } catch {
                 return;
             }
+            navigation += 1;
             const requestUrl = new URL(target);
             requestUrl.searchParams.set('section', section);
             const fragment = await this.runRequest(
@@ -43,7 +115,14 @@ export function createTeamProfile(options = {}) {
             if (!panel) return;
             panel.replaceChildren(fragment);
             if (push) {
-                windowObject.history.pushState(windowObject.history.state, '', target.href);
+                const pageKey = section === 'posts' ? 'posts_page' : 'members_page';
+                const current = new URL(windowObject.location.href);
+                if (target.searchParams.has(pageKey)) {
+                    current.searchParams.set(pageKey, target.searchParams.get(pageKey));
+                } else {
+                    current.searchParams.delete(pageKey);
+                }
+                windowObject.history.pushState(windowObject.history.state, '', current.href);
             }
             if (focus) panel.focus({ preventScroll: true });
         },

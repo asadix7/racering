@@ -28,6 +28,10 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         // Keep this fixture complete instead of masking the expected 404 as a 500.
         File::copyDirectory($this->originalPublic.'/assets/css/frontend', $this->temporaryPublic.'/assets/css/frontend');
         File::copyDirectory($this->originalPublic.'/assets/js/frontend', $this->temporaryPublic.'/assets/js/frontend');
+        // Authenticated 404 pages also render legacy notification/chat assets.
+        foreach (['web-push.js', 'chat-alerts.js'] as $asset) {
+            File::copy($this->originalPublic.'/assets/js/'.$asset, $this->temporaryPublic.'/assets/js/'.$asset);
+        }
         if (File::exists($this->originalPublic.'/mix-manifest.json')) {
             File::copy($this->originalPublic.'/mix-manifest.json', $this->temporaryPublic.'/mix-manifest.json');
         }
@@ -216,4 +220,34 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertNotFound();
     }
 
+    public function test_realtime_snapshot_and_header_use_public_visibility_and_visitor_state(): void
+    {
+        config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Realtime public team']);
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $url = route('teams.public.show', $team->username);
+        $headers = ['X-Async-Fragment' => '1'];
+
+        $this->get(route('teams.public.index'))->assertOk()->assertDontSee('data-public-team-id', false);
+        $this->get($url)->assertOk()->assertSee('data-public-team-id="'.$team->public_id.'"', false)
+            ->assertDontSee('data-user-id=', false);
+        $this->get($url.'?section=snapshot', $headers)->assertOk()
+            ->assertHeader('X-Async-Fragment', '1')->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('data-profile-fragment="header"', false)
+            ->assertSee('data-profile-fragment="posts"', false)
+            ->assertSee('data-profile-fragment="members"', false)
+            ->assertDontSee('ورود به پنل تیم')
+            ->assertDontSee((string) $member->phone);
+        $this->actingAs($member)->get($url.'?section=header', $headers)->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('ورود به پنل تیم')
+            ->assertDontSee('data-profile-fragment="posts"', false)
+            ->assertDontSee((string) $member->phone);
+
+        $team->forceFill(['lifecycle_status' => 'suspended'])->save();
+        $this->get($url.'?section=snapshot', $headers)->assertNotFound();
+        $this->get($url.'?section=header', $headers)->assertNotFound();
+    }
 }

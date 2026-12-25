@@ -153,3 +153,11 @@ If a request is destroyed or superseded, `fragment` is `undefined`, so no late r
 - Existing Laravel validation, session/CSRF checks, permission checks, and error responses remain authoritative. The shared HTTP layer handles JSON errors and sanitized HTML fragments. No new routes, dependencies, migrations, or realtime subscriptions are added.
 
 Tests: `PublicTeamDirectoryAsyncTest` covers the public profile's scoped fragment contract and privacy; `TeamDashboardTest` verifies the join JSON contract and original policies; `team-profile-async-smoke.mjs` exercises the compiled Alpine integration and the shared request tracker.
+
+## Phase 04B: public profile invalidation
+
+- The public profile alone opts in to the existing lazy Pusher client; the directory does not subscribe. The immutable public team identifier scopes `teams.public.{public_id}`. Only visible-profile changes emit `teams.public.updated`, with `{refresh: true}`, after commit; private requests, invitations, OTPs and permission-only changes do not emit this public event.
+- Signed-in visitors also listen on their existing authenticated user channel for `teams.updated`; private hints refresh the visitor's header only, while a public hint refreshes one snapshot (header, posts and members). The same public visibility and visitor-specific authorization logic applies to both new fragment sections, with no-store caching. The public channel is not an authorization mechanism for HTTP.
+- Bursts are coalesced; refresh waits for active interactions, and a snapshot superseded by navigation is retried rather than overwriting the selected pages. The URL and pagination history are unchanged by refresh. Subscription success (including reconnect) triggers a catch-up read. Manual refresh works without the transport; the native link works without JavaScript. Teardown unbinds subscriptions, disconnects the profile client, and cancels pending requests.
+- A hidden team or changed canonical username causes a normal page reload after a 404/redirect from a live read. The existing private dashboard refresh implementation is untouched.
+- Operational acceptance remains open: verify an actual after-commit queued publish and browser delivery against the deployed Reverb/worker configuration. No queue driver, dependency, migration, or deployment changes are included.

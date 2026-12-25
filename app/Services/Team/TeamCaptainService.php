@@ -90,6 +90,13 @@ class TeamCaptainService
                 'created_at' => now(),
             ]);
             app(TeamRealtime::class)->teamChanged($team);
+            $publicSlots = static fn (array $assignments): array => array_map(
+                fn (array $assignment): array => [$assignment['user_id'], $assignment['priority']],
+                $assignments
+            );
+            if ($publicSlots($before) !== $publicSlots($after)) {
+                app(TeamRealtime::class)->publicChanged($team);
+            }
         }, 3);
     }
 

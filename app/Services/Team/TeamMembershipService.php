@@ -33,6 +33,9 @@ class TeamMembershipService
                 'membership_conditions' => $data['conditions'] === [] ? null : json_encode($data['conditions'], JSON_THROW_ON_ERROR),
             ])->save();
             $this->record($actor, $actor, $team, 'settings_changed', null, ['before' => $before, 'after' => $data]);
+            if ($before['mode'] !== $data['mode']) {
+                app(TeamRealtime::class)->publicChanged($team);
+            }
         });
     }
 
@@ -157,6 +160,7 @@ class TeamMembershipService
         $this->eligible($member, $team, $capacity);
         $team->members()->attach($member->id, ['game_id' => $team->game_id]);
         $this->record($actor, $member, $team, 'joined', $requestId);
+        app(TeamRealtime::class)->publicChanged($team);
     }
 
     private function eligible(User $member, Team $team, int $capacity, bool $allowTransfer = false): void

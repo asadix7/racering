@@ -122,6 +122,7 @@ class TeamMembershipTransfer
             }
             $this->finish($transferId, 'completed');
             app(TeamRealtime::class)->teamChanged($target);
+            app(TeamRealtime::class)->publicChanged($target);
 
             return null;
         });

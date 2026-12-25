@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Events\TeamDashboardUpdated;
+use App\Events\TeamPublicUpdated;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamRealtime;
@@ -56,5 +57,40 @@ class TeamRealtimeTest extends TestCase
             DB::rollBack();
         }
         Event::assertNotDispatched(TeamDashboardUpdated::class);
+    }
+    public function test_public_event_is_scoped_and_contains_only_refresh_hint(): void
+    {
+        $id = '01J00000000000000000000000';
+        $event = new TeamPublicUpdated($id);
+        $this->assertInstanceOf(ShouldBroadcast::class, $event);
+        $this->assertInstanceOf(ShouldDispatchAfterCommit::class, $event);
+        $this->assertSame('teams.public.updated', $event->broadcastAs());
+        $this->assertSame(['refresh' => true], $event->broadcastWith());
+        $this->assertSame(['teams.public.'.$id], array_map(fn ($channel) => $channel->name, $event->broadcastOn()));
+    }
+
+    public function test_public_dispatch_requires_visibility_and_commit(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        Event::fake([TeamPublicUpdated::class, TeamDashboardUpdated::class]);
+        DB::beginTransaction();
+        try {
+            app(TeamRealtime::class)->publicChanged($team);
+            Event::assertNotDispatched(TeamPublicUpdated::class);
+        } finally {
+            DB::rollBack();
+        }
+        Event::assertNotDispatched(TeamPublicUpdated::class);
+
+        DB::transaction(fn () => app(TeamRealtime::class)->teamChanged($team, [], true));
+        Event::assertNotDispatched(TeamPublicUpdated::class);
+        DB::transaction(fn () => app(TeamRealtime::class)->publicChanged($team));
+        Event::assertDispatched(TeamPublicUpdated::class, fn ($event) => $event->broadcastOn()[0]->name === 'teams.public.'.$team->public_id);
+        Event::fake([TeamPublicUpdated::class]);
+        $team->forceFill(['lifecycle_status' => 'suspended'])->save();
+        DB::transaction(fn () => app(TeamRealtime::class)->publicChanged($team));
+        Event::assertNotDispatched(TeamPublicUpdated::class);
     }
 }

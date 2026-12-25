@@ -100,20 +100,23 @@ class PublicTeamController extends Controller
             return $this->redirectToCurrent($current);
         }
 
+        // Fragment pagination retains the exact public projection and visibility query.
+        $section = null;
+        if ($request->header('X-Async-Fragment') === '1') {
+            $section = $request->query('section');
+            abort_unless(is_string($section) && in_array($section, ['posts', 'members', 'header', 'snapshot'], true), 404);
+        }
+
         // Explicit public projection: no contact, condition, audit, financial or transfer data.
         $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0)
             ->orderBy('m.id')->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString();
         $owner = DB::table('users')->where('id', $team->owner_id)->whereNull('deleted_at')->where('inactive', 0)->value('username');
 
-        $posts = DB::table('team_posts')->where('team_id', $team->id)->whereNull('removed_at')
+        $posts = $section === 'header' ? null : DB::table('team_posts')->where('team_id', $team->id)->whereNull('removed_at')
             ->orderByDesc('id')->paginate(20, ['body', 'created_at'], 'posts_page')->withQueryString();
 
-        // Fragment pagination retains the exact public projection and visibility query.
-        if ($request->header('X-Async-Fragment') === '1') {
-            $section = $request->query('section');
-            abort_unless(is_string($section) && in_array($section, ['posts', 'members'], true), 404);
-
+        if (in_array($section, ['posts', 'members'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, compact('team', 'posts', 'members'))
                 ->header('X-Async-Fragment', '1')
                 ->header('Cache-Control', 'private, no-store');
@@ -137,7 +140,14 @@ class PublicTeamController extends Controller
             }
         }
 
-        return response()->view('modern.teams.public.show', compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind'))
+        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind');
+        if (in_array($section, ['header', 'snapshot'], true)) {
+            return response()->view('modern.teams.public.partials.'.$section, $data)
+                ->header('X-Async-Fragment', '1')
+                ->header('Cache-Control', 'private, no-store');
+        }
+
+        return response()->view('modern.teams.public.show', $data)
             ->header('Cache-Control', 'private, no-store');
     }
 

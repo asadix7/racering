@@ -64,7 +64,13 @@ class TeamLifecycle
 
             // Capture current recipients before dissolution removes memberships.
             app(TeamRealtime::class)->teamChanged($team);
+            if ($previous === 'active') {
+                app(TeamRealtime::class)->publicChanged($team);
+            }
             $team->forceFill(['lifecycle_status' => $next])->save();
+            if ($next === 'active') {
+                app(TeamRealtime::class)->publicChanged($team);
+            }
             if ($next !== 'active') {
                 // Invalidate outstanding consent and secrets rather than restoring stale grants.
                 $requests = DB::table('team_membership_requests')->where('team_id', $team->id)

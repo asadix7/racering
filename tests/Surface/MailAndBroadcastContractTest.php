@@ -82,6 +82,7 @@ class MailAndBroadcastContractTest extends TestCase
     {
         $fixtures = [
             \App\Events\TeamDashboardUpdated::class => fn () => new \App\Events\TeamDashboardUpdated([Seeded::MEMBER_ID]),
+            \App\Events\TeamPublicUpdated::class => fn () => new \App\Events\TeamPublicUpdated('01J00000000000000000000000'),
             CompetitionUpdated::class => fn () => new CompetitionUpdated(Seeded::COMPETITION_OPEN, ['bracket', 'results']),
             NotificationInboxChanged::class => fn () => new NotificationInboxChanged(Seeded::MEMBER_ID),
             MessageSeen::class        => fn () => new MessageSeen(Seeded::MEMBER_ID, '00000000-0000-4000-8000-000000000c02', Seeded::CHAT_UUID),

@@ -153,6 +153,7 @@ class TeamOwnershipTransfer
             $this->promote($owner, $recipient, $team, $membership, $id);
             $this->finish($id, 'completed');
             app(TeamRealtime::class)->teamChanged($team, [(int) $owner->id]);
+            app(TeamRealtime::class)->publicChanged($team);
 
             return null;
         });
