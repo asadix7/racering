@@ -3,6 +3,7 @@
 namespace App\Services\Team;
 
 use App\Events\TeamDashboardUpdated;
+use App\Events\TeamPublicUpdated;
 use App\Models\Team;
 use Illuminate\Support\Facades\DB;
 
@@ -19,6 +20,24 @@ class TeamRealtime
                 ->whereJsonContains('captain_permissions', \App\Enums\TeamCaptainPermission::ManageMembership->value);
         }
         $this->usersChanged(array_merge([(int) $team->owner_id], $extraUserIds, $members->pluck('user_id')->all()));
+    }
+
+    /** Call only for changes to data that is already publicly visible. */
+    public function publicChanged(Team $team): void
+    {
+        if (!config('teams.public_enabled') || !$team->isActive()
+            || !$team->game()->where('teams_enabled', true)->where('publish', 1)->exists()) {
+            return;
+        }
+        $publicId = (string) $team->public_id;
+        $publish = static function () use ($publicId): void {
+            rescue(fn () => TeamPublicUpdated::dispatch($publicId));
+        };
+        if (DB::transactionLevel() > 0) {
+            DB::afterCommit($publish);
+        } else {
+            $publish();
+        }
     }
 
     /** @param array<int, int|string> $userIds */

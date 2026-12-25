@@ -25,6 +25,7 @@ class TeamContent
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             app(TeamRealtime::class)->teamChanged($team);
+            app(TeamRealtime::class)->publicChanged($team);
 
             return $id;
         });
@@ -43,6 +44,7 @@ class TeamContent
                 'removed_at' => now(), 'removed_by' => $actor->id, 'updated_at' => now(),
             ]);
             app(TeamRealtime::class)->teamChanged($team);
+            app(TeamRealtime::class)->publicChanged($team);
         });
     }
 

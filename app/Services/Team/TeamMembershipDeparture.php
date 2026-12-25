@@ -91,6 +91,7 @@ class TeamMembershipDeparture
             ], JSON_THROW_ON_ERROR), 'created_at' => now(),
         ]);
         app(TeamRealtime::class)->teamChanged($team, [(int) $member->id, (int) $actor->id]);
+        app(TeamRealtime::class)->publicChanged($team);
         // Official roster locks deliberately survive membership removal.
     }
 }

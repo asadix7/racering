@@ -224,6 +224,7 @@ class TeamService
             }
             if ($changed) {
                 app(TeamRealtime::class)->teamChanged($team);
+                app(TeamRealtime::class)->publicChanged($team);
             }
 
             return $team;

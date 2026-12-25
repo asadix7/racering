@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { expect } from '@playwright/test';
+import { runTeamProfileLiveChecks } from './team-profile-live-smoke.mjs';
 import { createTeamProfile } from '../../experiments/modern-ui/src/team-profile.js';
 
 export async function runTeamProfileChecks(browser, base) {
+    await runTeamProfileLiveChecks();
     // Foundation behavior under cancellation and History navigation.
     const fakeWindow = {
         location: { href: 'https://app.test/teams/test-profile', origin: 'https://app.test' },
@@ -45,6 +47,17 @@ export async function runTeamProfileChecks(browser, base) {
         if (route.request().headers()['x-async-fragment'] === '1') {
             calls.push(url.searchParams.get('section'));
             const section = url.searchParams.get('section');
+            if (section === 'snapshot' || section === 'header') {
+                const header = '<p data-live-membership>وضعیت تازه</p>';
+                const body = section === 'header' ? header : `
+                    <div data-profile-fragment="header">${header}</div>
+                    <div data-profile-fragment="posts"><p data-live-post>پست تازه</p></div>
+                    <div data-profile-fragment="members"><p data-live-member>عضو تازه</p></div>`;
+                await route.fulfill({
+                    status: 200, headers: { 'content-type': 'text/html', 'x-async-fragment': '1' }, body,
+                });
+                return;
+            }
             await route.fulfill({
                 status: 200,
                 headers: { 'content-type': 'text/html; charset=utf-8', 'x-async-fragment': '1' },
@@ -99,6 +112,61 @@ export async function runTeamProfileChecks(browser, base) {
     await expect(page.locator('[data-notice]')).toHaveText('درخواست ثبت شد');
     await expect(page.locator('[data-membership-link]')).toHaveAttribute('href', base + '/dashboard/teams/membership');
     assert.equal(submitted, 1);
+
+    // Compiled Alpine profile with a deterministic Pusher-compatible client.
+    await page.evaluate(() => {
+        const subscriptions = new Map();
+        const emitter = () => {
+            const handlers = new Map();
+            return {
+                bind: (name, fn) => handlers.set(name, fn),
+                unbind: name => handlers.delete(name),
+                emit: (name, payload) => handlers.get(name)?.(payload),
+            };
+        };
+        window.testProfileChannels = subscriptions;
+        window.atoritRealtime = {
+            get: () => ({
+                connection: emitter(),
+                subscribe: name => {
+                    const channel = emitter();
+                    subscriptions.set(name, channel);
+                    return channel;
+                },
+                unsubscribe: name => subscriptions.delete(name),
+                disconnect() {},
+            }),
+        };
+        document.body.innerHTML = `
+            <div x-data="teamProfile" data-profile-url="/teams/test-profile"
+                data-public-team-id="01J00000000000000000000000" data-user-id="42">
+                <div x-ref="header" data-live-header>قدیمی</div>
+                <div x-ref="posts" data-live-posts>قدیمی</div>
+                <div x-ref="members" data-live-members>قدیمی</div>
+                <button x-on:click="refreshLive()" data-manual-refresh>به‌روزرسانی</button>
+                <p x-text="liveStatus"></p>
+            </div>`;
+    });
+    await expect.poll(() => page.evaluate(() => window.testProfileChannels.size)).toBe(2);
+    await page.evaluate(() => {
+        window.testProfileChannels.get('private-App.Models.User.42').emit('teams.updated', { refresh: true });
+    });
+    await expect(page.locator('[data-live-membership]')).toHaveText('وضعیت تازه');
+    await expect(page.locator('[data-live-posts]')).toHaveText('قدیمی');
+    await page.evaluate(() => {
+        const channel = window.testProfileChannels.get('teams.public.01J00000000000000000000000');
+        channel.emit('teams.public.updated', { refresh: true });
+        channel.emit('teams.public.updated', { refresh: true });
+    });
+    await expect(page.locator('[data-live-post]')).toHaveText('پست تازه');
+    await expect(page.locator('[data-live-member]')).toHaveText('عضو تازه');
+    assert.deepEqual(calls.slice(2), ['header', 'snapshot']);
+    assert.equal(new URL(page.url()).searchParams.get('posts_page'), '2');
+    assert.equal(new URL(page.url()).searchParams.get('members_page'), '2');
+    await page.locator('[data-manual-refresh]').click();
+    await expect.poll(() => calls.length).toBe(5);
+    await page.evaluate(() => document.body.replaceChildren());
+    await expect.poll(() => page.evaluate(() => window.testProfileChannels.size)).toBe(0);
     assert.deepEqual(errors, []);
     await context.close();
 }
