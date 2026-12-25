@@ -1,0 +1,3 @@
+# Phase 06.3a integration — result negotiation
+
+Internal testing-only team proposal and dispute workflow. One immutable submitted payload per match. Opposite team representative may accept or dispute, never the submitting team or an actor representing both sides. Existing explicit register_competition delegation is reused for this test-only slice; product confirmation of scope needed before activation. Organizer settlement resolves a dispute and preserves its reason. No individual result, rank or wallet path is changed. Public routes, user-facing dispute forms, full stage advancement and appearance presentation remain pending.

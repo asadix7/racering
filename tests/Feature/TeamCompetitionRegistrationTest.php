@@ -183,6 +183,68 @@ class TeamCompetitionRegistrationTest extends TestCase
         $service->settle($organizer, $match, 2, 1, array_slice($ids, 0, 2), array_slice($ids, 2, 2));
     }
 
+    public function test_bilateral_result_proposal_and_dispute(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        foreach (array_slice($ids, 2, 2) as $id) {
+            $team->members()->detach($id);
+            $other->members()->attach($id, ['game_id' => $team->game_id]);
+        }
+        $registration = app(TeamCompetitionRegistration::class);
+        $a = array_slice($ids, 0, 2);
+        $b = array_slice($ids, 2, 2);
+        $host = $registration->register($owner, $team, $competition, $a);
+        $guest = $registration->register($otherOwner, $other, $competition, $b);
+        $competition->forceFill(['status' => 3, 'start_at' => now()->subHour(), 'registration_deadline' => now()->subDay()])->saveQuietly();
+        $proposals = app(\App\Services\Competition\TeamMatchProposals::class);
+        $settlement = app(\App\Services\Competition\TeamMatchService::class);
+        $match = \App\Models\Competition\Elimination\Matches::create([
+            'competition_id' => $competition->id, 'host_id' => $host->id, 'guest_id' => $guest->id,
+            'step' => 1, 'start_at' => now()->subMinute(), 'status' => 3,
+        ]);
+        $id = $proposals->propose($owner, $match, $host, 2, 1, $a, $b);
+        $captain = User::findOrFail($ids[0]);
+        DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $captain->id)->update([
+            'captain_priority' => 1, 'captain_permissions' => json_encode([TeamCaptainPermission::RegisterCompetition->value]),
+        ]);
+        foreach ([$owner, $captain] as $actor) {
+            try {
+                $settlement->acceptProposal($actor, $match, $id);
+                $this->fail('Same side accepted the proposal.');
+            } catch (AuthorizationException) {
+                $this->assertNull($match->fresh()->end_at);
+            }
+        }
+        $proposals->reject($otherOwner, $match, $id, 'Result differs');
+        $this->assertDatabaseHas('team_match_result_proposals', ['id' => $id, 'status' => 'disputed', 'reason' => 'Result differs']);
+        try {
+            $settlement->acceptProposal($otherOwner, $match, $id);
+            $this->fail('Disputed proposal accepted.');
+        } catch (ValidationException) {
+            $this->assertNull($match->fresh()->end_at);
+        }
+        $organizer = User::findOrFail($competition->user_id);
+        $settlement->settle($organizer, $match, 1, 2, $a, $b);
+        $this->assertDatabaseHas('team_match_result_proposals', [
+            'id' => $id, 'status' => 'resolved', 'responder_id' => $otherOwner->id,
+            'resolved_by' => $organizer->id, 'reason' => 'Result differs',
+        ]);
+        $this->assertSame($guest->id, $match->fresh()->winner);
+        $this->assertCount(2, app(\App\Services\Competition\TeamMatchHistory::class)->appearances($match->fresh()));
+
+        $second = \App\Models\Competition\Elimination\Matches::create([
+            'competition_id' => $competition->id, 'host_id' => $host->id, 'guest_id' => $guest->id,
+            'step' => 2, 'start_at' => now()->subMinute(), 'status' => 3,
+        ]);
+        $proposalId = $proposals->propose($captain, $second, $host, 2, 1, $a, $b);
+        $settlement->acceptProposal($otherOwner, $second, $proposalId);
+        $this->assertSame($host->id, $second->fresh()->winner);
+        $this->assertDatabaseHas('team_match_result_proposals', ['id' => $proposalId, 'status' => 'accepted']);
+    }
+
     public function test_legacy_registration_rejects_team_even_with_stale_competition_instance(): void
     {
         [$owner, $team, $competition] = $this->fixture();

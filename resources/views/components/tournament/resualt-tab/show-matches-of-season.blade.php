@@ -52,6 +52,17 @@
                     @endif
                 </div>
 
+                @if(app()->environment('testing') && $match->competition?->is_team && $match->end_at)
+                    @php $appearances = app(\App\Services\Competition\TeamMatchHistory::class)->appearances($match); @endphp
+                    @foreach([$match->host, $match->guest] as $side)
+                        @if($side && isset($appearances[$side->id]))
+                            <div class="match-date">
+                                <strong>{{ $side->displayName() }}</strong>:
+                                {{ collect($appearances[$side->id]['players'])->pluck('name')->implode('، ') }}
+                            </div>
+                        @endif
+                    @endforeach
+                @endif
                 <footer class="match-date">{{$DeadLineDate}}</footer>
             </article>
         @endforeach
