@@ -44,12 +44,28 @@ final class TeamCompetitionCancellation
                     || $existing->reason !== $reason) {
                     $this->fail('لغو قبلی با درخواست فعلی سازگار نیست.');
                 }
-                $rows = DB::table('team_competition_payments')->whereIn('participant_id', $competition->participants()->pluck('id'))->get();
+                $participants = $competition->participants()->orderBy('id')->lockForUpdate()->get();
+                $total = 0;
+                foreach ($participants as $participant) {
+                    if (!$participant->isTeam() || (int) $participant->getRawOriginal('status') !== ParticipantStatus::CANCELED) {
+                        $this->fail('وضعیت لغو شرکت‌کننده ناسازگار است.');
+                    }
+                    $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
+                    if ($payment && $payment->status !== 'canceled') {
+                        $this->fail('تسویه لغو ناقص است.');
+                    }
+                    $amount = app(TeamCompetitionPayment::class)->refundCancellation($actor, $competition, $participant);
+                    if ($total > PHP_INT_MAX - $amount) {
+                        $this->fail('مجموع استرداد خارج از محدوده معتبر است.');
+                    }
+                    $total += $amount;
+                }
+                $rows = DB::table('team_competition_payments')->whereIn('participant_id', $participants->pluck('id'))->get();
                 if ($rows->contains(fn ($row) => $row->status !== 'canceled'
                     || (int) $row->refunded_amount + (int) $row->cancellation_refunded_amount !== (int) $row->amount)) {
                     $this->fail('تسویه لغو ناقص است.');
                 }
-                return ['participants' => $competition->participants()->count(), 'refunded' => (int) $rows->sum('cancellation_refunded_amount')];
+                return ['participants' => $competition->participants()->count(), 'refunded' => $total];
             }
             if (!$competition->isVisible() || (int) $competition->status !== CompetitionStatus::SIGNING_UP
                 || $competition->end_at || !$competition->start_at || now()->gte($competition->start_at)

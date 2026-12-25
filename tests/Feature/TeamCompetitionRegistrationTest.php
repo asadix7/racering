@@ -186,6 +186,33 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertSame(['official:another-competition'], DB::table('team_roster_locks')->whereNull('released_at')->pluck('roster_reference')->all());
     }
 
+    public function test_corrupt_payment_origin_blocks_withdrawal_and_cancellation_atomically(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => 100000])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
+        $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner, $team, $competition,
+            array_slice(Seeded::PLAYER_IDS, 0, 2), [], 20000, 50);
+        DB::table('team_competition_payments')->where('participant_id', $participant->id)
+            ->update(['payer_id' => Seeded::VERIFIED_ID]);
+        $organizer = User::findOrFail($competition->user_id);
+        foreach ([
+            fn () => app(\App\Services\Competition\TeamCompetitionPayment::class)->withdraw($owner, $participant),
+            fn () => app(\App\Services\Competition\TeamCompetitionCancellation::class)->cancel($organizer, $competition, 'لغو آزمایشی'),
+        ] as $operation) {
+            try {
+                $operation();
+                $this->fail('Corrupt origin accepted.');
+            } catch (ValidationException) {
+                $this->assertSame(80000, (int) $owner->fresh()->wallet);
+                $this->assertSame(1, (int) $competition->fresh()->status);
+                $this->assertDatabaseCount('team_competition_cancellations', 0);
+                $this->assertSame(2, DB::table('team_roster_locks')->whereNull('released_at')->count());
+                $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $participant->id, 'status' => 'held', 'refunded_amount' => 0]);
+            }
+        }
+    }
+
     public function test_roster_history_and_stale_revision(): void
     {
         [$owner, $team, $competition] = $this->fixture();

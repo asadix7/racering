@@ -5,6 +5,8 @@ namespace App\Services\Competition;
 use App\Enums\CompetitionStatus;
 use App\Enums\ParticipantStatus;
 use App\Enums\TeamCaptainPermission;
+use App\Enums\UserRestrictionType;
+use Illuminate\Support\Carbon;
 use App\Models\Competition\Competition;
 use App\Models\Game;
 use App\Models\Participant;
@@ -26,8 +28,29 @@ final class TeamCompetitionPayment
         if (!app()->environment('testing') || DB::transactionLevel() === 0) {
             throw new AuthorizationException();
         }
+        // Reload authoritative records; the caller's transaction is not an authorization boundary.
+        $game = app(TeamCompetitionObligations::class)->lockGame(Game::findOrFail($competition->game_id));
         $payer = User::query()->lockForUpdate()->findOrFail($payer->id);
-        if (!$competition->is_team || !$participant->isTeam() || (int) $participant->competition_id !== (int) $competition->id
+        $team = Team::query()->lockForUpdate()->findOrFail($participant->participant_id);
+        $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+        $participant = Participant::query()->lockForUpdate()->findOrFail($participant->id);
+        Gate::forUser($payer)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
+        if ($payer->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
+            throw new AuthorizationException();
+        }
+        if (!$game->teams_enabled || !$game->publish || (int) $team->game_id !== (int) $game->id
+            || (int) $competition->game_id !== (int) $game->id
+            || (int) $participant->participant_id !== (int) $team->id
+            || (int) $participant->getRawOriginal('status') !== ParticipantStatus::AWAITING
+            || !$competition->isVisible() || $competition->is_fake || !$competition->canViewPrivateCompetition($payer)
+            || (int) $competition->status !== CompetitionStatus::SIGNING_UP || $competition->end_at
+            || !$competition->start_at || now()->gte($competition->start_at)
+            || !$competition->registration_deadline || Carbon::parse($competition->registration_deadline)->lte(now())
+            || (string) $competition->entry_price !== (string) $amount
+            || $competition->team_refund_percentage === null || (int) $competition->team_refund_percentage !== $percentage
+            || $competition->totalPrizesAmount() > 0 || $competition->retryChances()
+            || $competition->restrictions()->exists() || $competition->bans()->exists()
+            || !$competition->is_team || !$participant->isTeam() || (int) $participant->competition_id !== (int) $competition->id
             || $amount < 1 || $amount > 9_999_999_999_999 || $percentage < 0 || $percentage > 100
             || (int) $payer->wallet < $amount || DB::table('team_competition_payments')->where('participant_id', $participant->id)->exists()) {
             $this->fail('موجودی یا اطلاعات پرداخت معتبر نیست.');
@@ -56,6 +79,9 @@ final class TeamCompetitionPayment
             $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
             $participant = Participant::query()->lockForUpdate()->findOrFail($participant->id);
             Gate::forUser($actor)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
+            if ($actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
+                throw new AuthorizationException();
+            }
             if (!$competition->is_team || !$participant->isTeam()
                 || (int) $participant->participant_id !== (int) $team->id
                 || (int) $participant->competition_id !== (int) $competition->id) {
@@ -65,7 +91,11 @@ final class TeamCompetitionPayment
             if (!$payment) {
                 $this->fail('پرداخت ثبت‌شده یافت نشد.');
             }
+            $this->assertPaymentHistory($competition, $participant, $payment);
             if ($payment->status === 'withdrawn') {
+                if ((int) $participant->getRawOriginal('status') !== ParticipantStatus::CANCELED) {
+                    $this->fail('وضعیت انصراف ناسازگار است.');
+                }
                 return (int) $payment->refunded_amount;
             }
             if ($payment->status !== 'held' || (int) $participant->getRawOriginal('status') !== ParticipantStatus::AWAITING
@@ -125,6 +155,7 @@ final class TeamCompetitionPayment
             }
             return 0;
         }
+        $this->assertPaymentHistory($competition, $participant, $payment);
         if ($payment->status === 'canceled') {
             if ((int) $payment->refunded_amount + (int) $payment->cancellation_refunded_amount !== (int) $payment->amount) {
                 $this->fail('سابقه استرداد لغو ناسازگار است.');
@@ -137,26 +168,6 @@ final class TeamCompetitionPayment
             || $payment->canceled_at !== null
             || ($payment->status === 'held' && ((int) $payment->refunded_amount !== 0 || $payment->refund_id !== null))) {
             $this->fail('وضعیت مالی ثبت‌نام ناسازگار است.');
-        }
-        $debit = WalletTransaction::query()->lockForUpdate()->findOrFail($payment->debit_id);
-        if ((int) $debit->user_id !== (int) $payment->payer_id || (int) $debit->type !== WalletTransaction::DEBIT
-            || (string) $debit->transactionable_type !== morphName($competition)
-            || (int) $debit->transactionable_id !== (int) $competition->id
-            || (string) $debit->amount !== number_format((int) $payment->amount, 2, '.', '')
-            || data_get(json_decode($debit->data, true), 'team_participant_id') !== $participant->id) {
-            $this->fail('تراکنش مبدأ معتبر نیست.');
-        }
-        if ((int) $payment->refunded_amount > 0) {
-            $prior = WalletTransaction::query()->lockForUpdate()->findOrFail($payment->refund_id);
-            if ((int) $prior->user_id !== (int) $payment->payer_id || (int) $prior->type !== WalletTransaction::CREDIT
-                || (int) $prior->transactionable_id !== (int) $competition->id
-                || (string) $prior->transactionable_type !== morphName($competition)
-                || (string) $prior->amount !== number_format((int) $payment->refunded_amount, 2, '.', '')
-                || data_get(json_decode($prior->data, true), 'team_participant_id') !== $participant->id) {
-                $this->fail('تراکنش استرداد قبلی معتبر نیست.');
-            }
-        } elseif ($payment->refund_id !== null) {
-            $this->fail('سابقه استرداد قبلی ناسازگار است.');
         }
         $amount = (int) $payment->amount - (int) $payment->refunded_amount;
         $payer = User::withTrashed()->lockForUpdate()->findOrFail($payment->payer_id);
@@ -174,6 +185,44 @@ final class TeamCompetitionPayment
             'canceled_by' => $actor->id, 'canceled_at' => now(), 'status' => 'canceled', 'updated_at' => now(),
         ]);
         return $amount;
+    }
+
+    private function assertPaymentHistory(Competition $competition, Participant $participant, object $payment): void
+    {
+        $amount = (int) $payment->amount;
+        $percentage = (int) $payment->refund_percentage;
+        $returned = (int) $payment->refunded_amount;
+        $canceled = (int) $payment->cancellation_refunded_amount;
+        if ($amount < 1 || $amount > 9_999_999_999_999 || $percentage < 0 || $percentage > 100
+            || !in_array($payment->status, ['held', 'withdrawn', 'canceled'], true)
+            || $returned < 0 || $returned > $amount || $canceled < 0 || $canceled > $amount - $returned
+            || ($payment->status === 'held' && $returned !== 0)
+            || ($payment->status === 'withdrawn' && $returned !== intdiv($amount * $percentage, 100))
+            || ($payment->status === 'canceled' && $returned + $canceled !== $amount)
+            || ($payment->status !== 'canceled' && ($canceled !== 0 || $payment->canceled_at !== null
+                || $payment->canceled_by !== null))
+            || ($payment->status === 'canceled' && (!$payment->canceled_at || !$payment->canceled_by))) {
+            $this->fail('سابقه مالی ثبت‌نام ناسازگار است.');
+        }
+        $this->assertTransaction($competition, $participant, $payment, $payment->debit_id, $amount, WalletTransaction::DEBIT);
+        $this->assertTransaction($competition, $participant, $payment, $payment->refund_id, $returned, WalletTransaction::CREDIT);
+        $this->assertTransaction($competition, $participant, $payment, $payment->cancellation_refund_id, $canceled, WalletTransaction::CREDIT);
+    }
+
+    private function assertTransaction(Competition $competition, Participant $participant, object $payment,
+        mixed $id, int $amount, int $type): void
+    {
+        if ($amount === 0 && $id === null) {
+            return;
+        }
+        $row = $id === null ? null : WalletTransaction::query()->lockForUpdate()->find($id);
+        if ($amount <= 0 || !$row || (int) $row->user_id !== (int) $payment->payer_id
+            || (int) $row->type !== $type || (string) $row->transactionable_type !== morphName($competition)
+            || (int) $row->transactionable_id !== (int) $competition->id
+            || (string) $row->amount !== ((string) $amount).'.00'
+            || data_get(json_decode($row->data, true), 'team_participant_id') !== $participant->id) {
+            $this->fail('تراکنش مبدأ یا استرداد معتبر نیست.');
+        }
     }
 
     private function record(User $payer, Competition $competition, Participant $participant, int $amount, bool $refund): WalletTransaction
