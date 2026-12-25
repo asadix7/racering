@@ -144,7 +144,21 @@ try {
     await page.evaluate(() => {
         document.body.classList.add('modern-public');
         document.body.dataset.theme = 'dark';
-        document.body.innerHTML = `<div class="ui-public-shell" x-data="publicShell"><header class="ui-public-header"><div class="ui-public-container"><button class="ui-public-theme" @click="toggleTheme()" :aria-pressed="theme === \'dark\'" aria-label="تم عمومی">تم</button></div></header><main class="ui-public-main ui-public-container"><div class="ui-public-team-grid"><section class="ui-public-card ui-card ui-public-team-card">تیم یک</section><section class="ui-public-card ui-card ui-public-team-card">تیم دو</section><section class="ui-public-card ui-card ui-public-team-card">تیم سه</section><section class="ui-public-card ui-card ui-public-team-card">تیم چهار</section></div><div class="ui-public-profile-grid"><section>محتوا</section><section>اعضا</section></div></main><footer class="ui-public-footer">پابرگ</footer></div>`;
+        document.body.innerHTML = `<div class="ui-public-shell" x-data="publicShell"><header class="ui-public-header"><div class="ui-public-container"><button class="ui-public-theme" @click="toggleTheme()" :aria-pressed="theme === \'dark\'" aria-label="تم عمومی">تم</button></div></header><main class="ui-public-main ui-public-container"><div class="ui-public-team-directory">
+            <section class="ui-public-card ui-card ui-public-team-filter"><form class="ui-public-filters">
+                <label class="ui-field">نام تیم<input class="ui-control" type="search"></label>
+                <label class="ui-field">بازی<select class="ui-control"><option>همه بازی‌ها</option></select></label>
+                <div class="ui-public-filter-actions"><button class="ui-button" data-variant="primary" type="button">جستجو</button><button class="ui-button" data-variant="secondary" type="button">پاک‌کردن فیلترها</button></div>
+            </form></section>
+            <div class="ui-public-team-grid"><section class="ui-public-card ui-card ui-public-team-card">
+                <div class="ui-public-team-identity"><span class="ui-avatar">ت</span><div class="ui-public-team-name"><h3>تیم یک</h3><span class="ui-muted"><bdi dir="ltr">abcdefghijklmnopqrstuvwxyz1234</bdi></span></div></div>
+                <div class="ui-public-team-actions"><span class="ui-badge" data-tone="warning">با تأیید مدیر</span><a class="ui-button" data-variant="secondary" href="#profile">مشاهده تیم</a></div>
+            </section><section class="ui-public-card ui-card ui-public-team-card">تیم دو</section><section class="ui-public-card ui-card ui-public-team-card">تیم سه</section><section class="ui-public-card ui-card ui-public-team-card">تیم چهار</section></div>
+        </div><div class="ui-public-team-profile" id="profile">
+            <div class="ui-public-profile-toolbar"><a class="ui-button" data-variant="secondary" href="#">همه تیم‌ها</a><a class="ui-button" data-variant="secondary" href="#">به‌روزرسانی</a></div>
+            <section class="ui-card ui-public-card ui-public-profile-card"><div class="ui-public-profile-heading"><div class="ui-public-team-identity" data-size="lg"><span class="ui-avatar">ت</span><div class="ui-public-team-name"><h1>تیم یک</h1><span class="ui-muted"><bdi dir="ltr">abcdefghijklmnopqrstuvwxyz1234</bdi></span></div></div><div class="ui-public-profile-status"><span class="ui-badge" data-tone="warning">با تأیید مدیر</span></div></div><div class="ui-public-profile-membership"><a class="ui-button" data-variant="primary" href="#">ارسال درخواست عضویت</a></div></section>
+            <div class="ui-public-profile-grid"><section class="ui-card ui-public-card">محتوا</section><section class="ui-card ui-public-card">اعضا</section></div>
+        </div></main><footer class="ui-public-footer">پابرگ</footer></div>`;
     });
     const publicTheme = page.getByRole('button', { name: 'تم عمومی' });
     const publicMain = page.locator('.ui-public-main');
@@ -156,9 +170,14 @@ try {
     const columnCount = locator => locator.evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length);
     assert.equal(await columnCount(teamGrid), 4);
     assert.equal(await columnCount(profileGrid), 2);
+    const filters = page.locator('.ui-public-team-filter .ui-public-filters');
+    assert.equal(await columnCount(filters), 3);
+    await expect(page.locator('.ui-public-team-name h1')).toHaveText('تیم یک');
+    await expect(page.locator('.ui-public-profile-membership .ui-button')).toHaveCSS('justify-self', 'start');
     await page.setViewportSize({ width: 768, height: 900 });
     assert.equal(await columnCount(teamGrid), 2);
     assert.equal(await columnCount(profileGrid), 1);
+    assert.equal(await columnCount(filters), 2);
     await publicTheme.click();
     await expect(page.locator('body')).toHaveAttribute('data-theme', 'light');
     await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
@@ -166,6 +185,8 @@ try {
     await page.setViewportSize({ width: 320, height: 800 });
     assert.ok(await publicMain.evaluate(node => node.clientWidth <= 288));
     assert.equal(await columnCount(teamGrid), 1);
+    assert.equal(await columnCount(filters), 1);
+    await expect(page.locator('.ui-public-profile-membership .ui-button')).toHaveCSS('justify-self', 'stretch');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
     assert.deepEqual(errors, []);
     await runAsyncFoundationChecks(browser);

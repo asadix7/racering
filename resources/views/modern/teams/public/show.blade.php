@@ -1,16 +1,16 @@
 <x-modern.public.layout :realtime="true" :title="$team->name" :canonical="route('teams.public.show', $team->username)">
     <div class="ui-public-team-profile" x-data="teamProfile" data-profile-url="{{ route('teams.public.show', $team->username) }}" data-public-team-id="{{ $team->public_id }}" @auth data-user-id="{{ auth()->id() }}" @endauth>
-        <x-modern.layouts.page-header :title="$team->name" description="پروفایل عمومی تیم">
+        <div class="ui-public-profile-toolbar">
             <x-modern.ui.button variant="secondary" :href="route('teams.public.index')">همه تیم‌ها</x-modern.ui.button>
-        </x-modern.layouts.page-header>
+            <div class="ui-public-profile-refresh">
+                <a href="{{ request()->fullUrl() }}" class="ui-button" data-variant="secondary" x-on:click.prevent="refreshLive()">به‌روزرسانی</a>
+                <p x-cloak x-show="liveStatus" x-text="liveStatus" role="status" aria-live="polite" class="ui-muted"></p>
+            </div>
+        </div>
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
         <p x-show="notice" x-cloak role="status" aria-live="polite" class="ui-alert" data-tone="success" x-text="notice"></p>
         <div x-show="error" x-cloak role="alert" class="ui-alert" data-tone="error"><span x-text="error"></span></div>
-        <div class="tw:mb-3">
-            <a href="{{ request()->fullUrl() }}" class="ui-button" data-variant="secondary" x-on:click.prevent="refreshLive()">به‌روزرسانی</a>
-            <p x-cloak x-show="liveStatus" x-text="liveStatus" role="status" aria-live="polite" class="ui-muted"></p>
-        </div>
-        <div x-ref="header">
+        <div class="ui-public-profile-summary" x-ref="header">
             @include('modern.teams.public.partials.header')
         </div>
         <x-modern.navigation.section-links :items="[['id'=>'posts','label'=>'محتوای تیم'],['id'=>'members','label'=>'اعضای تیم']]" />

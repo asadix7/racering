@@ -5,8 +5,13 @@
     @else
         <x-modern.ui.avatar :name="$team->name" :size="$size === 'lg' ? 'lg' : 'md'" />
     @endif
-    <div class="tw:min-w-0">
-        <strong dir="auto" class="tw:block tw:break-words">{{ $team->name }}</strong>
+    <div class="ui-public-team-name">
+        @if ($size === 'lg')
+            <h1 dir="auto">{{ $team->name }}</h1>
+        @else
+            <h3 dir="auto">{{ $team->name }}</h3>
+        @endif
         @if ($team->game)<span class="ui-muted" dir="auto">{{ $team->game->faName ?: $team->game->name }}</span>@endif
+        <span class="ui-muted"><bdi dir="ltr">{{ $team->username }}</bdi></span>
     </div>
 </div>

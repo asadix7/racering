@@ -22,7 +22,7 @@
                         <option value="{{ $item->id }}" @selected($game === (string) $item->id)>{{ $item->faName ?: $item->name }}</option>
                     @endforeach
                 </x-modern.forms.select>
-                <div class="tw:flex tw:flex-wrap tw:gap-2">
+                <div class="ui-public-filter-actions">
                     <x-modern.ui.button type="submit" x-bind:disabled="loading">جستجو</x-modern.ui.button>
                     @if ($search === '' && $game === '')
                         <x-modern.ui.button variant="secondary" :href="route('teams.public.index')" x-show="query.trim() !== '' || game !== ''" x-cloak x-on:click.prevent="clearFilters()">پاک‌کردن فیلترها</x-modern.ui.button>
@@ -32,7 +32,7 @@
                 </div>
             </x-modern.public.filters>
         </x-modern.public.card>
-        <div class="tw:grid tw:gap-2 tw:mb-4">
+        <div class="ui-public-directory-feedback">
             <x-modern.feedback.alert tone="info" x-show="loading" x-cloak>در حال به‌روزرسانی نتایج…</x-modern.feedback.alert>
             <x-modern.feedback.alert tone="error" x-show="error" x-cloak>
                 <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
