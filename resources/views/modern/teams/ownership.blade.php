@@ -10,11 +10,11 @@
                 <h2 class="tw:font-bold">{{ $team->name }}</h2>
                 <p class="tw:my-3 tw:text-sm">مالک جدید باید عضو فعلی تیم باشد. هر دو طرف باید کد مستقل پیامکی خود را در مدت پنج دقیقه تأیید کنند. پس از انتقال، اختیارات مالک قبلی پایان می‌یابد، عضویت موجود او حفظ می‌شود و نقش کاپیتانی مالک جدید لغو خواهد شد. هویت و سوابق تیم تغییر نمی‌کند.</p>
                 @if (!$verified)
-                    <p role="alert" class="tw:text-red-700">شماره تلفن تأییدشده برای انتقال الزامی است.</p>
+                    <p role="alert" class="ui-error">شماره تلفن تأییدشده برای انتقال الزامی است.</p>
                 @elseif ($members->isEmpty())
                     <p>عضو واجد شرایط اولیه وجود ندارد.</p>
                 @else
-                    <form method="POST" action="{{ route('dashboard.teams.ownership.issue') }}" class="tw:grid tw:gap-3">
+                    <form method="POST" action="{{ route('dashboard.teams.ownership.issue') }}" class="ui-team-form">
                         @csrf
                         <input type="hidden" name="team" value="{{ $team->public_id }}">
                         <label>مالک پیشنهادی
@@ -33,10 +33,10 @@
         @endif
         <x-modern.ui.card>
             <h2 class="tw:font-bold">درخواست‌های فعال من</h2>
-            <a href="{{ request()->fullUrl() }}" class="tw:text-sm tw:text-indigo-700">بازخوانی وضعیت</a>
+            <a href="{{ request()->fullUrl() }}" class="ui-team-link">بازخوانی وضعیت</a>
             @forelse ($pending as $item)
                 @php($mine = (int) $item->owner_id === (int) $actor->id ? $item->owner_confirmed_at : $item->recipient_confirmed_at)
-                <article class="tw:my-4 tw:border-t tw:border-slate-200 tw:pt-3">
+                <article class="tw:my-4 tw:border-t ui-team-divider tw:pt-3">
                     <h3 class="tw:font-semibold">{{ $item->name }}</h3>
                     <div class="ui-transition-summary">
                         <div><span class="ui-muted">مالک فعلی</span><bdi>{{ $item->owner_name }}</bdi><x-modern.ui.badge :tone="$item->owner_confirmed_at ? 'success' : 'warning'">{{ $item->owner_confirmed_at ? 'تأیید شده' : 'در انتظار' }}</x-modern.ui.badge></div>
@@ -45,7 +45,7 @@
                     </div>
                     <x-modern.feedback.countdown :expires-at="\Illuminate\Support\Carbon::parse($item->expires_at)->toIso8601String()" />
                     @if (!$mine && $verified)
-                        <form method="POST" action="{{ route('dashboard.teams.ownership.confirm') }}" class="tw:my-3 tw:grid tw:gap-2">
+                        <form method="POST" action="{{ route('dashboard.teams.ownership.confirm') }}" class="ui-team-form">
                             @csrf
                             <input type="hidden" name="transfer_id" value="{{ $item->id }}">
                             <x-modern.forms.otp :id="'ownership-otp-'.$item->id" label="کد اختصاصی شما" />

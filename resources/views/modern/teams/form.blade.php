@@ -9,7 +9,7 @@
             </x-modern.feedback.alert>
         @endif
         <x-modern.ui.card>
-            <form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="tw:grid tw:gap-4" enctype="multipart/form-data">
+            <form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="ui-team-form" enctype="multipart/form-data">
                 @csrf
                 @if ($team)
                     @method('PATCH')
@@ -39,7 +39,7 @@
                         @endif
                         <input id="team-avatar" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" class="ui-control" aria-describedby="team-avatar-help" />
                         <p id="team-avatar-help" class="ui-muted tw:text-sm">فرمت JPG، PNG یا WebP؛ حداکثر ۲ مگابایت.</p>
-                        @if ($errors->has('avatar'))<p role="alert" class="tw:text-red-700">{{ $errors->first('avatar') }}</p>@endif
+                        @if ($errors->has('avatar'))<p role="alert" class="ui-error">{{ $errors->first('avatar') }}</p>@endif
                         @if ($team->avatar_path)
                             <label class="tw:flex tw:items-center tw:gap-2">
                                 <input type="checkbox" name="remove_avatar" value="1" />

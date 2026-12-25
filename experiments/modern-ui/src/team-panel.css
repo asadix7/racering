@@ -12,3 +12,80 @@
     .modern-shell .ui-team-panel-nav { gap: .25rem; padding: .5rem; }
     .modern-shell .ui-team-panel-label { width: 100%; }
 }
+
+/* Team panel content uses the shared modern UI tokens in both themes. */
+.modern-shell .ui-team-panel #team-panel-content {
+    overflow-wrap: anywhere;
+}
+.modern-shell .ui-team-panel :is(.ui-card, .ui-metric, .ui-choice-card) {
+    border-color: var(--ui-border);
+}
+.modern-shell .ui-team-panel .ui-choice-card[aria-current="true"] {
+    border-color: var(--ui-primary);
+}
+.modern-shell .ui-team-panel .ui-team-form {
+    display: grid;
+    gap: 1rem;
+    margin-block: 1rem;
+    min-width: 0;
+}
+.modern-shell .ui-team-panel .ui-team-form > .ui-button {
+    justify-self: start;
+}
+.modern-shell .ui-team-panel label:has(> .ui-control) {
+    display: grid;
+    gap: .375rem;
+    min-width: 0;
+    font-size: .875rem;
+    font-weight: 600;
+}
+.modern-shell .ui-team-panel .ui-team-divider {
+    border-color: var(--ui-border);
+}
+.modern-shell .ui-team-panel .ui-team-link {
+    color: var(--ui-primary);
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+.modern-shell .ui-team-panel :is(.ui-team-link, summary):focus-visible {
+    outline: 3px solid var(--ui-focus);
+    outline-offset: 3px;
+}
+.modern-shell .ui-team-panel .ui-details > summary {
+    cursor: pointer;
+    min-height: 44px;
+    align-content: center;
+    font-weight: 600;
+}
+@media (max-width: 40rem) {
+    .modern-shell .ui-team-panel .ui-team-form > .ui-button {
+        justify-self: stretch;
+    }
+    .modern-shell .ui-team-panel .ui-list li {
+        flex-wrap: wrap;
+    }
+}
+
+.modern-shell .ui-team-panel .ui-team-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-block: .875rem;
+    border-block-start: 1px solid var(--ui-border);
+    min-width: 0;
+}
+.modern-shell .ui-team-panel .ui-team-entry {
+    padding-block: 1rem;
+    border-block-start: 1px solid var(--ui-border);
+}
+.modern-shell .ui-team-panel .ui-team-row > * {
+    min-width: 0;
+    max-width: 100%;
+}
+@media (max-width: 40rem) {
+    .modern-shell .ui-team-panel .ui-team-row form {
+        flex-wrap: wrap;
+    }
+}

@@ -2,7 +2,7 @@
     <x-modern.ui.section-heading title="پیشنهادهای ایجاد تیم" />
     @forelse ($creationOffers as $offer)
         @php($payload = json_decode($offer->attributes, true, 512, JSON_THROW_ON_ERROR))
-        <div class="tw:my-3 tw:border-b tw:border-slate-200 tw:pb-3">
+        <div class="ui-team-row">
             <p>{{ $payload['name'] }} — {{ $offer->game_name }} — {{ $offer->username }}</p>
             <p class="tw:text-sm">{{ $payload['description'] ?? '' }}</p>
             <form method="POST" action="{{ route('dashboard.teams.membership.resolveCreation') }}" class="tw:mt-2 tw:flex tw:gap-2">

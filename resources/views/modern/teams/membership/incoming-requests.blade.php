@@ -15,7 +15,7 @@
             <x-modern.ui.button type="submit" variant="secondary">نمایش</x-modern.ui.button>
         </form>
         @forelse ($requests as $item)
-            <div class="tw:my-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+            <div class="ui-team-row">
                 <div>
                     <bdi>{{ $item->username }}</bdi>
                     <p class="ui-muted">{{ $item->team_name }}</p>

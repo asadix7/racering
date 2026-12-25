@@ -2,7 +2,7 @@
     <x-modern.ui.section-heading title="درخواست‌های من" description="وضعیت درخواست‌های عضویت ارسالی شما" />
     @forelse ($outgoing as $item)
         @php($status = in_array($item->status, ['pending', 'transfer_ready'], true) && \Illuminate\Support\Carbon::parse($item->expires_at)->lte(now()) ? 'expired' : $item->status)
-        <div class="tw:my-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
+        <div class="ui-team-row">
             <div>
                 <strong dir="auto">{{ $item->name }}</strong>
                 <p class="ui-muted"><x-modern.ui.date-time :value="$item->created_at" /></p>

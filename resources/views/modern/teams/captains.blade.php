@@ -5,9 +5,9 @@
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
         <x-modern.feedback.form-notices :messages="$errors->all()" />
-        <p class="tw:mb-4 tw:text-sm tw:text-slate-600">حداکثر سه کاپیتان با اولویت مشخص. هر عضو فقط یک جایگاه دارد. خالی کردن جایگاه، نقش و اختیارات آن را لغو می‌کند. اختیارات مالی و انتقال مالکیت قابل تفویض نیست. مجوز ثبت‌نام مسابقه برای مرحله آینده رزرو شده است.</p>
+        <p class="tw:mb-4 tw:text-sm ui-muted">حداکثر سه کاپیتان با اولویت مشخص. هر عضو فقط یک جایگاه دارد. خالی کردن جایگاه، نقش و اختیارات آن را لغو می‌کند. اختیارات مالی و انتقال مالکیت قابل تفویض نیست. مجوز ثبت‌نام مسابقه برای مرحله آینده رزرو شده است.</p>
         <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.captains.index', ['team' => $team->public_id])">بازخوانی ترکیب فعلی</x-modern.ui.button>
-        <form method="POST" action="{{ route('dashboard.teams.captains.update') }}" class="tw:grid tw:gap-4">
+        <form method="POST" action="{{ route('dashboard.teams.captains.update') }}" class="ui-team-form">
             @csrf
             <input type="hidden" name="team" value="{{ $team->public_id }}">
             <input type="hidden" name="revision" value="{{ is_scalar(old('revision', $revision)) ? old('revision', $revision) : '' }}">
