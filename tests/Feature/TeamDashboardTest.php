@@ -934,7 +934,7 @@ class TeamDashboardTest extends TestCase
         $response = $this->postJson($join, ['team' => $team->public_id, 'from_public' => 1])
             ->assertOk()->assertJsonPath('notice', 'درخواست عضویت ارسال شد.')
             ->assertJsonPath('label', 'مشاهده وضعیت درخواست')
-            ->assertHeader('Cache-Control', 'private, no-store');
+            ->assertHeader('Cache-Control', 'no-store, private');
         $this->assertSame(route('dashboard.teams.membership.index').'#my-requests', $response->json('url'));
         $this->assertDatabaseHas('team_membership_requests', [
             'team_id' => $team->id, 'user_id' => $member->id, 'status' => 'pending',
