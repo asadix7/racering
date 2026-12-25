@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from '@playwright/test';
+import { runAsyncFoundationChecks } from './async-foundations-smoke.mjs';
 
 const root = fileURLToPath(new URL('../../experiments/modern-ui/dist/', import.meta.url));
 const server = createServer(async (req, res) => {
@@ -165,6 +166,7 @@ try {
     assert.equal(await columnCount(teamGrid), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
     assert.deepEqual(errors, []);
+    await runAsyncFoundationChecks(browser);
     console.log('Modern RTL, admin and public layout isolation and responsive theme checks passed');
 } finally {
     if (browser) await browser.close();
