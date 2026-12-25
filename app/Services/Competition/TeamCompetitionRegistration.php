@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Services\Competition;
+
+use App\Enums\CompetitionStatus;
+use App\Enums\ParticipantStatus;
+use App\Enums\TeamCaptainPermission;
+use App\Enums\UserRestrictionType;
+use App\Models\Competition\Competition;
+use App\Models\Game;
+use App\Models\Participant;
+use App\Models\Team;
+use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Phase 06.2a: internal, test-only free enrollment. No routes, payments,
+ * individual registration events or official roster locks are activated.
+ */
+final class TeamCompetitionRegistration
+{
+    public function register(User $actor, Team $team, Competition $competition): Participant
+    {
+        if (!app()->environment('testing') || !$actor->exists || !$team->exists || !$competition->exists) {
+            throw new AuthorizationException();
+        }
+
+        return DB::transaction(function () use ($actor, $team, $competition): Participant {
+            // Game -> actor -> team -> competition, consistent with team membership writes.
+            $game = Game::query()->lockForUpdate()->findOrFail($team->game_id);
+            $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
+            $team = Team::query()->lockForUpdate()->findOrFail($team->id);
+            $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+
+            Gate::forUser($actor)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
+            if ($actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
+                throw new AuthorizationException();
+            }
+
+            if (!$game->teams_enabled || !$game->publish || !$team->isActive()
+                || (int) $team->game_id !== (int) $game->id
+                || (int) $competition->game_id !== (int) $game->id) {
+                $this->fail('تیم و مسابقه باید به یک بازی فعال و مجاز تعلق داشته باشند.');
+            }
+
+            if (!$competition->is_team || $competition->is_fake || !$competition->isVisible()
+                || !$competition->canViewPrivateCompetition($actor)
+                || (int) $competition->status !== CompetitionStatus::SIGNING_UP
+                || !$competition->start_at || $competition->start_at->lte(now())
+                || !$competition->registration_deadline
+                || Carbon::parse($competition->registration_deadline)->lte(now())
+                || $competition->end_at !== null
+                || (int) $competition->team_starter_count < 1
+                || $competition->team_reserve_count === null
+                || $competition->team_refund_percentage === null) {
+                $this->fail('مسابقه برای ثبت‌نام آزمایشی تیمی آماده نیست.');
+            }
+
+            if (!is_numeric($competition->entry_price) || (float) $competition->entry_price !== 0.0
+                || $competition->retryChances() || $competition->restrictions()->exists()
+                || $competition->bans()->exists() || $competition->totalPrizesAmount() > 0) {
+                $this->fail('در این فاز فقط مسابقات رایگان بدون جایزه، سهمیه اضافه یا محدودیت انفرادی مجاز هستند.');
+            }
+
+            $participants = $competition->participants();
+            if ((clone $participants)->where('participant_type', '!=', $team->getMorphClass())->exists()) {
+                $this->fail('مسابقه دارای شرکت‌کننده انفرادی است.');
+            }
+
+            if ((clone $participants)->where('participant_type', $team->getMorphClass())
+                ->where('participant_id', $team->id)->exists()) {
+                $this->fail('این تیم قبلاً ثبت‌نام کرده است.');
+            }
+
+            if ($competition->remainingCapacity() <= 0) {
+                $this->fail('ظرفیت مسابقه تکمیل شده است.');
+            }
+
+            return $participants->create([
+                'participant_type' => $team->getMorphClass(),
+                'participant_id' => $team->id,
+                'status' => ParticipantStatus::AWAITING,
+                'quota' => 1,
+            ]);
+        }, 3);
+    }
+
+    private function fail(string $message): never
+    {
+        throw ValidationException::withMessages(['competition' => $message]);
+    }
+}

@@ -1176,15 +1176,15 @@ class Competition extends Model {
     {
         return DB::transaction(function () use ($user, $quota) {
             // concurrent registrations of the same competition wait here
-            static::query()->whereKey($this->id)->lockForUpdate()->first();
+            $competition = static::query()->whereKey($this->id)->lockForUpdate()->firstOrFail();
 
-            return $this->registerParticipant($user, $quota);
+            return $competition->registerParticipant($user, $quota);
         });
     }
 
     private function registerParticipant($user, $quota)
     {
-        if ($this->is_team) {
+        if ($this->is_team || $user instanceof \App\Models\Team) {
             throw new Exception('ثبت‌نام مسابقات تیمی هنوز فعال نیست.');
         }
 

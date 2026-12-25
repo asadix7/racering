@@ -95,6 +95,7 @@ class AppServiceProvider extends ServiceProvider
             'Page'         => Page::class,
             'FAQ'          => FAQ::class,
             'Unregistered' => Unregistered::class,
+            'Team'         => \App\Models\Team::class,
             'Ticket'       => Ticket::class,
             'Comment'      => Comment::class,
             'Rule'         => Rule::class,
