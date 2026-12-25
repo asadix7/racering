@@ -1,0 +1,91 @@
+/* Public identity from legacy header.scss, moderators.scss and tournaments.scss.
+   Only the explicitly opted-in modern public layout consumes these tokens. */
+@font-face {
+    font-family: AtoritPublic;
+    font-weight: 400;
+    font-display: swap;
+    src: url('/assets/fonts/yekanbakh/Yekan%20Bakh%20FaNum%2004%20Regular.ttf?v=3') format('truetype');
+}
+@font-face {
+    font-family: AtoritPublic;
+    font-weight: 700;
+    font-display: swap;
+    src: url('/assets/fonts/yekanbakh/Yekan%20Bakh%20FaNum%2006%20Bold.ttf?v=3') format('truetype');
+}
+.modern-shell.modern-public {
+    font-family: AtoritPublic, Vazirmatn, Tahoma, sans-serif;
+    --ui-canvas: #fff;
+    --ui-surface: #fafafa;
+    --ui-text: #181d27;
+    --ui-muted: #555;
+    --ui-border: #d5d7da;
+    --ui-primary: #b9002c;
+    --ui-primary-hover: #8b0021;
+    --ui-on-primary: #fff;
+    --ui-focus: #b9002c;
+    --ui-accent-soft: #fff0f3;
+    --ui-radius: .5rem;
+    --ui-card-radius: .75rem;
+    --ui-shadow: none;
+    --public-brand: #f10039;
+    --public-brand-deep: #8b0021;
+}
+.modern-shell.modern-public[data-theme="dark"] {
+    --ui-canvas: #0a0b0d;
+    --ui-surface: #18191c;
+    --ui-text: #f7f7f7;
+    --ui-muted: #aaa;
+    --ui-border: #343840;
+    --ui-primary: #ff6b85;
+    --ui-primary-hover: #ff9aab;
+    --ui-focus: #ff6b85;
+    --ui-accent-soft: #32151e;
+}
+.modern-shell.modern-public .ui-public-shell { min-height: 100vh; display: flex; flex-direction: column; }
+.modern-shell.modern-public .ui-public-container { width: min(100% - 2rem, 1240px); margin-inline: auto; min-width: 0; }
+.modern-shell.modern-public .ui-public-main { flex: 1; padding-block: 2rem 3rem; }
+.modern-shell.modern-public .ui-public-main > .ui-page { padding-inline: 0; }
+.modern-shell.modern-public .ui-public-header { background: var(--ui-canvas); border-block-end: 1px solid var(--ui-border); }
+.modern-shell.modern-public .ui-public-header-inner { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; min-height: 76px; padding-block: .75rem; }
+.modern-shell.modern-public .ui-public-brand { display: flex; align-items: center; flex: none; }
+.modern-shell.modern-public .ui-public-logo-dark, .modern-shell.modern-public[data-theme="dark"] .ui-public-logo-light { display: none; }
+.modern-shell.modern-public[data-theme="dark"] .ui-public-logo-dark { display: block; }
+.modern-shell.modern-public .ui-public-navigation { position: relative; }
+.modern-shell.modern-public .ui-public-navigation summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.modern-shell.modern-public .ui-public-navigation nav, .modern-shell.modern-public .ui-public-account-panel { display: grid; gap: .5rem; padding: .75rem; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); }
+.modern-shell.modern-public .ui-public-navigation a, .modern-shell.modern-public .ui-public-footer a, .modern-shell.modern-public .ui-public-account-panel a { color: var(--ui-text); text-decoration: none; overflow-wrap: anywhere; }
+.modern-shell.modern-public .ui-public-navigation a[aria-current="page"], .modern-shell.modern-public .ui-public-navigation a:hover, .modern-shell.modern-public .ui-public-footer a:hover { color: var(--ui-primary); }
+.modern-shell.modern-public .ui-public-search { display: flex; position: relative; flex: 1 1 14rem; min-width: 0; }
+.modern-shell.modern-public .ui-public-search .ui-control { padding-inline-end: 3rem; }
+.modern-shell.modern-public .ui-public-search-submit { position: absolute; inset-inline-end: 0; inset-block: 0; width: 44px; color: var(--ui-muted); background: transparent; border: 0; cursor: pointer; }
+.modern-shell.modern-public .ui-public-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.modern-shell.modern-public .ui-public-theme { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ui-border); border-radius: var(--ui-radius); background: var(--ui-surface); color: var(--ui-text); cursor: pointer; }
+.modern-shell.modern-public .ui-public-account { position: relative; }
+.modern-shell.modern-public .ui-public-account summary { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; }
+.modern-shell.modern-public .ui-public-account summary img { object-fit: cover; border-radius: 50%; }
+.modern-shell.modern-public .ui-public-account-panel { position: absolute; inset-inline-end: 0; z-index: 20; min-width: 10rem; }
+.modern-shell.modern-public .ui-button[data-variant="primary"] { background: linear-gradient(180deg, var(--public-brand), var(--public-brand-deep)); color: #fff; }
+.modern-shell.modern-public .ui-button[data-variant="primary"]:hover { background: var(--public-brand-deep); }
+.modern-shell.modern-public .ui-public-card { box-shadow: none; padding: 1rem; }
+.modern-shell.modern-public .ui-public-filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; margin-block-end: 1.25rem; }
+.modern-shell.modern-public .ui-public-filters > * { flex: 1 1 12rem; min-width: 0; }
+.modern-shell.modern-public .ui-public-footer { padding-block: 2rem 1rem; background: var(--ui-surface); border-block-start: 1px solid var(--ui-border); }
+.modern-shell.modern-public .ui-public-footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.5rem; }
+.modern-shell.modern-public .ui-public-footer h2 { font-size: 1rem; margin-block: 0 .75rem; }
+.modern-shell.modern-public .ui-public-footer address { font-style: normal; color: var(--ui-muted); }
+.modern-shell.modern-public .ui-public-footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.modern-shell.modern-public .ui-public-trust { display: flex; align-items: start; gap: .75rem; flex-wrap: wrap; }
+.modern-shell.modern-public .ui-public-trust img { object-fit: contain; background: #fff; border-radius: .375rem; }
+.modern-shell.modern-public .ui-public-copyright { color: var(--ui-muted); text-align: center; border-block-start: 1px solid var(--ui-border); margin-block: 1.5rem 0; padding-block-start: 1rem; font-size: .8125rem; }
+.modern-shell.modern-public .ui-public-skip { position: absolute; inset-block-start: -100px; inset-inline-start: 1rem; z-index: 30; background: var(--ui-surface); color: var(--ui-text); padding: .5rem 1rem; }
+.modern-shell.modern-public .ui-public-skip:focus { inset-block-start: .5rem; }
+@media (min-width: 900px) {
+    .modern-shell.modern-public .ui-public-container { width: min(100% - 3rem, 1240px); }
+    .modern-shell.modern-public .ui-public-navigation nav { position: absolute; z-index: 20; inset-inline-start: 0; min-width: 12rem; }
+}
+@media (max-width: 899px) {
+    .modern-shell.modern-public .ui-public-header-inner > .ui-public-search { order: 4; flex-basis: 100%; }
+    .modern-shell.modern-public .ui-public-header-actions { margin-inline-start: auto; }
+    .modern-shell.modern-public .ui-public-navigation nav { position: absolute; z-index: 20; min-width: 10rem; }
+    .modern-shell.modern-public .ui-public-account summary span { display: none; }
+}

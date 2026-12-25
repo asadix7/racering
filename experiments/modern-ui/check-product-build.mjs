@@ -10,7 +10,7 @@ await readFile(new URL(entry.file, output));
 const styles = (await Promise.all(entry.css.map(file => readFile(new URL(file, output), 'utf8')))).join('\n');
 assert.ok(styles.includes('tw\\:bg-emerald-600'), 'Blade-only Tailwind class was not compiled');
 assert.ok(styles.includes('.modern-shell'));
-for (const marker of ['--ui-primary', '.ui-button', '.ui-control', '.ui-pagination', 'data-theme', '.ui-admin-shell', '.ui-admin-sidebar', '.ui-admin-breadcrumbs']) {
+for (const marker of ['--ui-primary', '.ui-button', '.ui-control', '.ui-pagination', 'data-theme', '.ui-admin-shell', '.ui-admin-sidebar', '.ui-admin-breadcrumbs', '.modern-public', '.ui-public-container', '.ui-public-header', '.ui-public-footer', '.ui-public-filters']) {
     assert.ok(styles.includes(marker), `Missing shared design system CSS: ${marker}`);
 }
 console.log('Laravel manifest and Blade-scanned CSS verified');
