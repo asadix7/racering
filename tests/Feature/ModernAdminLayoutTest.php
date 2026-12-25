@@ -29,6 +29,10 @@ class ModernAdminLayoutTest extends TestCase
         $this->assertStringContainsString('aria-label="تغییر حالت روشن و تاریک"', $html);
         $this->assertStringNotContainsString('x-text="theme', $html);
         $this->assertStringContainsString('aria-controls="admin-navigation"', $html);
+        $this->assertStringContainsString('data-menu-open="true"', $html);
+        $this->assertStringContainsString(':data-menu-open="menuOpen ? \'true\' : \'false\'"', $html);
+        $this->assertStringContainsString('<aside class="ui-admin-sidebar" id="admin-navigation"', $html);
+        $this->assertStringNotContainsString('syncMenu($event)', $html);
         $this->assertStringContainsString('class="ui-admin-icon-button ui-admin-shortcut"', $html);
 
         $this->assertStringContainsString('/build-modern/assets/admin-test.js', $html);
