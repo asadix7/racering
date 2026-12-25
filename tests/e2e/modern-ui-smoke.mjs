@@ -45,6 +45,7 @@ try {
     // Exercise the real compiled admin enhancement without a production route.
     await page.evaluate(() => {
         document.body.classList.add('modern-shell');
+        document.body.style.margin = '0';
         document.body.dataset.theme = 'light';
         const shell = document.createElement('div');
         shell.className = 'ui-admin-shell';
