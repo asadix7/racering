@@ -1,14 +1,9 @@
 @props(['items', 'activeGroup' => null])
-<aside class="ui-admin-sidebar" aria-label="سایدبار مدیریت">
+<aside class="ui-admin-sidebar" id="admin-navigation" aria-label="سایدبار مدیریت">
     <a class="ui-admin-brand" href="{{ route('admin.home') }}">
         <img src="{{ config('app.logo') }}" alt="{{ config('app.name', 'آتوریت') }}" width="130" height="44">
     </a>
-    <details class="ui-admin-menu" id="admin-navigation" data-admin-menu open @toggle="syncMenu($event)">
-        <summary class="ui-admin-menu-heading">
-            <x-modern.admin.icon name="menu" />
-            <span>منوی مدیریت</span>
-            <x-modern.admin.icon name="chevron" />
-        </summary>
+    <div class="ui-admin-menu" data-admin-menu>
         <nav aria-label="ناوبری مدیریت">
             <ul class="ui-admin-nav">
                 @foreach ($items as $item)
@@ -56,5 +51,5 @@
                 @endforeach
             </ul>
         </nav>
-    </details>
+    </div>
 </aside>

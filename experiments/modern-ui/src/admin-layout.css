@@ -55,7 +55,7 @@
 .modern-shell .ui-admin-header-start, .modern-shell .ui-admin-header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; min-width: 0; max-width: 100%; }
 .modern-shell .ui-admin-header-label { font-weight: 600; padding-inline: .5rem; }
 .modern-shell .ui-admin-brand { display: flex; align-items: center; justify-content: center; min-height: var(--admin-header-height); border-block-end: 1px solid #ffffff14; padding: .375rem 1rem; }
-.modern-shell .ui-admin-brand img { display: block; width: auto; max-width: 100%; height: 2.5rem; object-fit: contain; }
+.modern-shell .ui-admin-brand img { display: block; width: auto; max-width: 100%; height: 2.5rem; object-fit: contain; filter: brightness(0) invert(1); }
 .modern-shell .ui-admin-icon { display: inline-block; flex: none; vertical-align: middle; }
 .modern-shell .ui-admin-icon-button { display: inline-flex; justify-content: center; align-items: center; position: relative; width: 44px; height: 44px; border: 0; border-radius: var(--ui-radius); background: transparent; color: var(--ui-text); text-decoration: none; cursor: pointer; padding: 0; }
 .modern-shell .ui-admin-icon-button:hover { background: var(--ui-accent-soft); color: var(--ui-primary); }
@@ -66,9 +66,7 @@
 .modern-shell .ui-admin-account-panel { display: grid; gap: .5rem; background: var(--ui-surface); border: 1px solid var(--ui-border); border-radius: var(--ui-radius); padding: .75rem; min-width: 10rem; overflow-wrap: anywhere; }
 .modern-shell .ui-admin-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .modern-shell .ui-admin-sidebar { min-width: 0; background: var(--admin-sidebar); color: var(--admin-sidebar-text); border-block-end: 1px solid var(--ui-border); }
-.modern-shell .ui-admin-menu { padding: .375rem .625rem .75rem; }
-.modern-shell .ui-admin-menu-heading { display: flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; font-weight: 600; padding-inline: .5rem; }
-.modern-shell .ui-admin-menu-heading > span { flex: 1; }
+.modern-shell .ui-admin-menu { padding: .375rem .625rem .75rem 0; }
 .modern-shell .ui-admin-menu summary, .modern-shell .ui-admin-account summary { list-style: none; }
 .modern-shell .ui-admin-menu summary::-webkit-details-marker, .modern-shell .ui-admin-account summary::-webkit-details-marker { display: none; }
 .modern-shell .ui-admin-nav, .modern-shell .ui-admin-subnav { list-style: none; padding: 0; margin: 0; }
@@ -91,9 +89,52 @@
 .modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-submenu > summary > svg:first-child {
     background: var(--ui-primary); color: var(--ui-on-primary); width: 28px; height: 28px; padding: 5px; border-radius: 50%;
 }
+/* Legacy-style active notch: convex pill at the icon, concave outer corners at the content edge. */
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-nav-entry,
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-submenu > summary {
+    position: relative;
+    border-radius: 0;
+    border-start-start-radius: 999px;
+    border-end-start-radius: 999px;
+    margin-inline-end: 0;
+    background: var(--ui-canvas);
+    color: var(--admin-sidebar-active-text);
+}
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-nav-entry::before,
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-submenu > summary::before,
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-nav-entry::after,
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-submenu > summary::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    background: var(--ui-canvas);
+}
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-nav-entry::before,
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-submenu > summary::before {
+    inset-block-end: 100%;
+    background: radial-gradient(circle at top right, transparent 14px, var(--ui-canvas) 14.5px);
+}
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-nav-entry::after,
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-submenu > summary::after {
+    inset-block-start: 100%;
+    background: radial-gradient(circle at bottom right, transparent 14px, var(--ui-canvas) 14.5px);
+}
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-nav-entry > svg:first-child,
+.modern-shell .ui-admin-nav [data-active="true"] > .ui-admin-submenu > summary > svg:first-child {
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+    border: 2px solid var(--ui-canvas);
+    box-shadow: 0 1px 3px #23223933;
+}
+.modern-shell .ui-admin-shell[data-menu-open="false"] .ui-admin-sidebar { display: none; }
+.modern-shell .ui-admin-sidebar { scrollbar-width: none; }
+.modern-shell .ui-admin-sidebar::-webkit-scrollbar { display: none; }
 .modern-shell .ui-admin-subnav { border-inline-start: 1px solid #ffffff25; margin-inline-start: 1.25rem; padding-inline-start: .5rem; }
 .modern-shell .ui-admin-subnav a { display: flex; align-items: center; min-height: 44px; color: var(--admin-sidebar-muted); text-decoration: none; font-size: .8125rem; padding: .375rem .625rem; border-radius: var(--ui-radius); overflow-wrap: anywhere; }
-.modern-shell .ui-admin-menu[open] > summary > svg:last-child,
 .modern-shell .ui-admin-submenu[open] > summary > svg:last-child,
 .modern-shell .ui-admin-account[open] > summary > svg:last-child { transform: rotate(-90deg); }
 .modern-shell .ui-admin-content { min-width: 0; max-width: 100%; container-type: inline-size; container-name: admin-content; }
@@ -105,7 +146,7 @@
 .modern-shell .ui-admin-breadcrumbs [aria-current="page"] { color: var(--ui-text); font-weight: 600; }
 
 /* Dense admin-only presentation. Keep public/user component sizing unchanged. */
-.modern-shell .ui-admin-shell .ui-page { max-width: none; padding: .75rem 1rem 1.25rem; }
+.modern-shell .ui-admin-shell .ui-page { padding: .75rem 1rem 1.25rem; }
 .modern-shell .ui-admin-shell .ui-page-header { margin-block: .375rem 1rem; gap: .5rem; }
 .modern-shell .ui-admin-shell .ui-page-header h1 { font-size: clamp(1.25rem, 2vw, 1.5rem); font-weight: 700; }
 .modern-shell .ui-admin-shell .ui-section-heading h2 { font-size: 1rem; }
@@ -126,17 +167,16 @@
     .modern-shell .ui-admin-shell { display: grid; grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
     .modern-shell .ui-admin-header { grid-column: 2; grid-row: 1; padding-inline: 1.25rem; }
     .modern-shell .ui-admin-grid { display: contents; }
-    .modern-shell .ui-admin-sidebar { grid-column: 1; grid-row: 1 / span 2; position: sticky; inset-block-start: 0; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; border-block-end: 0; scrollbar-width: thin; scrollbar-color: #67647e transparent; }
+    .modern-shell .ui-admin-sidebar { grid-column: 1; grid-row: 1 / span 2; position: sticky; inset-block-start: 0; height: 100vh; height: 100dvh; overflow-y: auto; overscroll-behavior: contain; border-block-end: 0; scrollbar-width: none; }
     .modern-shell .ui-admin-content { grid-column: 2; grid-row: 2; }
-    .modern-shell .ui-admin-menu-heading { display: none; }
     .modern-shell .ui-admin-shell[data-menu-open="false"] { grid-template-columns: minmax(0, 1fr); }
-    .modern-shell .ui-admin-shell[data-menu-open="false"] .ui-admin-sidebar { display: none; }
-    .modern-shell .ui-admin-shell[data-menu-open="false"] :is(.ui-admin-header,.ui-admin-content) { grid-column: 1; }
-    .modern-shell .ui-admin-breadcrumbs { padding-inline: 1.25rem; }
-    .modern-shell .ui-admin-shell .ui-page { padding-inline: 1.25rem; }
+        .modern-shell .ui-admin-shell[data-menu-open="false"] :is(.ui-admin-header,.ui-admin-content) { grid-column: 1; }
+    .modern-shell .ui-admin-breadcrumbs { padding-inline: 1.5rem; }
+    .modern-shell .ui-admin-shell .ui-page { padding-inline: 1.5rem; }
     .modern-shell .ui-admin-account-panel { position: absolute; inset-inline-end: 0; inset-block-start: calc(100% + .25rem); z-index: 10; box-shadow: var(--ui-shadow); }
 }
 @media (max-width: 899px) {
+    .modern-shell .ui-admin-sidebar { max-height: 65dvh; overflow-y: auto; overscroll-behavior: contain; }
     .modern-shell .ui-admin-sidebar .ui-admin-brand { min-height: 3rem; }
     .modern-shell .ui-admin-sidebar .ui-admin-brand img { height: 2rem; }
 }

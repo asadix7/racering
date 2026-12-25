@@ -1,4 +1,4 @@
-// Admin-only progressive enhancement. Native disclosures remain usable without JS.
+// Admin-only progressive enhancement. Submenus remain native disclosures.
 const storageKey = 'atorit.modern-admin.theme';
 
 export function adminShell() {
@@ -23,16 +23,10 @@ export function adminShell() {
             this.media?.removeEventListener('change', this.mediaListener);
         },
         setMenu(open) {
-            const menu = this.$root.querySelector('[data-admin-menu]');
-            if (!menu) return;
-            menu.open = open;
             this.menuOpen = open;
         },
-        syncMenu(event) {
-            this.menuOpen = event.currentTarget.open;
-        },
         toggleMenu() {
-            this.setMenu(!this.$root.querySelector('[data-admin-menu]')?.open);
+            this.setMenu(!this.menuOpen);
         },
         applyTheme() {
             document.body.dataset.theme = this.theme;
