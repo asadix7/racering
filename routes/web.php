@@ -102,7 +102,7 @@ Route::middleware(['auth', 'throttle:30,1'])->prefix('/dashboard/teams/finance')
     Route::post('/withdrawal/{publicId}/{operation}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'withdrawal'])
         ->whereIn('operation', ['request', 'approve', 'reject', 'settle'])->name('withdrawal');
     Route::post('/competition/{competitionId}/{operation}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'competition'])
-        ->whereNumber('competitionId')->whereIn('operation', ['register', 'withdraw', 'fund-awards', 'award', 'cancel', 'settle'])->name('competition');
+        ->whereNumber('competitionId')->whereIn('operation', ['register', 'withdraw', 'fund-awards', 'award', 'cancel', 'settle', 'settle-revenue'])->name('competition');
     Route::post('/gateway/quote/{competitionId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayQuote'])
         ->whereNumber('competitionId')->name('gateway.quote');
     Route::post('/gateway/pay/{intentId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayPay'])

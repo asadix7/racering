@@ -44,13 +44,17 @@ class TeamDissolutionGuard
             }
             $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
             $settled = false;
-            if ($payment && $payment->status === 'settled') {
+            if ($payment && in_array($payment->status, ['settled', 'revenue_settled'], true)) {
                 $settlement = DB::table('team_competition_settlements')->where('competition_id', $competition->id)->lockForUpdate()->first();
-                if (!$settlement || !$settlement->completed_at || $settlement->policy !== 'return_to_origin') {
+                if (!$settlement || !$settlement->completed_at || !in_array($settlement->policy, ['return_to_origin', 'organizer_revenue'], true)) {
                     $this->fail('Competition settlement is incomplete.');
                 }
                 app(\App\Services\Competition\TeamCompetitionPayment::class)->assertSettled(
                     \App\Models\Competition\Competition::findOrFail($competition->id), \App\Models\Participant::findOrFail($participant->id));
+                if ($settlement->policy === 'organizer_revenue') {
+                    app(\App\Services\Competition\TeamCompetitionSettlement::class)->assertRevenue(
+                        \App\Models\Competition\Competition::findOrFail($competition->id), $settlement);
+                }
                 $settled = true;
             }
             if ($payment && !$settled && ($payment->status !== 'canceled'

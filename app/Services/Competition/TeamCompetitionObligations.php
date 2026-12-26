@@ -124,8 +124,11 @@ final class TeamCompetitionObligations
             }
         }
         if ((int) $competition->entry_price > 0) {
-            if (!$settlement || $settlement->policy !== 'return_to_origin' || !$settlement->completed_at) {
+            if (!$settlement || !in_array($settlement->policy, ['return_to_origin', 'organizer_revenue'], true) || !$settlement->completed_at) {
                 return;
+            }
+            if ($settlement->policy === 'organizer_revenue') {
+                app(TeamCompetitionSettlement::class)->assertRevenue($competition, $settlement);
             }
             foreach ($competition->participants()->orderBy('id')->lockForUpdate()->get() as $participant) {
                 app(TeamCompetitionPayment::class)->assertSettled($competition, $participant);

@@ -246,6 +246,31 @@ final class TeamCompetitionPayment
         return $amount;
     }
 
+    /** Consume the retained entry only under an approved, recorded revenue settlement. */
+    public function settleFinishedRevenue(User $actor, Competition $competition, Participant $participant): int
+    {
+        if (DB::transactionLevel() === 0 || !$actor->isSuperAdmin() || !$competition->is_team || !$participant->isTeam()
+            || (int) $participant->competition_id !== (int) $competition->id
+            || (int) $competition->status !== CompetitionStatus::FINISHED || !$competition->end_at) {
+            throw new AuthorizationException();
+        }
+        $settlement = DB::table('team_competition_settlements')->where('competition_id', $competition->id)->lockForUpdate()->first();
+        if (!$settlement || $settlement->policy !== 'organizer_revenue' || (int) $settlement->actor_id !== (int) $actor->id
+            || $settlement->completed_at !== null) {
+            $this->fail('سیاست تسویه درآمد معتبر نیست.');
+        }
+        $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
+        if (!$payment || !in_array($payment->status, ['held', 'withdrawn'], true)) {
+            $this->fail('پرداخت قابل تسویه نیست.');
+        }
+        $this->assertPaymentHistory($competition, $participant, $payment);
+        $amount = (int) $payment->amount - (int) $payment->refunded_amount;
+        DB::table('team_competition_payments')->where('id', $payment->id)->update([
+            'settlement_amount' => $amount, 'status' => 'revenue_settled', 'updated_at' => now(),
+        ]);
+        return $amount;
+    }
+
     public function assertSettled(Competition $competition, Participant $participant): void
     {
         if (DB::transactionLevel() === 0 || (int) $participant->competition_id !== (int) $competition->id
@@ -253,7 +278,7 @@ final class TeamCompetitionPayment
             throw new AuthorizationException();
         }
         $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
-        if (!$payment || $payment->status !== 'settled') {
+        if (!$payment || !in_array($payment->status, ['settled', 'revenue_settled'], true)) {
             $this->fail('تسویه مالی کامل نیست.');
         }
         $this->assertPaymentHistory($competition, $participant, $payment);
@@ -266,13 +291,16 @@ final class TeamCompetitionPayment
         $returned = (int) $payment->refunded_amount;
         $canceled = (int) $payment->cancellation_refunded_amount;
         $settled = (int) $payment->settlement_amount;
-        if (($payment->status === 'settled' && $settled !== $amount - $returned)
-            || ($payment->status !== 'settled' && ($settled !== 0 || $payment->settlement_refund_id !== null
+        $final = in_array($payment->status, ['settled', 'revenue_settled'], true);
+        $revenue = $payment->status === 'revenue_settled';
+        if (($final && $settled !== $amount - $returned)
+            || (!$final && $settled !== 0)
+            || ($payment->status !== 'settled' && ($payment->settlement_refund_id !== null
                 || $payment->team_settlement_refund_id !== null))) {
             $this->fail('سابقه تسویه ناسازگار است.');
         }
         if ($amount < 1 || $amount > 9_999_999_999_999 || $percentage < 0 || $percentage > 100
-            || !in_array($payment->status, ['held', 'withdrawn', 'canceled', 'settled'], true)
+            || !in_array($payment->status, ['held', 'withdrawn', 'canceled', 'settled', 'revenue_settled'], true)
             || $returned < 0 || $returned > $amount || $canceled < 0 || $canceled > $amount - $returned
             || ($payment->status === 'held' && $returned !== 0)
             || ($payment->status === 'withdrawn' && $returned !== intdiv($amount * $percentage, 100))
@@ -291,7 +319,7 @@ final class TeamCompetitionPayment
             $this->assertTeamEntry($participant, $payment, $payment->team_debit_id, $amount, 'debit', 'debit');
             $this->assertTeamEntry($participant, $payment, $payment->team_refund_id, $returned, 'credit', 'withdraw');
             $this->assertTeamEntry($participant, $payment, $payment->team_cancellation_refund_id, $canceled, 'credit', 'cancel');
-            $this->assertTeamEntry($participant, $payment, $payment->team_settlement_refund_id, $settled, 'credit', 'settle');
+            $this->assertTeamEntry($participant, $payment, $payment->team_settlement_refund_id, $revenue ? 0 : $settled, 'credit', 'settle');
             return;
         }
         if ($payment->source_kind !== 'personal' || $payment->source_team_id !== null
@@ -302,7 +330,7 @@ final class TeamCompetitionPayment
         $this->assertTransaction($competition, $participant, $payment, $payment->debit_id, $amount, WalletTransaction::DEBIT);
         $this->assertTransaction($competition, $participant, $payment, $payment->refund_id, $returned, WalletTransaction::CREDIT);
         $this->assertTransaction($competition, $participant, $payment, $payment->cancellation_refund_id, $canceled, WalletTransaction::CREDIT);
-        $this->assertTransaction($competition, $participant, $payment, $payment->settlement_refund_id, $settled, WalletTransaction::CREDIT);
+        $this->assertTransaction($competition, $participant, $payment, $payment->settlement_refund_id, $revenue ? 0 : $settled, WalletTransaction::CREDIT);
     }
 
     private function refundOrigin(User $actor, Competition $competition, Participant $participant, object $payment,
@@ -316,11 +344,11 @@ final class TeamCompetitionPayment
             return [null, app(TeamWalletLedger::class)->returnCompetitionFunds($team, $actor, $amount, $participant->id, $operation)];
         }
         $payer = User::withTrashed()->lockForUpdate()->findOrFail($payment->payer_id);
-        if ((int) $payer->wallet > PHP_INT_MAX - $amount) {
+        if (User::withTrashed()->whereKey($payer->id)->where('wallet', '<=', 9_999_999_999_999 - $amount)
+            ->increment('wallet', $amount) !== 1) {
             $this->fail('موجودی مقصد خارج از محدوده معتبر است.');
         }
-        $payer->wallet = (int) $payer->wallet + $amount;
-        $payer->saveQuietly();
+        $payer->refresh();
         return [$this->record($payer, $competition, $participant, $amount, true), null];
     }
 

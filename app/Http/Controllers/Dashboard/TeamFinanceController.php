@@ -164,8 +164,11 @@ final class TeamFinanceController extends Controller
             unset($choice);
             return response()->json(app(TeamCompetitionAwardDistribution::class)->distribute($actor, $competition, $allocation));
         }
-        abort_unless(in_array($operation, ['cancel', 'settle'], true), 404);
+        abort_unless(in_array($operation, ['cancel', 'settle', 'settle-revenue'], true), 404);
         $reason = $request->validate(['reason' => ['required', 'string', 'max:2000']])['reason'];
+        if ($operation === 'settle-revenue') {
+            return response()->json(app(TeamCompetitionSettlement::class)->distributeRevenue($actor, $competition, $reason));
+        }
         return response()->json($operation === 'cancel'
             ? app(TeamCompetitionCancellation::class)->cancel($actor, $competition, $reason)
             : app(TeamCompetitionSettlement::class)->returnToOrigin($actor, $competition, $reason));
