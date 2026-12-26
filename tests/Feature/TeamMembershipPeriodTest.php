@@ -209,7 +209,7 @@ class TeamMembershipPeriodTest extends TestCase
         }
     }
 
-    public function test_paid_transfer_is_blocked_and_runtime_is_not_enabled(): void
+    public function test_paid_transfer_requires_payment_in_production(): void
     {
         [$owner, $member, $team, $revision] = $this->setupPaidTeam();
         $source = Team::factory()->for($owner, 'owner')->for($team->game)->create();
@@ -225,16 +225,11 @@ class TeamMembershipPeriodTest extends TestCase
         $environment = app()->environment();
         $this->app->instance('env', 'production');
         try {
-            foreach ([
-                fn () => app(TeamMembershipService::class)->joinPaid($member, $team, $revision, 100000, 'production'),
-                fn () => app(TeamMembershipPeriod::class)->purchase($member, $source, $revision, 100000, 0, 'production'),
-            ] as $operation) {
-                try {
-                    $operation();
-                    $this->fail('Paid membership enabled outside testing.');
-                } catch (AuthorizationException $exception) {
-                    $this->assertNotEmpty($exception->getMessage());
-                }
+            try {
+                app(TeamMembershipService::class)->joinPaid($member, $team, $revision, 100000, 'production');
+                $this->fail('Existing membership bypassed transfer.');
+            } catch (ValidationException $exception) {
+                $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
             }
         } finally {
             $this->app->instance('env', $environment);

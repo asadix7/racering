@@ -103,7 +103,7 @@ final class TeamWalletWithdrawal
         return DB::transaction(function () use ($admin, $team, $requestId, $action, $bankReference): object {
             $this->settings->lockGameAndSettings($team->game()->firstOrFail());
             $preview = DB::table('team_membership_events')->where('team_id', $team->id)->where('event', 'wallet_withdraw_requested')->find($requestId);
-            if (!$preview) {
+            if (!is_object($preview)) {
                 $this->fail('درخواست برداشت یافت نشد.');
             }
             $users = User::withTrashed()->whereIn('id', [$admin->id, $preview->user_id, $preview->actor_id])
@@ -116,7 +116,7 @@ final class TeamWalletWithdrawal
                 throw new AuthorizationException();
             }
             $request = DB::table('team_membership_events')->where('team_id', $team->id)->where('event', 'wallet_withdraw_requested')->lockForUpdate()->find($requestId);
-            if (!$request) {
+            if (!is_object($request)) {
                 $this->fail('درخواست برداشت یافت نشد.');
             }
             $data = $this->details($request);

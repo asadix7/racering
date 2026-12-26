@@ -7131,6 +7131,218 @@
                 }
             }
         },
+        "team_competition_award_distributions": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "allocation": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "amount": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "competition_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "transactions": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_competition_award_distributions_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_competition_award_distributions_competition_id_foreign": [
+                    {
+                        "column": "competition_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "competitions.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "competition_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_award_distributions_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_competition_award_funds": {
+            "columns": {
+                "amount": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "competition_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "debit_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "organizer_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "prizes": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "refund_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_competition_award_funds_competition_id_foreign": [
+                    {
+                        "column": "competition_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "competitions.id"
+                    }
+                ],
+                "team_competition_award_funds_debit_id_foreign": [
+                    {
+                        "column": "debit_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ],
+                "team_competition_award_funds_organizer_id_foreign": [
+                    {
+                        "column": "organizer_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_competition_award_funds_refund_id_foreign": [
+                    {
+                        "column": "refund_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "competition_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_award_funds_debit_id_unique": {
+                    "columns": [
+                        "debit_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_award_funds_organizer_id_foreign": {
+                    "columns": [
+                        "organizer_id"
+                    ],
+                    "unique": false
+                },
+                "team_competition_award_funds_refund_id_unique": {
+                    "columns": [
+                        "refund_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
         "team_competition_cancellations": {
             "columns": {
                 "actor_id": {
@@ -7195,6 +7407,195 @@
                 }
             }
         },
+        "team_competition_gateway_intents": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "amount": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "competition_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "expires_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "char(36)"
+                },
+                "order_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "participant_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "char(36)"
+                },
+                "percentage": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint unsigned"
+                },
+                "reserves": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "shortfall": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "starters": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "status": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_competition_gateway_intents_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_competition_gateway_intents_competition_id_foreign": [
+                    {
+                        "column": "competition_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "competitions.id"
+                    }
+                ],
+                "team_competition_gateway_intents_order_id_foreign": [
+                    {
+                        "column": "order_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "orders.id"
+                    }
+                ],
+                "team_competition_gateway_intents_participant_id_foreign": [
+                    {
+                        "column": "participant_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "participants.id"
+                    }
+                ],
+                "team_competition_gateway_intents_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_gateway_intents_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_competition_gateway_intents_competition_id_foreign": {
+                    "columns": [
+                        "competition_id"
+                    ],
+                    "unique": false
+                },
+                "team_competition_gateway_intents_order_id_unique": {
+                    "columns": [
+                        "order_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_gateway_intents_participant_id_unique": {
+                    "columns": [
+                        "participant_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_gateway_intents_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_competition_payments": {
             "columns": {
                 "amount": {
@@ -7243,7 +7644,7 @@
                     "collation": null,
                     "default": null,
                     "extra": "",
-                    "nullable": false,
+                    "nullable": true,
                     "type": "bigint unsigned"
                 },
                 "id": {
@@ -7295,12 +7696,68 @@
                     "nullable": true,
                     "type": "bigint unsigned"
                 },
+                "settlement_amount": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "settlement_refund_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "source_kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": "personal",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                },
+                "source_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
                 "status": {
                     "collation": "utf8mb4_unicode_ci",
                     "default": null,
                     "extra": "",
                     "nullable": false,
                     "type": "varchar(16)"
+                },
+                "team_cancellation_refund_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "team_debit_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "team_refund_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "team_settlement_refund_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
                 },
                 "updated_at": {
                     "collation": null,
@@ -7366,6 +7823,54 @@
                         "on_update": "NO ACTION",
                         "references": "users.id"
                     }
+                ],
+                "team_competition_payments_settlement_refund_id_foreign": [
+                    {
+                        "column": "settlement_refund_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ],
+                "team_competition_payments_source_team_id_foreign": [
+                    {
+                        "column": "source_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_competition_payments_team_cancellation_refund_id_foreign": [
+                    {
+                        "column": "team_cancellation_refund_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallet_entries.id"
+                    }
+                ],
+                "team_competition_payments_team_debit_id_foreign": [
+                    {
+                        "column": "team_debit_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallet_entries.id"
+                    }
+                ],
+                "team_competition_payments_team_refund_id_foreign": [
+                    {
+                        "column": "team_refund_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallet_entries.id"
+                    }
+                ],
+                "team_competition_payments_team_settlement_refund_id_foreign": [
+                    {
+                        "column": "team_settlement_refund_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallet_entries.id"
+                    }
                 ]
             },
             "indexes": {
@@ -7416,6 +7921,42 @@
                         "settled_by"
                     ],
                     "unique": false
+                },
+                "team_competition_payments_settlement_refund_id_unique": {
+                    "columns": [
+                        "settlement_refund_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_source_team_id_foreign": {
+                    "columns": [
+                        "source_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_competition_payments_team_cancellation_refund_id_unique": {
+                    "columns": [
+                        "team_cancellation_refund_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_team_debit_id_unique": {
+                    "columns": [
+                        "team_debit_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_team_refund_id_unique": {
+                    "columns": [
+                        "team_refund_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_payments_team_settlement_refund_id_unique": {
+                    "columns": [
+                        "team_settlement_refund_id"
+                    ],
+                    "unique": true
                 }
             }
         },
@@ -7515,6 +8056,174 @@
                         "actor_id"
                     ],
                     "unique": false
+                }
+            }
+        },
+        "team_competition_settlements": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "amount": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "competition_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "completed_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "organizer_amount": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "organizer_credit_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "organizer_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "platform_amount": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "platform_bps": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "smallint unsigned"
+                },
+                "platform_income_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                },
+                "policy": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(32)"
+                },
+                "reason": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "text"
+                },
+                "updated_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                }
+            },
+            "foreign_keys": {
+                "team_competition_settlements_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_competition_settlements_competition_id_foreign": [
+                    {
+                        "column": "competition_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "competitions.id"
+                    }
+                ],
+                "team_competition_settlements_organizer_credit_id_foreign": [
+                    {
+                        "column": "organizer_credit_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ],
+                "team_competition_settlements_organizer_id_foreign": [
+                    {
+                        "column": "organizer_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "competition_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_settlements_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_competition_settlements_organizer_credit_id_unique": {
+                    "columns": [
+                        "organizer_credit_id"
+                    ],
+                    "unique": true
+                },
+                "team_competition_settlements_organizer_id_foreign": {
+                    "columns": [
+                        "organizer_id"
+                    ],
+                    "unique": false
+                },
+                "team_competition_settlements_platform_income_id_unique": {
+                    "columns": [
+                        "platform_income_id"
+                    ],
+                    "unique": true
                 }
             }
         },

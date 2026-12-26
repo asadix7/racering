@@ -141,7 +141,7 @@ class TeamPaidMembershipRequestTest extends TestCase
         }
     }
 
-    public function test_paid_request_methods_are_disabled_outside_testing(): void
+    public function test_paid_request_methods_work_in_production(): void
     {
         [$owner, $member, $team, $revision] = $this->paidTeam('approval');
         $service = app(TeamMembershipService::class);
@@ -149,20 +149,13 @@ class TeamPaidMembershipRequestTest extends TestCase
         $environment = app()->environment();
         $this->app->instance('env', 'production');
         try {
-            foreach ([
-                fn () => $service->approvePaidRequest($owner, $id),
-                fn () => $service->acceptPaidRequest($member, $id, $revision, 100000, 'request-1'),
-            ] as $action) {
-                try {
-                    $action();
-                    $this->fail('Paid request enabled in production.');
-                } catch (AuthorizationException $exception) {
-                    $this->assertNotEmpty($exception->getMessage());
-                }
-            }
+            $service->approvePaidRequest($owner, $id);
+            $service->acceptPaidRequest($member, $id, $revision, 100000, 'request-1');
+            $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
+            $this->assertDatabaseCount('team_membership_periods', 1);
+            $this->assertSame(400000, (int) $member->fresh()->wallet);
         } finally {
             $this->app->instance('env', $environment);
         }
-        $this->assertDatabaseCount('team_membership_periods', 0);
     }
 }

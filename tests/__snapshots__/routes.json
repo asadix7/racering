@@ -677,6 +677,113 @@
             "uri": "dashboard/teams/match-operations/{kind}/{id}"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@wallet",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.wallet",
+            "uri": "dashboard/teams/finance/wallet/{publicId}"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@membership",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.membership",
+            "uri": "dashboard/teams/finance/membership/{publicId}/{operation}",
+            "where": {
+                "operation": "tariff|join|renew|approve|accept|refund"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@withdrawal",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.withdrawal",
+            "uri": "dashboard/teams/finance/withdrawal/{publicId}/{operation}",
+            "where": {
+                "operation": "request|approve|reject|settle"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@competition",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.competition",
+            "uri": "dashboard/teams/finance/competition/{competitionId}/{operation}",
+            "where": {
+                "competitionId": "[0-9]+",
+                "operation": "register|withdraw|fund-awards|award|cancel|settle|settle-revenue"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@gatewayQuote",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.gateway.quote",
+            "uri": "dashboard/teams/finance/gateway/quote/{competitionId}",
+            "where": {
+                "competitionId": "[0-9]+"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@gatewayPay",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.gateway.pay",
+            "uri": "dashboard/teams/finance/gateway/pay/{intentId}",
+            "where": {
+                "intentId": "[\\da-fA-F]{8}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{12}"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@gatewayComplete",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.gateway.complete",
+            "uri": "dashboard/teams/finance/gateway/complete/{intentId}",
+            "where": {
+                "intentId": "[\\da-fA-F]{8}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{12}"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@dissolve",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.finance.dissolve",
+            "uri": "dashboard/teams/finance/dissolve/{publicId}"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@index",
             "method": "GET",
             "middleware": [

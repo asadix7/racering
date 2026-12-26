@@ -53,7 +53,10 @@ final class TeamMembershipLifecycle
     private function process(int $id): bool
     {
         $preview = DB::table('team_membership_periods')->find($id);
-        $team = $preview ? Team::find($preview->team_id) : null;
+        if (!is_object($preview)) {
+            return false;
+        }
+        $team = Team::find($preview->team_id);
         if (!$team) {
             return false;
         }

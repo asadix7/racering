@@ -132,7 +132,7 @@ class TeamMembershipTariffTest extends TestCase
         $this->assertSame(100000, json_decode(DB::table('team_setting_revisions')->find($first['revision_id'])->new_values, true)['annual_fee']);
     }
 
-    public function test_outer_rollback_preserves_prior_tariff_and_production_is_guarded(): void
+    public function test_outer_rollback_preserves_prior_tariff_and_production_is_enabled(): void
     {
         $owner = User::findOrFail(Seeded::MEMBER_ID);
         $team = Team::factory()->for($owner, 'owner')->create();
@@ -148,17 +148,12 @@ class TeamMembershipTariffTest extends TestCase
         $environment = app()->environment();
         $this->app->instance('env', 'production');
         try {
-            foreach ([fn () => $tariff->quote($team), fn () => $tariff->configure($owner, $team, 100000, 0)] as $operation) {
-                try {
-                    $operation();
-                    $this->fail('Internal tariff exposed outside testing.');
-                } catch (AuthorizationException $exception) {
-                    $this->assertNotEmpty($exception->getMessage());
-                }
-            }
+            $this->assertSame(['revision_id' => 0, 'amount' => 0], $tariff->quote($team));
+            $quote = $tariff->configure($owner, $team, 100000, 0);
+            $this->assertSame(100000, $quote['amount']);
+            $this->assertSame($quote, $tariff->quote($team));
         } finally {
             $this->app->instance('env', $environment);
         }
-        $this->assertSame(['revision_id' => 0, 'amount' => 0], $tariff->quote($team));
     }
 }
