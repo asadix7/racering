@@ -150,6 +150,112 @@ class TeamMembershipService
         });
     }
 
+    /** Test-only destination consent; never debits the applicant's wallet. */
+    public function approvePaidRequest(User $actor, int $requestId): void
+    {
+        if (!app()->environment('testing')) {
+            throw new AuthorizationException();
+        }
+        $preview = $this->paidRequestPreview($requestId);
+        $team = Team::query()->findOrFail($preview->team_id);
+        $member = User::query()->findOrFail($preview->user_id);
+
+        $this->locked($actor, $member, $team, function (User $actor, User $member, Team $team, int $capacity) use ($requestId): void {
+            $this->authorizeManager($actor, $team);
+            $request = $this->paidRequestLocked($requestId, $member, $team);
+            if ($request->kind !== 'request' || $team->membership_mode !== 'approval'
+                || $request->status !== 'pending' || CarbonImmutable::parse($request->expires_at)->lte(now())
+                || app(TeamMembershipTariff::class)->lockedQuote($team)['amount'] <= 0) {
+                $this->fail('Paid membership approval is unavailable.');
+            }
+            $this->eligible($member, $team, $capacity);
+            if (!$this->paidRequestEvent($requestId, $member, $team, 'payment_approved')) {
+                $this->record($actor, $member, $team, 'payment_approved', $requestId);
+            }
+        });
+    }
+
+    /** Test-only: the recipient/applicant alone consents to the current quote. */
+    public function acceptPaidRequest(User $member, int $requestId, mixed $revision, mixed $amount, mixed $key): object
+    {
+        if (!app()->environment('testing') || !$member->exists) {
+            throw new AuthorizationException();
+        }
+        $preview = $this->paidRequestPreview($requestId);
+        if ((int) $preview->user_id !== (int) $member->id) {
+            throw new AuthorizationException();
+        }
+        $team = Team::query()->findOrFail($preview->team_id);
+
+        return $this->locked($member, $member, $team, function (User $actor, User $member, Team $team, int $capacity) use ($requestId, $revision, $amount, $key): object {
+            $request = $this->paidRequestLocked($requestId, $member, $team);
+            $periods = app(TeamMembershipPeriod::class);
+            if ($request->status === 'accepted') {
+                $event = $this->paidRequestEvent($requestId, $member, $team, 'payment_accepted');
+                $details = $event ? json_decode($event->details ?? '', true) : null;
+                if (!is_array($details) || !is_string($key) || ($details['operation_key'] ?? null) !== $key) {
+                    $this->fail('This request has no matching paid acceptance.');
+                }
+                $period = $periods->purchase($member, $team, $revision, $amount, 0, $key, true);
+                if (($details['period_id'] ?? null) !== (int) $period->id) {
+                    $this->fail('Paid acceptance history is inconsistent.');
+                }
+
+                return $period;
+            }
+            if ($request->status !== 'pending' || CarbonImmutable::parse($request->expires_at)->lte(now())) {
+                $this->fail('Membership request is no longer pending.');
+            }
+            if ($request->kind === 'request') {
+                if ($team->membership_mode !== 'approval'
+                    || !$this->paidRequestEvent($requestId, $member, $team, 'payment_approved')) {
+                    $this->fail('Destination approval is required.');
+                }
+            } elseif ($request->kind !== 'invite') {
+                $this->fail('Invalid membership request kind.');
+            }
+            // Existing memberships and transfers require separate workflows.
+            // Admission rechecks eligibility, capacity and roster constraints.
+            $this->admit($actor, $member, $team, $capacity, $requestId, true);
+            $period = $periods->purchase($member, $team, $revision, $amount, 0, $key);
+            DB::table('team_membership_requests')->where('id', $requestId)
+                ->update(['status' => 'accepted', 'updated_at' => now()]);
+            $this->record($actor, $member, $team, 'payment_accepted', $requestId, [
+                'period_id' => (int) $period->id, 'operation_key' => $key,
+            ]);
+            $this->record($actor, $member, $team, 'accepted', $requestId);
+
+            return $period;
+        });
+    }
+
+    private function paidRequestPreview(int $requestId): object
+    {
+        $request = DB::table('team_membership_requests')->where('id', $requestId)->first();
+        if (!$request) {
+            $this->fail('Membership request not found.');
+        }
+
+        return $request;
+    }
+
+    private function paidRequestLocked(int $requestId, User $member, Team $team): object
+    {
+        $request = DB::table('team_membership_requests')->where('id', $requestId)->lockForUpdate()->first();
+        if (!$request || (int) $request->team_id !== (int) $team->id || (int) $request->user_id !== (int) $member->id) {
+            $this->fail('Membership request not found.');
+        }
+
+        return $request;
+    }
+
+    private function paidRequestEvent(int $requestId, User $member, Team $team, string $event): ?object
+    {
+        return DB::table('team_membership_events')->where('request_id', $requestId)
+            ->where('team_id', $team->id)->where('user_id', $member->id)
+            ->where('event', $event)->lockForUpdate()->first();
+    }
+
     private function locked(User $actor, User $member, Team $team, callable $operation): mixed
     {
         if (!$actor->exists || !$member->exists || !$team->exists) {
