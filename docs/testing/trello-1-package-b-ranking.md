@@ -1,5 +1,7 @@
 # Package B — team sporting history and rankings
 
+> وضعیت جاری 2026-12-26: این بسته در main ادغام شده است. متن زیر سوابق تدریجی پیاده‌سازی است؛ مواردی که در commits بعدی رفع شده‌اند دیگر مانع توسعه اصلی نیستند. وضعیت معتبر، شواهد CI و شکاف‌های تأییدنشده در [checkpoint](trello-1-current-status.md) ثبت شده‌اند. UI و پذیرش عملیاتی در [C/D](trello-1-package-c-ui.md) باقی است.
+
 ## Scope and policy
 TM-R11, TM-R12 and TM-R15. Separate per-game ladders for teams and actual players in team matches; no mutation of the individual ladder or wallets. Existing UniversalRankingService team mode, default configured initial rating and K, margin of victory, daily gain cap. No money or home-advantage multiplier. Team rating uses one subject per side; player rating uses actual appearances. Higher rating is better. Medals: first gold, second silver, third bronze; other recorded placements retain honors without a medal. Only recorded historical appearances earn player honors. No bye rating, no rank inferred for unplaced participants. Formula is a design decision pending customer acceptance; no retroactive backfill of earlier matches in this slice.
 

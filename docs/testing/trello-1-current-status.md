@@ -1,35 +1,36 @@
-# Team development — current checkpoint
+# ماژول تیم‌ها — وضعیت جاری و نقطه ادامه
 
-Verified baseline: main 395ce004e67cec69abdbfea2fc5ea8437294a0ec (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
+آخرین بازبینی: 2026-12-26. خط مبنای ادغام‌شده: main `ba389e0763c701896e0f8b2071db7b52be4f4498`، بسته B (#120). شاخه فعال: `feature/trello-1-package-c-ui`، PR #121. مرجع جاری انتخاب کار همین سند و [نقشه فرانت‌اند C/D](trello-1-package-c-ui.md) است؛ اعداد و توقف‌های ذکرشده در سوابق فازهای قدیمی، وضعیت جاری نیستند.
 
-| Slice | Status / evidence |
+## وضعیت اجرایی
+
+| دامنه | وضعیت |
 | --- | --- |
-| 01–06.4 | Merged; see [06.4 reconciliation](trello-1-phase-06-4-review.md), PR #103. Operational acceptance remains open. |
-| 07.0 | Merged #104: [ledger and reservations](trello-1-phase-07-0.md). |
-| 07.1a | Merged #105: [personal enrollment and withdrawal](trello-1-phase-07-1a.md). |
-| 07.1b | Merged #106: [pre-draw organizer cancellation](trello-1-phase-07-1b.md). |
-| 07.1 remaining | Gateway funding, paid sporting settlement, post-draw cancellation and unresolved Q10/Q20 team funding policy. |
-| 07.2a | Tariff foundation merged #108: app/Services/Team/Finance/TeamMembershipTariff.php and tests/Feature/TeamMembershipTariffTest.php. Owner-only immutable quotes, test-only. See [annual period and cash payment design](trello-1-phase-07-2a-periods.md) merged #110. See [paid request consent](trello-1-phase-07-2a-requests.md) merged #111. See [financial notices](trello-1-phase-07-2a-notifications.md) merged #112. Package 1 is in development: paid transfer, free transition, grace and expiration; verify its PR and CI. |
-| 07.2b–d | Pending: expiry/grace, exceptional refunds, delegated withdrawals/KYC, financial dissolution. |
-| 07.3 | Pending: prize settlement, allocation, ranking and honors. |
-| 08 | Pending: integration, regression, operational acceptance and release. |
+| 01–06.4: هویت، اعضا، نقش‌ها، انتقال، بلادرنگ، صفحات پایه عمومی و مدیریت، مسابقات تیمی | پیاده‌سازی و ادغام؛ #59 تا #103 و اصلاحات مرتبط |
+| 07.0–07.2: دفتر کیف پول، عضویت مالی، تعرفه، تمدید، انقضا، بازپرداخت و برداشت | پیاده‌سازی و ادغام؛ #104–#115 |
+| A: چرخه مسابقات پولی، تعهدات، مبدأ پرداخت، استرداد، درگاه، جوایز، تسویه و انحلال | بک‌اند اصلی ادغام شده؛ #116–#119؛ [جزئیات](trello-1-package-a-settlement.md) |
+| B: رتبه‌بندی مستقل تیم/بازیکن، سوابق، افتخارات و سرویس‌های خواندن | بک‌اند اصلی ادغام شده؛ [#120](https://github.com/asadix7/racering/pull/120)، [جزئیات](trello-1-package-b-ranking.md) |
+| C.0: استخراج هویت بصری و ابزارهای مدرن | پیاده‌سازی روی [#121](https://github.com/asadix7/racering/pull/121)، هنوز ادغام نشده |
+| C.1–C.6 | باقی‌مانده: UI Kit، نمونه تأییدی، صفحات عمومی/خصوصی، مالی، مسابقات، مدیریت و بررسی بصری |
+| D | باقی‌مانده: سخت‌سازی و رگرسیون نهایی، آزمون عملیاتی و پذیرش کارفرما |
 
-Next normal slice after financial notices: paid transfer, free conversion and remaining 07.2a policy, then 07.2b expiry/grace. Read [checklist](trello-1-implementation-checklist.md) and [requirements](trello-1-requirements-reconciliation.md) only for the affected requirement (TM-R14 / Q17 / Q23). No real-money activation, gateway integration, or invented business policy. Full CI for financial changes; skipped checks are not passes. Actual concurrency and operational acceptance are still required.
+**جمع‌بندی:** توسعه هسته دامنه و بک‌اند اصلی ماژول پایان یافته و مسیر اصلی توسعه باقی‌مانده فرانت‌اند است. این وضعیت به معنی تکمیل صددرصد معیارهای پذیرش، تأیید امنیت مالی نهایی، اتصال کامل همه فرم‌ها، استقرار تأییدشده یا موفقیت تراکنش واقعی نیست. بسته C مجاز به اصلاح محدود قرارداد خواندن/نوشتن و شکاف اتصال به UI است؛ بازنویسی دامنه خارج از برنامه است.
 
+## شواهد CI
 
-Package 1: #113 merged (paid transfer). Remaining lifecycle implementation in the follow-up PR; see [package 1](trello-1-package-01-membership.md). Verify CI before merge.
+- A: اجرای هدفمند [51984205948](https://github.com/asadix7/racering/actions/runs/51984205948) موفق (انتخاب، بک‌اند، Surface)؛ تمام jobهای اجرای نهایی هم‌زمان اجرا نشدند.
+- B: اجرای [51989117799](https://github.com/asadix7/racering/actions/runs/51989117799) روی head `37e3b9df701daf0c3b2c6419412a87f97a4db233`: انتخاب و PHPUnit موفق، سایر jobها skip؛ merge `ba389e0763c701896e0f8b2071db7b52be4f4498`.
+- C.0: head ابزارها `4fc37921fbb36fdae805b648a0782d315a9247ce`؛ [51993571433](https://github.com/asadix7/racering/actions/runs/51993571433) انتخاب، PHPUnit، Quality، Frontend، Audit موفق؛ Surface/Playwright/KnownBugs skip. [51993571449](https://github.com/asadix7/racering/actions/runs/51993571449) Modern spike موفق. این شواهد متعلق به کامیت ابزارهاست؛ کامیت مستندات جدید جداگانه بررسی شود. CI سبز معادل پذیرش عملیاتی نیست.
 
+## سیاست ادامه و موارد باز
 
-Package 1 backend #113/#114 merged; activation pending. Package 2: see [withdrawals and refunds](trello-1-package-02-withdrawal-refund.md); verify PR and CI. IBAN checksum deferred as technical debt TD-TEAM-IBAN-01.
+- دستور کاربر: توسعه و پذیرش عملیاتی روی تولید، بدون محیط staging مستقل. تست خودکار همچنان روی دیتابیس MySQL ایزوله، fake SMS/درگاه و داده مصنوعی. محدودیت‌های محیط testing از مسیرهای دامنه برداشته شده‌اند؛ مجوز، کنترل مبلغ، تراکنش و تنظیمات تجاری باقی‌اند. تأیید استقرار، پشتیبان، برنامه بازگشت و تراکنش واقعی جداگانه ثبت شوند.
+- تنظیمات تجاری `TEAM_COMPETITION_TEAM_FUNDING`، `TEAM_COMPETITION_REVENUE_PLATFORM_BPS` و سیاست بازگشت کامل باید با مقادیر تأییدشده بررسی شوند. سهم پلتفرم پیش‌فرض اختراع نشود.
+- اتصال انتقال پولی به HTTP/UI، خواندن تعرفه، کنترل دقیق قابلیت‌های مالی، بررسی callback و تکرار/همزمانی، جایزه مقصد معلق/مقام خالی و تطبیق تسویه و بدهی‌ها در بازبینی اتصال و پذیرش بررسی شوند؛ حل‌شدن همه این موارد هنوز تأیید نشده است.
+- رتبه‌بندی گذشته خودکار بازسازی نشده، فرمول موجود و سیاست مدال‌ها نیازمند تأیید کارفرما؛ فقط داده‌های عمومی مجاز منتشر شوند.
+- بدهی فنی TD-TEAM-IBAN-01 (checksum شبا قدیمی) عمداً به تعویق افتاده؛ بدون دستور جدا اصلاح نشود.
+- پذیرش [OP-01–20](trello-1-operational-acceptance.md) باز است. مرحله بعد **C.1: کامپوننت مشترک و گالری نمونه**؛ قبل از توسعه گسترده، تأیید بصری کارفرما.
 
+## اسناد مرجع
 
-Package 2 #115 merged; package 3 in progress: [competition payments](trello-1-package-03-competition-payments.md). Activation remains pending.
-
-
-#116 merged (paid sporting progression). Packages 3–4 integrated work begins with [settlement clearance](trello-1-package-04-settlement-dissolution.md); remaining financial distribution and production activation are open.
-
-
-#117 merged. Package A begins with removal of environment-only gates on team finance and competition domain services and authorized match operations. Paid membership lifecycle scheduled. Production deployment, financial HTTP entrypoints, settlement, prizes, origin and gateway integration remain open; isolated automated tests unchanged.
-
-
-Package A #118/#119 merged. Package B: [sporting ratings and honors](trello-1-package-b-ranking.md); CI and operational acceptance pending.
+[نیازمندی‌ها](trello-1-requirements-reconciliation.md) · [برنامه تاریخی توسعه](trello-1-development-plan.md) · [چک‌لیست اجرایی](trello-1-implementation-checklist.md) · [سیستم طراحی](../frontend/modern-design-system.md) · [بسته C/D](trello-1-package-c-ui.md).
