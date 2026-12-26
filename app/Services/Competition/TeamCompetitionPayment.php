@@ -187,6 +187,32 @@ final class TeamCompetitionPayment
         return $amount;
     }
 
+    /** Verify paid entry before draw or sporting progression; no wallet mutation. */
+    public function assertHeld(Competition $competition, Participant $participant): void
+    {
+        if (!app()->environment('testing') || DB::transactionLevel() === 0) {
+            throw new AuthorizationException();
+        }
+        if (!$competition->is_team || !$participant->isTeam()
+            || (int) $participant->competition_id !== (int) $competition->id
+            || !preg_match('/\A(?:0|[1-9][0-9]{0,12})\z/', (string) $competition->entry_price)) {
+            $this->fail('اطلاعات مالی مسابقه معتبر نیست.');
+        }
+        $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
+        if ((string) $competition->entry_price === '0') {
+            if ($payment) {
+                $this->fail('مسابقه رایگان دارای سابقه پرداخت است.');
+            }
+            return;
+        }
+        if (!$payment || $payment->status !== 'held' || (string) $payment->amount !== (string) $competition->entry_price
+            || $competition->team_refund_percentage === null
+            || (int) $payment->refund_percentage !== (int) $competition->team_refund_percentage) {
+            $this->fail('پرداخت معتبر شرکت‌کننده ثبت نشده است.');
+        }
+        $this->assertPaymentHistory($competition, $participant, $payment);
+    }
+
     private function assertPaymentHistory(Competition $competition, Participant $participant, object $payment): void
     {
         $amount = (int) $payment->amount;

@@ -434,6 +434,49 @@ class TeamCompetitionRegistrationTest extends TestCase
         $draw->draw($organizer, $competition);
     }
 
+    public function test_paid_draw_checks_payment_and_pre_kickoff_cancellation_refunds_without_deleting_schedule(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        foreach (array_slice($ids, 2, 2) as $id) {
+            $team->members()->detach($id);
+            $other->members()->attach($id, ['game_id' => $team->game_id]);
+        }
+        $owner->forceFill(['wallet' => 100000])->saveQuietly();
+        $otherOwner->forceFill(['wallet' => 100000])->saveQuietly();
+        $competition->forceFill(['type' => 2, 'entry_price' => 20000])->saveQuietly();
+        $registration = app(TeamCompetitionRegistration::class);
+        $host = $registration->registerPaid($owner, $team, $competition, array_slice($ids, 0, 2), [], 20000, 100);
+        $guest = $registration->registerPaid($otherOwner, $other, $competition, array_slice($ids, 2, 2), [], 20000, 100);
+        $competition->forceFill(['registration_deadline' => now()->subMinute()])->saveQuietly();
+        $organizer = User::findOrFail($competition->user_id);
+        $draw = app(\App\Services\Competition\TeamCompetitionDraw::class);
+        $payment = DB::table('team_competition_payments')->where('participant_id', $guest->id)->first();
+        DB::table('team_competition_payments')->where('id', $payment->id)->update(['amount' => 10000]);
+        try {
+            $draw->draw($organizer, $competition);
+            $this->fail('Draw accepted corrupt payment.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(0, $competition->CompetitionLeagueMatches()->count());
+        }
+        DB::table('team_competition_payments')->where('id', $payment->id)->update(['amount' => 20000]);
+        $draw->draw($organizer, $competition);
+        $matches = $competition->CompetitionLeagueMatches()->orderBy('id')->pluck('id')->all();
+        $this->assertCount(2, $matches);
+        $service = app(\App\Services\Competition\TeamCompetitionCancellation::class);
+        $result = $service->cancel($organizer, $competition, 'لغو پس از قرعه‌کشی');
+        $this->assertSame(['participants' => 2, 'refunded' => 40000], $result);
+        $this->assertSame($result, $service->cancel($organizer, $competition, 'لغو پس از قرعه‌کشی'));
+        $this->assertSame($matches, $competition->CompetitionLeagueMatches()->orderBy('id')->pluck('id')->all());
+        $this->assertSame(100000, (int) $owner->fresh()->wallet);
+        $this->assertSame(100000, (int) $otherOwner->fresh()->wallet);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $host->id, 'status' => 'canceled']);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $guest->id, 'status' => 'canceled']);
+        $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());
+    }
+
     public function test_official_registration_blocks_new_team_after_departure(): void
     {
         [$owner, $team, $competition] = $this->fixture();
