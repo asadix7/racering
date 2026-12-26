@@ -400,6 +400,33 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertSame($ranks, User::query()->pluck('rank', 'id')->all());
         $this->assertDatabaseCount('wallet_transactions', $transactions);
         $this->assertDatabaseCount('medals', $medals);
+        // Historical allocation preview only. No prize money was funded or posted.
+        $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
+            ['name' => 'First', 'amount' => 100000], ['name' => 'Second', 'amount' => 50000],
+        ], JSON_THROW_ON_ERROR)]);
+        $team->members()->detach($a[0]);
+        $plan = app(\App\Services\Competition\TeamCompetitionAwardPlan::class);
+        $allocation = [
+            1 => ['mode' => 'players', 'shares' => [$a[0] => 60000, $a[1] => 40000]],
+            2 => ['mode' => 'team'],
+        ];
+        $preview = $plan->build($competition, $allocation);
+        $this->assertSame($host->id, $preview[0]['participant_id']);
+        $this->assertSame(100000, $preview[0]['amount']);
+        $this->assertSame(60000, $preview[0]['shares'][$a[0]]);
+        $this->assertSame((int) $other->id, $preview[1]['team_id']);
+        foreach ([
+            [1 => ['mode' => 'players', 'shares' => [$a[0] => 90000]], 2 => ['mode' => 'team']],
+            [1 => ['mode' => 'players', 'shares' => [$b[0] => 100000]], 2 => ['mode' => 'team']],
+        ] as $invalid) {
+            try {
+                $plan->build($competition, $invalid);
+                $this->fail('Invalid historical award allocation accepted.');
+            } catch (ValidationException $exception) {
+                $this->assertSame($wallets, User::query()->pluck('wallet', 'id')->all());
+                $this->assertDatabaseCount('wallet_transactions', $transactions);
+            }
+        }
         $this->expectException(ValidationException::class);
         $cycle->advance($organizer, $competition);
     }
