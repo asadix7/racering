@@ -13,7 +13,7 @@
 
 ## Load only relevant knowledge
 - Skills: .agents/skills/<name>/SKILL.md. Read impact-check before edits and code-review before final review; laravel-development for application changes; github-workflow for Git/CI; figma-pixel-perfect for design implementation. Load Boost skills/rules only for the affected domain (Laravel, testing, Socialite, conventions).
-- Search docs/ and current code by task keywords; use relevant module docs, not entire document trees. Use scoped searches and file ranges, but expand to all relevant consumers. Reuse valid evidence rather than re-reading.
+- For team development status, start with docs/testing/trello-1-current-status.md, then verify the relevant merge/head and read only linked requirements. Search docs/ and current code by task keywords; use relevant module docs, not entire document trees. Use scoped searches and file ranges, but expand to all relevant consumers. Reuse valid evidence rather than re-reading.
 - Prefer Boost MCP for relevant application/schema inspection and version-sensitive docs when connected; if unavailable use current manifests, installed source or official docs. Never run database mutations via MCP against real data.
 - For AI tooling maintenance only, read .ai/guidelines/atorit-project.md. AGENTS.md is hand-maintained; Boost guideline generation must remain disabled.
 
@@ -21,5 +21,5 @@
 - GitHub Actions owns full suites, static analysis, dependency audits and build checks. Local checks are optional and focused (syntax, changed tests, UI preview/build when necessary). No full local suite by default.
 - Never bypass tests/bootstrap.php: isolated MySQL Docker test stack only. Add regression tests for changed behavior; preserve existing safety gates.
 - Read CI selection and exact candidate SHA; retrieve failed jobs/steps and concise diagnostic evidence, not successful logs. Fix root causes and recheck the new SHA. Skipped/unrun checks are not passes. Browser/Surface coverage is nightly or explicitly dispatched; request suitable coverage for risky changes.
-- Before context pruning preserve objective, constraints, acceptance criteria, decisions, changed files, exact failed run/SHA/job/test/file/error, verification, risks and next steps. Re-fetch missing evidence only.
+- Project-neutral runtime workflow: see docs/testing/ai-runtime.md when resuming work, inspecting CI, or measuring usage. Before context pruning preserve objective, constraints, acceptance criteria, decisions, changed files, exact failed run/SHA/job/test/file/error, verification, risks and next steps. Re-fetch missing evidence only.
 - Report succinctly: changes, affected consumers, verification, unverified risks and PR/CI status.
