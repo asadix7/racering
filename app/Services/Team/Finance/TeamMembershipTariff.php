@@ -29,6 +29,17 @@ final class TeamMembershipTariff
         return $this->current($team);
     }
 
+    /** Current read for callers already holding settings, game and team locks. */
+    public function lockedQuote(Team $team): array
+    {
+        $this->assertInternal($team);
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('A locked tariff quote requires a transaction.');
+        }
+
+        return $this->current($team, true);
+    }
+
     /**
      * Only the current owner can set a tariff. Compare the displayed revision
      * under the same game/settings/user/team lock order as membership writes.

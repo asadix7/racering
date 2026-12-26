@@ -8125,6 +8125,197 @@
                 }
             }
         },
+        "team_membership_periods": {
+            "columns": {
+                "amount": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "credit_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "debit_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "ends_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "datetime"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "membership_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "operation_key": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(48)"
+                },
+                "previous_period_id": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "starts_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "datetime"
+                },
+                "tariff_revision_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "tmp_credit_fk": [
+                    {
+                        "column": "credit_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_wallet_entries.id"
+                    }
+                ],
+                "tmp_debit_fk": [
+                    {
+                        "column": "debit_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "wallet_transactions.id"
+                    }
+                ],
+                "tmp_tariff_fk": [
+                    {
+                        "column": "tariff_revision_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_setting_revisions.id"
+                    }
+                ],
+                "tmp_team_fk": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "tmp_user_fk": [
+                    {
+                        "column": "user_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "tmp_chain_unique": {
+                    "columns": [
+                        "membership_id",
+                        "previous_period_id"
+                    ],
+                    "unique": true
+                },
+                "tmp_credit_unique": {
+                    "columns": [
+                        "credit_id"
+                    ],
+                    "unique": true
+                },
+                "tmp_debit_unique": {
+                    "columns": [
+                        "debit_id"
+                    ],
+                    "unique": true
+                },
+                "tmp_latest_index": {
+                    "columns": [
+                        "membership_id",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "tmp_operation_unique": {
+                    "columns": [
+                        "team_id",
+                        "user_id",
+                        "operation_key"
+                    ],
+                    "unique": true
+                },
+                "tmp_tariff_index": {
+                    "columns": [
+                        "tariff_revision_id"
+                    ],
+                    "unique": false
+                },
+                "tmp_user_index": {
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "team_membership_requests": {
             "columns": {
                 "actor_id": {

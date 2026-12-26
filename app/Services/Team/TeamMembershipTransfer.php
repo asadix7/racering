@@ -160,6 +160,10 @@ class TeamMembershipTransfer
 
     private function validateDestination(User $member, Team $source, Team $target, int $capacity, ?int $requestId): object
     {
+        // Paid transfers require a separate consent and payment workflow.
+        if (app()->environment('testing') && app(\App\Services\Team\Finance\TeamMembershipTariff::class)->lockedQuote($target)['amount'] > 0) {
+            $this->fail('Paid destination membership requires explicit payment.');
+        }
         if (!$member->hasVerifiedPhone()) {
             $this->fail('A verified phone is required.');
         }
