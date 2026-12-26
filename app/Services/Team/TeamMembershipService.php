@@ -51,12 +51,9 @@ class TeamMembershipService
         });
     }
 
-    /** Test-only paid open admission; membership and payment commit together. */
+    /** paid open admission; membership and payment commit together. */
     public function joinPaid(User $member, Team $team, mixed $revision, mixed $amount, mixed $key): object
     {
-        if (!app()->environment('testing')) {
-            throw new AuthorizationException();
-        }
 
         return $this->locked($member, $member, $team, function (User $actor, User $member, Team $team, int $capacity) use ($revision, $amount, $key): object {
             $periods = app(TeamMembershipPeriod::class);
@@ -150,12 +147,9 @@ class TeamMembershipService
         });
     }
 
-    /** Test-only destination consent; never debits the applicant's wallet. */
+    /** destination consent; never debits the applicant's wallet. */
     public function approvePaidRequest(User $actor, int $requestId): void
     {
-        if (!app()->environment('testing')) {
-            throw new AuthorizationException();
-        }
         $preview = $this->paidRequestPreview($requestId);
         $team = Team::query()->findOrFail($preview->team_id);
         $member = User::query()->findOrFail($preview->user_id);
@@ -179,7 +173,7 @@ class TeamMembershipService
     /** Test-only: the recipient/applicant alone consents to the current quote. */
     public function acceptPaidRequest(User $member, int $requestId, mixed $revision, mixed $amount, mixed $key): object
     {
-        if (!app()->environment('testing') || !$member->exists) {
+        if (!$member->exists) {
             throw new AuthorizationException();
         }
         $preview = $this->paidRequestPreview($requestId);
@@ -287,7 +281,7 @@ class TeamMembershipService
 
     private function admit(User $actor, User $member, Team $team, int $capacity, ?int $requestId = null, bool $paid = false): void
     {
-        if (app()->environment('testing') && !$paid && app(TeamMembershipTariff::class)->lockedQuote($team)['amount'] > 0) {
+        if (!$paid && app(TeamMembershipTariff::class)->lockedQuote($team)['amount'] > 0) {
             $this->fail('Paid membership requires explicit payment.');
         }
         $this->eligible($member, $team, $capacity);

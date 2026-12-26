@@ -35,6 +35,8 @@ class Kernel extends ConsoleKernel
         })->name('charts:refresh-monthly')->dailyAt('04:00')->withoutOverlapping();
 
         $schedule->command('teams:expire-membership-requests')->everyTenMinutes()->withoutOverlapping();
+        $schedule->call(fn () => app(\App\Services\Team\Finance\TeamMembershipLifecycle::class)->run())
+            ->name('teams:expire-paid-memberships')->everyTenMinutes()->withoutOverlapping();
         $schedule->command('orders:expire-pending')->everyTenMinutes()->withoutOverlapping();
         $schedule->job(new UpdateCompetitionStatusJob)->everyMinute();
         $schedule->command('matches:auto-confirm')->everyMinute()->withoutOverlapping();

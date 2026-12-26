@@ -12,7 +12,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Internal test-only annual entitlement paid from the member's cash wallet. */
+/** Internal annual entitlement paid from the member's cash wallet. */
 final class TeamMembershipPeriod
 {
     // Legacy wallet_transactions.amount is decimal(15,2).
@@ -33,7 +33,7 @@ final class TeamMembershipPeriod
     public function purchase(User $member, Team $team, mixed $revision, mixed $amount,
         mixed $previous, mixed $key, bool $replayOnly = false): object
     {
-        if (!app()->environment('testing') || !$member->exists || !$team->exists) {
+        if (!$member->exists || !$team->exists) {
             throw new AuthorizationException();
         }
         if (!is_int($revision) || $revision < 1 || !is_int($amount) || $amount < 1 || $amount > self::MAX_AMOUNT
@@ -138,7 +138,7 @@ final class TeamMembershipPeriod
     /** Exceptional full or partial refund only after departure; immutable term stays intact. */
     public function refund(User $actor, Team $team, int $periodId, mixed $amount, string $reason): object
     {
-        if (!app()->environment('testing') || !$actor->exists || !$team->exists) {
+        if (!$actor->exists || !$team->exists) {
             throw new AuthorizationException();
         }
         $reason = trim($reason);

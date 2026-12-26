@@ -20,7 +20,7 @@ final class TeamCompetitionCycle
 {
     public function advance(User $actor, Competition $competition): array
     {
-        if (!app()->environment('testing') || !$actor->exists || !$competition->exists) {
+        if (!$actor->exists || !$competition->exists) {
             throw new AuthorizationException();
         }
 
@@ -43,7 +43,7 @@ final class TeamCompetitionCycle
                 || !preg_match('/\A(?:0|[1-9][0-9]{0,12})\z/', (string) $competition->entry_price)
                 || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
                 || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
-                $this->fail('چرخه ورزشی آزمایشی قابل اجرا نیست.');
+                $this->fail('چرخه ورزشی قابل اجرا نیست.');
             }
 
             $participants = $competition->participants()->orderBy('id')->lockForUpdate()->get()->keyBy('id');

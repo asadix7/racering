@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Internal test-only accounting primitive. Caller must eventually be an
+ * Internal accounting primitive. Caller must be an
  * authorized domain payment workflow, never an HTTP request with arbitrary
  * credit/debit input. No personal wallet or gateway mutation in 07.0.
  * All amounts are whole tomans, bounded below PHP integer overflow.
@@ -45,7 +45,7 @@ final class TeamWalletLedger
 
     private function post(Team $team, User $actor, mixed $amount, PaymentOrigin $origin, string $reference, string $key, string $kind): object
     {
-        if (!app()->environment('testing') || !$team->exists || !$actor->exists) {
+        if (!$team->exists || !$actor->exists) {
             throw new AuthorizationException();
         }
         if (!is_int($amount) || $amount < 1 || $amount > self::MAX_AMOUNT

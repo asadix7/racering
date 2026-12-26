@@ -123,7 +123,7 @@ final class TeamMembershipTariff
 
     private function assertInternal(Team $team): void
     {
-        if (!app()->environment('testing') || !$team->exists) {
+        if (!$team->exists) {
             throw new AuthorizationException();
         }
     }

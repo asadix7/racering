@@ -15,12 +15,12 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Initial team draw, test-only and non-destructive. */
+/** Initial team draw, and non-destructive. */
 final class TeamCompetitionDraw
 {
     public function draw(User $actor, Competition $competition): void
     {
-        if (!app()->environment('testing') || !$actor->exists || !$competition->exists) {
+        if (!$actor->exists || !$competition->exists) {
             throw new AuthorizationException();
         }
         DB::transaction(function () use ($actor, $competition): void {

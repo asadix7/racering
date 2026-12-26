@@ -13,7 +13,7 @@ final class TeamMatchHistory
     /** No current-membership lookup: the saved roster revision is the historical source. */
     public function appearances(Matches|GroupMatch|LeagueMatch $match): array
     {
-        if (!app()->environment('testing') || !$match->competition?->is_team || !$match->end_at) {
+        if (!$match->competition?->is_team || !$match->end_at) {
             return [];
         }
         $rows = DB::table('team_match_appearances as a')

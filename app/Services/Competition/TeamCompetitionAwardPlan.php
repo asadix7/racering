@@ -16,8 +16,8 @@ final class TeamCompetitionAwardPlan
      */
     public function build(Competition $competition, array $allocation): array
     {
-        if (!app()->environment('testing') || !$competition->exists) {
-            $this->fail('تخصیص آزمایشی جایزه در دسترس نیست.');
+        if (!$competition->exists) {
+            $this->fail('مسابقه معتبر نیست.');
         }
 
         return DB::transaction(function () use ($competition, $allocation): array {

@@ -65,8 +65,8 @@ final class TeamMembershipNotifications
 
     private function assertTransaction(): void
     {
-        if (!app()->environment('testing') || DB::transactionLevel() === 0) {
-            throw new \LogicException('Membership finance notices require a test-only domain transaction.');
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('Membership finance notices require a domain transaction.');
         }
     }
 }

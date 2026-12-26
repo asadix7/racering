@@ -15,9 +15,6 @@ final class TeamMembershipLifecycle
 {
     public function run(int $limit = 500): int
     {
-        if (!app()->environment('testing')) {
-            return 0;
-        }
         $days = app(TeamSettings::class)->defaults()['renewal_grace_days'];
         $cutoff = now()->subDays($days);
         $ids = DB::table('team_membership_periods as p')

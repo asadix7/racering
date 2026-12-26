@@ -20,7 +20,7 @@ final class TeamCompetitionCancellation
     public function cancel(User $actor, Competition $competition, string $reason): array
     {
         $reason = trim($reason);
-        if (!app()->environment('testing') || !$actor->exists || !$competition->exists) {
+        if (!$actor->exists || !$competition->exists) {
             throw new AuthorizationException();
         }
         if ($reason === '' || mb_strlen($reason) > 2000) {

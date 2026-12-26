@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-/** Internal test-only workflow. No external bank transfer is performed. */
+/** Internal workflow. No external bank transfer is performed. */
 final class TeamWalletWithdrawal
 {
     public function __construct(private TeamWalletLedger $ledger, private TeamSettings $settings)
@@ -211,7 +211,7 @@ final class TeamWalletWithdrawal
 
     private function guard(User $actor, Team $team): void
     {
-        if (!app()->environment('testing') || !$actor->exists || !$team->exists) {
+        if (!$actor->exists || !$team->exists) {
             throw new AuthorizationException();
         }
     }
