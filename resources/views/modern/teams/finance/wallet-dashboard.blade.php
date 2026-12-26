@@ -1,0 +1,67 @@
+<x-modern.layout title="کیف پول تیم" :theme="$theme" appearance="glass">
+    <x-modern.layouts.page size="wide">
+        <x-modern.navigation.breadcrumb :items="[
+            ['label'=>'داشبورد','href'=>route('dashboard')],
+            ['label'=>'تیم‌های من','href'=>route('dashboard.teams.index')],
+            ['label'=>'کیف پول تیم'],
+        ]" />
+        <x-modern.layouts.page-header title="مدیریت کیف پول" :description="$team->name">
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.dashboard', ['publicId'=>$team->public_id,'theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team'=>$team->public_id])">بازگشت به تیم</x-modern.ui.button>
+        </x-modern.layouts.page-header>
+        <x-modern.ui.profile-hero :title="$team->name" subtitle="کیف پول اختصاصی تیم" :avatar="$team->avatar_path ? $team->avatar() : null">
+            <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
+        </x-modern.ui.profile-hero>
+        <div class="tw:my-4">
+            <x-modern.navigation.tabs variant="segmented" label="بخش‌های کیف پول" :items="[
+                ['label'=>'نمای کلی','href'=>'#wallet-overview','active'=>true,'icon'=>'wallet'],
+                ['label'=>'گردش‌های اخیر','href'=>'#wallet-entries','icon'=>'credit-card'],
+                ['label'=>'راهنما','href'=>'#wallet-help','icon'=>'shield'],
+            ]" />
+        </div>
+        @unless ($team->isActive())
+            <x-modern.feedback.notice tone="warning">تیم فعال نیست؛ این صفحه فقط سوابق مالی را نمایش می‌دهد.</x-modern.feedback.notice>
+        @endunless
+        <section id="wallet-overview" class="tw:grid tw:gap-4">
+            <div class="tw:grid tw:gap-3 tw:md:grid-cols-3">
+                <x-modern.ui.wallet-card data-glass="medium" :available="number_format($available)" :reserved="number_format($reserved)">
+                    <x-slot:actions>
+                        <x-modern.ui.button variant="secondary" data-ui-kit-open="wallet-balance-help" aria-haspopup="dialog" aria-controls="wallet-balance-help">راهنمای موجودی</x-modern.ui.button>
+                    </x-slot:actions>
+                </x-modern.ui.wallet-card>
+                <x-modern.ui.stat-card label="کل موجودی" :value="number_format($available + $reserved)" icon="wallet" hint="تومان؛ مجموع آزاد و رزروشده" />
+                <x-modern.ui.stat-card label="موجودی رزروشده" :value="number_format($reserved)" icon="shield" hint="تومان؛ غیرقابل مصرف تا تعیین تکلیف" />
+            </div>
+            <x-modern.ui.series-chart title="روند موجودی قابل استفاده" unit="تومان" :points="$points" data-glass="dense" />
+        </section>
+        <x-modern.ui.card id="wallet-entries" data-glass="dense" class="tw:mt-4">
+            <x-modern.ui.section-heading title="آخرین گردش‌های کیف پول">
+                <x-modern.ui.badge>حداکثر ۱۲ رکورد</x-modern.ui.badge>
+            </x-modern.ui.section-heading>
+            @if ($entries->isEmpty())
+                <x-modern.feedback.empty-state title="هنوز گردش مالی ثبت نشده است." description="پس از ثبت عملیات مالی تیم، سوابق در این بخش نمایش داده می‌شوند." />
+            @else
+                <x-modern.ui.data-table label="آخرین گردش‌های کیف پول">
+                    <x-slot:head><tr><th scope="col">نوع عملیات</th><th scope="col">مبلغ (تومان)</th><th scope="col">مانده آزاد</th><th scope="col">تاریخ</th></tr></x-slot:head>
+                    @foreach ($entries as $entry)
+                        <tr>
+                            <th scope="row"><x-modern.ui.status :value="$entry->kind" :labels="['credit'=>'افزایش موجودی','debit'=>'کاهش موجودی','reserve'=>'رزرو وجه','release'=>'آزادسازی رزرو','capture'=>'مصرف وجه رزروشده']" :tones="['credit'=>'success','debit'=>'error','reserve'=>'warning','release'=>'success','capture'=>'neutral']" /></th>
+                            <td><bdi>{{ number_format((int) $entry->amount) }}</bdi></td>
+                            <td><bdi>{{ number_format((int) $entry->available_after) }}</bdi></td>
+                            <td><x-modern.ui.date-time :value="$entry->created_at" /></td>
+                        </tr>
+                    @endforeach
+                </x-modern.ui.data-table>
+            @endif
+        </x-modern.ui.card>
+        <x-modern.ui.card id="wallet-help" class="tw:mt-4">
+            <x-modern.ui.section-heading title="راهنمای کیف پول" />
+            <x-modern.feedback.disclosure title="موجودی رزروشده چیست؟">وجهی که برای یک تعهد مالی کنار گذاشته شده و تا آزادسازی یا مصرف نهایی قابل استفاده نیست.</x-modern.feedback.disclosure>
+            <x-modern.feedback.notice tone="info">این داشبورد فقط خواندنی است. ثبت درخواست برداشت و مدیریت پرداخت در مراحل بعدی رابط مالی تکمیل می‌شود.</x-modern.feedback.notice>
+        </x-modern.ui.card>
+        <x-modern.feedback.dialog id="wallet-balance-help" title="موجودی کیف پول" size="sm">
+            <p>موجودی آزاد، مبلغ قابل استفاده تیم است. موجودی رزروشده بخشی از کل موجودی است و نباید دوباره به مبلغ قابل استفاده اضافه شود.</p>
+            <x-slot:actions><x-modern.ui.button data-ui-kit-close>متوجه شدم</x-modern.ui.button></x-slot:actions>
+        </x-modern.feedback.dialog>
+    </x-modern.layouts.page>
+</x-modern.layout>

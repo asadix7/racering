@@ -49,6 +49,9 @@
             @if ($publicTeamAvailable)
                 <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->username)">صفحه عمومی تیم</x-modern.ui.button>
             @endif
+            @can('view', $team)
+                <x-modern.ui.button :href="route('dashboard.teams.finance.wallet.dashboard', $team->public_id)"><x-modern.ui.icon name="wallet" />کیف پول تیم</x-modern.ui.button>
+            @endcan
             @can('update', $team)
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.edit', $team->public_id)">ویرایش تیم</x-modern.ui.button>
             @endcan
