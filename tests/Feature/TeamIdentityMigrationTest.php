@@ -45,7 +45,11 @@ class TeamIdentityMigrationTest extends TestCase
 
         $wallet = require database_path('migrations/2026_12_25_210000_create_team_wallet_ledger.php');
 
+        $periods = require database_path('migrations/2026_12_26_000001_create_team_membership_periods.php');
+
         try {
+            $periods->down();
+            $this->assertFalse(Schema::hasTable('team_membership_periods'));
             $wallet->down();
             $this->assertFalse(Schema::hasTable('team_wallet_entries'));
             $this->assertFalse(Schema::hasTable('team_wallet_reservations'));
@@ -87,6 +91,8 @@ class TeamIdentityMigrationTest extends TestCase
             $content->up();
             $usernames->up();
             $wallet->up();
+            $periods->up();
+            $this->assertTrue(Schema::hasTable('team_membership_periods'));
             $this->assertTrue(Schema::hasTable('team_wallet_entries'));
             $this->assertTrue(Schema::hasTable('team_posts'));
             $this->assertTrue(Schema::hasTable('team_usernames'));
@@ -139,6 +145,9 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasTable('team_wallets')) {
                 $wallet->up();
+            }
+            if (!Schema::hasTable('team_membership_periods')) {
+                $periods->up();
             }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {

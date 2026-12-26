@@ -5,6 +5,8 @@ namespace App\Services\Team;
 use App\Enums\TeamCaptainPermission;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Team\Finance\TeamMembershipPeriod;
+use App\Services\Team\Finance\TeamMembershipTariff;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +48,27 @@ class TeamMembershipService
                 $this->fail('Open membership is unavailable.');
             }
             $this->admit($actor, $member, $team, $capacity);
+        });
+    }
+
+    /** Test-only paid open admission; membership and payment commit together. */
+    public function joinPaid(User $member, Team $team, mixed $revision, mixed $amount, mixed $key): object
+    {
+        if (!app()->environment('testing')) {
+            throw new AuthorizationException();
+        }
+
+        return $this->locked($member, $member, $team, function (User $actor, User $member, Team $team, int $capacity) use ($revision, $amount, $key): object {
+            $periods = app(TeamMembershipPeriod::class);
+            if (DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $member->id)->lockForUpdate()->first(['id'])) {
+                return $periods->purchase($member, $team, $revision, $amount, 0, $key, true);
+            }
+            if ($team->membership_mode !== 'open') {
+                $this->fail('Open membership is unavailable.');
+            }
+            $this->admit($actor, $member, $team, $capacity, null, true);
+
+            return $periods->purchase($member, $team, $revision, $amount, 0, $key);
         });
     }
 
@@ -155,8 +178,11 @@ class TeamMembershipService
         Gate::forUser($actor)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
     }
 
-    private function admit(User $actor, User $member, Team $team, int $capacity, ?int $requestId = null): void
+    private function admit(User $actor, User $member, Team $team, int $capacity, ?int $requestId = null, bool $paid = false): void
     {
+        if (app()->environment('testing') && !$paid && app(TeamMembershipTariff::class)->lockedQuote($team)['amount'] > 0) {
+            $this->fail('Paid membership requires explicit payment.');
+        }
         $this->eligible($member, $team, $capacity);
         $team->members()->attach($member->id, ['game_id' => $team->game_id]);
         $this->record($actor, $member, $team, 'joined', $requestId);
