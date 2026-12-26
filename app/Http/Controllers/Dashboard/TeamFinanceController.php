@@ -171,6 +171,30 @@ final class TeamFinanceController extends Controller
             : app(TeamCompetitionSettlement::class)->returnToOrigin($actor, $competition, $reason));
     }
 
+    public function gatewayQuote(Request $request, int $competitionId): JsonResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate([
+            'team' => ['required', 'string', 'max:64'],
+            'starters' => ['required', 'array', 'list', 'max:65535'], 'starters.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'reserves' => ['present', 'array', 'list', 'max:65535'], 'reserves.*' => ['required', 'integer', 'min:1', 'distinct'],
+            'amount' => ['required', 'integer', 'between:1,9999999999999'], 'percentage' => ['required', 'integer', 'between:0,100'],
+        ]);
+        return response()->json(app(\App\Services\Competition\TeamCompetitionGateway::class)->quote(
+            $actor, $this->team($data['team']), Competition::query()->where('is_team', 1)->findOrFail($competitionId),
+            array_map('intval', $data['starters']), array_map('intval', $data['reserves']), (int) $data['amount'], (int) $data['percentage']));
+    }
+
+    public function gatewayPay(Request $request, string $intentId): mixed
+    {
+        return app(\App\Services\Competition\TeamCompetitionGateway::class)->pay($this->actor($request), $intentId);
+    }
+
+    public function gatewayComplete(Request $request, string $intentId): JsonResponse
+    {
+        return response()->json(app(\App\Services\Competition\TeamCompetitionGateway::class)->complete($this->actor($request), $intentId));
+    }
+
     public function dissolve(Request $request, string $publicId): JsonResponse
     {
         $actor = $this->actor($request);

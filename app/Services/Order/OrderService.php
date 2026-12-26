@@ -49,6 +49,10 @@ class OrderService
         DB::beginTransaction();
 
         try {
+                // The team-entry marker is reserved for the dedicated server-owned gateway intent.
+                if (is_string($request->get('data')) && str_starts_with($request->get('data'), \App\Services\Competition\TeamCompetitionGateway::PREFIX)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['payment' => 'مسیر پرداخت معتبر نیست.']);
+                }
                 // never trust the client for what was already taken from the wallet: a failed
                 // payment refunds this value
                 $request->merge(['wallet_used' => 0]);

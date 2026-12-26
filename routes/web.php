@@ -103,6 +103,12 @@ Route::middleware(['auth', 'throttle:30,1'])->prefix('/dashboard/teams/finance')
         ->whereIn('operation', ['request', 'approve', 'reject', 'settle'])->name('withdrawal');
     Route::post('/competition/{competitionId}/{operation}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'competition'])
         ->whereNumber('competitionId')->whereIn('operation', ['register', 'withdraw', 'fund-awards', 'award', 'cancel', 'settle'])->name('competition');
+    Route::post('/gateway/quote/{competitionId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayQuote'])
+        ->whereNumber('competitionId')->name('gateway.quote');
+    Route::post('/gateway/pay/{intentId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayPay'])
+        ->whereUuid('intentId')->name('gateway.pay');
+    Route::post('/gateway/complete/{intentId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayComplete'])
+        ->whereUuid('intentId')->name('gateway.complete');
     Route::post('/dissolve/{publicId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'dissolve'])->name('dissolve');
 });
 Route::get('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'index'])->middleware('auth')->name('dashboard.teams.captains.index');
