@@ -1,0 +1,5 @@
+# 07.2a — financial membership notifications
+
+Test-only private inbox notifications on newly persisted tariff revisions, manager payment approval, first paid period and renewal. Recipients: current active unblocked members for a tariff change, applicant for approval, payer for payment/renewal. Same database transaction as the domain event; rollback removes notices, replay/no-op does not create another notice. The existing dashboard financial filter includes the new class. Browser push explicitly ignores this class; no SMS, email, external delivery or production activation. Amount and validity are visible only in the authenticated inbox; user-controlled team names are escaped. Database writes participate in the transaction, so an inbox persistence error rolls back the financial operation. Existing realtime inbox refresh runs after commit. No migration or new delivery queue.
+
+Interim channel selection: inbox only, pending employer acceptance. Paid transfers, free conversion, expiration/grace notices, withdrawal, dissolution, prizes, external gateway and operational acceptance are still open. Full CI and actual concurrency coverage required.

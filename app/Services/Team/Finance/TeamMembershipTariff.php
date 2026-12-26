@@ -90,6 +90,8 @@ final class TeamMembershipTariff
                 'created_at' => now(),
             ]);
 
+            app(TeamMembershipNotifications::class)->tariffChanged($team, $amount);
+
             return ['revision_id' => (int) $id, 'amount' => $amount];
         }, 3);
     }

@@ -334,6 +334,7 @@ return [
     //داشبورد
     'dashboard' => [
         'notificationTypes' => [
+            \App\Notifications\Team\TeamMembershipFinanceNotice::class,
             CreateCompetition::class, // مسابقه ایجاد شد
             InvitedNotifications::class, // دعوت نامه
             \App\Notifications\competition\CompetitionAdminInvitedNotification::class, // دعوت ادمین مسابقه
@@ -399,6 +400,7 @@ return [
                 FAQChangedNotification::class,
             ],
             'مالی' => [
+                \App\Notifications\Team\TeamMembershipFinanceNotice::class,
                 WithdrawFailed::class,
                 WithdrawSuccess::class,
                 WithdrawRequest::class,
