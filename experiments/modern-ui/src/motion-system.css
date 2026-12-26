@@ -1,0 +1,47 @@
+/* Motion tokens, scoped to the opt-in Glass shell. */
+.modern-shell.modern-glass {
+    --motion-press:120ms;
+    --motion-fast:180ms;
+    --motion-standard:250ms;
+    --motion-modal:280ms;
+    --motion-sheet:320ms;
+    --motion-ease:cubic-bezier(.2,.8,.2,1);
+    --motion-out:cubic-bezier(.4,0,1,1);
+}
+.modern-shell.modern-glass .ui-button { transition:transform var(--motion-press) var(--motion-ease),background-color var(--motion-fast),box-shadow var(--motion-fast); }
+@media (hover:hover) and (pointer:fine) {
+    .modern-shell.modern-glass :is(.ui-kit-stat,.ui-kit-wallet,.ui-kit-entity,.ui-kit-member,.ui-kit-match,.ui-kit-medal) { transition:transform 200ms var(--motion-ease),box-shadow 200ms var(--motion-ease); }
+    .modern-shell.modern-glass :is(.ui-kit-stat,.ui-kit-wallet,.ui-kit-entity,.ui-kit-member,.ui-kit-match,.ui-kit-medal):hover { transform:translateY(-3px); box-shadow:0 12px 30px #00000018; }
+}
+.modern-shell.modern-glass .ui-kit-dialog[open] { animation:atorit-modal-in var(--motion-modal) var(--motion-ease) both; }
+.modern-shell.modern-glass .ui-kit-dialog[open]::backdrop { animation:atorit-veil-in var(--motion-modal) ease-out both; }
+.modern-shell.modern-glass .ui-kit-dialog[open][data-presentation="drawer"] { animation:atorit-drawer-in var(--motion-sheet) var(--motion-ease) both; }
+.modern-shell.modern-glass .ui-kit-dialog[open][data-presentation="sheet"] { animation:atorit-sheet-in var(--motion-sheet) var(--motion-ease) both; }
+@keyframes atorit-modal-in { from { opacity:0; transform:translateY(12px) scale(.96); } to { opacity:1; transform:none; } }
+@keyframes atorit-veil-in { from { opacity:0; } to { opacity:1; } }
+@keyframes atorit-drawer-in { from { opacity:0; transform:translateX(-100%); } to { opacity:1; transform:none; } }
+@keyframes atorit-sheet-in { from { opacity:0; transform:translateY(100%); } to { opacity:1; transform:none; } }
+@media (max-width:639px) { .modern-shell.modern-glass .ui-kit-dialog[open][data-presentation="drawer"] { animation:atorit-sheet-in var(--motion-sheet) var(--motion-ease) both; } }
+.modern-shell.modern-glass .ui-kit-tab-panels .ui-kit-tabs[data-variant="segmented"][data-motion-ready="true"] { position:relative; isolation:isolate; }
+.modern-shell.modern-glass .ui-kit-tab-panels .ui-kit-tabs[data-variant="segmented"][data-motion-ready="true"]::before { content:""; position:absolute; inset-block:.375rem; left:0; width:var(--motion-tab-width); transform:translateX(var(--motion-tab-x)); border-radius:999px; background:var(--glass-dense,var(--ui-surface)); box-shadow:var(--ui-shadow); transition:transform var(--motion-standard) var(--motion-ease),width var(--motion-standard) var(--motion-ease); pointer-events:none; z-index:0; }
+.modern-shell.modern-glass .ui-kit-tab-panels .ui-kit-tabs[data-motion-ready="true"][data-variant="segmented"] button { position:relative; z-index:1; }
+.modern-shell.modern-glass .ui-kit-tab-panels .ui-kit-tabs[data-motion-ready="true"][data-variant="segmented"] button[aria-selected="true"] { background:transparent; box-shadow:none; border-color:transparent; }
+.modern-shell.modern-glass .ui-motion-panel-enter { transition:opacity var(--motion-standard) var(--motion-ease),transform var(--motion-standard) var(--motion-ease); }
+.modern-shell.modern-glass .ui-motion-panel-start { opacity:0; transform:translateY(6px); }
+.modern-shell.modern-glass .ui-motion-panel-end,.modern-shell.modern-glass .ui-motion-float-end { opacity:1; transform:none; }
+.modern-shell.modern-glass .ui-motion-float-enter { transition:opacity var(--motion-fast) var(--motion-ease),transform var(--motion-fast) var(--motion-ease); }
+.modern-shell.modern-glass .ui-motion-float-leave { transition:opacity var(--motion-press) var(--motion-out),transform var(--motion-press) var(--motion-out); }
+.modern-shell.modern-glass .ui-motion-float-start { opacity:0; transform:translateY(-4px) scale(.98); }
+.modern-shell.modern-glass .ui-motion-toast-enter { transition:opacity var(--motion-modal) var(--motion-ease),transform var(--motion-modal) var(--motion-ease); }
+.modern-shell.modern-glass .ui-motion-toast-start { opacity:0; transform:translateY(10px); }
+.modern-shell.modern-glass .ui-kit-disclosure summary .ui-kit-icon { transition:transform 220ms var(--motion-ease); }
+.modern-shell.modern-glass .ui-kit-disclosure[open] .ui-kit-disclosure-body { animation:atorit-disclosure-in 220ms var(--motion-ease) both; }
+@keyframes atorit-disclosure-in { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+.modern-shell.modern-glass .ui-kit-skeleton > span:not(.ui-sr-only) { background:linear-gradient(100deg,var(--ui-border) 20%,var(--ui-surface) 50%,var(--ui-border) 80%); background-size:220% 100%; animation:atorit-shimmer 1500ms linear infinite; }
+@keyframes atorit-shimmer { from { background-position:100% 0; } to { background-position:-120% 0; } }
+@media (prefers-reduced-motion:reduce) {
+    .modern-shell.modern-glass :is(.ui-button,.ui-kit-stat,.ui-kit-wallet,.ui-kit-entity,.ui-kit-member,.ui-kit-match,.ui-kit-medal,.ui-motion-panel-enter,.ui-motion-float-enter,.ui-motion-float-leave,.ui-motion-toast-enter,.ui-kit-disclosure summary .ui-kit-icon) { transition:none; transform:none; }
+    .modern-shell.modern-glass .ui-kit-tabs[data-motion-ready="true"]::before { transition:none; }
+    .modern-shell.modern-glass .ui-kit-dialog[open],.modern-shell.modern-glass .ui-kit-dialog[open]::backdrop,.modern-shell.modern-glass .ui-kit-disclosure[open] .ui-kit-disclosure-body,.modern-shell.modern-glass .ui-kit-skeleton > span:not(.ui-sr-only) { animation:none; }
+    .modern-shell.modern-glass .ui-kit-dialog[open][data-presentation] { animation:none; }
+}

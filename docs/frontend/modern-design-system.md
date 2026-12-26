@@ -80,3 +80,7 @@ CSS در ui-kit.css فقط کلاس‌های جدید داخل modern-shell؛ ت
 ## C.1.5 — Liquid Glass Polish
 
 سه سطح مشترک data-glass=light/medium/dense در appearance=glass: روشن ۳۰/۵۶/۹۴ درصد، تاریک ۱۵/۵۸/۹۴ درصد؛ blur پایه ۲۴ و شناور ۳۶ و backdrop مودال ۱۶ پیکسل. انعکاس ظریف، حاشیه نیمه‌شفاف، تب کپسولی و سطح خواناتر فرم/نمودار/مودال. opacity کل محتوا تغییر نمی‌کند. fallback مات و کاهش شفافیت حفظ شده؛ CI و پذیرش بصری باز است.
+
+## C.1.6 — Motion & Micro-interactions
+
+توکن‌های ۱۲۰/۱۸۰/۲۵۰/۲۸۰/۳۲۰ms، انیمیشن ورود modal/sheet/drawer و خروج fade با حفظ native dialog، حرکت indicator تب segmented با Alpine و ResizeObserver، انتقال ورود پنل و wizard، popover/tooltip/toast، hover کارت، disclosure و shimmer. بدون وابستگی جدید؛ حرکت فقط در appearance=glass و reduced-motion رعایت می‌شود. بستن با Escape و focus return حفظ شده؛ native form method=dialog بدون تأخیر بسته می‌شود. تست مرورگر گسترش یافته؛ CI و پذیرش بصری باز است.

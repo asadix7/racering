@@ -12,7 +12,7 @@
         @endphp
         <div class="gallery-showcase" x-data="{ query: '', matches(text) { return text.toLocaleLowerCase().includes(this.query.trim().toLocaleLowerCase()); }, get count() { return Array.from(this.$refs.catalog.querySelectorAll('[data-gallery-entry]')).filter(el => this.matches(el.dataset.galleryEntry)).length; } }">
             <aside class="gallery-sidebar">
-                <div class="gallery-brand"><span class="gallery-brand-mark">A</span><div><strong>Atorit Glass</strong><small>Design System · v1.1</small></div></div>
+                <div class="gallery-brand"><span class="gallery-brand-mark">A</span><div><strong>Atorit Glass</strong><small>Design System · v1.2</small></div></div>
                 <label for="gallery-search" class="ui-field-label">جستجوی کامپوننت</label>
                 <input id="gallery-search" class="ui-control" type="search" x-model="query" placeholder="مودال، wallet، فرم…" autocomplete="off">
                 <nav aria-label="دسته‌بندی کامپوننت‌ها" x-ref="catalog">
@@ -39,7 +39,7 @@
                             <div class="gallery-token"><span style="background:var(--ui-{{ $token }})"></span><strong>{{ $label }}</strong><bdi>--ui-{{ $token }}</bdi></div>
                         @endforeach
                     </div>
-                    <div class="gallery-type"><span class="gallery-eyebrow">TYPOGRAPHY / YEKAN BAKH</span><h2>عنوان نمونه آتوریت</h2><p>متن فارسی خوانا، فاصله‌گذاری منظم و اعداد قابل تشخیص.</p><div class="gallery-metrics"><span>۱۲px · کنترل</span><span>۲۲px · کارت</span><span>۴۴px · لمس</span><span>۱۸۰ms · حرکت</span></div></div>
+                    <div class="gallery-type"><span class="gallery-eyebrow">TYPOGRAPHY / YEKAN BAKH</span><h2>عنوان نمونه آتوریت</h2><p>متن فارسی خوانا، فاصله‌گذاری منظم و اعداد قابل تشخیص.</p><div class="gallery-metrics"><span>۱۲px · کنترل</span><span>۲۲px · کارت</span><span>۴۴px · لمس</span><span>۱۲۰–۳۲۰ms · حرکت</span></div></div>
                     <div class="gallery-glass-samples" aria-label="سطوح شفافیت">
                         <div class="gallery-glass-sample" data-glass="light"><strong>شیشه سبک</strong><bdi>{{ $theme === 'dark' ? '۱۵٪' : '۳۰٪' }}</bdi><span>متن نمونه خوانا</span></div>
                         <div class="gallery-glass-sample" data-glass="medium"><strong>شیشه متوسط</strong><bdi>{{ $theme === 'dark' ? '۵۸٪' : '۵۶٪' }}</bdi><span>متن نمونه خوانا</span></div>

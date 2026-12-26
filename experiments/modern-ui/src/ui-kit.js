@@ -3,6 +3,23 @@
 export function mountUiKit(root = document) {
     const openers = new WeakMap();
     const bound = new WeakSet();
+    const closing = new WeakSet();
+    function closeDialog(dialog) {
+        if (!dialog.open || closing.has(dialog)) return;
+        if (!dialog.closest('.modern-glass') || matchMedia('(prefers-reduced-motion: reduce)').matches || !dialog.animate) {
+            dialog.close();
+            return;
+        }
+        closing.add(dialog);
+        // Keep native modal focus/inertness until the exit completes.
+        const animation = dialog.animate([{opacity:1},{opacity:0}], {duration:160,easing:'ease-in',fill:'forwards'});
+        const finish = () => {
+            closing.delete(dialog);
+            if (dialog.open) dialog.close();
+            animation.cancel();
+        };
+        animation.finished.then(finish, finish);
+    }
     root.addEventListener('click', event => {
         if (!(event.target instanceof Element)) return;
         const opener = event.target.closest('[data-ui-kit-open]');
@@ -13,6 +30,11 @@ export function mountUiKit(root = document) {
             openers.set(dialog, opener);
             if (!bound.has(dialog)) {
                 bound.add(dialog);
+                dialog.addEventListener('cancel', event => {
+                    if (!dialog.closest('.modern-glass') || event.defaultPrevented) return;
+                    event.preventDefault();
+                    closeDialog(dialog);
+                });
                 dialog.addEventListener('close', () => {
                     const previous = openers.get(dialog);
                     if (previous?.isConnected) previous.focus();
@@ -26,7 +48,7 @@ export function mountUiKit(root = document) {
         const dialog = close?.closest('dialog[data-ui-kit-dialog]');
         if (dialog instanceof HTMLDialogElement && dialog.open) {
             event.preventDefault();
-            dialog.close();
+            closeDialog(dialog);
         }
     });
     let pending = false;
