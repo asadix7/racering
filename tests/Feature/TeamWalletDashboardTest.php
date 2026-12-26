@@ -6,13 +6,14 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\Finance\PaymentOrigin;
 use App\Services\Team\Finance\TeamWalletLedger;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class TeamWalletDashboardTest extends TestCase
 {
-    use RefreshDatabase;
+    // CI seeds the shared test database before the suite. Roll back only our fixtures.
+    use DatabaseTransactions;
 
     public function test_owner_sees_real_snapshot_and_only_own_team_entries(): void
     {
