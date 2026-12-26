@@ -70,11 +70,22 @@ final class TeamCompetitionCancellation
             if (!$competition->isVisible() || (int) $competition->status !== CompetitionStatus::SIGNING_UP
                 || $competition->end_at || !$competition->start_at || now()->gte($competition->start_at)
                 || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
-                || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()
-                || $competition->CompetitionEliminationMatches()->exists()
-                || $competition->CompetitionGroupMatches()->exists()
-                || $competition->CompetitionLeagueMatches()->exists()) {
+                || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
                 $this->fail('لغو در این وضعیت نیازمند تسویه تکمیلی است.');
+            }
+            // A draw is not a played match. Preserve the drawn schedule and
+            // reject any started match, recorded appearance or result proposal.
+            foreach ([$competition->CompetitionEliminationMatches(), $competition->CompetitionGroupMatches(),
+                $competition->CompetitionLeagueMatches()] as $matches) {
+                foreach ($matches->orderBy('id')->lockForUpdate()->get() as $match) {
+                    $kind = TeamMatchService::kind($match);
+                    if ($match->end_at !== null || ($match->start_at && \Illuminate\Support\Carbon::parse($match->start_at)->lte(now()))
+                        || in_array((int) $match->getRawOriginal('status'), [2, 3, 4, 6], true)
+                        || DB::table('team_match_appearances')->where('match_kind', $kind)->where('match_id', (string) $match->id)->exists()
+                        || DB::table('team_match_result_proposals')->where('match_kind', $kind)->where('match_id', (string) $match->id)->exists()) {
+                        $this->fail('لغو پس از شروع بازی نیازمند تسویه تکمیلی است.');
+                    }
+                }
             }
             $participants = $competition->participants()->orderBy('id')->lockForUpdate()->get();
             foreach ($participants as $participant) {

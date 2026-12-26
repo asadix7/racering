@@ -36,8 +36,9 @@ final class TeamCompetitionDraw
                 || (int) $competition->status !== CompetitionStatus::SIGNING_UP || $competition->end_at
                 || !$competition->registration_deadline || Carbon::parse($competition->registration_deadline)->isFuture()
                 || !$competition->start_at || !Carbon::parse($competition->start_at)->isFuture()
-                || !is_numeric($competition->entry_price) || (float) $competition->entry_price !== 0.0
-                || $competition->totalPrizesAmount() > 0
+                || !preg_match('/\A(?:0|[1-9][0-9]{0,12})\z/', (string) $competition->entry_price)
+                || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
+                || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()
                 || $competition->CompetitionEliminationMatches()->exists()
                 || $competition->CompetitionGroups()->exists() || $competition->CompetitionGroupMatches()->exists()
                 || $competition->CompetitionLeagueMatches()->exists()
@@ -53,6 +54,7 @@ final class TeamCompetitionDraw
             }
             $seen = [];
             foreach ($participants as $participant) {
+                app(TeamCompetitionPayment::class)->assertHeld($competition, $participant);
                 $roster = DB::table('team_competition_roster_revisions')->where('participant_id', $participant->id)
                     ->orderByDesc('revision')->lockForUpdate()->first();
                 if (!$roster) {

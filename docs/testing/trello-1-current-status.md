@@ -1,6 +1,6 @@
 # Team development — current checkpoint
 
-Verified baseline: main b230644d4a840b702a7dd159fb970a92c4c880aa (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
+Verified baseline: main 944ccb5a29df07e657a929253b125ab4af6dd69d (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
 
 | Slice | Status / evidence |
 | --- | --- |
@@ -21,3 +21,6 @@ Package 1: #113 merged (paid transfer). Remaining lifecycle implementation in th
 
 
 Package 1 backend #113/#114 merged; activation pending. Package 2: see [withdrawals and refunds](trello-1-package-02-withdrawal-refund.md); verify PR and CI. IBAN checksum deferred as technical debt TD-TEAM-IBAN-01.
+
+
+Package 2 #115 merged; package 3 in progress: [competition payments](trello-1-package-03-competition-payments.md). Activation remains pending.
