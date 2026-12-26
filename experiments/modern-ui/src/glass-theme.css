@@ -1,0 +1,122 @@
+/* C.1.1 — Atorit Glass. Explicit appearance opt-in; no global overrides. */
+.modern-shell.modern-glass {
+    --ui-canvas: #f0f2f7;
+    --ui-surface: #fff;
+    --ui-text: #181d27;
+    --ui-muted: #505969;
+    --ui-border: #b9c1cf;
+    --ui-primary: #ce0035;
+    --ui-primary-hover: #ad002d;
+    --ui-on-primary: #fff;
+    --ui-focus: #ad002d;
+    --ui-radius: 12px;
+    --ui-card-radius: 22px;
+    --ui-shadow: 0 12px 36px #26324712, inset 0 1px 0 #ffffffc9;
+    --glass-fill: rgba(255,255,255,.82);
+    --glass-edge: rgba(255,255,255,.94);
+    --glass-control: #ffffffed;
+    --glass-halo: #e4e6f4;
+    --glass-accent-halo: #fce1e8;
+    --glass-cover: linear-gradient(125deg,#dce1f0,#f6e1e9 55%,#f0f2fa);
+    --glass-duration: 180ms;
+    --glass-ease: cubic-bezier(.2,.8,.2,1);
+    --glass-space: 8px;
+    --glass-blur: 16px;
+    background: radial-gradient(ellipse at 92% 0%,var(--glass-accent-halo),transparent 40rem),
+        radial-gradient(ellipse at 0% 12%,var(--glass-halo),transparent 48rem),var(--ui-canvas);
+    color: var(--ui-text);
+    font-family: AtoritGlass, Vazirmatn, Tahoma, sans-serif;
+    line-height: 1.65;
+}
+.modern-shell.modern-glass[data-theme="dark"] {
+    --ui-canvas: #0a0b0d;
+    --ui-surface: #18191c;
+    --ui-text: #f7f7f7;
+    --ui-muted: #bcc1cd;
+    --ui-border: #555b66;
+    --ui-primary: #ff6688;
+    --ui-primary-hover: #ff8da6;
+    --ui-on-primary: #220711;
+    --ui-focus: #ff8da6;
+    --ui-danger: #ffc0cf;
+    --ui-danger-bg: #451523;
+    --ui-shadow: 0 16px 40px #00000042, inset 0 1px 0 #ffffff12;
+    --glass-fill: rgba(31,33,39,.88);
+    --glass-edge: rgba(255,255,255,.17);
+    --glass-control: #24262d;
+    --glass-halo: #222638;
+    --glass-accent-halo: #381321;
+    --glass-cover: linear-gradient(125deg,#262d40,#40202c 55%,#22252e);
+}
+@font-face {
+    font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=3') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf?v=3') format('truetype');
+    font-weight: 600 900;
+    font-display: swap;
+}
+.modern-shell.modern-glass .ui-page { max-width: 90rem; }
+.modern-shell.modern-glass .ui-page-header h1 { font-size: clamp(1.5rem,3vw,2.25rem); font-weight: 700; }
+.modern-shell.modern-glass .ui-section-heading h2 { font-weight: 700; }
+.modern-shell.modern-glass .ui-card {
+    background: var(--ui-surface);
+    border-color: var(--glass-edge);
+    border-radius: var(--ui-card-radius);
+    box-shadow: var(--ui-shadow);
+}
+@supports (backdrop-filter: blur(1px)) {
+    /* Blur only top-level surfaces; avoid nested filters and excessive GPU layers. */
+    .modern-shell.modern-glass .ui-card:not(.ui-card .ui-card) {
+        background: var(--glass-fill);
+        backdrop-filter: blur(var(--glass-blur));
+    }
+}
+.modern-shell.modern-glass .ui-card .ui-card { border-color: var(--ui-border); box-shadow: 0 4px 16px #00000008; }
+.modern-shell.modern-glass .ui-button {
+    border-radius: var(--ui-radius);
+    transition: background-color var(--glass-duration) var(--glass-ease), box-shadow var(--glass-duration) var(--glass-ease), transform var(--glass-duration) var(--glass-ease);
+}
+.modern-shell.modern-glass .ui-button[data-variant="primary"] {
+    background: var(--ui-primary);
+    box-shadow: inset 0 1px 0 #ffffff35, 0 4px 12px #a0003026;
+}
+.modern-shell.modern-glass .ui-button[data-variant="primary"]:hover:not(:disabled) { background: var(--ui-primary-hover); }
+.modern-shell.modern-glass .ui-button[data-variant="secondary"] { background: var(--glass-control); }
+.modern-shell.modern-glass .ui-button:active:not(:disabled) { transform: scale(.98); }
+@media (hover:hover) {
+    .modern-shell.modern-glass .ui-button[data-variant="secondary"]:hover:not(:disabled) { box-shadow: 0 3px 12px #00000018; }
+}
+.modern-shell.modern-glass .ui-badge { font-weight: 700; padding: .25rem .75rem; }
+.modern-shell.modern-glass .ui-badge:not([data-tone]), .modern-shell.modern-glass .ui-badge[data-tone="neutral"] { background: var(--ui-canvas); }
+.modern-shell.modern-glass .ui-control { background: var(--glass-control); border-radius: var(--ui-radius); }
+.modern-shell.modern-glass .ui-kit-stat-head > .ui-kit-icon {
+    width: 2.5rem; height: 2.5rem; padding: .6rem; border-radius: 12px;
+    background: var(--ui-canvas); color: var(--ui-primary);
+}
+.modern-shell.modern-glass .ui-kit-icon svg { stroke-width: 1.7; }
+.modern-shell.modern-glass :is(.ui-kit-cover,.ui-kit-hero-cover) { background: var(--glass-cover); }
+.modern-shell.modern-glass .ui-kit-hero-avatar { border-radius: 18px; }
+.modern-shell.modern-glass .ui-kit-value { font-size: clamp(1.25rem,3vw,1.9rem); }
+.modern-shell.modern-glass .ui-kit-tabs { border-radius: 16px; }
+.modern-shell.modern-glass .ui-kit-dialog { border-radius: var(--ui-card-radius); box-shadow: var(--ui-shadow); }
+.modern-shell.modern-glass .ui-kit-dialog::backdrop { background: #080a1066; }
+@supports (backdrop-filter: blur(1px)) {
+    .modern-shell.modern-glass .ui-kit-dialog::backdrop { backdrop-filter: blur(5px); }
+}
+.modern-shell.modern-glass .ui-kit-dialog[data-presentation="drawer"] { border-radius: 22px 0 0 22px; }
+@media (max-width:639px) {
+    .modern-shell.modern-glass .ui-kit-dialog:is([data-presentation="sheet"],[data-presentation="drawer"]) { border-radius: 22px 22px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .modern-shell.modern-glass .ui-button { transition: none; }
+    .modern-shell.modern-glass .ui-button:active:not(:disabled) { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+    .modern-shell.modern-glass .ui-card:not(.ui-card .ui-card) { background: var(--ui-surface); backdrop-filter: none; }
+    .modern-shell.modern-glass .ui-kit-dialog::backdrop { backdrop-filter: none; }
+}

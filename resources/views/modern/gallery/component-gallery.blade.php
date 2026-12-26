@@ -1,6 +1,6 @@
-<x-modern.layout title="گالری سیستم طراحی آتوریت" :theme="$theme">
+<x-modern.layout title="گالری سیستم طراحی آتوریت" :theme="$theme" appearance="glass">
     <x-modern.layouts.page size="wide">
-        <x-modern.layouts.page-header title="گالری سیستم طراحی آتوریت" description="داده ساختگی — بدون عملیات واقعی">
+        <x-modern.layouts.page-header title="گالری سیستم طراحی آتوریت" description="آتوریت گلس — نسخه آزمایشی سیستم طراحی، داده ساختگی">
             <x-modern.ui.button variant="secondary" href="#forms">فرم‌ها</x-modern.ui.button>
             @if ($adminPreview ?? false)
                 <x-modern.ui.button variant="secondary" :href="route('admin.ui-kit', ['theme' => $theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
