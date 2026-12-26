@@ -14,3 +14,15 @@ for (const marker of ['--ui-primary', '.ui-button', '.ui-control', '.ui-paginati
     assert.ok(styles.includes(marker), `Missing shared design system CSS: ${marker}`);
 }
 console.log('Laravel manifest and Blade-scanned CSS verified');
+
+// Optional toolkit entry points are built, but must never become eager app dependencies.
+for (const name of ['src/atorit-icons.js', 'src/atorit-charts.js']) {
+    assert.ok(manifest[name]?.isEntry, 'Missing toolkit entry: ' + name);
+    await readFile(new URL(manifest[name].file, output));
+    assert.ok(!(entry.imports ?? []).includes(name), 'Toolkit loaded eagerly: ' + name);
+}
+assert.ok(manifest['src/atorit-charts.js'].dynamicImports?.length, 'Charts must load dynamically');
+for (const key of manifest['src/atorit-charts.js'].dynamicImports) {
+    assert.ok(manifest[key]?.file, 'Missing lazy chart asset');
+    await readFile(new URL(manifest[key].file, output));
+}

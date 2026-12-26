@@ -1,0 +1,11 @@
+@props(['id','title','description'=>null,'presentation'=>'modal','closeLabel'=>'بستن'])
+@php($presentation = in_array($presentation, ['modal','sheet','drawer'], true) ? $presentation : 'modal')
+<dialog id="{{ $id }}" aria-labelledby="{{ $id }}-title" @if ($description) aria-describedby="{{ $id }}-description" @endif data-ui-kit-dialog data-presentation="{{ $presentation }}" {{ $attributes->class('ui-kit-dialog') }}>
+    <div class="ui-kit-dialog-head">
+        <h2 id="{{ $id }}-title">{{ $title }}</h2>
+        <x-modern.ui.button variant="ghost" data-ui-kit-close :aria-label="$closeLabel"><x-modern.ui.icon name="x" /><span>{{ $closeLabel }}</span></x-modern.ui.button>
+    </div>
+    @if ($description)<p id="{{ $id }}-description" class="ui-muted">{{ $description }}</p>@endif
+    <div class="ui-kit-dialog-body">{{ $slot }}</div>
+    @isset($actions)<div class="ui-kit-actions ui-kit-dialog-actions">{{ $actions }}</div>@endisset
+</dialog>

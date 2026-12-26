@@ -1,0 +1,5 @@
+@props(['name', 'label' => null])
+@php($allowed = ['arrow-left','arrow-right','check','chevron-down','chevron-left','chevron-right','circle-alert','clock','credit-card','crown','gamepad-2','medal','search','shield','trophy','users','wallet','x'])
+@if (in_array($name, $allowed, true))
+    <span data-atorit-icon="{{ $name }}" @if ($label) role="img" aria-label="{{ $label }}" @else aria-hidden="true" @endif {{ $attributes->class('ui-kit-icon') }}></span>
+@endif

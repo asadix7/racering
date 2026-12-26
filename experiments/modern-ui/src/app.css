@@ -4,6 +4,7 @@
 @import "./admin-layout.css";
 @import "./public-layout.css";
 @import "./team-panel.css";
+@import "./ui-kit.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
