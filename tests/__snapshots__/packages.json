@@ -72,7 +72,7 @@
                 "mobiledetect/mobiledetectlib": "2.8.47",
                 "monolog/monolog": "3.13.0",
                 "morilog/jalali": "v3.5.0",
-                "nesbot/carbon": "3.15.2",
+                "nesbot/carbon": "3.17.0",
                 "nette/schema": "v1.4.0",
                 "nette/utils": "v4.1.6",
                 "nicmart/tree": "0.10.1",
