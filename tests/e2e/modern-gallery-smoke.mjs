@@ -163,6 +163,26 @@ try {
             assert.equal(await disclosure.evaluate(el => el.open),true);
             await disclosure.locator('summary').click();
             assert.equal(await disclosure.evaluate(el => el.open),false);
+            const wizard = page.locator('.ui-kit-wizard');
+            await wizard.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+            assert.equal(await page.locator('#demo-wizard-step-0').isVisible(),true);
+            await page.locator('#demo-wizard-title').fill('آزمایش');
+            await wizard.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+            assert.equal(await page.locator('#demo-wizard-step-1').isVisible(),true);
+            await page.locator('#demo-switch').check();
+            assert.equal(await page.locator('#demo-switch').isChecked(),true);
+            await page.locator('#demo-file').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from('sample')});
+            assert.equal(await page.locator('.ui-kit-upload [aria-live]').textContent(),'sample.png');
+            await wizard.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+            await wizard.getByRole('button',{name:'پایان نمونه',exact:true}).click();
+            await page.locator('.ui-kit-toast').waitFor({state:'visible'});
+            await page.getByRole('button',{name:'بستن اعلان'}).click();
+            await page.locator('.ui-kit-toast').waitFor({state:'hidden'});
+            for (const id of ['demo-line-chart','demo-bar-chart']) {
+                await page.locator('#'+id+' canvas').waitFor({state:'visible'});
+                assert.ok(await page.locator('#'+id+' canvas').evaluate(el => el.width > 0 && el.height > 0));
+                assert.equal(await page.locator('#'+id+' tbody tr').count(),3);
+            }
             assert.deepEqual(errors, []);
             assert.deepEqual(failedAssets, [], 'Gallery asset load failed: ' + theme + ' ' + width);
             await page.screenshot({path:resolve(gallery,theme+'-'+width+'.png'),fullPage:true});
