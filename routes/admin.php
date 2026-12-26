@@ -365,3 +365,6 @@ Route::get('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class
 Route::post('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class, 'saveSettings'])->name('admin.teams.settings.save');
 Route::get('/teams/{publicId}', [\App\Http\Controllers\Admin\TeamController::class, 'show'])->name('admin.teams.show');
 Route::post('/teams/{publicId}/lifecycle', [\App\Http\Controllers\Admin\TeamController::class, 'lifecycle'])->name('admin.teams.lifecycle');
+
+// Read-only design-system preview; controller enforces super-admin access.
+Route::get('/ui-kit', \App\Http\Controllers\Admin\UiKitController::class)->name('admin.ui-kit');
