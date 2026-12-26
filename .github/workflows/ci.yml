@@ -50,6 +50,8 @@ jobs:
           persist-credentials: false
       - name: Validate AI development context
         run: python3 tests/tools/ai-context.py check
+      - name: Test compact CI metadata helper
+        run: python3 tests/tools/ai-ci.py self-test
       - name: Test selection rules
         run: python3 tests/tools/ci-select.py self-test
       - name: Verify browser finding policy
