@@ -82,6 +82,15 @@ class TeamMembershipPeriodTest extends TestCase
         }
         $this->assertDatabaseHas('team_wallets', ['team_id' => $team->id, 'available' => 300000]);
         $this->assertDatabaseCount('team_membership_periods', 2);
+        // Rollback must refuse to discard actual paid history before any DDL.
+        $migration = require database_path('migrations/2026_12_26_000001_create_team_membership_periods.php');
+        try {
+            $migration->down();
+            $this->fail('Rollback deleted paid membership history.');
+        } catch (\RuntimeException $exception) {
+            $this->assertStringContainsString('Preserve paid membership history', $exception->getMessage());
+        }
+        $this->assertDatabaseCount('team_membership_periods', 2);
         $this->assertSame(2, DB::table('team_wallet_entries')->where('team_id', $team->id)->count());
         $this->assertEquals($membership, DB::table('team_memberships')->find($membership->id));
     }
