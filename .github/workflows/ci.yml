@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - 'ci/package-a-full-20261226'
   pull_request:
     branches:
       - main
@@ -321,7 +322,7 @@ jobs:
   browser:
     name: Nightly / Playwright
     needs: plan
-    if: ${{ needs.plan.outputs.browser != 'none' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    if: ${{ needs.plan.outputs.browser != 'none' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/ci/package-a-full-20261226') }}
     env:
       BROWSER_LEVEL: ${{ needs.plan.outputs.browser }}
     runs-on: ubuntu-24.04
