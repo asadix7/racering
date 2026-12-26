@@ -119,6 +119,7 @@ try {
             assert.ok(await samples.first().evaluate(el => getComputedStyle(el).backdropFilter.includes('blur(36px)')));
             await page.emulateMedia({ reducedMotion: 'reduce' });
             assert.equal(await page.locator('.ui-button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+            assert.equal(await page.locator('.ui-kit-skeleton > span:not(.ui-sr-only)').first().evaluate(el => getComputedStyle(el).animationName),'none');
             await page.emulateMedia({ reducedMotion: 'no-preference' });
             await page.locator('#kit [data-icon-rendered="true"] svg').first().waitFor();
             const opener = page.getByRole('button',{name:'عضویت نمونه',exact:true});
@@ -126,6 +127,7 @@ try {
             const dialog = page.getByRole('dialog',{name:'عضویت نمونه'});
             await dialog.waitFor({state:'visible'});
             assert.equal(await dialog.evaluate(el => el.matches(':modal')),true);
+            assert.equal(await dialog.evaluate(el => getComputedStyle(el).animationName),'atorit-sheet-in');
             assert.equal(await dialog.locator('[aria-current="step"]').count(),1);
             await page.keyboard.press('Tab');
             assert.ok(await dialog.evaluate(el => el.contains(document.activeElement)));
@@ -147,7 +149,9 @@ try {
             await tabs.press('ArrowLeft');
             assert.equal(await page.locator('#demo-segmented-tab-1').getAttribute('aria-selected'),'true');
             assert.equal(await page.locator('#demo-segmented-panel-1').isVisible(),true);
+            await page.locator('#demo-segmented-panel-0').waitFor({state:'hidden'});
             assert.equal(await page.locator('#demo-segmented-panel-0').isVisible(),false);
+            assert.equal(await page.locator('#demo-segmented-tab-1').evaluate(el => el.parentElement.dataset.motionReady),'true');
             await page.locator('#demo-segmented-tab-1').press('Home');
             assert.equal(await tabs.getAttribute('aria-selected'),'true');
             const modalButton = page.getByRole('button',{name:'مودال بزرگ',exact:true});
@@ -162,6 +166,7 @@ try {
             await popover.click();
             assert.equal(await page.locator('#demo-actions').isVisible(),true);
             await page.keyboard.press('Escape');
+            await page.locator('#demo-actions').waitFor({state:'hidden'});
             assert.equal(await page.locator('#demo-actions').isVisible(),false);
             const disclosure = page.locator('#interactions details');
             await disclosure.locator('summary').click();

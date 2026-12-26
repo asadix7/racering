@@ -39,3 +39,7 @@
 ## اسناد مرجع
 
 [نیازمندی‌ها](trello-1-requirements-reconciliation.md) · [برنامه تاریخی توسعه](trello-1-development-plan.md) · [چک‌لیست اجرایی](trello-1-implementation-checklist.md) · [سیستم طراحی](../frontend/modern-design-system.md) · [بسته C/D](trello-1-package-c-ui.md).
+
+## ادامه سیستم طراحی
+
+C.1.5 در #128 ادغام شد؛ C.1.6 Motion در حال بررسی است. C.2 پس از تأیید گالری و تست مرورگر.

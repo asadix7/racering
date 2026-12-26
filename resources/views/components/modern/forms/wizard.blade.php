@@ -7,7 +7,7 @@
         @endforeach
     </ol>
     @foreach ($items as $item)
-        <section data-wizard-panel="{{ $loop->index }}" id="{{ $id }}-step-{{ $loop->index }}" x-show="active === {{ $loop->index }}" @if (!$loop->first) x-cloak @endif aria-labelledby="{{ $id }}-heading-{{ $loop->index }}">
+        <section data-wizard-panel="{{ $loop->index }}" id="{{ $id }}-step-{{ $loop->index }}" x-show="active === {{ $loop->index }}" x-transition:enter="ui-motion-panel-enter" x-transition:enter-start="ui-motion-panel-start" x-transition:enter-end="ui-motion-panel-end" @if (!$loop->first) x-cloak @endif aria-labelledby="{{ $id }}-heading-{{ $loop->index }}">
             <h3 id="{{ $id }}-heading-{{ $loop->index }}" tabindex="-1">{{ $item }}</h3>
             {{ ${'panel'.$loop->index} ?? '' }}
         </section>

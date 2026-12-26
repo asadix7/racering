@@ -2,6 +2,7 @@ import './app.css';
 import Alpine from 'alpinejs';
 import { mountUiKit } from './ui-kit.js';
 import { registerDataComponents } from './data-components.js';
+import { registerMotionSystem } from './motion-system.js';
 
 import { mountTeamLive } from './team-live.js';
 
@@ -20,6 +21,7 @@ registerAsyncInteraction(Alpine);
 registerTeamDirectory(Alpine);
 registerTeamProfile(Alpine);
 registerDataComponents(Alpine);
+registerMotionSystem(Alpine);
 Alpine.start();
 mountUiInteractions();
 mountUiKit();

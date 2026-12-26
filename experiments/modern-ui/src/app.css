@@ -9,6 +9,7 @@
 @import "./interactive-components.css";
 @import "./data-components.css";
 @import "./gallery-showcase.css";
+@import "./motion-system.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
