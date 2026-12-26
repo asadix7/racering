@@ -6,7 +6,7 @@
                 <x-modern.ui.button variant="secondary" :href="route('admin.ui-kit', ['theme' => $theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
             @endif
         </x-modern.layouts.page-header>
-        <x-modern.navigation.section-links :items="[['id'=>'buttons','label'=>'عملیات'],['id'=>'forms','label'=>'فرم‌ها'],['id'=>'records','label'=>'اطلاعات'],['id'=>'kit','label'=>'کیت رابط کاربری'],['id'=>'interactions','label'=>'تعاملات']]" />
+        <x-modern.navigation.section-links :items="[['id'=>'buttons','label'=>'عملیات'],['id'=>'forms','label'=>'فرم‌ها'],['id'=>'records','label'=>'اطلاعات'],['id'=>'kit','label'=>'کیت رابط کاربری'],['id'=>'interactions','label'=>'تعاملات'],['id'=>'data-components','label'=>'فرم و داده']]" />
         <x-modern.ui.card id="buttons" class="tw:mb-4">
             <x-modern.ui.section-heading title="عملیات و وضعیت‌ها" />
             <div class="tw:flex tw:flex-wrap tw:gap-2">
@@ -120,6 +120,37 @@
                     <x-modern.feedback.disclosure title="اطلاعات بیشتر">محتوای بازشونده بدون وابستگی جاوااسکریپت.</x-modern.feedback.disclosure>
                 </div>
             </div>
+        </x-modern.ui.card>
+        <x-modern.ui.card id="data-components" class="tw:mt-4">
+            <x-modern.ui.section-heading title="فرم‌ها و نمایش داده — C.1.3" />
+            <div class="tw:grid tw:gap-4 tw:lg:grid-cols-2">
+                <x-modern.ui.card>
+                    <x-modern.ui.section-heading title="فرم چندمرحله‌ای نمونه" />
+                    <x-modern.forms.wizard id="demo-wizard" :items="['اطلاعات','تأیید','پایان']">
+                        <x-slot:panel0><x-modern.forms.input name="demo_title" id="demo-wizard-title" label="عنوان نمونه" required /></x-slot:panel0>
+                        <x-slot:panel1><x-modern.forms.switch name="demo_enabled" id="demo-switch" label="اعلان مسابقات" /><x-modern.forms.file-upload name="demo_file" id="demo-file" label="تصویر نمونه" accept="image/*" hint="انتخاب محلی؛ فایلی ارسال نمی‌شود." /></x-slot:panel1>
+                        <x-slot:panel2><p>مرور اطلاعات؛ هیچ عملیات واقعی انجام نمی‌شود.</p></x-slot:panel2>
+                        <x-slot:actions><x-modern.ui.button @click="$dispatch('atorit-toast',{id:'demo-toast'})">پایان نمونه</x-modern.ui.button></x-slot:actions>
+                    </x-modern.forms.wizard>
+                    <x-modern.feedback.toast id="demo-toast" message="فرایند نمونه تکمیل شد." />
+                </x-modern.ui.card>
+                <x-modern.ui.card>
+                    <x-modern.ui.section-heading title="وضعیت‌ها و تاریخچه" />
+                    <x-modern.feedback.progress label="پیشرفت عضویت" :value="65" />
+                    <div class="tw:my-4"><x-modern.feedback.skeleton :rows="3" /></div>
+                    <x-modern.ui.avatar-group :items="[['name'=>'آریا'],['name'=>'پارس'],['name'=>'راد']]" />
+                    <x-modern.ui.timeline class="tw:mt-4" :items="[['title'=>'ثبت تیم','date'=>'۱۴۰۵/۱۰/۰۱','icon'=>'check'],['title'=>'عضویت بازیکن','description'=>'نمونه رویداد','icon'=>'users']]" />
+                </x-modern.ui.card>
+                <x-modern.ui.series-chart id="demo-line-chart" title="روند موجودی نمونه" unit="هزار تومان" :points="[['label'=>'شنبه','value'=>120],['label'=>'یکشنبه','value'=>180],['label'=>'دوشنبه','value'=>160]]" />
+                <x-modern.ui.series-chart id="demo-bar-chart" title="عملکرد ورزشی نمونه" type="bar" unit="امتیاز" :points="[['label'=>'آریا','value'=>3],['label'=>'پارس','value'=>2],['label'=>'راد','value'=>1]]" />
+            </div>
+            <x-modern.ui.data-table class="tw:mt-4" label="تراکنش‌های نمونه">
+                <x-slot:toolbar><x-modern.forms.filter-bar action="#data-components" id="demo-filter" label="جستجوی نمونه" x-data x-on:submit.prevent>
+                    <x-modern.forms.select name="demo_status" label="وضعیت"><option value="">همه</option><option value="paid">موفق</option></x-modern.forms.select>
+                </x-modern.forms.filter-bar></x-slot:toolbar>
+                <x-slot:head><tr><th scope="col">شرح</th><th scope="col">مبلغ</th><th scope="col">وضعیت</th></tr></x-slot:head>
+                <tr><th scope="row">عضویت نمونه</th><td><bdi>۲۵۰٬۰۰۰</bdi></td><td><x-modern.ui.badge tone="success">موفق</x-modern.ui.badge></td></tr>
+            </x-modern.ui.data-table>
         </x-modern.ui.card>
     </x-modern.layouts.page>
 </x-modern.layout>

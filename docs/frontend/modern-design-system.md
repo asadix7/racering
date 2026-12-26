@@ -64,3 +64,7 @@ CSS در ui-kit.css فقط کلاس‌های جدید داخل modern-shell؛ ت
 - feedback.dialog: size اختیاری sm/md/lg/full؛ presentation قبلی modal/sheet/drawer، full برای modal؛ حفظ showModal، Escape و focus return. عملیات مالی در فرم سرور، نه در کامپوننت.
 - feedback.popover: disclosure تعاملی برای منوی عملیات و محتوای تکمیلی (نه ARIA menu)، Escape/outside؛ feedback.tooltip: متن راهنما با focus/hover؛ feedback.disclosure: details/summary؛ navigation.breadcrumb: لینک‌ها و aria-current.
 - CSS مستقل interactive-components.css، بدون وابستگی جدید. گالری نمونه هر چهار variant و اندازه، تست مرورگر گسترش یافته؛ نتیجه CI و پذیرش بصری باز است.
+
+## C.1.3 — فرم و نمایش داده
+
+اجزای جدید opt-in: forms.switch (checkbox بومی؛ مقدار خاموش در فرم ارسال نمی‌شود)، file-upload (انتخاب محلی، کنترل نوع/اندازه و ذخیره در سرور)، filter-bar (GET و action معتبر)، wizard (slot panel0… و actions، اعتبارسنجی بومی مرحله، حفظ مقادیر، فرم و مجوز در مصرف‌کننده)؛ feedback.skeleton/progress/toast (اعلان بدون حذف خودکار؛ event atorit-toast با detail.id، متن ثابت Blade)؛ ui.timeline/avatar-group/data-table/series-chart. جدول پیشرفته از table/pagination موجود استفاده می‌کند و فیلتر/مرتب‌سازی در سرور است. series-chart فقط line/bar، حداکثر ۱۲۰ نقطه label/value معتبر، lazy Chart.js، destroy هنگام حذف fragment و جدول HTML مستقل؛ داده نمونه صرفاً در گالری. CSS مستقل data-components.css و Alpine ثبت‌شده در data-components.js. کارت‌های کیف پول/ورزشی/پروفایل C.1 حفظ شده و در صفحات واقعی مصرف می‌شوند. تست مرورگر گسترش یافته؛ CI و پذیرش بصری باز است.

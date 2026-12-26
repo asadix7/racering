@@ -1,6 +1,7 @@
 import './app.css';
 import Alpine from 'alpinejs';
 import { mountUiKit } from './ui-kit.js';
+import { registerDataComponents } from './data-components.js';
 
 import { mountTeamLive } from './team-live.js';
 
@@ -18,6 +19,7 @@ Alpine.data('adminShell', adminShell);
 registerAsyncInteraction(Alpine);
 registerTeamDirectory(Alpine);
 registerTeamProfile(Alpine);
+registerDataComponents(Alpine);
 Alpine.start();
 mountUiInteractions();
 mountUiKit();
