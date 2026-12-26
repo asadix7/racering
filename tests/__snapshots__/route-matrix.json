@@ -1636,6 +1636,17 @@
             "staff_none": "404 NotFoundHttpException q=9",
             "verified": "404 NotFoundHttpException q=9"
         },
+        "GET /dashboard/teams/finance/wallet/{publicId}": {
+            "delegate": "404 NotFoundHttpException q=9",
+            "god": "404 NotFoundHttpException q=9",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fwallet%2F01ARZ3NDEKTSV4RRFFQ69G5FAV q=0",
+            "member": "404 NotFoundHttpException q=9",
+            "organizer": "404 NotFoundHttpException q=9",
+            "restricted": "302 -> /login q=1",
+            "staff": "404 NotFoundHttpException q=9",
+            "staff_none": "404 NotFoundHttpException q=9",
+            "verified": "404 NotFoundHttpException q=9"
+        },
         "GET /dashboard/teams/match-operations/{kind}/{id}": {
             "delegate": "404 NotFoundHttpException q=9",
             "god": "404 NotFoundHttpException q=9",
