@@ -56,3 +56,11 @@ CSS در ui-kit.css فقط کلاس‌های جدید داخل modern-shell؛ ت
 ## C.1.1 — Atorit Glass
 
 پوسته انتخابی `appearance="glass"` در layout مشترک؛ فقط گالری مدیریتی و fixture مرورگر فعال می‌کنند. CSS مستقل `glass-theme.css` با selector محدود `.modern-shell.modern-glass`؛ ظاهر پیش‌فرض و public بدون تغییر قرارداد. توکن‌های روشن #F0F2F7 / #181D27 / #CE0035 و تاریک #0A0B0D / #F7F7F7 / #FF6688، شعاع ۱۲/۲۲، blur ۱۶ فقط روی کارت غیرتودرتو، زمان انتقال ۱۸۰ms؛ فونت محلی یکان‌بخ، fallback و حالت کاهش حرکت/شفافیت. رنگ قرمز اصلی برند #F10039 مرجع است و رنگ دکمه برای تضاد متن تنظیم شده. چهار فاز C.1.1 بصری، C.1.2 تعامل، C.1.3 فرم و داده، C.1.4 گالری و کیفیت. آزمون مرورگر موجود با قرارداد جدید گسترش یافت؛ نتیجه CI و پذیرش بصری هنوز باز است.
+
+## C.1.2 — تعاملات و ناوبری
+
+- navigation.tabs: variant اختیاری segmented/underline/pill/buttons؛ icon/count اختیاری، همان لینک واقعی.
+- navigation.tab-panels: id یکتا، items با label/icon/count، slot های panel0، panel1 و ...؛ تب واقعی Alpine با RTL، ArrowLeft/Right، Home/End، aria-selected و roving tabindex. داده و کنترل مجوز در مصرف‌کننده.
+- feedback.dialog: size اختیاری sm/md/lg/full؛ presentation قبلی modal/sheet/drawer، full برای modal؛ حفظ showModal، Escape و focus return. عملیات مالی در فرم سرور، نه در کامپوننت.
+- feedback.popover: disclosure تعاملی برای منوی عملیات و محتوای تکمیلی (نه ARIA menu)، Escape/outside؛ feedback.tooltip: متن راهنما با focus/hover؛ feedback.disclosure: details/summary؛ navigation.breadcrumb: لینک‌ها و aria-current.
+- CSS مستقل interactive-components.css، بدون وابستگی جدید. گالری نمونه هر چهار variant و اندازه، تست مرورگر گسترش یافته؛ نتیجه CI و پذیرش بصری باز است.
