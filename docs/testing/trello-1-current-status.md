@@ -1,6 +1,6 @@
 # Team development — current checkpoint
 
-Verified baseline: main ddd0aa45ca2f4e29b37eb17ace9d8898d94bbac2 (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
+Verified baseline: main 395ce004e67cec69abdbfea2fc5ea8437294a0ec (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
 
 | Slice | Status / evidence |
 | --- | --- |
@@ -27,3 +27,6 @@ Package 2 #115 merged; package 3 in progress: [competition payments](trello-1-pa
 
 
 #116 merged (paid sporting progression). Packages 3–4 integrated work begins with [settlement clearance](trello-1-package-04-settlement-dissolution.md); remaining financial distribution and production activation are open.
+
+
+#117 merged. Package A begins with removal of environment-only gates on team finance and competition domain services and authorized match operations. Paid membership lifecycle scheduled. Production deployment, financial HTTP entrypoints, settlement, prizes, origin and gateway integration remain open; isolated automated tests unchanged.

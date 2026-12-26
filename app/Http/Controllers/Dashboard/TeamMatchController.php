@@ -18,7 +18,7 @@ final class TeamMatchController extends Controller
 {
     private function context(Request $request, string $kind, string $id): array
     {
-        abort_unless(app()->environment('testing') && config('teams.dashboard_enabled'), 404);
+        abort_unless(config('teams.dashboard_enabled'), 404);
         $actor = $request->user();
         abort_unless($actor instanceof User && !$actor->inactive && !$actor->isFullyBlocked()
             && !$actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK), 403);
