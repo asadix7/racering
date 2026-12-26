@@ -48,3 +48,16 @@
     .modern-shell :is(.ui-kit-popover-panel,.ui-kit-tooltip-panel) { position:static; width:auto; margin-block-start:.375rem; }
 }
 @media (prefers-reduced-motion:reduce) { .modern-shell .ui-kit-dialog[open][data-size] { animation:none; } }
+
+.modern-shell.modern-glass .ui-kit-tabs[data-variant="segmented"] { border-radius:999px; border-color:var(--glass-rim); }
+.modern-shell.modern-glass .ui-kit-tabs[data-variant="segmented"] :is(a,button) { border-radius:999px; }
+@supports (backdrop-filter:blur(1px)) {
+    .modern-shell.modern-glass .ui-kit-tabs[data-variant="segmented"] { background:var(--glass-light); }
+    .modern-shell.modern-glass .ui-kit-tabs[data-variant="segmented"] :is(a[aria-current="page"],button[aria-selected="true"]) { background:var(--glass-dense); }
+    .modern-shell.modern-glass :is(.ui-kit-popover-panel,.ui-kit-tooltip-panel) { background:var(--glass-dense); border-color:var(--glass-rim); }
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell.modern-glass .ui-kit-tabs[data-variant="segmented"],
+    .modern-shell.modern-glass .ui-kit-tabs[data-variant="segmented"] :is(a[aria-current="page"],button[aria-selected="true"]),
+    .modern-shell.modern-glass :is(.ui-kit-popover-panel,.ui-kit-tooltip-panel) { background:var(--ui-surface); }
+}
