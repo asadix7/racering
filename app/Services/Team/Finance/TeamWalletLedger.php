@@ -43,7 +43,28 @@ final class TeamWalletLedger
         return $this->post($team, $actor, $amount, PaymentOrigin::team($team->id), $reference, $key, 'capture');
     }
 
-    private function post(Team $team, User $actor, mixed $amount, PaymentOrigin $origin, string $reference, string $key, string $kind): object
+    /** Internal credit of an already verified historical competition liability. No arbitrary HTTP credit. */
+    public function returnCompetitionFunds(Team $team, User $actor, int $amount, string $participantId, string $operation): object
+    {
+        if (DB::transactionLevel() === 0 || !\Illuminate\Support\Str::isUuid($participantId)
+            || !in_array($operation, ['withdraw', 'cancel', 'settle'], true)) {
+            throw new AuthorizationException();
+        }
+        $payment = DB::table('team_competition_payments')->where('participant_id', $participantId)->lockForUpdate()->first();
+        $expected = $payment ? match ($operation) {
+            'withdraw' => intdiv((int) $payment->amount * (int) $payment->refund_percentage, 100),
+            'cancel', 'settle' => (int) $payment->amount - (int) $payment->refunded_amount,
+        } : 0;
+        if (!$payment || $payment->source_kind !== 'team' || (int) $payment->source_team_id !== (int) $team->id
+            || $expected !== $amount || !in_array($payment->status, $operation === 'withdraw' ? ['held'] : ['held', 'withdrawn'], true)) {
+            $this->fail('تعهد مالی مبدأ معتبر نیست.');
+        }
+        $reference = 'competition-entry:'.$participantId;
+        return $this->post($team, $actor, $amount, PaymentOrigin::team((int) $team->id),
+            $reference, $reference.':'.$operation, 'credit', true);
+    }
+
+    private function post(Team $team, User $actor, mixed $amount, PaymentOrigin $origin, string $reference, string $key, string $kind, bool $historicalReturn = false): object
     {
         if (!$team->exists || !$actor->exists) {
             throw new AuthorizationException();
@@ -54,7 +75,7 @@ final class TeamWalletLedger
             $this->fail('مبلغ صحیح یا شناسه عملیات معتبر نیست.');
         }
 
-        return DB::transaction(function () use ($team, $actor, $amount, $origin, $reference, $key, $kind): object {
+        return DB::transaction(function () use ($team, $actor, $amount, $origin, $reference, $key, $kind, $historicalReturn): object {
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $team = Team::query()->lockForUpdate()->findOrFail($team->id);
             if ($actor->inactive || $actor->isFullyBlocked()) {
@@ -75,7 +96,7 @@ final class TeamWalletLedger
                 }
                 return $existing;
             }
-            if (!$team->isActive()) {
+            if (!$team->isActive() && !($historicalReturn && $team->lifecycle_status === 'suspended')) {
                 $this->fail('کیف پول تیم غیرفعال است.');
             }
             $reservation = null;

@@ -7,6 +7,7 @@ return [
     'withdrawal_daily_limit' => env('TEAM_WITHDRAWAL_DAILY_LIMIT') === null ? null : (int) env('TEAM_WITHDRAWAL_DAILY_LIMIT'),
 
     // Business-policy opt-in, independent of application environment.
+    'competition_full_return_settlement' => env('TEAM_COMPETITION_FULL_RETURN_SETTLEMENT', false),
     'competition_team_funding' => env('TEAM_COMPETITION_TEAM_FUNDING', false),
     'public_enabled' => env('TEAM_PUBLIC_ENABLED', false),
     'dashboard_enabled' => env('TEAM_DASHBOARD_ENABLED', false),

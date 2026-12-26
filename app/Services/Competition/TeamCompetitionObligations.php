@@ -91,6 +91,28 @@ final class TeamCompetitionObligations
             $this->fail('تعهدات مسابقه هنوز قابل آزادسازی نیست.');
         }
 
+        $this->releaseFinishedRosters($competition);
+    }
+
+    public function releasePaidFinished(Competition $competition): void
+    {
+        $this->requireTransaction();
+        $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+        $settlement = DB::table('team_competition_settlements')->where('competition_id', $competition->id)->lockForUpdate()->first();
+        if (!$competition->is_team || (int) $competition->status !== CompetitionStatus::FINISHED || !$competition->end_at
+            || !$settlement || $settlement->policy !== 'return_to_origin' || !$settlement->completed_at
+            || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
+            || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
+            $this->fail('تعهدات مالی مسابقه هنوز قابل آزادسازی نیست.');
+        }
+        foreach ($competition->participants()->orderBy('id')->lockForUpdate()->get() as $participant) {
+            app(TeamCompetitionPayment::class)->assertSettled($competition, $participant);
+        }
+        $this->releaseFinishedRosters($competition);
+    }
+
+    private function releaseFinishedRosters(Competition $competition): void
+    {
         foreach ($competition->participants()->orderBy('id')->lockForUpdate()->get() as $participant) {
             if (!$participant->isTeam()) {
                 $this->fail('شرکت‌کننده تیمی معتبر نیست.');

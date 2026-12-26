@@ -557,6 +557,23 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $host->id, 'status' => 'held']);
         $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $guest->id, 'status' => 'held']);
         $this->assertSame(4, DB::table('team_roster_locks')->whereNull('released_at')->count());
+        $settlement = app(\App\Services\Competition\TeamCompetitionSettlement::class);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        config(['teams.competition_full_return_settlement' => false]);
+        try {
+            $settlement->returnToOrigin($admin, $competition, 'Approved resolution');
+            $this->fail('Unapproved settlement policy enabled.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseCount('team_competition_settlements', 0);
+        }
+        config(['teams.competition_full_return_settlement' => true]);
+        $result = $settlement->returnToOrigin($admin, $competition, 'Approved resolution');
+        $this->assertSame(['amount' => 40000, 'participants' => 2], $result);
+        $this->assertSame($result, $settlement->returnToOrigin($admin, $competition, 'Approved resolution'));
+        $this->assertSame(100000, (int) $owner->fresh()->wallet);
+        $this->assertSame(100000, (int) $otherOwner->fresh()->wallet);
+        $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $host->id, 'status' => 'settled', 'settlement_amount' => 20000]);
         $this->expectException(ValidationException::class);
         $cycle->advance($organizer, $competition);
     }
