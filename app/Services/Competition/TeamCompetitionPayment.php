@@ -55,13 +55,14 @@ final class TeamCompetitionPayment
             || !$competition->registration_deadline || Carbon::parse($competition->registration_deadline)->lte(now())
             || (string) $competition->entry_price !== (string) $amount
             || $competition->team_refund_percentage === null || (int) $competition->team_refund_percentage !== $percentage
-            || $competition->totalPrizesAmount() > 0 || $competition->retryChances()
+            || $competition->retryChances()
             || $competition->restrictions()->exists() || $competition->bans()->exists()
             || !$competition->is_team || !$participant->isTeam() || (int) $participant->competition_id !== (int) $competition->id
             || $amount < 1 || $amount > 9_999_999_999_999 || $percentage < 0 || $percentage > 100
             || (!$fromTeam && (int) $payer->wallet < $amount) || DB::table('team_competition_payments')->where('participant_id', $participant->id)->exists()) {
             $this->fail('موجودی یا اطلاعات پرداخت معتبر نیست.');
         }
+        app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
         $debit = null;
         $teamDebit = null;
         if ($fromTeam) {

@@ -41,11 +41,12 @@ final class TeamCompetitionCycle
                 || \Illuminate\Support\Carbon::parse($competition->registration_deadline)->isFuture()
                 || !$competition->start_at || \Illuminate\Support\Carbon::parse($competition->start_at)->isFuture()
                 || !preg_match('/\A(?:0|[1-9][0-9]{0,12})\z/', (string) $competition->entry_price)
-                || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
+                || $competition->orders()->exists()
                 || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
                 $this->fail('چرخه ورزشی قابل اجرا نیست.');
             }
 
+            app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
             $participants = $competition->participants()->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             if ($participants->count() < 2 || $participants->contains(fn ($p) => !$p->isTeam()
                 || !$p->team || (int) $p->team->game_id !== (int) $competition->game_id
@@ -274,7 +275,7 @@ final class TeamCompetitionCycle
         $competition->forceFill(['status' => CompetitionStatus::FINISHED, 'end_at' => now()])->saveQuietly();
         // Sporting completion does not authorize distribution of retained fees.
         // Keep paid commitments intact until the financial settlement workflow exists.
-        if ((string) $competition->entry_price === '0') {
+        if ((string) $competition->entry_price === '0' && $competition->totalPrizesAmount() == 0) {
             app(TeamCompetitionObligations::class)->releaseFreeFinished($competition);
         }
         return ['status' => 'finished'];

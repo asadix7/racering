@@ -100,10 +100,11 @@ final class TeamCompetitionRegistration
                     : ((int) $amount < 1 || $quote !== [(int) $amount, (int) $competition->team_refund_percentage]))
                 || (int) $competition->team_refund_percentage > 100
                 || $competition->retryChances() || $competition->restrictions()->exists()
-                || $competition->bans()->exists() || $competition->totalPrizesAmount() > 0) {
+                || $competition->bans()->exists()) {
                 $this->fail('مبلغ یا قانون استرداد تغییر کرده یا مسابقه دارای شرایط پشتیبانی‌نشده است.');
             }
 
+            app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
             $participants = $competition->participants();
             if ((clone $participants)->where('participant_type', '!=', $team->getMorphClass())->exists()) {
                 $this->fail('مسابقه دارای شرکت‌کننده انفرادی است.');

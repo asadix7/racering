@@ -478,6 +478,49 @@ class TeamCompetitionRegistrationTest extends TestCase
         $cycle->advance($organizer, $competition);
     }
 
+    public function test_funded_awards_are_distributed_once_to_historical_players_and_team(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $organizer = User::findOrFail($competition->user_id);
+        $organizer->forceFill(['wallet' => 300000])->saveQuietly();
+        $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
+            ['name' => 'First', 'amount' => 100000], ['name' => 'Second', 'amount' => 50000],
+        ], JSON_THROW_ON_ERROR)]);
+        $funding = app(\App\Services\Competition\TeamCompetitionAwardFunding::class);
+        $fund = $funding->fund($organizer, $competition);
+        $this->assertSame((int) $fund->debit_id, (int) $funding->fund($organizer, $competition)->debit_id);
+        $this->assertSame(150000, (int) $organizer->fresh()->wallet);
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        $a = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        $b = array_slice(Seeded::PLAYER_IDS, 2, 2);
+        foreach ($b as $id) {
+            $team->members()->detach($id);
+            $other->members()->attach($id, ['game_id' => $team->game_id]);
+        }
+        $registration = app(TeamCompetitionRegistration::class);
+        $host = $registration->register($owner, $team, $competition, $a);
+        $guest = $registration->register($otherOwner, $other, $competition, $b);
+        $competition->forceFill(['type' => 1, 'status' => 3, 'start_at' => now()->subHour(),
+            'registration_deadline' => now()->subDay()])->saveQuietly();
+        $match = \App\Models\Competition\Elimination\Matches::create([
+            'competition_id' => $competition->id, 'host_id' => $host->id, 'guest_id' => $guest->id,
+            'step' => 1, 'start_at' => now()->subMinute(), 'status' => 3, 'is_final' => 1,
+        ]);
+        app(\App\Services\Competition\TeamMatchService::class)->settle($organizer, $match, 2, 1, $a, $b);
+        app(\App\Services\Competition\TeamCompetitionCycle::class)->advance($organizer, $competition);
+        $before = (int) User::findOrFail($a[0])->wallet;
+        $distribution = app(\App\Services\Competition\TeamCompetitionAwardDistribution::class);
+        $allocation = [1 => ['mode' => 'players', 'shares' => [$a[0] => 60000, $a[1] => 40000]], 2 => ['mode' => 'team']];
+        $result = $distribution->distribute($organizer, $competition, $allocation);
+        $this->assertSame(['amount' => 150000, 'awards' => 2], $result);
+        $this->assertSame($result, $distribution->distribute($organizer, $competition, $allocation));
+        $this->assertSame($before + 60000, (int) User::findOrFail($a[0])->wallet);
+        $this->assertDatabaseHas('team_wallets', ['team_id' => $other->id, 'available' => 50000]);
+        $this->assertDatabaseHas('team_competition_award_funds', ['competition_id' => $competition->id, 'status' => 'distributed']);
+        $this->assertDatabaseCount('team_competition_award_distributions', 1);
+    }
+
     public function test_initial_team_draw_and_private_operation_forms(): void
     {
         $this->withoutVite();
