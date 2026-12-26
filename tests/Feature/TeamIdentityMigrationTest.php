@@ -47,7 +47,20 @@ class TeamIdentityMigrationTest extends TestCase
 
         $periods = require database_path('migrations/2026_12_26_000001_create_team_membership_periods.php');
 
+        $origin = require database_path('migrations/2026_12_26_000002_add_team_competition_payment_origin.php');
+        $settlement = require database_path('migrations/2026_12_26_000003_create_team_competition_settlements.php');
+        $awards = require database_path('migrations/2026_12_26_000004_create_team_competition_award_funds.php');
+        $awardRefund = require database_path('migrations/2026_12_26_000005_add_team_award_refund_reference.php');
+        $gateway = require database_path('migrations/2026_12_26_000006_create_team_competition_gateway_intents.php');
+        $revenue = require database_path('migrations/2026_12_26_000007_add_team_competition_revenue_distribution.php');
+
         try {
+            $revenue->down();
+            $gateway->down();
+            $awardRefund->down();
+            $awards->down();
+            $settlement->down();
+            $origin->down();
             $periods->down();
             $this->assertFalse(Schema::hasTable('team_membership_periods'));
             $wallet->down();
@@ -92,6 +105,12 @@ class TeamIdentityMigrationTest extends TestCase
             $usernames->up();
             $wallet->up();
             $periods->up();
+            $origin->up();
+            $settlement->up();
+            $awards->up();
+            $awardRefund->up();
+            $gateway->up();
+            $revenue->up();
             $this->assertTrue(Schema::hasTable('team_membership_periods'));
             $this->assertTrue(Schema::hasTable('team_wallet_entries'));
             $this->assertTrue(Schema::hasTable('team_posts'));
@@ -148,6 +167,24 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasTable('team_membership_periods')) {
                 $periods->up();
+            }
+            if (!Schema::hasColumn('team_competition_payments', 'source_kind')) {
+                $origin->up();
+            }
+            if (!Schema::hasTable('team_competition_settlements')) {
+                $settlement->up();
+            }
+            if (!Schema::hasTable('team_competition_award_funds')) {
+                $awards->up();
+            }
+            if (!Schema::hasColumn('team_competition_award_funds', 'refund_id')) {
+                $awardRefund->up();
+            }
+            if (!Schema::hasTable('team_competition_gateway_intents')) {
+                $gateway->up();
+            }
+            if (!Schema::hasColumn('team_competition_settlements', 'platform_bps')) {
+                $revenue->up();
             }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {

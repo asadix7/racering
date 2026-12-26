@@ -72,6 +72,14 @@ final class RouteParams
         }
 
         $values = [
+            '/dashboard/teams/finance/wallet/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/dashboard/teams/finance/membership/{publicId}/{operation}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'operation' => 'join'],
+            '/dashboard/teams/finance/withdrawal/{publicId}/{operation}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'operation' => 'request'],
+            '/dashboard/teams/finance/competition/{competitionId}/{operation}' => ['competitionId' => $open, 'operation' => 'register'],
+            '/dashboard/teams/finance/gateway/quote/{competitionId}' => ['competitionId' => $open],
+            '/dashboard/teams/finance/gateway/pay/{intentId}' => ['intentId' => '00000000-0000-4000-8000-000000000001'],
+            '/dashboard/teams/finance/gateway/complete/{intentId}' => ['intentId' => '00000000-0000-4000-8000-000000000001'],
+            '/dashboard/teams/finance/dissolve/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/match-operations/{kind}/{id}' => ['kind' => 'elimination', 'id' => Seeded::MATCH_ELIMINATION_UUID],
             '/admin/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/admin/teams/{publicId}/lifecycle' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
