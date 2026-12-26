@@ -14,16 +14,18 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\WalletTransaction;
 use App\Services\Team\TeamRosterLocks;
+use App\Services\Team\Finance\TeamWalletLedger;
+use App\Services\Team\Finance\PaymentOrigin;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-/** cash wallet enrollment. No gateway, gift wallet or team-funded payment. */
+/** Cash-wallet enrollment with immutable personal or team funding provenance. */
 final class TeamCompetitionPayment
 {
     /** Internal primitive: only the registration transaction may call this. */
-    public function charge(User $payer, Competition $competition, Participant $participant, int $amount, int $percentage): void
+    public function charge(User $payer, Competition $competition, Participant $participant, int $amount, int $percentage, bool $fromTeam = false): void
     {
         if (DB::transactionLevel() === 0) {
             throw new AuthorizationException();
@@ -35,6 +37,12 @@ final class TeamCompetitionPayment
         $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
         $participant = Participant::query()->lockForUpdate()->findOrFail($participant->id);
         Gate::forUser($payer)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
+        if ($fromTeam) {
+            if (!config('teams.competition_team_funding')) {
+                throw new AuthorizationException();
+            }
+            Gate::forUser($payer)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::SpendCompetitionWallet]);
+        }
         if ($payer->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
             throw new AuthorizationException();
         }
@@ -52,14 +60,23 @@ final class TeamCompetitionPayment
             || $competition->restrictions()->exists() || $competition->bans()->exists()
             || !$competition->is_team || !$participant->isTeam() || (int) $participant->competition_id !== (int) $competition->id
             || $amount < 1 || $amount > 9_999_999_999_999 || $percentage < 0 || $percentage > 100
-            || (int) $payer->wallet < $amount || DB::table('team_competition_payments')->where('participant_id', $participant->id)->exists()) {
+            || (!$fromTeam && (int) $payer->wallet < $amount) || DB::table('team_competition_payments')->where('participant_id', $participant->id)->exists()) {
             $this->fail('موجودی یا اطلاعات پرداخت معتبر نیست.');
         }
-        $payer->wallet = (int) $payer->wallet - $amount;
-        $payer->saveQuietly();
-        $debit = $this->record($payer, $competition, $participant, $amount, false);
+        $debit = null;
+        $teamDebit = null;
+        if ($fromTeam) {
+            $reference = 'competition-entry:'.$participant->id;
+            $teamDebit = app(TeamWalletLedger::class)->debit($team, $payer, $amount, $reference, $reference.':debit');
+        } else {
+            $payer->wallet = (int) $payer->wallet - $amount;
+            $payer->saveQuietly();
+            $debit = $this->record($payer, $competition, $participant, $amount, false);
+        }
         DB::table('team_competition_payments')->insert([
-            'participant_id' => $participant->id, 'payer_id' => $payer->id, 'debit_id' => $debit->id,
+            'participant_id' => $participant->id, 'payer_id' => $payer->id, 'debit_id' => $debit?->id,
+            'source_kind' => $fromTeam ? 'team' : 'personal',
+            'source_team_id' => $fromTeam ? $team->id : null, 'team_debit_id' => $teamDebit?->id,
             'amount' => $amount, 'refund_percentage' => $percentage, 'status' => 'held',
             'created_at' => now(), 'updated_at' => now(),
         ]);
@@ -105,18 +122,9 @@ final class TeamCompetitionPayment
                 $this->fail('مهلت انصراف پایان یافته یا پرداخت تعیین تکلیف شده است.');
             }
             $amount = intdiv((int) $payment->amount * (int) $payment->refund_percentage, 100);
-            $payer = User::withTrashed()->lockForUpdate()->findOrFail($payment->payer_id);
-            $refund = null;
-            if ($amount > 0) {
-                if ((int) $payer->wallet > PHP_INT_MAX - $amount) {
-                    $this->fail('موجودی مقصد خارج از محدوده معتبر است.');
-                }
-                $payer->wallet = (int) $payer->wallet + $amount;
-                $payer->saveQuietly();
-                $refund = $this->record($payer, $competition, $participant, $amount, true);
-            }
+            [$refund, $teamRefund] = $this->refundOrigin($actor, $competition, $participant, $payment, $amount, 'withdraw');
             DB::table('team_competition_payments')->where('id', $payment->id)->update([
-                'refund_id' => $refund?->id, 'refunded_amount' => $amount, 'status' => 'withdrawn',
+                'refund_id' => $refund?->id, 'team_refund_id' => $teamRefund?->id, 'refunded_amount' => $amount, 'status' => 'withdrawn',
                 'settled_by' => $actor->id, 'updated_at' => now(),
             ]);
             $participant->forceFill(['status' => ParticipantStatus::CANCELED])->saveQuietly();
@@ -170,18 +178,9 @@ final class TeamCompetitionPayment
             $this->fail('وضعیت مالی ثبت‌نام ناسازگار است.');
         }
         $amount = (int) $payment->amount - (int) $payment->refunded_amount;
-        $payer = User::withTrashed()->lockForUpdate()->findOrFail($payment->payer_id);
-        $refund = null;
-        if ($amount > 0) {
-            if ((int) $payer->wallet > PHP_INT_MAX - $amount) {
-                $this->fail('موجودی مقصد خارج از محدوده معتبر است.');
-            }
-            $payer->wallet = (int) $payer->wallet + $amount;
-            $payer->saveQuietly();
-            $refund = $this->record($payer, $competition, $participant, $amount, true);
-        }
+        [$refund, $teamRefund] = $this->refundOrigin($actor, $competition, $participant, $payment, $amount, 'cancel');
         DB::table('team_competition_payments')->where('id', $payment->id)->update([
-            'cancellation_refund_id' => $refund?->id, 'cancellation_refunded_amount' => $amount,
+            'cancellation_refund_id' => $refund?->id, 'team_cancellation_refund_id' => $teamRefund?->id, 'cancellation_refunded_amount' => $amount,
             'canceled_by' => $actor->id, 'canceled_at' => now(), 'status' => 'canceled', 'updated_at' => now(),
         ]);
         return $amount;
@@ -230,9 +229,63 @@ final class TeamCompetitionPayment
             || ($payment->status === 'canceled' && (!$payment->canceled_at || !$payment->canceled_by))) {
             $this->fail('سابقه مالی ثبت‌نام ناسازگار است.');
         }
+        if ($payment->source_kind === 'team') {
+            if ((int) $payment->source_team_id !== (int) $participant->participant_id
+                || $payment->debit_id !== null || $payment->refund_id !== null || $payment->cancellation_refund_id !== null) {
+                $this->fail('مبدأ پرداخت تیمی ناسازگار است.');
+            }
+            $this->assertTeamEntry($participant, $payment, $payment->team_debit_id, $amount, 'debit', 'debit');
+            $this->assertTeamEntry($participant, $payment, $payment->team_refund_id, $returned, 'credit', 'withdraw');
+            $this->assertTeamEntry($participant, $payment, $payment->team_cancellation_refund_id, $canceled, 'credit', 'cancel');
+            return;
+        }
+        if ($payment->source_kind !== 'personal' || $payment->source_team_id !== null
+            || $payment->team_debit_id !== null || $payment->team_refund_id !== null || $payment->team_cancellation_refund_id !== null) {
+            $this->fail('مبدأ پرداخت شخصی ناسازگار است.');
+        }
         $this->assertTransaction($competition, $participant, $payment, $payment->debit_id, $amount, WalletTransaction::DEBIT);
         $this->assertTransaction($competition, $participant, $payment, $payment->refund_id, $returned, WalletTransaction::CREDIT);
         $this->assertTransaction($competition, $participant, $payment, $payment->cancellation_refund_id, $canceled, WalletTransaction::CREDIT);
+    }
+
+    private function refundOrigin(User $actor, Competition $competition, Participant $participant, object $payment,
+        int $amount, string $operation): array
+    {
+        if ($amount === 0) {
+            return [null, null];
+        }
+        if ($payment->source_kind === 'team') {
+            $team = Team::query()->lockForUpdate()->findOrFail($payment->source_team_id);
+            $reference = 'competition-entry:'.$participant->id;
+            return [null, app(TeamWalletLedger::class)->credit($team, $actor, $amount,
+                PaymentOrigin::team((int) $team->id), $reference, $reference.':'.$operation)];
+        }
+        $payer = User::withTrashed()->lockForUpdate()->findOrFail($payment->payer_id);
+        if ((int) $payer->wallet > PHP_INT_MAX - $amount) {
+            $this->fail('موجودی مقصد خارج از محدوده معتبر است.');
+        }
+        $payer->wallet = (int) $payer->wallet + $amount;
+        $payer->saveQuietly();
+        return [$this->record($payer, $competition, $participant, $amount, true), null];
+    }
+
+    private function assertTeamEntry(Participant $participant, object $payment, mixed $id, int $amount,
+        string $kind, string $operation): void
+    {
+        if ($amount === 0 && $id === null) {
+            return;
+        }
+        $entry = $id === null ? null : DB::table('team_wallet_entries')->where('id', $id)->lockForUpdate()->first();
+        $reference = 'competition-entry:'.$participant->id;
+        $delta = $kind === 'debit' ? -$amount : $amount;
+        if ($amount <= 0 || !$entry || (int) $entry->team_id !== (int) $payment->source_team_id
+            || $entry->source_kind !== 'team' || (int) $entry->source_team_id !== (int) $payment->source_team_id
+            || $entry->source_user_id !== null || $entry->kind !== $kind || (int) $entry->amount !== $amount
+            || (int) $entry->available_delta !== $delta || (int) $entry->reserved_delta !== 0
+            || $entry->reservation_id !== null || $entry->reference !== $reference || $entry->operation_key !== $reference.':'.$operation
+            || ($kind === 'debit' && (int) $entry->actor_id !== (int) $payment->payer_id)) {
+            $this->fail('تراکنش کیف پول تیم معتبر نیست.');
+        }
     }
 
     private function assertTransaction(Competition $competition, Participant $participant, object $payment,

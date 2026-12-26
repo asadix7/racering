@@ -20,7 +20,7 @@
                         ? old('slots.'.$priority.'.permissions', [])
                         : ($slot ? json_decode($slot->captain_permissions ?? '[]', true, 512, JSON_THROW_ON_ERROR) : \App\Enums\TeamCaptainPermission::defaults());
                     $selectedPermissions = is_array($selectedPermissions) ? $selectedPermissions : [];
-                    $labels = ['manage_membership' => 'مدیریت عضویت', 'publish_content' => 'انتشار محتوا', 'manage_content' => 'مدیریت محتوا', 'register_competition' => 'ثبت‌نام مسابقه', 'manage_match_results' => 'مدیریت نتایج مسابقات', 'request_withdrawal' => 'درخواست برداشت کیف پول تیم'];
+                    $labels = ['manage_membership' => 'مدیریت عضویت', 'publish_content' => 'انتشار محتوا', 'manage_content' => 'مدیریت محتوا', 'register_competition' => 'ثبت‌نام مسابقه', 'manage_match_results' => 'مدیریت نتایج مسابقات', 'spend_competition_wallet' => 'پرداخت ورودی از کیف پول تیم', 'request_withdrawal' => 'درخواست برداشت کیف پول تیم'];
                 @endphp
                 <fieldset class="ui-card">
                     <legend class="tw:px-2 tw:font-bold">کاپیتان {{ $priority }}</legend>

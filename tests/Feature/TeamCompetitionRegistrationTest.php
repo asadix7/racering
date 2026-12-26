@@ -140,6 +140,53 @@ class TeamCompetitionRegistrationTest extends TestCase
             ->whereIn('description', ['استرداد ورودی مسابقه تیمی', 'پرداخت ورودی مسابقه تیمی'])->count());
     }
 
+    public function test_team_funded_entry_requires_explicit_delegation_and_refunds_original_team(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $captain = User::findOrFail(Seeded::PLAYER_IDS[0]);
+        $team->members()->updateExistingPivot($captain->id, ['captain_priority' => 1,
+            'captain_permissions' => json_encode([TeamCaptainPermission::RegisterCompetition->value])]);
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
+        $wallet = $captain->wallet;
+        $ledger = app(\App\Services\Team\Finance\TeamWalletLedger::class);
+        $ledger->credit($team, $owner, 100000, \App\Services\Team\Finance\PaymentOrigin::personal((int) $owner->id), 'fixture', 'fixture');
+        $registration = app(TeamCompetitionRegistration::class);
+        $ids = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        config(['teams.competition_team_funding' => false]);
+        try {
+            $registration->registerTeamFunded($owner, $team, $competition, $ids, [], 20000, 50);
+            $this->fail('Unapproved team funding enabled.');
+        } catch (AuthorizationException) {
+            $this->assertSame(0, $competition->participants()->count());
+        }
+        config(['teams.competition_team_funding' => true]);
+        try {
+            $registration->registerTeamFunded($captain, $team, $competition, $ids, [], 20000, 50);
+            $this->fail('Registration permission spent team funds.');
+        } catch (AuthorizationException) {
+            $this->assertSame(0, $competition->participants()->count());
+        }
+        $team->members()->updateExistingPivot($captain->id, ['captain_permissions' => json_encode([
+            TeamCaptainPermission::RegisterCompetition->value, TeamCaptainPermission::SpendCompetitionWallet->value,
+        ])]);
+        $participant = $registration->registerTeamFunded($captain, $team, $competition, $ids, [], 20000, 50);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $participant->id,
+            'source_kind' => 'team', 'source_team_id' => $team->id, 'debit_id' => null, 'payer_id' => $captain->id]);
+        $this->assertDatabaseHas('team_wallets', ['team_id' => $team->id, 'available' => 80000]);
+        $payment = app(\App\Services\Competition\TeamCompetitionPayment::class);
+        $this->assertSame(10000, $payment->withdraw($captain, $participant));
+        $this->assertSame(10000, $payment->withdraw($captain, $participant));
+        $this->assertDatabaseHas('team_wallets', ['team_id' => $team->id, 'available' => 90000]);
+        $organizer = User::findOrFail($competition->user_id);
+        $cancel = app(\App\Services\Competition\TeamCompetitionCancellation::class);
+        $result = $cancel->cancel($organizer, $competition, 'لغو');
+        $this->assertSame(['participants' => 1, 'refunded' => 10000], $result);
+        $this->assertSame($result, $cancel->cancel($organizer, $competition, 'لغو'));
+        $this->assertDatabaseHas('team_wallets', ['team_id' => $team->id, 'available' => 100000]);
+        $this->assertEquals($wallet, $captain->fresh()->wallet);
+        $this->assertDatabaseCount('team_wallet_entries', 4);
+    }
+
     public function test_cancellation_refunds_remaining_amount_to_original_payer_once(): void
     {
         [$owner, $team, $competition] = $this->fixture();
