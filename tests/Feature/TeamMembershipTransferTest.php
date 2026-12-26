@@ -6,6 +6,7 @@ use App\Events\TeamDashboardUpdated;
 use Illuminate\Support\Facades\Event;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Team\Finance\TeamMembershipTariff;
 use App\Services\Team\TeamMembershipService;
 use App\Services\Team\TeamMembershipTransfer;
 use App\Services\Team\TeamRosterLocks;
@@ -175,6 +176,79 @@ class TeamMembershipTransferTest extends TestCase
             $this->fail('Roster lock bypassed.');
         } catch (ValidationException $exception) {
             Event::assertNotDispatched(TeamDashboardUpdated::class);
+        }
+    }
+
+    public function test_paid_transfer_debits_once_and_preserves_source_payment_history(): void
+    {
+        [$member, $source, $target] = $this->fixture();
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $tariffs = app(TeamMembershipTariff::class);
+        $sourceQuote = $tariffs->configure($source->owner, $source, 100000, 0);
+        $sourcePeriod = app(\App\Services\Team\Finance\TeamMembershipPeriod::class)
+            ->purchase($member, $source, $sourceQuote['revision_id'], 100000, 0, 'source-period');
+        $quote = $tariffs->configure($target->owner, $target, 200000, 0);
+        $service = app(TeamMembershipTransfer::class);
+        $id = $service->issuePaid($member, $source, $target, $quote['revision_id'], 200000);
+        try {
+            $service->confirm($member, $id, $this->code);
+            $this->fail('Paid challenge accepted as free.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(400000, (int) $member->fresh()->wallet);
+        }
+        $service->confirmPaid($member, $id, $this->code, $quote['revision_id'], 200000);
+        $this->assertSame(200000, (int) $member->fresh()->wallet);
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $target->id, 'user_id' => $member->id]);
+        $this->assertEquals($sourcePeriod, DB::table('team_membership_periods')->find($sourcePeriod->id));
+        $this->assertDatabaseHas('team_membership_periods', ['team_id' => $target->id, 'user_id' => $member->id, 'amount' => 200000, 'operation_key' => 'transfer-'.$id]);
+        $this->assertDatabaseHas('team_wallets', ['team_id' => $source->id, 'available' => 100000]);
+        $this->assertDatabaseHas('team_wallets', ['team_id' => $target->id, 'available' => 200000]);
+        try {
+            $service->confirmPaid($member, $id, $this->code, $quote['revision_id'], 200000);
+            $this->fail('Completed paid transfer replayed.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(200000, (int) $member->fresh()->wallet);
+            $this->assertDatabaseCount('team_membership_periods', 2);
+        }
+    }
+
+    public function test_paid_transfer_failure_preserves_membership_and_challenge(): void
+    {
+        [$member, $source, $target] = $this->fixture();
+        $member->wallet = 99999;
+        $member->saveQuietly();
+        $tariffs = app(TeamMembershipTariff::class);
+        $quote = $tariffs->configure($target->owner, $target, 100000, 0);
+        $service = app(TeamMembershipTransfer::class);
+        $id = $service->issuePaid($member, $source, $target, $quote['revision_id'], 100000);
+        try {
+            $service->confirmPaid($member, $id, $this->code, $quote['revision_id'], 100000);
+            $this->fail('Insufficient funds accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+            $this->assertDatabaseMissing('team_memberships', ['team_id' => $target->id, 'user_id' => $member->id]);
+            $this->assertDatabaseHas('team_membership_transfers', ['id' => $id, 'status' => 'pending']);
+            $this->assertDatabaseCount('team_membership_periods', 0);
+            $this->assertSame(99999, (int) $member->fresh()->wallet);
+        }
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $new = $tariffs->configure($target->owner, $target, 200000, $quote['revision_id']);
+        foreach ([
+            fn () => $service->confirmPaid($member, $id, $this->code, $quote['revision_id'], 100000),
+            fn () => $service->confirmPaid($member, $id, $this->code, $new['revision_id'], 200000),
+        ] as $invalid) {
+            try {
+                $invalid();
+                $this->fail('Changed tariff accepted with original OTP.');
+            } catch (ValidationException $exception) {
+                $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+                $this->assertDatabaseMissing('team_memberships', ['team_id' => $target->id, 'user_id' => $member->id]);
+                $this->assertSame(500000, (int) $member->fresh()->wallet);
+                $this->assertDatabaseCount('team_membership_periods', 0);
+            }
         }
     }
 
