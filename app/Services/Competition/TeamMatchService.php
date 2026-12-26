@@ -160,6 +160,8 @@ final class TeamMatchService
                 'status' => MatchStatus::FINISHED->value, 'end_at' => now(),
             ])->saveQuietly();
 
+            app(TeamSportingRanking::class)->record($competition, $match, $actor);
+
             if ($proposal && in_array($proposal->status, ['pending', 'disputed'], true)) {
                 DB::table('team_match_result_proposals')->where('id', $proposal->id)->update([
                     'status' => $proposalId !== null ? 'accepted' : 'resolved',

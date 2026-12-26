@@ -30,3 +30,6 @@ Package 2 #115 merged; package 3 in progress: [competition payments](trello-1-pa
 
 
 #117 merged. Package A begins with removal of environment-only gates on team finance and competition domain services and authorized match operations. Paid membership lifecycle scheduled. Production deployment, financial HTTP entrypoints, settlement, prizes, origin and gateway integration remain open; isolated automated tests unchanged.
+
+
+Package A #118/#119 merged. Package B: [sporting ratings and honors](trello-1-package-b-ranking.md); CI and operational acceptance pending.
