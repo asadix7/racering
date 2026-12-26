@@ -1,5 +1,6 @@
 import './app.css';
 import Alpine from 'alpinejs';
+import { mountUiKit } from './ui-kit.js';
 
 import { mountTeamLive } from './team-live.js';
 
@@ -19,5 +20,6 @@ registerTeamDirectory(Alpine);
 registerTeamProfile(Alpine);
 Alpine.start();
 mountUiInteractions();
+mountUiKit();
 const teamDashboard = document.querySelector('[data-team-live]');
 if (teamDashboard) mountTeamLive(teamDashboard);
