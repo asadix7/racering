@@ -183,6 +183,20 @@ try {
                 assert.ok(await page.locator('#'+id+' canvas').evaluate(el => el.width > 0 && el.height > 0));
                 assert.equal(await page.locator('#'+id+' tbody tr').count(),3);
             }
+            await page.locator('#gallery-search').fill('wallet');
+            assert.equal(await page.locator('[data-gallery-entry]:visible').count(),1);
+            await page.locator('[data-gallery-entry]:visible').click();
+            assert.ok(page.url().endsWith('#kit'));
+            await page.locator('#gallery-search').fill('not-a-component');
+            assert.equal(await page.locator('[data-gallery-entry]:visible').count(),0);
+            await page.locator('#gallery-search').fill('');
+            assert.ok(await page.locator('[data-gallery-entry]:visible').count()>40);
+            const usage = page.locator('#buttons .gallery-usage');
+            await usage.locator('summary').click();
+            assert.ok((await usage.locator('code').first().textContent()).includes('<x-modern.ui.button'));
+            assert.equal(await usage.locator('code').first().locator('*').count(),0);
+            await usage.locator('summary').click();
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
             assert.deepEqual(errors, []);
             assert.deepEqual(failedAssets, [], 'Gallery asset load failed: ' + theme + ' ' + width);
             await page.screenshot({path:resolve(gallery,theme+'-'+width+'.png'),fullPage:true});
