@@ -54,7 +54,10 @@ class TeamIdentityMigrationTest extends TestCase
         $gateway = require database_path('migrations/2026_12_26_000006_create_team_competition_gateway_intents.php');
         $revenue = require database_path('migrations/2026_12_26_000007_add_team_competition_revenue_distribution.php');
 
+        $sporting = require database_path('migrations/2026_12_26_000008_create_team_sporting_history.php');
+
         try {
+            $sporting->down();
             $revenue->down();
             $gateway->down();
             $awardRefund->down();
@@ -111,6 +114,7 @@ class TeamIdentityMigrationTest extends TestCase
             $awardRefund->up();
             $gateway->up();
             $revenue->up();
+            $sporting->up();
             $this->assertTrue(Schema::hasTable('team_membership_periods'));
             $this->assertTrue(Schema::hasTable('team_wallet_entries'));
             $this->assertTrue(Schema::hasTable('team_posts'));
@@ -185,6 +189,9 @@ class TeamIdentityMigrationTest extends TestCase
             }
             if (!Schema::hasColumn('team_competition_settlements', 'platform_bps')) {
                 $revenue->up();
+            }
+            if (!Schema::hasTable('team_sporting_results')) {
+                $sporting->up();
             }
             foreach (['team_membership_requests', 'team_creation_offers'] as $table) {
                 if (!Schema::hasIndex($table, 'team_expiry_scan_index')) {

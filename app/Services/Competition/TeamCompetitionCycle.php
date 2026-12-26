@@ -273,6 +273,7 @@ final class TeamCompetitionCycle
     private function finish(Competition $competition): array
     {
         $competition->forceFill(['status' => CompetitionStatus::FINISHED, 'end_at' => now()])->saveQuietly();
+        app(TeamSportingHonors::class)->record($competition);
         // Sporting completion does not authorize distribution of retained fees.
         // Keep paid commitments intact until the financial settlement workflow exists.
         if ((string) $competition->entry_price === '0' && $competition->totalPrizesAmount() == 0) {

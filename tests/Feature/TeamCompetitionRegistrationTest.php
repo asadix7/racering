@@ -330,6 +330,12 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertSame($host->id, $result->winner);
         $this->assertNotNull($result->end_at);
         $this->assertDatabaseCount('team_match_appearances', 2);
+        $this->assertDatabaseCount('team_sporting_results', 1);
+        $this->assertDatabaseCount('team_sporting_ratings', 6);
+        $this->assertDatabaseCount('team_sporting_rating_events', 6);
+        $this->assertDatabaseHas('team_sporting_ratings', ['subject_kind' => 'team', 'subject_id' => $team->id, 'played' => 1, 'wins' => 1]);
+        $this->assertDatabaseHas('team_sporting_ratings', ['subject_kind' => 'player', 'subject_id' => $ids[0], 'played' => 1, 'wins' => 1]);
+        $this->assertDatabaseHas('team_sporting_ratings', ['subject_kind' => 'player', 'subject_id' => $ids[2], 'played' => 1, 'losses' => 1]);
         $this->assertSame($ranks, User::whereIn('id', $ids)->pluck('rank', 'id')->all());
         $this->assertEqualsCanonicalizing(array_merge($ids, [$owner->id, $otherOwner->id]),
             app(\App\Services\Competition\TeamMatchNotifications::class)->recipients($competition, $result));
@@ -447,6 +453,12 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertSame($ranks, User::query()->pluck('rank', 'id')->all());
         $this->assertDatabaseCount('wallet_transactions', $transactions);
         $this->assertDatabaseCount('medals', $medals);
+        $this->assertDatabaseCount('team_sporting_honors', 6);
+        $this->assertDatabaseHas('team_sporting_honors', ['subject_kind' => 'team', 'subject_id' => $team->id, 'medal' => 'gold']);
+        $this->assertDatabaseHas('team_sporting_honors', ['subject_kind' => 'player', 'subject_id' => $a[0], 'team_id' => $team->id, 'medal' => 'gold']);
+        $this->assertDatabaseHas('team_sporting_honors', ['subject_kind' => 'player', 'subject_id' => $b[0], 'team_id' => $other->id, 'medal' => 'silver']);
+        DB::transaction(fn () => app(\App\Services\Competition\TeamSportingHonors::class)->record($competition->fresh()));
+        $this->assertDatabaseCount('team_sporting_honors', 6);
         // Historical allocation preview only. No prize money was funded or posted.
         $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
             ['name' => 'First', 'amount' => 100000], ['name' => 'Second', 'amount' => 50000],
