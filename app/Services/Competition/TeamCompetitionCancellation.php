@@ -65,11 +65,12 @@ final class TeamCompetitionCancellation
                     || (int) $row->refunded_amount + (int) $row->cancellation_refunded_amount !== (int) $row->amount)) {
                     $this->fail('تسویه لغو ناقص است.');
                 }
+                app(TeamCompetitionAwardFunding::class)->refundCancellation($actor, $competition);
                 return ['participants' => $competition->participants()->count(), 'refunded' => $total];
             }
             if (!$competition->isVisible() || (int) $competition->status !== CompetitionStatus::SIGNING_UP
                 || $competition->end_at || !$competition->start_at || now()->gte($competition->start_at)
-                || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
+                || $competition->orders()->exists()
                 || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
                 $this->fail('لغو در این وضعیت نیازمند تسویه تکمیلی است.');
             }
@@ -99,6 +100,7 @@ final class TeamCompetitionCancellation
                 'reason' => $reason, 'created_at' => now(),
             ]);
             $competition->forceFill(['status' => CompetitionStatus::CANCELED, 'end_at' => now()])->saveQuietly();
+            app(TeamCompetitionAwardFunding::class)->refundCancellation($actor, $competition);
             $total = 0;
             foreach ($participants as $participant) {
                 $team = Team::query()->lockForUpdate()->findOrFail($participant->participant_id);

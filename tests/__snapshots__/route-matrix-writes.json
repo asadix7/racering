@@ -485,6 +485,34 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fremove q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "POST /dashboard/teams/finance/competition/{competitionId}/{operation}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fcompetition%2F3%2Fregister q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/finance/dissolve/{publicId}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fdissolve%2F01ARZ3NDEKTSV4RRFFQ69G5FAV q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/finance/gateway/complete/{intentId}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fgateway%2Fcomplete%2F{uuid} q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/finance/gateway/pay/{intentId}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fgateway%2Fpay%2F{uuid} q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/finance/gateway/quote/{competitionId}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fgateway%2Fquote%2F3 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/finance/membership/{publicId}/{operation}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fmembership%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Fjoin q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /dashboard/teams/finance/withdrawal/{publicId}/{operation}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fwithdrawal%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Frequest q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /dashboard/teams/match-operations/{kind}/{id}": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fmatch-operations%2Felimination%2F{uuid} q=0",
             "guest_without_csrf_token": "blocked (419)"

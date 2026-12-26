@@ -149,7 +149,7 @@ final class TeamMembershipPeriod
         return DB::transaction(function () use ($actor, $team, $periodId, $amount, $reason): object {
             $this->settings->lockGameAndSettings($team->game()->firstOrFail());
             $preview = DB::table('team_membership_periods')->where('team_id', $team->id)->find($periodId);
-            if (!$preview) {
+            if (!is_object($preview)) {
                 $this->fail('دوره عضویت یافت نشد.');
             }
             $users = User::withTrashed()->whereIn('id', [$actor->id, $preview->user_id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
@@ -161,7 +161,7 @@ final class TeamMembershipPeriod
                 throw new AuthorizationException();
             }
             $period = DB::table('team_membership_periods')->where('team_id', $team->id)->lockForUpdate()->find($periodId);
-            if (!$payer || !$period || (int) $period->user_id !== (int) $payer->id || $amount > (int) $period->amount) {
+            if (!$payer || !is_object($period) || (int) $period->user_id !== (int) $payer->id || $amount > (int) $period->amount) {
                 $this->fail('استرداد دوره معتبر نیست.');
             }
             $this->assertRecorded($payer, $team, $period);

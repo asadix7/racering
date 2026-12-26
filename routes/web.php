@@ -94,6 +94,23 @@ Route::post('/dashboard/teams/membership/creation-resolve', [\App\Http\Controlle
 // Team match operations are protected by authentication and domain authorization.
 Route::get('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controllers\Dashboard\TeamMatchController::class, 'show'])->middleware('auth')->name('dashboard.teams.match-operations.show');
 Route::post('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controllers\Dashboard\TeamMatchController::class, 'update'])->middleware('auth')->name('dashboard.teams.match-operations.update');
+// Financial domain operations: authenticated web session, CSRF and per-operation authorization.
+Route::middleware(['auth', 'throttle:30,1'])->prefix('/dashboard/teams/finance')->name('dashboard.teams.finance.')->group(function () {
+    Route::get('/wallet/{publicId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'wallet'])->name('wallet');
+    Route::post('/membership/{publicId}/{operation}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'membership'])
+        ->whereIn('operation', ['tariff', 'join', 'renew', 'approve', 'accept', 'refund'])->name('membership');
+    Route::post('/withdrawal/{publicId}/{operation}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'withdrawal'])
+        ->whereIn('operation', ['request', 'approve', 'reject', 'settle'])->name('withdrawal');
+    Route::post('/competition/{competitionId}/{operation}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'competition'])
+        ->whereNumber('competitionId')->whereIn('operation', ['register', 'withdraw', 'fund-awards', 'award', 'cancel', 'settle', 'settle-revenue'])->name('competition');
+    Route::post('/gateway/quote/{competitionId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayQuote'])
+        ->whereNumber('competitionId')->name('gateway.quote');
+    Route::post('/gateway/pay/{intentId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayPay'])
+        ->whereUuid('intentId')->name('gateway.pay');
+    Route::post('/gateway/complete/{intentId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'gatewayComplete'])
+        ->whereUuid('intentId')->name('gateway.complete');
+    Route::post('/dissolve/{publicId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'dissolve'])->name('dissolve');
+});
 Route::get('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'index'])->middleware('auth')->name('dashboard.teams.captains.index');
 Route::post('/dashboard/teams/captains', [\App\Http\Controllers\Dashboard\TeamCaptainController::class, 'update'])->middleware('auth')->name('dashboard.teams.captains.update');
 Route::get('/dashboard/teams/transfer', [\App\Http\Controllers\Dashboard\TeamTransferController::class, 'index'])->middleware('auth')->name('dashboard.teams.transfer.index');

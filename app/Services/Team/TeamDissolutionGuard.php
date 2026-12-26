@@ -43,11 +43,39 @@ class TeamDissolutionGuard
                 $this->fail('Competition history is inconsistent.');
             }
             $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
-            if ($payment && ($payment->status !== 'canceled'
+            $settled = false;
+            if ($payment && in_array($payment->status, ['settled', 'revenue_settled'], true)) {
+                $settlement = DB::table('team_competition_settlements')->where('competition_id', $competition->id)->lockForUpdate()->first();
+                if (!$settlement || !$settlement->completed_at || !in_array($settlement->policy, ['return_to_origin', 'organizer_revenue'], true)) {
+                    $this->fail('Competition settlement is incomplete.');
+                }
+                app(\App\Services\Competition\TeamCompetitionPayment::class)->assertSettled(
+                    \App\Models\Competition\Competition::findOrFail($competition->id), \App\Models\Participant::findOrFail($participant->id));
+                if ($settlement->policy === 'organizer_revenue') {
+                    app(\App\Services\Competition\TeamCompetitionSettlement::class)->assertRevenue(
+                        \App\Models\Competition\Competition::findOrFail($competition->id), $settlement);
+                }
+                $settled = true;
+            }
+            if ($payment && !$settled && ($payment->status !== 'canceled'
                 || (int) $payment->refunded_amount + (int) $payment->cancellation_refunded_amount !== (int) $payment->amount)) {
                 $this->fail('Competition funds are not settled.');
             }
+            $awardFund = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
+            $awardCleared = false;
+            if ($awardFund && $awardFund->status === 'distributed') {
+                $distribution = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
+                if (!$distribution || (int) $distribution->amount !== (int) $awardFund->amount) {
+                    $this->fail('Award history is inconsistent.');
+                }
+                app(\App\Services\Competition\TeamCompetitionAwardFunding::class)->assertFunded(
+                    \App\Models\Competition\Competition::findOrFail($competition->id), 'distributed');
+                $awardCleared = true;
+            }
             if ((int) $participant->status === ParticipantStatus::CANCELED) {
+                if ($awardFund && !in_array($awardFund->status, ['distributed', 'refunded'], true)) {
+                    $this->fail('Award obligations remain open.');
+                }
                 if ((string) $competition->entry_price !== '0' && !$payment) {
                     $this->fail('Paid competition history is missing.');
                 }
@@ -56,8 +84,8 @@ class TeamDissolutionGuard
             // Prize-bearing competitions require authoritative award settlement,
             // not merely a finished sporting status.
             if ((int) $competition->status !== CompetitionStatus::FINISHED || !$competition->end_at
-                || (string) $competition->entry_price !== '0'
-                || \App\Models\Competition\Competition::findOrFail($competition->id)->totalPrizesAmount() > 0) {
+                || ((string) $competition->entry_price !== '0' && !$settled)
+                || (\App\Models\Competition\Competition::findOrFail($competition->id)->totalPrizesAmount() > 0 && !$awardCleared)) {
                 $this->fail('Competition obligations are not settled.');
             }
         }

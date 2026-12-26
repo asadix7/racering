@@ -10,6 +10,7 @@ enum TeamCaptainPermission: string
     case RegisterCompetition = 'register_competition';
     case ManageMatchResults = 'manage_match_results';
 
+    case SpendCompetitionWallet = 'spend_competition_wallet';
     case RequestWithdrawal = 'request_withdrawal';
 
     /** Financial delegation is never enabled by default. */

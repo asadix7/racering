@@ -35,8 +35,15 @@ final class TeamCompetitionRegistration
         return $this->enroll($actor, $team, $competition, $starters, $reserves, [$quotedAmount, $quotedRefundPercentage]);
     }
 
+    /** Separate explicit funding choice; ordinary registration permission cannot spend team funds. */
+    public function registerTeamFunded(User $actor, Team $team, Competition $competition, array $starters,
+        array $reserves, int $quotedAmount, int $quotedRefundPercentage): Participant
+    {
+        return $this->enroll($actor, $team, $competition, $starters, $reserves, [$quotedAmount, $quotedRefundPercentage], true);
+    }
+
     private function enroll(User $actor, Team $team, Competition $competition, array $starters,
-        array $reserves, ?array $quote): Participant
+        array $reserves, ?array $quote, bool $fromTeam = false): Participant
     {
         if (!$actor->exists || !$team->exists || !$competition->exists) {
             throw new AuthorizationException();
@@ -51,7 +58,7 @@ final class TeamCompetitionRegistration
         $starters = array_map('intval', $validated['starters']);
         $reserves = array_map('intval', $validated['reserves']);
 
-        return DB::transaction(function () use ($actor, $team, $competition, $starters, $reserves, $quote): Participant {
+        return DB::transaction(function () use ($actor, $team, $competition, $starters, $reserves, $quote, $fromTeam): Participant {
             // Game -> actor -> team -> competition, consistent with team membership writes.
             $game = app(TeamCompetitionObligations::class)->lockGame(Game::findOrFail($team->game_id));
             // Lock all roster users in stable order before the team, also used by roster edits.
@@ -93,10 +100,11 @@ final class TeamCompetitionRegistration
                     : ((int) $amount < 1 || $quote !== [(int) $amount, (int) $competition->team_refund_percentage]))
                 || (int) $competition->team_refund_percentage > 100
                 || $competition->retryChances() || $competition->restrictions()->exists()
-                || $competition->bans()->exists() || $competition->totalPrizesAmount() > 0) {
+                || $competition->bans()->exists()) {
                 $this->fail('مبلغ یا قانون استرداد تغییر کرده یا مسابقه دارای شرایط پشتیبانی‌نشده است.');
             }
 
+            app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
             $participants = $competition->participants();
             if ((clone $participants)->where('participant_type', '!=', $team->getMorphClass())->exists()) {
                 $this->fail('مسابقه دارای شرکت‌کننده انفرادی است.');
@@ -118,7 +126,7 @@ final class TeamCompetitionRegistration
                 'quota' => 1,
             ]);
             if ($quote !== null) {
-                app(TeamCompetitionPayment::class)->charge($actor, $competition, $participant, $quote[0], $quote[1]);
+                app(TeamCompetitionPayment::class)->charge($actor, $competition, $participant, $quote[0], $quote[1], $fromTeam);
             }
             app(TeamCompetitionRoster::class)->replace($actor, $team, $competition, $participant, $starters, $reserves, 0);
 

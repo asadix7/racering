@@ -6,6 +6,11 @@ return [
     'withdrawal_max' => env('TEAM_WITHDRAWAL_MAX') === null ? null : (int) env('TEAM_WITHDRAWAL_MAX'),
     'withdrawal_daily_limit' => env('TEAM_WITHDRAWAL_DAILY_LIMIT') === null ? null : (int) env('TEAM_WITHDRAWAL_DAILY_LIMIT'),
 
+    // Business-policy opt-in, independent of application environment.
+    // Basis points (100 = 1%); absent or invalid policy blocks revenue distribution.
+    'competition_revenue_platform_bps' => filter_var(env('TEAM_COMPETITION_REVENUE_PLATFORM_BPS'), FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE),
+    'competition_full_return_settlement' => env('TEAM_COMPETITION_FULL_RETURN_SETTLEMENT', false),
+    'competition_team_funding' => env('TEAM_COMPETITION_TEAM_FUNDING', false),
     'public_enabled' => env('TEAM_PUBLIC_ENABLED', false),
     'dashboard_enabled' => env('TEAM_DASHBOARD_ENABLED', false),
     // Dedicated approved provider template with a transfer warning and code variable.
