@@ -6,7 +6,42 @@
                 <x-modern.ui.button variant="secondary" :href="route('admin.ui-kit', ['theme' => $theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
             @endif
         </x-modern.layouts.page-header>
-        <x-modern.navigation.section-links :items="[['id'=>'buttons','label'=>'عملیات'],['id'=>'forms','label'=>'فرم‌ها'],['id'=>'records','label'=>'اطلاعات'],['id'=>'kit','label'=>'کیت رابط کاربری'],['id'=>'interactions','label'=>'تعاملات'],['id'=>'data-components','label'=>'فرم و داده']]" />
+        @php
+            $galleryGroups = \App\Support\UiKitCatalog::groups();
+            $gallerySnippets = \App\Support\UiKitCatalog::snippets();
+        @endphp
+        <div class="gallery-showcase" x-data="{ query: '', matches(text) { return text.toLocaleLowerCase().includes(this.query.trim().toLocaleLowerCase()); }, get count() { return Array.from(this.$refs.catalog.querySelectorAll('[data-gallery-entry]')).filter(el => this.matches(el.dataset.galleryEntry)).length; } }">
+            <aside class="gallery-sidebar">
+                <div class="gallery-brand"><span class="gallery-brand-mark">A</span><div><strong>Atorit Glass</strong><small>Design System · v1.0</small></div></div>
+                <label for="gallery-search" class="ui-field-label">جستجوی کامپوننت</label>
+                <input id="gallery-search" class="ui-control" type="search" x-model="query" placeholder="مودال، wallet، فرم…" autocomplete="off">
+                <nav aria-label="دسته‌بندی کامپوننت‌ها" x-ref="catalog">
+                    @foreach ($galleryGroups as [$groupId,$groupLabel,$icon,$components])
+                        <div class="gallery-nav-group">
+                            <a class="gallery-nav-title" href="#{{ $groupId }}"><x-modern.ui.icon :name="$icon" />{{ $groupLabel }}</a>
+                            @foreach ($components as $component)
+                                <a class="gallery-nav-entry" href="#{{ $groupId }}" data-gallery-entry="{{ $groupLabel.' '.$component }}" x-show="matches($el.dataset.galleryEntry)"><bdi>{{ $component }}</bdi></a>
+                            @endforeach
+                        </div>
+                    @endforeach
+                </nav>
+                <p class="ui-muted" role="status" x-show="count === 0" x-cloak>کامپوننتی پیدا نشد.</p>
+            </aside>
+            <div class="gallery-content">
+                <section id="foundation" class="gallery-foundation">
+                    <div class="gallery-intro">
+                        <span class="gallery-eyebrow">ATORIT / DESIGN SYSTEM</span>
+                        <h2>ظرافت در هر تعامل</h2>
+                        <p>زبان بصری مشترک آتوریت، با اجزای شیشه‌ای، رنگ‌های برند و نمونه‌های واقعی Blade. همه داده‌های این صفحه آزمایشی‌اند.</p>
+                    </div>
+                    <div class="gallery-token-grid">
+                        @foreach (['canvas'=>'زمینه','surface'=>'سطح','primary'=>'رنگ اصلی','text'=>'متن','muted'=>'متن ثانویه','border'=>'حاشیه'] as $token=>$label)
+                            <div class="gallery-token"><span style="background:var(--ui-{{ $token }})"></span><strong>{{ $label }}</strong><bdi>--ui-{{ $token }}</bdi></div>
+                        @endforeach
+                    </div>
+                    <div class="gallery-type"><span class="gallery-eyebrow">TYPOGRAPHY / YEKAN BAKH</span><h2>عنوان نمونه آتوریت</h2><p>متن فارسی خوانا، فاصله‌گذاری منظم و اعداد قابل تشخیص.</p><div class="gallery-metrics"><span>۱۲px · کنترل</span><span>۲۲px · کارت</span><span>۴۴px · لمس</span><span>۱۸۰ms · حرکت</span></div></div>
+                    @include('modern.gallery.usage', ['groupId'=>'foundation'])
+                </section>
         <x-modern.ui.card id="buttons" class="tw:mb-4">
             <x-modern.ui.section-heading title="عملیات و وضعیت‌ها" />
             <div class="tw:flex tw:flex-wrap tw:gap-2">
@@ -19,6 +54,7 @@
                 <x-modern.ui.badge tone="warning">در انتظار</x-modern.ui.badge>
                 <x-modern.ui.badge tone="error">خطا</x-modern.ui.badge>
             </div>
+            @include('modern.gallery.usage', ['groupId'=>'buttons'])
         </x-modern.ui.card>
         <div class="tw:grid tw:gap-4 tw:lg:grid-cols-2">
             <x-modern.ui.card id="forms">
@@ -36,7 +72,8 @@
                         <x-modern.ui.button type="submit" variant="secondary" name="accept" value="0">رد</x-modern.ui.button>
                     </div>
                 </form>
-            </x-modern.ui.card>
+                @include('modern.gallery.usage', ['groupId'=>'forms'])
+        </x-modern.ui.card>
             <x-modern.ui.card id="records">
                 <x-modern.ui.section-heading title="نمایش اطلاعات" />
                 <x-modern.ui.identity :name="str_repeat('LongMixedName', 15)" description="نمونه فارسی و English" />
@@ -51,7 +88,8 @@
                 <x-modern.feedback.confirm-panel title="تأیید عملیات حساس" description="نمونه؛ هیچ تغییری در داده واقعی ایجاد نمی‌شود." />
                 <x-modern.feedback.empty-state title="موردی وجود ندارد." description="نمونه وضعیت خالی." />
                 <x-modern.navigation.pagination :paginator="$paginator" label="صفحه‌بندی نمونه" />
-            </x-modern.ui.card>
+                @include('modern.gallery.usage', ['groupId'=>'records'])
+        </x-modern.ui.card>
         </div>
         <x-modern.ui.card id="kit" class="tw:mt-4">
             <x-modern.ui.section-heading title="Atorit UI Kit — نمونه‌های مشترک" />
@@ -87,6 +125,7 @@
             <x-modern.feedback.dialog id="gallery-wallet" title="جزئیات نمونه" presentation="drawer">
                 <p>اطلاعات تراکنش ساختگی</p>
             </x-modern.feedback.dialog>
+            @include('modern.gallery.usage', ['groupId'=>'kit'])
         </x-modern.ui.card>
         <x-modern.ui.card id="interactions" class="tw:mt-4">
             <x-modern.ui.section-heading title="تعاملات و ناوبری — C.1.2" />
@@ -120,6 +159,7 @@
                     <x-modern.feedback.disclosure title="اطلاعات بیشتر">محتوای بازشونده بدون وابستگی جاوااسکریپت.</x-modern.feedback.disclosure>
                 </div>
             </div>
+            @include('modern.gallery.usage', ['groupId'=>'interactions'])
         </x-modern.ui.card>
         <x-modern.ui.card id="data-components" class="tw:mt-4">
             <x-modern.ui.section-heading title="فرم‌ها و نمایش داده — C.1.3" />
@@ -151,6 +191,9 @@
                 <x-slot:head><tr><th scope="col">شرح</th><th scope="col">مبلغ</th><th scope="col">وضعیت</th></tr></x-slot:head>
                 <tr><th scope="row">عضویت نمونه</th><td><bdi>۲۵۰٬۰۰۰</bdi></td><td><x-modern.ui.badge tone="success">موفق</x-modern.ui.badge></td></tr>
             </x-modern.ui.data-table>
+            @include('modern.gallery.usage', ['groupId'=>'data-components'])
         </x-modern.ui.card>
+            </div>
+        </div>
     </x-modern.layouts.page>
 </x-modern.layout>
