@@ -1,6 +1,6 @@
 # Team development — current checkpoint
 
-Verified baseline: main 944ccb5a29df07e657a929253b125ab4af6dd69d (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
+Verified baseline: main ddd0aa45ca2f4e29b37eb17ace9d8898d94bbac2 (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
 
 | Slice | Status / evidence |
 | --- | --- |
@@ -24,3 +24,6 @@ Package 1 backend #113/#114 merged; activation pending. Package 2: see [withdraw
 
 
 Package 2 #115 merged; package 3 in progress: [competition payments](trello-1-package-03-competition-payments.md). Activation remains pending.
+
+
+#116 merged (paid sporting progression). Packages 3–4 integrated work begins with [settlement clearance](trello-1-package-04-settlement-dissolution.md); remaining financial distribution and production activation are open.

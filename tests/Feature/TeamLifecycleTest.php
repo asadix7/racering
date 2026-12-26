@@ -62,12 +62,15 @@ class TeamLifecycleTest extends TestCase
         $membership->resolve($candidate, $id, true);
     }
 
-    public function test_dissolution_fails_closed_without_authoritative_clearance(): void
+    public function test_dissolution_fails_closed_with_unsettled_wallet(): void
     {
         [$owner, $member, $admin, $team] = $this->fixture();
+        app(\App\Services\Team\Finance\TeamWalletLedger::class)->credit(
+            $team, $owner, 100000, \App\Services\Team\Finance\PaymentOrigin::personal((int) $owner->id), 'fixture', 'fixture'
+        );
         try {
             app(TeamLifecycle::class)->dissolve($owner, $team, 'Close');
-            $this->fail('Missing clearance bypassed.');
+            $this->fail('Unsettled wallet bypassed.');
         } catch (ValidationException $exception) {
             $this->assertSame('active', $team->fresh()->lifecycle_status);
             $this->assertDatabaseCount('team_lifecycle_revisions', 0);
@@ -91,7 +94,6 @@ class TeamLifecycleTest extends TestCase
     public function test_cleared_dissolution_preserves_identity_and_history(): void
     {
         [$owner, $member, $admin, $team] = $this->fixture();
-        $this->mock(TeamDissolutionGuard::class, fn ($mock) => $mock->shouldReceive('assertClear')->once());
         $service = app(TeamLifecycle::class);
         $service->dissolve($owner, $team, 'Close');
         $this->assertDatabaseHas('teams', ['id' => $team->id, 'lifecycle_status' => 'dissolved', 'owner_id' => $owner->id]);
