@@ -108,7 +108,13 @@ try {
             }));
             assert.ok(geometry.scroll <= geometry.width + 1, JSON.stringify({theme,width,geometry}));
             if (width === 320) assert.ok(geometry.table > geometry.tableBox);
-            assert.equal(geometry.surface, theme==='dark'?'rgb(30, 41, 59)':'rgb(255, 255, 255)');
+            assert.ok(await page.locator('body').evaluate(el => el.classList.contains('modern-glass')));
+            assert.equal(geometry.surface, theme==='dark'?'rgba(31, 33, 39, 0.88)':'rgba(255, 255, 255, 0.82)');
+            assert.equal(await page.locator('.ui-card').first().evaluate(el => getComputedStyle(el).borderRadius), '22px');
+            assert.equal(await page.locator('.ui-button[data-variant="primary"]').first().evaluate(el => getComputedStyle(el).backgroundColor), theme==='dark'?'rgb(255, 102, 136)':'rgb(206, 0, 53)');
+            await page.emulateMedia({ reducedMotion: 'reduce' });
+            assert.equal(await page.locator('.ui-button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+            await page.emulateMedia({ reducedMotion: 'no-preference' });
             await page.locator('#kit [data-icon-rendered="true"] svg').first().waitFor();
             const opener = page.getByRole('button',{name:'عضویت نمونه',exact:true});
             await opener.click();

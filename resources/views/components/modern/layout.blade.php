@@ -24,7 +24,7 @@
     @endif
     {{ $modernVite(['src/app.js'], 'build-modern') }}
 </head>
-<body class="modern-shell tw:m-0 tw:min-h-screen{{ $appearance === 'public' ? ' modern-public' : '' }}" data-theme="{{ $theme === 'dark' ? 'dark' : 'light' }}">
+<body class="modern-shell tw:m-0 tw:min-h-screen{{ $appearance === 'public' ? ' modern-public' : '' }}{{ $appearance === 'glass' ? ' modern-glass' : '' }}" data-theme="{{ $theme === 'dark' ? 'dark' : 'light' }}">
     @if ($appearance === 'public')
         <script>(function(){try{document.body.dataset.theme=localStorage.getItem('site_theme')==='light'?'light':'dark';}catch(e){/* Retain server theme. */}}());</script>
     @endif
