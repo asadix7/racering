@@ -9917,6 +9917,481 @@
                 }
             }
         },
+        "team_sporting_honors": {
+            "columns": {
+                "competition_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "medal": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(8)"
+                },
+                "placement": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "int unsigned"
+                },
+                "subject_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "subject_kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(8)"
+                },
+                "team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_sporting_honors_competition_id_foreign": [
+                    {
+                        "column": "competition_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "competitions.id"
+                    }
+                ],
+                "team_sporting_honors_team_id_foreign": [
+                    {
+                        "column": "team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_sporting_honors_team_id_foreign": {
+                    "columns": [
+                        "team_id"
+                    ],
+                    "unique": false
+                },
+                "tsh_comp_subject_unique": {
+                    "columns": [
+                        "competition_id",
+                        "subject_kind",
+                        "subject_id"
+                    ],
+                    "unique": true
+                },
+                "tsh_subject_index": {
+                    "columns": [
+                        "subject_kind",
+                        "subject_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
+        "team_sporting_rating_events": {
+            "columns": {
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "points": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "tinyint unsigned"
+                },
+                "rating_after": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "decimal(14,4)"
+                },
+                "rating_before": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "decimal(14,4)"
+                },
+                "rating_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "result_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_sporting_rating_events_rating_id_foreign": [
+                    {
+                        "column": "rating_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_sporting_ratings.id"
+                    }
+                ],
+                "team_sporting_rating_events_result_id_foreign": [
+                    {
+                        "column": "result_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "team_sporting_results.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_sporting_rating_events_rating_id_foreign": {
+                    "columns": [
+                        "rating_id"
+                    ],
+                    "unique": false
+                },
+                "tsre_result_rating_unique": {
+                    "columns": [
+                        "result_id",
+                        "rating_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
+        "team_sporting_ratings": {
+            "columns": {
+                "draws": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "int unsigned"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "losses": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "int unsigned"
+                },
+                "played": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "int unsigned"
+                },
+                "rating": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "decimal(14,4)"
+                },
+                "subject_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "subject_kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(8)"
+                },
+                "wins": {
+                    "collation": null,
+                    "default": "0",
+                    "extra": "",
+                    "nullable": false,
+                    "type": "int unsigned"
+                }
+            },
+            "foreign_keys": {
+                "team_sporting_ratings_game_id_foreign": [
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "games.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "tsrating_ladder_index": {
+                    "columns": [
+                        "game_id",
+                        "subject_kind",
+                        "rating"
+                    ],
+                    "unique": false
+                },
+                "tsrating_subject_unique": {
+                    "columns": [
+                        "game_id",
+                        "subject_kind",
+                        "subject_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
+        "team_sporting_results": {
+            "columns": {
+                "actor_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "competition_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "game_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "guest_players": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "guest_score": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "smallint unsigned"
+                },
+                "guest_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "host_players": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "json"
+                },
+                "host_score": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "smallint unsigned"
+                },
+                "host_team_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "match_id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(36)"
+                },
+                "match_kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(16)"
+                }
+            },
+            "foreign_keys": {
+                "team_sporting_results_actor_id_foreign": [
+                    {
+                        "column": "actor_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "users.id"
+                    }
+                ],
+                "team_sporting_results_competition_id_foreign": [
+                    {
+                        "column": "competition_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "competitions.id"
+                    }
+                ],
+                "team_sporting_results_game_id_foreign": [
+                    {
+                        "column": "game_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "games.id"
+                    }
+                ],
+                "team_sporting_results_guest_team_id_foreign": [
+                    {
+                        "column": "guest_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ],
+                "team_sporting_results_host_team_id_foreign": [
+                    {
+                        "column": "host_team_id",
+                        "on_delete": "RESTRICT",
+                        "on_update": "NO ACTION",
+                        "references": "teams.id"
+                    }
+                ]
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "team_sporting_results_actor_id_foreign": {
+                    "columns": [
+                        "actor_id"
+                    ],
+                    "unique": false
+                },
+                "team_sporting_results_competition_id_foreign": {
+                    "columns": [
+                        "competition_id"
+                    ],
+                    "unique": false
+                },
+                "team_sporting_results_game_id_foreign": {
+                    "columns": [
+                        "game_id"
+                    ],
+                    "unique": false
+                },
+                "team_sporting_results_guest_team_id_foreign": {
+                    "columns": [
+                        "guest_team_id"
+                    ],
+                    "unique": false
+                },
+                "team_sporting_results_host_team_id_foreign": {
+                    "columns": [
+                        "host_team_id"
+                    ],
+                    "unique": false
+                },
+                "tsr_match_unique": {
+                    "columns": [
+                        "match_kind",
+                        "match_id"
+                    ],
+                    "unique": true
+                }
+            }
+        },
         "team_usernames": {
             "columns": {
                 "created_at": {
