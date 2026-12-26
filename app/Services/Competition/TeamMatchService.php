@@ -129,6 +129,7 @@ final class TeamMatchService
                     || in_array((int) $participant->getRawOriginal('status'), [0, 4], true)) {
                     $this->fail('شرکت‌کننده تیمی معتبر نیست.');
                 }
+                app(TeamCompetitionPayment::class)->assertHeld($competition, $participant);
                 $teamIds[] = (int) $participant->participant_id;
                 $roster = DB::table('team_competition_roster_revisions')->where('participant_id', $id)
                     ->orderByDesc('revision')->lockForUpdate()->first();

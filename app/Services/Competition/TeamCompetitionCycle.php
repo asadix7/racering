@@ -40,7 +40,9 @@ final class TeamCompetitionCycle
                 || $competition->end_at !== null || !$competition->registration_deadline
                 || \Illuminate\Support\Carbon::parse($competition->registration_deadline)->isFuture()
                 || !$competition->start_at || \Illuminate\Support\Carbon::parse($competition->start_at)->isFuture()
-                || (float) $competition->entry_price !== 0.0 || $competition->totalPrizesAmount() > 0) {
+                || !preg_match('/\A(?:0|[1-9][0-9]{0,12})\z/', (string) $competition->entry_price)
+                || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
+                || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
                 $this->fail('چرخه ورزشی آزمایشی قابل اجرا نیست.');
             }
 
@@ -50,6 +52,10 @@ final class TeamCompetitionCycle
                 || !in_array((int) $p->getRawOriginal('status'), [1, 2, 3], true))
                 || $participants->pluck('participant_id')->unique()->count() !== $participants->count()) {
                 $this->fail('شرکت‌کنندگان تیمی معتبر نیستند.');
+            }
+
+            foreach ($participants as $participant) {
+                app(TeamCompetitionPayment::class)->assertHeld($competition, $participant);
             }
 
             return match ($competition->WhatTypeOfMatchingIs()) {
@@ -266,7 +272,11 @@ final class TeamCompetitionCycle
     private function finish(Competition $competition): array
     {
         $competition->forceFill(['status' => CompetitionStatus::FINISHED, 'end_at' => now()])->saveQuietly();
-        app(TeamCompetitionObligations::class)->releaseFreeFinished($competition);
+        // Sporting completion does not authorize distribution of retained fees.
+        // Keep paid commitments intact until the financial settlement workflow exists.
+        if ((string) $competition->entry_price === '0') {
+            app(TeamCompetitionObligations::class)->releaseFreeFinished($competition);
+        }
         return ['status' => 'finished'];
     }
 

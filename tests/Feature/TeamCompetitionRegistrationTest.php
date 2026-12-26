@@ -434,6 +434,59 @@ class TeamCompetitionRegistrationTest extends TestCase
         $draw->draw($organizer, $competition);
     }
 
+    public function test_paid_sporting_completion_preserves_held_funds_and_obligations(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $ids = Seeded::PLAYER_IDS;
+        $otherOwner = User::findOrFail(Seeded::VERIFIED_ID);
+        $other = Team::factory()->for($otherOwner, 'owner')->for(Game::findOrFail($team->game_id))->create();
+        foreach (array_slice($ids, 2, 2) as $id) {
+            $team->members()->detach($id);
+            $other->members()->attach($id, ['game_id' => $team->game_id]);
+        }
+        $owner->forceFill(['wallet' => 100000])->saveQuietly();
+        $otherOwner->forceFill(['wallet' => 100000])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000])->saveQuietly();
+        $registration = app(TeamCompetitionRegistration::class);
+        $a = array_slice($ids, 0, 2);
+        $b = array_slice($ids, 2, 2);
+        $host = $registration->registerPaid($owner, $team, $competition, $a, [], 20000, 100);
+        $guest = $registration->registerPaid($otherOwner, $other, $competition, $b, [], 20000, 100);
+        $competition->forceFill(['type' => 1, 'status' => 3, 'start_at' => now()->subHour(),
+            'registration_deadline' => now()->subDay()])->saveQuietly();
+        $match = \App\Models\Competition\Elimination\Matches::create([
+            'competition_id' => $competition->id, 'host_id' => $host->id, 'guest_id' => $guest->id,
+            'step' => 1, 'start_at' => now()->subMinute(), 'status' => 3, 'is_final' => 1,
+        ]);
+        $organizer = User::findOrFail($competition->user_id);
+        $service = app(\App\Services\Competition\TeamMatchService::class);
+        $payment = DB::table('team_competition_payments')->where('participant_id', $guest->id)->first();
+        DB::table('team_competition_payments')->where('id', $payment->id)->update(['amount' => 10000]);
+        try {
+            $service->settle($organizer, $match, 2, 1, $a, $b);
+            $this->fail('Result accepted corrupt payment.');
+        } catch (ValidationException $exception) {
+            $this->assertNull($match->fresh()->end_at);
+            $this->assertDatabaseCount('team_match_appearances', 0);
+        }
+        DB::table('team_competition_payments')->where('id', $payment->id)->update(['amount' => 20000]);
+        $service->settle($organizer, $match, 2, 1, $a, $b);
+        $wallets = User::query()->pluck('wallet', 'id')->all();
+        $transactions = DB::table('wallet_transactions')->count();
+        $cycle = app(\App\Services\Competition\TeamCompetitionCycle::class);
+        $this->assertSame(['status' => 'finished'], $cycle->advance($organizer, $competition));
+        $this->assertSame(1, (int) $host->fresh()->placement);
+        $this->assertSame(2, (int) $guest->fresh()->placement);
+        $this->assertNotNull($competition->fresh()->end_at);
+        $this->assertSame($wallets, User::query()->pluck('wallet', 'id')->all());
+        $this->assertDatabaseCount('wallet_transactions', $transactions);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $host->id, 'status' => 'held']);
+        $this->assertDatabaseHas('team_competition_payments', ['participant_id' => $guest->id, 'status' => 'held']);
+        $this->assertSame(4, DB::table('team_roster_locks')->whereNull('released_at')->count());
+        $this->expectException(ValidationException::class);
+        $cycle->advance($organizer, $competition);
+    }
+
     public function test_paid_draw_checks_payment_and_pre_kickoff_cancellation_refunds_without_deleting_schedule(): void
     {
         [$owner, $team, $competition] = $this->fixture();
