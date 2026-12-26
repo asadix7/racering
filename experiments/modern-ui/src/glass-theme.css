@@ -12,7 +12,11 @@
     --ui-radius: 12px;
     --ui-card-radius: 22px;
     --ui-shadow: 0 12px 36px #26324712, inset 0 1px 0 #ffffffc9;
-    --glass-fill: rgba(255,255,255,.82);
+    --glass-light: rgba(255,255,255,.30);
+    --glass-fill: rgba(255,255,255,.56);
+    --glass-dense: rgba(255,255,255,.94);
+    --glass-reflection: rgba(255,255,255,.65);
+    --glass-rim: rgba(100,110,135,.20);
     --glass-edge: rgba(255,255,255,.94);
     --glass-control: #ffffffed;
     --glass-halo: #e4e6f4;
@@ -21,7 +25,9 @@
     --glass-duration: 180ms;
     --glass-ease: cubic-bezier(.2,.8,.2,1);
     --glass-space: 8px;
-    --glass-blur: 16px;
+    --glass-blur: 24px;
+    --glass-blur-floating: 36px;
+    --glass-blur-dense: 16px;
     background: radial-gradient(ellipse at 92% 0%,var(--glass-accent-halo),transparent 40rem),
         radial-gradient(ellipse at 0% 12%,var(--glass-halo),transparent 48rem),var(--ui-canvas);
     color: var(--ui-text);
@@ -41,7 +47,11 @@
     --ui-danger: #ffc0cf;
     --ui-danger-bg: #451523;
     --ui-shadow: 0 16px 40px #00000042, inset 0 1px 0 #ffffff12;
-    --glass-fill: rgba(31,33,39,.88);
+    --glass-light: rgba(255,255,255,.15);
+    --glass-fill: rgba(31,33,39,.58);
+    --glass-dense: rgba(24,25,28,.94);
+    --glass-reflection: rgba(255,255,255,.09);
+    --glass-rim: rgba(255,255,255,.20);
     --glass-edge: rgba(255,255,255,.17);
     --glass-control: #24262d;
     --glass-halo: #222638;
@@ -65,15 +75,16 @@
 .modern-shell.modern-glass .ui-section-heading h2 { font-weight: 700; }
 .modern-shell.modern-glass .ui-card {
     background: var(--ui-surface);
-    border-color: var(--glass-edge);
+    border-color: var(--glass-rim);
     border-radius: var(--ui-card-radius);
     box-shadow: var(--ui-shadow);
 }
 @supports (backdrop-filter: blur(1px)) {
     /* Blur only top-level surfaces; avoid nested filters and excessive GPU layers. */
     .modern-shell.modern-glass .ui-card:not(.ui-card .ui-card) {
-        background: var(--glass-fill);
-        backdrop-filter: blur(var(--glass-blur));
+        background-color: var(--glass-fill);
+        background-image: linear-gradient(155deg,var(--glass-reflection),transparent 42%);
+        backdrop-filter: blur(var(--glass-blur)) saturate(135%);
     }
 }
 .modern-shell.modern-glass .ui-card .ui-card { border-color: var(--ui-border); box-shadow: 0 4px 16px #00000008; }
@@ -106,7 +117,7 @@
 .modern-shell.modern-glass .ui-kit-dialog { border-radius: var(--ui-card-radius); box-shadow: var(--ui-shadow); }
 .modern-shell.modern-glass .ui-kit-dialog::backdrop { background: #080a1066; }
 @supports (backdrop-filter: blur(1px)) {
-    .modern-shell.modern-glass .ui-kit-dialog::backdrop { backdrop-filter: blur(5px); }
+    .modern-shell.modern-glass .ui-kit-dialog::backdrop { backdrop-filter: blur(var(--glass-blur-dense)) saturate(120%); }
 }
 .modern-shell.modern-glass .ui-kit-dialog[data-presentation="drawer"] { border-radius: 22px 0 0 22px; }
 @media (max-width:639px) {
@@ -119,4 +130,18 @@
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
     .modern-shell.modern-glass .ui-card:not(.ui-card .ui-card) { background: var(--ui-surface); backdrop-filter: none; }
     .modern-shell.modern-glass .ui-kit-dialog::backdrop { backdrop-filter: none; }
+}
+
+/* C.1.5: opt-in surfaces, opaque fallback and no whole-element opacity. */
+.modern-shell.modern-glass [data-glass] { background:var(--ui-surface); border-color:var(--glass-rim); }
+@supports (backdrop-filter:blur(1px)) {
+    .modern-shell.modern-glass [data-glass="light"] { background-color:var(--glass-light); }
+    .modern-shell.modern-glass [data-glass="medium"] { background-color:var(--glass-fill); }
+    .modern-shell.modern-glass [data-glass="dense"] { background-color:var(--glass-dense); }
+    .modern-shell.modern-glass [data-glass]:not(.ui-card [data-glass]):not(.gallery-sidebar [data-glass]) { backdrop-filter:blur(var(--glass-blur-floating)) saturate(135%); }
+    .modern-shell.modern-glass .ui-card:has(.ui-control), .modern-shell.modern-glass .ui-card.ui-kit-chart { background:var(--glass-dense); }
+    .modern-shell.modern-glass .ui-kit-dialog { background:var(--glass-dense); border-color:var(--glass-rim); }
+}
+@media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell.modern-glass :is([data-glass],.ui-kit-dialog,.ui-card.ui-kit-chart,.ui-card:has(.ui-control)) { background:var(--ui-surface); backdrop-filter:none; }
 }

@@ -36,5 +36,8 @@
 .modern-shell .gallery-code pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:.5rem 0 0; font-size:.8rem; line-height:1.7; text-align:left; user-select:text; }
 @media (min-width:768px) { .modern-shell .gallery-token-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media (min-width:1024px) { .modern-shell .gallery-showcase { grid-template-columns:minmax(13rem,16rem) minmax(0,1fr); } .modern-shell .gallery-sidebar { position:sticky; top:1rem; max-height:calc(100dvh - 2rem); } .modern-shell .gallery-sidebar nav { max-height:calc(100dvh - 12rem); } }
-@supports (backdrop-filter:blur(1px)) { .modern-shell.modern-glass .gallery-sidebar { background:var(--glass-fill); backdrop-filter:blur(var(--glass-blur)); } }
+@supports (backdrop-filter:blur(1px)) { .modern-shell.modern-glass .gallery-sidebar { background:var(--glass-fill); backdrop-filter:blur(var(--glass-blur-floating)) saturate(135%); } }
 @media (prefers-reduced-transparency:reduce),(forced-colors:active) { .modern-shell.modern-glass .gallery-sidebar { background:var(--ui-surface); backdrop-filter:none; } }
+
+.modern-shell .gallery-glass-samples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.75rem; padding:1rem; border-radius:var(--ui-card-radius); background:var(--glass-cover,var(--ui-canvas)); }
+.modern-shell .gallery-glass-sample { min-width:0; display:grid; gap:.25rem; padding:1rem; border:1px solid var(--glass-rim,var(--ui-border)); border-radius:var(--ui-card-radius); box-shadow:var(--ui-shadow); overflow-wrap:anywhere; }
