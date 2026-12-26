@@ -1,3 +1,8 @@
+---
+name: figma-pixel-perfect
+description: Implement or review a Figma design with exact design tokens, local assets, RTL and visual verification.
+---
+
 # Skill: figma-pixel-perfect
 
 Pixel-perfect front-end implementation from a Figma design. Follow every step in order.
@@ -130,7 +135,7 @@ Do this once the implementation is complete and compiled. Do not mark the task d
 - [ ] RTL direction correct for this component
 - [ ] All interactive states implemented
 - [ ] Responsive breakpoints applied
-- [ ] `npm run dev` passes with no errors
+- [ ] Affected build passes in CI or locally
 - [ ] No 404s in browser Network tab
 - [ ] Screenshot of the page compared against the design screenshot; all differences fixed
 - [ ] Browser test run (console clean, interactions work, breakpoints checked)

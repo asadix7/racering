@@ -37,7 +37,7 @@ List the consumers you found. If there is more than one, the change is **shared*
 
 ## 3. After editing — verify
 
-**Build:** run `npm run dev` after SCSS/JS changes; confirm no compile errors.
+**Build:** GitHub Actions owns build checks. Run the affected local build when needed for preview or required generated outputs; report if unverified.
 
 **Visual** (use the preview/browser tools when the change is previewable):
 - The target page/component looks as intended.
@@ -51,7 +51,7 @@ List the consumers you found. If there is more than one, the change is **shared*
 - Auth/guest/admin/moderator permissions still behave correctly.
 - Redirects, flash messages, and pagination still work.
 - Related queries/notifications/jobs are not broken (`php artisan route:list` / tinker / relevant tests when applicable).
-- Run existing tests that cover the touched area.
+- Ensure CI covers affected tests; run a focused local check only when useful and safe.
 
 If you cannot run something (no data, no auth, no server), say exactly what you could not check.
 

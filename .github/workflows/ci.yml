@@ -48,6 +48,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Validate AI development context
+        run: python3 tests/tools/ai-context.py check
       - name: Test selection rules
         run: python3 tests/tools/ci-select.py self-test
       - name: Verify browser finding policy
@@ -84,6 +86,9 @@ jobs:
         run: |
           docker compose --env-file .env.testing -f docker-compose.test.yml run --rm -T --no-deps php sh -c \
             'mkdir -p /tmp/views && VIEW_COMPILED_PATH=/tmp/views php artisan view:cache'
+      - name: Summarize failed JUnit cases
+        if: always()
+        run: python3 tests/tools/ci-failure-summary.py
       - name: Upload backend reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -91,6 +96,7 @@ jobs:
           name: backend
           path: |
             build/ci/junit*.xml
+            build/ci/failure-summary.json
             tests/__snapshots__/**/*.new
           if-no-files-found: warn
           retention-days: 14
@@ -161,6 +167,9 @@ jobs:
               else:
                   print(f'{candidate.name}: changed')
           PY
+      - name: Summarize failed JUnit cases
+        if: always()
+        run: python3 tests/tools/ci-failure-summary.py
       - name: Upload surface reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
@@ -168,6 +177,7 @@ jobs:
           name: surface
           path: |
             build/ci/junit*.xml
+            build/ci/failure-summary.json
             tests/__snapshots__/**/*.new
             build/ci/modern-gallery/
           if-no-files-found: warn
