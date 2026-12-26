@@ -478,6 +478,25 @@ class TeamCompetitionRegistrationTest extends TestCase
         $cycle->advance($organizer, $competition);
     }
 
+    public function test_cancellation_returns_funded_prizes_once(): void
+    {
+        [, , $competition] = $this->fixture();
+        $organizer = User::findOrFail($competition->user_id);
+        $organizer->forceFill(['wallet' => 300000])->saveQuietly();
+        $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
+            ['name' => 'First', 'amount' => 100000],
+        ], JSON_THROW_ON_ERROR)]);
+        app(\App\Services\Competition\TeamCompetitionAwardFunding::class)->fund($organizer, $competition);
+        $this->assertSame(200000, (int) $organizer->fresh()->wallet);
+        $cancellation = app(\App\Services\Competition\TeamCompetitionCancellation::class);
+        $result = $cancellation->cancel($organizer, $competition, 'لغو');
+        $this->assertSame($result, $cancellation->cancel($organizer, $competition, 'لغو'));
+        $this->assertSame(300000, (int) $organizer->fresh()->wallet);
+        $this->assertDatabaseHas('team_competition_award_funds', ['competition_id' => $competition->id, 'status' => 'refunded']);
+        $this->assertSame(1, DB::table('wallet_transactions')->where('description', 'استرداد جایزه مسابقه تیمی')
+            ->where('transactionable_id', $competition->id)->count());
+    }
+
     public function test_funded_awards_are_distributed_once_to_historical_players_and_team(): void
     {
         [$owner, $team, $competition] = $this->fixture();
@@ -519,6 +538,7 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseHas('team_wallets', ['team_id' => $other->id, 'available' => 50000]);
         $this->assertDatabaseHas('team_competition_award_funds', ['competition_id' => $competition->id, 'status' => 'distributed']);
         $this->assertDatabaseCount('team_competition_award_distributions', 1);
+        $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());
     }
 
     public function test_initial_team_draw_and_private_operation_forms(): void

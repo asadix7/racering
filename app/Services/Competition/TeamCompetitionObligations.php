@@ -98,15 +98,38 @@ final class TeamCompetitionObligations
     {
         $this->requireTransaction();
         $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+        $this->releaseFinanciallyCleared($competition);
+    }
+
+    /** Either award or fee settlement may finish first. Release only after both are cleared. */
+    public function releaseFinanciallyCleared(Competition $competition): void
+    {
+        $this->requireTransaction();
+        $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
         $settlement = DB::table('team_competition_settlements')->where('competition_id', $competition->id)->lockForUpdate()->first();
         if (!$competition->is_team || (int) $competition->status !== CompetitionStatus::FINISHED || !$competition->end_at
-            || !$settlement || $settlement->policy !== 'return_to_origin' || !$settlement->completed_at
-            || $competition->totalPrizesAmount() > 0 || $competition->orders()->exists()
+            || $competition->orders()->exists()
             || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
             $this->fail('تعهدات مالی مسابقه هنوز قابل آزادسازی نیست.');
         }
-        foreach ($competition->participants()->orderBy('id')->lockForUpdate()->get() as $participant) {
-            app(TeamCompetitionPayment::class)->assertSettled($competition, $participant);
+        if ($competition->totalPrizesAmount() > 0) {
+            $fund = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
+            if (!$fund || $fund->status !== 'distributed') {
+                return;
+            }
+            app(TeamCompetitionAwardFunding::class)->assertFunded($competition, 'distributed');
+            $distribution = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
+            if (!$distribution || (int) $distribution->amount !== (int) $fund->amount) {
+                $this->fail('سابقه توزیع جایزه معتبر نیست.');
+            }
+        }
+        if ((int) $competition->entry_price > 0) {
+            if (!$settlement || $settlement->policy !== 'return_to_origin' || !$settlement->completed_at) {
+                return;
+            }
+            foreach ($competition->participants()->orderBy('id')->lockForUpdate()->get() as $participant) {
+                app(TeamCompetitionPayment::class)->assertSettled($competition, $participant);
+            }
         }
         $this->releaseFinishedRosters($competition);
     }

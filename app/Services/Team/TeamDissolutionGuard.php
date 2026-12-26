@@ -57,7 +57,21 @@ class TeamDissolutionGuard
                 || (int) $payment->refunded_amount + (int) $payment->cancellation_refunded_amount !== (int) $payment->amount)) {
                 $this->fail('Competition funds are not settled.');
             }
+            $awardFund = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
+            $awardCleared = false;
+            if ($awardFund && $awardFund->status === 'distributed') {
+                $distribution = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
+                if (!$distribution || (int) $distribution->amount !== (int) $awardFund->amount) {
+                    $this->fail('Award history is inconsistent.');
+                }
+                app(\App\Services\Competition\TeamCompetitionAwardFunding::class)->assertFunded(
+                    \App\Models\Competition\Competition::findOrFail($competition->id), 'distributed');
+                $awardCleared = true;
+            }
             if ((int) $participant->status === ParticipantStatus::CANCELED) {
+                if ($awardFund && !in_array($awardFund->status, ['distributed', 'refunded'], true)) {
+                    $this->fail('Award obligations remain open.');
+                }
                 if ((string) $competition->entry_price !== '0' && !$payment) {
                     $this->fail('Paid competition history is missing.');
                 }
@@ -67,7 +81,7 @@ class TeamDissolutionGuard
             // not merely a finished sporting status.
             if ((int) $competition->status !== CompetitionStatus::FINISHED || !$competition->end_at
                 || ((string) $competition->entry_price !== '0' && !$settled)
-                || \App\Models\Competition\Competition::findOrFail($competition->id)->totalPrizesAmount() > 0) {
+                || (\App\Models\Competition\Competition::findOrFail($competition->id)->totalPrizesAmount() > 0 && !$awardCleared)) {
                 $this->fail('Competition obligations are not settled.');
             }
         }

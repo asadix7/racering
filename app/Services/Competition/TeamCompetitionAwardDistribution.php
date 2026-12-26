@@ -81,6 +81,7 @@ final class TeamCompetitionAwardDistribution
             ]);
             DB::table('team_competition_award_funds')->where('competition_id', $competition->id)
                 ->update(['status' => 'distributed', 'updated_at' => now()]);
+            app(TeamCompetitionObligations::class)->releaseFinanciallyCleared($competition);
             return ['amount' => (int) $fund->amount, 'awards' => count($plan)];
         }, 3);
     }

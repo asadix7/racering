@@ -60,7 +60,7 @@ final class TeamCompetitionAwardFunding
     }
 
     /** Must be called under the competition transaction. Rejects any change to the funded terms. */
-    public function assertFunded(Competition $competition): ?object
+    public function assertFunded(Competition $competition, string $status = 'held'): ?object
     {
         if (DB::transactionLevel() === 0) {
             throw new \LogicException('Prize escrow requires a transaction.');
@@ -71,7 +71,7 @@ final class TeamCompetitionAwardFunding
             return null;
         }
         $debit = $row ? WalletTransaction::query()->lockForUpdate()->find($row->debit_id) : null;
-        if (!$row || $row->status !== 'held' || (int) $row->amount !== $total
+        if (!$row || $row->status !== $status || (int) $row->amount !== $total
             || (int) $row->organizer_id !== (int) $competition->user_id
             || json_decode($row->prizes, true, 512, JSON_THROW_ON_ERROR) !== $prizes
             || !$debit || (int) $debit->user_id !== (int) $row->organizer_id
@@ -84,6 +84,49 @@ final class TeamCompetitionAwardFunding
             $this->fail('تأمین مالی جوایز معتبر نیست یا شرایط جایزه تغییر کرده است.');
         }
         return $row;
+    }
+
+    /** Return the escrow only within the persisted organizer-cancellation transaction. */
+    public function refundCancellation(User $actor, Competition $competition): void
+    {
+        if (DB::transactionLevel() === 0 || (int) $competition->status !== CompetitionStatus::CANCELED
+            || !DB::table('team_competition_cancellations')->where('competition_id', $competition->id)
+                ->where('actor_id', $actor->id)->exists()) {
+            throw new AuthorizationException();
+        }
+        $row = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
+        if (!$row) {
+            // An unfunded prize schedule is not a debit; legacy frozen funds are handled elsewhere.
+            return;
+        }
+        if ($row->status === 'refunded') {
+            $this->assertFunded($competition, 'refunded');
+            $credit = WalletTransaction::query()->lockForUpdate()->find($row->refund_id);
+            if (!$credit || (int) $credit->user_id !== (int) $row->organizer_id
+                || (int) $credit->type !== WalletTransaction::CREDIT || (string) $credit->amount !== $row->amount.'.00'
+                || (int) $credit->transactionable_id !== (int) $competition->id
+                || $credit->transactionable_type !== morphName($competition)
+                || data_get(json_decode($credit->data, true), 'team_award_refund') !== (int) $competition->id) {
+                $this->fail('سابقه استرداد جایزه معتبر نیست.');
+            }
+            return;
+        }
+        $row = $this->assertFunded($competition);
+        $amount = (int) $row->amount;
+        $recipient = User::withTrashed()->lockForUpdate()->findOrFail($row->organizer_id);
+        if (User::withTrashed()->whereKey($recipient->id)->where('wallet', '<=', 9_999_999_999_999 - $amount)
+            ->increment('wallet', $amount) !== 1) {
+            $this->fail('موجودی مقصد خارج از محدوده معتبر است.');
+        }
+        $recipient->refresh();
+        $credit = WalletTransaction::create([
+            'user_id' => $recipient->id, 'amount' => $amount, 'type' => WalletTransaction::CREDIT,
+            'description' => 'استرداد جایزه مسابقه تیمی', 'transactionable_id' => $competition->id,
+            'transactionable_type' => morphName($competition),
+            'data' => json_encode(['walletBalance' => $recipient->wallet, 'team_award_refund' => (int) $competition->id], JSON_THROW_ON_ERROR),
+        ]);
+        DB::table('team_competition_award_funds')->where('competition_id', $competition->id)
+            ->update(['status' => 'refunded', 'refund_id' => $credit->id, 'updated_at' => now()]);
     }
 
     private function terms(Competition $competition): array

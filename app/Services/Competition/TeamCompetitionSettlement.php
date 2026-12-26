@@ -31,7 +31,7 @@ final class TeamCompetitionSettlement
             }
             $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
             if (!$competition->is_team || $competition->is_fake || (int) $competition->status !== CompetitionStatus::FINISHED
-                || !$competition->end_at || (int) $competition->entry_price < 1 || $competition->totalPrizesAmount() > 0
+                || !$competition->end_at || (int) $competition->entry_price < 1
                 || $competition->orders()->exists() || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
                 $this->fail('مسابقه برای این نوع تسویه آماده نیست.');
             }
