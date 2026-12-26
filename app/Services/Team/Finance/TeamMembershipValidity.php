@@ -7,14 +7,11 @@ use App\Services\Team\TeamSettings;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
-/** Test-only effective entitlement; paid history is never rewritten. */
+/** Effective entitlement; paid history is never rewritten. */
 final class TeamMembershipValidity
 {
     public function state(Team $team, int $userId): string
     {
-        if (!app()->environment('testing')) {
-            return 'active';
-        }
         $membership = DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $userId)->first();
         if (!$membership) {
             return 'none';

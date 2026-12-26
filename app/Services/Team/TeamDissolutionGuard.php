@@ -16,10 +16,6 @@ class TeamDissolutionGuard
         if (DB::transactionLevel() === 0) {
             throw new \LogicException('Dissolution checks require a transaction.');
         }
-        // Keep runtime gated until financial and prize settlement are integrated.
-        if (!app()->environment('testing')) {
-            $this->fail('Financial clearance is not enabled.');
-        }
 
         if (DB::table('team_roster_locks')->where('team_id', $team->id)->whereNull('released_at')->lockForUpdate()->first(['id'])) {
             $this->fail('An official roster remains active.');

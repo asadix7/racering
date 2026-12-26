@@ -190,13 +190,9 @@ class TeamMembershipTransfer
 
     private function validateDestination(User $member, Team $source, Team $target, int $capacity, ?int $requestId, ?array $quote): object
     {
-        if (app()->environment('testing')) {
-            $current = app(TeamMembershipTariff::class)->lockedQuote($target);
-            if ($quote === null ? $current['amount'] > 0 : $current !== $quote) {
-                $this->fail('Paid destination membership requires confirmation of the current tariff.');
-            }
-        } elseif ($quote !== null) {
-            throw new AuthorizationException();
+        $current = app(TeamMembershipTariff::class)->lockedQuote($target);
+        if ($quote === null ? $current['amount'] > 0 : $current !== $quote) {
+            $this->fail('Paid destination membership requires confirmation of the current tariff.');
         }
         if (!$member->hasVerifiedPhone()) {
             $this->fail('A verified phone is required.');
@@ -231,9 +227,6 @@ class TeamMembershipTransfer
     /** @return array{revision_id: int, amount: int} */
     private function paidQuote(mixed $revision, mixed $amount): array
     {
-        if (!app()->environment('testing')) {
-            throw new AuthorizationException();
-        }
         if (!is_int($revision) || $revision < 1 || !is_int($amount) || $amount < 1 || $amount > 9_999_999_999_999) {
             $this->fail('Invalid paid transfer quote.');
         }
