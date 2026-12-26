@@ -15,7 +15,7 @@
         <div class="tw:my-4">
             <x-modern.navigation.tabs variant="segmented" label="بخش‌های کیف پول" :items="[
                 ['label'=>'نمای کلی','href'=>'#wallet-overview','active'=>true,'icon'=>'wallet'],
-                ['label'=>'گردش‌های اخیر','href'=>'#wallet-entries','icon'=>'credit-card'],
+                ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'credit-card'],
                 ['label'=>'راهنما','href'=>'#wallet-help','icon'=>'shield'],
             ]" />
         </div>
@@ -36,7 +36,7 @@
         </section>
         <x-modern.ui.card id="wallet-entries" data-glass="dense" class="tw:mt-4">
             <x-modern.ui.section-heading title="آخرین گردش‌های کیف پول">
-                <x-modern.ui.badge>حداکثر ۱۲ رکورد</x-modern.ui.badge>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme])">همه تراکنش‌ها</x-modern.ui.button>
             </x-modern.ui.section-heading>
             @if ($entries->isEmpty())
                 <x-modern.feedback.empty-state title="هنوز گردش مالی ثبت نشده است." description="پس از ثبت عملیات مالی تیم، سوابق در این بخش نمایش داده می‌شوند." />
