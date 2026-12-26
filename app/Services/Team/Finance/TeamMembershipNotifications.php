@@ -42,6 +42,20 @@ final class TeamMembershipNotifications
             $renewal ? 'renewed' : 'purchased');
     }
 
+    public function lifecycle(User $member, Team $team, string $kind, string $deadline): void
+    {
+        $this->assertTransaction();
+        $name = e($team->name);
+        [$title, $text] = match ($kind) {
+            'membership_grace' => ['انقضای عضویت تیم', 'اعتبار عضویت در تیم '.$name.' پایان یافت. مهلت تمدید: '.verta($deadline)->format('Y/m/d H:i')],
+            'membership_expired' => ['خاتمه عضویت تیم', 'مهلت تمدید عضویت در تیم '.$name.' پایان یافت. عضویت خاتمه یافت؛ سوابق محفوظ است.'],
+            'membership_expiry_held' => ['نیاز به تعیین تکلیف عضویت', 'مهلت عضویت در تیم '.$name.' پایان یافته است. وضعیت مالک یا آخرین عضو باید تعیین تکلیف شود.'],
+            'membership_became_free' => ['عضویت رایگان تیم', 'دوره پرداخت‌شده تیم '.$name.' پایان یافت و عضویت بدون برداشت وجه ادامه دارد.'],
+            default => throw new \LogicException('Unknown membership lifecycle notice.'),
+        };
+        $this->send($member, $title, $text, $kind);
+    }
+
     private function send(User $recipient, string $title, string $text, string $kind): void
     {
         // Synchronous database write on the same connection. No queued external

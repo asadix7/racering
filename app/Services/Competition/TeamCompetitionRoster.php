@@ -133,6 +133,7 @@ final class TeamCompetitionRoster
             foreach ($ids as $id) {
                 $user = $users->get($id);
                 if (!in_array($id, $members, true) || !$user || $user->inactive || $user->isFullyBlocked()
+                    || !app(\App\Services\Team\Finance\TeamMembershipValidity::class)->permits($team, (int) $id)
                     || $user->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
                     $this->fail('تمام بازیکنان باید اعضای فعال و مجاز تیم باشند.');
                 }

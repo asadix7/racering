@@ -43,7 +43,8 @@ final class TeamMembershipPeriod
         }
 
         return DB::transaction(function () use ($member, $team, $revision, $amount, $previous, $key, $replayOnly): object {
-            $game = $this->settings->lockGameAndSettings($team->game()->firstOrFail())['game'];
+            $context = $this->settings->lockGameAndSettings($team->game()->firstOrFail());
+            $game = $context['game'];
             $member = User::query()->lockForUpdate()->findOrFail($member->id);
             $team = Team::query()->lockForUpdate()->findOrFail($team->id);
             if ($member->inactive || $member->isFullyBlocked() || !$team->isActive()
@@ -89,12 +90,13 @@ final class TeamMembershipPeriod
                 $this->assertRecorded($member, $team, $last);
                 $lastStart = CarbonImmutable::parse($last->starts_at);
                 $lastEnd = CarbonImmutable::parse($last->ends_at);
-                // One future period at most. Grace and expired membership handling
-                // belong to 07.2b; do not silently revive a lapsed entitlement.
-                if ($now->lt($lastStart) || $now->gt($lastEnd)) {
+                // One future period at most. Grace renewal starts on payment.
+                // The configurable deadline is exclusive.
+                $freeTransition = app(TeamMembershipValidity::class)->converted($team, $last);
+                if ($now->lt($lastStart) || (!$freeTransition && $now->gte($lastEnd->addDays($context['settings']['renewal_grace_days'])))) {
                     $this->fail('تمدید این دوره در حال حاضر در دسترس نیست.');
                 }
-                $starts = $lastEnd;
+                $starts = $now->gt($lastEnd) ? $now : $lastEnd;
             }
             $ends = $starts->addYearNoOverflow();
             $balance = filter_var($member->wallet, FILTER_VALIDATE_INT);

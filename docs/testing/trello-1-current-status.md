@@ -1,6 +1,6 @@
 # Team development — current checkpoint
 
-Verified baseline: main 5e4f1cbb942cf183201a00b489091000d504925a (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
+Verified baseline: main 6cab612562c16569537f022a464b7396f55fd0fa (2026-12-26). This is a navigation aid, not acceptance evidence. Verify current main and PR status before choosing work; update this checkpoint in subsequent team PRs. Historical plans do not override the approved requirements.
 
 | Slice | Status / evidence |
 | --- | --- |
@@ -15,3 +15,6 @@ Verified baseline: main 5e4f1cbb942cf183201a00b489091000d504925a (2026-12-26). T
 | 08 | Pending: integration, regression, operational acceptance and release. |
 
 Next normal slice after financial notices: paid transfer, free conversion and remaining 07.2a policy, then 07.2b expiry/grace. Read [checklist](trello-1-implementation-checklist.md) and [requirements](trello-1-requirements-reconciliation.md) only for the affected requirement (TM-R14 / Q17 / Q23). No real-money activation, gateway integration, or invented business policy. Full CI for financial changes; skipped checks are not passes. Actual concurrency and operational acceptance are still required.
+
+
+Package 1: #113 merged (paid transfer). Remaining lifecycle implementation in the follow-up PR; see [package 1](trello-1-package-01-membership.md). Verify CI before merge.
