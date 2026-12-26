@@ -8,3 +8,6 @@ One immutable result per match kind/id, one rating event per result and rating s
 
 ## Verification
 Feature regression assertions, schema contract and rollback coverage. CI must validate the candidate. Existing historical matches pre-deployment are not automatically replayed. Public presentation and admin UI belong to package C.
+
+## Read-side contracts
+TeamSportingRead provides a paginated active-team leaderboard, member/owner-authorized team results and honors, and self-only player rating history and honors. No public raw match or player histories, actor IDs, wallet data or current-member inference. Public presentation remains package C. No public routes added.

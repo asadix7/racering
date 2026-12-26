@@ -459,6 +459,19 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseHas('team_sporting_honors', ['subject_kind' => 'player', 'subject_id' => $b[0], 'team_id' => $other->id, 'medal' => 'silver']);
         DB::transaction(fn () => app(\App\Services\Competition\TeamSportingHonors::class)->record($competition->fresh()));
         $this->assertDatabaseCount('team_sporting_honors', 6);
+        $read = app(\App\Services\Competition\TeamSportingRead::class);
+        config(['teams.public_enabled' => true]);
+        $this->assertSame(2, $read->leaderboard((int) $team->game_id)->total());
+        $this->assertSame(1, $read->team($owner, $team)['honors']->total());
+        $this->assertSame(1, $read->player($player, (int) $team->game_id)['history']->total());
+        $this->assertSame(1, $read->player($player, (int) $team->game_id)['honors']->total());
+        try {
+            $read->team($otherOwner, $team);
+            $this->fail('Outsider read a private team history.');
+        } catch (AuthorizationException) {
+            $this->assertDatabaseCount('team_sporting_honors', 6);
+        }
+
         // Historical allocation preview only. No prize money was funded or posted.
         $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
             ['name' => 'First', 'amount' => 100000], ['name' => 'Second', 'amount' => 50000],
