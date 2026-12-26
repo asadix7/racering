@@ -199,7 +199,7 @@ class TeamMembershipPeriodTest extends TestCase
             $this->assertSame($balance, (int) $member->fresh()->wallet);
         }
         $debit->forceFill(['user_id' => $member->id])->saveQuietly();
-        $this->travelTo(now()->addYear()->addSecond());
+        $this->travelTo(now()->addYear()->addDays(7));
         try {
             $periods->purchase($member, $team, $revision, 100000, (int) $first->id, 'late-renewal');
             $this->fail('Expired period silently revived.');

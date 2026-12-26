@@ -20,6 +20,10 @@ class ExpireTeamMembershipRequests extends Command
 
         $this->info(sprintf('Expired %d ownership transfer challenges.', $expiry->expireOwnershipTransfers()));
 
+        if (app()->environment('testing')) {
+            $this->info(sprintf('Processed %d membership lifecycle transitions.', app(\App\Services\Team\Finance\TeamMembershipLifecycle::class)->run()));
+        }
+
         return self::SUCCESS;
     }
 }

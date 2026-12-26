@@ -190,7 +190,7 @@ class TeamOwnershipTransfer
             $this->fail('Eligible participants with distinct verified phones are required.');
         }
         $membership = DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $recipient->id)->lockForUpdate()->first();
-        if (!$membership) {
+        if (!$membership || !app(\App\Services\Team\Finance\TeamMembershipValidity::class)->permits($team, (int) $recipient->id)) {
             $this->fail('New owner must be a current member.');
         }
 

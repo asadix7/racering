@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Enums\TeamCaptainPermission;
 use App\Models\Team;
 use App\Models\User;
+use App\Services\Team\Finance\TeamMembershipValidity;
 use Illuminate\Support\Facades\DB;
 
 class TeamPolicy
@@ -94,7 +95,7 @@ class TeamPolicy
         }
         $member = DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $user->id)
             ->first(['captain_priority', 'may_publish']);
-        if (!$member) {
+        if (!$member || !app(TeamMembershipValidity::class)->permits($team, (int) $user->id)) {
             return false;
         }
 
@@ -116,6 +117,10 @@ class TeamPolicy
     private function captainMembership(User $user, Team $team): ?object
     {
         if (!$user->exists || !$team->exists) {
+            return null;
+        }
+
+        if (!app(TeamMembershipValidity::class)->permits($team, (int) $user->id)) {
             return null;
         }
 
