@@ -135,6 +135,84 @@ final class TeamMembershipPeriod
         }, 3);
     }
 
+    /** Exceptional full or partial refund only after departure; immutable term stays intact. */
+    public function refund(User $actor, Team $team, int $periodId, mixed $amount, string $reason): object
+    {
+        if (!app()->environment('testing') || !$actor->exists || !$team->exists) {
+            throw new AuthorizationException();
+        }
+        $reason = trim($reason);
+        if (!is_int($amount) || $amount < 1 || $amount > self::MAX_AMOUNT || $reason === '' || mb_strlen($reason) > 500) {
+            $this->fail('مبلغ یا علت استرداد معتبر نیست.');
+        }
+
+        return DB::transaction(function () use ($actor, $team, $periodId, $amount, $reason): object {
+            $this->settings->lockGameAndSettings($team->game()->firstOrFail());
+            $preview = DB::table('team_membership_periods')->where('team_id', $team->id)->find($periodId);
+            if (!$preview) {
+                $this->fail('دوره عضویت یافت نشد.');
+            }
+            $users = User::withTrashed()->whereIn('id', [$actor->id, $preview->user_id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $actor = $users->get($actor->id);
+            $payer = $users->get($preview->user_id);
+            $team = Team::query()->lockForUpdate()->findOrFail($team->id);
+            if (!$actor || $actor->trashed() || $actor->inactive || $actor->isFullyBlocked()
+                || (!$actor->isSuperAdmin() && (int) $actor->id !== (int) $team->owner_id)) {
+                throw new AuthorizationException();
+            }
+            $period = DB::table('team_membership_periods')->where('team_id', $team->id)->lockForUpdate()->find($periodId);
+            if (!$payer || !$period || (int) $period->user_id !== (int) $payer->id || $amount > (int) $period->amount) {
+                $this->fail('استرداد دوره معتبر نیست.');
+            }
+            $this->assertRecorded($payer, $team, $period);
+            $key = 'membership-refund:'.$periodId;
+            $existing = DB::table('team_wallet_entries')->where('team_id', $team->id)->where('operation_key', $key)->lockForUpdate()->first();
+            $events = DB::table('team_membership_events')->where('team_id', $team->id)
+                ->where('user_id', $payer->id)->where('event', 'membership_refunded')
+                ->where('details->period_id', $periodId);
+            $event = $events->lockForUpdate()->first();
+            if ($existing || $event) {
+                $details = $event ? json_decode($event->details, true, 512, JSON_THROW_ON_ERROR) : [];
+                $credit = isset($details['credit_id']) ? WalletTransaction::query()->lockForUpdate()->find($details['credit_id']) : null;
+                if (!$existing || !$event || !$credit || (int) $event->actor_id !== (int) $actor->id
+                    || ($details['reason'] ?? null) !== $reason || ($details['amount'] ?? null) !== $amount
+                    || ($details['ledger_id'] ?? null) !== (int) $existing->id || $existing->kind !== 'debit'
+                    || $existing->reference !== $key || (int) $existing->amount !== $amount
+                    || (int) $credit->user_id !== (int) $payer->id || (int) $credit->type !== WalletTransaction::CREDIT
+                    || (string) $credit->amount !== ((string) $amount).'.00'
+                    || (int) $credit->transactionable_id !== (int) $team->id || $credit->transactionable_type !== morphName($team)) {
+                    $this->fail('استرداد قبلاً ثبت شده یا سابقه ناسازگار است.');
+                }
+                return $existing;
+            }
+            if (DB::table('team_memberships')->where('id', $period->membership_id)->lockForUpdate()->first(['id'])) {
+                $this->fail('استرداد فقط پس از خاتمه عضویت مجاز است.');
+            }
+            $balance = filter_var($payer->wallet, FILTER_VALIDATE_INT);
+            if ($balance === false || $balance < 0 || $balance > PHP_INT_MAX - $amount) {
+                $this->fail('موجودی پرداخت‌کننده معتبر نیست.');
+            }
+            $ledger = $this->ledger->debit($team, $actor, $amount, $key, $key);
+            $payer->wallet = $balance + $amount;
+            $payer->saveQuietly();
+            $credit = WalletTransaction::create([
+                'user_id' => $payer->id, 'amount' => $amount, 'type' => WalletTransaction::CREDIT,
+                'description' => 'استرداد حق عضویت تیم', 'transactionable_id' => $team->id,
+                'transactionable_type' => morphName($team),
+                'data' => json_encode(['walletBalance' => $payer->wallet, 'period_id' => $periodId, 'operation_key' => $key], JSON_THROW_ON_ERROR),
+            ]);
+            DB::table('team_membership_events')->insert([
+                'team_id' => $team->id, 'user_id' => $payer->id, 'actor_id' => $actor->id,
+                'event' => 'membership_refunded', 'details' => json_encode(['period_id' => $periodId,
+                    'amount' => $amount, 'reason' => $reason, 'ledger_id' => (int) $ledger->id, 'credit_id' => (int) $credit->id], JSON_THROW_ON_ERROR),
+                'created_at' => now(),
+            ]);
+            app(TeamRealtime::class)->usersChanged([(int) $payer->id, (int) $team->owner_id]);
+
+            return $ledger;
+        }, 3);
+    }
+
     private function reference(int $membershipId, string $key): string
     {
         return 'membership:'.$membershipId.':'.$key;

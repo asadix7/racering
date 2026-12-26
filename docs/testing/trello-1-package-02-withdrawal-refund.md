@@ -1,0 +1,7 @@
+# Package 2 — withdrawals and exceptional membership refunds
+
+Base: #114 merged. Internal test-only workflows; no bank API, no real payout. Withdrawal uses verified owner KYC/card, explicit captain permission (never default), server limits, reservation, superadmin approval, manual settlement confirmation with unique reference or rejection and release. Owner/captain/destination rechecked before approval/settlement. Bank number not stored in events. Limits must be explicitly configured. Mandatory admin approval is conservative pending acceptance. Refund only by current owner or superadmin, after departure, one exceptional full/partial refund per paid period, original payer, available funds only; immutable paid history and audit retained. Both use existing ledger and membership audit event tables, no migration.
+
+Technical debt TD-TEAM-IBAN-01 (deferred per owner request): legacy shebaValidation checks numeric length, not IBAN MOD-97 checksum. No change to existing validator in this package; use already verified owner card plus existing validation. Stronger checksum and bank/account verification before actual bank payout. 
+
+Remaining acceptance: configurable approval policy, admin and owner HTTP/UI, actual KYC ownership evidence and manual payout process, bank-reference reconciliation, concurrency tests, production activation and review of audit/privacy. No real money transfer by this PR. Package 1 activation also remains open.

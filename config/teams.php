@@ -1,6 +1,11 @@
 <?php
 
 return [
+    // Explicit configuration required before enabling withdrawal.
+    'withdrawal_min' => env('TEAM_WITHDRAWAL_MIN') === null ? null : (int) env('TEAM_WITHDRAWAL_MIN'),
+    'withdrawal_max' => env('TEAM_WITHDRAWAL_MAX') === null ? null : (int) env('TEAM_WITHDRAWAL_MAX'),
+    'withdrawal_daily_limit' => env('TEAM_WITHDRAWAL_DAILY_LIMIT') === null ? null : (int) env('TEAM_WITHDRAWAL_DAILY_LIMIT'),
+
     'public_enabled' => env('TEAM_PUBLIC_ENABLED', false),
     'dashboard_enabled' => env('TEAM_DASHBOARD_ENABLED', false),
     // Dedicated approved provider template with a transfer warning and code variable.
