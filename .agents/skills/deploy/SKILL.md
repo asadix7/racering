@@ -28,8 +28,8 @@ Do **not** store, type, or ask for the panel password. The user signs in themsel
 
 2. **Package**
    ```bash
-   bash .Codex/skills/deploy/package.sh          # default: ONLY uncommitted changes (vs HEAD)
-   bash .Codex/skills/deploy/package.sh --full   # everything (first deploy / unsure)
+   bash .agents/skills/deploy/package.sh          # default: ONLY uncommitted changes (vs HEAD)
+   bash .agents/skills/deploy/package.sh --full   # everything (first deploy / unsure)
    ```
    The user wants only uncommitted changes shipped, always. Use `package.sh deployed` only if they explicitly ask for everything since the last deploy.
    Show the user `deploy/app.txt` and `deploy/public.txt` and confirm before uploading. Mention any NOTE lines (composer / migrations).
