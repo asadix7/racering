@@ -37,6 +37,16 @@ class TeamWalletWithdrawalTest extends TestCase
         }
         $request = $service->request($owner, $team, (string) $card->id, 100000, 'first');
         $this->assertEquals($request, $service->request($owner, $team, (string) $card->id, 100000, 'first'));
+        // A modified verified destination must not be accepted as the same request.
+        $originalIban = $card->iban;
+        $card->update(['iban' => 'IR062960000000100324200002']);
+        try {
+            $service->request($owner, $team, (string) $card->id, 100000, 'first');
+            $this->fail('Changed destination accepted on replay.');
+        } catch (ValidationException $exception) {
+            $this->assertDatabaseHas('team_wallets', ['team_id' => $team->id, 'available' => 50000, 'reserved' => 100000]);
+        }
+        $card->update(['iban' => $originalIban]);
         $this->assertDatabaseHas('team_wallets', ['team_id' => $team->id, 'available' => 50000, 'reserved' => 100000]);
         try {
             $service->settle($admin, $team, (int) $request->id, 'test-ref-1');

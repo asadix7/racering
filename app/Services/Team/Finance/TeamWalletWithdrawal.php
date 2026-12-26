@@ -45,7 +45,7 @@ final class TeamWalletWithdrawal
             if ($previous) {
                 $data = $this->details($previous);
                 if ((int) $previous->actor_id !== (int) $actor->id || ($data['amount'] ?? null) !== $amount
-                    || ($data['destination'] ?? null) !== $destination || (int) $previous->user_id !== (int) $owner->id) {
+                    || !$this->sameDestination($data['destination'] ?? null, $destination) || (int) $previous->user_id !== (int) $owner->id) {
                     $this->fail('شناسه درخواست قبلاً با اطلاعات متفاوت ثبت شده است.');
                 }
                 return $previous;
@@ -141,7 +141,7 @@ final class TeamWalletWithdrawal
                     $this->fail('مالکیت یا مجوز درخواست تغییر کرده است.');
                 }
                 Gate::forUser($requester)->authorize('hasCaptainCapability', [$team, TeamCaptainPermission::RequestWithdrawal]);
-                if ($this->destination($owner, $data['destination']['card_id']) !== $data['destination']) {
+                if (!$this->sameDestination($data['destination'], $this->destination($owner, $data['destination']['card_id']))) {
                     $this->fail('مقصد تأییدشده تغییر کرده است.');
                 }
             }
@@ -179,6 +179,15 @@ final class TeamWalletWithdrawal
         }
         // Never store the full bank number in the membership audit log.
         return ['card_id' => (string) $card->id, 'digest' => hash_hmac('sha256', (string) $card->iban, (string) config('app.key'))];
+    }
+
+    /** MySQL JSON object key order is not guaranteed. Compare values strictly. */
+    private function sameDestination(mixed $stored, array $current): bool
+    {
+        return is_array($stored) && count($stored) === 2
+            && ($stored['card_id'] ?? null) === $current['card_id']
+            && is_string($stored['digest'] ?? null)
+            && hash_equals($current['digest'], $stored['digest']);
     }
 
     private function requestEvent(Team $team, string $reference): ?object
