@@ -171,6 +171,7 @@ class TeamMembershipService
             $this->eligible($member, $team, $capacity);
             if (!$this->paidRequestEvent($requestId, $member, $team, 'payment_approved')) {
                 $this->record($actor, $member, $team, 'payment_approved', $requestId);
+                app(\App\Services\Team\Finance\TeamMembershipNotifications::class)->approved($member, $team);
             }
         });
     }

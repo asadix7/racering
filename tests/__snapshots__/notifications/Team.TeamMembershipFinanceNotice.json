@@ -1,0 +1,16 @@
+{
+    "features": [
+        "NOT-01"
+    ],
+    "data": {
+        "toArray": {
+            "kind": "purchased",
+            "text": "پرداخت عضویت موفق بود.",
+            "title": "پرداخت عضویت تیم",
+            "type": "پرداخت عضویت تیم"
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

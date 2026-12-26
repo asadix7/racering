@@ -126,6 +126,7 @@ final class TeamMembershipPeriod
                 'amount' => $amount, 'debit_id' => $debit->id, 'credit_id' => $credit->id, 'operation_key' => $key,
                 'starts_at' => $starts->toDateTimeString(), 'ends_at' => $ends->toDateTimeString(), 'created_at' => now(),
             ]);
+            app(TeamMembershipNotifications::class)->purchased($member, $team, $amount, $ends->toDateTimeString(), $last !== null);
             app(TeamRealtime::class)->usersChanged([(int) $member->id, (int) $team->owner_id]);
 
             return DB::table('team_membership_periods')->where('id', $id)->first();

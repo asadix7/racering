@@ -17,6 +17,10 @@ class SendWebPushForNotification
         if ($event->channel !== 'database' || !($event->notifiable instanceof User)) {
             return;
         }
+        // Membership finance notices are private inbox-only; never mirror financial details to a device.
+        if ($event->notification instanceof \App\Notifications\Team\TeamMembershipFinanceNotice) {
+            return;
+        }
         if (!WebPushService::enabled()) {
             return;
         }
