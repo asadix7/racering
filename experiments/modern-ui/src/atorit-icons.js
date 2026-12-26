@@ -1,0 +1,4 @@
+// Explicit icon exports only: do not import the entire icon registry.
+export { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight,
+    CircleAlert, Clock, CreditCard, Crown, Gamepad2, Medal, Search, Shield,
+    Trophy, Users, Wallet, X } from 'lucide';

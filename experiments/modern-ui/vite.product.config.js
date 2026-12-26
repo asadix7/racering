@@ -10,7 +10,12 @@ export default defineConfig({
         emptyOutDir: true,
         manifest: 'manifest.json',
         rollupOptions: {
-            input: fileURLToPath(new URL('./src/app.js', import.meta.url)),
+            input: {
+                app: fileURLToPath(new URL('./src/app.js', import.meta.url)),
+                'atorit-icons': fileURLToPath(new URL('./src/atorit-icons.js', import.meta.url)),
+                'atorit-charts': fileURLToPath(new URL('./src/atorit-charts.js', import.meta.url)),
+            },
+            preserveEntrySignatures: 'strict',
         },
     },
 });

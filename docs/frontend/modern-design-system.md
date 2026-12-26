@@ -36,3 +36,9 @@ ui.table (جدول معنایی با slot head، caption و ناحیه اسکر�
 ## گالری و قرارداد مرورگر (05.3e)
 
 گالری واقعی Blade در tests/Fixtures/modern/component-gallery.blade.php، export فقط CLI با safety gate دیتابیس تست، بدون route عمومی. Full CI در Surface بعد از build واقعی مدرن خروجی HTML روشن/تیره را رندر می‌کند؛ Chromium در 320/375/768/1280، عدم overflow کلی، اسکرول محلی جدول، خطای فرم و ARIA، OTP، escaping، focus و submitter را بررسی می‌کند. تصاویر 8 حالت در artifact surface/modern-gallery. بدون پکیج جدید. گالری اجزای مشترک است نه تأیید عملیاتی تمام صفحات تیم؛ dark عمومی فعال نشده.
+
+## C.0 — زیرساخت ابزارهای بصری آتوریت
+
+Lucide 1.96.0 (ISC) و Chart.js 4.5.1 (MIT) فقط در manifest و lock مستقل modern-ui با نسخه دقیق اضافه شده‌اند. ماژول atorit-icons.js صادرات انتخابی دارد؛ استفاده از registry کامل ممنوع. atorit-charts.js تنها هنگام فراخوانی، Chart.js را به‌صورت dynamic import دریافت می‌کند؛ مصرف‌کننده مسئول destroy در حذف fragment، متن جایگزین و داده جدولی قابل دسترس است. از CDN استفاده نمی‌شود. Preline صرفاً مرجع الگوی طراحی است، نه وابستگی یا runtime؛ هر الگوی اقتباسی باید با مجوز و RTL بازبینی شود.
+
+مقادیر برند از public-layout.css: زمینه تاریک #0A0B0D، سطح #18191C، متن #F7F7F7، برند #F10039؛ روشن #FFFFFF / #FAFAFA / #181D27؛ شعاع کارت 12px، هدف لمسی 44px. فونت فعلی AtoritPublic از فایل‌های Regular/Bold یکان‌بخ است؛ تغییر به نسخه متغیر در C.1 تنها پس از بررسی فایل‌های واقعی. پوسته عمومی و داشبورد هنوز tokenهای متفاوت دارند. مراجع: tournaments.scss، components/tournament-card.blade.php، profile/profile.scss و frontend/layouts/tournament.blade.php. حفظ Tailwind prefix tw:، Alpine و Blade؛ بدون بازگشت به Bootstrap/jQuery. مراحل بعد: کامپوننت مشترک و گالری RTL/light/dark، بازبینی نمونه با کارفرما، سپس صفحات عملیاتی. هیچ صفحه یا پوسته عملیاتی در C.0 تغییر نمی‌کند.
