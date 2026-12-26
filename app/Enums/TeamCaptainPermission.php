@@ -10,7 +10,9 @@ enum TeamCaptainPermission: string
     case RegisterCompetition = 'register_competition';
     case ManageMatchResults = 'manage_match_results';
 
-    /** Financial delegation is intentionally outside this phase. */
+    case RequestWithdrawal = 'request_withdrawal';
+
+    /** Financial delegation is never enabled by default. */
     public static function defaults(): array
     {
         return [self::PublishContent->value];
