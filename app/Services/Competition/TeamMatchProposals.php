@@ -120,7 +120,7 @@ final class TeamMatchProposals
 
     private function withMatch(User $actor, Matches|GroupMatch|LeagueMatch $match, callable $action): mixed
     {
-        if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
+        if (!$actor->exists || !$match->exists) {
             throw new AuthorizationException();
         }
         return DB::transaction(function () use ($actor, $match, $action) {

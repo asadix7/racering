@@ -37,7 +37,7 @@ final class TeamMatchNotifications
 
     public function send(Competition $competition, Matches|GroupMatch|LeagueMatch $match, string $kind): void
     {
-        if (!app()->environment('testing') || !$competition->is_team) {
+        if (!$competition->is_team) {
             return;
         }
         $users = User::query()->whereIn('id', $this->recipients($competition, $match))->where('inactive', 0)->get()

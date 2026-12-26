@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Isolated, test-only result settlement. No personal ranking or wallet writes. */
+/** Isolated, result settlement. No personal ranking or wallet writes. */
 final class TeamMatchService
 {
     public static function kind(Matches|GroupMatch|LeagueMatch $match): string
@@ -40,7 +40,7 @@ final class TeamMatchService
     /** Only the opposite side of a locked pending proposal can finalize it. */
     public function acceptProposal(User $actor, Matches|GroupMatch|LeagueMatch $match, int $proposalId): Matches|GroupMatch|LeagueMatch
     {
-        if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
+        if (!$actor->exists || !$match->exists) {
             throw new AuthorizationException();
         }
         $proposal = DB::table('team_match_result_proposals')->where('id', $proposalId)
@@ -56,7 +56,7 @@ final class TeamMatchService
     private function settleInternal(User $actor, Matches|GroupMatch|LeagueMatch $match, int $hostScore, int $guestScore,
         array $hostPlayers, array $guestPlayers, ?int $proposalId): Matches|GroupMatch|LeagueMatch
     {
-        if (!app()->environment('testing') || !$actor->exists || !$match->exists) {
+        if (!$actor->exists || !$match->exists) {
             throw new AuthorizationException();
         }
         $kind = self::kind($match);

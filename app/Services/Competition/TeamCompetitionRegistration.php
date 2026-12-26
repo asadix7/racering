@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Phase 06.2a: internal, test-only free enrollment. No routes, payments,
+ * Phase 06.2a: internal, free enrollment. No routes, payments,
  * individual registration events are activated; official roster locks are atomic.
  */
 final class TeamCompetitionRegistration
@@ -38,7 +38,7 @@ final class TeamCompetitionRegistration
     private function enroll(User $actor, Team $team, Competition $competition, array $starters,
         array $reserves, ?array $quote): Participant
     {
-        if (!app()->environment('testing') || !$actor->exists || !$team->exists || !$competition->exists) {
+        if (!$actor->exists || !$team->exists || !$competition->exists) {
             throw new AuthorizationException();
         }
 
@@ -84,7 +84,7 @@ final class TeamCompetitionRegistration
                 || (int) $competition->team_starter_count < 1
                 || $competition->team_reserve_count === null
                 || $competition->team_refund_percentage === null) {
-                $this->fail('مسابقه برای ثبت‌نام آزمایشی تیمی آماده نیست.');
+                $this->fail('مسابقه برای ثبت‌نام تیمی آماده نیست.');
             }
 
             $amount = (string) $competition->entry_price;

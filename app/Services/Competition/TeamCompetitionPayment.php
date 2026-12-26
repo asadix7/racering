@@ -19,13 +19,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
-/** Test-only cash wallet enrollment. No gateway, gift wallet or team-funded payment. */
+/** cash wallet enrollment. No gateway, gift wallet or team-funded payment. */
 final class TeamCompetitionPayment
 {
     /** Internal primitive: only the registration transaction may call this. */
     public function charge(User $payer, Competition $competition, Participant $participant, int $amount, int $percentage): void
     {
-        if (!app()->environment('testing') || DB::transactionLevel() === 0) {
+        if (DB::transactionLevel() === 0) {
             throw new AuthorizationException();
         }
         // Reload authoritative records; the caller's transaction is not an authorization boundary.
@@ -68,7 +68,7 @@ final class TeamCompetitionPayment
     /** Withdrawal before registration closes. No organizer payout is implied by retained money. */
     public function withdraw(User $actor, Participant $participant): int
     {
-        if (!app()->environment('testing') || !$actor->exists || !$participant->exists || !$participant->isTeam()) {
+        if (!$actor->exists || !$participant->exists || !$participant->isTeam()) {
             throw new AuthorizationException();
         }
         return DB::transaction(function () use ($actor, $participant): int {
@@ -137,7 +137,7 @@ final class TeamCompetitionPayment
      */
     public function refundCancellation(User $actor, Competition $competition, Participant $participant): int
     {
-        if (!app()->environment('testing') || DB::transactionLevel() === 0) {
+        if (DB::transactionLevel() === 0) {
             throw new AuthorizationException();
         }
         $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
@@ -190,7 +190,7 @@ final class TeamCompetitionPayment
     /** Verify paid entry before draw or sporting progression; no wallet mutation. */
     public function assertHeld(Competition $competition, Participant $participant): void
     {
-        if (!app()->environment('testing') || DB::transactionLevel() === 0) {
+        if (DB::transactionLevel() === 0) {
             throw new AuthorizationException();
         }
         if (!$competition->is_team || !$participant->isTeam()

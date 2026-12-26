@@ -110,8 +110,8 @@ final class TeamCompetitionObligations
 
     private function requireTransaction(): void
     {
-        if (!app()->environment('testing') || DB::transactionLevel() === 0) {
-            throw new \LogicException('Official competition commitments require a trusted test transaction.');
+        if (DB::transactionLevel() === 0) {
+            throw new \LogicException('Official competition commitments require a trusted domain transaction.');
         }
     }
 

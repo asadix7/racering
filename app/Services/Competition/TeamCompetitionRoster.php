@@ -43,7 +43,7 @@ final class TeamCompetitionRoster
     private function amend(User $actor, Team $team, Competition $competition, Participant $participant,
         array $starters, array $reserves, int $expectedRevision, ?string $reason): int
     {
-        if (!app()->environment('testing') || !$actor->exists || !$team->exists
+        if (!$actor->exists || !$team->exists
             || !$competition->exists || !$participant->exists) {
             throw new AuthorizationException();
         }
