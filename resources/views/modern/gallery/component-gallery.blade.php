@@ -6,7 +6,7 @@
                 <x-modern.ui.button variant="secondary" :href="route('admin.ui-kit', ['theme' => $theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
             @endif
         </x-modern.layouts.page-header>
-        <x-modern.navigation.section-links :items="[['id'=>'buttons','label'=>'عملیات'],['id'=>'forms','label'=>'فرم‌ها'],['id'=>'records','label'=>'اطلاعات'],['id'=>'kit','label'=>'کیت رابط کاربری']]" />
+        <x-modern.navigation.section-links :items="[['id'=>'buttons','label'=>'عملیات'],['id'=>'forms','label'=>'فرم‌ها'],['id'=>'records','label'=>'اطلاعات'],['id'=>'kit','label'=>'کیت رابط کاربری'],['id'=>'interactions','label'=>'تعاملات']]" />
         <x-modern.ui.card id="buttons" class="tw:mb-4">
             <x-modern.ui.section-heading title="عملیات و وضعیت‌ها" />
             <div class="tw:flex tw:flex-wrap tw:gap-2">
@@ -87,6 +87,39 @@
             <x-modern.feedback.dialog id="gallery-wallet" title="جزئیات نمونه" presentation="drawer">
                 <p>اطلاعات تراکنش ساختگی</p>
             </x-modern.feedback.dialog>
+        </x-modern.ui.card>
+        <x-modern.ui.card id="interactions" class="tw:mt-4">
+            <x-modern.ui.section-heading title="تعاملات و ناوبری — C.1.2" />
+            <x-modern.navigation.breadcrumb :items="[['label'=>'گالری','href'=>'#buttons'],['label'=>'تعاملات']]" />
+            <div class="tw:grid tw:gap-4">
+                @foreach (['segmented','underline','pill','buttons'] as $variant)
+                    <div>
+                        <p class="ui-muted"><bdi>{{ $variant }}</bdi></p>
+                        <x-modern.navigation.tab-panels :id="'demo-'.$variant" :variant="$variant" :label="'نمونه '.$variant" :items="[['label'=>'نمای کلی','icon'=>'gamepad-2'],['label'=>'اعضا','icon'=>'users','count'=>3],['label'=>'افتخارات','icon'=>'trophy']]">
+                            <x-slot:panel0>نمای کلی نمونه تیم</x-slot:panel0>
+                            <x-slot:panel1>سه عضو نمونه</x-slot:panel1>
+                            <x-slot:panel2>افتخارات نمونه تیم</x-slot:panel2>
+                        </x-modern.navigation.tab-panels>
+                    </div>
+                @endforeach
+                <div class="tw:flex tw:flex-wrap tw:gap-2">
+                    @foreach (['sm'=>'کوچک','md'=>'متوسط','lg'=>'بزرگ','full'=>'تمام صفحه'] as $size=>$label)
+                        <x-modern.ui.button variant="secondary" :data-ui-kit-open="'demo-modal-'.$size" aria-haspopup="dialog" :aria-controls="'demo-modal-'.$size">مودال {{ $label }}</x-modern.ui.button>
+                        <x-modern.feedback.dialog :id="'demo-modal-'.$size" :title="'مودال '.$label" :size="$size" description="پیش‌نمایش تعاملی؛ بدون ذخیره داده">
+                            <p>محتوای نمونه برای بررسی اندازه پنجره.</p>
+                            <x-slot:actions><x-modern.ui.button data-ui-kit-close>تأیید نمونه</x-modern.ui.button></x-slot:actions>
+                        </x-modern.feedback.dialog>
+                    @endforeach
+                </div>
+                <div class="tw:grid tw:gap-3">
+                    <x-modern.feedback.popover id="demo-actions" label="عملیات نمونه">
+                        <x-modern.ui.button variant="ghost" href="#kit">مشاهده کارت‌ها</x-modern.ui.button>
+                        <x-modern.ui.button variant="ghost" href="#forms">مشاهده فرم‌ها</x-modern.ui.button>
+                    </x-modern.feedback.popover>
+                    <x-modern.feedback.tooltip id="demo-hint" text="راهنمای نمونه برای کنترل‌های آتوریت" />
+                    <x-modern.feedback.disclosure title="اطلاعات بیشتر">محتوای بازشونده بدون وابستگی جاوااسکریپت.</x-modern.feedback.disclosure>
+                </div>
+            </div>
         </x-modern.ui.card>
     </x-modern.layouts.page>
 </x-modern.layout>

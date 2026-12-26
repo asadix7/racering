@@ -6,6 +6,7 @@
 @import "./team-panel.css";
 @import "./ui-kit.css";
 @import "./glass-theme.css";
+@import "./interactive-components.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
