@@ -81,14 +81,14 @@ class TeamMembershipController extends Controller
         if ($team) {
             $incoming->where('r.team_id', $team->id);
         }
-        $requests = $incoming->orderBy('r.id')->select('r.id', 'u.username', 't.name as team_name')
+        $requests = $incoming->orderBy('r.id')->select('r.id', 'r.team_id', 'u.username', 't.name as team_name', 't.public_id as team_public_id')
             ->paginate(20, ['*'], 'requests_page')->withQueryString();
 
         $invitations = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
             ->where('r.user_id', $actor->id)->where('r.kind', 'invite')
             ->where('r.status', 'pending')->where('r.expires_at', '>', now())
             ->where('t.lifecycle_status', 'active')->orderBy('r.id')
-            ->select('r.id', 't.name')->paginate(20, ['*'], 'invitations_page')->withQueryString();
+            ->select('r.id', 'r.team_id', 't.name', 't.public_id as team_public_id')->paginate(20, ['*'], 'invitations_page')->withQueryString();
         $consents = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
             ->where('r.user_id', $actor->id)->where('r.kind', 'invite')->where('r.status', 'transfer_ready')
             ->where('r.expires_at', '>', now())->where('t.lifecycle_status', 'active')
@@ -126,12 +126,29 @@ class TeamMembershipController extends Controller
             ->paginate(20, ['*'], 'offers_page')->withQueryString();
         $outgoing = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
             ->where('r.user_id', $actor->id)->where('r.kind', 'request')
-            ->orderByDesc('r.id')->select('r.id', 't.name', 'r.status', 'r.expires_at', 'r.created_at')
+            ->orderByDesc('r.id')->select('r.id', 'r.team_id', 't.public_id as team_public_id', 't.name', 'r.status', 'r.expires_at', 'r.created_at')
             ->paginate(20, ['*'], 'outgoing_page')->withQueryString();
+        $visibleRows = $requests->getCollection()->concat($invitations->getCollection())->concat($outgoing->getCollection());
+        $paymentTeams = Team::query()->whereIn('id', $visibleRows->pluck('team_id')->unique())
+            ->where('lifecycle_status', 'active')->whereHas('game', fn ($q) => $q->where('teams_enabled', true)->where('publish', 1))
+            ->get(['id','public_id','game_id','membership_mode']);
+        $paymentQuotes = [];
+        foreach ($paymentTeams as $paymentTeam) {
+            $paymentQuotes[$paymentTeam->id] = app(TeamMembershipTariff::class)->quote($paymentTeam);
+        }
+        $approvedRequests = DB::table('team_membership_events')->where('event','payment_approved')
+            ->whereIn('request_id', $requests->getCollection()->pluck('id')->merge($outgoing->getCollection()->pluck('id')))
+            ->pluck('request_id')->map(fn ($id) => (int) $id)->all();
+        $sameGameMemberships = DB::table('team_memberships')->where('user_id',$actor->id)->pluck('team_id','game_id');
+        $paymentBlocked = [];
+        foreach ($paymentTeams as $paymentTeam) {
+            $paymentBlocked[$paymentTeam->id] = $sameGameMemberships->has($paymentTeam->game_id);
+        }
+        $walletBalance = max(0, (int) $actor->wallet);
         $hasPendingTransfer = DB::table('team_membership_transfers')->where('user_id', $actor->id)
             ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
-        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits'))
+        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');

@@ -5,7 +5,7 @@
         <x-modern.public.membership-price :amount="$annualFee" />
     </div>
     <x-slot:actions>
-        <x-modern.public.membership-action :team="$team" :state="$membershipState" :kind="$membershipKind" :amount="$annualFee" :requires-transfer="$requiresTransfer" />
+        <x-modern.public.membership-action :team="$team" :state="$membershipState" :kind="$membershipKind" :amount="$annualFee" :requires-transfer="$requiresTransfer" :payment-quote="$paymentQuote" :wallet-balance="$walletBalance" />
     </x-slot:actions>
     <x-slot:summary>
         <div class="ui-public-profile-overview" id="overview">

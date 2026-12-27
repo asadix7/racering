@@ -149,9 +149,14 @@ class PublicTeamController extends Controller
             }
         }
 
-        $annualFee = app(TeamMembershipTariff::class)->quote($team)['amount'];
+        $quote = app(TeamMembershipTariff::class)->quote($team);
+        $annualFee = $quote['amount'];
+        // Payment consent is only rendered for the eligible signed-in visitor.
+        $paymentQuote = $membershipState === 'eligible' && $team->membership_mode === 'open' && !$requiresTransfer && $annualFee > 0
+            ? $quote : null;
+        $walletBalance = $paymentQuote !== null && $visitor instanceof User ? max(0, (int) $visitor->wallet) : null;
         $publicTerms = app(PublicMembershipTerms::class)->forTeam($team);
-        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'annualFee', 'publicTerms', 'requiresTransfer');
+        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')
