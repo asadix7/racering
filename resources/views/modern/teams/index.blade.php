@@ -1,17 +1,22 @@
 <x-modern.team-panel.layout title="تیم‌های من" :realtime="true">
-    <x-modern.layouts.page>
-        <x-modern.layouts.page-header title="تیم‌های من" description="پنل کاربری آتوریت">
+    <x-modern.layouts.page size="wide">
+        <x-modern.layouts.page-header title="تیم‌های من" description="تیم‌های خود را مدیریت کنید و به امکانات آن‌ها دسترسی داشته باشید.">
+            <x-modern.ui.button variant="ghost" data-ui-kit-open="team-panel-guide" aria-haspopup="dialog" aria-controls="team-panel-guide"><x-modern.ui.icon name="circle-alert" />راهنما</x-modern.ui.button>
             <x-modern.ui.button variant="secondary" :href="route('dashboard')">بازگشت به داشبورد</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
         <div data-team-live data-user-id="{{ $user->id }}" data-index-url="{{ route('dashboard.teams.index') }}">
-            <div class="ui-live-bar">
-                <span data-team-status role="status" class="ui-muted">در حال بررسی اتصال</span>
-                <x-modern.ui.button variant="secondary" data-team-refresh :href="request()->fullUrl()">به‌روزرسانی</x-modern.ui.button>
+            <div class="ui-team-live-status">
+                <span class="ui-team-live-indicator" aria-hidden="true"></span><span data-team-status role="status" class="ui-muted">در حال بررسی اتصال</span>
+                <x-modern.ui.button variant="ghost" data-team-refresh :href="request()->fullUrl()">به‌روزرسانی</x-modern.ui.button>
             </div>
             <div data-team-content>
                 @include('modern.teams.content')
             </div>
         </div>
+        <x-modern.feedback.dialog id="team-panel-guide" title="راهنمای پنل تیم‌ها" size="sm">
+            <p>برای مشاهده اعضا و امکانات مدیریتی، یکی از تیم‌ها را انتخاب کنید. اگر مالک یا کاپیتان مجاز باشید، دسترسی کیف پول تیم نیز در همان بخش نمایش داده می‌شود.</p>
+            <x-slot:actions><x-modern.ui.button data-ui-kit-close>متوجه شدم</x-modern.ui.button></x-slot:actions>
+        </x-modern.feedback.dialog>
     </x-modern.layouts.page>
 </x-modern.team-panel.layout>

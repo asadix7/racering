@@ -1,27 +1,38 @@
-<dl class="ui-metric-grid" aria-label="خلاصه تیم‌های من">
-    <div class="ui-metric"><dt>تیم‌های تحت مالکیت</dt><dd>{{ $owned->total() }}</dd></div>
-    <div class="ui-metric"><dt>عضویت در سایر تیم‌ها</dt><dd>{{ $joined->total() }}</dd></div>
-</dl>
-<nav aria-label="عملیات تیم‌ها" class="ui-action-bar">
+@php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
+<div class="tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:mb-4" aria-label="خلاصه تیم‌های من">
+    <x-modern.ui.stat-card label="تیم‌های تحت مالکیت" :value="$owned->total()" icon="crown" data-glass="medium" />
+    <x-modern.ui.stat-card label="عضویت در سایر تیم‌ها" :value="$joined->total()" icon="users" data-glass="medium" />
+</div>
+<x-modern.ui.card class="tw:mb-4" data-glass="dense">
+    <x-modern.ui.section-heading title="دسترسی سریع" />
+    <nav aria-label="عملیات تیم‌ها" class="tw:flex tw:flex-wrap tw:gap-2">
     @can('create', \App\Models\Team::class)
-        <x-modern.ui.button :href="route('dashboard.teams.create')">ایجاد تیم</x-modern.ui.button>
+        <x-modern.ui.button :href="route('dashboard.teams.create',['theme'=>$theme])"><x-modern.ui.icon name="users" />ایجاد تیم</x-modern.ui.button>
     @endcan
-    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index')">عضویت و دعوت‌نامه‌ها</x-modern.ui.button>
-    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.ownership.index')">پیگیری انتقال مالکیت</x-modern.ui.button>
+    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['theme'=>$theme])"><x-modern.ui.icon name="check" />عضویت و دعوت‌نامه‌ها</x-modern.ui.button>
+    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.ownership.index',['theme'=>$theme])">پیگیری انتقال مالکیت</x-modern.ui.button>
     @if (config('teams.public_enabled'))
         <x-modern.ui.button variant="ghost" :href="route('teams.public.index')">جستجوی تیم‌ها</x-modern.ui.button>
     @endif
-</nav>
+    </nav>
+</x-modern.ui.card>
 <div class="tw:grid tw:gap-4 tw:md:grid-cols-2">
     @foreach ([['تیم‌های تحت مالکیت', $owned], ['عضویت در سایر تیم‌ها', $joined]] as [$heading, $items])
-        <x-modern.ui.card>
+        <x-modern.ui.card data-glass="dense">
             <x-modern.ui.section-heading :title="$heading">
                 <x-modern.ui.badge>{{ $items->total() }}</x-modern.ui.badge>
             </x-modern.ui.section-heading>
             @forelse ($items as $item)
-                <a class="ui-choice-card" @if ($team?->id === $item->id) aria-current="true" @endif
-                   href="{{ route('dashboard.teams.index', ['team' => $item->public_id]) }}">
-                    <x-modern.ui.identity :name="$item->name" :description="($item->game?->faName ?: $item->game?->name).' · '.$item->members_count.' عضو'" />
+                <a class="ui-choice-card ui-team-choice" @if ($team?->id === $item->id) aria-current="true" @endif
+                   href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme]) }}">
+                    <div class="ui-team-choice-identity">
+                        @if ($item->avatar_path)
+                            <img class="ui-team-choice-avatar" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->avatar_path) }}" alt="" loading="lazy">
+                        @else
+                            <x-modern.ui.avatar :name="$item->name" />
+                        @endif
+                        <div class="tw:min-w-0"><strong><bdi>{{ $item->name }}</bdi></strong><p class="ui-muted"><bdi>{{ $item->game?->faName ?: $item->game?->name }}</bdi> · {{ $item->members_count }} عضو</p></div>
+                    </div>
                     <x-modern.ui.status :value="$item->lifecycle_status" :labels="['active' => 'فعال', 'suspended' => 'معلق', 'dissolved' => 'منحل‌شده']" :tones="['active' => 'success', 'suspended' => 'warning', 'dissolved' => 'error']" />
                 </a>
             @empty
@@ -32,14 +43,11 @@
     @endforeach
 </div>
 @if ($team)
-    <x-modern.ui.card class="tw:mt-4">
-        <div class="ui-hero">
-            @if ($team->avatar_path)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) }}" alt="تصویر تیم {{ $team->name }}" class="tw:h-20 tw:w-20 tw:rounded-xl tw:object-cover" width="80" height="80" loading="lazy">
-            @endif
-            <x-modern.ui.identity :name="$team->name" :description="$team->game?->faName ?: $team->game?->name" size="lg" />
-            <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active' => 'فعال', 'suspended' => 'معلق', 'dissolved' => 'منحل‌شده']" :tones="['active' => 'success', 'suspended' => 'warning', 'dissolved' => 'error']" />
-        </div>
+    <x-modern.ui.profile-hero variant="compact" class="tw:mt-4" :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null">
+        <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
+    </x-modern.ui.profile-hero>
+    <x-modern.ui.card class="tw:mt-3" data-glass="dense">
+        <x-modern.ui.section-heading title="مدیریت تیم انتخاب‌شده" />
         <p class="ui-muted">{{ (int) $team->owner_id === (int) $user->id ? 'نقش شما: مالک' : 'نقش شما: عضو' }}</p>
         @if ($team->tagline)<p dir="auto" class="tw:font-semibold">{{ $team->tagline }}</p>@endif
         @if ($team->region)<p dir="auto" class="ui-muted">منطقه: {{ $team->region }}</p>@endif
@@ -50,36 +58,37 @@
                 <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->username)">صفحه عمومی تیم</x-modern.ui.button>
             @endif
             @can('view', $team)
-                <x-modern.ui.button :href="route('dashboard.teams.finance.wallet.dashboard', $team->public_id)"><x-modern.ui.icon name="wallet" />کیف پول تیم</x-modern.ui.button>
+                <x-modern.ui.button :href="route('dashboard.teams.finance.wallet.dashboard', ['publicId'=>$team->public_id,'theme'=>$theme])"><x-modern.ui.icon name="wallet" />کیف پول تیم</x-modern.ui.button>
             @endcan
             @can('update', $team)
-                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.edit', $team->public_id)">ویرایش تیم</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.edit', ['publicId'=>$team->public_id,'theme'=>$theme])">ویرایش تیم</x-modern.ui.button>
             @endcan
-            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', ['team' => $team->public_id])">عضویت و اعضای تیم</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', ['team' => $team->public_id,'theme'=>$theme])">عضویت و اعضای تیم</x-modern.ui.button>
             @can('manageCaptains', $team)
-                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.captains.index', ['team' => $team->public_id])">مدیریت کاپیتان‌ها</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.captains.index', ['team' => $team->public_id,'theme'=>$theme])">مدیریت کاپیتان‌ها</x-modern.ui.button>
             @endcan
             @can('transferOwnership', $team)
-                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.ownership.index', ['team' => $team->public_id])">انتقال مالکیت این تیم</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.ownership.index', ['team' => $team->public_id,'theme'=>$theme])">انتقال مالکیت این تیم</x-modern.ui.button>
             @endcan
             @if ($team->isActive() && $team->game?->teams_enabled && $team->game?->publish)
-                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.content.index', ['team' => $team->public_id])">محتوای تیم</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.content.index', ['team' => $team->public_id,'theme'=>$theme])">محتوای تیم</x-modern.ui.button>
             @endif
         </nav>
         @unless ($publicTeamAvailable)
             <p class="ui-muted tw:text-sm" role="status">صفحه عمومی تیم در حال حاضر در دسترس نیست.</p>
         @endunless
+        </x-modern.ui.card>
+    <x-modern.ui.card class="tw:mt-3" data-glass="dense">
         <x-modern.ui.section-heading title="اعضای فعلی" />
-        <ul class="ui-list">
+        <div class="tw:grid tw:gap-2 tw:sm:grid-cols-2">
             @forelse ($members as $member)
-                <li>
-                    <x-modern.ui.identity :name="$member->username" size="sm" />
+                <x-modern.ui.member-card :name="$member->username">
                     <x-modern.ui.badge>{{ (int) $member->user_id === (int) $team->owner_id ? 'مالک' : ($member->captain_priority ? 'کاپیتان '.$member->captain_priority : 'عضو') }}</x-modern.ui.badge>
-                </li>
+                </x-modern.ui.member-card>
             @empty
-                <li>عضوی برای نمایش وجود ندارد.</li>
+                <x-modern.feedback.empty-state title="عضوی برای نمایش وجود ندارد." />
             @endforelse
-        </ul>
+        </div>
         <x-modern.navigation.pagination :paginator="$members" label="صفحه‌بندی اعضای تیم" />
     </x-modern.ui.card>
 @endif

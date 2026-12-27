@@ -70,11 +70,12 @@ class TeamDashboardTest extends TestCase
         $foreign = Team::factory()->for($other, 'owner')->create(['name' => 'Foreign unique']);
         $joined->members()->attach($user->id, ['game_id' => $joined->game_id]);
         $this->actingAs($user)->get(route('dashboard.teams.index'))
-            ->assertOk()->assertSee('Owned unique')->assertSee('Joined unique')->assertDontSee('Foreign unique');
+            ->assertOk()->assertSee('Owned unique')->assertSee('Joined unique')->assertDontSee('Foreign unique')
+            ->assertSee('modern-glass')->assertSee('ui-team-panel-tabs')->assertSee('team-panel-guide');
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))
             ->assertOk()->assertSee('نقش شما: عضو')->assertSee($user->username);
         $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
-            ->assertOk()->assertSee('نقش شما: مالک');
+            ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="compact"', false);
         $this->get(route('dashboard.teams.index', ['team' => $foreign->public_id]))->assertNotFound();
         $this->assertFalse(Gate::forUser($user)->allows('update', $joined));
         $joined->members()->detach($user->id);
