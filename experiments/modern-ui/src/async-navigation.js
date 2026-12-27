@@ -16,7 +16,7 @@ export function registerAsyncNavigation(Alpine) {
     Alpine.data('atoritAsyncNavigation', () => {
         const tracker = createRequestTracker();
         let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
-        let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation;
+        let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation, followChanged, pendingFollowRefresh = false;
         const eligible = target => ['http:', 'https:'].includes(target.protocol) && !target.username && !target.password && target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
         const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
         const withTheme = target => {
@@ -56,8 +56,8 @@ export function registerAsyncNavigation(Alpine) {
             const activeIndex = primary.findIndex(link => new URL(link.href).pathname === active);
             for (const link of root.querySelectorAll('[data-async-dashboard-nav] a[data-dashboard-route]')) {
                 const route = link.dataset.dashboardRoute;
-                const current = route === 'dashboard.teams.membership.index' ? activeIndex === 1
-                    : route === 'dashboard.teams.index' && activeIndex >= 0 && activeIndex !== 1;
+                const exact = new URL(link.href,location.href).pathname === active;
+                const current = exact || (route === 'dashboard.teams.index' && activeIndex >= 0 && activeIndex !== 1 && !active.endsWith('/teams/followed'));
                 if (current) link.setAttribute('aria-current','page');
                 else link.removeAttribute('aria-current');
             }
@@ -82,7 +82,7 @@ export function registerAsyncNavigation(Alpine) {
                 if (nodes.length !== 1 || !nodes[0].matches('[data-async-fragment]')) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
                 const next = nodes[0];
                 if (!validTheme(next.dataset.theme) || !next.dataset.title) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
-                if (background && (document.visibilityState==='hidden' || root.querySelector('dialog[open]') || root.dataset.asyncMutationPending==='true' || root.dataset.asyncDirty==='true')) return 'deferred';
+                if (background && (document.visibilityState==='hidden' || root.querySelector('dialog[open], [data-follow-pending="true"]') || root.dataset.asyncMutationPending==='true' || root.dataset.asyncDirty==='true')) return 'deferred';
                 for (const dialog of content.querySelectorAll('dialog[open]')) dialog.close();
                 // A theme toggle during a request must also win in the committed URL.
                 withTheme(target);
@@ -124,6 +124,10 @@ export function registerAsyncNavigation(Alpine) {
                     loading.hidden = true;
                     content.removeAttribute('aria-busy');
                     notify('idle');
+                    if (pendingFollowRefresh && content.querySelector('[data-followed-teams]')) {
+                        pendingFollowRefresh = false;
+                        queueMicrotask(() => { if (!destroyed && !tracker.isActive('navigation')) navigate(new URL(location.href),{push:false,preserveScroll:true,background:true}); });
+                    } else pendingFollowRefresh = false;
                 }
             }
         }
@@ -223,7 +227,16 @@ export function registerAsyncNavigation(Alpine) {
                 root.addEventListener('submit',submit);
                 retry.addEventListener('click',retryClick);
                 window.addEventListener('popstate',pop);
-                stopInvalidation = mountPanelInvalidation(root,{busy:()=>tracker.isActive('navigation') || root.dataset.asyncMutationPending==='true',refresh:()=>{const url=new URL(location.href);url.hash='';return navigate(url,{push:false,preserveScroll:true,background:true});}});
+                followChanged = () => {
+                    if (!content.querySelector('[data-followed-teams]')) return;
+                    pendingFollowRefresh = true;
+                    if (!tracker.isActive('navigation')) {
+                        pendingFollowRefresh = false;
+                        queueMicrotask(() => { if (!destroyed && !tracker.isActive('navigation')) navigate(new URL(location.href),{push:false,preserveScroll:true,background:true}); else pendingFollowRefresh = true; });
+                    }
+                };
+                document.addEventListener('atorit:follow:changed',followChanged);
+                stopInvalidation = mountPanelInvalidation(root,{busy:()=>tracker.isActive('navigation') || Boolean(root.querySelector('[data-follow-pending="true"]')) || root.dataset.asyncMutationPending==='true',refresh:()=>{const url=new URL(location.href);url.hash='';return navigate(url,{push:false,preserveScroll:true,background:true});}});
                 forms = mountAsyncForms(root, {client, eligible, busy:()=>tracker.isActive('navigation'), refresh:target=>navigate(target,{preserveScroll:target.pathname===new URL(current).pathname && target.searchParams.get('team')===new URL(current).searchParams.get('team')}), clearPrivate:()=>{ notify('before'); for(const dialog of content.querySelectorAll('dialog[open]')) dialog.close(); Alpine.mutateDom(()=>{for(const child of content.children) Alpine.destroyTree(child); content.replaceChildren();}); }});
             },
             destroy() {
@@ -235,6 +248,7 @@ export function registerAsyncNavigation(Alpine) {
                 if (submit) root.removeEventListener('submit',submit);
                 if (retryClick) retry.removeEventListener('click',retryClick);
                 if (pop) window.removeEventListener('popstate',pop);
+                if (followChanged) document.removeEventListener('atorit:follow:changed',followChanged);
             },
         };
     });
