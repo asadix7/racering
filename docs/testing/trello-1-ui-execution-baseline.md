@@ -104,3 +104,8 @@ Use affected-test selection for each UI task; do not request [ci full] by defaul
 - Dashboard live consumer defers late successful responses while hidden; test extends burst/reconnect/revocation coverage with pending mutation and idle flush. Existing server authorization and private channel remain unchanged.
 - No manual CI or merge; one stacked commit on UI-00.2. Real multi-account reconnect, late-response and unsaved-form acceptance remain open at package checkpoint.
 - Next UI-00.4: review fragment/request security boundaries, permission failures, performance and responsive/browser acceptance; add targeted tests and fix confirmed issues without widening allowed routes.
+
+### UI-00.4 — quality and security (implementation pending verification)
+- Reviewed existing HTTP timeout, abort/dedupe, CSRF, same-origin, no-store, manual redirect, fragment media/header checks and wallet authorization coverage. Hardened shared URL and navigation eligibility against non-HTTP(S) URLs and embedded credentials; remove SVG attribute-animation elements and link ping from fragments. No routes, permissions or dependencies changed.
+- Added targeted Node/browser regressions for URL rejection, SVG sanitation and preserving valid links. Responsive RTL 320/375/768/1280, both themes, request counts, permission matrix and real browser acceptance remain package gates; no benchmark or live acceptance claimed.
+- Next UI-00.5: inventory actual public/authenticated/privileged routes, legacy sidebar entries and layout consumers, shared component catalog and original brand background/glass tokens; classify existing/redesign/missing and prepare UI-01.1 without redesigning yet.
