@@ -30,12 +30,14 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
             const options = { credentials: 'same-origin', cache: 'no-store', redirect: 'manual',
                 headers: { 'X-Team-Fragment': '1', 'X-Requested-With': 'XMLHttpRequest' }, signal: controller.signal };
             let response = await request(url.href, options);
+            if (stopped) return;
             if (response.status === 404 && url.searchParams.has('team')) {
                 // Membership lost: immediately remove stale private detail and retrieve only own lists.
                 content.replaceChildren();
                 url.searchParams.delete('team');
                 url.searchParams.delete('members_page');
                 response = await request(url.href, options);
+                if (stopped) return;
                 if (response.ok && response.headers.get('X-Team-Fragment') === '1') {
                     window.history.replaceState(null, '', url.href);
                     manual.href = url.href;
@@ -78,7 +80,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     const onManual = event => { event.preventDefault(); schedule(); };
     const onVisible = () => { if (document.visibilityState === 'visible') schedule(); };
     const onPageShow = event => { if (event.persisted) window.location.reload(); };
-    function destroy() {
+    function destroy(event) {
         if (stopped) return;
         stopped = true;
         clearTimeout(timer);
@@ -92,7 +94,8 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
         document.removeEventListener('visibilitychange', onVisible);
         window.removeEventListener('online', schedule);
         window.removeEventListener('pagehide', destroy);
-        // Keep pageshow handler for bfcache restoration.
+        // Retain the restoration listener only for an actual pagehide.
+        if (event?.type !== 'pagehide') window.removeEventListener('pageshow', onPageShow);
     }
     manual.addEventListener('click', onManual);
     document.addEventListener('visibilitychange', onVisible);

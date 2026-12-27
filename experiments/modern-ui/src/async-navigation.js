@@ -1,11 +1,51 @@
 import { createHttpClient, createRequestTracker, HttpError, isAbortError, HTTP_MESSAGES } from './http.js';
 
+const THEME_KEY = 'atorit_team_panel_theme';
+const validTheme = value => value === 'light' || value === 'dark';
+const escapePattern = value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+export function compileNavigationPaths(values, origin = location.origin) {
+    return values.map(value => new URL(value, origin)).filter(url => url.origin === origin)
+        .map(url => new RegExp('^' + url.pathname.split('__segment__').map(escapePattern).join('[A-Za-z0-9_-]+') + '$'));
+}
+
 export function registerAsyncNavigation(Alpine) {
     Alpine.data('atoritAsyncNavigation', () => {
         const tracker = createRequestTracker();
-        let root, content, loading, errorBox, message, retry, native, paths, current, failed, client;
+        let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
         let serial = 0, destroyed = false, pop, click, submit, retryClick;
-        const eligible = target => target.origin === location.origin && paths.has(target.pathname) && !target.hash;
+        const eligible = target => target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
+        const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
+        const withTheme = target => {
+            if (persistTheme) target.searchParams.set('theme', theme);
+            return target;
+        };
+        function syncTheme() {
+            if (!persistTheme) return;
+            document.body.dataset.theme = theme;
+            try { localStorage.setItem(THEME_KEY, theme); } catch {}
+            const toggle = root.querySelector('[data-async-theme-toggle]');
+            if (toggle) {
+                const alternate = theme === 'dark' ? 'light' : 'dark';
+                const url = new URL(location.href);
+                url.searchParams.set('theme', alternate);
+                toggle.href = url.href;
+                toggle.textContent = alternate === 'light' ? 'حالت روشن' : 'حالت تاریک';
+            }
+            for (const link of root.querySelectorAll('a[href]:not([data-async-native])')) {
+                const url = new URL(link.href, location.href);
+                if (eligible(url)) link.href = withTheme(url).href;
+            }
+            for (const field of root.querySelectorAll('form input[name="theme"]')) field.value = theme;
+        }
+        function syncHeader(fragment) {
+            if (!persistTheme) return;
+            const active = fragment?.dataset.activePath ? new URL(fragment.dataset.activePath,location.href).pathname : '';
+            for (const link of root.querySelectorAll('[data-async-primary-nav] a[href]')) {
+                if (new URL(link.href).pathname === active) link.setAttribute('aria-current','page');
+                else link.removeAttribute('aria-current');
+            }
+        }
         const showError = (error, target) => {
             failed = target;
             message.textContent = error instanceof HttpError ? error.message : HTTP_MESSAGES.unexpected;
@@ -13,34 +53,41 @@ export function registerAsyncNavigation(Alpine) {
             errorBox.hidden = false;
         };
         async function navigate(target, { push = true } = {}) {
+            target = withTheme(target);
             const id = ++serial;
             errorBox.hidden = true;
             failed = null;
             loading.hidden = false;
             content.setAttribute('aria-busy', 'true');
+            notify('before');
             try {
                 const fragment = await tracker.run('navigation', signal => client.get(target.href, { responseType:'html', signal }));
                 if (destroyed || id !== serial) return;
                 const nodes = [...fragment.children];
                 if (nodes.length !== 1 || !nodes[0].matches('[data-async-fragment]')) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
                 const next = nodes[0];
-                if (!['light','dark'].includes(next.dataset.theme) || !next.dataset.title) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
-                // Close native dialogs before removing the old Alpine tree.
+                if (!validTheme(next.dataset.theme) || !next.dataset.title) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
                 for (const dialog of content.querySelectorAll('dialog[open]')) dialog.close();
+                // A theme toggle during a request must also win in the committed URL.
+                withTheme(target);
+                // Commit history before initializing page controllers that read location.
+                if (push && location.href !== target.href) history.pushState(history.state, '', target.href);
+                else if (!push && location.href !== target.href) history.replaceState(history.state,'',target.href);
+                current = target.href;
                 Alpine.mutateDom(() => {
                     for (const child of content.children) Alpine.destroyTree(child);
                     content.replaceChildren(next);
-                    document.body.dataset.theme = next.dataset.theme;
+                    document.body.dataset.theme = persistTheme ? theme : next.dataset.theme;
                     Alpine.initTree(next);
                 });
                 document.title = next.dataset.title;
-                if (push && location.href !== target.href) history.pushState(history.state, '', target.href);
-                current = target.href;
+                syncHeader(next);
+                syncTheme();
                 next.focus({preventScroll:true});
                 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && next.animate) next.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
+                notify('after');
             } catch (error) {
                 if (destroyed || id !== serial || isAbortError(error)) return;
-                // Never retain private data on access loss or a redirected session.
                 if (error instanceof HttpError && (error.isAuthError || [403,404].includes(error.status))) {
                     Alpine.mutateDom(() => {
                         for (const child of content.children) Alpine.destroyTree(child);
@@ -49,6 +96,7 @@ export function registerAsyncNavigation(Alpine) {
                 }
                 if (!push) { location.assign(target.href); return; }
                 showError(error, target);
+                notify('after');
             } finally {
                 if (!destroyed && id === serial) {
                     loading.hidden = true;
@@ -64,19 +112,38 @@ export function registerAsyncNavigation(Alpine) {
                 errorBox = root.querySelector('[data-async-error]');
                 message = root.querySelector('[data-async-message]');
                 retry = root.querySelector('[data-async-retry]');
-                native = root.querySelector('[data-async-native]');
+                native = errorBox?.querySelector('[data-async-native]');
                 if (!content || !loading || !errorBox || !message || !retry || !native) return;
-                try {
-                    paths = new Set(JSON.parse(root.dataset.asyncPaths).map(value => new URL(value,location.href)).filter(url => url.origin === location.origin).map(url => url.pathname));
-                } catch { return; }
+                try { paths = compileNavigationPaths(JSON.parse(root.dataset.asyncPaths)); } catch { return; }
                 client = createHttpClient();
+                persistTheme = root.hasAttribute('data-async-persist-theme');
+                if (persistTheme) {
+                    const explicit = new URL(location.href).searchParams.get('theme');
+                    let saved;
+                    try { saved = localStorage.getItem(THEME_KEY); } catch {}
+                    theme = validTheme(explicit) ? explicit : validTheme(saved) ? saved : document.body.dataset.theme === 'dark' ? 'dark' : 'light';
+                    const url = withTheme(new URL(location.href));
+                    if (url.href !== location.href) history.replaceState(history.state,'',url.href);
+                    syncTheme();
+                }
                 current = location.href;
                 click = event => {
                     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
                     const link = event.target.closest('a[href]');
-                    if (!link || !content.contains(link) || link.hasAttribute('download') || (link.target && link.target !== '_self') || link.hasAttribute('data-async-native')) return;
+                    if (!link || !root.contains(link) || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+                    if (persistTheme && link.hasAttribute('data-async-theme-toggle')) {
+                        event.preventDefault();
+                        theme = theme === 'dark' ? 'light' : 'dark';
+                        history.replaceState(history.state,'',withTheme(new URL(location.href)).href);
+                        current = location.href;
+                        syncTheme();
+                        return;
+                    }
+                    if (link.hasAttribute('data-async-native') || link.hasAttribute('data-team-refresh')) return;
+                    if (!persistTheme && !content.contains(link)) return;
                     const target = new URL(link.href,location.href);
                     if (!eligible(target)) return;
+                    withTheme(target);
                     event.preventDefault();
                     if (target.href === current && !tracker.isActive('navigation') && content.firstElementChild) return;
                     navigate(target);
@@ -86,7 +153,7 @@ export function registerAsyncNavigation(Alpine) {
                     if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !content.contains(form) || form.method.toLowerCase() !== 'get' || (form.target && form.target !== '_self')) return;
                     const target = new URL(form.action,location.href);
                     if (!eligible(target)) return;
-                    const data = new FormData(form);
+                    const data = new FormData(form, event.submitter || undefined);
                     target.search = new URLSearchParams(data).toString();
                     event.preventDefault();
                     navigate(target);
@@ -95,7 +162,7 @@ export function registerAsyncNavigation(Alpine) {
                     const target = new URL(location.href);
                     if (eligible(target)) navigate(target,{push:false});
                     else if (target.pathname !== new URL(current).pathname || target.search !== new URL(current).search) location.reload();
-                    else if (tracker.isActive('navigation')) { ++serial; tracker.abort('navigation'); loading.hidden = true; content.removeAttribute('aria-busy'); }
+                    else if (tracker.isActive('navigation')) { ++serial; tracker.abort('navigation'); loading.hidden = true; content.removeAttribute('aria-busy'); notify('after'); }
                 };
                 retryClick = () => { if (failed) navigate(failed); };
                 root.addEventListener('click',click);

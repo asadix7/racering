@@ -121,7 +121,9 @@ class TeamMembershipController extends Controller
             ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
         return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function invite(Request $request, TeamMembershipService $service): RedirectResponse
@@ -219,7 +221,9 @@ class TeamMembershipController extends Controller
                         'notice' => 'برای پیوستن به این تیم، انتقال عضویت فعلی ضروری است.',
                         'url' => route('dashboard.teams.transfer.index', ['target' => $team->public_id]),
                         'label' => 'ادامه انتقال عضویت',
-                    ])->header('Cache-Control', 'private, no-store');
+                    ])->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
                 }
                 return redirect()->route('dashboard.teams.transfer.index', ['target' => $team->public_id]);
             }
@@ -236,7 +240,9 @@ class TeamMembershipController extends Controller
                     ? route('dashboard.teams.index', ['team' => $team->public_id])
                     : route('dashboard.teams.membership.index').'#my-requests',
                 'label' => $team->membership_mode === 'open' ? 'ورود به پنل تیم' : 'مشاهده وضعیت درخواست',
-            ])->header('Cache-Control', 'private, no-store');
+            ])->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
         }
         if (($data['from_public'] ?? false) && config('teams.public_enabled')) {
             return redirect()->route('teams.public.show', app(\App\Services\Team\TeamUsernameService::class)->ensure($team))

@@ -27,5 +27,13 @@ registerAsyncNavigation(Alpine);
 Alpine.start();
 mountUiInteractions();
 mountUiKit();
-const teamDashboard = document.querySelector('[data-team-live]');
-if (teamDashboard) mountTeamLive(teamDashboard);
+let stopTeamLive;
+const stopLive = () => { stopTeamLive?.(); stopTeamLive = undefined; };
+const startLive = () => {
+    stopLive();
+    const dashboard = document.querySelector('[data-team-live]');
+    if (dashboard) stopTeamLive = mountTeamLive(dashboard);
+};
+document.addEventListener('atorit:navigation:before', stopLive);
+document.addEventListener('atorit:navigation:after', startLive);
+startLive();

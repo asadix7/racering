@@ -79,7 +79,9 @@ class TeamTransferController extends Controller
         $verified = $actor->hasVerifiedPhone();
 
         return response()->view('modern.teams.transfer', compact('target', 'source', 'consent', 'pending', 'verified'))
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function issue(Request $request, TeamMembershipTransfer $service): RedirectResponse

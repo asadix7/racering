@@ -50,7 +50,9 @@ class TeamCaptainController extends Controller
         $permissions = TeamCaptainPermission::cases();
 
         return response()->view('modern.teams.captains', compact('team', 'members', 'slots', 'revision', 'permissions'))
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function update(Request $request, TeamCaptainService $service): RedirectResponse

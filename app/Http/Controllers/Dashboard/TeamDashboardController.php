@@ -53,7 +53,8 @@ class TeamDashboardController extends Controller
 
         return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user'))
             ->header('Cache-Control', 'private, no-store')
-            ->header('Vary', 'X-Team-Fragment')
+            ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
+            ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')
             ->header('X-Team-Fragment', $view === 'modern.teams.content' ? '1' : '0');
     }
 }

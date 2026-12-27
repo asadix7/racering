@@ -1,24 +1,14 @@
 @props(['title', 'theme'=>'light', 'paths', 'teamPanel'=>false])
-@php($fragment = request()->header('X-Async-Fragment') === '1')
-@if ($fragment)
-    <section data-async-fragment data-title="{{ $title }}" data-theme="{{ $theme }}" tabindex="-1">
-        {{ $slot }}
-    </section>
+@if ($teamPanel)
+    <x-modern.team-panel.layout :title="$title" :theme="$theme">
+        <x-modern.layouts.page size="wide">{{ $slot }}</x-modern.layouts.page>
+    </x-modern.team-panel.layout>
+@elseif (request()->header('X-Async-Fragment') === '1')
+    <x-modern.layouts.async-fragment :title="$title" :theme="$theme">{{ $slot }}</x-modern.layouts.async-fragment>
 @else
-    @php($layout = $teamPanel ? 'modern.team-panel.layout' : 'modern.layout')
-    <x-dynamic-component :component="$layout" :title="$title" :theme="$theme" appearance="glass">
-        <x-modern.layouts.page size="wide" x-data="atoritAsyncNavigation" :data-async-paths="json_encode($paths, JSON_THROW_ON_ERROR)">
-            <div data-async-loading hidden><x-modern.feedback.skeleton :rows="2" label="در حال بارگذاری صفحه" /></div>
-            <div data-async-error hidden role="alert" class="ui-alert" data-tone="error">
-                <span data-async-message></span>
-                <x-modern.ui.button variant="secondary" data-async-retry>تلاش مجدد</x-modern.ui.button>
-                <x-modern.ui.button variant="ghost" data-async-native :href="request()->fullUrl()">باز کردن صفحه</x-modern.ui.button>
-            </div>
-            <div data-async-content>
-                <section data-async-fragment data-title="{{ $title }}" data-theme="{{ $theme }}" tabindex="-1">
-                    {{ $slot }}
-                </section>
-            </div>
+    <x-modern.layout :title="$title" :theme="$theme" appearance="glass">
+        <x-modern.layouts.page size="wide">
+            <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths">{{ $slot }}</x-modern.layouts.async-region>
         </x-modern.layouts.page>
-    </x-dynamic-component>
+    </x-modern.layout>
 @endif

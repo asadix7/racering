@@ -34,7 +34,9 @@ class TeamWriteController extends Controller
             ->orderBy('name')->get(['id', 'name', 'faName']);
 
         return response()->view('modern.teams.form', ['team' => null, 'games' => $games])
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
  
@@ -117,7 +119,9 @@ public function store(Request $request, TeamService $service): RedirectResponse
         Gate::authorize('update', $team);
 
         return response()->view('modern.teams.form', ['team' => $team, 'games' => collect()])
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function update(Request $request, string $publicId, TeamService $service): RedirectResponse
