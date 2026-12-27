@@ -297,6 +297,28 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertNotFound();
     }
 
+    public function test_smart_membership_action_respects_mode_price_and_viewer(): void
+    {
+        config(['teams.public_enabled'=>true, 'teams.dashboard_enabled'=>true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $viewer = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['membership_mode'=>'open']);
+        $url = route('teams.public.show', $team->username);
+        $dialog = 'id="join-team-'.$team->public_id.'"';
+        $this->get($url)->assertOk()->assertSee('ورود برای عضویت')->assertDontSee($dialog,false);
+        $this->actingAs($viewer)->get($url)->assertOk()->assertSee($dialog,false)
+            ->assertSee('name="confirm_membership"',false)->assertSee('name="from_public" value="1"',false);
+        $team->forceFill(['membership_mode'=>'invite'])->save();
+        $this->get($url)->assertOk()->assertSee('فقط با دعوت')->assertDontSee($dialog,false);
+        $team->forceFill(['membership_mode'=>'approval'])->save();
+        app(\App\Services\Team\Finance\TeamMembershipTariff::class)->configure($owner,$team,100000,0);
+        $this->get($url)->assertOk()->assertSee($dialog,false)->assertSee('ارسال درخواست عضویت')
+            ->assertSee('در این مرحله وجهی دریافت نمی‌شود');
+        $team->forceFill(['membership_mode'=>'open'])->save();
+        $this->get($url)->assertOk()->assertSee('مستلزم پرداخت')->assertDontSee($dialog,false);
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('ورود به پنل تیم')->assertDontSee($dialog,false);
+    }
+
     public function test_realtime_snapshot_and_header_use_public_visibility_and_visitor_state(): void
     {
         config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
