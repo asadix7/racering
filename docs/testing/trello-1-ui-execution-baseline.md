@@ -82,3 +82,10 @@ Progress: 0/60 accepted under this new plan. Existing implementation remains cre
 
 ## First execution: UI-00.1
 Inspect existing async-region, fragment allowlist, theme persistence and actual legacy/authenticated layout/sidebar consumers. Verify navigation without reload, back/forward, query/hash handling, stale request cancellation, loading/error fallback, local theme + redirects, active menu state and permission boundaries. Add focused regression tests/fix verified defects only. Do not redesign sidebar in this task. Browser acceptance at 320/375/768/1280, RTL and both themes; document unexecuted tests. Next UI-00.2: inspect async form negotiation, FormData/submitter/file preservation, 422 inline errors, pending state, unknown write outcome and native financial/OTP fallback.
+
+### UI-00.1 implementation checkpoint
+- Inspected legacy dashboard right sidebar (20 existing navigation links), left informational sidebar and modern team-panel segmented header; grouped sidebar migration remains UI-01.3/01.7. Preserve existing links, Pro gating, unread counts and mobile controls.
+- Shared navigation now preserves relative skip links, carries theme on eligible absolute hash links, avoids fetch for same-document hash history, reconciles current URL and allows same-URL retry after error. Abort path emits idle to unblock listeners. Existing allowlist, native forms and authorization unchanged.
+- Extended existing Playwright smoke with hash click/back/forward, no-fragment-fetch and normal navigation after hash. CI, full viewport matrix and authenticated live checks pending; do not mark accepted until verified. No new dependencies.
+- Manual checks: /dashboard/teams, /dashboard/teams/membership, /dashboard/teams/captains and authorized /dashboard/teams/finance/wallet/{publicId}/dashboard; both themes, back/forward, skip link, failed GET/retry. No real financial writes.
+- Next UI-00.2: inspect async-forms.js and negotiated server responses; test 422, multipart upload, submitter, duplicate clicks, network uncertainty, CSRF/authorization and native financial/OTP fallback. Fix demonstrated issues only.
