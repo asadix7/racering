@@ -41,10 +41,11 @@ final class TeamWalletDashboardController extends Controller
             'value' => (int) $entry->available_after,
         ])->all();
 
+        $revenue = app(\App\Services\Team\Finance\MembershipHistoryView::class)->revenue($actor, $team);
         $theme = $request->query('theme') === 'dark' ? 'dark' : 'light';
 
         return response()->view('modern.teams.finance.wallet-dashboard', compact(
-            'team', 'available', 'reserved', 'entries', 'points', 'theme'
+            'team', 'available', 'reserved', 'entries', 'points', 'theme', 'revenue'
         ))->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');

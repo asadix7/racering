@@ -141,6 +141,33 @@ class TeamDashboardTest extends TestCase
         $this->travelBack();
     }
 
+    public function test_membership_history_is_private_and_revenue_excludes_other_wallet_activity(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $team = Team::factory()->for($owner,'owner')->create(['membership_mode'=>'open','name'=>'Private history team']);
+        $team->members()->attach($owner->id,['game_id'=>$team->game_id]);
+        $quote = app(\App\Services\Team\Finance\TeamMembershipTariff::class)->configure($owner,$team,100000,0);
+        $period = app(\App\Services\Team\TeamMembershipService::class)->joinPaid($member,$team,$quote['revision_id'],100000,'history-ui');
+        app(\App\Services\Team\TeamMembershipDeparture::class)->leave($member,$team);
+        app(\App\Services\Team\Finance\TeamMembershipPeriod::class)->refund($owner,$team,(int) $period->id,40000,'history test');
+        $history = app(\App\Services\Team\Finance\MembershipHistoryView::class);
+        $this->assertSame(1,$history->personal($member)['periods']->total());
+        $this->assertSame(0,$history->personal($owner)['periods']->total());
+        $summary = $history->revenue($owner,$team);
+        $this->assertSame(100000,$summary['gross']);
+        $this->assertSame(40000,$summary['refunded']);
+        $this->assertSame(60000,$summary['net']);
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()
+            ->assertSee('سوابق عضویت و پرداخت‌های من')->assertSee('Private history team')->assertSee('40,000')
+            ->assertDontSee('history test')->assertDontSee('history-ui');
+        $this->get(route('dashboard.teams.finance.wallet.dashboard',$team->public_id))->assertForbidden();
+        $this->actingAs($owner)->get(route('dashboard.teams.finance.wallet.dashboard',$team->public_id))->assertOk()
+            ->assertSee('درآمد حق عضویت')->assertSee('60,000');
+    }
+
     public function test_async_membership_form_preserves_validation_and_native_redirect_contract(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
