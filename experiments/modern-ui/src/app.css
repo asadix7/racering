@@ -14,6 +14,7 @@
 @import "./async-forms.css";
 @import "./profile-composition.css";
 @import "./follow-control.css";
+@import "./share-control.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";

@@ -19,6 +19,7 @@ import { registerAsyncInteraction } from './async-interactions.js';
 import { registerTeamDirectory } from './team-directory.js';
 import { registerTeamProfile } from './team-profile.js';
 import { registerFollowControl } from './follow-control.js';
+import { registerShareControl } from './share-control.js';
 
 Alpine.data('mediaUpload', mediaUpload);
 Alpine.data('publicShell', publicShell);
@@ -27,6 +28,7 @@ registerAsyncInteraction(Alpine);
 registerTeamDirectory(Alpine);
 registerTeamProfile(Alpine);
 registerFollowControl(Alpine);
+registerShareControl(Alpine);
 registerDataComponents(Alpine);
 registerMotionSystem(Alpine);
 registerAsyncNavigation(Alpine);

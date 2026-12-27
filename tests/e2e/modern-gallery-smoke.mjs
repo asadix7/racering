@@ -151,6 +151,26 @@ try {
             assert.equal(await page.getByTestId('follow-preview-active').getByRole('button').getAttribute('aria-pressed'),'true');
             assert.ok(await page.getByTestId('follow-preview-disabled').getByRole('button').isDisabled());
             assert.equal(await page.getByTestId('follow-preview-guest').getByRole('link').count(),1);
+            const shareOpener = page.locator('#gallery-share [data-ui-kit-open]');
+            await shareOpener.click();
+            const shareDialog = page.locator('#gallery-share-dialog');
+            await shareDialog.waitFor({state:'visible'});
+            assert.equal(await shareDialog.locator('input[readonly]').inputValue(),'https://example.com/teams/sample');
+            await page.evaluate(() => {
+                Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__shareCopied=text;}}});
+            });
+            await shareDialog.getByRole('button',{name:'کپی لینک',exact:true}).click();
+            await shareDialog.getByText('لینک کپی شد.',{exact:true}).waitFor();
+            assert.equal(await page.evaluate(()=>window.__shareCopied),'https://example.com/teams/sample');
+            await page.evaluate(() => {
+                Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('denied');}}});
+            });
+            await shareDialog.getByRole('button',{name:'کپی لینک',exact:true}).click();
+            await shareDialog.getByRole('alert').waitFor();
+            assert.ok(await shareDialog.locator('input[readonly]').evaluate(el=>document.activeElement===el && el.selectionEnd===el.value.length));
+            await page.keyboard.press('Escape');
+            await shareDialog.waitFor({state:'hidden'});
+            assert.ok(await shareOpener.evaluate(el=>document.activeElement===el));
             const opener = page.getByRole('button',{name:'عضویت نمونه',exact:true});
             await opener.click();
             const dialog = page.getByRole('dialog',{name:'عضویت نمونه'});

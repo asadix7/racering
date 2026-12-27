@@ -67,6 +67,10 @@
                 <x-modern.ui.follow-control login-href="#gallery-follow" :count="120" data-testid="follow-preview-guest" />
                 <x-modern.ui.follow-control :disabled="true" :count="120" data-testid="follow-preview-disabled" />
             </div>
+            <div id="gallery-share" class="tw:grid tw:grid-cols-1 tw:min-w-0 tw:gap-3 tw:mt-4">
+                <x-modern.ui.section-heading title="اشتراک‌گذاری — نمونه تعاملی" />
+                <x-modern.ui.share-control id="gallery-share-dialog" url="https://example.com/teams/sample" share-title="تیم نمونه" :preview="true" />
+            </div>
             @include('modern.gallery.usage', ['groupId'=>'buttons'])
         </x-modern.ui.card>
         <div class="tw:grid tw:gap-4 tw:lg:grid-cols-2">
