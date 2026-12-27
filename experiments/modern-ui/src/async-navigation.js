@@ -37,7 +37,10 @@ export function registerAsyncNavigation(Alpine) {
             }
             for (const link of root.querySelectorAll('a[href]:not([data-async-native])')) {
                 const url = new URL(link.href, location.href);
-                if (eligible(url)) link.href = withTheme(url).href;
+                // Preserve theme for native same-page anchors as well as intercepted GET links.
+                const candidate = new URL(url.href);
+                candidate.hash = '';
+                if (eligible(candidate)) link.href = withTheme(url).href;
             }
             for (const field of root.querySelectorAll('form input[name="theme"]')) field.value = theme;
         }
@@ -155,7 +158,7 @@ export function registerAsyncNavigation(Alpine) {
                     if (root.dataset.asyncMutationPending === 'true') { event.preventDefault(); return; }
                     withTheme(target);
                     event.preventDefault();
-                    if (target.href === current && !tracker.isActive('navigation') && content.firstElementChild) return;
+                    if (target.href === location.href && target.href === current && !tracker.isActive('navigation') && content.firstElementChild && errorBox.hidden) return;
                     navigate(target);
                 };
                 submit = event => {
@@ -177,7 +180,18 @@ export function registerAsyncNavigation(Alpine) {
                     const target = new URL(location.href);
                     if (eligible(target)) navigate(target,{push:false});
                     else if (target.pathname !== new URL(current).pathname || target.search !== new URL(current).search) location.reload();
-                    else if (tracker.isActive('navigation')) { ++serial; tracker.abort('navigation'); loading.hidden = true; content.removeAttribute('aria-busy'); notify('after'); }
+                    else {
+                        // Same-document hash traversal must not leave the committed URL stale.
+                        current = target.href;
+                        if (tracker.isActive('navigation')) {
+                            ++serial;
+                            tracker.abort('navigation');
+                            loading.hidden = true;
+                            content.removeAttribute('aria-busy');
+                            notify('after');
+                            notify('idle');
+                        }
+                    }
                 };
                 retryClick = () => { if (failed && root.dataset.asyncMutationPending !== 'true') navigate(failed); };
                 root.addEventListener('click',click);
