@@ -8,7 +8,7 @@
     @endif
     @if (!config('teams.public_enabled') || $errors->has('team'))
         <x-modern.feedback.disclosure class="tw:my-3" title="ورود شناسه تیم (روش جایگزین)" :open="$errors->has('team')">
-            <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:my-3 tw:grid tw:gap-2">
+            <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="tw:my-3 tw:grid tw:gap-2">
                 @csrf
                 <x-modern.forms.input name="team" id="join-team" label="شناسه تیم" required minlength="26" maxlength="26" dir="ltr" hint="شناسه تیم را از مالک تیم دریافت کنید." />
                 <x-modern.ui.button type="submit" variant="secondary">عضویت با شناسه</x-modern.ui.button>

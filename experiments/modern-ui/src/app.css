@@ -11,6 +11,7 @@
 @import "./gallery-showcase.css";
 @import "./motion-system.css";
 @import "./async-navigation.css";
+@import "./async-forms.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";

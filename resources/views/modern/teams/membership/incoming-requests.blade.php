@@ -19,7 +19,7 @@
             </x-modern.ui.member-card>
             <x-modern.feedback.dialog :id="'membership-request-'.$item->id" title="بررسی درخواست عضویت" size="sm">
                 <x-modern.feedback.confirm-panel :title="$item->username" :description="$item->team_name" />
-                <form method="POST" action="{{ route('dashboard.teams.membership.resolve') }}" class="tw:flex tw:gap-2">
+                <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.resolve') }}" class="tw:flex tw:gap-2">
                     @csrf
                     <input type="hidden" name="management" value="1">
                     <input type="hidden" name="request_id" value="{{ $item->id }}">

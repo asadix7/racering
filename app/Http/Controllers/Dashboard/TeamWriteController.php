@@ -8,6 +8,8 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamService;
 use Illuminate\Http\RedirectResponse;
+use App\Support\AsyncFormResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -40,7 +42,7 @@ class TeamWriteController extends Controller
     }
 
  
-public function store(Request $request, TeamService $service): RedirectResponse
+public function store(Request $request, TeamService $service): RedirectResponse|JsonResponse
 {
     $actor = $this->actor($request);
     Gate::authorize('create', Team::class);
@@ -93,9 +95,9 @@ public function store(Request $request, TeamService $service): RedirectResponse
             'region' => $data['region'] ?? null,
         ]);
 
-        return redirect()
+        return AsyncFormResponse::success($request, redirect()
             ->route('dashboard.teams.membership.index')
-            ->with('team_notice', 'پیشنهاد ایجاد تیم برای عضو اول ارسال شد.');
+            ->with('team_notice', 'پیشنهاد ایجاد تیم برای عضو اول ارسال شد.'));
     }
 
     $team = $service->create($actor, $game, [
@@ -106,9 +108,9 @@ public function store(Request $request, TeamService $service): RedirectResponse
         'region' => $data['region'] ?? null,
     ]);
 
-    return redirect()->route('dashboard.teams.index', [
+    return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', [
         'team' => $team->public_id,
-    ]);
+    ]));
 }
 
 
@@ -124,7 +126,7 @@ public function store(Request $request, TeamService $service): RedirectResponse
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
-    public function update(Request $request, string $publicId, TeamService $service): RedirectResponse
+    public function update(Request $request, string $publicId, TeamService $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $team = $this->owned($actor, $publicId);
@@ -179,7 +181,7 @@ public function store(Request $request, TeamService $service): RedirectResponse
             Storage::disk('public')->delete($previousAvatar);
         }
 
-        return redirect()->route('dashboard.teams.index', ['team' => $team->public_id]);
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', ['team' => $team->public_id]));
     }
 
     private function owned(User $actor, string $publicId): Team

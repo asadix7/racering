@@ -8,7 +8,7 @@
         <x-modern.feedback.dialog :id="'creation-offer-'.$offer->id" title="پیشنهاد ایجاد تیم" size="md">
             <x-modern.feedback.confirm-panel :title="$payload['name']" :description="$offer->game_name.' — '.$offer->username" />
             <p class="tw:whitespace-pre-wrap">{{ $payload['description'] ?? '' }}</p>
-            <form method="POST" action="{{ route('dashboard.teams.membership.resolveCreation') }}" class="tw:mt-2 tw:flex tw:gap-2">
+            <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.resolveCreation') }}" class="tw:mt-2 tw:flex tw:gap-2">
                 @csrf
                 <input type="hidden" name="offer_id" value="{{ $offer->id }}">
                 <x-modern.ui.button type="submit" variant="primary" name="accept" value="1">پذیرش عضویت</x-modern.ui.button>

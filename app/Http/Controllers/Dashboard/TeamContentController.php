@@ -8,6 +8,8 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamContent;
 use Illuminate\Http\RedirectResponse;
+use App\Support\AsyncFormResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -54,34 +56,34 @@ class TeamContentController extends Controller
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
-    public function publish(Request $request, TeamContent $service): RedirectResponse
+    public function publish(Request $request, TeamContent $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'body' => ['required', 'string', 'max:5000']]);
         $team = $this->team($data['team']);
         $service->publish($actor, $team, $data['body']);
 
-        return $this->backToTeam($team);
+        return AsyncFormResponse::success($request, $this->backToTeam($team));
     }
 
-    public function remove(Request $request, TeamContent $service): RedirectResponse
+    public function remove(Request $request, TeamContent $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'post_id' => ['required', 'integer', 'min:1'], 'acknowledge' => ['accepted']]);
         $team = $this->team($data['team']);
         $service->remove($actor, $team, (int) $data['post_id']);
 
-        return $this->backToTeam($team);
+        return AsyncFormResponse::success($request, $this->backToTeam($team));
     }
 
-    public function grant(Request $request, TeamContent $service): RedirectResponse
+    public function grant(Request $request, TeamContent $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'member_id' => ['required', 'integer', 'min:1'], 'allow' => ['required', 'boolean']]);
         $team = $this->team($data['team']);
         $service->grant($actor, $team, (int) $data['member_id'], (bool) $data['allow']);
 
-        return $this->backToTeam($team);
+        return AsyncFormResponse::success($request, $this->backToTeam($team));
     }
 
     private function backToTeam(Team $team): RedirectResponse

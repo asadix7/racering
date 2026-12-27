@@ -54,6 +54,23 @@ class TeamDashboardTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_async_membership_form_preserves_validation_and_native_redirect_contract(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $url = route('dashboard.teams.membership.invite');
+        $payload = ['team'=>$team->public_id,'username'=>$member->username];
+        $this->actingAs($owner)->postJson($url,['team'=>$team->public_id],['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('username');
+        $this->actingAs($member)->postJson($url,$payload,['X-Async-Form'=>'1'])->assertForbidden();
+        $this->actingAs($owner)->postJson($url,$payload,['X-Async-Form'=>'1'])
+            ->assertOk()->assertHeader('X-Async-Form','1')
+            ->assertJsonPath('url',route('dashboard.teams.membership.index',['team'=>$team->public_id]));
+        $this->get(route('dashboard.teams.membership.index',['team'=>$team->public_id]))
+            ->assertOk()->assertSee('data-async-form',false);
+    }
+
     public function test_guest_and_disabled_feature_cannot_open_dashboard(): void
     {
         $this->get(route('dashboard.teams.index'))->assertRedirect();

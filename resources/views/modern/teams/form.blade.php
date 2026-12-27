@@ -12,7 +12,7 @@
         @if ($team)
             <x-modern.ui.profile-hero variant="compact" class="tw:mb-4" :title="$team->name" subtitle="ویرایش هویت تیم" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null" />
         @endif
-        <form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="tw:grid tw:gap-4" enctype="multipart/form-data">
+        <form data-async-form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="tw:grid tw:gap-4" enctype="multipart/form-data">
                 @csrf
                 <div class="tw:grid tw:gap-4 tw:lg:grid-cols-2">
                 <x-modern.ui.card data-glass="dense" class="tw:grid tw:gap-3">
