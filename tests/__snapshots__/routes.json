@@ -936,6 +936,17 @@
             "uri": "teams/{publicId}"
         },
         {
+            "action": "App\\Http\\Controllers\\Frontend\\TeamFollowController@store",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "teams.public.follow",
+            "uri": "teams/{publicId}/follow"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@index",
             "method": "GET",
             "middleware": [

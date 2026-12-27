@@ -87,6 +87,7 @@ final class RouteParams
             '/admin/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/admin/teams/{publicId}/lifecycle' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/teams/{publicId}/follow' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/{publicId}/edit' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/@{username}'                               => ['username' => Seeded::MEMBER],

@@ -23,8 +23,7 @@ class PublicTeamController extends Controller
     {
         abort_unless(config('teams.public_enabled'), 404);
 
-        return Team::query()->where('lifecycle_status', 'active')
-            ->whereHas('game', fn ($query) => $query->where('teams_enabled', true)->where('publish', 1));
+        return Team::query()->publiclyVisible();
     }
 
     public function index(Request $request, TeamUsernameService $usernames): Response
