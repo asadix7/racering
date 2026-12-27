@@ -6,7 +6,7 @@
                 <summary><span>{{ $group['label'] }}</span><x-modern.ui.icon name="chevron-down" /></summary>
                 <ul>
                     @foreach ($group['items'] as $item)
-                        <li><a href="{{ $item['href'] }}" @if ($item['active'] ?? false) aria-current="page" @endif @if ($item['native'] ?? false) data-async-native @endif>
+                        <li><a href="{{ $item['href'] }}" @if (isset($item['route'])) data-dashboard-route="{{ $item['route'] }}" @endif @if ($item['active'] ?? false) aria-current="page" @endif @if ($item['native'] ?? false) data-async-native @endif>
                             @if (!empty($item['icon']))<x-modern.ui.icon :name="$item['icon']" />@endif
                             <span class="ui-sidebar-label">{{ $item['label'] }}</span>
                             @if ($item['locked'] ?? false)<span class="ui-sidebar-lock" aria-label="ویژه کاربران پرو">Pro</span>@endif

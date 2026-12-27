@@ -9,8 +9,7 @@
     @can('create', \App\Models\Team::class)
         <x-modern.ui.button :href="route('dashboard.teams.create',['theme'=>$theme])"><x-modern.ui.icon name="users" />ایجاد تیم</x-modern.ui.button>
     @endcan
-    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['theme'=>$theme])"><x-modern.ui.icon name="check" />عضویت و دعوت‌نامه‌ها</x-modern.ui.button>
-    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.ownership.index',['theme'=>$theme])">پیگیری انتقال مالکیت</x-modern.ui.button>
+
     @if (config('teams.public_enabled'))
         <x-modern.ui.button variant="ghost" :href="route('teams.public.index')">جستجوی تیم‌ها</x-modern.ui.button>
     @endif
@@ -43,7 +42,7 @@
     @endforeach
 </div>
 @if ($team)
-    <x-modern.ui.profile-hero variant="compact" class="tw:mt-4" :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null">
+    <x-modern.ui.profile-hero cover-ratio="profile" :image="$team->coverUrl()" class="tw:mt-4" :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null">
         <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
     </x-modern.ui.profile-hero>
     <x-modern.ui.card class="tw:mt-3" data-glass="dense">

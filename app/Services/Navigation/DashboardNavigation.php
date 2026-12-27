@@ -2,7 +2,9 @@
 
 namespace App\Services\Navigation;
 
+use App\Enums\ComplaintStatus;
 use App\Models\Team;
+use App\Services\Complaint\ComplaintServiceInterface;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +12,19 @@ use Illuminate\Support\Facades\Route;
 /** Shared menu data only; route middleware and policies remain authoritative. */
 final class DashboardNavigation
 {
+    /** Existing complaint/chat/notification count semantics for modern authenticated shells. */
+    public function counts(User $viewer): array
+    {
+        $chatIds = \App\Models\Chat::query()->where('creator_id', $viewer->id)
+            ->orWhere('receiver_id', $viewer->id)->pluck('id');
+        return [
+            'dashboard.complaints' => (int) optional(app(ComplaintServiceInterface::class)->countOfComplaint($viewer, ComplaintStatus::PENDING))->count,
+            'chats' => \App\Models\Message::query()->whereIn('chat_id', $chatIds)
+                ->where('from_id', '<>', $viewer->id)->where('seen', \App\Models\Message::UNREAD_MESSAGE)->count(),
+            'dashboard.notifications' => $viewer->unreadNotifications()->whereIn('type', config('app.dashboard.notificationTypes', []))->count(),
+        ];
+    }
+
     /** Counts must belong to the authenticated viewer, not a viewed profile. */
     public function groups(?User $viewer, array $counts = []): array
     {
@@ -77,8 +92,7 @@ final class DashboardNavigation
                     'locked' => $name === 'dashboard.competitionCoupon.list' && !$viewer->isVIP(),
                     'count' => in_array($name, ['dashboard.complaints','dashboard.notifications','chats'], true)
                         ? max(0, (int) ($counts[$name] ?? 0)) : 0,
-                    // Until 01.7 integrates active-state synchronization, use native links.
-                    'native' => true,
+                    'native' => !in_array($name, ['dashboard.teams.index','dashboard.teams.membership.index'], true),
                 ];
             }
             if ($items !== []) {
