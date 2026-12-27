@@ -1,5 +1,8 @@
-<x-modern.layout title="کیف پول تیم" :theme="$theme" appearance="glass">
-    <x-modern.layouts.page size="wide">
+<x-modern.layouts.async-page title="کیف پول تیم" :theme="$theme" :paths="[
+    route('dashboard.teams.finance.wallet.dashboard',$team->public_id),
+    route('dashboard.teams.finance.wallet.transactions',$team->public_id),
+    route('dashboard.teams.finance.wallet.withdrawals',$team->public_id),
+]">
         <x-modern.navigation.breadcrumb :items="[
             ['label'=>'داشبورد','href'=>route('dashboard')],
             ['label'=>'تیم‌های من','href'=>route('dashboard.teams.index')],
@@ -13,7 +16,7 @@
             <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
         </x-modern.ui.profile-hero>
         <div class="tw:my-4">
-            <x-modern.navigation.tabs variant="segmented" label="بخش‌های کیف پول" :items="[
+            <x-modern.navigation.tabs :async="true" variant="segmented" label="بخش‌های کیف پول" :items="[
                 ['label'=>'نمای کلی','href'=>'#wallet-overview','active'=>true,'icon'=>'wallet'],
                 ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'credit-card'],
                 ['label'=>'برداشت وجه','href'=>route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'wallet'],
@@ -65,5 +68,4 @@
             <p>موجودی آزاد، مبلغ قابل استفاده تیم است. موجودی رزروشده بخشی از کل موجودی است و نباید دوباره به مبلغ قابل استفاده اضافه شود.</p>
             <x-slot:actions><x-modern.ui.button data-ui-kit-close>متوجه شدم</x-modern.ui.button></x-slot:actions>
         </x-modern.feedback.dialog>
-    </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.layouts.async-page>

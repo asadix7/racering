@@ -1,0 +1,6 @@
+/* Opt-in fragment navigation; no effect on legacy pages. */
+.modern-shell [data-async-loading] { margin-block: .5rem; }
+.modern-shell [data-async-loading][hidden], .modern-shell [data-async-error][hidden] { display:none !important; }
+.modern-shell [data-async-content][aria-busy="true"] { opacity:.65; }
+.modern-shell [data-async-fragment]:focus { outline:none; }
+.modern-shell [data-async-error] { margin-block:1rem; }

@@ -1,5 +1,8 @@
-<x-modern.layout title="تراکنش‌های کیف پول تیم" :theme="$theme" appearance="glass">
-    <x-modern.layouts.page size="wide">
+<x-modern.layouts.async-page title="تراکنش‌های کیف پول تیم" :theme="$theme" :paths="[
+    route('dashboard.teams.finance.wallet.dashboard',$team->public_id),
+    route('dashboard.teams.finance.wallet.transactions',$team->public_id),
+    route('dashboard.teams.finance.wallet.withdrawals',$team->public_id),
+]">
         @php
             $walletUrl = route('dashboard.teams.finance.wallet.dashboard', ['publicId'=>$team->public_id,'theme'=>$theme]);
             $transactionsUrl = route('dashboard.teams.finance.wallet.transactions', $team->public_id);
@@ -13,7 +16,7 @@
             <x-modern.ui.button variant="secondary" :href="$walletUrl">بازگشت به کیف پول</x-modern.ui.button>
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme === 'dark' ? 'light' : 'dark','kind'=>$kind,'q'=>$q])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
         </x-modern.layouts.page-header>
-        <x-modern.navigation.tabs variant="segmented" label="بخش‌های کیف پول" :items="[
+        <x-modern.navigation.tabs :async="true" variant="segmented" label="بخش‌های کیف پول" :items="[
             ['label'=>'نمای کلی','href'=>$walletUrl,'icon'=>'wallet'],
             ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme]),'active'=>true,'icon'=>'credit-card'],
                 ['label'=>'برداشت وجه','href'=>route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'wallet'],
@@ -65,5 +68,4 @@
                 @endforeach
             @endif
         </x-modern.ui.card>
-    </x-modern.layouts.page>
-</x-modern.layout>
+</x-modern.layouts.async-page>

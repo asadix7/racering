@@ -8,6 +8,8 @@ import { runAsyncFoundationChecks } from './async-foundations-smoke.mjs';
 import { runTeamDirectoryChecks } from './team-directory-async-smoke.mjs';
 import { runTeamProfileChecks } from './team-profile-async-smoke.mjs';
 
+import { runAsyncNavigationChecks } from './async-navigation-smoke.mjs';
+
 const root = fileURLToPath(new URL('../../experiments/modern-ui/dist/', import.meta.url));
 const server = createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
@@ -189,6 +191,7 @@ try {
     await expect(page.locator('.ui-public-profile-membership .ui-button')).toHaveCSS('justify-self', 'stretch');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
     assert.deepEqual(errors, []);
+    await runAsyncNavigationChecks(browser, 'http://127.0.0.1:' + server.address().port);
     await runAsyncFoundationChecks(browser);
     await runTeamDirectoryChecks(browser);
     await runTeamProfileChecks(browser, 'http://127.0.0.1:' + server.address().port);

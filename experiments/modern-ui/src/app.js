@@ -1,5 +1,6 @@
 import './app.css';
 import Alpine from 'alpinejs';
+import { registerAsyncNavigation } from './async-navigation.js';
 import { mountUiKit } from './ui-kit.js';
 import { registerDataComponents } from './data-components.js';
 import { registerMotionSystem } from './motion-system.js';
@@ -22,6 +23,7 @@ registerTeamDirectory(Alpine);
 registerTeamProfile(Alpine);
 registerDataComponents(Alpine);
 registerMotionSystem(Alpine);
+registerAsyncNavigation(Alpine);
 Alpine.start();
 mountUiInteractions();
 mountUiKit();
