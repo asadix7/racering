@@ -208,7 +208,7 @@ class TeamDashboardTest extends TestCase
             ->assertSee('Team spirit')->assertSee('Tehran, Iran')
             ->assertSee('teams/avatars/', false);
         $this->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
-            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('data-hero-variant="compact"', false);
+            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('data-hero-variant="cover"', false);
 
         $oldPath = $team->avatar_path;
         $this->patch(route('dashboard.teams.update', $team->public_id), [
@@ -222,6 +222,27 @@ class TeamDashboardTest extends TestCase
         $this->assertNull($team->region);
         $this->assertNull($team->avatar_path);
         Storage::disk('public')->assertMissing($oldPath);
+    }
+
+    public function test_team_editor_sections_preserve_create_and_edit_contracts(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $this->actingAs($owner)->get(route('dashboard.teams.create'))->assertOk()
+            ->assertSee('data-team-identity-form', false)
+            ->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('data-editor-section="membership"', false)
+            ->assertSee('name="game_id"', false)
+            ->assertSee('name="first_member_username"', false)
+            ->assertSee('name="avatar"', false)->assertSee('name="cover"', false);
+        $this->get(route('dashboard.teams.edit', $team->public_id), ['X-Async-Fragment'=>'1'])
+            ->assertOk()->assertHeader('X-Async-Fragment', '1')
+            ->assertSee('data-editor-section="identity"', false)
+            ->assertSee('data-editor-section="media"', false)
+            ->assertSee('data-editor-section="about"', false)
+            ->assertSee('name="_method" value="PATCH"', false)
+            ->assertDontSee('name="game_id"', false)
+            ->assertDontSee('name="first_member_username"', false);
     }
 
     public function test_cover_is_optional_validated_and_public_only_through_visible_profile(): void

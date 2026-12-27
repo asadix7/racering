@@ -19,3 +19,20 @@
 .modern-shell .ui-sidebar-label { flex:1; min-width:0; overflow-wrap:anywhere; }
 .modern-shell .ui-sidebar-lock { font-size:.75rem; color:var(--ui-muted); }
 .modern-shell .ui-stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.75rem; min-width:0; }
+
+/* Shared settings-style editor, independent from team business logic. */
+.modern-shell .ui-profile-editor { display:grid; gap:1rem; min-width:0; }
+.modern-shell .ui-editor-section { display:grid; gap:1rem; min-width:0; }
+.modern-shell .ui-editor-section .ui-section-heading { margin:0; }
+.modern-shell .ui-editor-fields,.modern-shell .ui-editor-media { display:grid; gap:1rem; min-width:0; align-items:start; }
+.modern-shell .ui-editor-media-field { min-width:0; display:grid; gap:.5rem; }
+.modern-shell .ui-editor-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; padding-block:1rem; border-block-start:1px solid var(--ui-border); }
+.modern-shell .ui-editor-action-buttons { display:flex; flex-wrap:wrap; gap:.5rem; }
+@media (min-width:768px) {
+    .modern-shell .ui-editor-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .modern-shell .ui-editor-media { grid-template-columns:minmax(0,1fr) minmax(0,2fr); }
+}
+@media (max-width:479px) {
+    .modern-shell .ui-editor-action-buttons { width:100%; }
+    .modern-shell .ui-editor-action-buttons > * { flex:1 1 7rem; }
+}
