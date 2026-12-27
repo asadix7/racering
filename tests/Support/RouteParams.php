@@ -73,6 +73,9 @@ final class RouteParams
 
         $values = [
             '/dashboard/teams/finance/wallet/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/dashboard/teams/finance/wallet/{publicId}/dashboard' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/dashboard/teams/finance/wallet/{publicId}/transactions' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+            '/dashboard/teams/finance/wallet/{publicId}/withdrawals' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/finance/membership/{publicId}/{operation}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'operation' => 'join'],
             '/dashboard/teams/finance/withdrawal/{publicId}/{operation}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'operation' => 'request'],
             '/dashboard/teams/finance/competition/{competitionId}/{operation}' => ['competitionId' => $open, 'operation' => 'register'],

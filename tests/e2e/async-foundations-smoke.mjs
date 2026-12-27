@@ -212,6 +212,8 @@ export async function runHttpFoundationChecks() {
     assert.equal(calls.length, callsBeforeInvalid);
     assert.equal((await rejection(client.get('https://evil.test/steal'))).code, 'invalid_url');
     assert.equal((await rejection(client.get('//evil.test/steal'))).code, 'invalid_url');
+    assert.equal((await rejection(client.get('blob:https://app.test/fake'))).code, 'invalid_url');
+    assert.equal((await rejection(client.get('https://user:pass@app.test/teams'))).code, 'invalid_url');
     assert.equal(calls.length, callsBeforeInvalid);
 
     let missingCsrfFetchCalls = 0;
@@ -722,6 +724,8 @@ const fragmentPayload = `
     <form class="bad-form" action="javascript:window.__xss=1"><button>ارسال</button></form>
     <svg class="bad-svg" onload="window.__xss=1"><a xlink:href="javascript:window.__xss=1">svg</a></svg>
     <div class="bad-style" style="background:url(javascript:window.__xss=1)">x</div>
+    <a class="tracking-link" href="/teams/next" ping="/tracking">link</a>
+    <svg class="animated-svg"><a href="/teams/next"><set attributeName="href" to="javascript:void(0)"/><animate attributeName="href" to="/other"/><animateTransform attributeName="transform" type="translate" from="0" to="1"/></a></svg>
     <template><script>window.__xss=1</script><p class="inside-template">ok</p></template>
     <noscript><p>no</p></noscript>
     <meta http-equiv="refresh" content="0;url=javascript:window.__xss=1">
@@ -1049,6 +1053,9 @@ export async function runBrowserFoundationChecks(browser) {
                 badSvgOnload: host.querySelector('.bad-svg')?.getAttribute('onload') ?? null,
                 svgLinkHref: svgLink?.getAttribute('xlink:href') ?? svgLink?.getAttributeNS('http://www.w3.org/1999/xlink', 'href') ?? null,
                 badStyle: host.querySelector('.bad-style')?.getAttribute('style') ?? null,
+                trackingPing: host.querySelector('.tracking-link')?.getAttribute('ping') ?? null,
+                animationChildren: host.querySelector('.animated-svg a')?.children.length ?? -1,
+                animationLink: host.querySelector('.animated-svg a')?.getAttribute('href') ?? null,
                 xss: window.__xss ?? null,
                 noFragmentCode,
                 redirectCode,
@@ -1076,6 +1083,9 @@ export async function runBrowserFoundationChecks(browser) {
         assert.equal(httpChecks.badSvgOnload, null);
         assert.equal(httpChecks.svgLinkHref, null);
         assert.equal(httpChecks.badStyle, null);
+        assert.equal(httpChecks.trackingPing, null);
+        assert.equal(httpChecks.animationChildren, 0);
+        assert.equal(httpChecks.animationLink, '/teams/next');
         assert.equal(httpChecks.xss, null);
         assert.equal(httpChecks.noFragmentCode, 'invalid_response');
         assert.equal(httpChecks.redirectCode, 'redirect');

@@ -13,6 +13,7 @@ try {
         const handlers = {}, connection = {};
         window.calls = [];
         window.mode = 'ok';
+        window.blocked = false;
         window.handlers = handlers;
         const client = {
             subscribe(name) { window.channelName = name; return { bind: (event, fn) => handlers[event] = fn, unbind: event => delete handlers[event] }; },
@@ -20,7 +21,7 @@ try {
             connection: { bind: (event, fn) => connection[event] = fn, unbind: event => delete connection[event] }
         };
         window.connectionHandlers = connection;
-        window.cleanup = mountTeamLive(document.querySelector('main'), { client, delay: 20, request: async url => {
+        window.cleanup = mountTeamLive(document.querySelector('main'), { client, delay: 20, blocked:()=>window.blocked, request: async url => {
             window.calls.push(url);
             if (window.mode === 'removed' && new URL(url).searchParams.has('team')) return new Response('', { status: 404 });
             if (window.mode === 'denied') return new Response('', { status: 403 });
@@ -41,6 +42,13 @@ try {
     await page.evaluate(() => { window.mode = 'removed'; window.handlers['teams.updated']({ refresh: true }); });
     await page.waitForFunction(() => !new URL(location.href).searchParams.has('team'));
     assert.equal(await page.evaluate(() => window.calls.length), 4);
+    // Invalidation while a mutation is pending is retained and flushed after idle.
+    await page.evaluate(() => { window.blocked=true; window.handlers['teams.updated']({refresh:true}); });
+    await page.waitForTimeout(60);
+    assert.equal(await page.evaluate(()=>window.calls.length),4);
+    await page.evaluate(() => { window.blocked=false; document.dispatchEvent(new CustomEvent('atorit:mutation:after')); });
+    await page.waitForFunction(()=>window.calls.length===5);
+    await page.waitForFunction(()=>document.querySelector('[data-team-status]').textContent.includes('اطلاعات به‌روز'));
     await page.evaluate(() => { window.mode = 'denied'; });
     await page.locator('[data-team-refresh]').click();
     await page.waitForFunction(() => window.unsubscribed === 'private-App.Models.User.2');

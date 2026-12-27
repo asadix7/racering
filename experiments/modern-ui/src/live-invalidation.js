@@ -54,10 +54,11 @@ export function mountPanelInvalidation(root,{refresh, busy, client=window.atorit
         }
         queue.resume();
     }
-    const edit=event=>{if(event.target.closest?.('form')) {dirty=true;root.dataset.asyncDirty='true';}};
+    const edit=event=>{if(event.target.closest?.('form:not([method="get" i])')) {dirty=true;root.dataset.asyncDirty='true';}};
     const before=event=>{if(!event.detail?.background) unbind();};
     const after=event=>{if(event.detail?.replaced && !event.detail?.background) {dirty=false;delete root.dataset.asyncDirty;}sync();};
     const resume=()=>queue.resume();
+    const online=()=>queue.invalidate();
     root.addEventListener('input',edit);
     root.addEventListener('change',edit);
     root.addEventListener('close',resume,true);
@@ -66,6 +67,7 @@ export function mountPanelInvalidation(root,{refresh, busy, client=window.atorit
     root.addEventListener('atorit:mutation:after',resume);
     root.addEventListener('atorit:navigation:idle',resume);
     document.addEventListener('visibilitychange',resume);
+    window.addEventListener('online',online);
     sync();
     return ()=>{
         destroyed=true;queue.destroy();unbind();
@@ -76,5 +78,6 @@ export function mountPanelInvalidation(root,{refresh, busy, client=window.atorit
         root.removeEventListener('atorit:mutation:after',resume);
         root.removeEventListener('atorit:navigation:idle',resume);
         document.removeEventListener('visibilitychange',resume);
+        window.removeEventListener('online',online);
     };
 }

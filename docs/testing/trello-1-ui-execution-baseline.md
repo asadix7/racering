@@ -82,3 +82,36 @@ Progress: 0/60 accepted under this new plan. Existing implementation remains cre
 
 ## First execution: UI-00.1
 Inspect existing async-region, fragment allowlist, theme persistence and actual legacy/authenticated layout/sidebar consumers. Verify navigation without reload, back/forward, query/hash handling, stale request cancellation, loading/error fallback, local theme + redirects, active menu state and permission boundaries. Add focused regression tests/fix verified defects only. Do not redesign sidebar in this task. Browser acceptance at 320/375/768/1280, RTL and both themes; document unexecuted tests. Next UI-00.2: inspect async form negotiation, FormData/submitter/file preservation, 422 inline errors, pending state, unknown write outcome and native financial/OTP fallback.
+
+### UI-00.1 implementation checkpoint
+- Inspected legacy dashboard right sidebar (20 existing navigation links), left informational sidebar and modern team-panel segmented header; grouped sidebar migration remains UI-01.3/01.7. Preserve existing links, Pro gating, unread counts and mobile controls.
+- Shared navigation now preserves relative skip links, carries theme on eligible absolute hash links, avoids fetch for same-document hash history, reconciles current URL and allows same-URL retry after error. Abort path emits idle to unblock listeners. Existing allowlist, native forms and authorization unchanged.
+- Extended existing Playwright smoke with hash click/back/forward, no-fragment-fetch and normal navigation after hash. CI, full viewport matrix and authenticated live checks pending; do not mark accepted until verified. No new dependencies.
+- Manual checks: /dashboard/teams, /dashboard/teams/membership, /dashboard/teams/captains and authorized /dashboard/teams/finance/wallet/{publicId}/dashboard; both themes, back/forward, skip link, failed GET/retry. No real financial writes.
+- Next UI-00.2: inspect async-forms.js and negotiated server responses; test 422, multipart upload, submitter, duplicate clicks, network uncertainty, CSRF/authorization and native financial/OTP fallback. Fix demonstrated issues only.
+
+### CI policy (approved 2026-12-27)
+Use affected-test selection for each UI task; do not request [ci full] by default. Run relevant frontend/Modern UI, Blade rendering and backend/security tests according to changed contracts. At package boundaries run targeted integration checks; heavy browser coverage follows existing nightly policy. Full CI only with separate explicit approval. PR #143 initial full run 52100355129 failed four Surface assertions due to pre-existing missing wallet/admin UI-kit route mappings and stale static route snapshot. Registered five routes and three parameterized URI fixtures and reconciled static snapshot using actual failure diff. Dynamic route-matrix snapshots still require measured status/query results; do not fabricate or accept unauthorized access/500s. Targeted CI verification pending.
+
+### UI-00.2 — async form stability (implementation pending verification)
+- Respect submitter-level formtarget overrides so native/new-window actions are not intercepted. Preserve original FormData/submitter and disable image submitters while pending/uncertain, including external submitter controls.
+- Added browser regression for multipart attachment and submitter, transport failure, retained text/file, blocked repeat submission. Existing validation/authorization/native finance/OTP behavior preserved.
+- Stacked PR policy: one commit per task, each new branch/PR targets the previous task branch; defer merge and CI review to package checkpoint. No explicit full CI; automatic repository workflows may still run. Surface matrix reconciliation remains open from UI-00.1.
+- Next UI-00.3: inspect live-invalidation and fragment patch lifecycle, test burst coalescing, reconnect, late response/access loss and unsaved form/modal protection; fix confirmed issues only.
+
+### UI-00.3 — realtime stability (implementation pending verification)
+- Shared panel invalidation now resumes after network recovery, excludes explicit GET filters from unsaved-write protection, and defers successful background responses while the document is hidden. Access-denied responses close open dialogs before clearing private content.
+- Dashboard live consumer defers late successful responses while hidden; test extends burst/reconnect/revocation coverage with pending mutation and idle flush. Existing server authorization and private channel remain unchanged.
+- No manual CI or merge; one stacked commit on UI-00.2. Real multi-account reconnect, late-response and unsaved-form acceptance remain open at package checkpoint.
+- Next UI-00.4: review fragment/request security boundaries, permission failures, performance and responsive/browser acceptance; add targeted tests and fix confirmed issues without widening allowed routes.
+
+### UI-00.4 — quality and security (implementation pending verification)
+- Reviewed existing HTTP timeout, abort/dedupe, CSRF, same-origin, no-store, manual redirect, fragment media/header checks and wallet authorization coverage. Hardened shared URL and navigation eligibility against non-HTTP(S) URLs and embedded credentials; remove SVG attribute-animation elements and link ping from fragments. No routes, permissions or dependencies changed.
+- Added targeted Node/browser regressions for URL rejection, SVG sanitation and preserving valid links. Responsive RTL 320/375/768/1280, both themes, request counts, permission matrix and real browser acceptance remain package gates; no benchmark or live acceptance claimed.
+- Next UI-00.5: inventory actual public/authenticated/privileged routes, legacy sidebar entries and layout consumers, shared component catalog and original brand background/glass tokens; classify existing/redesign/missing and prepare UI-01.1 without redesigning yet.
+
+### UI-00.5 — inventory and package checkpoint
+Completed source inventory: [pages, sidebar, visual tokens and component reuse](trello-1-ui-inventory.md). All five tasks in package 00 now have implementation/inventory commits; acceptance remains pending. UI-01.1 reference review scope and package gate documented there. No runtime changes in this task, no manual CI or merge.
+
+### Package 00 integrated CI correction (PR #148)
+Run 52102777883 failed only at ambiguous Playwright button locator (file picker vs submit). Run 52102777868 passed backend/quality/frontend/audit/KnownBugs; Surface gallery failed on percent-encoded font paths in the test HTTP server, and route matrix snapshots differed by four GET entries and one POST entry. Decode asset paths before containment checking; keep actual font load assertions. Correct locator by accessible name; retain duplicate submission assertions. Reconcile only the new matrix entries from CI diff (wallet missing fixture returns 404, guest redirects, POST without CSRF 419, UI kit god-only 200); withdrawals tail cells follow the identical measured existing wallet fixture behavior and require rerun confirmation. Dedicated authorized wallet feature tests passed. Page fingerprints remain report-only; no blanket snapshot acceptance. No production code change. Re-run cumulative checkpoint before merge.
