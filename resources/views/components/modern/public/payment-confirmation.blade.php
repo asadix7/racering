@@ -9,6 +9,7 @@
     <x-modern.feedback.confirm-panel :title="$teamName" description="پرداخت از موجودی نقدی کیف پول شخصی شما انجام می‌شود.">
         <x-modern.ui.stat-card label="مبلغ قابل پرداخت" :value="number_format($amount).' تومان'" icon="wallet" />
         <p>موجودی فعلی: {{ number_format($balance) }} تومان</p>
+        @if ($sufficient)<p>مانده برآوردی پس از پرداخت: {{ number_format($balance-$amount) }} تومان</p>@endif
         <p class="ui-muted">اعتبار دوره: یک سال. مبلغ و شرایط در لحظه ثبت مجدداً بررسی می‌شوند.</p>
         @if ($nextStart && $nextEnd)
             <p class="ui-muted">شروع پیش‌بینی‌شده: <x-modern.ui.date-time :value="$nextStart" /></p>
@@ -28,7 +29,8 @@
             @if ($previous !== null)<input type="hidden" name="previous" value="{{ $previous }}">@endif
             <x-modern.forms.checkbox name="confirm_payment" label="مبلغ و برداشت از کیف پول شخصی را تأیید می‌کنم." required />
             <x-modern.ui.button type="submit">پرداخت {{ number_format($amount) }} تومان</x-modern.ui.button>
-            <p class="ui-muted">در صورت نامشخص بودن نتیجه، ابتدا وضعیت عضویت و کیف پول را بررسی کنید؛ پرداخت را تکرار نکنید.</p>
+            <p class="ui-muted">در صورت تغییر تعرفه یا نامشخص بودن نتیجه، ابتدا صفحه را بازخوانی و سوابق را بررسی کنید؛ پرداخت را تکرار نکنید.</p>
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index').'#membership-history'" data-async-native>سوابق پرداخت من</x-modern.ui.button>
         </form>
     @endif
 </x-modern.feedback.dialog>

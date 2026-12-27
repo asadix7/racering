@@ -81,6 +81,7 @@ final class TeamFinanceController extends Controller
             if (!$request->expectsJson() || $request->header('X-Async-Form') === '1') {
                 $request->validate(['confirm_refund'=>['accepted']]);
             }
+            abort_unless($actor->isSuperAdmin() || (int) $team->owner_id === (int) $actor->id, 403);
             $periods->refund($actor, $team, (int) $data['period_id'], (int) $data['amount'], $data['reason']);
             if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
                 return response()->json(['ok'=>true])->header('Cache-Control','private, no-store');
@@ -92,11 +93,12 @@ final class TeamFinanceController extends Controller
             $data = $request->validate(['request_id' => ['required', 'integer', 'min:1']]);
             abort_unless(DB::table('team_membership_requests')->where('team_id', $team->id)->where('id', $data['request_id'])->exists(), 404);
             $service->approvePaidRequest($actor, (int) $data['request_id']);
+            $transferReady = DB::table('team_membership_requests')->where('id',$data['request_id'])->where('status','transfer_ready')->exists();
             if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
                 return response()->json(['ok' => true])->header('Cache-Control', 'private, no-store');
             }
             return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team'=>$team->public_id])
-                ->with('team_notice', 'درخواست برای پرداخت تأیید شد؛ هنوز وجهی دریافت نشده است.'));
+                ->with('team_notice', $transferReady ? 'درخواست برای انتقال تأیید شد؛ هنوز وجهی دریافت نشده است.' : 'درخواست برای پرداخت تأیید شد؛ هنوز وجهی دریافت نشده است.'));
         }
         abort_unless(in_array($operation, ['join', 'renew', 'accept'], true), 404);
         $data = $request->validate([
@@ -114,6 +116,7 @@ final class TeamFinanceController extends Controller
             $service->joinPaid($actor, $team, $revision, $amount, $data['key']);
         } elseif ($operation === 'renew') {
             $request->validate(['previous' => ['required', 'integer', 'min:0']]);
+            abort_unless(DB::table('team_memberships')->where('team_id',$team->id)->where('user_id',$actor->id)->exists(), 403);
             $periods->purchase($actor, $team, $revision, $amount, (int) $data['previous'], $data['key']);
         } else {
             $request->validate(['request_id' => ['required', 'integer', 'min:1']]);
