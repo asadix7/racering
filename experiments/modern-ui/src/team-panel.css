@@ -12,3 +12,29 @@
     .modern-shell .ui-team-panel-nav { gap: .25rem; padding: .5rem; }
     .modern-shell .ui-team-panel-label { width: 100%; }
 }
+
+/* Glass shell and dashboard, scoped to the team panel only. */
+.modern-shell.modern-glass .ui-team-panel-header {
+    display:flex; flex-wrap:wrap; align-items:center; gap:1rem;
+    max-width:90rem; margin-inline:auto; padding:1rem 1.5rem;
+    border-block-end:1px solid var(--glass-rim);
+}
+.modern-shell .ui-team-panel-brand { display:flex; align-items:center; gap:.625rem; flex:none; }
+.modern-shell .ui-team-panel-brand > div { display:grid; line-height:1.45; }
+.modern-shell .ui-team-panel-brand .ui-muted { font-size:.75rem; }
+.modern-shell .ui-team-panel-mark { display:grid; place-items:center; width:2.5rem; height:2.5rem; border-radius:12px; background:var(--ui-surface); color:var(--ui-primary); border:1px solid var(--ui-border); }
+.modern-shell .ui-team-panel-tabs { flex:1 1 32rem; min-width:0; margin:0; }
+.modern-shell .ui-team-panel #team-panel-content > .ui-page:not([data-size="compact"]) { max-width:90rem; }
+.modern-shell .ui-team-live-status { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; font-size:.8125rem; margin-block-end:.875rem; }
+.modern-shell .ui-team-live-status > .ui-button { margin-inline-start:auto; }
+.modern-shell .ui-team-live-indicator { width:.5rem; height:.5rem; border-radius:50%; background:var(--ui-muted); flex:none; }
+.modern-shell .ui-team-choice { padding:.75rem; min-height:4.5rem; }
+.modern-shell .ui-team-choice-identity { display:flex; align-items:center; gap:.75rem; min-width:0; }
+.modern-shell .ui-team-choice-identity strong { display:block; overflow-wrap:anywhere; text-align:start; }
+.modern-shell .ui-team-choice-identity p { margin:0; font-size:.8125rem; }
+.modern-shell .ui-team-choice-avatar { width:2.75rem; height:2.75rem; flex:none; object-fit:cover; border-radius:12px; border:1px solid var(--ui-border); }
+@media (max-width:639px) {
+    .modern-shell.modern-glass .ui-team-panel-header { padding:.75rem 1rem; gap:.75rem; }
+    .modern-shell .ui-team-panel-tabs { order:3; flex-basis:100%; overflow-x:auto; }
+    .modern-shell .ui-team-panel-header > .ui-button { margin-inline-start:auto; }
+}
