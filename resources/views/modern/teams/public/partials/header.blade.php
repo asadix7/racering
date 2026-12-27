@@ -2,6 +2,7 @@
     <div class="ui-public-profile-identity-meta">
         <span class="ui-muted"><bdi dir="ltr">{{ '@'.$team->username }}</bdi></span>
         <x-modern.public.membership-status :mode="$team->membership_mode" />
+        <x-modern.public.membership-price :amount="$annualFee" />
     </div>
     <x-slot:actions>
     <div class="ui-public-profile-membership">
@@ -12,6 +13,8 @@
                 {{ ['pending'=>'درخواست عضویت شما در انتظار بررسی است.','invited'=>'دعوت عضویت برای شما وجود دارد.','transfer_ready'=>'برای تکمیل انتقال، تأیید پیامکی لازم است.'][$membershipState] }}
             </x-modern.feedback.alert>
             <x-modern.ui.button :href="route('dashboard.teams.membership.index').($membershipKind === 'invite' ? '#invitations' : '#my-requests')">مشاهده وضعیت درخواست</x-modern.ui.button>
+        @elseif ($membershipState === 'eligible' && $annualFee > 0 && $team->membership_mode === 'open')
+            <x-modern.feedback.alert tone="info">عضویت این تیم مستلزم پرداخت تعرفه سالانه است.</x-modern.feedback.alert>
         @elseif ($membershipState === 'eligible' && in_array($team->membership_mode, ['open','approval'], true))
             <form method="POST" action="{{ route('dashboard.teams.membership.join') }}" class="ui-public-join-form" x-on:submit.prevent="join($el)" x-show="!joined">
                 @csrf
@@ -43,5 +46,6 @@
             </section>
             <x-modern.ui.stat-grid label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users']]" />
         </div>
+        <x-modern.public.membership-terms :terms="$publicTerms" :amount="$annualFee" />
     </x-slot:summary>
 </x-modern.ui.profile-hero>

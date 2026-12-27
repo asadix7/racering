@@ -7,6 +7,8 @@ use App\Models\Game;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamUsernameService;
+use App\Services\Team\Finance\TeamMembershipTariff;
+use App\Services\Team\PublicMembershipTerms;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +40,7 @@ class PublicTeamController extends Controller
         return $response;
     }
 
-    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string} */
+    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array} */
     private function directoryData(Request $request, TeamUsernameService $usernames): array
     {
         $query = $this->visible();
@@ -59,7 +61,9 @@ class PublicTeamController extends Controller
             ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])->withQueryString();
         $usernames->ensureMany($teams->getCollection());
 
-        return compact('teams', 'games', 'search', 'game');
+        $annualFees = app(TeamMembershipTariff::class)->publicAmounts($teams->getCollection());
+
+        return compact('teams', 'games', 'search', 'game', 'annualFees');
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse
@@ -78,8 +82,8 @@ class PublicTeamController extends Controller
             return $this->redirectToCurrent($usernames->ensure($team));
         }
 
-        $team = (clone $query)->with('game:id,name,faName')->where('username', $publicId)
-            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode']);
+        $team = (clone $query)->with('game:id,name,faName,team_membership_conditions')->where('username', $publicId)
+            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode', 'membership_conditions']);
 
         if (!$team instanceof Team) {
             // A historical username resolves through the permanent registry,
@@ -107,7 +111,7 @@ class PublicTeamController extends Controller
             abort_unless(is_string($section) && in_array($section, ['posts', 'members', 'header', 'snapshot'], true), 404);
         }
 
-        // Explicit public projection: no contact, condition, audit, financial or transfer data.
+        // No contact, raw audit, wallet or transfer data in the public view.
         $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0)
             ->orderBy('m.id')->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString();
@@ -140,7 +144,9 @@ class PublicTeamController extends Controller
             }
         }
 
-        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind');
+        $annualFee = app(TeamMembershipTariff::class)->quote($team)['amount'];
+        $publicTerms = app(PublicMembershipTerms::class)->forTeam($team);
+        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'annualFee', 'publicTerms');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')

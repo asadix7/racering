@@ -195,6 +195,37 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_public_tariff_and_conditions_are_projected_in_full_and_live_views(): void
+    {
+        config(['teams.public_enabled'=>true, 'teams.dashboard_enabled'=>true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = Game::factory()->teamsEnabled()->create();
+        $game->forceFill(['team_membership_conditions'=>json_encode(['min_age'=>18])])->save();
+        $team = Team::factory()->for($owner, 'owner')->create(['game_id'=>$game->id, 'name'=>'Public Terms Paid']);
+        $team->forceFill(['membership_conditions'=>json_encode(['max_age'=>35,'min_rank'=>10])])->save();
+        $free = Team::factory()->for($owner, 'owner')->create(['game_id'=>$game->id,'name'=>'Public Terms Free']);
+        $tariff = app(\App\Services\Team\Finance\TeamMembershipTariff::class);
+        $first = $tariff->configure($owner, $team, 100000, 0);
+        $tariff->configure($owner, $team, 250000, $first['revision_id']);
+        $directory = route('teams.public.index', ['q'=>'Public Terms']);
+        foreach ([[], ['X-Async-Fragment'=>'1']] as $headers) {
+            $this->get($directory, $headers)->assertOk()->assertSee($free->name)
+                ->assertSee('عضویت رایگان')->assertSee('250,000')->assertDontSee('100,000');
+        }
+        $profile = route('teams.public.show', $team->username);
+        foreach (['', '?section=header', '?section=snapshot'] as $suffix) {
+            $this->get($profile.$suffix, $suffix === '' ? [] : ['X-Async-Fragment'=>'1'])->assertOk()
+                ->assertSee('250,000')->assertSee('شرایط بازی')->assertSee('شرایط اختصاصی تیم')
+                ->assertSee('18 سال')->assertSee('35 سال')->assertSee('حداقل رتبه')
+                ->assertDontSee('annual_fee')->assertDontSee('revision_id')
+                ->assertDontSee((string) $owner->phone);
+        }
+        $this->get($profile.'?section=posts', ['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertDontSee('id="membership-terms"', false);
+        $team->forceFill(['lifecycle_status'=>'suspended'])->save();
+        $this->get($profile)->assertNotFound();
+    }
+
     public function test_fragment_never_exposes_private_fields_and_keeps_output_escaped(): void
     {
         config(['teams.public_enabled' => true]);
