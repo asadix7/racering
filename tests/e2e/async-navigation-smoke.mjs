@@ -113,6 +113,27 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await page.getByRole('button',{name:'Save again'}).click();
     await expect(page.getByText('New',{exact:true})).toBeVisible();
     assert.equal(await page.evaluate(()=>document.querySelector('[data-async-key="same"]')===window.stableIsland),true);
+    // A transport failure may hide a committed write: never retry by clicking or submitting again.
+    await page.evaluate(() => {
+        document.querySelector('[data-async-fragment]').insertAdjacentHTML('beforeend',
+            '<form data-async-form method="POST" action="/wallet/uncertain"><input name="note" value="keep me"><input type="file" name="logo"><button name="accept" value="1">Uncertain save</button></form>');
+    });
+    let uncertainWrites = 0;
+    await page.route('**/wallet/uncertain', async route => {
+        uncertainWrites++;
+        assert.ok(route.request().postData().includes('fixture.txt'));
+        assert.ok(route.request().postData().includes('name="accept"'));
+        await route.abort('failed');
+    });
+    await page.locator('input[name="logo"]').setInputFiles({name:'fixture.txt',mimeType:'text/plain',buffer:Buffer.from('fixture')});
+    await page.getByRole('button',{name:'Uncertain save'}).click();
+    const uncertain = page.locator('form[action="/wallet/uncertain"]');
+    await expect(uncertain).toHaveAttribute('data-async-outcome-unknown','true');
+    await expect(uncertain.locator('input[name="note"]')).toHaveValue('keep me');
+    assert.equal(await uncertain.locator('input[type="file"]').evaluate(el=>el.files[0]?.name),'fixture.txt');
+    await expect(uncertain.getByRole('button')).toBeDisabled();
+    await uncertain.evaluate(form=>form.requestSubmit());
+    assert.equal(uncertainWrites,1);
     assert.deepEqual(errors,[]);
     await page.close();
 }
