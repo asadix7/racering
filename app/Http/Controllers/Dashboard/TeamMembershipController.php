@@ -13,6 +13,8 @@ use App\Services\Team\TeamMembershipDeparture;
 use App\Services\Team\TeamMembershipService;
 use App\Services\Team\TeamMembershipConditions;
 use App\Services\Team\TeamService;
+use App\Services\Team\Finance\TeamMembershipTariff;
+use App\Services\Team\TeamSettings;
 use Illuminate\Http\RedirectResponse;
 use App\Support\AsyncFormResponse;
 use Illuminate\Http\JsonResponse;
@@ -97,7 +99,15 @@ class TeamMembershipController extends Controller
         $provinces = collect();
         $levels = [];
         $levelsUnavailable = false;
+        $tariff = null;
+        $tariffLimits = null;
         if ($team && Gate::allows('update', $team)) {
+            $game = $team->game()->first();
+            if ($game && $game->teams_enabled && $game->publish) {
+                $tariff = app(TeamMembershipTariff::class)->quote($team);
+                $settings = app(TeamSettings::class)->forGame($game);
+                $tariffLimits = ['min'=>$settings['annual_fee_min'], 'max'=>$settings['annual_fee_max']];
+            }
             $conditionService = app(TeamMembershipConditions::class);
             $conditions = $conditionService->decode($team->membership_conditions);
             $countries = Country::query()->orderBy('name')->get(['id', 'name']);
@@ -121,7 +131,7 @@ class TeamMembershipController extends Controller
         $hasPendingTransfer = DB::table('team_membership_transfers')->where('user_id', $actor->id)
             ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
-        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
+        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
