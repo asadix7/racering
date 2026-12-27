@@ -1,15 +1,19 @@
-@props(['id','teamPublicId','teamName','quote','balance','operation'=>'accept','requestId'=>null,'previous'=>null])
+@props(['id','teamPublicId','teamName','quote','balance','operation'=>'accept','requestId'=>null,'previous'=>null,'nextStart'=>null,'nextEnd'=>null])
 @php
     $amount = $quote['amount'];
     $operationKey = (string) \Illuminate\Support\Str::uuid();
     $sufficient = $balance >= $amount;
 @endphp
-<x-modern.ui.button :data-ui-kit-open="$id" :aria-controls="$id" aria-haspopup="dialog">بررسی و پرداخت عضویت</x-modern.ui.button>
+<x-modern.ui.button :data-ui-kit-open="$id" :aria-controls="$id" aria-haspopup="dialog">{{ $operation === 'renew' ? 'بررسی و تمدید عضویت' : 'بررسی و پرداخت عضویت' }}</x-modern.ui.button>
 <x-modern.feedback.dialog :id="$id" title="تأیید پرداخت عضویت" size="sm">
     <x-modern.feedback.confirm-panel :title="$teamName" description="پرداخت از موجودی نقدی کیف پول شخصی شما انجام می‌شود.">
         <x-modern.ui.stat-card label="مبلغ قابل پرداخت" :value="number_format($amount).' تومان'" icon="wallet" />
         <p>موجودی فعلی: {{ number_format($balance) }} تومان</p>
         <p class="ui-muted">اعتبار دوره: یک سال. مبلغ و شرایط در لحظه ثبت مجدداً بررسی می‌شوند.</p>
+        @if ($nextStart && $nextEnd)
+            <p class="ui-muted">شروع پیش‌بینی‌شده: <x-modern.ui.date-time :value="$nextStart" /></p>
+            <p class="ui-muted">پایان پیش‌بینی‌شده: <x-modern.ui.date-time :value="$nextEnd" /></p>
+        @endif
     </x-modern.feedback.confirm-panel>
     @if (!$sufficient)
         <x-modern.feedback.alert tone="warning">موجودی کیف پول کافی نیست؛ کسری {{ number_format($amount-$balance) }} تومان.</x-modern.feedback.alert>

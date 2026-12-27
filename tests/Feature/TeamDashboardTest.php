@@ -113,6 +113,34 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseCount('team_membership_periods',1);
     }
 
+    public function test_membership_renewal_view_and_payment_follow_current_period(): void
+    {
+        $this->travelTo(now()->setDate(2028, 1, 1)->setTime(12, 0));
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $team = Team::factory()->for($owner,'owner')->create(['membership_mode'=>'open']);
+        $quote = app(\App\Services\Team\Finance\TeamMembershipTariff::class)->configure($owner,$team,100000,0);
+        $first = app(\App\Services\Team\TeamMembershipService::class)->joinPaid($member,$team,$quote['revision_id'],100000,'renew-ui-first');
+        $page = route('dashboard.teams.membership.index',['team'=>$team->public_id]);
+        $dialog = 'id="renew-membership-'.$team->public_id.'"';
+        $this->actingAs($member)->get($page)->assertOk()->assertSee($dialog,false)->assertSee('دارای اعتبار')
+            ->assertSee('name="previous" value="'.$first->id.'"',false);
+        $url = route('dashboard.teams.finance.membership',['publicId'=>$team->public_id,'operation'=>'renew']);
+        $payload = ['amount'=>100000,'revision'=>$quote['revision_id'],'previous'=>$first->id,'key'=>'renew-ui-second','confirm_payment'=>1];
+        $this->postJson($url,$payload,['X-Async-Form'=>'1'])->assertOk()->assertHeader('X-Async-Form','1');
+        $this->postJson($url,$payload)->assertOk();
+        $this->assertSame(300000,(int) $member->fresh()->wallet);
+        $this->get($page)->assertOk()->assertSee('دوره بعدی رزرو شده')->assertDontSee($dialog,false);
+        $this->travelTo(now()->addYears(2)->addDay());
+        $this->get($page)->assertOk()->assertSee('مهلت تمدید')->assertSee($dialog,false);
+        $this->travelTo(now()->addDays(8));
+        $this->get($page)->assertOk()->assertSee('مهلت تمدید پایان یافته')->assertDontSee($dialog,false);
+        $this->assertDatabaseCount('team_membership_periods',2);
+        $this->travelBack();
+    }
+
     public function test_async_membership_form_preserves_validation_and_native_redirect_contract(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
