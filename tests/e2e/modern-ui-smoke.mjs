@@ -192,6 +192,26 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
     assert.deepEqual(errors, []);
     await runAsyncNavigationChecks(browser, 'http://127.0.0.1:' + server.address().port);
+    // Compact identity stays beside the avatar even when the name is LTR.
+    await page.evaluate(() => {
+        document.body.className = 'modern-shell modern-glass';
+        document.body.innerHTML = '<main class="ui-page" data-size="wide"><section class="ui-card ui-kit-hero" data-hero-variant="compact"><div class="ui-kit-hero-body"><div class="ui-kit-hero-avatar">T</div><div class="ui-kit-hero-identity"><h2><bdi>Team_1</bdi></h2><p>کیف پول اختصاصی تیم</p><span class="ui-badge">فعال</span></div></div></section></main>';
+    });
+    for (const width of [320,390,1440]) {
+        await page.setViewportSize({width,height:900});
+        for (const theme of ['light','dark']) {
+            await page.evaluate(theme => document.body.dataset.theme=theme,theme);
+            const geometry=await page.locator('[data-hero-variant="compact"]').evaluate(hero=>{
+                const rect=hero.getBoundingClientRect();
+                const avatar=hero.querySelector('.ui-kit-hero-avatar').getBoundingClientRect();
+                const name=hero.querySelector('h2 bdi').getBoundingClientRect();
+                return {height:rect.height,gap:avatar.left-name.right,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1};
+            });
+            assert.ok(geometry.height<=128, 'Compact header is too tall: '+JSON.stringify(geometry));
+            assert.ok(geometry.gap>=0 && geometry.gap<=24, 'LTR name is detached from avatar: '+JSON.stringify(geometry));
+            assert.equal(geometry.overflow,false);
+        }
+    }
     await runAsyncFoundationChecks(browser);
     await runTeamDirectoryChecks(browser);
     await runTeamProfileChecks(browser, 'http://127.0.0.1:' + server.address().port);
