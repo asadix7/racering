@@ -1,17 +1,22 @@
 <x-modern.team-panel.layout :title="$team || $membershipSection === 'management' ? 'مدیریت عضویت تیم' : 'عضویت و دعوت‌نامه‌ها'">
-    <x-modern.layouts.page size="default">
+    <x-modern.layouts.page size="wide">
+        @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
+        <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>'عضویت و دعوت‌ها']]" />
         <x-modern.layouts.page-header :title="$team || $membershipSection === 'management' ? 'مدیریت عضویت تیم' : 'عضویت و دعوت‌نامه‌ها'" :description="$team?->name ?? ($membershipSection === 'management' ? 'بررسی درخواست‌های تیم‌های تحت مدیریت' : 'یافتن تیم و پیگیری درخواست‌های شخصی')">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', $team ? ['team' => $team->public_id] : [])">بازگشت به تیم‌های من</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :messages="$errors->all()" />
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
+        @php
+            $membershipTabs = [
+                ['label'=>'عضویت و دعوت‌نامه‌های من','icon'=>'users','href'=>route('dashboard.teams.membership.index',['theme'=>$theme]),'active'=>!$team && $membershipSection === 'personal'],
+            ];
+            if ($manageableTeams->isNotEmpty()) $membershipTabs[] = ['label'=>'متقاضیان عضویت','icon'=>'check','count'=>$incomingCount,'href'=>route('dashboard.teams.membership.index',['section'=>'management','theme'=>$theme]),'active'=>$membershipSection === 'management' && !$team];
+            if ($team) $membershipTabs[] = ['label'=>'مدیریت تیم','icon'=>'shield','href'=>route('dashboard.teams.membership.index',['team'=>$team->public_id,'theme'=>$theme]),'active'=>true];
+        @endphp
+        <x-modern.navigation.tabs :items="$membershipTabs" variant="segmented" label="ناوبری عضویت" class="tw:mb-4" />
         @if ($team || $membershipSection === 'management')
-            <nav class="ui-action-bar" aria-label="ناوبری عضویت">
-                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index')">عضویت و دعوت‌نامه‌های من</x-modern.ui.button>
-                @if ($manageableTeams->isNotEmpty())
-                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', ['section' => 'management'])">همه متقاضیان عضویت ({{ $incomingCount }})</x-modern.ui.button>
-                @endif
-            </nav>
+
             @if ($manageableTeams->isNotEmpty())
                 @include('modern.teams.membership.incoming-requests')
             @endif
@@ -19,11 +24,7 @@
                 @include('modern.teams.membership.manage')
             @endif
         @else
-            <nav class="ui-action-bar" aria-label="ناوبری عضویت">
-                @if ($manageableTeams->isNotEmpty())
-                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', ['section' => 'management'])">متقاضیان عضویت ({{ $incomingCount }})</x-modern.ui.button>
-                @endif
-            </nav>
+
             @if ($incomingCount > 0)
                 <x-modern.ui.card class="tw:mb-4">
                     <x-modern.ui.section-heading title="متقاضیان عضویت">
@@ -37,11 +38,18 @@
                     <x-modern.ui.button :href="route('dashboard.teams.membership.index', ['section' => 'management'])">بررسی درخواست‌ها</x-modern.ui.button>
                 </x-modern.ui.card>
             @endif
-            <x-modern.navigation.section-links :items="[['id'=>'join','label'=>'یافتن تیم'], ['id'=>'my-requests','label'=>'درخواست‌های من'], ['id'=>'invitations','label'=>'دعوت‌نامه‌ها'], ['id'=>'offers','label'=>'پیشنهادهای ایجاد تیم']]" />
+            <div class="tw:grid tw:gap-3 tw:sm:grid-cols-3 tw:mb-4">
+                <x-modern.ui.stat-card label="درخواست‌های من" :value="$outgoing->total()" icon="clock" />
+                <x-modern.ui.stat-card label="دعوت‌نامه‌ها" :value="$invitations->total()" icon="users" />
+                <x-modern.ui.stat-card label="پیشنهادهای ایجاد تیم" :value="$creationOffers->total()" icon="trophy" />
+            </div>
+            <x-modern.navigation.tabs variant="pill" label="بخش‌های عضویت" class="tw:mb-4" :items="[['label'=>'یافتن تیم','href'=>'#join','icon'=>'search'],['label'=>'درخواست‌های من','href'=>'#my-requests','icon'=>'clock'],['label'=>'دعوت‌نامه‌ها','href'=>'#invitations','icon'=>'users'],['label'=>'پیشنهادهای ایجاد تیم','href'=>'#offers','icon'=>'trophy']]" />
+            <div class="tw:grid tw:gap-3 tw:lg:grid-cols-2">
             @include('modern.teams.membership.join')
             @include('modern.teams.membership.my-requests')
             @include('modern.teams.membership.invitations')
             @include('modern.teams.membership.offers')
+            </div>
         @endif
     </x-modern.layouts.page>
 </x-modern.team-panel.layout>

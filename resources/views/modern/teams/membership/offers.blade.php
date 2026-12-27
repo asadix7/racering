@@ -1,17 +1,20 @@
-<x-modern.ui.card id="offers" class="tw:mb-4">
+<x-modern.ui.card id="offers" data-glass="dense" class="tw:mb-4">
     <x-modern.ui.section-heading title="پیشنهادهای ایجاد تیم" />
     @forelse ($creationOffers as $offer)
         @php($payload = json_decode($offer->attributes, true, 512, JSON_THROW_ON_ERROR))
-        <div class="tw:my-3 tw:border-b tw:border-slate-200 tw:pb-3">
-            <p>{{ $payload['name'] }} — {{ $offer->game_name }} — {{ $offer->username }}</p>
-            <p class="tw:text-sm">{{ $payload['description'] ?? '' }}</p>
+        <x-modern.ui.member-card :name="$payload['name']" :subtitle="$offer->game_name" class="tw:my-2">
+            <x-modern.ui.button variant="secondary" :data-ui-kit-open="'creation-offer-'.$offer->id" :aria-controls="'creation-offer-'.$offer->id" aria-haspopup="dialog">بررسی پیشنهاد</x-modern.ui.button>
+        </x-modern.ui.member-card>
+        <x-modern.feedback.dialog :id="'creation-offer-'.$offer->id" title="پیشنهاد ایجاد تیم" size="md">
+            <x-modern.feedback.confirm-panel :title="$payload['name']" :description="$offer->game_name.' — '.$offer->username" />
+            <p class="tw:whitespace-pre-wrap">{{ $payload['description'] ?? '' }}</p>
             <form method="POST" action="{{ route('dashboard.teams.membership.resolveCreation') }}" class="tw:mt-2 tw:flex tw:gap-2">
                 @csrf
                 <input type="hidden" name="offer_id" value="{{ $offer->id }}">
                 <x-modern.ui.button type="submit" variant="primary" name="accept" value="1">پذیرش عضویت</x-modern.ui.button>
                 <x-modern.ui.button type="submit" variant="secondary" name="accept" value="0">رد</x-modern.ui.button>
             </form>
-        </div>
+        </x-modern.feedback.dialog>
     @empty
         <x-modern.feedback.empty-state title="پیشنهاد فعالی ندارید." />
     @endforelse

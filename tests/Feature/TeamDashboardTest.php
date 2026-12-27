@@ -191,7 +191,7 @@ class TeamDashboardTest extends TestCase
             ->assertSee('Team spirit')->assertSee('Tehran, Iran')
             ->assertSee('teams/avatars/', false);
         $this->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
-            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم');
+            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('data-hero-variant="compact"', false);
 
         $oldPath = $team->avatar_path;
         $this->patch(route('dashboard.teams.update', $team->public_id), [
@@ -233,7 +233,7 @@ class TeamDashboardTest extends TestCase
         config(['teams.public_enabled' => true]);
         $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
             ->get(route('dashboard.teams.membership.index'))->assertOk()
-            ->assertSee('جستجو و انتخاب تیم')
+            ->assertSee('جستجو و انتخاب تیم')->assertSee('ناوبری عضویت')->assertSee('data-variant="pill"', false)
             ->assertDontSee('ورود شناسه تیم (روش جایگزین)')
             ->assertDontSee('شناسه را از صاحب تیم یا صفحه عمومی دریافت کنید.');
         config(['teams.public_enabled' => false]);
