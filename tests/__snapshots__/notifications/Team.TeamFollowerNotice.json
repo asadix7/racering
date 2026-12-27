@@ -1,0 +1,18 @@
+{
+    "features": [
+        "NOT-01",
+        "COM-04"
+    ],
+    "data": {
+        "toArray": {
+            "kind": "post",
+            "text": "محتوای عمومی جدید منتشر شد. <a href=\"/teams/01ARZ3NDEKTSV4RRFFQ69G5FAV\">مشاهده</a>",
+            "title": "پست جدید تیم",
+            "type": "پست جدید تیم",
+            "url": "/teams/01ARZ3NDEKTSV4RRFFQ69G5FAV"
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

@@ -169,6 +169,9 @@ final class TeamMatchService
                     'resolved_by' => $actor->id, 'updated_at' => now(),
                 ]);
             }
+            if ($competition->is_public) {
+                app(\App\Services\Team\TeamFollowerEvents::class)->enqueue('result', $kind.':'.$match->id, (int) $actor->id);
+            }
             DB::afterCommit(function () use ($competition, $match): void {
                 try {
                     app(TeamMatchNotifications::class)->send($competition, $match, 'result');
