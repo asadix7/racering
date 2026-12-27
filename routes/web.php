@@ -96,6 +96,8 @@ Route::get('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controlle
 Route::post('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controllers\Dashboard\TeamMatchController::class, 'update'])->middleware('auth')->name('dashboard.teams.match-operations.update');
 // Financial domain operations: authenticated web session, CSRF and per-operation authorization.
 Route::middleware(['auth', 'throttle:30,1'])->prefix('/dashboard/teams/finance')->name('dashboard.teams.finance.')->group(function () {
+    Route::get('/wallet/{publicId}/withdrawals', [\App\Http\Controllers\Dashboard\TeamWalletWithdrawalController::class, 'index'])->name('wallet.withdrawals');
+    Route::post('/wallet/{publicId}/withdrawals', [\App\Http\Controllers\Dashboard\TeamWalletWithdrawalController::class, 'store'])->name('wallet.withdrawals.store');
     Route::get('/wallet/{publicId}/transactions', [\App\Http\Controllers\Dashboard\TeamWalletTransactionsController::class, 'index'])->name('wallet.transactions');
     Route::get('/wallet/{publicId}/dashboard', [\App\Http\Controllers\Dashboard\TeamWalletDashboardController::class, 'show'])->name('wallet.dashboard');
     Route::get('/wallet/{publicId}', [\App\Http\Controllers\Dashboard\TeamFinanceController::class, 'wallet'])->name('wallet');

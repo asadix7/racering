@@ -16,6 +16,7 @@
         <x-modern.navigation.tabs variant="segmented" label="بخش‌های کیف پول" :items="[
             ['label'=>'نمای کلی','href'=>$walletUrl,'icon'=>'wallet'],
             ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme]),'active'=>true,'icon'=>'credit-card'],
+                ['label'=>'برداشت وجه','href'=>route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'wallet'],
         ]" />
         <x-modern.ui.card data-glass="dense" class="tw:my-4">
             <x-modern.ui.section-heading title="جستجو و فیلتر تراکنش‌ها">
