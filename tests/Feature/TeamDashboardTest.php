@@ -473,7 +473,9 @@ class TeamDashboardTest extends TestCase
         $team = Team::factory()->for($owner, 'owner')->create();
         $team->members()->attach($member->id, ['game_id' => $team->game_id]);
         $this->actingAs($owner)->get(route('dashboard.teams.captains.index', ['team' => $team->public_id]))
-            ->assertOk()->assertSee($member->username)->assertSee('مدیریت عضویت');
+            ->assertOk()->assertSee($member->username)->assertSee('مدیریت عضویت')
+            ->assertSee('اختیارات مالی')->assertSee('id="captains-confirm"', false)
+            ->assertSee('name="slots[1][permissions][]"', false)->assertSee('name="revision"', false);
         $payload = ['team' => $team->public_id, 'revision' => 0, 'slots' => [
             1 => ['user_id' => $member->id, 'permissions' => ['manage_membership']],
             2 => ['user_id' => null], 3 => ['user_id' => null],
@@ -513,7 +515,8 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($member)->post(route('dashboard.teams.membership.join'), ['team' => $target->public_id])
             ->assertRedirect(route('dashboard.teams.transfer.index', ['target' => $target->public_id]));
         $this->get(route('dashboard.teams.transfer.index', ['target' => $target->public_id]))
-            ->assertOk()->assertSee('Transfer source')->assertSee('Transfer target');
+            ->assertOk()->assertSee('Transfer source')->assertSee('Transfer target')
+            ->assertSee('aria-current="step"', false)->assertSee('name="acknowledge"', false);
         $this->postJson(route('dashboard.teams.transfer.issue'), ['target' => $target->public_id])->assertUnprocessable();
         $this->post(route('dashboard.teams.transfer.issue'), ['target' => $target->public_id, 'acknowledge' => 1])->assertRedirect();
         $id = \Illuminate\Support\Facades\DB::table('team_membership_transfers')->where('user_id', $member->id)->value('id');
@@ -545,7 +548,8 @@ class TeamDashboardTest extends TestCase
             });
         });
         $this->actingAs($owner)->get(route('dashboard.teams.ownership.index', ['team' => $team->public_id]))
-            ->assertOk()->assertSee($recipient->username);
+            ->assertOk()->assertSee($recipient->username)->assertSee('aria-current="step"', false)
+            ->assertSee('name="recipient_id"', false)->assertSee('name="acknowledge"', false);
         $payload = ['team' => $team->public_id, 'recipient_id' => $recipient->id];
         $this->postJson(route('dashboard.teams.ownership.issue'), $payload)->assertUnprocessable();
         $this->post(route('dashboard.teams.ownership.issue'), $payload + ['acknowledge' => 1])->assertRedirect();
@@ -554,7 +558,7 @@ class TeamDashboardTest extends TestCase
         $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])->assertNotFound();
         $this->actingAs($owner)->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])->assertRedirect();
         $this->assertEquals($owner->id, $team->fresh()->owner_id);
-        $this->actingAs($recipient)->get(route('dashboard.teams.ownership.index'))->assertOk()->assertSee('Private ownership transfer');
+        $this->actingAs($recipient)->get(route('dashboard.teams.ownership.index'))->assertOk()->assertSee('Private ownership transfer')->assertSee('ownership-cancel-'.$id)->assertSee('autocomplete="one-time-code"', false);
         $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['owner']])
             ->assertRedirect()->assertSessionHasErrors('ownership')->assertSessionMissing('_old_input.code');
         $this->post(route('dashboard.teams.ownership.confirm'), ['transfer_id' => $id, 'code' => $codes['recipient']])->assertRedirect();
