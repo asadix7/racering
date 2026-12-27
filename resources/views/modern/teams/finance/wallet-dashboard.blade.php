@@ -16,6 +16,7 @@
             <x-modern.navigation.tabs variant="segmented" label="بخش‌های کیف پول" :items="[
                 ['label'=>'نمای کلی','href'=>'#wallet-overview','active'=>true,'icon'=>'wallet'],
                 ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'credit-card'],
+                ['label'=>'برداشت وجه','href'=>route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'wallet'],
                 ['label'=>'راهنما','href'=>'#wallet-help','icon'=>'shield'],
             ]" />
         </div>
@@ -26,6 +27,7 @@
             <div class="tw:grid tw:gap-3 tw:md:grid-cols-3">
                 <x-modern.ui.wallet-card data-glass="medium" :available="number_format($available)" :reserved="number_format($reserved)">
                     <x-slot:actions>
+                        <x-modern.ui.button :href="route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme])">برداشت وجه</x-modern.ui.button>
                         <x-modern.ui.button variant="secondary" data-ui-kit-open="wallet-balance-help" aria-haspopup="dialog" aria-controls="wallet-balance-help">راهنمای موجودی</x-modern.ui.button>
                     </x-slot:actions>
                 </x-modern.ui.wallet-card>
@@ -57,7 +59,7 @@
         <x-modern.ui.card id="wallet-help" class="tw:mt-4">
             <x-modern.ui.section-heading title="راهنمای کیف پول" />
             <x-modern.feedback.disclosure title="موجودی رزروشده چیست؟">وجهی که برای یک تعهد مالی کنار گذاشته شده و تا آزادسازی یا مصرف نهایی قابل استفاده نیست.</x-modern.feedback.disclosure>
-            <x-modern.feedback.notice tone="info">این داشبورد فقط خواندنی است. ثبت درخواست برداشت و مدیریت پرداخت در مراحل بعدی رابط مالی تکمیل می‌شود.</x-modern.feedback.notice>
+            <x-modern.feedback.notice tone="info">برای ثبت و پیگیری درخواست برداشت، از بخش برداشت وجه استفاده کنید. انتقال بانکی پس از بررسی و تسویه توسط مدیریت انجام می‌شود.</x-modern.feedback.notice>
         </x-modern.ui.card>
         <x-modern.feedback.dialog id="wallet-balance-help" title="موجودی کیف پول" size="sm">
             <p>موجودی آزاد، مبلغ قابل استفاده تیم است. موجودی رزروشده بخشی از کل موجودی است و نباید دوباره به مبلغ قابل استفاده اضافه شود.</p>
