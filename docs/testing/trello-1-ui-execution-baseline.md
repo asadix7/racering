@@ -1,0 +1,84 @@
+# Team UI — approved execution baseline (2026-12-27)
+
+Status: approved plan; implementation and acceptance tracked separately. Supersedes the execution order of C/D, not historical evidence or domain requirements. Existing C.1.9a–c merged; C.1.9d maps to UI-00. No production acceptance claimed.
+
+## Client design requirements
+- Preserve approved palette; match original Atorit page background, surface transparency and glass/blur via shared scoped tokens, after comparing actual reference layouts in both themes. No arbitrary opacity values or per-page overrides.
+- Team profile follows user profile structure, not a literal visual clone. Cover image like competitions; reuse profile-hero, entity-card, member-card, medal-card, tabs, series-chart and file-upload before adding primitives.
+- Review /dashboard/head-to-head in one- and three-player modes for stats and honors. Show summary directly, tabs for deeper detail; no fake data in production.
+- Journal/feed within profile: publishable content and permitted public fields directly visible; no button-only directory. Management remains separately authorized. Follow and join are role/state-aware actions, not navigation substitutes.
+- Create/edit team follows competition creation or account settings; assess cover storage, validation, fallback, migration and compatibility first.
+- Main authenticated sidebar groups competition, finance, teams and account/general existing entries. Inventory all legacy links and gates first; preserve route coverage, active states, RTL, mobile, keyboard, async shell and theme. Team-specific privileged operations remain contextual. No dead links to future features. Public guest navigation remains separate.
+- Keep shared Blade/Tailwind 4/Alpine architecture, no new dependencies without approval; no broad domain rewrite. Preserve native finance/OTP operations, CSRF, permission boundaries and TD-TEAM-IBAN-01 deferral.
+
+## Tasks (60; all pending under new baseline)
+| ID | Deliverable |
+| --- | --- |
+| UI-00.1 | Audit async GET navigation, history, theme and existing sidebar/layout; regression checks and targeted fixes |
+| UI-00.2 | Audit async forms, 422, submitter/uploads, duplicate prevention and unknown write outcomes |
+| UI-00.3 | Realtime reconnect, burst, stale responses, permissions, unsaved input |
+| UI-00.4 | Security, performance, responsive/browser regression and acceptance |
+| UI-00.5 | Route/page/component/sidebar inventory, roles, public vs authenticated, reference theme comparison |
+| UI-01.1 | Review user profile, head-to-head, competition creation and account settings |
+| UI-01.2 | Shared logo/cover upload, crop/preview and persistence contract |
+| UI-01.3 | Extend existing profile/header/cards/stats/honors/tabs; shared journal, visual tokens and grouped sidebar |
+| UI-01.4 | Align create/edit team |
+| UI-01.5 | Redesign public directory/search/filter/cards |
+| UI-01.6 | Integrated public profile, direct content/members/summary, slots for future real features |
+| UI-01.7 | Align team dashboard and integrate sidebar groups across authenticated layouts without losing legacy routes |
+| UI-02.1 | Tariff management |
+| UI-02.2 | Public membership terms |
+| UI-02.3 | State-aware join flow |
+| UI-02.4 | Paid membership/payment |
+| UI-02.5 | Renewal/expiry |
+| UI-02.6 | Paid transfer/refund |
+| UI-02.7 | Membership/payment/revenue history |
+| UI-02.8 | Wallet integration/security |
+| UI-03.1 | Audit/complete follow backend contract |
+| UI-03.2 | Follow/unfollow and count primitive |
+| UI-03.3 | Integrate follow into cards/profile |
+| UI-03.4 | Followed teams |
+| UI-03.5 | Profile sharing |
+| UI-03.6 | Team event notifications |
+| UI-04.1 | Team identity in competition list/detail |
+| UI-04.2 | Team registration |
+| UI-04.3 | Lineup selection |
+| UI-04.4 | Payment source/gateway |
+| UI-04.5 | Cancellation/refund |
+| UI-04.6 | Captain match operations |
+| UI-04.7 | Results/prizes/revenue/settlement |
+| UI-05.1 | Bind stats primitives to real read models |
+| UI-05.2 | Team rankings |
+| UI-05.3 | Match history/results |
+| UI-05.4 | Team performance/charts |
+| UI-05.5 | Player performance within team |
+| UI-05.6 | Medals/honors using head-to-head pattern |
+| UI-05.7 | Complete stats/honors in integrated profile/dashboard |
+| UI-06.1 | Admin list/detail redesign |
+| UI-06.2 | Module settings/limits |
+| UI-06.3 | Tariff/membership oversight |
+| UI-06.4 | Withdrawal queue/approval/rejection/settlement |
+| UI-06.5 | Financial oversight/audit |
+| UI-06.6 | Dissolution/final settlement |
+| UI-07.1 | Visual and navigation consistency |
+| UI-07.2 | Mobile/tablet/desktop |
+| UI-07.3 | Light/dark |
+| UI-07.4 | Motion/microinteractions |
+| UI-07.5 | Loading/empty/error states |
+| UI-07.6 | Remove proven duplicate/obsolete UI |
+| UI-07.7 | Gallery review |
+| UI-08.1 | Guest/member journey |
+| UI-08.2 | Owner/captain journey |
+| UI-08.3 | Finance/admin journey |
+| UI-08.4 | Final security/performance |
+| UI-08.5 | Full CI |
+| UI-08.6 | Operational/client acceptance OP-01–20 |
+| UI-08.7 | Release documentation/rollback readiness |
+
+## Ordering and gates
+00 -> 01 -> 02 and 03 (independent where possible); 02 -> 04 -> 05; 06 after required financial contracts; 07 -> 08. Essential admin operations needed for membership/competition must ship with those flows. C.2.4–6 maps to 02; C.3 to 04; C.4 to 05; C.5 to 03; C.6 to 01/07; C.7 to 06/07; D to 08. Existing UI is not rewritten just to satisfy numbering.
+Every PR: scope, acceptance criteria, reusable component/gallery changes if needed, targeted tests and CI evidence, manual URLs/roles, remaining risk, next task with scope/dependencies/acceptance. Record implementation, CI, merge, deployed and operational acceptance independently. No production financial writes without authorization.
+Progress: 0/60 accepted under this new plan. Existing implementation remains credited in historical checkpoint.
+
+## First execution: UI-00.1
+Inspect existing async-region, fragment allowlist, theme persistence and actual legacy/authenticated layout/sidebar consumers. Verify navigation without reload, back/forward, query/hash handling, stale request cancellation, loading/error fallback, local theme + redirects, active menu state and permission boundaries. Add focused regression tests/fix verified defects only. Do not redesign sidebar in this task. Browser acceptance at 320/375/768/1280, RTL and both themes; document unexecuted tests. Next UI-00.2: inspect async form negotiation, FormData/submitter/file preservation, 422 inline errors, pending state, unknown write outcome and native financial/OTP fallback.
