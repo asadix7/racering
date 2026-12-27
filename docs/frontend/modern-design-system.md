@@ -84,3 +84,7 @@ CSS در ui-kit.css فقط کلاس‌های جدید داخل modern-shell؛ ت
 ## C.1.6 — Motion & Micro-interactions
 
 توکن‌های ۱۲۰/۱۸۰/۲۵۰/۲۸۰/۳۲۰ms، انیمیشن ورود modal/sheet/drawer و خروج fade با حفظ native dialog، حرکت indicator تب segmented با Alpine و ResizeObserver، انتقال ورود پنل و wizard، popover/tooltip/toast، hover کارت، disclosure و shimmer. بدون وابستگی جدید؛ حرکت فقط در appearance=glass و reduced-motion رعایت می‌شود. بستن با Escape و focus return حفظ شده؛ native form method=dialog بدون تأخیر بسته می‌شود. تست مرورگر گسترش یافته؛ CI و پذیرش بصری باز است.
+
+## C.1.7 — Async navigation
+
+قابلیت opt-in `x-modern.layouts.async-page` و `:async="true"` برای tabs. فقط مسیرهای GET مجاز همان تیم، Fetch با قرارداد X-Async-Fragment و sanitize موجود، لغو پاسخ قدیمی، تاریخچه مرورگر، skeleton و خطای قابل بازیابی، حفظ مجوز سرور و فرم POST بومی. سه صفحه مالی فعال؛ سایر صفحات بدون تغییر. تست مرورگر و feature اضافه شده؛ پذیرش باز.

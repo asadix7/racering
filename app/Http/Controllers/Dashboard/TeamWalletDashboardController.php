@@ -45,6 +45,8 @@ final class TeamWalletDashboardController extends Controller
 
         return response()->view('modern.teams.finance.wallet-dashboard', compact(
             'team', 'available', 'reserved', 'entries', 'points', 'theme'
-        ))->header('Cache-Control', 'private, no-store');
+        ))->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 }

@@ -91,7 +91,9 @@ final class TeamWalletWithdrawalController extends Controller
 
         return response()->view('modern.teams.finance.wallet-withdrawals', compact(
             'team', 'theme', 'available', 'reserved', 'min', 'max', 'daily', 'configured', 'canRequest', 'cards', 'history', 'key'
-        ))->header('Cache-Control', 'private, no-store');
+        ))->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function store(Request $request, string $publicId, TeamWalletWithdrawal $withdrawal): RedirectResponse
