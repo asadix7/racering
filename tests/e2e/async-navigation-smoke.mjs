@@ -63,6 +63,25 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await expect(page.locator('body')).toHaveAttribute('data-theme','dark');
     assert.equal(await page.evaluate(()=>window.navigationSentinel),1);
     assert.deepEqual(errors,[]);
+    // Native hash links must retain the selected theme and history traversal must
+    // not cause a full document reload or skip a subsequent normal navigation.
+    await page.evaluate(() => {
+        document.querySelector('[data-async-content] section').insertAdjacentHTML('beforeend',
+            '<a href="/wallet/team123/details?theme=dark#anchor">Jump</a><div id="anchor">Anchor</div>');
+    });
+    const beforeHash = requests;
+    await page.getByRole('link',{name:'Jump'}).click();
+    await expect(page).toHaveURL(/theme=dark#anchor$/);
+    assert.equal(requests,beforeHash);
+    await page.goBack();
+    await expect(page).toHaveURL(/theme=dark$/);
+    await expect(page.getByRole('heading',{name:'details'})).toBeVisible();
+    await page.goForward();
+    await expect(page).toHaveURL(/theme=dark#anchor$/);
+    assert.equal(await page.evaluate(()=>window.navigationSentinel),1);
+    await page.getByRole('link',{name:'Details',exact:true}).click();
+    await expect(page).toHaveURL(/theme=dark$/);
+    await expect(page.getByRole('heading',{name:'details'})).toBeVisible();
     await page.evaluate(() => {
         document.querySelector('[data-async-content] section').insertAdjacentHTML('beforeend',
             '<form data-async-form method="POST" action="/wallet/save"><input name="username" value="bad"><button name="accept" value="0">Reject</button></form>');
