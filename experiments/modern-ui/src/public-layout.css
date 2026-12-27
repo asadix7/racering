@@ -199,3 +199,10 @@
 @media (min-width:768px) {
     .modern-shell.modern-public .ui-public-profile-overview { grid-template-columns:minmax(0,3fr) minmax(0,1fr); align-items:start; }
 }
+
+/* Shared follow control in public cards and profile actions. */
+.modern-shell.modern-public .ui-public-team-card .ui-follow-control { margin-block-start:.625rem; }
+.modern-shell.modern-public .ui-public-team-card .ui-follow-actions { justify-content:space-between; }
+.modern-shell.modern-public .ui-public-team-card .ui-follow-actions .ui-button { flex:1 1 7rem; }
+.modern-shell.modern-public .ui-public-profile-hero .ui-kit-actions > .ui-follow-control { flex:0 1 auto; min-width:0; max-width:100%; }
+@media (max-width:479px) { .modern-shell.modern-public .ui-public-profile-hero .ui-kit-actions > .ui-follow-control { flex-basis:100%; } }

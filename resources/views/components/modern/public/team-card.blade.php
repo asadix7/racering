@@ -1,4 +1,4 @@
-@props(['team','annualFee'=>null])
+@props(['team','annualFee'=>null,'followState'=>null,'canFollow'=>false,'followGuest'=>false])
 <x-modern.ui.entity-card :title="$team->name" :image="$team->coverUrl()" cover-ratio="profile" class="ui-public-team-card">
     <x-slot:identity>
         <x-modern.public.team-identity :team="$team" />
@@ -11,5 +11,8 @@
             <x-modern.public.membership-status :mode="$team->membership_mode" />
             <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->username)" :aria-label="'مشاهده تیم '.$team->name">مشاهده تیم</x-modern.ui.button>
         </div>
+        @if ($followState !== null)
+            <x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" />
+        @endif
     </x-slot:actions>
 </x-modern.ui.entity-card>
