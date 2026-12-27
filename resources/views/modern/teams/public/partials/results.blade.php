@@ -1,4 +1,4 @@
-<x-modern.ui.section-heading title="نتایج جستجو">
+<x-modern.ui.section-heading :title="$search !== '' || $game !== '' ? 'نتایج جستجو' : 'تیم‌های فعال'">
     <x-modern.ui.badge>{{ $teams->total() }} تیم</x-modern.ui.badge>
 </x-modern.ui.section-heading>
 @if ($teams->isEmpty())
@@ -10,15 +10,7 @@
 @else
     <div class="ui-public-team-grid">
         @foreach ($teams as $team)
-            <x-modern.public.card class="ui-public-team-card">
-                <x-modern.public.team-identity :team="$team" />
-                @if ($team->tagline)<p dir="auto" class="ui-muted tw:text-sm">{{ $team->tagline }}</p>@endif
-                @if ($team->region)<p dir="auto" class="ui-muted tw:text-sm">منطقه: {{ $team->region }}</p>@endif
-                <div class="ui-public-team-actions">
-                    <x-modern.public.membership-status :mode="$team->membership_mode" />
-                    <x-modern.ui.button variant="secondary" :href="route('teams.public.show', $team->username)" :aria-label="'مشاهده تیم '.$team->name">مشاهده تیم</x-modern.ui.button>
-                </div>
-            </x-modern.public.card>
+            <x-modern.public.team-card :team="$team" />
         @endforeach
     </div>
     <x-modern.navigation.pagination :paginator="$teams" label="صفحه‌بندی نتایج تیم‌ها" />

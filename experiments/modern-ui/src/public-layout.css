@@ -165,3 +165,17 @@
     .modern-shell.modern-public .ui-public-filter-actions > .ui-button { flex: 1 1 8rem; }
     .modern-shell.modern-public :is(.ui-public-profile-membership, .ui-public-join-form) > .ui-button { justify-self: stretch; }
 }
+
+/* Directory composition uses the shared entity card; cover has reserved dimensions. */
+.modern-shell.modern-public .ui-public-team-card.ui-kit-entity { padding:0; gap:0; overflow:hidden; }
+.modern-shell.modern-public .ui-public-team-card .ui-kit-cover[data-cover-ratio="profile"] { aspect-ratio:3/1; min-height:5rem; }
+.modern-shell.modern-public .ui-public-team-card .ui-kit-entity-body { flex:1; display:flex; flex-direction:column; gap:.625rem; min-width:0; padding:0 .875rem .875rem; }
+.modern-shell.modern-public .ui-public-team-card .ui-public-team-identity { align-items:end; position:relative; margin-block-start:-1rem; }
+.modern-shell.modern-public .ui-public-team-card .ui-public-team-avatar,
+.modern-shell.modern-public .ui-public-team-card .ui-avatar { border:3px solid var(--ui-surface); }
+.modern-shell.modern-public .ui-public-team-card .ui-public-team-name { padding-block-start:1.125rem; }
+.modern-shell.modern-public .ui-public-team-card .ui-kit-actions { margin-block-start:auto; display:block; }
+.modern-shell.modern-public .ui-public-team-card .ui-public-team-actions { padding-block-start:.625rem; border-block-start:1px solid var(--ui-border); }
+.modern-shell.modern-public .ui-team-card-tagline { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.modern-shell.modern-public .ui-team-card-region { overflow-wrap:anywhere; }
+.modern-shell.modern-public .ui-public-team-filter .ui-public-filters { margin-block-end:0; }

@@ -166,6 +166,35 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_directory_cards_show_public_cover_and_fallback_without_private_data(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $covered = Team::factory()->for($owner, 'owner')->create([
+            'name'=>'Directory Media Covered',
+            'avatar_path'=>'teams/avatars/directory-logo.png',
+            'cover_path'=>'teams/covers/directory-cover.png',
+        ]);
+        $fallback = Team::factory()->for($owner, 'owner')->create(['name'=>'Directory Media Fallback']);
+        $hidden = Team::factory()->for($owner, 'owner')->create([
+            'name'=>'Directory Media Hidden','lifecycle_status'=>'suspended',
+            'cover_path'=>'teams/covers/hidden-cover.png',
+        ]);
+        $url = route('teams.public.index', ['q'=>'Directory Media']);
+        foreach ([[], ['X-Async-Fragment'=>'1']] as $headers) {
+            $response = $this->get($url, $headers)->assertOk()
+                ->assertHeader('Vary','X-Async-Fragment')
+                ->assertSee($covered->name)->assertSee($fallback->name)
+                ->assertSee('teams/covers/directory-cover.png', false)
+                ->assertSee('teams/avatars/directory-logo.png', false)
+                ->assertSee('data-cover-ratio="profile"', false)
+                ->assertSee('loading="lazy"', false)
+                ->assertSee(route('teams.public.show', $covered->username), false)
+                ->assertDontSee($hidden->name)->assertDontSee('hidden-cover.png', false);
+            $this->assertSame(2, substr_count($response->getContent(), 'ui-public-team-card'));
+        }
+    }
+
     public function test_fragment_never_exposes_private_fields_and_keeps_output_escaped(): void
     {
         config(['teams.public_enabled' => true]);
