@@ -18,6 +18,7 @@ import { publicShell } from './public-shell.js';
 import { registerAsyncInteraction } from './async-interactions.js';
 import { registerTeamDirectory } from './team-directory.js';
 import { registerTeamProfile } from './team-profile.js';
+import { registerFollowControl } from './follow-control.js';
 
 Alpine.data('mediaUpload', mediaUpload);
 Alpine.data('publicShell', publicShell);
@@ -25,6 +26,7 @@ Alpine.data('adminShell', adminShell);
 registerAsyncInteraction(Alpine);
 registerTeamDirectory(Alpine);
 registerTeamProfile(Alpine);
+registerFollowControl(Alpine);
 registerDataComponents(Alpine);
 registerMotionSystem(Alpine);
 registerAsyncNavigation(Alpine);

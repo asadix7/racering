@@ -59,6 +59,14 @@
                 <x-modern.ui.badge tone="warning">در انتظار</x-modern.ui.badge>
                 <x-modern.ui.badge tone="error">خطا</x-modern.ui.badge>
             </div>
+            <div id="gallery-follow" class="tw:grid tw:grid-cols-1 tw:min-w-0 tw:gap-3 tw:mt-4">
+                <x-modern.ui.section-heading title="دنبال کردن — نمونه تعاملی" />
+                <p class="ui-muted">این نمونه‌ها آزمایشی‌اند و هیچ درخواست واقعی ارسال نمی‌کنند.</p>
+                <x-modern.ui.follow-control :preview="true" :count="120" data-testid="follow-preview" />
+                <x-modern.ui.follow-control :preview="true" :following="true" :count="121" data-testid="follow-preview-active" />
+                <x-modern.ui.follow-control login-href="#gallery-follow" :count="120" data-testid="follow-preview-guest" />
+                <x-modern.ui.follow-control :disabled="true" :count="120" data-testid="follow-preview-disabled" />
+            </div>
             @include('modern.gallery.usage', ['groupId'=>'buttons'])
         </x-modern.ui.card>
         <div class="tw:grid tw:gap-4 tw:lg:grid-cols-2">

@@ -49,6 +49,9 @@ class ModernUiGalleryRenderTest extends TestCase
             $this->assertStringContainsString('id="demo-actions"', $html);
             $this->assertStringContainsString('id="demo-line-chart"', $html);
             $this->assertStringContainsString('id="gallery-search"', $html);
+            $this->assertStringContainsString('id="gallery-follow"', $html);
+            $this->assertStringContainsString('data-follow-preview="1"', $html);
+            $this->assertStringContainsString('data-follow-initial="1"', $html);
         }
     }
 }
