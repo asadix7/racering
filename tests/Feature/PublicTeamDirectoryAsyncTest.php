@@ -315,7 +315,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->get($url)->assertOk()->assertSee($dialog,false)->assertSee('ارسال درخواست عضویت')
             ->assertSee('در این مرحله وجهی دریافت نمی‌شود');
         $team->forceFill(['membership_mode'=>'open'])->save();
-        $this->get($url)->assertOk()->assertSee('مستلزم پرداخت')->assertDontSee($dialog,false);
+        $this->get($url)->assertOk()->assertSee('id="paid-join-'.$team->public_id.'"', false)->assertDontSee($dialog,false);
         $this->actingAs($owner)->get($url)->assertOk()->assertSee('ورود به پنل تیم')->assertDontSee($dialog,false);
     }
 

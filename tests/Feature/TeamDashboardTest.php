@@ -88,6 +88,31 @@ class TeamDashboardTest extends TestCase
         $this->postJson($url, ['amount'=>100000,'revision'=>0])->assertNotFound();
     }
 
+    public function test_paid_membership_http_consent_and_replay_are_safe(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $team = Team::factory()->for($owner,'owner')->create(['membership_mode'=>'approval']);
+        $service = app(\App\Services\Team\TeamMembershipService::class);
+        $quote = app(\App\Services\Team\Finance\TeamMembershipTariff::class)->configure($owner,$team,100000,0);
+        $id = $service->request($member,$team);
+        $url = fn ($op) => route('dashboard.teams.finance.membership',['publicId'=>$team->public_id,'operation'=>$op]);
+        $this->actingAs($owner)->postJson($url('approve'),['request_id'=>$id],['X-Async-Form'=>'1'])
+            ->assertOk()->assertHeader('X-Async-Form','1');
+        $this->assertSame(500000,(int) $member->fresh()->wallet);
+        $payload = ['request_id'=>$id,'amount'=>100000,'revision'=>$quote['revision_id'],'key'=>'ui-paid-test'];
+        $this->actingAs($member)->postJson($url('accept'),$payload,['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('confirm_payment');
+        $payload['confirm_payment'] = '1';
+        $this->postJson($url('accept'),$payload,['X-Async-Form'=>'1'])->assertOk()->assertHeader('X-Async-Form','1');
+        $this->postJson($url('accept'),$payload)->assertOk()->assertJsonPath('ok',true);
+        $this->assertSame(400000,(int) $member->fresh()->wallet);
+        $this->assertDatabaseHas('team_memberships',['team_id'=>$team->id,'user_id'=>$member->id]);
+        $this->assertDatabaseCount('team_membership_periods',1);
+    }
+
     public function test_async_membership_form_preserves_validation_and_native_redirect_contract(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
