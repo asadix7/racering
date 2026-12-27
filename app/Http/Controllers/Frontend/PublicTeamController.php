@@ -79,7 +79,7 @@ class PublicTeamController extends Controller
         }
 
         $team = (clone $query)->with('game:id,name,faName')->where('username', $publicId)
-            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'membership_mode']);
+            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode']);
 
         if (!$team instanceof Team) {
             // A historical username resolves through the permanent registry,

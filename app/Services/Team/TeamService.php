@@ -110,6 +110,9 @@ class TeamService
         if (!$owner->exists || !$member->exists || !$game->exists || $owner->id === $member->id) {
             throw new AuthorizationException();
         }
+        if (array_key_exists('avatar_path', $attributes) || array_key_exists('cover_path', $attributes)) {
+            throw ValidationException::withMessages(['team' => 'Media can be added after the creation offer is accepted.']);
+        }
         $data = $this->validate($attributes, true);
         if (($data['username'] ?? null) !== null) {
             // Fail early for an already reserved name; acceptance rechecks atomically.
@@ -186,7 +189,7 @@ class TeamService
             if (!$owner) {
                 throw new AuthorizationException();
             }
-            $team = $this->createWithMember($owner, $member, $game, $this->validate(json_decode($offer->attributes, true, 512, JSON_THROW_ON_ERROR), true));
+            $team = $this->createWithMember($owner, $member, $game, $this->validate(\Illuminate\Support\Arr::except(json_decode($offer->attributes, true, 512, JSON_THROW_ON_ERROR), ['avatar_path', 'cover_path']), true));
             DB::table('team_creation_offers')->where('id', $offerId)->update([
                 'status' => 'accepted', 'team_id' => $team->id, 'updated_at' => now(),
             ]);
@@ -233,7 +236,7 @@ class TeamService
 
     private function validate(array $attributes, bool $creating): array
     {
-        if (array_diff(array_keys($attributes), ['name', 'username', 'description', 'tagline', 'region', 'avatar_path'])) {
+        if (array_diff(array_keys($attributes), ['name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path'])) {
             throw ValidationException::withMessages(['team' => 'Unknown team attribute.']);
         }
 
@@ -259,7 +262,8 @@ class TeamService
             'description' => ['sometimes', 'nullable', 'string', 'max:5000'],
             'tagline' => ['sometimes', 'nullable', 'string', 'max:255'],
             'region' => ['sometimes', 'nullable', 'string', 'max:120'],
-            'avatar_path' => [$creating ? 'prohibited' : 'sometimes', 'nullable', 'string', 'max:255', 'regex:/\\Ateams\\/avatars\\/[A-Za-z0-9._-]+\\z/'],
+            'avatar_path' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:/\\Ateams\\/avatars\\/[A-Za-z0-9._-]+\\z/'],
+            'cover_path' => ['sometimes', 'nullable', 'string', 'max:255', 'regex:/\\Ateams\\/covers\\/[A-Za-z0-9._-]+\\z/'],
         ])->validate();
 
         if (array_key_exists('username', $validated) && $validated['username'] !== null) {

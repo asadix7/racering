@@ -24,6 +24,7 @@ class Team extends Model
         'tagline',
         'region',
         'avatar_path',
+        'cover_path',
     ];
 
     protected $attributes = ['lifecycle_status' => 'active'];
@@ -73,6 +74,13 @@ class Team extends Model
         return $this->avatar_path
             ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->avatar_path)
             : asset('assets/img/default.jpg');
+    }
+
+    public function coverUrl(): ?string
+    {
+        return $this->cover_path
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->cover_path)
+            : null;
     }
 
     public function displayName(bool $showVipIcon = false): string
