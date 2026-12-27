@@ -45,13 +45,16 @@
                 <x-modern.ui.stat-card data-async-key="invitation-count" label="دعوت‌نامه‌ها" :value="$invitations->total()" icon="users" />
                 <x-modern.ui.stat-card data-async-key="offer-count" label="پیشنهادهای ایجاد تیم" :value="$creationOffers->total()" icon="trophy" />
             </div>
-            <x-modern.navigation.tabs variant="pill" label="بخش‌های عضویت" class="tw:mb-4" :items="[['label'=>'یافتن تیم','href'=>'#join','icon'=>'search'],['label'=>'درخواست‌های من','href'=>'#my-requests','icon'=>'clock'],['label'=>'دعوت‌نامه‌ها','href'=>'#invitations','icon'=>'users'],['label'=>'پیشنهادهای ایجاد تیم','href'=>'#offers','icon'=>'trophy']]" />
+            <x-modern.navigation.tabs variant="pill" label="بخش‌های عضویت" class="tw:mb-4" :items="[['label'=>'یافتن تیم','href'=>'#join','icon'=>'search'],['label'=>'درخواست‌های من','href'=>'#my-requests','icon'=>'clock'],['label'=>'دعوت‌نامه‌ها','href'=>'#invitations','icon'=>'users'],['label'=>'پیشنهادهای ایجاد تیم','href'=>'#offers','icon'=>'trophy'],['label'=>'سوابق عضویت','href'=>'#membership-history','icon'=>'clock']]" />
             <div class="tw:grid tw:gap-3 tw:lg:grid-cols-2">
             @include('modern.teams.membership.join')
             @include('modern.teams.membership.my-requests')
             @include('modern.teams.membership.invitations')
             @include('modern.teams.membership.offers')
             </div>
+            @if ($history !== null)
+                <x-modern.team-panel.membership-history :history="$history" />
+            @endif
         @endif
     </x-modern.layouts.page>
 </x-modern.team-panel.layout>

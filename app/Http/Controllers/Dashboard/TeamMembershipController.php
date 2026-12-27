@@ -159,7 +159,9 @@ class TeamMembershipController extends Controller
         $hasPendingTransfer = DB::table('team_membership_transfers')->where('user_id', $actor->id)
             ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
-        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods'))
+        $history = !$team && $membershipSection === 'personal' ? app(\App\Services\Team\Finance\MembershipHistoryView::class)->personal($actor) : null;
+
+        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods', 'history'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
