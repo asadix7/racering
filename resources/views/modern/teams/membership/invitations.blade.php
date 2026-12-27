@@ -16,13 +16,21 @@
                     <input type="hidden" name="request_id" value="{{ $invitation->id }}">
                     <x-modern.ui.button type="submit" variant="secondary" name="accept" value="0">رد دعوت</x-modern.ui.button>
                 </form>
-            @else
+            @elseif ($quote !== null)
                 @include('modern.teams.resolve-form', ['requestId' => $invitation->id])
+            @else
+                <p class="ui-muted">عضویت در این تیم فعلاً در دسترس نیست.</p>
             @endif
         </x-modern.feedback.dialog>
         @if ($paid)
             @if ($paymentBlocked[$invitation->team_id] ?? true)
-                <p class="ui-muted">ابتدا وضعیت عضویت فعلی در همین بازی را تعیین تکلیف کنید.</p>
+                <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.resolve') }}" class="tw:my-2">
+                    @csrf
+                    <input type="hidden" name="request_id" value="{{ $invitation->id }}">
+                    <input type="hidden" name="accept" value="1">
+                    <p class="ui-muted">پذیرش برای انتقال؛ هنوز هیچ وجهی برداشت نمی‌شود.</p>
+                    <x-modern.ui.button type="submit">پذیرش دعوت برای انتقال</x-modern.ui.button>
+                </form>
             @else
                 <x-modern.public.payment-confirmation :id="'pay-invite-'.$invitation->id" :team-public-id="$invitation->team_public_id" :team-name="$invitation->name" :quote="$quote" :balance="$walletBalance" :request-id="$invitation->id" />
             @endif

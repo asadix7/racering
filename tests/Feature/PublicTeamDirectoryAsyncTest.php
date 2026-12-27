@@ -290,7 +290,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             $this->assertStringNotContainsString((string) $member->phone, $response->getContent());
         }
         $this->get($url.'?section=members', ['X-Async-Fragment' => 'true'])
-            ->assertOk()->assertHeaderMissing('X-Async-Fragment')->assertSee('ui-public-header', false);
+            ->assertOk()->assertHeaderMissing('X-Async-Fragment')->assertSee('ui-public-profile-hero', false);
         $this->get($url.'?section=invalid', ['X-Async-Fragment' => '1'])->assertNotFound();
 
         $team->forceFill(['lifecycle_status' => 'suspended'])->save();

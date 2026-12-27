@@ -1,5 +1,5 @@
 @props(['team','tariff','limits'])
-<x-modern.ui.card id="membership-tariff" data-glass="dense" {{ $attributes->class('ui-editor-section') }}>
+<x-modern.ui.card id="membership-tariff" data-glass="dense" :class="$attributes->get('class', '').' ui-editor-section'">
     <x-modern.ui.section-heading title="تعرفه سالانه عضویت" description="مبلغ عضویت جدید و تمدیدهای آتی" />
     <x-modern.ui.stat-card label="تعرفه فعلی" :value="$tariff['amount'] === 0 ? 'رایگان' : number_format($tariff['amount']).' تومان'" icon="wallet" />
     <p class="ui-muted">برای عضویت رایگان عدد صفر را وارد کنید. بازه مجاز تعرفه پولی: {{ number_format($limits['min']) }} تا {{ number_format($limits['max']) }} تومان در سال.</p>

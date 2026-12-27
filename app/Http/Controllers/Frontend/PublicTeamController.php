@@ -129,6 +129,7 @@ class PublicTeamController extends Controller
         // Only the signed-in visitor's own unexpired request; never expose other requests.
         $membershipState = null;
         $membershipKind = null;
+        $membershipConsent = null;
         $requiresTransfer = false;
         $visitor = $request->user();
         if ($visitor instanceof User && config('teams.dashboard_enabled') && Gate::forUser($visitor)->allows('accessDashboard', Team::class)) {
@@ -137,8 +138,9 @@ class PublicTeamController extends Controller
             } else {
                 $pending = DB::table('team_membership_requests')->where('team_id', $team->id)
                     ->where('user_id', $visitor->id)->whereIn('status', ['pending', 'transfer_ready'])
-                    ->where('expires_at', '>', now())->orderByDesc('id')->first(['kind', 'status']);
+                    ->where('expires_at', '>', now())->orderByDesc('id')->first(['id', 'kind', 'status']);
                 $membershipKind = $pending?->kind;
+                $membershipConsent = $pending?->status === 'transfer_ready' ? (int) $pending->id : null;
                 $membershipState = $pending
                     ? ($pending->status === 'transfer_ready' ? 'transfer_ready' : ($pending->kind === 'invite' ? 'invited' : 'pending'))
                     : 'eligible';
@@ -156,7 +158,7 @@ class PublicTeamController extends Controller
             ? $quote : null;
         $walletBalance = $paymentQuote !== null && $visitor instanceof User ? max(0, (int) $visitor->wallet) : null;
         $publicTerms = app(PublicMembershipTerms::class)->forTeam($team);
-        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance');
+        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')
