@@ -1,6 +1,6 @@
 # ماژول تیم‌ها — وضعیت جاری و نقطه ادامه
 
-آخرین بازبینی: 2026-12-27. خط مبنای ادغام‌شده: main `cd02adb09497204ca8f338b43194e797eac706bd`، C.1.9c (#141). مرجع جاری انتخاب کار همین سند و [نقشه فرانت‌اند C/D](trello-1-package-c-ui.md) است؛ سوابق پایین سند تاریخی‌اند، نه وضعیت جاری.
+آخرین بازبینی: 2026-12-27. خط مبنای ادغام‌شده: main `cd02adb09497204ca8f338b43194e797eac706bd`، C.1.9c (#141). مرجع انتخاب کار از این پس [خط مبنای اجرایی UI (۶۰ تسک)](trello-1-ui-execution-baseline.md) است؛ نقشه C/D و سوابق پایین سند برای ردیابی تاریخی حفظ شده‌اند. وضعیت: برنامه تأیید شده، UI-00.1 هنوز در انتظار بررسی و تست.
 
 ## وضعیت اجرایی
 
@@ -87,4 +87,4 @@ C.1.9b #140 ادغام شد. تجمیع invalidation، هماهنگی فرم و 
 
 ## checkpoint 2026-12-27 — ادامه قطعی
 
-#139، #140، #141 ادغام شده‌اند. CI اصلی / Modern به ترتیب: [52083619897](https://github.com/asadix7/racering/actions/runs/52083619897) / [52083619903](https://github.com/asadix7/racering/actions/runs/52083619903)، [52084353960](https://github.com/asadix7/racering/actions/runs/52084353960) / [52084353978](https://github.com/asadix7/racering/actions/runs/52084353978)، [52085079851](https://github.com/asadix7/racering/actions/runs/52085079851) / [52085079821](https://github.com/asadix7/racering/actions/runs/52085079821): موفق روی head هر PR، نه گواه Full CI یا استقرار. C.1.9d هنوز انجام نشده است. فهرست صفحات و معیارهای پذیرش در [موجودی UI](trello-1-package-c-ui.md) و [چک‌لیست عملیاتی](trello-1-operational-acceptance.md). اولویت پس از C.1.9d: C.2.4، C.2.5، C.2.6، C.3، C.4، C.5، C.6 (بازطراحی باقی‌مانده)، C.7، D.
+#139، #140، #141 ادغام شده‌اند. CI اصلی / Modern به ترتیب: [52083619897](https://github.com/asadix7/racering/actions/runs/52083619897) / [52083619903](https://github.com/asadix7/racering/actions/runs/52083619903)، [52084353960](https://github.com/asadix7/racering/actions/runs/52084353960) / [52084353978](https://github.com/asadix7/racering/actions/runs/52084353978)، [52085079851](https://github.com/asadix7/racering/actions/runs/52085079851) / [52085079821](https://github.com/asadix7/racering/actions/runs/52085079821): موفق روی head هر PR، نه گواه Full CI یا استقرار. C.1.9d هنوز انجام نشده است. فهرست صفحات و معیارهای پذیرش در [موجودی UI](trello-1-package-c-ui.md) و [چک‌لیست عملیاتی](trello-1-operational-acceptance.md). ترتیب پیشین تاریخی است؛ ادامه با UI-00.1 و سپس طبق خط مبنای جدید انجام می‌شود.
