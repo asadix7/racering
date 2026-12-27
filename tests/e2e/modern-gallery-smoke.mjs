@@ -32,7 +32,9 @@ for (const theme of ['light', 'dark']) {
 
 let posted = [];
 const server = createServer(async (req, res) => {
-    const pathname = new URL(req.url, 'http://localhost').pathname;
+    let pathname;
+    try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
+    catch { res.writeHead(400).end(); return; }
     if (pathname === '/gallery-submit' && req.method === 'POST') {
         let body = '';
         for await (const chunk of req) body += chunk;

@@ -131,7 +131,7 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await expect(uncertain).toHaveAttribute('data-async-outcome-unknown','true');
     await expect(uncertain.locator('input[name="note"]')).toHaveValue('keep me');
     assert.equal(await uncertain.locator('input[type="file"]').evaluate(el=>el.files[0]?.name),'fixture.txt');
-    await expect(uncertain.getByRole('button')).toBeDisabled();
+    await expect(uncertain.getByRole('button',{name:'Uncertain save',exact:true})).toBeDisabled();
     await uncertain.evaluate(form=>form.requestSubmit());
     assert.equal(uncertainWrites,1);
     assert.deepEqual(errors,[]);

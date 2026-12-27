@@ -509,6 +509,10 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fmembership%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Fjoin q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "POST /dashboard/teams/finance/wallet/{publicId}/withdrawals": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fwallet%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Fwithdrawals q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /dashboard/teams/finance/withdrawal/{publicId}/{operation}": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ffinance%2Fwithdrawal%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Frequest q=0",
             "guest_without_csrf_token": "blocked (419)"
