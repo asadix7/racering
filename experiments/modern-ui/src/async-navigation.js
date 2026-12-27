@@ -17,7 +17,7 @@ export function registerAsyncNavigation(Alpine) {
         const tracker = createRequestTracker();
         let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
         let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation;
-        const eligible = target => target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
+        const eligible = target => ['http:', 'https:'].includes(target.protocol) && !target.username && !target.password && target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
         const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
         const withTheme = target => {
             if (persistTheme) target.searchParams.set('theme', theme);

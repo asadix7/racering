@@ -123,7 +123,7 @@ function buildUrl(url, query, origin) {
     } catch {
         throw new HttpError(HTTP_MESSAGES.invalidUrl, { code: 'invalid_url' });
     }
-    if (!base || target.origin !== new URL(base).origin) {
+    if (!base || !['http:', 'https:'].includes(target.protocol) || target.username || target.password || target.origin !== new URL(base).origin) {
         throw new HttpError(HTTP_MESSAGES.invalidUrl, { code: 'invalid_url' });
     }
     if (query instanceof URLSearchParams) {
@@ -213,7 +213,7 @@ function errorFromResponse(response, payload, url) {
 
 const BLOCKED_TAGS = new Set([
     'script', 'noscript', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet',
-    'base', 'meta', 'link', 'style',
+    'base', 'meta', 'link', 'style', 'animate', 'animatemotion', 'animatetransform', 'set', 'discard',
 ]);
 const URL_ATTRIBUTES = new Set([
     'href', 'xlink:href', 'src', 'action', 'formaction', 'poster', 'cite', 'background', 'ping',
@@ -249,13 +249,13 @@ export function sanitizeFragmentHtml(html, document = globalThis.document) {
     const template = document.createElement('template');
     template.innerHTML = String(html ?? '');
     for (const element of collectElements(template.content)) {
-        if (BLOCKED_TAGS.has(element.localName)) {
+        if (BLOCKED_TAGS.has(element.localName.toLowerCase())) {
             element.remove();
             continue;
         }
         for (const attribute of [...element.attributes]) {
             const name = attribute.name.toLowerCase();
-            if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'imagesrcset') {
+            if (name.startsWith('on') || name === 'srcdoc' || name === 'srcset' || name === 'imagesrcset' || name === 'ping') {
                 element.removeAttributeNode(attribute);
             } else if (URL_ATTRIBUTES.has(name) && !isSafeUrl(attribute.value)) {
                 element.removeAttributeNode(attribute);
