@@ -117,7 +117,7 @@ final class TeamFinanceController extends Controller
             return response()->json(['ok' => true])->header('Cache-Control', 'private, no-store');
         }
         return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team'=>$team->public_id])
-            ->with('team_notice', 'پرداخت و ثبت عضویت با موفقیت انجام شد.'));
+            ->with('team_notice', $operation === 'renew' ? 'پرداخت تمدید عضویت با موفقیت ثبت شد.' : 'پرداخت و ثبت عضویت با موفقیت انجام شد.'));
     }
 
     public function withdrawal(Request $request, string $publicId, string $operation): JsonResponse
