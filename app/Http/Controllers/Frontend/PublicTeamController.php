@@ -30,7 +30,7 @@ class PublicTeamController extends Controller
         $data = $this->directoryData($request, $usernames);
         $isFragment = $request->header('X-Async-Fragment') === '1';
         $view = $isFragment ? 'modern.teams.public.partials.results' : 'modern.teams.public.index';
-        $response = response()->view($view, $data)->header('Cache-Control', 'private, no-store');
+        $response = response()->view($view, $data)->header('Cache-Control', 'private, no-store')->header('Vary', 'X-Async-Fragment');
         if ($isFragment) {
             $response->header('X-Async-Fragment', '1');
         }
@@ -56,7 +56,7 @@ class PublicTeamController extends Controller
         }
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)->orderBy('name')->get(['id', 'name', 'faName']);
         $teams = $query->with('game:id,name,faName')->orderBy('name')->orderBy('id')
-            ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'membership_mode'])->withQueryString();
+            ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])->withQueryString();
         $usernames->ensureMany($teams->getCollection());
 
         return compact('teams', 'games', 'search', 'game');

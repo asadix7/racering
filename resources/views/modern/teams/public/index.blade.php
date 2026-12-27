@@ -13,7 +13,8 @@
                 @endif
             @endauth
         </x-modern.layouts.page-header>
-        <x-modern.public.card class="ui-public-team-filter">
+        <x-modern.public.card class="ui-public-team-filter" data-glass="dense">
+            <x-modern.ui.section-heading title="پیدا کردن تیم" description="جستجو براساس نام، نام کاربری یا بازی" />
             <x-modern.public.filters :action="route('teams.public.index')" label="جستجوی تیم‌ها" role="search" x-on:submit.prevent="applyFilters()">
                 <x-modern.forms.input name="q" label="نام یا نام کاربری تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام یا نام کاربری تیم را وارد کنید" x-model="query" x-on:input="scheduleSearch($event.target.value)" />
                 <x-modern.forms.select name="game" label="بازی" x-model="game" x-on:change="game = $event.target.value; applyFilters()">
@@ -32,7 +33,8 @@
                 </div>
             </x-modern.public.filters>
         </x-modern.public.card>
-        <div class="ui-public-directory-feedback">
+        <div class="ui-public-directory-feedback" aria-live="polite">
+            <span class="ui-sr-only" x-text="announcement"></span>
             <x-modern.feedback.alert tone="info" x-show="loading" x-cloak>در حال به‌روزرسانی نتایج…</x-modern.feedback.alert>
             <x-modern.feedback.alert tone="error" x-show="error" x-cloak>
                 <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
