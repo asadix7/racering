@@ -1,12 +1,5 @@
-<x-modern.public.card id="posts">
-    <x-modern.ui.section-heading title="محتوای تیم" />
-    @forelse ($posts as $post)
-        <article class="ui-feed-item">
-            <x-modern.ui.date-time :value="$post->created_at" />
-            <p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
-        </article>
-    @empty
-        <x-modern.feedback.empty-state title="هنوز محتوایی منتشر نشده است." />
-    @endforelse
-    <x-modern.navigation.pagination :paginator="$posts" label="صفحه‌بندی محتوا" />
-</x-modern.public.card>
+<x-modern.ui.journal id="posts" title="محتوای تیم" :paginator="$posts">
+    @foreach ($posts as $post)
+        <x-modern.ui.journal-entry :date="$post->created_at" :body="$post->body" :author="$team->name" />
+    @endforeach
+</x-modern.ui.journal>

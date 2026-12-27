@@ -1,6 +1,6 @@
 /* C.1.1 — Atorit Glass. Explicit appearance opt-in; no global overrides. */
 .modern-shell.modern-glass {
-    --ui-canvas: #f0f2f7;
+    --ui-canvas: #ffffff;
     --ui-surface: #fff;
     --ui-text: #181d27;
     --ui-muted: #505969;
@@ -13,10 +13,10 @@
     --ui-card-radius: 22px;
     --ui-shadow: 0 12px 36px #26324712, inset 0 1px 0 #ffffffc9;
     --glass-light: rgba(255,255,255,.30);
-    --glass-fill: rgba(255,255,255,.56);
+    --glass-fill: rgba(247,248,250,.80);
     --glass-dense: rgba(255,255,255,.94);
-    --glass-reflection: rgba(255,255,255,.65);
-    --glass-rim: rgba(100,110,135,.20);
+    --glass-reflection: rgba(255,255,255,.28);
+    --glass-rim: rgba(100,110,135,.12);
     --glass-edge: rgba(255,255,255,.94);
     --glass-control: #ffffffed;
     --glass-halo: #e4e6f4;
@@ -26,16 +26,15 @@
     --glass-ease: cubic-bezier(.2,.8,.2,1);
     --glass-space: 8px;
     --glass-blur: 24px;
-    --glass-blur-floating: 36px;
+    --glass-blur-floating: 24px;
     --glass-blur-dense: 16px;
-    background: radial-gradient(ellipse at 92% 0%,var(--glass-accent-halo),transparent 40rem),
-        radial-gradient(ellipse at 0% 12%,var(--glass-halo),transparent 48rem),var(--ui-canvas);
+    background: var(--ui-canvas);
     color: var(--ui-text);
     font-family: AtoritGlass, Vazirmatn, Tahoma, sans-serif;
     line-height: 1.65;
 }
 .modern-shell.modern-glass[data-theme="dark"] {
-    --ui-canvas: #0a0b0d;
+    --ui-canvas: #0c0c0e;
     --ui-surface: #18191c;
     --ui-text: #f7f7f7;
     --ui-muted: #bcc1cd;
@@ -48,10 +47,10 @@
     --ui-danger-bg: #451523;
     --ui-shadow: 0 16px 40px #00000042, inset 0 1px 0 #ffffff12;
     --glass-light: rgba(255,255,255,.15);
-    --glass-fill: rgba(31,33,39,.58);
+    --glass-fill: rgba(24,25,28,.76);
     --glass-dense: rgba(24,25,28,.94);
-    --glass-reflection: rgba(255,255,255,.09);
-    --glass-rim: rgba(255,255,255,.20);
+    --glass-reflection: rgba(255,255,255,.04);
+    --glass-rim: rgba(255,255,255,.10);
     --glass-edge: rgba(255,255,255,.17);
     --glass-control: #24262d;
     --glass-halo: #222638;

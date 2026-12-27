@@ -42,7 +42,7 @@
                     <div class="gallery-type"><span class="gallery-eyebrow">TYPOGRAPHY / YEKAN BAKH</span><h2>عنوان نمونه آتوریت</h2><p>متن فارسی خوانا، فاصله‌گذاری منظم و اعداد قابل تشخیص.</p><div class="gallery-metrics"><span>۱۲px · کنترل</span><span>۲۲px · کارت</span><span>۴۴px · لمس</span><span>۱۲۰–۳۲۰ms · حرکت</span></div></div>
                     <div class="gallery-glass-samples" aria-label="سطوح شفافیت">
                         <div class="gallery-glass-sample" data-glass="light"><strong>شیشه سبک</strong><bdi>{{ $theme === 'dark' ? '۱۵٪' : '۳۰٪' }}</bdi><span>متن نمونه خوانا</span></div>
-                        <div class="gallery-glass-sample" data-glass="medium"><strong>شیشه متوسط</strong><bdi>{{ $theme === 'dark' ? '۵۸٪' : '۵۶٪' }}</bdi><span>متن نمونه خوانا</span></div>
+                        <div class="gallery-glass-sample" data-glass="medium"><strong>شیشه متوسط</strong><bdi>{{ $theme === 'dark' ? '۷۶٪' : '۸۰٪' }}</bdi><span>متن نمونه خوانا</span></div>
                         <div class="gallery-glass-sample" data-glass="dense"><strong>شیشه مات</strong><bdi>۹۴٪</bdi><span>متن نمونه خوانا</span></div>
                     </div>
                     @include('modern.gallery.usage', ['groupId'=>'foundation'])
@@ -98,7 +98,7 @@
         </div>
         <x-modern.ui.card id="kit" class="tw:mt-4">
             <x-modern.ui.section-heading title="Atorit UI Kit — نمونه‌های مشترک" />
-            <x-modern.ui.profile-hero title="تیم آریا" subtitle="ARYA · eFootball">
+            <x-modern.ui.profile-hero title="تیم آریا" subtitle="ARYA · eFootball" cover-ratio="profile">
                 <x-slot:actions><x-modern.ui.button data-ui-kit-open="gallery-membership" aria-haspopup="dialog" aria-controls="gallery-membership">عضویت نمونه</x-modern.ui.button></x-slot:actions>
             </x-modern.ui.profile-hero>
             <x-modern.ui.profile-hero id="gallery-compact-hero" variant="compact" title="Team_1" subtitle="کیف پول اختصاصی تیم" class="tw:mt-3">
@@ -134,6 +134,11 @@
             <x-modern.feedback.dialog id="gallery-wallet" title="جزئیات نمونه" presentation="drawer">
                 <p>اطلاعات تراکنش ساختگی</p>
             </x-modern.feedback.dialog>
+            <x-modern.ui.stat-grid label="نمونه آمار" :items="[['label'=>'برد','value'=>12,'icon'=>'trophy'],['label'=>'باخت','value'=>3],['label'=>'مساوی','value'=>null]]" />
+            <x-modern.ui.journal id="gallery-journal" title="ژورنال نمونه" class="tw:my-4">
+                <x-modern.ui.journal-entry author="تیم آریا" :date="$date" body="خبر آزمایشی تیم؛ این داده واقعی نیست." />
+            </x-modern.ui.journal>
+            <x-modern.navigation.grouped-sidebar id="gallery-grouped-menu" :groups="[['label'=>'مسابقات نمونه','items'=>[['label'=>'مسابقات','href'=>'#kit-matches','icon'=>'trophy','active'=>true]]],['label'=>'مالی نمونه','open'=>false,'items'=>[['label'=>'کیف پول نمونه','href'=>'#kit','icon'=>'wallet']]],['label'=>'تیم‌ها','items'=>[['label'=>'عضویت نمونه','href'=>'#kit-members','icon'=>'users','count'=>2]]]]" />
             @include('modern.gallery.usage', ['groupId'=>'kit'])
         </x-modern.ui.card>
         <x-modern.ui.card id="interactions" class="tw:mt-4">
