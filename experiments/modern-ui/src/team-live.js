@@ -55,7 +55,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
             const html = await response.text();
             if (stopped) return;
             // Only the authenticated, same-origin Blade fragment; never execute response scripts.
-            if (startedAt !== revision || blocked()) { pending = true; return; }
+            if (startedAt !== revision || blocked() || document.visibilityState === 'hidden') { pending = true; return; }
             const template = document.createElement('template');
             template.innerHTML = html;
             template.content.querySelectorAll('script').forEach(node => node.remove());

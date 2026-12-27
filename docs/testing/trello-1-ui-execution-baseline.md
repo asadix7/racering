@@ -98,3 +98,9 @@ Use affected-test selection for each UI task; do not request [ci full] by defaul
 - Added browser regression for multipart attachment and submitter, transport failure, retained text/file, blocked repeat submission. Existing validation/authorization/native finance/OTP behavior preserved.
 - Stacked PR policy: one commit per task, each new branch/PR targets the previous task branch; defer merge and CI review to package checkpoint. No explicit full CI; automatic repository workflows may still run. Surface matrix reconciliation remains open from UI-00.1.
 - Next UI-00.3: inspect live-invalidation and fragment patch lifecycle, test burst coalescing, reconnect, late response/access loss and unsaved form/modal protection; fix confirmed issues only.
+
+### UI-00.3 — realtime stability (implementation pending verification)
+- Shared panel invalidation now resumes after network recovery, excludes explicit GET filters from unsaved-write protection, and defers successful background responses while the document is hidden. Access-denied responses close open dialogs before clearing private content.
+- Dashboard live consumer defers late successful responses while hidden; test extends burst/reconnect/revocation coverage with pending mutation and idle flush. Existing server authorization and private channel remain unchanged.
+- No manual CI or merge; one stacked commit on UI-00.2. Real multi-account reconnect, late-response and unsaved-form acceptance remain open at package checkpoint.
+- Next UI-00.4: review fragment/request security boundaries, permission failures, performance and responsive/browser acceptance; add targeted tests and fix confirmed issues without widening allowed routes.
