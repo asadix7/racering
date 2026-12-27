@@ -26,6 +26,11 @@
     <x-modern.layouts.async-fragment :title="$title" :theme="$theme" :active-path="$activePath"><div id="team-panel-content" tabindex="-1">{{ $slot }}</div></x-modern.layouts.async-fragment>
 @else
 <x-modern.layout :title="$title" :realtime="true" :theme="$theme" appearance="glass">
+    @php
+        $viewer = auth()->user();
+        $navigation = app(\App\Services\Navigation\DashboardNavigation::class);
+        $dashboardGroups = $viewer instanceof \App\Models\User ? $navigation->groups($viewer, $navigation->counts($viewer)) : [];
+    @endphp
     <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths" :active-path="$activePath" persist-theme :data-async-live-user="auth()->id()" class="ui-team-panel">
         <x-slot:header>
         <a class="ui-team-panel-skip" href="#team-panel-content">رفتن به محتوای پنل</a>
@@ -37,6 +42,12 @@
             <x-modern.navigation.tabs :items="$items" :async="true" data-async-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
             <x-modern.ui.button variant="secondary" data-async-native data-async-theme-toggle :href="request()->fullUrlWithQuery(['theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
         </header>
+        <aside class="ui-team-global-sidebar">
+            <details class="ui-team-global-menu" open>
+                <summary>منوی پیشخوان</summary>
+                <x-modern.navigation.grouped-sidebar :groups="$dashboardGroups" data-async-dashboard-nav />
+            </details>
+        </aside>
         </x-slot:header>
         <div id="team-panel-content" tabindex="-1">{{ $slot }}</div>
     </x-modern.layouts.async-region>

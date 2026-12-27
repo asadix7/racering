@@ -92,7 +92,7 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))
             ->assertOk()->assertSee('نقش شما: عضو')->assertSee($user->username);
         $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
-            ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="compact"', false);
+            ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="cover"', false);
         $this->get(route('dashboard.teams.index', ['team' => $foreign->public_id]))->assertNotFound();
         $this->assertFalse(Gate::forUser($user)->allows('update', $joined));
         $joined->members()->detach($user->id);
@@ -222,6 +222,27 @@ class TeamDashboardTest extends TestCase
         $this->assertNull($team->region);
         $this->assertNull($team->avatar_path);
         Storage::disk('public')->assertMissing($oldPath);
+    }
+
+    public function test_shared_dashboard_navigation_is_feature_gated_and_shell_only(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        config(['teams.dashboard_enabled'=>true, 'teams.public_enabled'=>true]);
+        $this->get(route('dashboard.teams.index'))->assertOk()
+            ->assertSee('data-async-dashboard-nav', false)
+            ->assertSee('data-dashboard-route="dashboard.teams.index"', false)
+            ->assertSee('data-dashboard-route="dashboard.teams.membership.index"', false)
+            ->assertSee('data-dashboard-route="teams.public.index"', false);
+        $this->get(route('dashboard.teams.index'), ['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertDontSee('data-async-dashboard-nav', false);
+        config(['teams.dashboard_enabled'=>false, 'teams.public_enabled'=>false]);
+        $groups = app(\App\Services\Navigation\DashboardNavigation::class)->groups($viewer);
+        $routes = collect($groups)->pluck('items')->flatten(1)->pluck('route')->all();
+        $this->assertContains('dashboard.wallet', $routes);
+        $this->assertContains('dashboard.logout', $routes);
+        $this->assertNotContains('dashboard.teams.index', $routes);
+        $this->assertNotContains('teams.public.index', $routes);
     }
 
     public function test_team_editor_sections_preserve_create_and_edit_contracts(): void

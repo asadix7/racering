@@ -38,3 +38,18 @@
     .modern-shell .ui-team-panel-tabs { order:3; flex-basis:100%; overflow-x:auto; }
     .modern-shell .ui-team-panel-header > .ui-button { margin-inline-start:auto; }
 }
+
+/* Shared global navigation stays outside replaceable content. */
+.modern-shell .ui-team-global-sidebar { min-width:0; padding:1rem; border-inline-end:1px solid var(--glass-rim); }
+.modern-shell .ui-team-global-menu > summary { cursor:pointer; min-height:44px; font-weight:700; padding:.5rem; }
+.modern-shell .ui-team-global-menu .ui-grouped-sidebar { margin-block-start:.5rem; }
+@media (min-width:1100px) {
+    .modern-shell .ui-team-panel { display:grid; grid-template-columns:minmax(14rem,17rem) minmax(0,1fr); align-items:start; max-width:100rem; margin-inline:auto; }
+    .modern-shell .ui-team-panel-header { grid-column:1/-1; width:100%; max-width:none; }
+    .modern-shell .ui-team-global-sidebar { grid-column:1; grid-row:2 / span 3; }
+    .modern-shell .ui-team-panel > [data-async-content], .modern-shell .ui-team-panel > [data-async-loading], .modern-shell .ui-team-panel > [data-async-error] { grid-column:2; min-width:0; }
+}
+@media (max-width:1099px) {
+    .modern-shell .ui-team-global-sidebar { padding:.5rem 1rem; border-inline-end:0; border-block-end:1px solid var(--glass-rim); }
+    .modern-shell .ui-team-global-menu[open] .ui-grouped-sidebar { max-height:50vh; overflow:auto; }
+}
