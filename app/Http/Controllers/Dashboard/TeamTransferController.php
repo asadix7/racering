@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamMembershipTransfer;
+use App\Services\Team\Finance\TeamMembershipTariff;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -77,8 +78,14 @@ class TeamTransferController extends Controller
             ->where('tr.user_id', $actor->id)->where('tr.status', 'pending')->where('tr.expires_at', '>', now())
             ->orderByDesc('tr.id')->first(['tr.id', 'tr.expires_at', 'tr.attempts', 's.name as source_name', 't.name as target_name']);
         $verified = $actor->hasVerifiedPhone();
+        $quote = $target ? app(TeamMembershipTariff::class)->quote($target) : null;
+        $walletBalance = max(0, (int) $actor->wallet);
+        // Persist only the exact consented quote and challenge ID, never the OTP.
+        $binding = $request->session()->get('team_paid_transfer');
+        $pendingQuote = $pending && is_array($binding) && ($binding['id'] ?? null) === (int) $pending->id
+            && ($binding['user'] ?? null) === (int) $actor->id ? $binding['quote'] : null;
 
-        return response()->view('modern.teams.transfer', compact('target', 'source', 'consent', 'pending', 'verified'))
+        return response()->view('modern.teams.transfer', compact('target', 'source', 'consent', 'pending', 'verified', 'quote', 'walletBalance', 'pendingQuote'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
@@ -91,11 +98,24 @@ class TeamTransferController extends Controller
             'target' => ['nullable', 'string', 'size:26', 'required_without:consent'],
             'consent' => ['nullable', 'integer', 'min:1'],
             'acknowledge' => ['accepted'],
+            'revision' => ['required_with:amount', 'nullable', 'integer', 'min:1'],
+            'amount' => ['required_with:revision', 'nullable', 'integer', 'between:1,9999999999999'],
         ]);
         $consent = isset($data['consent']) ? (int) $data['consent'] : null;
         $target = $this->destination($actor, $data['target'] ?? null, $consent);
         $source = $this->source($actor, $target);
-        $service->issue($actor, $source, $target, $consent);
+        if (isset($data['amount'], $data['revision'])) {
+            $request->validate(['confirm_payment'=>['accepted']]);
+            $quote = ['revision_id'=>(int) $data['revision'], 'amount'=>(int) $data['amount']];
+            if ((int) $actor->wallet < $quote['amount']) {
+                throw ValidationException::withMessages(['amount'=>'موجودی کیف پول کافی نیست.']);
+            }
+            $id = $service->issuePaid($actor, $source, $target, $quote['revision_id'], $quote['amount'], $consent);
+            $request->session()->put('team_paid_transfer', ['id'=>$id, 'user'=>(int) $actor->id, 'quote'=>$quote]);
+        } else {
+            $service->issue($actor, $source, $target, $consent);
+            $request->session()->forget('team_paid_transfer');
+        }
 
         return redirect()->route('dashboard.teams.transfer.index')->with('team_notice', 'کد تأیید به شماره تأییدشده شما ارسال شد.');
     }
@@ -103,9 +123,10 @@ class TeamTransferController extends Controller
     public function confirm(Request $request, TeamMembershipTransfer $service): RedirectResponse
     {
         $actor = $this->actor($request);
-        $validator = \Illuminate\Support\Facades\Validator::make($request->only(['transfer_id', 'code']), [
+        $validator = \Illuminate\Support\Facades\Validator::make($request->only(['transfer_id', 'code', 'confirm_payment']), [
             'transfer_id' => ['required', 'integer', 'min:1'],
             'code' => ['required', 'string', 'regex:/^[0-9]{6}$/D'],
+            'confirm_payment' => ['sometimes', 'accepted'],
         ]);
         if ($validator->fails()) {
             if ($request->expectsJson()) {
@@ -117,7 +138,18 @@ class TeamTransferController extends Controller
         $data = $validator->validated();
         abort_unless(DB::table('team_membership_transfers')->where('id', $data['transfer_id'])->where('user_id', $actor->id)->exists(), 404);
         try {
-            $service->confirm($actor, (int) $data['transfer_id'], $data['code']);
+            $binding = $request->session()->get('team_paid_transfer');
+            if (is_array($binding) && ($binding['id'] ?? null) === (int) $data['transfer_id']
+                && ($binding['user'] ?? null) === (int) $actor->id) {
+                if (!isset($data['confirm_payment'])) {
+                    throw ValidationException::withMessages(['confirm_payment'=>'پرداخت تعرفه مقصد را تأیید کنید.']);
+                }
+                $quote = $binding['quote'];
+                $service->confirmPaid($actor, (int) $data['transfer_id'], $data['code'], $quote['revision_id'], $quote['amount']);
+                $request->session()->forget('team_paid_transfer');
+            } else {
+                $service->confirm($actor, (int) $data['transfer_id'], $data['code']);
+            }
         } catch (ValidationException $exception) {
             // Never flash a submitted OTP to the session on failed confirmation.
             if ($request->expectsJson()) {

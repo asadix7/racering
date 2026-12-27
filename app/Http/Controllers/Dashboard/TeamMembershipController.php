@@ -145,11 +145,21 @@ class TeamMembershipController extends Controller
             $paymentBlocked[$paymentTeam->id] = $sameGameMemberships->has($paymentTeam->game_id);
         }
         $walletBalance = max(0, (int) $actor->wallet);
+        $refundPeriods = collect();
+        if ($team && Gate::allows('update', $team)) {
+            $refundPeriods = DB::table('team_membership_periods as p')
+                ->join('users as u','u.id','=','p.user_id')
+                ->where('p.team_id',$team->id)
+                ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('team_memberships as m')->whereColumn('m.id','p.membership_id'))
+                ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('team_wallet_entries as e')
+                    ->whereColumn('e.team_id','p.team_id')->whereRaw("e.operation_key = CONCAT('membership-refund:', p.id)"))
+                ->orderByDesc('p.id')->paginate(15,['p.id','p.amount','p.starts_at','p.ends_at','u.username'],'refund_page')->withQueryString();
+        }
         $renewal = $team && $isMember ? app(\App\Services\Team\Finance\MembershipRenewalView::class)->forMember($team, $actor) : null;
         $hasPendingTransfer = DB::table('team_membership_transfers')->where('user_id', $actor->id)
             ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
-        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal'))
+        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');

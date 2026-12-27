@@ -78,8 +78,15 @@ final class TeamFinanceController extends Controller
         if ($operation === 'refund') {
             $data = $request->validate(['period_id' => ['required', 'integer', 'min:1'],
                 'amount' => ['required', 'integer', 'between:1,9999999999999'], 'reason' => ['required', 'string', 'max:500']]);
+            if (!$request->expectsJson() || $request->header('X-Async-Form') === '1') {
+                $request->validate(['confirm_refund'=>['accepted']]);
+            }
             $periods->refund($actor, $team, (int) $data['period_id'], (int) $data['amount'], $data['reason']);
-            return response()->json(['ok' => true]);
+            if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
+                return response()->json(['ok'=>true])->header('Cache-Control','private, no-store');
+            }
+            return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index',['team'=>$team->public_id])
+                ->with('team_notice','بازپرداخت به کیف پول پرداخت‌کننده ثبت شد.'));
         }
         if ($operation === 'approve') {
             $data = $request->validate(['request_id' => ['required', 'integer', 'min:1']]);
