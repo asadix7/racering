@@ -59,3 +59,27 @@
     .modern-shell .ui-kit-dialog[data-presentation="sheet"],.modern-shell .ui-kit-dialog[data-presentation="drawer"] { width:100%; max-width:100%; height:auto; max-height:90dvh; margin:auto 0 0; border-radius:16px 16px 0 0; padding-block-end:max(1rem,env(safe-area-inset-bottom)); }
     .modern-shell .ui-kit-hero-body > .ui-kit-actions { flex:1 1 100%; }
 }
+
+/* Compact identity header: intentionally opt-in, with no cover or avatar overlap. */
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] { padding:0; }
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-body {
+    flex-wrap:nowrap; align-items:center; gap:.875rem; padding:.875rem 1.125rem;
+}
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-avatar {
+    margin:0; width:3.75rem; height:3.75rem; border:1px solid var(--ui-border);
+    border-radius:14px; box-shadow:0 2px 6px #0000000c;
+}
+.modern-shell .ui-kit-hero .ui-kit-hero-identity { text-align:start; }
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-identity {
+    display:flex; flex:1 1 auto; flex-direction:column; align-items:flex-start; gap:.125rem;
+}
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] h2 { font-size:1.0625rem; line-height:1.4; max-width:100%; overflow-wrap:anywhere; }
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-identity p { font-size:.8125rem; line-height:1.5; }
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-identity .ui-badge { font-size:.75rem; }
+.modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-body > .ui-kit-actions { flex:0 1 auto; justify-content:flex-end; }
+@media (max-width:639px) {
+    .modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-body { flex-wrap:wrap; padding:.75rem; gap:.75rem; }
+    .modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-avatar { width:3.25rem; height:3.25rem; }
+    .modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-identity { flex:1 1 8rem; }
+    .modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-body > .ui-kit-actions { flex:1 1 100%; justify-content:flex-start; }
+}

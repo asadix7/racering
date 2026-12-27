@@ -16,6 +16,17 @@ class ModernUiGalleryRenderTest extends TestCase
         $this->assertStringContainsString('id="test-popover"', $html);
     }
 
+    public function test_profile_hero_variants_preserve_cover_and_isolate_mixed_direction_title(): void
+    {
+        $cover = Blade::render('<x-modern.ui.profile-hero title="Team_1" />');
+        $compact = Blade::render('<x-modern.ui.profile-hero variant="compact" title="Team_1" subtitle="کیف پول تیم" />');
+        $this->assertStringContainsString('data-hero-variant="cover"', $cover);
+        $this->assertStringContainsString('class="ui-kit-hero-cover"', $cover);
+        $this->assertStringContainsString('data-hero-variant="compact"', $compact);
+        $this->assertStringNotContainsString('ui-kit-hero-cover', $compact);
+        $this->assertStringContainsString('<h2><bdi>Team_1</bdi></h2>', $compact);
+    }
+
     public function test_shared_gallery_renders_in_both_themes(): void
     {
         $this->withoutVite();

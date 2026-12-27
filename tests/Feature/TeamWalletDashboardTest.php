@@ -39,7 +39,8 @@ class TeamWalletDashboardTest extends TestCase
         $this->withoutVite();
         $team = Team::factory()->create();
         $this->actingAs($team->owner)->get(route('dashboard.teams.finance.wallet.dashboard', $team->public_id))
-            ->assertOk()->assertSee('هنوز گردش مالی ثبت نشده است.');
+            ->assertOk()->assertSee('هنوز گردش مالی ثبت نشده است.')
+            ->assertSee('data-hero-variant="compact"', false)->assertDontSee('class="ui-kit-hero-cover"', false);
         $this->assertDatabaseMissing('team_wallets', ['team_id' => $team->id]);
     }
 

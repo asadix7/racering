@@ -101,6 +101,10 @@
             <x-modern.ui.profile-hero title="تیم آریا" subtitle="ARYA · eFootball">
                 <x-slot:actions><x-modern.ui.button data-ui-kit-open="gallery-membership" aria-haspopup="dialog" aria-controls="gallery-membership">عضویت نمونه</x-modern.ui.button></x-slot:actions>
             </x-modern.ui.profile-hero>
+            <x-modern.ui.profile-hero id="gallery-compact-hero" variant="compact" title="Team_1" subtitle="کیف پول اختصاصی تیم" class="tw:mt-3">
+                <x-modern.ui.badge tone="success">فعال</x-modern.ui.badge>
+                <x-slot:actions><x-modern.ui.button variant="secondary" href="#kit">مشاهده تیم</x-modern.ui.button></x-slot:actions>
+            </x-modern.ui.profile-hero>
             <x-modern.navigation.tabs class="tw:my-4" :items="[['label'=>'نمای کلی','href'=>'#kit','active'=>true],['label'=>'اعضا','href'=>'#kit-members'],['label'=>'مسابقات','href'=>'#kit-matches'],['label'=>'افتخارات','href'=>'#kit-medals']]" />
             <div class="tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:lg:grid-cols-3">
                 <x-modern.ui.stat-card label="رتبه" value="۱۲" icon="trophy" hint="در بازی نمونه" />
