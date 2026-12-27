@@ -1,46 +1,6 @@
 {
     "features": [],
     "data": {
-        "DELETE /admin/discount/destroy/{id}": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fdestroy%2F1 q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "DELETE /admin/plans/destroy/{id}": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fdestroy%2F1 q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "DELETE /api/blog/delete/{commentId}": {
-            "guest": "401 q=0",
-            "guest_without_csrf_token": "NOT blocked"
-        },
-        "DELETE /dashboard/tickets/{ticket_id}": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftickets%2F1 q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "PATCH /admin/discount/update/{plan}": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fupdate%2F1 q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "PATCH /admin/plans/update/{plan}": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fupdate%2F1 q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "PATCH /admin/reports/{id}": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Freports%2F1 q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "PATCH /dashboard/notifications/mark": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2Fmark q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "PATCH /dashboard/status": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fstatus q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
-        "PATCH /dashboard/teams/{publicId}": {
-            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV q=0",
-            "guest_without_csrf_token": "blocked (419)"
-        },
         "POST /ConfirmToken": {
             "guest": "302 -> /dashboard/settings q=3",
             "guest_without_csrf_token": "blocked (419)"
@@ -81,8 +41,16 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fcomments%2Faction q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "DELETE /admin/discount/destroy/{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fdestroy%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /admin/discount/store": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fstore q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /admin/discount/update/{plan}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fdiscount%2Fupdate%2F1 q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /admin/faq/categories": {
@@ -157,8 +125,20 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fpages%2F1%2Fedit q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "DELETE /admin/plans/destroy/{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fdestroy%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /admin/plans/store": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fstore q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /admin/plans/update/{plan}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fplans%2Fupdate%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /admin/reports/{id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Freports%2F1 q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /admin/rules": {
@@ -236,6 +216,10 @@
         "POST /admin/users/{id}/edit": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fusers%2F2%2Fedit q=0",
             "guest_without_csrf_token": "blocked (419)"
+        },
+        "DELETE /api/blog/delete/{commentId}": {
+            "guest": "401 q=0",
+            "guest_without_csrf_token": "NOT blocked"
         },
         "POST /api/blog/{slug}/comments": {
             "guest": "401 q=0",
@@ -409,6 +393,10 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2FinviteResponse q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "PATCH /dashboard/notifications/mark": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2Fmark q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /dashboard/notifications/readAll": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fnotifications%2FreadAll q=0",
             "guest_without_csrf_token": "blocked (419)"
@@ -463,6 +451,10 @@
         },
         "POST /dashboard/settings/verify-token": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fsettings%2Fverify-token q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "PATCH /dashboard/status": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fstatus q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /dashboard/teams": {
@@ -569,8 +561,16 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Ftransfer%2Fissue q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "PATCH /dashboard/teams/{publicId}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /dashboard/tickets/store": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftickets%2Fstore q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "DELETE /dashboard/tickets/{ticket_id}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Ftickets%2F1 q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /dashboard/tickets/{ticket_id}": {
@@ -699,6 +699,10 @@
         },
         "POST /t/AT{id}/platform-id-check": {
             "guest": "200 q=1",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /teams/{publicId}/follow": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Ffollow q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
         "POST /tournaments": {

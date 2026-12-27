@@ -104,6 +104,7 @@ return [
         'GET /dashboard' => ['DASH-01'],
         'GET /teams' => ['PUB-04'],
         'GET /teams/{publicId}' => ['PUB-04'],
+        'POST /teams/{publicId}/follow' => ['PUB-04', 'COM-04'],
         'GET /dashboard/teams/content' => ['DASH-01'],
         'POST /dashboard/teams/content/publish' => ['DASH-01'],
         'POST /dashboard/teams/content/remove' => ['DASH-01'],

@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Builder;
 use LogicException;
 
 class Team extends Model
@@ -28,6 +30,19 @@ class Team extends Model
     ];
 
     protected $attributes = ['lifecycle_status' => 'active'];
+
+    /** The same public boundary for directory, profile, follow and future notifications. */
+    public function scopePubliclyVisible(Builder $query): Builder
+    {
+        return $query->where('teams.lifecycle_status', 'active')
+            ->whereHas('game', fn ($game) => $game->where('teams_enabled', true)->where('publish', 1));
+    }
+
+    /** @return MorphMany<Like, $this> */
+    public function likes(): MorphMany
+    {
+        return $this->morphMany(Like::class, 'likeable');
+    }
 
     public function isActive(): bool
     {
