@@ -36,6 +36,7 @@ export function registerAsyncNavigation(Alpine) {
                 toggle.textContent = alternate === 'light' ? 'حالت روشن' : 'حالت تاریک';
             }
             for (const link of root.querySelectorAll('a[href]:not([data-async-native])')) {
+                if (link.getAttribute('href')?.startsWith('#')) continue;
                 const url = new URL(link.href, location.href);
                 // Preserve theme for native same-page anchors as well as intercepted GET links.
                 const candidate = new URL(url.href);
@@ -178,8 +179,22 @@ export function registerAsyncNavigation(Alpine) {
                         return;
                     }
                     const target = new URL(location.href);
+                    const previous = new URL(current);
+                    const sameDocument = target.pathname === previous.pathname && target.search === previous.search;
+                    if (sameDocument && target.hash !== previous.hash && content.firstElementChild && errorBox.hidden) {
+                        current = target.href;
+                        if (tracker.isActive('navigation')) {
+                            ++serial;
+                            tracker.abort('navigation');
+                            loading.hidden = true;
+                            content.removeAttribute('aria-busy');
+                            notify('after');
+                            notify('idle');
+                        }
+                        return;
+                    }
                     if (eligible(target)) navigate(target,{push:false});
-                    else if (target.pathname !== new URL(current).pathname || target.search !== new URL(current).search) location.reload();
+                    else if (!sameDocument) location.reload();
                     else {
                         // Same-document hash traversal must not leave the committed URL stale.
                         current = target.href;
