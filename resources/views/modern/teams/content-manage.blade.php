@@ -1,6 +1,8 @@
 <x-modern.team-panel.layout title="مدیریت محتوای تیم">
     <x-modern.layouts.page size="wide">
-        @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
+        @php
+            $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
+        @endphp
         <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>$theme])],['label'=>'محتوای تیم']]" />
         <x-modern.layouts.page-header title="مدیریت محتوای تیم" description="انتشار عمومی و مدیریت مجوز اعضا">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team' => $team->public_id,'theme'=>$theme])">بازگشت به تیم</x-modern.ui.button>
