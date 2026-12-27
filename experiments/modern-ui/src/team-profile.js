@@ -34,7 +34,7 @@ export function createTeamProfile(options = {}) {
                 teamId: publicTeamId,
                 userId,
                 refresh: scope => this.fetchLive(scope),
-                busy: () => this.loading,
+                busy: () => this.loading || Boolean(this.$refs.header?.querySelector?.('dialog[open]')),
                 status: message => { this.liveStatus = message; },
             });
             pageHide = () => {
@@ -64,7 +64,7 @@ export function createTeamProfile(options = {}) {
                 signal => this.http().get(url.href, { responseType: 'html', signal }),
                 { store: false });
             if (!fragment || this._ended) return;
-            if (version !== navigation) {
+            if (version !== navigation || this.$refs.header?.querySelector?.('dialog[open]')) {
                 live?.schedule(scope);
                 return;
             }
@@ -177,7 +177,9 @@ export function createTeamProfile(options = {}) {
             this.notice = result.notice;
             this.membershipLink = link.href;
             this.membershipLabel = result.label;
+            form.closest?.('dialog[open]')?.close();
             this.joined = true;
+            this.$nextTick?.(() => this.$refs.header?.querySelector?.('a[x-show="joined"]')?.focus());
         },
     };
 }

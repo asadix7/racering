@@ -83,7 +83,7 @@ class PublicTeamController extends Controller
         }
 
         $team = (clone $query)->with('game:id,name,faName,team_membership_conditions')->where('username', $publicId)
-            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode', 'membership_conditions']);
+            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode', 'membership_conditions', 'lifecycle_status']);
 
         if (!$team instanceof Team) {
             // A historical username resolves through the permanent registry,
@@ -129,6 +129,7 @@ class PublicTeamController extends Controller
         // Only the signed-in visitor's own unexpired request; never expose other requests.
         $membershipState = null;
         $membershipKind = null;
+        $requiresTransfer = false;
         $visitor = $request->user();
         if ($visitor instanceof User && config('teams.dashboard_enabled') && Gate::forUser($visitor)->allows('accessDashboard', Team::class)) {
             if (Gate::forUser($visitor)->allows('viewDashboard', $team)) {
@@ -141,12 +142,16 @@ class PublicTeamController extends Controller
                 $membershipState = $pending
                     ? ($pending->status === 'transfer_ready' ? 'transfer_ready' : ($pending->kind === 'invite' ? 'invited' : 'pending'))
                     : 'eligible';
+                if ($membershipState === 'eligible' && $team->membership_mode === 'open') {
+                    $requiresTransfer = DB::table('team_memberships')->where('user_id', $visitor->id)
+                        ->where('game_id', $team->game_id)->where('team_id', '<>', $team->id)->exists();
+                }
             }
         }
 
         $annualFee = app(TeamMembershipTariff::class)->quote($team)['amount'];
         $publicTerms = app(PublicMembershipTerms::class)->forTeam($team);
-        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'annualFee', 'publicTerms');
+        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'annualFee', 'publicTerms', 'requiresTransfer');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')
