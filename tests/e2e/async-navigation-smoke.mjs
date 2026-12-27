@@ -78,6 +78,7 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await expect(page.getByRole('heading',{name:'details'})).toBeVisible();
     await page.goForward();
     await expect(page).toHaveURL(/theme=dark#anchor$/);
+    assert.equal(requests,beforeHash);
     assert.equal(await page.evaluate(()=>window.navigationSentinel),1);
     await page.getByRole('link',{name:'Details',exact:true}).click();
     await expect(page).toHaveURL(/theme=dark$/);
