@@ -92,7 +92,7 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))
             ->assertOk()->assertSee('نقش شما: عضو')->assertSee($user->username);
         $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
-            ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="compact"', false);
+            ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="cover"', false);
         $this->get(route('dashboard.teams.index', ['team' => $foreign->public_id]))->assertNotFound();
         $this->assertFalse(Gate::forUser($user)->allows('update', $joined));
         $joined->members()->detach($user->id);
@@ -208,7 +208,7 @@ class TeamDashboardTest extends TestCase
             ->assertSee('Team spirit')->assertSee('Tehran, Iran')
             ->assertSee('teams/avatars/', false);
         $this->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
-            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('data-hero-variant="compact"', false);
+            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('data-hero-variant="cover"', false);
 
         $oldPath = $team->avatar_path;
         $this->patch(route('dashboard.teams.update', $team->public_id), [
@@ -222,6 +222,80 @@ class TeamDashboardTest extends TestCase
         $this->assertNull($team->region);
         $this->assertNull($team->avatar_path);
         Storage::disk('public')->assertMissing($oldPath);
+    }
+
+    public function test_shared_dashboard_navigation_is_feature_gated_and_shell_only(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        config(['teams.dashboard_enabled'=>true, 'teams.public_enabled'=>true]);
+        $this->get(route('dashboard.teams.index'))->assertOk()
+            ->assertSee('data-async-dashboard-nav', false)
+            ->assertSee('data-dashboard-route="dashboard.teams.index"', false)
+            ->assertSee('data-dashboard-route="dashboard.teams.membership.index"', false)
+            ->assertSee('data-dashboard-route="teams.public.index"', false);
+        $this->get(route('dashboard.teams.index'), ['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertDontSee('data-async-dashboard-nav', false);
+        config(['teams.dashboard_enabled'=>false, 'teams.public_enabled'=>false]);
+        $groups = app(\App\Services\Navigation\DashboardNavigation::class)->groups($viewer);
+        $routes = collect($groups)->pluck('items')->flatten(1)->pluck('route')->all();
+        $this->assertContains('dashboard.wallet', $routes);
+        $this->assertContains('dashboard.logout', $routes);
+        $this->assertNotContains('dashboard.teams.index', $routes);
+        $this->assertNotContains('teams.public.index', $routes);
+    }
+
+    public function test_team_editor_sections_preserve_create_and_edit_contracts(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $this->actingAs($owner)->get(route('dashboard.teams.create'))->assertOk()
+            ->assertSee('data-team-identity-form', false)
+            ->assertSee('enctype="multipart/form-data"', false)
+            ->assertSee('data-editor-section="membership"', false)
+            ->assertSee('name="game_id"', false)
+            ->assertSee('name="first_member_username"', false)
+            ->assertSee('name="avatar"', false)->assertSee('name="cover"', false);
+        $this->get(route('dashboard.teams.edit', $team->public_id), ['X-Async-Fragment'=>'1'])
+            ->assertOk()->assertHeader('X-Async-Fragment', '1')
+            ->assertSee('data-editor-section="identity"', false)
+            ->assertSee('data-editor-section="media"', false)
+            ->assertSee('data-editor-section="about"', false)
+            ->assertSee('name="_method" value="PATCH"', false)
+            ->assertDontSee('name="game_id"', false)
+            ->assertDontSee('name="first_member_username"', false);
+    }
+
+    public function test_cover_is_optional_validated_and_public_only_through_visible_profile(): void
+    {
+        Storage::fake('public');
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $url = route('dashboard.teams.update', $team->public_id);
+        $this->actingAs($owner)->patch($url, ['name'=>$team->name,
+            'cover'=>UploadedFile::fake()->image('small.png', 100, 100)])
+            ->assertRedirect()->assertSessionHasErrors('cover');
+        $this->assertNull($team->fresh()->cover_path);
+        $this->patch($url, ['name'=>$team->name,
+            'cover'=>UploadedFile::fake()->image('cover.png', 900, 300)])->assertRedirect();
+        $team->refresh();
+        $old = $team->cover_path;
+        $this->assertNotNull($old);
+        Storage::disk('public')->assertExists($old);
+        config(['teams.public_enabled'=>true]);
+        $this->get(route('teams.public.show', $team->username))->assertOk()->assertSee('teams/covers/', false);
+        $this->actingAs(User::findOrFail(Seeded::VERIFIED_ID))->patch($url, ['name'=>$team->name,'remove_cover'=>1])->assertNotFound();
+        $this->assertSame($old, $team->fresh()->cover_path);
+        $this->actingAs($owner)->patch($url, ['name'=>$team->name,'remove_cover'=>1,
+            'cover'=>UploadedFile::fake()->image('conflict.png', 900, 300)])->assertRedirect()->assertSessionHasErrors('cover');
+        $this->patch($url, ['name'=>$team->name,'cover'=>UploadedFile::fake()->image('replacement.png', 900, 300)])->assertRedirect();
+        $new = $team->fresh()->cover_path;
+        $this->assertNotSame($old, $new);
+        Storage::disk('public')->assertMissing($old);
+        Storage::disk('public')->assertExists($new);
+        $this->patch($url, ['name'=>$team->name,'remove_cover'=>1])->assertRedirect();
+        $this->assertNull($team->fresh()->cover_path);
+        Storage::disk('public')->assertMissing($new);
     }
 
     public function test_avatar_rejects_unsupported_files_and_non_owner_updates(): void
@@ -612,7 +686,9 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.index'))->assertSee('href="'.route('teams.public.show', $active->username).'"', false);
         $this->get(route('teams.public.index', ['q' => 'Beta']))->assertOk()->assertDontSee('Public Alpha')->assertDontSee('Hidden Beta');
         $this->get(route('teams.public.show', $active->username))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone)
-            ->assertSee('modern-public"', false)->assertSee('ui-public-profile-heading', false)
+            ->assertSee('modern-public"', false)->assertSee('ui-public-profile-hero', false)
+            ->assertSee('ui-public-profile-overview', false)
+            ->assertSee('<h1 class="ui-profile-title"><bdi>Public Alpha</bdi></h1>', false)
             ->assertSee('id="posts"', false)->assertSee('id="members"', false)
             ->assertDontSee('class="ui-hero"', false);
         $this->get(route('teams.public.show', $hidden->username))->assertNotFound();

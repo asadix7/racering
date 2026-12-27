@@ -52,6 +52,15 @@ export function registerAsyncNavigation(Alpine) {
                 if (new URL(link.href).pathname === active) link.setAttribute('aria-current','page');
                 else link.removeAttribute('aria-current');
             }
+            const primary = [...root.querySelectorAll('[data-async-primary-nav] a[href]')];
+            const activeIndex = primary.findIndex(link => new URL(link.href).pathname === active);
+            for (const link of root.querySelectorAll('[data-async-dashboard-nav] a[data-dashboard-route]')) {
+                const route = link.dataset.dashboardRoute;
+                const current = route === 'dashboard.teams.membership.index' ? activeIndex === 1
+                    : route === 'dashboard.teams.index' && activeIndex >= 0 && activeIndex !== 1;
+                if (current) link.setAttribute('aria-current','page');
+                else link.removeAttribute('aria-current');
+            }
         }
         const showError = (error, target) => {
             failed = target;

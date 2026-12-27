@@ -1,3 +1,8 @@
+<style>
+.dashboard-nav-group-title { cursor:pointer; padding:.75rem .5rem; font-size:.85rem; font-weight:700; color:inherit; }
+.dashboard-nav-group-title:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+.dashboard-nav-group + .dashboard-nav-group { border-block-start:1px solid var(--border-color-hard, #80808033); }
+</style>
 <div class="hamburger-menu dashboard-sidebar-wrapper">
     <button class="dashboard-sidebar-toggle hamburger-toggle" id="dashboardSidebarToggle" aria-label="منوی پیشخوان" type="button">
         <span class="dst-icon-wrap">
@@ -115,159 +120,33 @@
 {{--        </div>--}}
 
         <nav class="sidebar-nav-menu mt-3">
-            <ul class="right-sidebar__nav-list">
-                <li class="nav-item {{request()->routeIs('dashboard.user.profile') ? 'active' : ''}}">
-                    <a href="{{ $user->url() }}">
-                        <span class="icon icon-user1"></span>
-                        <span class="text">پروفایل من</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard') ? 'active' : ''}}">
-                    <a href="{{route('dashboard')}}">
-                        <span class="icon icon-windows"></span>
-                        <span class="text">پیشخوان</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.competitions.plays*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.competitions.plays')}}">
-                        <span class="icon icon-chart"></span>
-                        <span class="text">لیست تورنومنت ها</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.competitions', 'dashboard.competitions.create', 'dashboard.competitions.edit', 'dashboard.competitions.show') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.competitions')}}">
-                        <span class="icon icon-back-to-prev-head"></span>
-                        <span class="text">مسابقات ایجاد شده توسط من</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.competitionCoupon.*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.competitionCoupon.list')}}">
-                        <span class="icon icon-paper"></span>
-                        <span class="text">کد تخفیف شرکت‌کنندگان</span>
-                        @unless(auth()?->user()?->isVIP())
-                            <img src="{{ asset('assets/img/icons/support-lock.svg') }}" alt="ویژه کاربران پرو" title="ویژه کاربران پرو" width="14" height="14" style="margin-inline-start:6px;vertical-align:middle">
-                        @endunless
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.banUsers*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.banUsers')}}">
-                        <span class="icon icon-heart1"></span>
-                        <span class="text">لیست محروم ها</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.matches*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.matches')}}">
-                        <span class="icon icon-back-to-prev-head"></span>
-                        <span class="text">برنامه بازی های من</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.complaints*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.complaints')}}">
-                        <span class="icon icon-alert-tiangle"></span>
-                        <span class="text">اعتراضات</span>
-                        @if(($unreadComplaintCount ?? 0) > 0)
-                            <span class="badge-unread">{{$unreadComplaintCount}}</span>
-                        @endif
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.awards*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.awards')}}">
-                        <span class="icon icon-cup"></span>
-                        <span class="text">جوایز من</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.competitions.followings*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.competitions.followings')}}">
-                        <span class="icon icon-chart"></span>
-                        <span class="text">مسابقات دنبال شده</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.blogs.followings*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.blogs.followings')}}">
-                        <span class="icon icon-paper"></span>
-                        <span class="text">پست های ذخیره شده</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.followings*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.followings')}}">
-                        <span class="icon icon-user1"></span>
-                        <span class="text">دوستان من</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.wallet*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.wallet')}}">
-                        <span class="icon icon-paper"></span>
-                        <span class="text">کیف پول</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.payments*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.payments')}}">
-                        <span class="icon icon-paper"></span>
-                        <span class="text">سوابق مالی من</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.notifications*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.notifications')}}">
-                        <span class="icon icon-notification"></span>
-                        <span class="text">اعلانات</span>
-                        @if(($count = $user->unreadNotifications()->whereIn('type', config('app.dashboard.notificationTypes'))->count()) > 0)
-                            <span class="badge-unread">{{$count}}</span>
-                        @endif
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('chats*') ? 'active' : ''}}">
-                    <a href="{{route('chats')}}">
-                        <span class="icon icon-message2"></span>
-                        <span class="text">چت</span>
-                        @if(($unreadMessageCount ?? 0) > 0)
-                            <span class="badge-unread">{{$unreadMessageCount}}</span>
-                        @endif
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.tickets*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.tickets')}}">
-                        <span class="icon icon-message2"></span>
-                        <span class="text">پشتیبانی</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.settings*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.settings')}}">
-                        <span class="icon icon-windows"></span>
-                        <span class="text">تنظیمات حساب کاربری</span>
-                    </a>
-                </li>
-
-                <li class="nav-item {{request()->routeIs('dashboard.block.list*') ? 'active' : ''}}">
-                    <a href="{{route('dashboard.block.list')}}">
-                        <span class="icon icon-heart1"></span>
-                        <span class="text">بلاک لیست</span>
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a href="{{route('dashboard.logout')}}">
-                        <span class="icon icon-logout"></span>
-                        <span class="text text-danger">خروج از حساب</span>
-                    </a>
-                </li>
-            </ul>
+            @php
+                $dashboardGroups = app(\App\Services\Navigation\DashboardNavigation::class)->groups($user, [
+                    'dashboard.complaints'=>$unreadComplaintCount ?? 0,
+                    'chats'=>$unreadMessageCount ?? 0,
+                    'dashboard.notifications'=>$unreadNotifications,
+                ]);
+                $legacyIcons = ['users'=>'icon-user1','shield'=>'icon-windows','gamepad-2'=>'icon-chart','trophy'=>'icon-cup','credit-card'=>'icon-paper','clock'=>'icon-back-to-prev-head','circle-alert'=>'icon-alert-tiangle','medal'=>'icon-cup','wallet'=>'icon-paper','search'=>'icon-chart','check'=>'icon-user1','arrow-left'=>'icon-logout'];
+            @endphp
+            @foreach ($dashboardGroups as $group)
+                <details class="dashboard-nav-group" open>
+                    <summary class="dashboard-nav-group-title">{{ $group['label'] }}</summary>
+                    <ul class="right-sidebar__nav-list">
+                        @foreach ($group['items'] as $item)
+                            <li class="nav-item {{ $item['active'] ? 'active' : '' }}">
+                                <a href="{{ $item['href'] }}" @if ($item['active']) aria-current="page" @endif>
+                                    <span class="icon {{ $legacyIcons[$item['icon']] ?? 'icon-paper' }}"></span>
+                                    <span class="text {{ $item['route'] === 'dashboard.logout' ? 'text-danger' : '' }}">{{ $item['label'] }}</span>
+                                    @if ($item['locked'])
+                                        <img src="{{ asset('assets/img/icons/support-lock.svg') }}" alt="ویژه کاربران پرو" title="ویژه کاربران پرو" width="14" height="14">
+                                    @endif
+                                    @if ($item['count'] > 0)<span class="badge-unread">{{ $item['count'] }}</span>@endif
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endforeach
             <div class="upgrade-pro-banner mt-4">
                 <div class="pro-logo-container">
                     <span class="pro-logo-text"><img src="{{asset('assets/img/dashboard/pro.svg')}}" alt=""></span>

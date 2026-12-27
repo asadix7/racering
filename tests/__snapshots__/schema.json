@@ -10803,6 +10803,13 @@
                     "nullable": true,
                     "type": "varchar(255)"
                 },
+                "cover_path": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(255)"
+                },
                 "created_at": {
                     "collation": null,
                     "default": null,

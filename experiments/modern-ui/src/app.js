@@ -1,5 +1,6 @@
 import './app.css';
 import Alpine from 'alpinejs';
+import { mediaUpload } from './media-upload.js';
 import { registerAsyncNavigation } from './async-navigation.js';
 import { mountUiKit } from './ui-kit.js';
 import { registerDataComponents } from './data-components.js';
@@ -18,6 +19,7 @@ import { registerAsyncInteraction } from './async-interactions.js';
 import { registerTeamDirectory } from './team-directory.js';
 import { registerTeamProfile } from './team-profile.js';
 
+Alpine.data('mediaUpload', mediaUpload);
 Alpine.data('publicShell', publicShell);
 Alpine.data('adminShell', adminShell);
 registerAsyncInteraction(Alpine);

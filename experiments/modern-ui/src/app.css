@@ -12,6 +12,7 @@
 @import "./motion-system.css";
 @import "./async-navigation.css";
 @import "./async-forms.css";
+@import "./profile-composition.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
