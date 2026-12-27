@@ -1,19 +1,17 @@
-<x-modern.ui.card id="manage">
-        <x-modern.ui.section-heading :title="$team->name" />
+<x-modern.ui.profile-hero variant="compact" :title="$team->name" subtitle="مدیریت عضویت تیم" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null" class="tw:mb-3" />
+<x-modern.ui.card id="manage" data-glass="dense">
+        <x-modern.ui.section-heading title="اعضا و تنظیمات عضویت" />
         <p class="ui-muted"><bdi dir="ltr">{{ $team->username }}</bdi></p>
         @can('update', $team)
-            <details class="ui-details" @if ($errors->any()) open @endif>
-            <summary>تنظیمات عضویت</summary>
+            <x-modern.feedback.disclosure title="تنظیمات عضویت" :open="$errors->any()">
             <form method="POST" action="{{ route('dashboard.teams.membership.configure') }}" class="tw:my-4 tw:grid tw:gap-3">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
-                <label>شیوه عضویت
-                    <select name="mode" class="ui-control">
+                <x-modern.forms.select name="mode" label="شیوه عضویت">
                         @foreach (['open' => 'آزاد', 'approval' => 'با تأیید', 'invite' => 'فقط دعوت'] as $mode => $label)
                             <option value="{{ $mode }}" @selected(old('mode', $team->membership_mode) === $mode)>{{ $label }}</option>
                         @endforeach
-                    </select>
-                </label>
+                </x-modern.forms.select>
                 <p class="tw:text-sm">شرایط اختیاری؛ فیلد خالی یعنی بدون محدودیت اضافی تیم.</p>
                 <div class="tw:grid tw:grid-cols-1 tw:gap-3 tw:sm:grid-cols-2">
                     @foreach (['min_age' => 'حداقل سن', 'max_age' => 'حداکثر سن', 'min_rank' => 'حداقل رتبه', 'max_rank' => 'حداکثر رتبه'] as $field => $label)
@@ -71,38 +69,48 @@
                 </div>
                 <x-modern.ui.button type="submit" variant="primary">ذخیره شرایط عضویت</x-modern.ui.button>
             </form>
-            </details>
+            </x-modern.feedback.disclosure>
         @endcan
         @if ($canManage)
+            <x-modern.ui.button data-ui-kit-open="invite-member" aria-controls="invite-member" aria-haspopup="dialog" class="tw:my-3"><x-modern.ui.icon name="users" />دعوت عضو جدید</x-modern.ui.button>
+            <x-modern.feedback.dialog id="invite-member" title="دعوت عضو جدید" size="sm">
             <form method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.input name="username" id="invite-username" label="نام کاربری عضو پیشنهادی" required maxlength="255" dir="ltr" hint="نام کاربری دقیق گیرنده را وارد کنید. دعوت در پنل او نمایش داده می‌شود." />
                 <x-modern.ui.button type="submit" variant="primary">ارسال دعوت‌نامه</x-modern.ui.button>
             </form>
+            </x-modern.feedback.dialog>
             <h3 class="tw:mt-4 tw:font-semibold">مدیریت اعضا</h3>
             @foreach ($members as $member)
-                <div class="tw:my-2 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
-                    <span>{{ $member->username }}</span>
+                <x-modern.ui.member-card :name="$member->username" class="tw:my-2">
                     @if ((int) $member->id !== (int) $team->owner_id && (int) $member->id !== (int) $actor->id)
-                        <form method="POST" action="{{ route('dashboard.teams.membership.kick') }}">
+                        <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-member-'.$member->id" :aria-controls="'remove-member-'.$member->id" aria-haspopup="dialog">حذف عضو</x-modern.ui.button>
+                        <x-modern.feedback.dialog :id="'remove-member-'.$member->id" title="حذف عضو" size="sm">
+                        <x-modern.feedback.confirm-panel :title="$member->username" description="این عملیات عضویت فرد در تیم را پایان می‌دهد." />
+                        <form method="POST" action="{{ route('dashboard.teams.membership.kick') }}" class="tw:grid tw:gap-3">
                             @csrf
                             <input type="hidden" name="team" value="{{ $team->public_id }}">
                             <input type="hidden" name="member_id" value="{{ $member->id }}">
                             <x-modern.forms.checkbox label="تأیید حذف عضو" required />
                             <x-modern.ui.button type="submit" variant="danger">حذف</x-modern.ui.button>
                         </form>
+                        </x-modern.feedback.dialog>
                     @endif
-                </div>
+                </x-modern.ui.member-card>
             @endforeach
             {{ $members->links('modern.teams.pagination') }}
         @endif
         @if ($isMember)
+            <x-modern.ui.button variant="danger" data-ui-kit-open="leave-team" aria-controls="leave-team" aria-haspopup="dialog" class="tw:mt-4">خروج از تیم</x-modern.ui.button>
+            <x-modern.feedback.dialog id="leave-team" title="تأیید خروج از تیم" size="sm">
+            <x-modern.feedback.confirm-panel :title="$team->name" description="با خروج، عضویت شما در این تیم پایان می‌یابد." />
             <form method="POST" action="{{ route('dashboard.teams.membership.leave') }}" class="tw:mt-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.checkbox label="خروج از عضویت را تأیید می‌کنم." required />
                 <x-modern.ui.button type="submit" variant="danger">خروج از تیم</x-modern.ui.button>
             </form>
+            </x-modern.feedback.dialog>
         @endif
     </x-modern.ui.card>

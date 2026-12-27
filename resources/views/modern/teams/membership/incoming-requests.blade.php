@@ -1,25 +1,24 @@
-<x-modern.ui.card id="incoming-requests" class="tw:mb-4">
+<x-modern.ui.card id="incoming-requests" data-glass="dense" class="tw:mb-4">
         <x-modern.ui.section-heading title="متقاضیان عضویت">
             <x-modern.ui.badge>{{ $incomingCount }} در انتظار بررسی</x-modern.ui.badge>
         </x-modern.ui.section-heading>
         <form method="GET" action="{{ route('dashboard.teams.membership.index') }}" class="tw:my-3 tw:flex tw:flex-wrap tw:items-end tw:gap-2">
             <input type="hidden" name="section" value="management">
-            <label class="tw:flex-1">فیلتر بر اساس تیم
-                <select name="team" class="ui-control">
+            <input type="hidden" name="theme" value="{{ $theme }}">
+            <x-modern.forms.select name="team" label="فیلتر بر اساس تیم">
                     <option value="">همه تیم‌ها</option>
                     @foreach ($manageableTeams as $candidate)
                         <option value="{{ $candidate->public_id }}" @selected($team?->id === $candidate->id)>{{ $candidate->name }}</option>
                     @endforeach
-                </select>
-            </label>
+            </x-modern.forms.select>
             <x-modern.ui.button type="submit" variant="secondary">نمایش</x-modern.ui.button>
         </form>
         @forelse ($requests as $item)
-            <div class="tw:my-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
-                <div>
-                    <bdi>{{ $item->username }}</bdi>
-                    <p class="ui-muted">{{ $item->team_name }}</p>
-                </div>
+            <x-modern.ui.member-card :name="$item->username" :subtitle="$item->team_name" class="tw:my-2">
+                <x-modern.ui.button variant="secondary" :data-ui-kit-open="'membership-request-'.$item->id" :aria-controls="'membership-request-'.$item->id" aria-haspopup="dialog">بررسی درخواست</x-modern.ui.button>
+            </x-modern.ui.member-card>
+            <x-modern.feedback.dialog :id="'membership-request-'.$item->id" title="بررسی درخواست عضویت" size="sm">
+                <x-modern.feedback.confirm-panel :title="$item->username" :description="$item->team_name" />
                 <form method="POST" action="{{ route('dashboard.teams.membership.resolve') }}" class="tw:flex tw:gap-2">
                     @csrf
                     <input type="hidden" name="management" value="1">
@@ -30,7 +29,7 @@
                     <x-modern.ui.button type="submit" variant="primary" name="accept" value="1">پذیرش</x-modern.ui.button>
                     <x-modern.ui.button type="submit" variant="secondary" name="accept" value="0">رد</x-modern.ui.button>
                 </form>
-            </div>
+            </x-modern.feedback.dialog>
         @empty
             <x-modern.feedback.empty-state title="درخواست عضویت فعالی وجود ندارد." />
         @endforelse

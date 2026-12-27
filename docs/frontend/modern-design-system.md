@@ -96,3 +96,7 @@ CSS در ui-kit.css فقط کلاس‌های جدید داخل modern-shell؛ ت
 ### C.1.8a — پوسته و داشبورد تیم‌ها
 
 team-panel.layout از appearance=glass، تب segmented مشترک، برند فشرده و انتخاب تم query استفاده می‌کند. داشبورد از stat-card، compact profile-hero، member-card، status، empty-state، pagination و dialog راهنما استفاده می‌کند. قرارداد realtime بدون تغییر؛ انتخاب تم در لینک‌های داشبورد و ناوبری مشترک حفظ می‌شود. ناوبری fragment بین صفحات عملیاتی و مالی و بازطراحی جزئی فرم‌ها در بسته‌های بعدی. تست Feature و پذیرش بصری باز.
+
+### C.1.8b — فرم‌ها و عضویت
+
+فرم ایجاد/ویرایش با دو بخش هویت و معرفی، file-upload و compact profile-hero. عضویت با segmented navigation، pill anchor navigation، stat-card، member-card، disclosure و native dialog تأیید. فرم‌های حساس به همان endpoint و روش POST ارسال می‌شوند؛ هیچ تغییر دامنه یا مجوز. برای حفظ دسترسی به خطاهای اعتبارسنجی، فرم ایجاد/ویرایش تک‌صفحه‌ای باقی مانده است. CI و پذیرش باز.
