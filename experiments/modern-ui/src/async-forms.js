@@ -83,7 +83,8 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !form.matches('[data-async-form]') || !root.contains(form) || form.method.toLowerCase() !== 'post') return;
         const submitter = event.submitter;
         const target = new URL(submitter?.hasAttribute('formaction') ? submitter.formAction : form.action,location.href);
-        if (target.origin !== location.origin || (submitter?.hasAttribute('formmethod') && submitter.formMethod.toLowerCase() !== 'post') || (form.target && form.target !== '_self')) return;
+        const browsingTarget = submitter?.hasAttribute('formtarget') ? submitter.formTarget : form.target;
+        if (target.origin !== location.origin || (submitter?.hasAttribute('formmethod') && submitter.formMethod.toLowerCase() !== 'post') || (browsingTarget && browsingTarget !== '_self')) return;
         event.preventDefault();
         if (pending || busy() || form.dataset.asyncOutcomeUnknown === 'true') return;
         const data = new FormData(form, submitter || undefined);
@@ -92,7 +93,8 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         root.dataset.asyncMutationPending = 'true';
         root.dispatchEvent(new CustomEvent('atorit:mutation:before',{bubbles:true}));
         form.setAttribute('aria-busy','true');
-        const controls = Array.from(form.elements).filter(el=>!el.disabled && (el.type==='submit' || el.type==='button'));
+        // Preserve file/text input and FormData; block all enabled submit controls, including image submitters.
+        const controls = Array.from(new Set([...form.elements, ...(submitter ? [submitter] : [])])).filter(el=>!el.disabled && (el.type==='submit' || el.type==='button' || el.type==='image'));
         controls.forEach(el=>{el.disabled=true;});
         let committed = false;
         try {

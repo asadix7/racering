@@ -92,3 +92,9 @@ Inspect existing async-region, fragment allowlist, theme persistence and actual 
 
 ### CI policy (approved 2026-12-27)
 Use affected-test selection for each UI task; do not request [ci full] by default. Run relevant frontend/Modern UI, Blade rendering and backend/security tests according to changed contracts. At package boundaries run targeted integration checks; heavy browser coverage follows existing nightly policy. Full CI only with separate explicit approval. PR #143 initial full run 52100355129 failed four Surface assertions due to pre-existing missing wallet/admin UI-kit route mappings and stale static route snapshot. Registered five routes and three parameterized URI fixtures and reconciled static snapshot using actual failure diff. Dynamic route-matrix snapshots still require measured status/query results; do not fabricate or accept unauthorized access/500s. Targeted CI verification pending.
+
+### UI-00.2 — async form stability (implementation pending verification)
+- Respect submitter-level formtarget overrides so native/new-window actions are not intercepted. Preserve original FormData/submitter and disable image submitters while pending/uncertain, including external submitter controls.
+- Added browser regression for multipart attachment and submitter, transport failure, retained text/file, blocked repeat submission. Existing validation/authorization/native finance/OTP behavior preserved.
+- Stacked PR policy: one commit per task, each new branch/PR targets the previous task branch; defer merge and CI review to package checkpoint. No explicit full CI; automatic repository workflows may still run. Surface matrix reconciliation remains open from UI-00.1.
+- Next UI-00.3: inspect live-invalidation and fragment patch lifecycle, test burst coalescing, reconnect, late response/access loss and unsaved form/modal protection; fix confirmed issues only.
