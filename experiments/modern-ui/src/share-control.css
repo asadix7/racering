@@ -1,0 +1,6 @@
+/* Shared share sheet/modal, using existing UI tokens and dialog behavior. */
+.modern-shell .ui-share-control { min-width:0; max-width:100%; }
+.modern-shell .ui-share-url { box-sizing:border-box; width:100%; min-width:0; max-width:100%; text-align:left; font-size:.875rem; }
+.modern-shell .ui-share-actions { display:flex; flex-wrap:wrap; gap:.625rem; margin-block-start:.75rem; }
+.modern-shell .ui-share-actions > .ui-button { flex:1 1 8rem; min-width:0; max-width:100%; }
+.modern-shell .ui-share-message { margin-block:.5rem 0; overflow-wrap:anywhere; }

@@ -319,6 +319,25 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->actingAs($owner)->get($url)->assertOk()->assertSee('ورود به پنل تیم')->assertDontSee($dialog,false);
     }
 
+    public function test_profile_share_uses_stable_public_id_not_current_query_or_viewer(): void
+    {
+        config(['teams.public_enabled'=>true, 'teams.dashboard_enabled'=>true]);
+        $team = Team::factory()->for(User::findOrFail(Seeded::ORGANIZER_ID),'owner')->create(['name'=>'Share Contract Team']);
+        $url = route('teams.public.show',$team->username);
+        $stable = route('teams.public.show',$team->public_id);
+        $this->get($stable)->assertRedirect($url);
+        foreach ([[$url.'?private_marker=not-shared',[]],[$url.'?section=header&private_marker=not-shared',['X-Async-Fragment'=>'1']],[$url.'?section=snapshot',['X-Async-Fragment'=>'1']]] as [$page,$headers]) {
+            $this->get($page,$headers)->assertOk()
+                ->assertSee('data-share-url="'.$stable.'"',false)
+                ->assertSee('data-share-title="Share Contract Team"',false)
+                ->assertDontSee('data-share-url="'.$stable.'?',false);
+        }
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->get($url)->assertOk()
+            ->assertSee('data-share-url="'.$stable.'"',false);
+        $team->forceFill(['lifecycle_status'=>'suspended'])->save();
+        $this->get($stable)->assertNotFound();
+    }
+
     public function test_follow_state_is_consistent_across_public_cards_and_profile_fragments(): void
     {
         config(['teams.public_enabled'=>true, 'teams.dashboard_enabled'=>true]);
