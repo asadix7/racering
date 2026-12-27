@@ -40,19 +40,13 @@
                 <x-modern.forms.input name="tagline" label="شعار تیم" maxlength="255" dir="auto" :value="old('tagline', $team?->tagline)" :error="$errors->first('tagline')" />
                 <x-modern.forms.input name="region" label="منطقه جغرافیایی تیم" maxlength="120" dir="auto" :value="old('region', $team?->region)" :error="$errors->first('region')" hint="مانند تهران، ایران؛ این فیلد صرفاً برای معرفی تیم است و شرایط عضویت را تغییر نمی‌دهد." />
                 <x-modern.forms.textarea name="description" label="توضیحات" rows="5" maxlength="5000" dir="auto" :value="old('description', $team?->description)" :error="$errors->first('description')" />
-                @if ($team)
-                    <div class="tw:grid tw:gap-2">
-                        @if ($team->avatar_path)
-                            <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) }}" alt="تصویر فعلی تیم {{ $team->name }}" class="tw:h-24 tw:w-24 tw:rounded-xl tw:object-cover" width="96" height="96">
-                        @endif
-                        <x-modern.forms.file-upload name="avatar" id="team-avatar" label="تصویر تیم" accept="image/jpeg,image/png,image/webp" hint="فرمت JPG، PNG یا WebP؛ حداکثر ۲ مگابایت." :error="$errors->first('avatar')" />
-                        @if ($team->avatar_path)
-                            <x-modern.forms.checkbox name="remove_avatar" label="حذف تصویر فعلی" />
-                        @endif
-                    </div>
-                @else
-                    <p class="ui-muted tw:text-sm">تصویر تیم پس از ایجاد، در بخش ویرایش پروفایل قابل افزودن است.</p>
-                @endif
+                <div class="tw:grid tw:gap-3">
+                    <x-modern.forms.file-upload name="avatar" id="team-avatar" label="تصویر تیم" accept="image/jpeg,image/png,image/webp" hint="JPG، PNG یا WebP؛ حداکثر ۲ مگابایت." :error="$errors->first('avatar')" :preview="$team?->avatar_path ? $team->avatar() : null" ratio="1:1" />
+                    @if ($team?->avatar_path)<x-modern.forms.checkbox name="remove_avatar" label="حذف تصویر فعلی" />@endif
+                    <x-modern.forms.file-upload name="cover" id="team-cover" label="تصویر کاور تیم" accept="image/jpeg,image/png,image/webp" hint="حداکثر ۵ مگابایت؛ حداقل ۶۰۰×۲۰۰ پیکسل؛ نسبت پیشنهادی ۳:۱." :error="$errors->first('cover')" :preview="$team?->coverUrl()" ratio="3:1" />
+                    @if ($team?->cover_path)<x-modern.forms.checkbox name="remove_cover" label="حذف کاور فعلی" />@endif
+                    @unless ($team)<p class="ui-muted tw:text-sm">اگر عضو اول شخص دیگری است، تصاویر را پس از پذیرش پیشنهاد ایجاد تیم اضافه کنید.</p>@endunless
+                </div>
                 </x-modern.ui.card>
                 </div>
                 <x-modern.ui.card data-glass="dense">

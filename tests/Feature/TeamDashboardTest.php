@@ -224,6 +224,38 @@ class TeamDashboardTest extends TestCase
         Storage::disk('public')->assertMissing($oldPath);
     }
 
+    public function test_cover_is_optional_validated_and_public_only_through_visible_profile(): void
+    {
+        Storage::fake('public');
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $url = route('dashboard.teams.update', $team->public_id);
+        $this->actingAs($owner)->patch($url, ['name'=>$team->name,
+            'cover'=>UploadedFile::fake()->image('small.png', 100, 100)])
+            ->assertRedirect()->assertSessionHasErrors('cover');
+        $this->assertNull($team->fresh()->cover_path);
+        $this->patch($url, ['name'=>$team->name,
+            'cover'=>UploadedFile::fake()->image('cover.png', 900, 300)])->assertRedirect();
+        $team->refresh();
+        $old = $team->cover_path;
+        $this->assertNotNull($old);
+        Storage::disk('public')->assertExists($old);
+        config(['teams.public_enabled'=>true]);
+        $this->get(route('teams.public.show', $team->username))->assertOk()->assertSee('teams/covers/', false);
+        $this->actingAs(User::findOrFail(Seeded::VERIFIED_ID))->patch($url, ['name'=>$team->name,'remove_cover'=>1])->assertNotFound();
+        $this->assertSame($old, $team->fresh()->cover_path);
+        $this->actingAs($owner)->patch($url, ['name'=>$team->name,'remove_cover'=>1,
+            'cover'=>UploadedFile::fake()->image('conflict.png', 900, 300)])->assertRedirect()->assertSessionHasErrors('cover');
+        $this->patch($url, ['name'=>$team->name,'cover'=>UploadedFile::fake()->image('replacement.png', 900, 300)])->assertRedirect();
+        $new = $team->fresh()->cover_path;
+        $this->assertNotSame($old, $new);
+        Storage::disk('public')->assertMissing($old);
+        Storage::disk('public')->assertExists($new);
+        $this->patch($url, ['name'=>$team->name,'remove_cover'=>1])->assertRedirect();
+        $this->assertNull($team->fresh()->cover_path);
+        Storage::disk('public')->assertMissing($new);
+    }
+
     public function test_avatar_rejects_unsupported_files_and_non_owner_updates(): void
     {
         Storage::fake('public');

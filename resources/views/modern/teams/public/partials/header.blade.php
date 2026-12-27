@@ -1,4 +1,7 @@
 <x-modern.public.card data-profile-name="{{ $team->name }}" data-profile-membership-mode="{{ $team->membership_mode }}" class="ui-public-profile-card">
+    @if ($team->coverUrl())
+        <img src="{{ $team->coverUrl() }}" alt="" class="tw:w-full tw:aspect-[3/1] tw:object-cover tw:rounded-xl" width="1200" height="400">
+    @endif
     <div class="ui-public-profile-heading">
         <x-modern.public.team-identity :team="$team" size="lg" />
         <div class="ui-public-profile-status">
