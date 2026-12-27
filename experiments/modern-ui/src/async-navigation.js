@@ -73,7 +73,7 @@ export function registerAsyncNavigation(Alpine) {
                 if (nodes.length !== 1 || !nodes[0].matches('[data-async-fragment]')) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
                 const next = nodes[0];
                 if (!validTheme(next.dataset.theme) || !next.dataset.title) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
-                if (background && (root.querySelector('dialog[open]') || root.dataset.asyncMutationPending==='true' || root.dataset.asyncDirty==='true')) return 'deferred';
+                if (background && (document.visibilityState==='hidden' || root.querySelector('dialog[open]') || root.dataset.asyncMutationPending==='true' || root.dataset.asyncDirty==='true')) return 'deferred';
                 for (const dialog of content.querySelectorAll('dialog[open]')) dialog.close();
                 // A theme toggle during a request must also win in the committed URL.
                 withTheme(target);
@@ -101,6 +101,7 @@ export function registerAsyncNavigation(Alpine) {
             } catch (error) {
                 if (destroyed || id !== serial || isAbortError(error)) return;
                 if (error instanceof HttpError && (error.isAuthError || [403,404].includes(error.status))) {
+                    for (const dialog of content.querySelectorAll('dialog[open]')) dialog.close();
                     Alpine.mutateDom(() => {
                         for (const child of content.children) Alpine.destroyTree(child);
                         content.replaceChildren();
