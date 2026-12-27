@@ -57,6 +57,7 @@ final class DashboardNavigation
                 ['teams.public.index', 'مشاهده تیم‌ها', 'search', ['teams.public.*']],
                 ['dashboard.teams.index', 'تیم‌های من', 'users', ['dashboard.teams.index','dashboard.teams.create','dashboard.teams.edit','dashboard.teams.captains.*','dashboard.teams.content.*','dashboard.teams.finance.*','dashboard.teams.match-operations.*','dashboard.teams.ownership.*','dashboard.teams.transfer.*']],
                 ['dashboard.teams.membership.index', 'عضویت و دعوت‌ها', 'check', ['dashboard.teams.membership.*']],
+                ['dashboard.teams.followed', 'تیم‌های دنبال‌شده', 'users', ['dashboard.teams.followed']],
             ]],
             ['social', 'ارتباطات', [
                 ['dashboard.blogs.followings', 'پست‌های ذخیره شده', 'shield', ['dashboard.blogs.followings*']],
@@ -82,6 +83,9 @@ final class DashboardNavigation
                 if ($name === 'teams.public.index' && !config('teams.public_enabled')) {
                     continue;
                 }
+                if ($name === 'dashboard.teams.followed' && !config('teams.public_enabled')) {
+                    continue;
+                }
                 if (str_starts_with($name, 'dashboard.teams.') && !$teams) {
                     continue;
                 }
@@ -92,7 +96,7 @@ final class DashboardNavigation
                     'locked' => $name === 'dashboard.competitionCoupon.list' && !$viewer->isVIP(),
                     'count' => in_array($name, ['dashboard.complaints','dashboard.notifications','chats'], true)
                         ? max(0, (int) ($counts[$name] ?? 0)) : 0,
-                    'native' => !in_array($name, ['dashboard.teams.index','dashboard.teams.membership.index'], true),
+                    'native' => !in_array($name, ['dashboard.teams.index','dashboard.teams.membership.index','dashboard.teams.followed'], true),
                 ];
             }
             if ($items !== []) {

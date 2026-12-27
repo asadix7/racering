@@ -537,6 +537,16 @@
             "uri": "dashboard/teams"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\FollowedTeamsController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.followed",
+            "uri": "dashboard/teams/followed"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@create",
             "method": "GET",
             "middleware": [

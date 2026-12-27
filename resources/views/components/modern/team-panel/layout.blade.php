@@ -6,7 +6,8 @@
         ['route'=>'dashboard.teams.membership.index','label'=>'عضویت و دعوت‌ها','icon'=>'check','active'=>['dashboard.teams.membership.index']],
         ['route'=>'dashboard.teams.ownership.index','label'=>'انتقال مالکیت','icon'=>'crown','active'=>['dashboard.teams.ownership.index']],
         ['route'=>'dashboard.teams.transfer.index','label'=>'انتقال عضویت','icon'=>'arrow-left','active'=>['dashboard.teams.transfer.index']],
-    ])->map(fn ($item) => [
+        ['route'=>'dashboard.teams.followed','label'=>'دنبال‌شده‌ها','icon'=>'users','active'=>['dashboard.teams.followed']],
+    ])->filter(fn ($item) => $item['route'] !== 'dashboard.teams.followed' || config('teams.public_enabled'))->map(fn ($item) => [
         'label'=>$item['label'],'icon'=>$item['icon'],'href'=>route($item['route'], ['theme'=>$theme]),
         'active'=>request()->routeIs(...$item['active']),
     ])->all();
