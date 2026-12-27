@@ -107,6 +107,11 @@ try {
                 table:document.querySelector('.ui-table-scroll').scrollWidth,
                 tableBox:document.querySelector('.ui-table-scroll').clientWidth,
                 surface:getComputedStyle(document.querySelector('.ui-card')).backgroundColor,
+                overflowing:[...document.querySelectorAll('body *')].filter(el=> {
+                    if (el.closest('.ui-table-scroll,[hidden],dialog:not([open])')) return false;
+                    const r=el.getBoundingClientRect();
+                    return r.width>0 && (r.left < -1 || r.right > document.documentElement.clientWidth+1);
+                }).slice(0,12).map(el=>({tag:el.tagName,cls:el.getAttribute('class'),id:el.id,left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})),
             }));
             assert.ok(geometry.scroll <= geometry.width + 1, JSON.stringify({theme,width,geometry}));
             if (width === 320) assert.ok(geometry.table > geometry.tableBox);

@@ -83,3 +83,7 @@
     .modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-identity { flex:1 1 8rem; }
     .modern-shell .ui-kit-hero[data-hero-variant="compact"] .ui-kit-hero-body > .ui-kit-actions { flex:1 1 100%; justify-content:flex-start; }
 }
+
+/* A minimum cover height must not enlarge the aspect-ratio box beyond its card. */
+.modern-shell :is(.ui-kit-cover,.ui-kit-hero-cover) { width:100%; max-width:100%; min-width:0; }
+.modern-shell :is(.ui-kit-entity-body,.ui-kit-hero-body,.ui-kit-stat-head) > * { min-width:0; max-width:100%; }

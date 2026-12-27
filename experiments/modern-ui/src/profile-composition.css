@@ -36,3 +36,8 @@
     .modern-shell .ui-editor-action-buttons { width:100%; }
     .modern-shell .ui-editor-action-buttons > * { flex:1 1 7rem; }
 }
+
+.modern-shell :is(.ui-profile-summary,.ui-grouped-sidebar,.ui-profile-editor,.ui-editor-section,.ui-editor-media-field) { grid-template-columns:minmax(0,1fr); }
+.modern-shell .ui-sidebar-group { min-width:0; }
+.modern-shell .ui-sidebar-group summary > * { min-width:0; overflow-wrap:anywhere; }
+.modern-shell .ui-sidebar-group a { min-width:0; flex-wrap:wrap; }
