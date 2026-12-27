@@ -1,20 +1,9 @@
-<x-modern.public.card data-profile-name="{{ $team->name }}" data-profile-membership-mode="{{ $team->membership_mode }}" class="ui-public-profile-card">
-    @if ($team->coverUrl())
-        <img src="{{ $team->coverUrl() }}" alt="" class="tw:w-full tw:aspect-[3/1] tw:object-cover tw:rounded-xl" width="1200" height="400">
-    @endif
-    <div class="ui-public-profile-heading">
-        <x-modern.public.team-identity :team="$team" size="lg" />
-        <div class="ui-public-profile-status">
-            <x-modern.public.membership-status :mode="$team->membership_mode" />
-            <x-modern.ui.badge>{{ $members->total() }} عضو قابل نمایش</x-modern.ui.badge>
-        </div>
+<x-modern.ui.profile-hero :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :image="$team->coverUrl()" :avatar="$team->avatar_path ? $team->avatar() : null" cover-ratio="profile" :heading-level="1" data-profile-name="{{ $team->name }}" data-profile-membership-mode="{{ $team->membership_mode }}" class="ui-public-profile-hero">
+    <div class="ui-public-profile-identity-meta">
+        <span class="ui-muted"><bdi dir="ltr">{{ '@'.$team->username }}</bdi></span>
+        <x-modern.public.membership-status :mode="$team->membership_mode" />
     </div>
-    <div class="ui-public-profile-details">
-        @if ($team->tagline)<p dir="auto" class="tw:font-semibold">{{ $team->tagline }}</p>@endif
-        @if ($team->region)<p dir="auto" class="ui-muted">منطقه تیم: {{ $team->region }}</p>@endif
-        @if ($owner)<p>مالک: <bdi>{{ $owner }}</bdi></p>@endif
-        @if ($team->description)<p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $team->description }}</p>@endif
-    </div>
+    <x-slot:actions>
     <div class="ui-public-profile-membership">
         @if ($membershipState === 'member')
             <x-modern.ui.button :href="route('dashboard.teams.index', ['team' => $team->public_id])">ورود به پنل تیم</x-modern.ui.button>
@@ -38,4 +27,21 @@
             <x-modern.ui.button :href="route('login', ['redirect' => route('teams.public.show', $team->username)])">ورود برای عضویت</x-modern.ui.button>
         @endif
     </div>
-</x-modern.public.card>
+
+    </x-slot:actions>
+    <x-slot:summary>
+        <div class="ui-public-profile-overview" id="overview">
+            <section aria-label="معرفی تیم" class="ui-public-profile-about">
+                <h2>معرفی تیم</h2>
+                @if ($team->tagline)<p dir="auto" class="tw:font-semibold">{{ $team->tagline }}</p>@endif
+                @if ($team->description)<p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $team->description }}</p>@endif
+                @if (!$team->tagline && !$team->description)<p class="ui-muted">هنوز معرفی تیم ثبت نشده است.</p>@endif
+                <dl class="ui-profile-facts">
+                    @if ($team->region)<div><dt>منطقه تیم</dt><dd dir="auto">{{ $team->region }}</dd></div>@endif
+                    @if ($owner)<div><dt>مالک</dt><dd><bdi>{{ $owner }}</bdi></dd></div>@endif
+                </dl>
+            </section>
+            <x-modern.ui.stat-grid label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users']]" />
+        </div>
+    </x-slot:summary>
+</x-modern.ui.profile-hero>
