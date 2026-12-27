@@ -140,6 +140,17 @@ try {
             assert.equal(await page.locator('.ui-kit-skeleton > span:not(.ui-sr-only)').first().evaluate(el => getComputedStyle(el).animationName),'none');
             await page.emulateMedia({ reducedMotion: 'no-preference' });
             await page.locator('#kit [data-icon-rendered="true"] svg').first().waitFor();
+            const followPreview = page.getByTestId('follow-preview');
+            const followButton = followPreview.getByRole('button');
+            await followButton.click();
+            assert.equal(await followButton.getAttribute('aria-pressed'),'true');
+            assert.equal(await followPreview.locator('[data-follow-count-text]').textContent(),'۱۲۱');
+            await followButton.click();
+            assert.equal(await followButton.getAttribute('aria-pressed'),'false');
+            assert.equal(await followPreview.locator('[data-follow-count-text]').textContent(),'۱۲۰');
+            assert.equal(await page.getByTestId('follow-preview-active').getByRole('button').getAttribute('aria-pressed'),'true');
+            assert.ok(await page.getByTestId('follow-preview-disabled').getByRole('button').isDisabled());
+            assert.equal(await page.getByTestId('follow-preview-guest').getByRole('link').count(),1);
             const opener = page.getByRole('button',{name:'عضویت نمونه',exact:true});
             await opener.click();
             const dialog = page.getByRole('dialog',{name:'عضویت نمونه'});

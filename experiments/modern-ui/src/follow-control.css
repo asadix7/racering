@@ -1,0 +1,13 @@
+/* Shared social action; preserve design tokens and native button focus. */
+.modern-shell .ui-follow-control { display:grid; grid-template-columns:minmax(0,1fr); gap:.375rem; min-width:0; max-width:100%; }
+.modern-shell .ui-follow-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.625rem; min-width:0; max-width:100%; }
+.modern-shell .ui-follow-actions > * { min-width:0; max-width:100%; }
+.modern-shell .ui-follow-count { color:var(--ui-muted); font-size:.875rem; overflow-wrap:anywhere; }
+.modern-shell .ui-follow-count bdi { font-weight:700; color:var(--ui-text); font-variant-numeric:tabular-nums; }
+.modern-shell .ui-follow-control [aria-pressed="true"] { border-color:var(--ui-primary); }
+.modern-shell .ui-follow-feedback { margin:0; overflow-wrap:anywhere; }
+.modern-shell .ui-follow-control[data-follow-pending="true"] button { cursor:progress; }
+@media (prefers-reduced-motion:no-preference) {
+    .modern-shell .ui-follow-control [aria-pressed="true"] .ui-kit-icon { animation:ui-follow-confirm .18s ease-out; }
+    @keyframes ui-follow-confirm { from { transform:scale(.85); } to { transform:scale(1); } }
+}
