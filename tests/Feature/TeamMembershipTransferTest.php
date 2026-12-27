@@ -46,6 +46,30 @@ class TeamMembershipTransferTest extends TestCase
         return [$member, $source, $target];
     }
 
+    public function test_paid_transfer_http_binds_quote_to_session_and_requires_final_consent(): void
+    {
+        [$member, $source, $target] = $this->fixture();
+        config(['teams.dashboard_enabled'=>true]);
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $quote = app(TeamMembershipTariff::class)->configure($target->owner,$target,100000,0);
+        $this->actingAs($member)->post(route('dashboard.teams.transfer.issue'), [
+            'target'=>$target->public_id,'acknowledge'=>1,'confirm_payment'=>1,
+            'amount'=>100000,'revision'=>$quote['revision_id'],
+        ])->assertRedirect(route('dashboard.teams.transfer.index'));
+        $id = DB::table('team_membership_transfers')->where('user_id',$member->id)->value('id');
+        $this->assertSame(500000,(int) $member->fresh()->wallet);
+        $payload = ['transfer_id'=>$id,'code'=>$this->code];
+        $this->postJson(route('dashboard.teams.transfer.confirm'),$payload)->assertUnprocessable();
+        $this->assertSame(500000,(int) $member->fresh()->wallet);
+        $this->post(route('dashboard.teams.transfer.confirm'),$payload+['confirm_payment'=>1])
+            ->assertRedirect(route('dashboard.teams.index'));
+        $this->assertSame(400000,(int) $member->fresh()->wallet);
+        $this->assertDatabaseHas('team_memberships',['team_id'=>$target->id,'user_id'=>$member->id]);
+        $this->assertDatabaseMissing('team_memberships',['team_id'=>$source->id,'user_id'=>$member->id]);
+        $this->assertDatabaseCount('team_membership_periods',1);
+    }
+
     public function test_transfer_is_atomic_and_code_is_single_use(): void
     {
         [$member, $source, $target] = $this->fixture();

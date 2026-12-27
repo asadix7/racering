@@ -144,9 +144,9 @@
         <x-modern.ui.card id="interactions" class="tw:mt-4">
             <x-modern.ui.section-heading title="تعاملات و ناوبری — C.1.2" />
             <x-modern.navigation.breadcrumb :items="[['label'=>'گالری','href'=>'#buttons'],['label'=>'تعاملات']]" />
-            <div class="tw:grid tw:gap-4">
+            <div class="tw:grid tw:grid-cols-1 tw:min-w-0 tw:gap-4">
                 @foreach (['segmented','underline','pill','buttons'] as $variant)
-                    <div>
+                    <div class="tw:min-w-0">
                         <p class="ui-muted"><bdi>{{ $variant }}</bdi></p>
                         <x-modern.navigation.tab-panels :id="'demo-'.$variant" :variant="$variant" :label="'نمونه '.$variant" :items="[['label'=>'نمای کلی','icon'=>'gamepad-2'],['label'=>'اعضا','icon'=>'users','count'=>3],['label'=>'افتخارات','icon'=>'trophy']]">
                             <x-slot:panel0>نمای کلی نمونه تیم</x-slot:panel0>

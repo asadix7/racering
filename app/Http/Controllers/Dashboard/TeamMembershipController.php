@@ -13,6 +13,8 @@ use App\Services\Team\TeamMembershipDeparture;
 use App\Services\Team\TeamMembershipService;
 use App\Services\Team\TeamMembershipConditions;
 use App\Services\Team\TeamService;
+use App\Services\Team\Finance\TeamMembershipTariff;
+use App\Services\Team\TeamSettings;
 use Illuminate\Http\RedirectResponse;
 use App\Support\AsyncFormResponse;
 use Illuminate\Http\JsonResponse;
@@ -79,14 +81,14 @@ class TeamMembershipController extends Controller
         if ($team) {
             $incoming->where('r.team_id', $team->id);
         }
-        $requests = $incoming->orderBy('r.id')->select('r.id', 'u.username', 't.name as team_name')
+        $requests = $incoming->orderBy('r.id')->select('r.id', 'r.team_id', 'u.username', 't.name as team_name', 't.public_id as team_public_id')
             ->paginate(20, ['*'], 'requests_page')->withQueryString();
 
         $invitations = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
             ->where('r.user_id', $actor->id)->where('r.kind', 'invite')
             ->where('r.status', 'pending')->where('r.expires_at', '>', now())
             ->where('t.lifecycle_status', 'active')->orderBy('r.id')
-            ->select('r.id', 't.name')->paginate(20, ['*'], 'invitations_page')->withQueryString();
+            ->select('r.id', 'r.team_id', 't.name', 't.public_id as team_public_id')->paginate(20, ['*'], 'invitations_page')->withQueryString();
         $consents = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
             ->where('r.user_id', $actor->id)->where('r.kind', 'invite')->where('r.status', 'transfer_ready')
             ->where('r.expires_at', '>', now())->where('t.lifecycle_status', 'active')
@@ -97,7 +99,15 @@ class TeamMembershipController extends Controller
         $provinces = collect();
         $levels = [];
         $levelsUnavailable = false;
+        $tariff = null;
+        $tariffLimits = null;
         if ($team && Gate::allows('update', $team)) {
+            $game = $team->game()->first();
+            if ($game && $game->teams_enabled && $game->publish) {
+                $tariff = app(TeamMembershipTariff::class)->quote($team);
+                $settings = app(TeamSettings::class)->forGame($game);
+                $tariffLimits = ['min'=>$settings['annual_fee_min'], 'max'=>$settings['annual_fee_max']];
+            }
             $conditionService = app(TeamMembershipConditions::class);
             $conditions = $conditionService->decode($team->membership_conditions);
             $countries = Country::query()->orderBy('name')->get(['id', 'name']);
@@ -116,12 +126,42 @@ class TeamMembershipController extends Controller
             ->paginate(20, ['*'], 'offers_page')->withQueryString();
         $outgoing = DB::table('team_membership_requests as r')->join('teams as t', 't.id', '=', 'r.team_id')
             ->where('r.user_id', $actor->id)->where('r.kind', 'request')
-            ->orderByDesc('r.id')->select('r.id', 't.name', 'r.status', 'r.expires_at', 'r.created_at')
+            ->orderByDesc('r.id')->select('r.id', 'r.team_id', 't.public_id as team_public_id', 't.name', 'r.status', 'r.expires_at', 'r.created_at')
             ->paginate(20, ['*'], 'outgoing_page')->withQueryString();
+        $visibleRows = $requests->getCollection()->concat($invitations->getCollection())->concat($outgoing->getCollection());
+        $paymentTeams = Team::query()->whereIn('id', $visibleRows->pluck('team_id')->unique())
+            ->where('lifecycle_status', 'active')->whereHas('game', fn ($q) => $q->where('teams_enabled', true)->where('publish', 1))
+            ->get(['id','public_id','game_id','membership_mode']);
+        $paymentQuotes = [];
+        foreach ($paymentTeams as $paymentTeam) {
+            $paymentQuotes[$paymentTeam->id] = app(TeamMembershipTariff::class)->quote($paymentTeam);
+        }
+        $approvedRequests = DB::table('team_membership_events')->where('event','payment_approved')
+            ->whereIn('request_id', $requests->getCollection()->pluck('id')->merge($outgoing->getCollection()->pluck('id')))
+            ->pluck('request_id')->map(fn ($id) => (int) $id)->all();
+        $sameGameMemberships = DB::table('team_memberships')->where('user_id',$actor->id)->pluck('team_id','game_id');
+        $paymentBlocked = [];
+        foreach ($paymentTeams as $paymentTeam) {
+            $paymentBlocked[$paymentTeam->id] = $sameGameMemberships->has($paymentTeam->game_id);
+        }
+        $walletBalance = max(0, (int) $actor->wallet);
+        $refundPeriods = collect();
+        if ($team && Gate::allows('update', $team)) {
+            $refundPeriods = DB::table('team_membership_periods as p')
+                ->join('users as u','u.id','=','p.user_id')
+                ->where('p.team_id',$team->id)
+                ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('team_memberships as m')->whereColumn('m.id','p.membership_id'))
+                ->whereNotExists(fn ($q) => $q->selectRaw('1')->from('team_wallet_entries as e')
+                    ->whereColumn('e.team_id','p.team_id')->whereRaw("e.operation_key = CONCAT('membership-refund:', p.id)"))
+                ->orderByDesc('p.id')->paginate(15,['p.id','p.amount','p.starts_at','p.ends_at','u.username'],'refund_page')->withQueryString();
+        }
+        $renewal = $team && $isMember ? app(\App\Services\Team\Finance\MembershipRenewalView::class)->forMember($team, $actor) : null;
         $hasPendingTransfer = DB::table('team_membership_transfers')->where('user_id', $actor->id)
             ->where('status', 'pending')->where('expires_at', '>', now())->exists();
 
-        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable'))
+        $history = !$team && $membershipSection === 'personal' ? app(\App\Services\Team\Finance\MembershipHistoryView::class)->personal($actor) : null;
+
+        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods', 'history'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');

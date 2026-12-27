@@ -19,6 +19,9 @@ use App\Services\Team\Finance\TeamWalletWithdrawal;
 use App\Services\Team\TeamMembershipService;
 use App\Services\Team\TeamLifecycle;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use App\Support\AsyncFormResponse;
+use App\Services\Team\Finance\TeamWalletLedger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -51,28 +54,51 @@ final class TeamFinanceController extends Controller
             'reserved' => (int) ($wallet->reserved ?? 0), 'entries' => $entries])->header('Cache-Control', 'private, no-store');
     }
 
-    public function membership(Request $request, string $publicId, string $operation): JsonResponse
+    public function membership(Request $request, string $publicId, string $operation): JsonResponse|RedirectResponse
     {
         $actor = $this->actor($request);
         $team = $this->team($publicId);
         $service = app(TeamMembershipService::class);
         $periods = app(TeamMembershipPeriod::class);
         if ($operation === 'tariff') {
-            $data = $request->validate(['amount' => ['required', 'integer', 'between:0,999999999999999'],
-                'revision' => ['required', 'integer', 'min:0']]);
-            return response()->json(app(TeamMembershipTariff::class)->configure($actor, $team, (int) $data['amount'], (int) $data['revision']));
+            Gate::forUser($actor)->authorize('update', $team);
+            $data = $request->validate([
+                'amount' => ['required', 'integer', 'min:0', 'max:'.TeamWalletLedger::MAX_AMOUNT],
+                'revision' => ['required', 'integer', 'min:0'],
+            ]);
+            $quote = app(TeamMembershipTariff::class)->configure($actor, $team, (int) $data['amount'], (int) $data['revision']);
+            // Existing JSON callers retain the original revision/amount contract.
+            if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
+                return response()->json($quote)->header('Cache-Control', 'private, no-store');
+            }
+            return AsyncFormResponse::success($request,
+                redirect()->route('dashboard.teams.membership.index', ['team'=>$team->public_id])
+                    ->with('team_notice', 'تعرفه سالانه عضویت ذخیره شد.'));
         }
         if ($operation === 'refund') {
             $data = $request->validate(['period_id' => ['required', 'integer', 'min:1'],
                 'amount' => ['required', 'integer', 'between:1,9999999999999'], 'reason' => ['required', 'string', 'max:500']]);
+            if (!$request->expectsJson() || $request->header('X-Async-Form') === '1') {
+                $request->validate(['confirm_refund'=>['accepted']]);
+            }
+            abort_unless($actor->isSuperAdmin() || (int) $team->owner_id === (int) $actor->id, 403);
             $periods->refund($actor, $team, (int) $data['period_id'], (int) $data['amount'], $data['reason']);
-            return response()->json(['ok' => true]);
+            if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
+                return response()->json(['ok'=>true])->header('Cache-Control','private, no-store');
+            }
+            return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index',['team'=>$team->public_id])
+                ->with('team_notice','بازپرداخت به کیف پول پرداخت‌کننده ثبت شد.'));
         }
         if ($operation === 'approve') {
             $data = $request->validate(['request_id' => ['required', 'integer', 'min:1']]);
             abort_unless(DB::table('team_membership_requests')->where('team_id', $team->id)->where('id', $data['request_id'])->exists(), 404);
             $service->approvePaidRequest($actor, (int) $data['request_id']);
-            return response()->json(['ok' => true]);
+            $transferReady = DB::table('team_membership_requests')->where('id',$data['request_id'])->where('status','transfer_ready')->exists();
+            if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
+                return response()->json(['ok' => true])->header('Cache-Control', 'private, no-store');
+            }
+            return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team'=>$team->public_id])
+                ->with('team_notice', $transferReady ? 'درخواست برای انتقال تأیید شد؛ هنوز وجهی دریافت نشده است.' : 'درخواست برای پرداخت تأیید شد؛ هنوز وجهی دریافت نشده است.'));
         }
         abort_unless(in_array($operation, ['join', 'renew', 'accept'], true), 404);
         $data = $request->validate([
@@ -81,19 +107,27 @@ final class TeamFinanceController extends Controller
             'previous' => ['required_if:operation,renew', 'nullable', 'integer', 'min:0'],
             'request_id' => ['nullable', 'integer', 'min:1'],
         ]);
+        if (!$request->expectsJson() || $request->header('X-Async-Form') === '1') {
+            $request->validate(['confirm_payment'=>['accepted']]);
+        }
         $revision = (int) $data['revision'];
         $amount = (int) $data['amount'];
         if ($operation === 'join') {
             $service->joinPaid($actor, $team, $revision, $amount, $data['key']);
         } elseif ($operation === 'renew') {
             $request->validate(['previous' => ['required', 'integer', 'min:0']]);
+            abort_unless(DB::table('team_memberships')->where('team_id',$team->id)->where('user_id',$actor->id)->exists(), 403);
             $periods->purchase($actor, $team, $revision, $amount, (int) $data['previous'], $data['key']);
         } else {
             $request->validate(['request_id' => ['required', 'integer', 'min:1']]);
             abort_unless(DB::table('team_membership_requests')->where('team_id', $team->id)->where('id', $data['request_id'])->exists(), 404);
             $service->acceptPaidRequest($actor, (int) $data['request_id'], $revision, $amount, $data['key']);
         }
-        return response()->json(['ok' => true]);
+        if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
+            return response()->json(['ok' => true])->header('Cache-Control', 'private, no-store');
+        }
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team'=>$team->public_id])
+            ->with('team_notice', $operation === 'renew' ? 'پرداخت تمدید عضویت با موفقیت ثبت شد.' : 'پرداخت و ثبت عضویت با موفقیت انجام شد.'));
     }
 
     public function withdrawal(Request $request, string $publicId, string $operation): JsonResponse

@@ -121,7 +121,10 @@ export async function runTeamProfileLiveChecks() {
     receiptProfile.$refs = { header: {
         replaceChildren() {},
         querySelector(selector) {
-            return selector === 'form' ? {} : { dataset: { profileMembershipMode: membershipMode } };
+            if (selector === 'dialog[open]') return null;
+            if (selector === 'form') return {};
+            if (selector === '[data-profile-name]') return { dataset: { profileMembershipMode: membershipMode } };
+            return null;
         },
     } };
     receiptProfile.init();

@@ -99,6 +99,7 @@ class Team extends Model
         return '<a href="'.e($this->url()).'">'.e($this->displayName()).'</a>';
     }
 
+    /** @return BelongsTo<Game, $this> */
     public function game(): BelongsTo
     {
         return $this->belongsTo(Game::class);

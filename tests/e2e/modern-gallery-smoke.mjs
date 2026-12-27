@@ -107,9 +107,25 @@ try {
                 table:document.querySelector('.ui-table-scroll').scrollWidth,
                 tableBox:document.querySelector('.ui-table-scroll').clientWidth,
                 surface:getComputedStyle(document.querySelector('.ui-card')).backgroundColor,
+                overflowing:[...document.querySelectorAll('body *')].filter(el=> {
+                    if (el.closest('.ui-table-scroll,[hidden],dialog:not([open])')) return false;
+                    const r=el.getBoundingClientRect();
+                    return r.width>0 && (r.left < -1 || r.right > document.documentElement.clientWidth+1);
+                }).slice(0,12).map(el=>({tag:el.tagName,cls:el.getAttribute('class'),id:el.id,left:Math.round(el.getBoundingClientRect().left),right:Math.round(el.getBoundingClientRect().right)})),
             }));
             assert.ok(geometry.scroll <= geometry.width + 1, JSON.stringify({theme,width,geometry}));
             if (width === 320) assert.ok(geometry.table > geometry.tableBox);
+            // Tab strips can scroll internally, but their wrappers must never
+            // expand the implicit grid track or escape the interaction card.
+            const tabBounds = await page.locator('#interactions .ui-kit-tab-panels').evaluateAll(nodes => nodes.map(node => {
+                const card = node.closest('.ui-card').getBoundingClientRect();
+                const wrapper = node.getBoundingClientRect();
+                const strip = node.querySelector('[role="tablist"]');
+                const bounds = strip.getBoundingClientRect();
+                return { variant:strip.dataset.variant, contained:wrapper.left >= card.left-1 && wrapper.right <= card.right+1 && bounds.left >= wrapper.left-1 && bounds.right <= wrapper.right+1, scroll:strip.scrollWidth, client:strip.clientWidth };
+            }));
+            assert.equal(tabBounds.length,4);
+            for (const bound of tabBounds) assert.ok(bound.contained, JSON.stringify({theme,width,bound}));
             assert.ok(await page.locator('body').evaluate(el => el.classList.contains('modern-glass')));
             assert.equal(geometry.surface, theme==='dark'?'rgba(24, 25, 28, 0.76)':'rgba(247, 248, 250, 0.8)');
             assert.equal(await page.locator('.ui-card').first().evaluate(el => getComputedStyle(el).borderRadius), '22px');

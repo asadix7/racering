@@ -54,6 +54,120 @@ class TeamDashboardTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_owner_tariff_editor_preserves_native_async_and_json_contracts(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id'=>$team->game_id]);
+        $page = route('dashboard.teams.membership.index', ['team'=>$team->public_id]);
+        $url = route('dashboard.teams.finance.membership', ['publicId'=>$team->public_id,'operation'=>'tariff']);
+        $service = app(\App\Services\Team\Finance\TeamMembershipTariff::class);
+        $this->actingAs($member)->get($page)->assertOk()->assertDontSee('id="membership-tariff"', false);
+        $this->postJson($url, ['amount'=>100000,'revision'=>0])->assertForbidden();
+        $this->actingAs($owner)->get($page)->assertOk()
+            ->assertSee('id="membership-tariff"', false)->assertSee('name="revision" value="0"', false)
+            ->assertSee('رایگان')->assertSee($url, false);
+        $this->postJson($url, ['amount'=>99999,'revision'=>0], ['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('amount');
+        $this->post($url, ['amount'=>100000,'revision'=>0])->assertRedirect($page);
+        $first = $service->quote($team);
+        $this->assertSame(100000, $first['amount']);
+        $this->postJson($url, ['amount'=>200000,'revision'=>0], ['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('revision');
+        $this->assertSame($first, $service->quote($team));
+        $this->postJson($url, ['amount'=>200000,'revision'=>$first['revision_id']], ['X-Async-Form'=>'1'])
+            ->assertOk()->assertHeader('X-Async-Form','1')->assertJsonPath('url',$page);
+        $second = $service->quote($team);
+        $this->assertSame(200000, $second['amount']);
+        $this->postJson($url, ['amount'=>0,'revision'=>$second['revision_id']])
+            ->assertOk()->assertJsonPath('amount',0);
+        $this->assertSame(0, $service->quote($team)['amount']);
+        $this->assertDatabaseMissing('team_wallets', ['team_id'=>$team->id]);
+        config(['teams.dashboard_enabled'=>false]);
+        $this->postJson($url, ['amount'=>100000,'revision'=>0])->assertNotFound();
+    }
+
+    public function test_paid_membership_http_consent_and_replay_are_safe(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $team = Team::factory()->for($owner,'owner')->create(['membership_mode'=>'approval']);
+        $service = app(\App\Services\Team\TeamMembershipService::class);
+        $quote = app(\App\Services\Team\Finance\TeamMembershipTariff::class)->configure($owner,$team,100000,0);
+        $id = $service->request($member,$team);
+        $url = fn ($op) => route('dashboard.teams.finance.membership',['publicId'=>$team->public_id,'operation'=>$op]);
+        $this->actingAs($owner)->postJson($url('approve'),['request_id'=>$id],['X-Async-Form'=>'1'])
+            ->assertOk()->assertHeader('X-Async-Form','1');
+        $this->assertSame(500000,(int) $member->fresh()->wallet);
+        $payload = ['request_id'=>$id,'amount'=>100000,'revision'=>$quote['revision_id'],'key'=>'ui-paid-test'];
+        $this->actingAs($member)->postJson($url('accept'),$payload,['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('confirm_payment');
+        $payload['confirm_payment'] = '1';
+        $this->postJson($url('accept'),$payload,['X-Async-Form'=>'1'])->assertOk()->assertHeader('X-Async-Form','1');
+        $this->postJson($url('accept'),$payload)->assertOk()->assertJsonPath('ok',true);
+        $this->assertSame(400000,(int) $member->fresh()->wallet);
+        $this->assertDatabaseHas('team_memberships',['team_id'=>$team->id,'user_id'=>$member->id]);
+        $this->assertDatabaseCount('team_membership_periods',1);
+    }
+
+    public function test_membership_renewal_view_and_payment_follow_current_period(): void
+    {
+        $this->travelTo(now()->setDate(2028, 1, 1)->setTime(12, 0));
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $team = Team::factory()->for($owner,'owner')->create(['membership_mode'=>'open']);
+        $quote = app(\App\Services\Team\Finance\TeamMembershipTariff::class)->configure($owner,$team,100000,0);
+        $first = app(\App\Services\Team\TeamMembershipService::class)->joinPaid($member,$team,$quote['revision_id'],100000,'renew-ui-first');
+        $page = route('dashboard.teams.membership.index',['team'=>$team->public_id]);
+        $dialog = 'id="renew-membership-'.$team->public_id.'"';
+        $this->actingAs($member)->get($page)->assertOk()->assertSee($dialog,false)->assertSee('دارای اعتبار')
+            ->assertSee('name="previous" value="'.$first->id.'"',false);
+        $url = route('dashboard.teams.finance.membership',['publicId'=>$team->public_id,'operation'=>'renew']);
+        $payload = ['amount'=>100000,'revision'=>$quote['revision_id'],'previous'=>$first->id,'key'=>'renew-ui-second','confirm_payment'=>1];
+        $this->postJson($url,$payload,['X-Async-Form'=>'1'])->assertOk()->assertHeader('X-Async-Form','1');
+        $this->postJson($url,$payload)->assertOk();
+        $this->assertSame(300000,(int) $member->fresh()->wallet);
+        $this->get($page)->assertOk()->assertSee('دوره بعدی رزرو شده')->assertDontSee($dialog,false);
+        $this->travelTo(now()->addYears(2)->addDay());
+        $this->get($page)->assertOk()->assertSee('مهلت تمدید')->assertSee($dialog,false);
+        $this->travelTo(now()->addDays(8));
+        $this->get($page)->assertOk()->assertSee('مهلت تمدید پایان یافته')->assertDontSee($dialog,false);
+        $this->assertDatabaseCount('team_membership_periods',2);
+        $this->travelBack();
+    }
+
+    public function test_membership_history_is_private_and_revenue_excludes_other_wallet_activity(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $member->wallet = 500000;
+        $member->saveQuietly();
+        $team = Team::factory()->for($owner,'owner')->create(['membership_mode'=>'open','name'=>'Private history team']);
+        $team->members()->attach($owner->id,['game_id'=>$team->game_id]);
+        $quote = app(\App\Services\Team\Finance\TeamMembershipTariff::class)->configure($owner,$team,100000,0);
+        $period = app(\App\Services\Team\TeamMembershipService::class)->joinPaid($member,$team,$quote['revision_id'],100000,'history-ui');
+        app(\App\Services\Team\TeamMembershipDeparture::class)->leave($member,$team);
+        app(\App\Services\Team\Finance\TeamMembershipPeriod::class)->refund($owner,$team,(int) $period->id,40000,'history test');
+        $history = app(\App\Services\Team\Finance\MembershipHistoryView::class);
+        $this->assertSame(1,$history->personal($member)['periods']->total());
+        $this->assertSame(0,$history->personal($owner)['periods']->total());
+        $summary = $history->revenue($owner,$team);
+        $this->assertSame(100000,$summary['gross']);
+        $this->assertSame(40000,$summary['refunded']);
+        $this->assertSame(60000,$summary['net']);
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()
+            ->assertSee('سوابق عضویت و پرداخت‌های من')->assertSee('Private history team')->assertSee('40,000')
+            ->assertDontSee('history test')->assertDontSee('history-ui');
+        $this->get(route('dashboard.teams.finance.wallet.dashboard',$team->public_id))->assertForbidden();
+        $this->actingAs($owner)->get(route('dashboard.teams.finance.wallet.dashboard',$team->public_id))->assertOk()
+            ->assertSee('درآمد حق عضویت')->assertSee('60,000');
+    }
+
     public function test_async_membership_form_preserves_validation_and_native_redirect_contract(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);

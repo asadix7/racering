@@ -7,6 +7,8 @@ use App\Models\Game;
 use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamUsernameService;
+use App\Services\Team\Finance\TeamMembershipTariff;
+use App\Services\Team\PublicMembershipTerms;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,7 +40,7 @@ class PublicTeamController extends Controller
         return $response;
     }
 
-    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string} */
+    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array} */
     private function directoryData(Request $request, TeamUsernameService $usernames): array
     {
         $query = $this->visible();
@@ -59,7 +61,9 @@ class PublicTeamController extends Controller
             ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])->withQueryString();
         $usernames->ensureMany($teams->getCollection());
 
-        return compact('teams', 'games', 'search', 'game');
+        $annualFees = app(TeamMembershipTariff::class)->publicAmounts($teams->getCollection());
+
+        return compact('teams', 'games', 'search', 'game', 'annualFees');
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse
@@ -78,8 +82,8 @@ class PublicTeamController extends Controller
             return $this->redirectToCurrent($usernames->ensure($team));
         }
 
-        $team = (clone $query)->with('game:id,name,faName')->where('username', $publicId)
-            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode']);
+        $team = (clone $query)->with('game:id,name,faName,team_membership_conditions')->where('username', $publicId)
+            ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode', 'membership_conditions', 'lifecycle_status']);
 
         if (!$team instanceof Team) {
             // A historical username resolves through the permanent registry,
@@ -107,7 +111,7 @@ class PublicTeamController extends Controller
             abort_unless(is_string($section) && in_array($section, ['posts', 'members', 'header', 'snapshot'], true), 404);
         }
 
-        // Explicit public projection: no contact, condition, audit, financial or transfer data.
+        // No contact, raw audit, wallet or transfer data in the public view.
         $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0)
             ->orderBy('m.id')->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString();
@@ -125,6 +129,8 @@ class PublicTeamController extends Controller
         // Only the signed-in visitor's own unexpired request; never expose other requests.
         $membershipState = null;
         $membershipKind = null;
+        $membershipConsent = null;
+        $requiresTransfer = false;
         $visitor = $request->user();
         if ($visitor instanceof User && config('teams.dashboard_enabled') && Gate::forUser($visitor)->allows('accessDashboard', Team::class)) {
             if (Gate::forUser($visitor)->allows('viewDashboard', $team)) {
@@ -132,15 +138,27 @@ class PublicTeamController extends Controller
             } else {
                 $pending = DB::table('team_membership_requests')->where('team_id', $team->id)
                     ->where('user_id', $visitor->id)->whereIn('status', ['pending', 'transfer_ready'])
-                    ->where('expires_at', '>', now())->orderByDesc('id')->first(['kind', 'status']);
+                    ->where('expires_at', '>', now())->orderByDesc('id')->first(['id', 'kind', 'status']);
                 $membershipKind = $pending?->kind;
+                $membershipConsent = $pending?->status === 'transfer_ready' ? (int) $pending->id : null;
                 $membershipState = $pending
                     ? ($pending->status === 'transfer_ready' ? 'transfer_ready' : ($pending->kind === 'invite' ? 'invited' : 'pending'))
                     : 'eligible';
+                if ($membershipState === 'eligible' && $team->membership_mode === 'open') {
+                    $requiresTransfer = DB::table('team_memberships')->where('user_id', $visitor->id)
+                        ->where('game_id', $team->game_id)->where('team_id', '<>', $team->id)->exists();
+                }
             }
         }
 
-        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind');
+        $quote = app(TeamMembershipTariff::class)->quote($team);
+        $annualFee = $quote['amount'];
+        // Payment consent is only rendered for the eligible signed-in visitor.
+        $paymentQuote = $membershipState === 'eligible' && $team->membership_mode === 'open' && !$requiresTransfer && $annualFee > 0
+            ? $quote : null;
+        $walletBalance = $paymentQuote !== null && $visitor instanceof User ? max(0, (int) $visitor->wallet) : null;
+        $publicTerms = app(PublicMembershipTerms::class)->forTeam($team);
+        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')

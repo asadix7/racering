@@ -45,6 +45,9 @@
     <x-modern.ui.profile-hero cover-ratio="profile" :image="$team->coverUrl()" class="tw:mt-4" :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null">
         <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
     </x-modern.ui.profile-hero>
+    @if ($renewal !== null)
+        <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
+    @endif
     <x-modern.ui.card class="tw:mt-3" data-glass="dense">
         <x-modern.ui.section-heading title="مدیریت تیم انتخاب‌شده" />
         <p class="ui-muted">{{ (int) $team->owner_id === (int) $user->id ? 'نقش شما: مالک' : 'نقش شما: عضو' }}</p>

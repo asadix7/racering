@@ -162,7 +162,13 @@ class TeamMembershipService
                 || app(TeamMembershipTariff::class)->lockedQuote($team)['amount'] <= 0) {
                 $this->fail('Paid membership approval is unavailable.');
             }
-            $this->eligible($member, $team, $capacity);
+            $this->eligible($member, $team, $capacity, true);
+            $current = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)->lockForUpdate()->first(['team_id']);
+            if ($current && (int) $current->team_id !== (int) $team->id) {
+                DB::table('team_membership_requests')->where('id', $requestId)->update(['status'=>'transfer_ready','updated_at'=>now()]);
+                $this->record($actor, $member, $team, 'transfer_ready', $requestId);
+                return;
+            }
             if (!$this->paidRequestEvent($requestId, $member, $team, 'payment_approved')) {
                 $this->record($actor, $member, $team, 'payment_approved', $requestId);
                 app(\App\Services\Team\Finance\TeamMembershipNotifications::class)->approved($member, $team);

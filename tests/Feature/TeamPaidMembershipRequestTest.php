@@ -31,6 +31,21 @@ class TeamPaidMembershipRequestTest extends TestCase
         return [$owner, $member, $team, $quote['revision_id']];
     }
 
+    public function test_paid_approval_with_existing_membership_grants_transfer_consent_without_debit(): void
+    {
+        [$owner,$member,$team,$revision] = $this->paidTeam('approval');
+        $source = Team::factory()->for($team->game)->for($owner,'owner')->create();
+        $source->members()->attach($member->id,['game_id'=>$source->game_id]);
+        $service = app(TeamMembershipService::class);
+        $id = $service->request($member,$team);
+        $service->approvePaidRequest($owner,$id);
+        $this->assertDatabaseHas('team_membership_requests',['id'=>$id,'status'=>'transfer_ready']);
+        $this->assertDatabaseHas('team_memberships',['team_id'=>$source->id,'user_id'=>$member->id]);
+        $this->assertDatabaseMissing('team_memberships',['team_id'=>$team->id,'user_id'=>$member->id]);
+        $this->assertSame(500000,(int) $member->fresh()->wallet);
+        $this->assertDatabaseCount('team_membership_periods',0);
+    }
+
     public function test_invitation_payment_is_recipient_only_and_replays_original_period(): void
     {
         [$owner, $member, $team, $revision] = $this->paidTeam('invite');

@@ -1,4 +1,13 @@
 <x-modern.ui.profile-hero variant="compact" :title="$team->name" subtitle="مدیریت عضویت تیم" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null" class="tw:mb-3" />
+@if ($tariff !== null && $tariffLimits !== null)
+    <x-modern.team-panel.membership-tariff :team="$team" :tariff="$tariff" :limits="$tariffLimits" class="tw:mb-3" />
+@endif
+@if ($renewal !== null)
+    <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
+@endif
+@can('update', $team)
+    <x-modern.team-panel.membership-refunds :team="$team" :periods="$refundPeriods" />
+@endcan
 <x-modern.ui.card id="manage" data-glass="dense">
         <x-modern.ui.section-heading title="اعضا و تنظیمات عضویت" />
         <p class="ui-muted"><bdi dir="ltr">{{ $team->username }}</bdi></p>

@@ -38,6 +38,7 @@
             </div>
             <x-modern.ui.series-chart title="روند موجودی قابل استفاده" unit="تومان" :points="$points" data-glass="dense" />
         </section>
+        <x-modern.team-panel.membership-revenue :revenue="$revenue" />
         <x-modern.ui.card id="wallet-entries" data-glass="dense" class="tw:mt-4">
             <x-modern.ui.section-heading title="آخرین گردش‌های کیف پول">
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme])">همه تراکنش‌ها</x-modern.ui.button>
