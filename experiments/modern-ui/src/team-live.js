@@ -1,5 +1,5 @@
 // One existing Pusher client per page. Events are invalidation hints, never data.
-export function mountTeamLive(root, { client = window.atoritRealtime?.get(), request = window.fetch.bind(window), delay = 400 } = {}) {
+export function mountTeamLive(root, { client = window.atoritRealtime?.get(), request = window.fetch.bind(window), delay = 400, patch = (container, fragment) => container.replaceChildren(fragment), blocked = () => false, sanitize } = {}) {
     const user = root.dataset.userId;
     if (!/^\d+$/.test(user ?? '')) return;
     const content = root.querySelector('[data-team-content]');
@@ -9,17 +9,19 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     const index = new URL(root.dataset.indexUrl, window.location.href);
     if (index.origin !== window.location.origin) return;
     const name = 'private-App.Models.User.' + user;
-    let channel, timer, busy = false, pending = false, stopped = false, online = false, controller;
+    let channel, timer, busy = false, pending = false, stopped = false, online = false, controller, revision = 0;
     const setStatus = text => { status.textContent = text; };
     const schedule = () => {
         if (stopped) return;
         pending = true;
-        if (busy || timer) return;
+        revision++;
+        if (busy || timer || blocked() || document.visibilityState === 'hidden') return;
         timer = setTimeout(refresh, delay);
     };
     async function refresh() {
         timer = null;
-        if (stopped || busy || !pending) return;
+        if (stopped || busy || !pending || blocked() || document.visibilityState === 'hidden') return;
+        const startedAt = revision;
         pending = false;
         busy = true;
         controller = new AbortController();
@@ -53,12 +55,14 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
             const html = await response.text();
             if (stopped) return;
             // Only the authenticated, same-origin Blade fragment; never execute response scripts.
+            if (startedAt !== revision || blocked()) { pending = true; return; }
             const template = document.createElement('template');
             template.innerHTML = html;
             template.content.querySelectorAll('script').forEach(node => node.remove());
+            const fragment = sanitize ? sanitize(html) : template.content;
             const focused = document.activeElement;
             const focusHref = focused instanceof HTMLAnchorElement && content.contains(focused) ? focused.href : null;
-            content.replaceChildren(template.content);
+            patch(content, fragment);
             if (focusHref) {
                 const equivalent = [...content.querySelectorAll('a[href]')].find(link => link.href === focusHref);
                 (equivalent ?? manual).focus({ preventScroll: true });
@@ -79,6 +83,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     const onState = state => { if (state.current !== 'connected') onDisconnected(); };
     const onManual = event => { event.preventDefault(); schedule(); };
     const onVisible = () => { if (document.visibilityState === 'visible') schedule(); };
+    const onIdle = () => { if (pending && !blocked()) schedule(); };
     const onPageShow = event => { if (event.persisted) window.location.reload(); };
     function destroy(event) {
         if (stopped) return;
@@ -92,6 +97,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
         if (channel) client.unsubscribe(name);
         manual.removeEventListener('click', onManual);
         document.removeEventListener('visibilitychange', onVisible);
+        document.removeEventListener('atorit:mutation:after', onIdle);
         window.removeEventListener('online', schedule);
         window.removeEventListener('pagehide', destroy);
         // Retain the restoration listener only for an actual pagehide.
@@ -99,6 +105,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     }
     manual.addEventListener('click', onManual);
     document.addEventListener('visibilitychange', onVisible);
+    document.addEventListener('atorit:mutation:after', onIdle);
     window.addEventListener('online', schedule);
     window.addEventListener('pagehide', destroy);
     window.addEventListener('pageshow', onPageShow);

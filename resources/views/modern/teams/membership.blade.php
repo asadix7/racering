@@ -1,5 +1,5 @@
 <x-modern.team-panel.layout :title="$team || $membershipSection === 'management' ? 'مدیریت عضویت تیم' : 'عضویت و دعوت‌نامه‌ها'">
-    <x-modern.layouts.page size="wide">
+    <x-modern.layouts.page size="wide" data-async-live-page>
         @php
             $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
         @endphp
@@ -41,9 +41,9 @@
                 </x-modern.ui.card>
             @endif
             <div class="tw:grid tw:gap-3 tw:sm:grid-cols-3 tw:mb-4">
-                <x-modern.ui.stat-card label="درخواست‌های من" :value="$outgoing->total()" icon="clock" />
-                <x-modern.ui.stat-card label="دعوت‌نامه‌ها" :value="$invitations->total()" icon="users" />
-                <x-modern.ui.stat-card label="پیشنهادهای ایجاد تیم" :value="$creationOffers->total()" icon="trophy" />
+                <x-modern.ui.stat-card data-async-key="outgoing-count" label="درخواست‌های من" :value="$outgoing->total()" icon="clock" />
+                <x-modern.ui.stat-card data-async-key="invitation-count" label="دعوت‌نامه‌ها" :value="$invitations->total()" icon="users" />
+                <x-modern.ui.stat-card data-async-key="offer-count" label="پیشنهادهای ایجاد تیم" :value="$creationOffers->total()" icon="trophy" />
             </div>
             <x-modern.navigation.tabs variant="pill" label="بخش‌های عضویت" class="tw:mb-4" :items="[['label'=>'یافتن تیم','href'=>'#join','icon'=>'search'],['label'=>'درخواست‌های من','href'=>'#my-requests','icon'=>'clock'],['label'=>'دعوت‌نامه‌ها','href'=>'#invitations','icon'=>'users'],['label'=>'پیشنهادهای ایجاد تیم','href'=>'#offers','icon'=>'trophy']]" />
             <div class="tw:grid tw:gap-3 tw:lg:grid-cols-2">

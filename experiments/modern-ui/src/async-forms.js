@@ -22,6 +22,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         toast.dataset.tone = tone;
         toast.textContent = message;
         toast.hidden = false;
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) toast.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
         timer = setTimeout(() => { toast.hidden = true; }, 6500);
     }
     function clearErrors(form) {
@@ -89,6 +90,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         clearErrors(form);
         pending = true;
         root.dataset.asyncMutationPending = 'true';
+        root.dispatchEvent(new CustomEvent('atorit:mutation:before',{bubbles:true}));
         form.setAttribute('aria-busy','true');
         const controls = Array.from(form.elements).filter(el=>!el.disabled && (el.type==='submit' || el.type==='button'));
         controls.forEach(el=>{el.disabled=true;});
@@ -130,6 +132,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         } finally {
             pending = false;
             delete root.dataset.asyncMutationPending;
+            root.dispatchEvent(new CustomEvent('atorit:mutation:after',{bubbles:true}));
             form.removeAttribute('aria-busy');
             if (form.dataset.asyncOutcomeUnknown !== 'true') controls.forEach(el=>{el.disabled=false;});
         }

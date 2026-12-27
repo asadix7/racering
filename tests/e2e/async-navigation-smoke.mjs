@@ -72,7 +72,7 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await page.route('**/wallet/save',async route=>{
         writes++;
         assert.equal(route.request().headers()['x-async-form'],'1');
-        assert.ok(route.request().postData().includes('name="accept"'));
+        if(writes<=2) assert.ok(route.request().postData().includes('name="accept"'));
         if(writes===1) return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({message:'Invalid username',errors:{username:['Invalid username']}})});
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({notice:'Saved',url:'/wallet/team123/details'})});
     });
@@ -82,6 +82,17 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await page.getByRole('button',{name:'Reject'}).click();
     await expect(page.locator('.ui-async-toast')).toHaveText('Saved');
     assert.equal(writes,2);
+    assert.deepEqual(errors,[]);
+    // Confirm unchanged keyed read-only islands survive a successful same-page mutation.
+    await page.evaluate(() => {
+        const section=document.querySelector('[data-async-fragment]');
+        section.insertAdjacentHTML('beforeend','<div data-async-key="same">Stable</div><form data-async-form method="POST" action="/wallet/save"><button>Save again</button></form>');
+        window.stableIsland=section.querySelector('[data-async-key="same"]');
+    });
+    await page.route('**/wallet/team123/details?*',route=>route.fulfill({status:200,headers:{'content-type':'text/html','x-async-fragment':'1'},body:'<section data-async-fragment data-title="Details" data-theme="dark" tabindex="-1"><h1>Details</h1><div data-async-key="same">Stable</div><div data-async-key="new">New</div></section>'}));
+    await page.getByRole('button',{name:'Save again'}).click();
+    await expect(page.getByText('New',{exact:true})).toBeVisible();
+    assert.equal(await page.evaluate(()=>document.querySelector('[data-async-key="same"]')===window.stableIsland),true);
     assert.deepEqual(errors,[]);
     await page.close();
 }

@@ -2,7 +2,7 @@
     <x-modern.ui.section-heading title="درخواست‌های من" description="وضعیت درخواست‌های عضویت ارسالی شما" />
     @forelse ($outgoing as $item)
         @php($status = in_array($item->status, ['pending', 'transfer_ready'], true) && \Illuminate\Support\Carbon::parse($item->expires_at)->lte(now()) ? 'expired' : $item->status)
-        <x-modern.ui.member-card :name="$item->name" class="tw:my-2">
+        <x-modern.ui.member-card :data-async-key="'outgoing-'.$item->id" :name="$item->name" class="tw:my-2">
             <x-modern.ui.date-time :value="$item->created_at" />
             <x-modern.ui.status :value="$status" :labels="['pending'=>'در انتظار بررسی','accepted'=>'پذیرفته شده','rejected'=>'رد شده','expired'=>'منقضی شده','transfer_ready'=>'آماده تغییر تیم','cancelled'=>'لغو شده']" :tones="['pending'=>'warning','accepted'=>'success','transfer_ready'=>'info']" />
             @if ($status === 'transfer_ready')

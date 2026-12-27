@@ -116,3 +116,7 @@ team-panel.layout از appearance=glass، تب segmented مشترک، برند �
 ### C.1.9b — ارسال فرم ناهمگام
 
 Opt-in با data-async-form و پاسخ JSON negotiated توسط X-Async-Form؛ Laravel validation 422 در همان فرم، حفظ FormData/submitter و CSRF، اعلان مشترک، بازخوانی GET مجاز پس از موفقیت. فرم مالی، OTP و نتیجه مسابقه native باقی است. خطای نامعلوم write هرگز خودکار retry نمی‌شود. به‌روزرسانی region (نه patch مستقل هر کارت)، بدون reload؛ CI و پذیرش باز.
+
+### C.1.9c — هماهنگی بلادرنگ و ظرافت تعاملات
+
+`fragment-patch` برای جزیره‌های read-only دارای data-async-key و هویت پایدار؛ فرم، مودال و Alpine state هرگز به عنوان جزیره حفظ نمی‌شوند. پاسخ تازه سرور منبع حقیقت است. `live-invalidation` تجمیع رویدادها، توقف هنگام فرم و مودال، صفحه عضویت و reconnect؛ داشبورد قرارداد X-Team-Fragment موجود را حفظ می‌کند. پاسخ قدیمی داشبورد پس از invalidation یا لغو دور انداخته می‌شود. حرکت کوتاه و reduced-motion، toast و حفظ اسکرول در بازخوانی هم‌زمینه. CI و پذیرش باز؛ به‌روزرسانی مستقیم مالی/OTP انجام نمی‌شود.

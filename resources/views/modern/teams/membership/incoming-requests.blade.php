@@ -1,6 +1,6 @@
 <x-modern.ui.card id="incoming-requests" data-glass="dense" class="tw:mb-4">
         <x-modern.ui.section-heading title="متقاضیان عضویت">
-            <x-modern.ui.badge>{{ $incomingCount }} در انتظار بررسی</x-modern.ui.badge>
+            <x-modern.ui.badge data-async-key="incoming-count">{{ $incomingCount }} در انتظار بررسی</x-modern.ui.badge>
         </x-modern.ui.section-heading>
         <form method="GET" action="{{ route('dashboard.teams.membership.index') }}" class="tw:my-3 tw:flex tw:flex-wrap tw:items-end tw:gap-2">
             <input type="hidden" name="section" value="management">
