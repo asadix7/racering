@@ -1,8 +1,7 @@
 // Progressive enhancement: preserve native form semantics and submitter name/value.
 export function mountUiInteractions(root = document) {
-    const countdowns = [...root.querySelectorAll('[data-ui-countdown]')];
     const tick = () => {
-        for (const node of countdowns) {
+        for (const node of root.querySelectorAll('[data-ui-countdown]')) {
             const time = node.querySelector('time');
             const deadline = Date.parse(node.dataset.uiCountdown);
             if (!time || !Number.isFinite(deadline)) continue;
@@ -11,7 +10,9 @@ export function mountUiInteractions(root = document) {
                 String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0');
         }
     };
-    if (countdowns.length) { tick(); setInterval(tick, 1000); }
+    tick();
+    setInterval(tick, 1000);
+    root.addEventListener('atorit:navigation:after', tick);
     root.addEventListener('submit', event => {
         const form = event.target;
         if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() !== 'post' || !form.closest('.modern-shell') || event.defaultPrevented) return;

@@ -65,7 +65,9 @@ class TeamOwnershipController extends Controller
         $verified = $actor->hasVerifiedPhone();
 
         return response()->view('modern.teams.ownership', compact('actor', 'team', 'members', 'pending', 'verified'))
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function issue(Request $request, TeamOwnershipTransfer $service): RedirectResponse

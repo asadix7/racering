@@ -58,7 +58,9 @@ final class TeamMatchController extends Controller
         $canAnswer = $proposal && $proposal->status === 'pending' && $sides->count() === 1
             && $sides->first()->id !== $proposal->proposer_participant_id && (int) $proposal->actor_id !== (int) $actor->id;
         return response()->view('modern.teams.match-operations', compact('kind', 'id', 'match', 'competition',
-            'sides', 'manager', 'proposal', 'payload', 'rosters', 'canAnswer'))->header('Cache-Control', 'private, no-store');
+            'sides', 'manager', 'proposal', 'payload', 'rosters', 'canAnswer'))->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function update(Request $request, string $kind, string $id)

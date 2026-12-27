@@ -49,7 +49,9 @@ class TeamContentController extends Controller
             ->orderByDesc('id')->paginate(20, ['id', 'body', 'created_at'], 'posts_page')->withQueryString();
 
         return response()->view('modern.teams.content-manage', compact('team', 'canPublish', 'canManage', 'canGrant', 'members', 'posts'))
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')
+            ->header('Vary', 'X-Async-Fragment')
+            ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
     public function publish(Request $request, TeamContent $service): RedirectResponse

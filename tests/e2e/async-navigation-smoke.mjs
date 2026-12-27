@@ -43,5 +43,25 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await expect(page.locator('[data-async-content]')).toBeEmpty();
     assert.ok(requests>=5);
     assert.deepEqual(errors,[]);
+    // A second host exercises persistent shell navigation and dynamic route allowlists.
+    await page.evaluate(() => {
+        history.replaceState(null,'','/wallet/overview?theme=light');
+        const host=document.createElement('div');
+        host.setAttribute('x-data','atoritAsyncNavigation');
+        host.dataset.asyncPaths=JSON.stringify(['/wallet/overview','/wallet/__segment__/details']);
+        host.setAttribute('data-async-persist-theme','');
+        host.innerHTML='<header data-async-primary-nav><a href="/wallet/overview">Home</a><a href="/wallet/team123/details">Details</a><a data-async-native data-async-theme-toggle href="?theme=dark">Theme</a></header><div data-async-loading hidden>Loading</div><div data-async-error hidden><span data-async-message></span><button data-async-retry>Retry</button><a data-async-native href="/">Open</a></div><div data-async-content><section data-async-fragment data-title="Overview" data-theme="light" tabindex="-1"><h1>Overview</h1></section></div>';
+        document.body.replaceChildren(host);
+    });
+    const beforeTheme = requests;
+    await page.locator('[data-async-theme-toggle]').click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme','dark');
+    assert.equal(requests,beforeTheme);
+    await page.getByRole('link',{name:'Details'}).click();
+    await expect(page.getByRole('heading',{name:'details'})).toBeVisible();
+    await expect(page).toHaveURL(/team123\/details\?theme=dark/);
+    await expect(page.locator('body')).toHaveAttribute('data-theme','dark');
+    assert.equal(await page.evaluate(()=>window.navigationSentinel),1);
+    assert.deepEqual(errors,[]);
     await page.close();
 }

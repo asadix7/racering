@@ -108,3 +108,7 @@ team-panel.layout از appearance=glass، تب segmented مشترک، برند �
 ### C.1.8d — محتوا و یکپارچگی مالی
 
 پوسته team-panel.layout برای صفحات مالی از طریق opt-in در async-page، با حفظ fragment contract و ناوبری پویا داخل کیف پول. مدیریت محتوا با compact hero، کارت، pill navigation، member-card و مودال حذف؛ عملیات مسابقه از match-card و ورودی‌های مشترک استفاده می‌کند. تم در لینک بازگشت مالی و سربرگ حفظ می‌شود. ناوبری بین پنل عملیاتی و مالی و POST بومی باقی است تا چرخه Pusher و مجوزها بدون ریسک تغییر کنند؛ حفظ تم پس از همه redirectها و ناوبری سراسری هنوز باز است. CI و پذیرش بصری باز.
+
+### C.1.9a — ناوبری پویا و تم
+
+`async-region` و `async-fragment` قرارداد مشترک برای shell ثابت و محتوای Blade. مسیرهای GET مجاز به شکل exact یا __segment__ در allowlist تعریف می‌شوند. هدر X-Async-Fragment پس از کنترل مجوز و private/no-store؛ قرارداد X-Team-Fragment حفظ شده است. تم محلی panel با localStorage، query و تغییر فوری؛ فرم POST بومی باقی است. رویدادهای navigation:before/after برای توقف/نصب مجدد team-live؛ countdown روی محتوای جدید کار می‌کند. تست feature و مرورگر اضافه شده، پذیرش باز. صفحات عمومی و legacy بدون تغییر.

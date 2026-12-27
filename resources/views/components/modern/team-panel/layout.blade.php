@@ -10,20 +10,35 @@
         'label'=>$item['label'],'icon'=>$item['icon'],'href'=>route($item['route'], ['theme'=>$theme]),
         'active'=>request()->routeIs(...$item['active']),
     ])->all();
+    $activePath = collect($items)->firstWhere('active', true)['href'] ?? '';
+    $paths = array_merge(array_column($items, 'href'), [
+        route('dashboard.teams.create'),
+        route('dashboard.teams.edit', ['publicId'=>'__segment__']),
+        route('dashboard.teams.captains.index'),
+        route('dashboard.teams.content.index'),
+        route('dashboard.teams.match-operations.show', ['kind'=>'__segment__','id'=>'__segment__']),
+        route('dashboard.teams.finance.wallet.dashboard', ['publicId'=>'__segment__']),
+        route('dashboard.teams.finance.wallet.transactions', ['publicId'=>'__segment__']),
+        route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>'__segment__']),
+    ]);
 @endphp
-<x-modern.layout :title="$title" :realtime="$realtime" :theme="$theme" appearance="glass">
-    <div class="ui-team-panel">
+@if (request()->header('X-Async-Fragment') === '1')
+    <x-modern.layouts.async-fragment :title="$title" :theme="$theme" :active-path="$activePath"><div id="team-panel-content" tabindex="-1">{{ $slot }}</div></x-modern.layouts.async-fragment>
+@else
+<x-modern.layout :title="$title" :realtime="true" :theme="$theme" appearance="glass">
+    <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths" :active-path="$activePath" persist-theme class="ui-team-panel">
+        <x-slot:header>
         <a class="ui-team-panel-skip" href="#team-panel-content">رفتن به محتوای پنل</a>
         <header class="ui-team-panel-header">
             <div class="ui-team-panel-brand">
                 <span class="ui-team-panel-mark"><x-modern.ui.icon name="users" /></span>
                 <div><strong>پنل تیم‌ها</strong><span class="ui-muted">آتوریت</span></div>
             </div>
-            <x-modern.navigation.tabs :items="$items" variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
-            <x-modern.ui.button variant="secondary" data-async-native :href="request()->fullUrlWithQuery(['theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
+            <x-modern.navigation.tabs :items="$items" :async="true" data-async-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
+            <x-modern.ui.button variant="secondary" data-async-native data-async-theme-toggle :href="request()->fullUrlWithQuery(['theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
         </header>
-        <div id="team-panel-content" tabindex="-1">
-            {{ $slot }}
-        </div>
-    </div>
+        </x-slot:header>
+        <div id="team-panel-content" tabindex="-1">{{ $slot }}</div>
+    </x-modern.layouts.async-region>
 </x-modern.layout>
+@endif
