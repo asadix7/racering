@@ -26,7 +26,7 @@
     <x-modern.layouts.async-fragment :title="$title" :theme="$theme" :active-path="$activePath"><div id="team-panel-content" tabindex="-1">{{ $slot }}</div></x-modern.layouts.async-fragment>
 @else
 <x-modern.layout :title="$title" :realtime="true" :theme="$theme" appearance="glass">
-    <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths" :active-path="$activePath" persist-theme class="ui-team-panel">
+    <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths" :active-path="$activePath" persist-theme :data-async-live-user="auth()->id()" class="ui-team-panel">
         <x-slot:header>
         <a class="ui-team-panel-skip" href="#team-panel-content">رفتن به محتوای پنل</a>
         <header class="ui-team-panel-header">

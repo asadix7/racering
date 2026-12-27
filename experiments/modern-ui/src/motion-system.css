@@ -45,3 +45,9 @@
     .modern-shell.modern-glass .ui-kit-dialog[open],.modern-shell.modern-glass .ui-kit-dialog[open]::backdrop,.modern-shell.modern-glass .ui-kit-disclosure[open] .ui-kit-disclosure-body,.modern-shell.modern-glass .ui-kit-skeleton > span:not(.ui-sr-only) { animation:none; }
     .modern-shell.modern-glass .ui-kit-dialog[open][data-presentation] { animation:none; }
 }
+
+/* Async mutation feedback: no motion for reduced-motion users. */
+.modern-shell.modern-glass [data-async-form][aria-busy="true"] { cursor:progress; }
+@media (prefers-reduced-motion:no-preference) {
+    .modern-shell.modern-glass [data-async-form] { transition:opacity var(--motion-fast) var(--motion-ease); }
+}

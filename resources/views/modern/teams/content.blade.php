@@ -1,7 +1,7 @@
 @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
 <div class="tw:grid tw:gap-3 tw:sm:grid-cols-2 tw:mb-4" aria-label="خلاصه تیم‌های من">
-    <x-modern.ui.stat-card label="تیم‌های تحت مالکیت" :value="$owned->total()" icon="crown" data-glass="medium" />
-    <x-modern.ui.stat-card label="عضویت در سایر تیم‌ها" :value="$joined->total()" icon="users" data-glass="medium" />
+    <x-modern.ui.stat-card data-async-key="owned-count" label="تیم‌های تحت مالکیت" :value="$owned->total()" icon="crown" data-glass="medium" />
+    <x-modern.ui.stat-card data-async-key="joined-count" label="عضویت در سایر تیم‌ها" :value="$joined->total()" icon="users" data-glass="medium" />
 </div>
 <x-modern.ui.card class="tw:mb-4" data-glass="dense">
     <x-modern.ui.section-heading title="دسترسی سریع" />
@@ -23,7 +23,7 @@
                 <x-modern.ui.badge>{{ $items->total() }}</x-modern.ui.badge>
             </x-modern.ui.section-heading>
             @forelse ($items as $item)
-                <a class="ui-choice-card ui-team-choice" @if ($team?->id === $item->id) aria-current="true" @endif
+                <a data-async-key="team-{{ $item->public_id }}" class="ui-choice-card ui-team-choice" @if ($team?->id === $item->id) aria-current="true" @endif
                    href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme]) }}">
                     <div class="ui-team-choice-identity">
                         @if ($item->avatar_path)
@@ -82,7 +82,7 @@
         <x-modern.ui.section-heading title="اعضای فعلی" />
         <div class="tw:grid tw:gap-2 tw:sm:grid-cols-2">
             @forelse ($members as $member)
-                <x-modern.ui.member-card :name="$member->username">
+                <x-modern.ui.member-card :data-async-key="'roster-'.$team->public_id.'-'.$member->user_id" :name="$member->username">
                     <x-modern.ui.badge>{{ (int) $member->user_id === (int) $team->owner_id ? 'مالک' : ($member->captain_priority ? 'کاپیتان '.$member->captain_priority : 'عضو') }}</x-modern.ui.badge>
                 </x-modern.ui.member-card>
             @empty

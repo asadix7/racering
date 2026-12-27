@@ -54,7 +54,7 @@
         </div>
         @endif
         <x-modern.ui.card id="published-posts" data-glass="dense">
-            <x-modern.ui.section-heading title="محتوای منتشرشده"><x-modern.ui.badge>{{ $posts->total() }}</x-modern.ui.badge></x-modern.ui.section-heading>
+            <x-modern.ui.section-heading title="محتوای منتشرشده"><x-modern.ui.badge data-async-key="post-count">{{ $posts->total() }}</x-modern.ui.badge></x-modern.ui.section-heading>
             @forelse ($posts as $post)
                 <x-modern.ui.card class="tw:my-3">
                     <p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>

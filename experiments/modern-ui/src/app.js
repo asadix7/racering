@@ -6,6 +6,8 @@ import { registerDataComponents } from './data-components.js';
 import { registerMotionSystem } from './motion-system.js';
 
 import { mountTeamLive } from './team-live.js';
+import { patchReadOnlyChildren } from './fragment-patch.js';
+import { sanitizeFragmentHtml } from './http.js';
 
 import { mountUiInteractions } from './ui-interactions.js';
 
@@ -32,8 +34,12 @@ const stopLive = () => { stopTeamLive?.(); stopTeamLive = undefined; };
 const startLive = () => {
     stopLive();
     const dashboard = document.querySelector('[data-team-live]');
-    if (dashboard) stopTeamLive = mountTeamLive(dashboard);
+    if (dashboard) stopTeamLive = mountTeamLive(dashboard, {
+        blocked:()=>Boolean(dashboard.closest('[data-async-mutation-pending="true"]')),
+        sanitize:html=>sanitizeFragmentHtml(html),
+        patch:(container,fragment)=>patchReadOnlyChildren(container,fragment,Alpine),
+    });
 };
-document.addEventListener('atorit:navigation:before', stopLive);
-document.addEventListener('atorit:navigation:after', startLive);
+document.addEventListener('atorit:navigation:before', event=>{if(!event.detail?.background) stopLive();});
+document.addEventListener('atorit:navigation:after', event=>{if(!event.detail?.background) startLive();});
 startLive();
