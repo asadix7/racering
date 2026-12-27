@@ -22,9 +22,13 @@ class ModernUiGalleryRenderTest extends TestCase
         $compact = Blade::render('<x-modern.ui.profile-hero variant="compact" title="Team_1" subtitle="کیف پول تیم" />');
         $this->assertStringContainsString('data-hero-variant="cover"', $cover);
         $this->assertStringContainsString('class="ui-kit-hero-cover"', $cover);
+        $this->assertStringContainsString('data-cover-ratio="wide"', $cover);
+        $profile = Blade::render('<x-modern.ui.profile-hero title="Team_1" cover-ratio="profile" :heading-level="1" />');
+        $this->assertStringContainsString('data-cover-ratio="profile"', $profile);
+        $this->assertStringContainsString('<h1 class="ui-profile-title"><bdi>Team_1</bdi></h1>', $profile);
         $this->assertStringContainsString('data-hero-variant="compact"', $compact);
         $this->assertStringNotContainsString('ui-kit-hero-cover', $compact);
-        $this->assertStringContainsString('<h2><bdi>Team_1</bdi></h2>', $compact);
+        $this->assertStringContainsString('<h2 class="ui-profile-title"><bdi>Team_1</bdi></h2>', $compact);
     }
 
     public function test_shared_gallery_renders_in_both_themes(): void

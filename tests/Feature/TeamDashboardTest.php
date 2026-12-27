@@ -686,7 +686,9 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.index'))->assertSee('href="'.route('teams.public.show', $active->username).'"', false);
         $this->get(route('teams.public.index', ['q' => 'Beta']))->assertOk()->assertDontSee('Public Alpha')->assertDontSee('Hidden Beta');
         $this->get(route('teams.public.show', $active->username))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone)
-            ->assertSee('modern-public"', false)->assertSee('ui-public-profile-heading', false)
+            ->assertSee('modern-public"', false)->assertSee('ui-public-profile-hero', false)
+            ->assertSee('ui-public-profile-overview', false)
+            ->assertSee('<h1 class="ui-profile-title"><bdi>Public Alpha</bdi></h1>', false)
             ->assertSee('id="posts"', false)->assertSee('id="members"', false)
             ->assertDontSee('class="ui-hero"', false);
         $this->get(route('teams.public.show', $hidden->username))->assertNotFound();
