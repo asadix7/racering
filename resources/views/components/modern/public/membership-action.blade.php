@@ -13,7 +13,7 @@
                 <x-modern.public.payment-confirmation :id="'paid-join-'.$team->public_id" :team-public-id="$team->public_id" :team-name="$team->name" :quote="$paymentQuote" :balance="$walletBalance" operation="join" />
             @else
                 <x-modern.feedback.alert tone="info">برای عضویت پولی در این تیم ابتدا باید وضعیت عضویت فعلی در همین بازی تعیین تکلیف شود. هیچ وجهی برداشت نشده است.</x-modern.feedback.alert>
-                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index')">مدیریت عضویت‌های من</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.transfer.index',['target'=>$team->public_id])">بررسی انتقال پولی</x-modern.ui.button>
             @endif
         @else
             <x-modern.public.join-confirmation :team="$team" :amount="$amount" :requires-transfer="$requiresTransfer" />
