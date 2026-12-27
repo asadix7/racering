@@ -986,6 +986,8 @@ class TeamDashboardTest extends TestCase
         $team->members()->attach([$owner->id, $member->id], ['game_id' => $team->game_id]);
         config(['teams.public_enabled' => true]);
         $payload = ['team' => $team->public_id];
+        $this->actingAs($owner)->get(route('dashboard.teams.content.index', ['team'=>$team->public_id,'theme'=>'dark']))->assertOk()
+            ->assertSee('data-theme="dark"', false)->assertSee('id="publish-post"', false)->assertSee('id="publish-permissions"', false);
         $this->actingAs($member)->postJson(route('dashboard.teams.content.publish'), $payload + ['body' => 'Denied'])->assertForbidden();
         $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 1])->assertRedirect();
         $this->actingAs($member)->post(route('dashboard.teams.content.publish'), $payload + ['body' => '<script>Team history</script>'])->assertRedirect();

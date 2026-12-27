@@ -19,11 +19,11 @@ class TeamWalletAsyncNavigationTest extends TestCase
         foreach (['dashboard','transactions','withdrawals'] as $name) {
             $url = route('dashboard.teams.finance.wallet.'.$name, ['publicId'=>$team->public_id,'theme'=>'dark']);
             $this->actingAs($team->owner)->get($url)->assertOk()
-                ->assertHeader('X-Async-Fragment','0')->assertSee('data-async-content',false)->assertSee('<!doctype html>',false);
+                ->assertHeader('X-Async-Fragment','0')->assertSee('data-async-content',false)->assertSee('<!doctype html>',false)->assertSee('ui-team-panel-header',false);
             $this->get($url,['X-Async-Fragment'=>'1'])->assertOk()
                 ->assertHeader('X-Async-Fragment','1')->assertHeader('Vary','X-Async-Fragment')
                 ->assertSee('data-async-fragment',false)->assertSee('data-theme="dark"',false)
-                ->assertDontSee('<!doctype html>',false)->assertDontSee('data-async-content',false);
+                ->assertDontSee('<!doctype html>',false)->assertDontSee('data-async-content',false)->assertDontSee('ui-team-panel-header',false);
             $outsider = User::factory()->state(['code_melli'=>'','cart_number'=>'','type'=>2])->create();
             $this->actingAs($outsider)->get($url,['X-Async-Fragment'=>'1'])->assertForbidden();
         }

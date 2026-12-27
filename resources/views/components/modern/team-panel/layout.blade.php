@@ -1,8 +1,8 @@
-@props(['title' => 'پنل تیم‌ها', 'realtime' => false])
+@props(['title' => 'پنل تیم‌ها', 'realtime' => false, 'theme' => null])
 @php
-    $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
+    $theme = ($theme ?? request()->query('theme')) === 'dark' ? 'dark' : 'light';
     $items = collect([
-        ['route'=>'dashboard.teams.index','label'=>'تیم‌های من','icon'=>'users','active'=>['dashboard.teams.index','dashboard.teams.create','dashboard.teams.edit','dashboard.teams.captains.index','dashboard.teams.content.index']],
+        ['route'=>'dashboard.teams.index','label'=>'تیم‌های من','icon'=>'users','active'=>['dashboard.teams.index','dashboard.teams.create','dashboard.teams.edit','dashboard.teams.captains.index','dashboard.teams.content.index','dashboard.teams.finance.wallet.*','dashboard.teams.match-operations.show']],
         ['route'=>'dashboard.teams.membership.index','label'=>'عضویت و دعوت‌ها','icon'=>'check','active'=>['dashboard.teams.membership.index']],
         ['route'=>'dashboard.teams.ownership.index','label'=>'انتقال مالکیت','icon'=>'crown','active'=>['dashboard.teams.ownership.index']],
         ['route'=>'dashboard.teams.transfer.index','label'=>'انتقال عضویت','icon'=>'arrow-left','active'=>['dashboard.teams.transfer.index']],
@@ -20,7 +20,7 @@
                 <div><strong>پنل تیم‌ها</strong><span class="ui-muted">آتوریت</span></div>
             </div>
             <x-modern.navigation.tabs :items="$items" variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
-            <x-modern.ui.button variant="secondary" :href="request()->fullUrlWithQuery(['theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" data-async-native :href="request()->fullUrlWithQuery(['theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
         </header>
         <div id="team-panel-content" tabindex="-1">
             {{ $slot }}

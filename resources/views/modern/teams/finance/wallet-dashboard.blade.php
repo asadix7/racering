@@ -1,16 +1,15 @@
-<x-modern.layouts.async-page title="کیف پول تیم" :theme="$theme" :paths="[
+<x-modern.layouts.async-page title="کیف پول تیم" :theme="$theme" :team-panel="true" :paths="[
     route('dashboard.teams.finance.wallet.dashboard',$team->public_id),
     route('dashboard.teams.finance.wallet.transactions',$team->public_id),
     route('dashboard.teams.finance.wallet.withdrawals',$team->public_id),
 ]">
         <x-modern.navigation.breadcrumb :items="[
             ['label'=>'داشبورد','href'=>route('dashboard')],
-            ['label'=>'تیم‌های من','href'=>route('dashboard.teams.index')],
+            ['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],
             ['label'=>'کیف پول تیم'],
         ]" />
         <x-modern.layouts.page-header title="مدیریت کیف پول">
-            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.dashboard', ['publicId'=>$team->public_id,'theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
-            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team'=>$team->public_id])">بازگشت به تیم</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team'=>$team->public_id,'theme'=>$theme])">بازگشت به تیم</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.ui.profile-hero variant="compact" :title="$team->name" subtitle="کیف پول اختصاصی تیم" :avatar="$team->avatar_path ? $team->avatar() : null">
             <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
