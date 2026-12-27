@@ -111,14 +111,14 @@ try {
             assert.ok(geometry.scroll <= geometry.width + 1, JSON.stringify({theme,width,geometry}));
             if (width === 320) assert.ok(geometry.table > geometry.tableBox);
             assert.ok(await page.locator('body').evaluate(el => el.classList.contains('modern-glass')));
-            assert.equal(geometry.surface, theme==='dark'?'rgba(31, 33, 39, 0.58)':'rgba(255, 255, 255, 0.56)');
+            assert.equal(geometry.surface, theme==='dark'?'rgba(24, 25, 28, 0.76)':'rgba(247, 248, 250, 0.8)');
             assert.equal(await page.locator('.ui-card').first().evaluate(el => getComputedStyle(el).borderRadius), '22px');
             assert.equal(await page.locator('.ui-button[data-variant="primary"]').first().evaluate(el => getComputedStyle(el).backgroundColor), theme==='dark'?'rgb(255, 102, 136)':'rgb(206, 0, 53)');
             const samples = page.locator('.gallery-glass-sample');
             assert.equal(await samples.count(),3);
             assert.equal(await samples.first().evaluate(el => getComputedStyle(el).backgroundColor),theme==='dark'?'rgba(255, 255, 255, 0.15)':'rgba(255, 255, 255, 0.3)');
             assert.equal(await samples.first().evaluate(el => getComputedStyle(el).opacity),'1');
-            assert.ok(await samples.first().evaluate(el => getComputedStyle(el).backdropFilter.includes('blur(36px)')));
+            assert.ok(await samples.first().evaluate(el => getComputedStyle(el).backdropFilter.includes('blur(24px)')));
             await page.emulateMedia({ reducedMotion: 'reduce' });
             assert.equal(await page.locator('.ui-button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
             assert.equal(await page.locator('.ui-kit-skeleton > span:not(.ui-sr-only)').first().evaluate(el => getComputedStyle(el).animationName),'none');
@@ -195,6 +195,14 @@ try {
                 assert.ok(await page.locator('#'+id+' canvas').evaluate(el => el.width > 0 && el.height > 0));
                 assert.equal(await page.locator('#'+id+' tbody tr').count(),3);
             }
+            const grouped = page.locator('#gallery-grouped-menu');
+            assert.equal(await grouped.locator('a[aria-current="page"]').count(),1);
+            const financeGroup = grouped.locator('details').filter({hasText:'مالی نمونه'});
+            assert.equal(await financeGroup.evaluate(el=>el.open),false);
+            await financeGroup.locator('summary').click();
+            assert.equal(await financeGroup.evaluate(el=>el.open),true);
+            await financeGroup.locator('summary').click();
+            assert.equal(await page.locator('#gallery-journal article').count(),1);
             await page.locator('#gallery-search').fill('wallet');
             assert.equal(await page.locator('[data-gallery-entry]:visible').count(),1);
             await page.locator('[data-gallery-entry]:visible').click();
