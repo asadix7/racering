@@ -100,3 +100,7 @@ team-panel.layout از appearance=glass، تب segmented مشترک، برند �
 ### C.1.8b — فرم‌ها و عضویت
 
 فرم ایجاد/ویرایش با دو بخش هویت و معرفی، file-upload و compact profile-hero. عضویت با segmented navigation، pill anchor navigation، stat-card، member-card، disclosure و native dialog تأیید. فرم‌های حساس به همان endpoint و روش POST ارسال می‌شوند؛ هیچ تغییر دامنه یا مجوز. برای حفظ دسترسی به خطاهای اعتبارسنجی، فرم ایجاد/ویرایش تک‌صفحه‌ای باقی مانده است. CI و پذیرش باز.
+
+### C.1.8c — نقش‌ها و انتقال
+
+استفاده از profile-hero compact، cards، disclosure، badges، steps، select، confirm-panel، dialog و OTP/countdown در مدیریت کاپیتان و انتقال‌ها. مجوز مالی جدا و بدون تغییر default، وضعیت مرحله براساس داده واقعی، ارسال فرم بومی و تأیید سمت سرور حفظ شده است. CI و پذیرش بصری باز.
