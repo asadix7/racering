@@ -63,5 +63,25 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await expect(page.locator('body')).toHaveAttribute('data-theme','dark');
     assert.equal(await page.evaluate(()=>window.navigationSentinel),1);
     assert.deepEqual(errors,[]);
+    await page.evaluate(() => {
+        document.querySelector('[data-async-content] section').insertAdjacentHTML('beforeend',
+            '<form data-async-form method="POST" action="/wallet/save"><input name="username" value="bad"><button name="accept" value="0">Reject</button></form>');
+        const meta=document.createElement('meta'); meta.name='csrf-token'; meta.content='fixture-token'; document.head.append(meta);
+    });
+    let writes=0;
+    await page.route('**/wallet/save',async route=>{
+        writes++;
+        assert.equal(route.request().headers()['x-async-form'],'1');
+        assert.ok(route.request().postData().includes('name="accept"'));
+        if(writes===1) return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({message:'Invalid username',errors:{username:['Invalid username']}})});
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({notice:'Saved',url:'/wallet/team123/details'})});
+    });
+    await page.getByRole('button',{name:'Reject'}).click();
+    await expect(page.locator('input[name="username"]')).toHaveAttribute('aria-invalid','true');
+    await page.locator('input[name="username"]').fill('valid');
+    await page.getByRole('button',{name:'Reject'}).click();
+    await expect(page.locator('.ui-async-toast')).toHaveText('Saved');
+    assert.equal(writes,2);
+    assert.deepEqual(errors,[]);
     await page.close();
 }

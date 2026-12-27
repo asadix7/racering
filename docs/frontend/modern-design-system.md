@@ -112,3 +112,7 @@ team-panel.layout از appearance=glass، تب segmented مشترک، برند �
 ### C.1.9a — ناوبری پویا و تم
 
 `async-region` و `async-fragment` قرارداد مشترک برای shell ثابت و محتوای Blade. مسیرهای GET مجاز به شکل exact یا __segment__ در allowlist تعریف می‌شوند. هدر X-Async-Fragment پس از کنترل مجوز و private/no-store؛ قرارداد X-Team-Fragment حفظ شده است. تم محلی panel با localStorage، query و تغییر فوری؛ فرم POST بومی باقی است. رویدادهای navigation:before/after برای توقف/نصب مجدد team-live؛ countdown روی محتوای جدید کار می‌کند. تست feature و مرورگر اضافه شده، پذیرش باز. صفحات عمومی و legacy بدون تغییر.
+
+### C.1.9b — ارسال فرم ناهمگام
+
+Opt-in با data-async-form و پاسخ JSON negotiated توسط X-Async-Form؛ Laravel validation 422 در همان فرم، حفظ FormData/submitter و CSRF، اعلان مشترک، بازخوانی GET مجاز پس از موفقیت. فرم مالی، OTP و نتیجه مسابقه native باقی است. خطای نامعلوم write هرگز خودکار retry نمی‌شود. به‌روزرسانی region (نه patch مستقل هر کارت)، بدون reload؛ CI و پذیرش باز.

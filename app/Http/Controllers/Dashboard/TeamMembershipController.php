@@ -14,6 +14,7 @@ use App\Services\Team\TeamMembershipService;
 use App\Services\Team\TeamMembershipConditions;
 use App\Services\Team\TeamService;
 use Illuminate\Http\RedirectResponse;
+use App\Support\AsyncFormResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -126,7 +127,7 @@ class TeamMembershipController extends Controller
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
-    public function invite(Request $request, TeamMembershipService $service): RedirectResponse
+    public function invite(Request $request, TeamMembershipService $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'username' => ['required', 'string', 'max:255']]);
@@ -141,11 +142,11 @@ class TeamMembershipController extends Controller
         }
         $service->invite($actor, $member, $team);
 
-        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id])
-            ->with('team_notice', 'دعوت ثبت شد و در بخش دعوت‌های دریافتی کاربر نمایش داده می‌شود.');
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id])
+            ->with('team_notice', 'دعوت ثبت شد و در بخش دعوت‌های دریافتی کاربر نمایش داده می‌شود.'));
     }
 
-    public function resolve(Request $request, TeamMembershipService $service): RedirectResponse
+    public function resolve(Request $request, TeamMembershipService $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['request_id' => ['required', 'integer', 'min:1'], 'accept' => ['required', 'boolean'], 'selected_team' => ['nullable', 'string', 'size:26'], 'management' => ['sometimes', 'boolean']]);
@@ -163,10 +164,10 @@ class TeamMembershipController extends Controller
         }
         $service->resolve($actor, (int) $data['request_id'], (bool) $data['accept']);
 
-        return redirect()->route('dashboard.teams.membership.index', $selectedTeam === null ? (($data['management'] ?? false) && $row->kind === 'request' ? ['section' => 'management'] : []) : ['team' => $selectedTeam]);
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', $selectedTeam === null ? (($data['management'] ?? false) && $row->kind === 'request' ? ['section' => 'management'] : []) : ['team' => $selectedTeam]));
     }
 
-    public function leave(Request $request, TeamMembershipDeparture $service): RedirectResponse
+    public function leave(Request $request, TeamMembershipDeparture $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['team' => ['required', 'string', 'size:26']]);
@@ -174,10 +175,10 @@ class TeamMembershipController extends Controller
         abort_unless($team->members()->where('users.id', $actor->id)->exists(), 404);
         $service->leave($actor, $team);
 
-        return redirect()->route('dashboard.teams.index');
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index'));
     }
 
-    public function kick(Request $request, TeamMembershipDeparture $service): RedirectResponse
+    public function kick(Request $request, TeamMembershipDeparture $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['team' => ['required', 'string', 'size:26'], 'member_id' => ['required', 'integer', 'min:1']]);
@@ -186,10 +187,10 @@ class TeamMembershipController extends Controller
         $member = $team->members()->where('users.id', $data['member_id'])->firstOrFail();
         $service->kick($actor, $member, $team);
 
-        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]));
     }
 
-    public function configure(Request $request, TeamMembershipService $service): RedirectResponse
+    public function configure(Request $request, TeamMembershipService $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate([
@@ -203,7 +204,7 @@ class TeamMembershipController extends Controller
         $conditions = array_filter($data['conditions'], fn ($value) => $value !== null && $value !== '');
         $service->configure($actor, $team, $data['mode'], $conditions);
 
-        return redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]);
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id]));
     }
 
     public function join(Request $request, TeamMembershipService $service): RedirectResponse|JsonResponse
@@ -225,7 +226,7 @@ class TeamMembershipController extends Controller
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
                 }
-                return redirect()->route('dashboard.teams.transfer.index', ['target' => $team->public_id]);
+                return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.transfer.index', ['target' => $team->public_id]));
             }
             $service->join($actor, $team);
         } else {
@@ -245,24 +246,24 @@ class TeamMembershipController extends Controller
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
         }
         if (($data['from_public'] ?? false) && config('teams.public_enabled')) {
-            return redirect()->route('teams.public.show', app(\App\Services\Team\TeamUsernameService::class)->ensure($team))
-                ->with('team_notice', $notice);
+            return AsyncFormResponse::success($request, redirect()->route('teams.public.show', app(\App\Services\Team\TeamUsernameService::class)->ensure($team))
+                ->with('team_notice', $notice));
         }
 
         if ($team->membership_mode === 'open') {
-            return redirect()->route('dashboard.teams.index', ['team' => $team->public_id])->with('team_notice', $notice);
+            return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', ['team' => $team->public_id])->with('team_notice', $notice));
         }
 
-        return redirect()->to(route('dashboard.teams.membership.index').'#my-requests')->with('team_notice', $notice);
+        return AsyncFormResponse::success($request, redirect()->to(route('dashboard.teams.membership.index').'#my-requests')->with('team_notice', $notice));
     }
 
-    public function resolveCreation(Request $request, TeamService $service): RedirectResponse
+    public function resolveCreation(Request $request, TeamService $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['offer_id' => ['required', 'integer', 'min:1'], 'accept' => ['required', 'boolean']]);
         abort_unless(DB::table('team_creation_offers')->where('id', $data['offer_id'])->where('member_id', $actor->id)->exists(), 404);
         $service->resolveCreation($actor, (int) $data['offer_id'], (bool) $data['accept']);
 
-        return redirect()->route('dashboard.teams.membership.index');
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index'));
     }
 }

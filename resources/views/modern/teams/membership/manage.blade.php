@@ -4,7 +4,7 @@
         <p class="ui-muted"><bdi dir="ltr">{{ $team->username }}</bdi></p>
         @can('update', $team)
             <x-modern.feedback.disclosure title="تنظیمات عضویت" :open="$errors->any()">
-            <form method="POST" action="{{ route('dashboard.teams.membership.configure') }}" class="tw:my-4 tw:grid tw:gap-3">
+            <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.configure') }}" class="tw:my-4 tw:grid tw:gap-3">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.select name="mode" label="شیوه عضویت">
@@ -74,7 +74,7 @@
         @if ($canManage)
             <x-modern.ui.button data-ui-kit-open="invite-member" aria-controls="invite-member" aria-haspopup="dialog" class="tw:my-3"><x-modern.ui.icon name="users" />دعوت عضو جدید</x-modern.ui.button>
             <x-modern.feedback.dialog id="invite-member" title="دعوت عضو جدید" size="sm">
-            <form method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
+            <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.input name="username" id="invite-username" label="نام کاربری عضو پیشنهادی" required maxlength="255" dir="ltr" hint="نام کاربری دقیق گیرنده را وارد کنید. دعوت در پنل او نمایش داده می‌شود." />
@@ -88,7 +88,7 @@
                         <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-member-'.$member->id" :aria-controls="'remove-member-'.$member->id" aria-haspopup="dialog">حذف عضو</x-modern.ui.button>
                         <x-modern.feedback.dialog :id="'remove-member-'.$member->id" title="حذف عضو" size="sm">
                         <x-modern.feedback.confirm-panel :title="$member->username" description="این عملیات عضویت فرد در تیم را پایان می‌دهد." />
-                        <form method="POST" action="{{ route('dashboard.teams.membership.kick') }}" class="tw:grid tw:gap-3">
+                        <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.kick') }}" class="tw:grid tw:gap-3">
                             @csrf
                             <input type="hidden" name="team" value="{{ $team->public_id }}">
                             <input type="hidden" name="member_id" value="{{ $member->id }}">
@@ -105,7 +105,7 @@
             <x-modern.ui.button variant="danger" data-ui-kit-open="leave-team" aria-controls="leave-team" aria-haspopup="dialog" class="tw:mt-4">خروج از تیم</x-modern.ui.button>
             <x-modern.feedback.dialog id="leave-team" title="تأیید خروج از تیم" size="sm">
             <x-modern.feedback.confirm-panel :title="$team->name" description="با خروج، عضویت شما در این تیم پایان می‌یابد." />
-            <form method="POST" action="{{ route('dashboard.teams.membership.leave') }}" class="tw:mt-4 tw:grid tw:gap-2">
+            <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.leave') }}" class="tw:mt-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.checkbox label="خروج از عضویت را تأیید می‌کنم." required />

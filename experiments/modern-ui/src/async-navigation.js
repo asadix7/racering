@@ -1,3 +1,4 @@
+import { mountAsyncForms } from './async-forms.js';
 import { createHttpClient, createRequestTracker, HttpError, isAbortError, HTTP_MESSAGES } from './http.js';
 
 const THEME_KEY = 'atorit_team_panel_theme';
@@ -13,7 +14,7 @@ export function registerAsyncNavigation(Alpine) {
     Alpine.data('atoritAsyncNavigation', () => {
         const tracker = createRequestTracker();
         let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
-        let serial = 0, destroyed = false, pop, click, submit, retryClick;
+        let serial = 0, destroyed = false, pop, click, submit, retryClick, forms;
         const eligible = target => target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
         const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
         const withTheme = target => {
@@ -52,7 +53,7 @@ export function registerAsyncNavigation(Alpine) {
             native.href = target.href;
             errorBox.hidden = false;
         };
-        async function navigate(target, { push = true } = {}) {
+        async function navigate(target, { push = true, preserveScroll = false } = {}) {
             target = withTheme(target);
             const id = ++serial;
             errorBox.hidden = true;
@@ -83,9 +84,10 @@ export function registerAsyncNavigation(Alpine) {
                 document.title = next.dataset.title;
                 syncHeader(next);
                 syncTheme();
-                next.focus({preventScroll:true});
+                if (!preserveScroll) next.focus({preventScroll:true});
                 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && next.animate) next.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
                 notify('after');
+                return true;
             } catch (error) {
                 if (destroyed || id !== serial || isAbortError(error)) return;
                 if (error instanceof HttpError && (error.isAuthError || [403,404].includes(error.status))) {
@@ -143,6 +145,7 @@ export function registerAsyncNavigation(Alpine) {
                     if (!persistTheme && !content.contains(link)) return;
                     const target = new URL(link.href,location.href);
                     if (!eligible(target)) return;
+                    if (root.dataset.asyncMutationPending === 'true') { event.preventDefault(); return; }
                     withTheme(target);
                     event.preventDefault();
                     if (target.href === current && !tracker.isActive('navigation') && content.firstElementChild) return;
@@ -153,26 +156,33 @@ export function registerAsyncNavigation(Alpine) {
                     if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !content.contains(form) || form.method.toLowerCase() !== 'get' || (form.target && form.target !== '_self')) return;
                     const target = new URL(form.action,location.href);
                     if (!eligible(target)) return;
+                    if (root.dataset.asyncMutationPending === 'true') { event.preventDefault(); return; }
                     const data = new FormData(form, event.submitter || undefined);
                     target.search = new URLSearchParams(data).toString();
                     event.preventDefault();
                     navigate(target);
                 };
                 pop = () => {
+                    if (root.dataset.asyncMutationPending === 'true') {
+                        history.pushState(history.state,'',current);
+                        return;
+                    }
                     const target = new URL(location.href);
                     if (eligible(target)) navigate(target,{push:false});
                     else if (target.pathname !== new URL(current).pathname || target.search !== new URL(current).search) location.reload();
                     else if (tracker.isActive('navigation')) { ++serial; tracker.abort('navigation'); loading.hidden = true; content.removeAttribute('aria-busy'); notify('after'); }
                 };
-                retryClick = () => { if (failed) navigate(failed); };
+                retryClick = () => { if (failed && root.dataset.asyncMutationPending !== 'true') navigate(failed); };
                 root.addEventListener('click',click);
                 root.addEventListener('submit',submit);
                 retry.addEventListener('click',retryClick);
                 window.addEventListener('popstate',pop);
+                forms = mountAsyncForms(root, {client, eligible, busy:()=>tracker.isActive('navigation'), refresh:target=>navigate(target,{preserveScroll:target.pathname===new URL(current).pathname}), clearPrivate:()=>{ notify('before'); for(const dialog of content.querySelectorAll('dialog[open]')) dialog.close(); Alpine.mutateDom(()=>{for(const child of content.children) Alpine.destroyTree(child); content.replaceChildren();}); }});
             },
             destroy() {
                 destroyed = true;
                 tracker.abortAll();
+                forms?.destroy();
                 if (click) root.removeEventListener('click',click);
                 if (submit) root.removeEventListener('submit',submit);
                 if (retryClick) retry.removeEventListener('click',retryClick);

@@ -23,7 +23,7 @@
         @if ($canPublish)
             <x-modern.ui.card id="publish-post" data-glass="dense">
             <x-modern.ui.section-heading title="انتشار محتوای جدید" />
-            <form method="POST" action="{{ route('dashboard.teams.content.publish') }}" class="tw:grid tw:gap-3">
+            <form data-async-form method="POST" action="{{ route('dashboard.teams.content.publish') }}" class="tw:grid tw:gap-3">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.textarea name="body" label="متن قابل نمایش عمومی" :value="old('body')" :error="$errors->first('body')" required maxlength="5000" rows="5" dir="auto" hint="این متن در صفحه عمومی تیم قابل مشاهده خواهد بود." />
@@ -36,7 +36,7 @@
             <x-modern.ui.card id="publish-permissions" data-glass="dense">
                 <x-modern.ui.section-heading title="مجوز انتشار اعضای عادی" />
                 @foreach ($members as $member)
-                    <form method="POST" action="{{ route('dashboard.teams.content.grant') }}" class="tw:my-2">
+                    <form data-async-form method="POST" action="{{ route('dashboard.teams.content.grant') }}" class="tw:my-2">
                         @csrf
                         <input type="hidden" name="team" value="{{ $team->public_id }}">
                         <input type="hidden" name="member_id" value="{{ $member->user_id }}">
@@ -63,7 +63,7 @@
                         <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-post-'.$post->id" :aria-controls="'remove-post-'.$post->id" aria-haspopup="dialog">حذف محتوا</x-modern.ui.button>
                         <x-modern.feedback.dialog :id="'remove-post-'.$post->id" title="تأیید حذف محتوا" size="sm">
                         <x-modern.feedback.confirm-panel title="حذف از صفحه عمومی" description="این مطلب دیگر در صفحه عمومی تیم نمایش داده نمی‌شود." />
-                        <form method="POST" action="{{ route('dashboard.teams.content.remove') }}" class="tw:mt-2">
+                        <form data-async-form method="POST" action="{{ route('dashboard.teams.content.remove') }}" class="tw:mt-2">
                             @csrf
                             <input type="hidden" name="team" value="{{ $team->public_id }}">
                             <input type="hidden" name="post_id" value="{{ $post->id }}">

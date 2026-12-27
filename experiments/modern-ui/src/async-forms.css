@@ -1,0 +1,8 @@
+.modern-shell [data-async-form][aria-busy="true"] { opacity:.78; }
+.modern-shell .ui-async-form-summary { margin-block:.75rem; }
+.modern-shell .ui-async-form-summary ul { padding-inline-start:1.25rem; margin-block:.5rem 0; }
+.modern-shell .ui-async-toast { position:fixed; z-index:90; inset-inline-end:1rem; inset-block-end:1rem; max-width:min(28rem,calc(100vw - 2rem)); padding:1rem 1.25rem; border:1px solid var(--ui-border); border-radius:14px; color:var(--ui-text); background:var(--ui-surface); box-shadow:0 10px 32px rgb(0 0 0 / .18); }
+.modern-shell .ui-async-toast[data-tone="success"] { border-inline-start:4px solid var(--ui-success); }
+.modern-shell .ui-async-toast[data-tone="error"] { border-inline-start:4px solid var(--ui-danger); }
+.modern-shell .ui-async-toast[data-tone="warning"] { border-inline-start:4px solid var(--ui-warning); }
+.modern-shell .ui-async-toast[hidden] { display:none; }

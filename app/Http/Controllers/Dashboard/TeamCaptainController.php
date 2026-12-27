@@ -8,6 +8,8 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamCaptainService;
 use Illuminate\Http\RedirectResponse;
+use App\Support\AsyncFormResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +57,7 @@ class TeamCaptainController extends Controller
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 
-    public function update(Request $request, TeamCaptainService $service): RedirectResponse
+    public function update(Request $request, TeamCaptainService $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate([
@@ -81,7 +83,7 @@ class TeamCaptainController extends Controller
         }
         $service->replace($actor, $team, $assignments, (int) $data['revision']);
 
-        return redirect()->route('dashboard.teams.captains.index', ['team' => $team->public_id])
-            ->with('team_notice', 'ترکیب کاپیتان‌ها ذخیره شد.');
+        return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.captains.index', ['team' => $team->public_id])
+            ->with('team_notice', 'ترکیب کاپیتان‌ها ذخیره شد.'));
     }
 }

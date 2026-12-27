@@ -14,7 +14,7 @@
         </x-modern.ui.profile-hero>
         <x-modern.feedback.notice tone="info">حداکثر سه کاپیتان با اولویت مشخص؛ هر عضو فقط یک جایگاه دارد. خالی کردن جایگاه، نقش و اختیارات آن را لغو می‌کند. انتقال مالکیت قابل تفویض نیست. مجوزهای ثبت‌نام، مدیریت نتایج، پرداخت ورودی و برداشت مستقل هستند.</x-modern.feedback.notice>
         <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.captains.index', ['team' => $team->public_id,'theme'=>$theme])">بازخوانی ترکیب فعلی</x-modern.ui.button>
-        <form id="captains-form" method="POST" action="{{ route('dashboard.teams.captains.update') }}" class="tw:grid tw:gap-4">
+        <form id="captains-form" data-async-form method="POST" action="{{ route('dashboard.teams.captains.update') }}" class="tw:grid tw:gap-4">
             @csrf
             <input type="hidden" name="team" value="{{ $team->public_id }}">
             <input type="hidden" name="revision" value="{{ is_scalar(old('revision', $revision)) ? old('revision', $revision) : '' }}">
