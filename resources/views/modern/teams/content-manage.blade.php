@@ -1,41 +1,68 @@
 <x-modern.team-panel.layout title="مدیریت محتوای تیم">
-    <x-modern.layouts.page size="default">
-        <x-modern.layouts.page-header :title="'محتوای '.$team->name" description="انتشار عمومی و مدیریت مجوز اعضا">
-            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team' => $team->public_id])">بازگشت به تیم</x-modern.ui.button>
+    <x-modern.layouts.page size="wide">
+        @php
+            $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
+        @endphp
+        <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>$theme])],['label'=>'محتوای تیم']]" />
+        <x-modern.layouts.page-header title="مدیریت محتوای تیم" description="انتشار عمومی و مدیریت مجوز اعضا">
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team' => $team->public_id,'theme'=>$theme])">بازگشت به تیم</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
         <x-modern.feedback.form-notices :messages="$errors->all()" />
+        <x-modern.ui.profile-hero variant="compact" :title="$team->name" subtitle="انتشار و مدیریت محتوای عمومی" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null" class="tw:mb-4" />
+        @php
+            $tabs = [['label'=>'محتوای منتشرشده','href'=>'#published-posts','icon'=>'check','count'=>$posts->total()]];
+            if ($canPublish) $tabs[] = ['label'=>'انتشار محتوا','href'=>'#publish-post','icon'=>'arrow-left'];
+            if ($canGrant) $tabs[] = ['label'=>'مجوز اعضا','href'=>'#publish-permissions','icon'=>'shield'];
+        @endphp
+        <x-modern.navigation.tabs :items="$tabs" variant="pill" label="بخش‌های مدیریت محتوا" class="tw:mb-4" />
+        <div class="tw:grid tw:gap-4 {{ $canPublish || $canGrant ? 'tw:lg:grid-cols-2' : '' }}">
+        @if ($canPublish || $canGrant)
+        <div class="tw:grid tw:gap-4 tw:content-start">
+        @endif
         @if ($canPublish)
-            <form method="POST" action="{{ route('dashboard.teams.content.publish') }}" class="tw:my-4 tw:grid tw:gap-3 tw:rounded-xl tw:bg-white tw:p-4">
+            <x-modern.ui.card id="publish-post" data-glass="dense">
+            <x-modern.ui.section-heading title="انتشار محتوای جدید" />
+            <form method="POST" action="{{ route('dashboard.teams.content.publish') }}" class="tw:grid tw:gap-3">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.textarea name="body" label="متن قابل نمایش عمومی" :value="old('body')" :error="$errors->first('body')" required maxlength="5000" rows="5" dir="auto" hint="این متن در صفحه عمومی تیم قابل مشاهده خواهد بود." />
+                <x-modern.feedback.notice tone="info">متن منتشرشده در صفحه عمومی تیم نمایش داده می‌شود.</x-modern.feedback.notice>
                 <x-modern.ui.button type="submit" variant="primary">انتشار</x-modern.ui.button>
             </form>
+            </x-modern.ui.card>
         @endif
         @if ($canGrant)
-            <x-modern.ui.card class="tw:my-4">
-                <h2 class="tw:font-bold">مجوز انتشار اعضای عادی</h2>
+            <x-modern.ui.card id="publish-permissions" data-glass="dense">
+                <x-modern.ui.section-heading title="مجوز انتشار اعضای عادی" />
                 @foreach ($members as $member)
-                    <form method="POST" action="{{ route('dashboard.teams.content.grant') }}" class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-t tw:py-2">
+                    <form method="POST" action="{{ route('dashboard.teams.content.grant') }}" class="tw:my-2">
                         @csrf
                         <input type="hidden" name="team" value="{{ $team->public_id }}">
                         <input type="hidden" name="member_id" value="{{ $member->user_id }}">
                         <input type="hidden" name="allow" value="{{ $member->may_publish ? 0 : 1 }}">
-                        <div class="tw:min-w-0"><bdi class="tw:break-all">{{ $member->username }}</bdi> <x-modern.ui.badge :tone="$member->may_publish ? 'success' : 'neutral'">{{ $member->may_publish ? 'مجاز' : 'بدون مجوز' }}</x-modern.ui.badge></div>
-                        <x-modern.ui.button type="submit" variant="secondary">{{ $member->may_publish ? 'لغو مجوز' : 'اعطای مجوز' }}</x-modern.ui.button>
+                        <x-modern.ui.member-card :name="$member->username">
+                            <x-modern.ui.badge :tone="$member->may_publish ? 'success' : 'neutral'">{{ $member->may_publish ? 'مجاز' : 'بدون مجوز' }}</x-modern.ui.badge>
+                            <x-modern.ui.button type="submit" variant="secondary">{{ $member->may_publish ? 'لغو مجوز' : 'اعطای مجوز' }}</x-modern.ui.button>
+                        </x-modern.ui.member-card>
                     </form>
                 @endforeach
                 {{ $members->links('modern.teams.pagination') }}
             </x-modern.ui.card>
         @endif
-        <x-modern.ui.card>
-            <h2 class="tw:font-bold">محتوای منتشرشده</h2>
+        @if ($canPublish || $canGrant)
+        </div>
+        @endif
+        <x-modern.ui.card id="published-posts" data-glass="dense">
+            <x-modern.ui.section-heading title="محتوای منتشرشده"><x-modern.ui.badge>{{ $posts->total() }}</x-modern.ui.badge></x-modern.ui.section-heading>
             @forelse ($posts as $post)
-                <article class="tw:border-t tw:py-3">
+                <x-modern.ui.card class="tw:my-3">
                     <p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
-                    <time class="ui-muted" dir="ltr">{{ $post->created_at }}</time>
+                    <x-modern.ui.date-time :value="$post->created_at" />
                     @if ($canManage)
+                        <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-post-'.$post->id" :aria-controls="'remove-post-'.$post->id" aria-haspopup="dialog">حذف محتوا</x-modern.ui.button>
+                        <x-modern.feedback.dialog :id="'remove-post-'.$post->id" title="تأیید حذف محتوا" size="sm">
+                        <x-modern.feedback.confirm-panel title="حذف از صفحه عمومی" description="این مطلب دیگر در صفحه عمومی تیم نمایش داده نمی‌شود." />
                         <form method="POST" action="{{ route('dashboard.teams.content.remove') }}" class="tw:mt-2">
                             @csrf
                             <input type="hidden" name="team" value="{{ $team->public_id }}">
@@ -43,12 +70,14 @@
                             <x-modern.forms.checkbox name="acknowledge" label="حذف از صفحه عمومی را تأیید می‌کنم." required />
                             <x-modern.ui.button type="submit" variant="danger">حذف</x-modern.ui.button>
                         </form>
+                        </x-modern.feedback.dialog>
                     @endif
-                </article>
+                </x-modern.ui.card>
             @empty
                 <x-modern.feedback.empty-state title="محتوایی وجود ندارد." />
             @endforelse
             {{ $posts->links('modern.teams.pagination') }}
         </x-modern.ui.card>
+        </div>
     </x-modern.layouts.page>
 </x-modern.team-panel.layout>

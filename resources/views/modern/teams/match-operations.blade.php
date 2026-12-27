@@ -1,10 +1,10 @@
 <x-modern.team-panel.layout title="عملیات بازی تیمی">
-    <x-modern.layouts.page size="default">
+    <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header :title="$competition->title" description="ثبت نتیجه و ترکیب حاضر در بازی — محیط آزمایشی" />
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
         <x-modern.feedback.form-notices :messages="$errors->all()" />
-        <section class="ui-card tw:grid tw:gap-3">
-            <h2 class="tw:font-bold">{{ $match->host->displayName() }} — {{ $match->guest->displayName() }}</h2>
+        <x-modern.ui.card data-glass="dense" class="tw:grid tw:gap-3">
+            <x-modern.ui.match-card :host="$match->host->displayName()" :guest="$match->guest->displayName()" :host-score="$match->end_at ? $match->host_score : null" :guest-score="$match->end_at ? $match->guest_score : null" label="بازی تیمی" />
             @if($match->end_at)
                 <p>نتیجه نهایی: {{ $match->host_score }} — {{ $match->guest_score }}</p>
             @endif
@@ -16,13 +16,13 @@
                 @endforeach
                 @if($proposal->reason)<p>دلیل اعتراض: {{ $proposal->reason }}</p>@endif
             @endif
-        </section>
+        </x-modern.ui.card>
         @if(!$match->end_at && $canAnswer)
             <form method="POST" action="{{ route('dashboard.teams.match-operations.update', compact('kind', 'id')) }}" class="ui-card tw:grid tw:gap-3">
                 @csrf
                 <input type="hidden" name="proposal_id" value="{{ $proposal->id }}">
                 <x-modern.ui.button type="submit" name="operation" value="accept" variant="primary">تایید نتیجه</x-modern.ui.button>
-                <label>دلیل اعتراض<textarea name="reason" maxlength="2000" class="ui-control">{{ old('reason') }}</textarea></label>
+                <x-modern.forms.textarea name="reason" label="دلیل اعتراض" maxlength="2000" :value="old('reason')" :error="$errors->first('reason')" />
                 <x-modern.ui.button type="submit" name="operation" value="reject" variant="secondary">اعتراض به نتیجه</x-modern.ui.button>
             </form>
         @endif
@@ -33,10 +33,10 @@
                     @php $prefix = $index === 0 ? 'host' : 'guest'; @endphp
                     <fieldset class="tw:grid tw:gap-2">
                         <legend class="tw:font-bold">{{ $side->displayName() }}</legend>
-                        <label>امتیاز<input class="ui-control" type="number" name="{{ $prefix }}_score" required min="0" max="255" value="{{ old($prefix.'_score', $payload[$prefix.'_score'] ?? '') }}"></label>
+                        <x-modern.forms.input :name="$prefix.'_score'" label="امتیاز" type="number" required min="0" max="255" :value="old($prefix.'_score', $payload[$prefix.'_score'] ?? '')" />
                         <p>بازیکنان حاضر ({{ $competition->team_starter_count }} نفر)</p>
                         @foreach($rosters[$side->id] as $player)
-                            <label><input type="checkbox" name="{{ $prefix }}_players[]" value="{{ $player->id }}" @checked(in_array($player->id, (array) old($prefix.'_players', $payload[$prefix.'_players'] ?? [])))> {{ $player->username }}</label>
+                            <x-modern.forms.checkbox :name="$prefix.'_players[]'" :value="$player->id" :label="$player->username" :checked="in_array($player->id, (array) old($prefix.'_players', $payload[$prefix.'_players'] ?? []))" />
                         @endforeach
                     </fieldset>
                 @endforeach

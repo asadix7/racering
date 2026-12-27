@@ -1,4 +1,4 @@
-<x-modern.layouts.async-page title="برداشت وجه تیم" :theme="$theme" :paths="[
+<x-modern.layouts.async-page title="برداشت وجه تیم" :theme="$theme" :team-panel="true" :paths="[
     route('dashboard.teams.finance.wallet.dashboard',$team->public_id),
     route('dashboard.teams.finance.wallet.transactions',$team->public_id),
     route('dashboard.teams.finance.wallet.withdrawals',$team->public_id),
@@ -8,10 +8,9 @@
             $labels = ['pending'=>'در انتظار بررسی','approved'=>'تأیید شده؛ در انتظار تسویه','rejected'=>'رد شده','settled'=>'تسویه شده'];
             $tones = ['pending'=>'warning','approved'=>'warning','rejected'=>'error','settled'=>'success'];
         @endphp
-        <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index')],['label'=>'کیف پول','href'=>$walletUrl],['label'=>'برداشت وجه']]" />
+        <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>'کیف پول','href'=>$walletUrl],['label'=>'برداشت وجه']]" />
         <x-modern.layouts.page-header title="برداشت وجه" :description="$team->name">
             <x-modern.ui.button variant="secondary" :href="$walletUrl">بازگشت به کیف پول</x-modern.ui.button>
-            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.withdrawals',['publicId'=>$team->public_id,'theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.navigation.tabs :async="true" variant="segmented" label="بخش‌های کیف پول" :items="[
             ['label'=>'نمای کلی','href'=>$walletUrl,'icon'=>'wallet'],

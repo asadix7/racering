@@ -104,3 +104,7 @@ team-panel.layout از appearance=glass، تب segmented مشترک، برند �
 ### C.1.8c — نقش‌ها و انتقال
 
 استفاده از profile-hero compact، cards، disclosure، badges، steps، select، confirm-panel، dialog و OTP/countdown در مدیریت کاپیتان و انتقال‌ها. مجوز مالی جدا و بدون تغییر default، وضعیت مرحله براساس داده واقعی، ارسال فرم بومی و تأیید سمت سرور حفظ شده است. CI و پذیرش بصری باز.
+
+### C.1.8d — محتوا و یکپارچگی مالی
+
+پوسته team-panel.layout برای صفحات مالی از طریق opt-in در async-page، با حفظ fragment contract و ناوبری پویا داخل کیف پول. مدیریت محتوا با compact hero، کارت، pill navigation، member-card و مودال حذف؛ عملیات مسابقه از match-card و ورودی‌های مشترک استفاده می‌کند. تم در لینک بازگشت مالی و سربرگ حفظ می‌شود. ناوبری بین پنل عملیاتی و مالی و POST بومی باقی است تا چرخه Pusher و مجوزها بدون ریسک تغییر کنند؛ حفظ تم پس از همه redirectها و ناوبری سراسری هنوز باز است. CI و پذیرش بصری باز.
