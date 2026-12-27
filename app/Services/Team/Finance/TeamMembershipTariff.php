@@ -29,6 +29,27 @@ final class TeamMembershipTariff
         return $this->current($team);
     }
 
+    /** Public directory projection: one bounded query for the current page; no audit payload leaves this service. */
+    public function publicAmounts(iterable $teams): array
+    {
+        $scopes = [];
+        $amounts = [];
+        foreach ($teams as $team) {
+            $this->assertInternal($team);
+            $scopes[$this->scope($team)] = $team->getKey();
+            $amounts[$team->getKey()] = 0;
+        }
+        if ($scopes === []) {
+            return [];
+        }
+        $latest = DB::table('team_setting_revisions')->whereIn('scope', array_keys($scopes))
+            ->groupBy('scope')->selectRaw('MAX(id) as id');
+        foreach (DB::table('team_setting_revisions')->whereIn('id', $latest)->get(['scope','new_values']) as $row) {
+            $amounts[$scopes[$row->scope]] = $this->decodeAmount($row->new_values);
+        }
+        return $amounts;
+    }
+
     /** Current read for callers already holding settings, game and team locks. */
     public function lockedQuote(Team $team): array
     {
@@ -91,6 +112,7 @@ final class TeamMembershipTariff
             ]);
 
             app(TeamMembershipNotifications::class)->tariffChanged($team, $amount);
+            app(\App\Services\Team\TeamRealtime::class)->publicChanged($team);
 
             return ['revision_id' => (int) $id, 'amount' => $amount];
         }, 3);
@@ -107,13 +129,18 @@ final class TeamMembershipTariff
         if (!$revision) {
             return ['revision_id' => 0, 'amount' => 0];
         }
-        $values = json_decode($revision->new_values, true, 512, JSON_THROW_ON_ERROR);
+        return ['revision_id' => (int) $revision->id, 'amount' => $this->decodeAmount($revision->new_values)];
+    }
+
+    private function decodeAmount(string $json): int
+    {
+        $values = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
         $amount = $values['annual_fee'] ?? null;
         if (!is_int($amount) || $amount < 0 || $amount > TeamWalletLedger::MAX_AMOUNT) {
             throw new UnexpectedValueException('Invalid stored membership tariff.');
         }
 
-        return ['revision_id' => (int) $revision->id, 'amount' => $amount];
+        return $amount;
     }
 
     private function scope(Team $team): string
