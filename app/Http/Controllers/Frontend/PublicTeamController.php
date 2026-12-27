@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Team\TeamUsernameService;
 use App\Services\Team\Finance\TeamMembershipTariff;
 use App\Services\Team\PublicMembershipTerms;
+use App\Services\Team\TeamFollowService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class PublicTeamController extends Controller
         return $response;
     }
 
-    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array} */
+    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array, followStates: array, canFollow: bool, followGuest: bool} */
     private function directoryData(Request $request, TeamUsernameService $usernames): array
     {
         $query = $this->visible();
@@ -62,7 +63,12 @@ class PublicTeamController extends Controller
 
         $annualFees = app(TeamMembershipTariff::class)->publicAmounts($teams->getCollection());
 
-        return compact('teams', 'games', 'search', 'game', 'annualFees');
+        $visitor = $request->user();
+        $followGuest = $visitor === null;
+        $canFollow = $visitor instanceof User && Gate::forUser($visitor)->allows('accessDashboard', Team::class);
+        $followStates = app(TeamFollowService::class)->states($teams->getCollection(), $canFollow ? $visitor : null);
+
+        return compact('teams', 'games', 'search', 'game', 'annualFees', 'followStates', 'canFollow', 'followGuest');
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse
@@ -157,7 +163,10 @@ class PublicTeamController extends Controller
             ? $quote : null;
         $walletBalance = $paymentQuote !== null && $visitor instanceof User ? max(0, (int) $visitor->wallet) : null;
         $publicTerms = app(PublicMembershipTerms::class)->forTeam($team);
-        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance');
+        $followGuest = $visitor === null;
+        $canFollow = $visitor instanceof User && Gate::forUser($visitor)->allows('accessDashboard', Team::class);
+        $followState = app(TeamFollowService::class)->states([$team], $canFollow ? $visitor : null)[$team->id];
+        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')

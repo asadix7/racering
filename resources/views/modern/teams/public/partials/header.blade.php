@@ -5,6 +5,7 @@
         <x-modern.public.membership-price :amount="$annualFee" />
     </div>
     <x-slot:actions>
+        <x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" />
         <x-modern.public.membership-action :team="$team" :state="$membershipState" :kind="$membershipKind" :consent="$membershipConsent" :amount="$annualFee" :requires-transfer="$requiresTransfer" :payment-quote="$paymentQuote" :wallet-balance="$walletBalance" />
     </x-slot:actions>
     <x-slot:summary>
