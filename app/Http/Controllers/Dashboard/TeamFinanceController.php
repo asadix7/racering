@@ -19,6 +19,9 @@ use App\Services\Team\Finance\TeamWalletWithdrawal;
 use App\Services\Team\TeamMembershipService;
 use App\Services\Team\TeamLifecycle;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use App\Support\AsyncFormResponse;
+use App\Services\Team\Finance\TeamWalletLedger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -51,16 +54,26 @@ final class TeamFinanceController extends Controller
             'reserved' => (int) ($wallet->reserved ?? 0), 'entries' => $entries])->header('Cache-Control', 'private, no-store');
     }
 
-    public function membership(Request $request, string $publicId, string $operation): JsonResponse
+    public function membership(Request $request, string $publicId, string $operation): JsonResponse|RedirectResponse
     {
         $actor = $this->actor($request);
         $team = $this->team($publicId);
         $service = app(TeamMembershipService::class);
         $periods = app(TeamMembershipPeriod::class);
         if ($operation === 'tariff') {
-            $data = $request->validate(['amount' => ['required', 'integer', 'between:0,999999999999999'],
-                'revision' => ['required', 'integer', 'min:0']]);
-            return response()->json(app(TeamMembershipTariff::class)->configure($actor, $team, (int) $data['amount'], (int) $data['revision']));
+            Gate::forUser($actor)->authorize('update', $team);
+            $data = $request->validate([
+                'amount' => ['required', 'integer', 'min:0', 'max:'.TeamWalletLedger::MAX_AMOUNT],
+                'revision' => ['required', 'integer', 'min:0'],
+            ]);
+            $quote = app(TeamMembershipTariff::class)->configure($actor, $team, (int) $data['amount'], (int) $data['revision']);
+            // Existing JSON callers retain the original revision/amount contract.
+            if ($request->expectsJson() && $request->header('X-Async-Form') !== '1') {
+                return response()->json($quote)->header('Cache-Control', 'private, no-store');
+            }
+            return AsyncFormResponse::success($request,
+                redirect()->route('dashboard.teams.membership.index', ['team'=>$team->public_id])
+                    ->with('team_notice', 'تعرفه سالانه عضویت ذخیره شد.'));
         }
         if ($operation === 'refund') {
             $data = $request->validate(['period_id' => ['required', 'integer', 'min:1'],

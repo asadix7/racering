@@ -54,6 +54,40 @@ class TeamDashboardTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_owner_tariff_editor_preserves_native_async_and_json_contracts(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id'=>$team->game_id]);
+        $page = route('dashboard.teams.membership.index', ['team'=>$team->public_id]);
+        $url = route('dashboard.teams.finance.membership', ['publicId'=>$team->public_id,'operation'=>'tariff']);
+        $service = app(\App\Services\Team\Finance\TeamMembershipTariff::class);
+        $this->actingAs($member)->get($page)->assertOk()->assertDontSee('id="membership-tariff"', false);
+        $this->postJson($url, ['amount'=>100000,'revision'=>0])->assertForbidden();
+        $this->actingAs($owner)->get($page)->assertOk()
+            ->assertSee('id="membership-tariff"', false)->assertSee('name="revision" value="0"', false)
+            ->assertSee('رایگان')->assertSee($url, false);
+        $this->postJson($url, ['amount'=>99999,'revision'=>0], ['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('amount');
+        $this->post($url, ['amount'=>100000,'revision'=>0])->assertRedirect($page);
+        $first = $service->quote($team);
+        $this->assertSame(100000, $first['amount']);
+        $this->postJson($url, ['amount'=>200000,'revision'=>0], ['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonValidationErrors('revision');
+        $this->assertSame($first, $service->quote($team));
+        $this->postJson($url, ['amount'=>200000,'revision'=>$first['revision_id']], ['X-Async-Form'=>'1'])
+            ->assertOk()->assertHeader('X-Async-Form','1')->assertJsonPath('url',$page);
+        $second = $service->quote($team);
+        $this->assertSame(200000, $second['amount']);
+        $this->postJson($url, ['amount'=>0,'revision'=>$second['revision_id']])
+            ->assertOk()->assertJsonPath('amount',0);
+        $this->assertSame(0, $service->quote($team)['amount']);
+        $this->assertDatabaseMissing('team_wallets', ['team_id'=>$team->id]);
+        config(['teams.dashboard_enabled'=>false]);
+        $this->postJson($url, ['amount'=>100000,'revision'=>0])->assertNotFound();
+    }
+
     public function test_async_membership_form_preserves_validation_and_native_redirect_contract(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
