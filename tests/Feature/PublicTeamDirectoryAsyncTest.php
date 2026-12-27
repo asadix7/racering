@@ -236,15 +236,19 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $profile = $this->get($url)->assertOk()->assertSee('x-data="teamProfile"', false)
             ->assertSee('data-team-panel="members"', false)
             ->assertSee('data-team-panel="posts"', false)
-            ->assertSee('ui-public-team-name', false)
+            ->assertSee('ui-public-profile-hero', false)
+            ->assertSee('ui-public-profile-overview', false)
             ->assertSee('ui-public-profile-toolbar', false)
             ->assertSee('ui-public-profile-membership', false)
+            ->assertSee('ui-journal', false)
+            ->assertSee('اعضای قابل نمایش')
+            ->assertSee('معرفی تیم')
             ->assertSee($team->username);
         $this->assertSame(1, preg_match_all('/<h1(?:\\s|>)/i', $profile->getContent()));
         $this->get($url.'?section=header', ['X-Async-Fragment' => '1'])
             ->assertOk()->assertHeader('X-Async-Fragment', '1')
-            ->assertSee('<h1 dir="auto">Async profile team</h1>', false)
-            ->assertSee('ui-public-team-name', false)
+            ->assertSee('<h1 class="ui-profile-title"><bdi>Async profile team</bdi></h1>', false)
+            ->assertSee('ui-public-profile-hero', false)
             ->assertDontSee('ui-public-profile-toolbar', false);
         foreach (['posts' => 'محتوای تیم', 'members' => 'اعضای فعلی'] as $section => $label) {
             $response = $this->get($url.'?section='.$section, ['X-Async-Fragment' => '1'])

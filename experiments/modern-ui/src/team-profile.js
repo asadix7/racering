@@ -84,8 +84,8 @@ export function createTeamProfile(options = {}) {
             const identity = this.$refs.header?.querySelector('[data-profile-name]');
             const name = identity?.dataset.profileName;
             if (name) {
-                const title = this.$root?.querySelector('h1');
-                if (title) title.textContent = name;
+                // The freshly rendered hero already contains the escaped heading and its bdi.
+                // Preserve the server-rendered heading structure instead of replacing its children.
                 if (windowObject.document) windowObject.document.title = name;
             }
             const form = this.$refs.header?.querySelector('form');
