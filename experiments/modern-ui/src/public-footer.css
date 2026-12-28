@@ -1,0 +1,45 @@
+/* Shared modern public footer. Keep the tournament footer's visual rhythm. */
+.modern-shell.modern-public .ui-public-footer,
+.modern-shell.modern-public.modern-glass .ui-public-footer {
+    background:var(--ui-canvas);
+    border-block-start:0;
+    padding-block:clamp(2rem,4vw,3.75rem) 2rem;
+}
+.modern-shell.modern-public .ui-public-footer-grid {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    align-items:start;
+    gap:clamp(1.5rem,3vw,3rem);
+}
+.modern-shell.modern-public .ui-public-footer-grid > section { min-width:0; }
+.modern-shell.modern-public .ui-public-footer-logo { display:inline-block; margin-block-end:1.75rem; }
+.modern-shell.modern-public .ui-public-footer-logo img { width:clamp(150px,12vw,185px); height:auto; }
+.modern-shell.modern-public .ui-public-footer-contact { display:grid; gap:1.5rem; font-size:.8125rem; line-height:1.8; }
+.modern-shell.modern-public .ui-public-footer-contact > div { display:flex; gap:.65rem; align-items:center; min-width:0; }
+.modern-shell.modern-public .ui-public-footer-contact .ui-kit-icon { color:var(--public-brand,#d00036); width:1.5rem; height:1.5rem; flex:none; }
+.modern-shell.modern-public .ui-public-footer-contact .ui-kit-icon svg { width:100%; height:100%; stroke-width:1.65; }
+.modern-shell.modern-public .ui-public-footer-contact :is(a,span) { overflow-wrap:anywhere; }
+.modern-shell.modern-public .ui-public-footer h2 { font-size:1rem; line-height:1.7; font-weight:700; margin-block:0 2rem; }
+.modern-shell.modern-public .ui-public-footer ul { gap:1.2rem; font-size:.8125rem; line-height:1.7; }
+.modern-shell.modern-public .ui-public-footer :is(.ui-public-footer-links,.ui-public-footer-contact) a { color:var(--ui-muted); text-decoration:none; transition:color .16s ease; }
+.modern-shell.modern-public .ui-public-footer :is(.ui-public-footer-links,.ui-public-footer-contact) a:hover { color:var(--ui-primary); }
+.modern-shell.modern-public .ui-public-trust { display:grid; grid-template-columns:repeat(2,minmax(0,130px)); justify-content:center; gap:1rem; align-items:start; }
+.modern-shell.modern-public .ui-public-trust a { display:block; min-width:0; aspect-ratio:1; border-radius:1rem; overflow:hidden; background:#fff; border:4px solid #f3f3f3; }
+.modern-shell.modern-public .ui-public-trust img { display:block; width:100%; height:100%; object-fit:contain; border-radius:.65rem; }
+.modern-shell.modern-public .ui-public-copyright { text-align:start; border-block-start:1px solid var(--ui-border); margin-block:clamp(2rem,4vw,4rem) 0; padding-block-start:1.5rem; font-size:.75rem; line-height:1.9; }
+.modern-shell.modern-public .ui-public-copyright-brand { color:var(--ui-primary); }
+@media(max-width:1000px) {
+    .modern-shell.modern-public .ui-public-footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:2.5rem 1.5rem; }
+    .modern-shell.modern-public .ui-public-trust { justify-content:start; }
+}
+@media(max-width:480px) {
+    .modern-shell.modern-public .ui-public-footer-grid { gap:1.75rem 1rem; }
+    .modern-shell.modern-public .ui-public-footer-brand,.modern-shell.modern-public .ui-public-trust { grid-column:1/-1; }
+    .modern-shell.modern-public .ui-public-footer h2 { margin-block-end:1rem; }
+    .modern-shell.modern-public .ui-public-footer-contact,.modern-shell.modern-public .ui-public-footer ul { gap:.8rem; }
+    .modern-shell.modern-public .ui-public-footer-logo { margin-block-end:1rem; }
+    .modern-shell.modern-public .ui-public-trust { grid-template-columns:repeat(2,minmax(0,112px)); }
+}
+@media(prefers-reduced-motion:reduce) {
+    .modern-shell.modern-public .ui-public-footer a { transition:none; }
+}
