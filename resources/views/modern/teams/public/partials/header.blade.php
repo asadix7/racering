@@ -5,12 +5,16 @@
         <x-modern.public.membership-price :amount="$annualFee" />
     </div>
     <x-slot:actions>
-        <x-modern.ui.share-control :id="'share-team-'.$team->public_id" :url="route('teams.public.show', $team->public_id)" :share-title="$team->name" />
-        <x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" />
         <x-modern.public.membership-action :team="$team" :state="$membershipState" :kind="$membershipKind" :consent="$membershipConsent" :amount="$annualFee" :requires-transfer="$requiresTransfer" :payment-quote="$paymentQuote" :wallet-balance="$walletBalance" />
+        <div class="ui-profile-social-actions">
+        <x-modern.ui.share-control :id="'share-team-'.$team->public_id" :url="route('teams.public.show', $team->public_id)" :share-title="$team->name" size="sm" />
+        <x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" size="sm" idle-variant="quiet" />
+        </div>
     </x-slot:actions>
-    <x-slot:summary>
-        <div class="ui-public-profile-overview" id="overview">
+</x-modern.ui.profile-hero>
+<div class="ui-profile-detail-stack">
+    <x-modern.public.card id="overview" class="ui-profile-intro-card">
+        <div class="ui-public-profile-overview">
             <section aria-label="معرفی تیم" class="ui-public-profile-about">
                 <h2>معرفی تیم</h2>
                 @if ($team->tagline)<p dir="auto" class="tw:font-semibold">{{ $team->tagline }}</p>@endif
@@ -23,9 +27,15 @@
             </section>
             <x-modern.ui.stat-grid label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users'],['label'=>'بازی عمومی','value'=>$sporting['played']],['label'=>'برد','value'=>$sporting['wins']],['label'=>'تساوی','value'=>$sporting['draws']],['label'=>'باخت','value'=>$sporting['losses']],['label'=>'امتیاز عمومی','value'=>$sporting['points']]]" />
         </div>
+    </x-modern.public.card>
+    <div class="ui-profile-performance">
         <x-modern.ui.series-chart title="عملکرد عمومی در ۳۰ بازی اخیر" :points="$publicTrend" type="bar" unit="امتیاز بازی" :table-open="false" />
-        <x-modern.ui.button variant="secondary" :href="route('teams.public.rankings',['game'=>$team->game_id])">جدول رتبه‌بندی بازی</x-modern.ui.button>
-        <x-modern.ui.button variant="secondary" :href="route('teams.public.compare',['first'=>$team->public_id])">مقایسه با تیم دیگر</x-modern.ui.button>
+        <div class="ui-profile-social-actions">
+        <x-modern.ui.button variant="secondary" size="sm" :href="route('teams.public.rankings',['game'=>$team->game_id])">جدول رتبه‌بندی بازی</x-modern.ui.button>
+        <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.compare',['first'=>$team->public_id])">مقایسه با تیم دیگر</x-modern.ui.button>
+        </div>
+    </div>
+    <x-modern.public.card class="ui-profile-terms-card">
         <x-modern.public.membership-terms :terms="$publicTerms" :amount="$annualFee" />
-    </x-slot:summary>
-</x-modern.ui.profile-hero>
+    </x-modern.public.card>
+</div>
