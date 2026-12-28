@@ -11,6 +11,24 @@ use Illuminate\Validation\ValidationException;
 /** Authoritative clearance. Caller holds the common settings/game and team locks. */
 class TeamDissolutionGuard
 {
+    /** Read-only advisory summary; authoritative clearance is always rechecked under locks. */
+    public function preview(Team $team): array
+    {
+        $wallet = DB::table('team_wallets')->where('team_id',$team->id)->first(['available','reserved']);
+        return [
+            'available'=>(int) ($wallet->available ?? 0),
+            'reserved'=>(int) ($wallet->reserved ?? 0),
+            'reservations'=>DB::table('team_wallet_reservations')->where('team_id',$team->id)->where('status','reserved')->count(),
+            'rosters'=>DB::table('team_roster_locks')->where('team_id',$team->id)->whereNull('released_at')->count(),
+            'periods'=>DB::table('team_membership_periods as p')->join('team_memberships as m','m.id','=','p.membership_id')
+                ->where('p.team_id',$team->id)->where('m.team_id',$team->id)->where('p.ends_at','>',now())->count(),
+            'competitions'=>DB::table('participants as p')->leftJoin('competitions as c','c.id','=','p.competition_id')
+                ->where('p.participant_type',$team->getMorphClass())->where('p.participant_id',$team->id)
+                ->where(fn ($q)=>$q->whereNull('c.id')->orWhere(fn ($q)=>$q->where('p.status','!=',ParticipantStatus::CANCELED)
+                    ->where(fn ($q)=>$q->where('c.status','!=',CompetitionStatus::FINISHED)->orWhereNull('c.end_at'))))->count(),
+        ];
+    }
+
     public function assertClear(Team $team): void
     {
         if (DB::transactionLevel() === 0) {
