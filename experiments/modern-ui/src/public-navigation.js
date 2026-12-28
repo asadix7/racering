@@ -23,7 +23,7 @@ export function mountPublicNavigation(root, shell, Alpine) {
             const children=[...fragment.children];
             const next=children[0];
             if(children.length!==1||!next.matches('[data-public-page]')||!next.dataset.title)throw new HttpError(HTTP_MESSAGES.invalid);
-            if(content.querySelector('dialog[open],[data-follow-pending="true"]')) {
+            if(content.querySelector('dialog[open],[data-follow-pending="true"],[data-public-mutation="true"]')) {
                 if(!push)location.assign(url.href);
                 else shell.navigationError='ابتدا عملیات باز را تکمیل کنید.';
                 return;
@@ -47,6 +47,7 @@ export function mountPublicNavigation(root, shell, Alpine) {
             }
             root.querySelector('main')?.focus({preventScroll:true});
             window.scrollTo(0,0);
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches)next.animate?.([{opacity:.7},{opacity:1}],{duration:160,easing:'ease-out'});
         }catch(error){
             if(stopped||id!==serial||isAbortError(error))return;
             if(!push||error?.code==='redirect'||[401,403,404,419].includes(error?.status)){location.assign(url.href);return;}
@@ -60,8 +61,9 @@ export function mountPublicNavigation(root, shell, Alpine) {
         const link=event.target.closest?.('a[href]');
         if(!link||link.hasAttribute('download')||link.hasAttribute('data-public-native')||(link.target&&link.target!=='_self'))return;
         const url=new URL(link.href,location.href);
-        if(!eligible(url)||url.pathname===currentPath)return;
-        if(content.querySelector('dialog[open],[data-follow-pending="true"]')){event.preventDefault();return;}
+        if(!eligible(url))return;
+        if(url.pathname===currentPath){if(busy){++serial;tracker.abort('public-page');clearTimeout(timer);busy=false;shell.navigationLoading=false;content.removeAttribute('aria-busy');}return;}
+        if(content.querySelector('dialog[open],[data-follow-pending="true"],[data-public-mutation="true"]')){event.preventDefault();return;}
         event.preventDefault();navigate(url);
     }
     function pop(event) {
