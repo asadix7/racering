@@ -1,3 +1,44 @@
+@props(['compact'=>false])
+@if ($compact)
+<header class="ui-public-header ui-public-topbar">
+    <div class="ui-public-container ui-public-header-inner">
+        <a class="ui-public-brand" href="{{ route('home') }}" aria-label="آتوریت">
+            <img class="ui-public-logo-dark" src="{{ asset('assets/img/logo-dark.svg') }}" alt="آتوریت" width="116" height="42">
+            <img class="ui-public-logo-light" src="{{ asset('assets/img/logo-light.svg') }}" alt="آتوریت" width="116" height="42">
+        </a>
+        <a class="ui-topbar-guide" href="{{ route('faq') }}">راهنمای مسابقات</a>
+        <x-modern.public.search class="ui-topbar-search" :action="route('search.index')" name="s" label="جستجوی سایت" placeholder="جستجوی مسابقه، بازیکن و …" />
+        <div class="ui-topbar-spacer"></div>
+        <div class="ui-public-header-actions">
+            @auth
+                @if (config('teams.dashboard_enabled'))
+                    @can('accessDashboard', \App\Models\Team::class)
+                        <x-modern.ui.button class="ui-topbar-cta" size="sm" :href="route('dashboard.teams.create')"><x-modern.ui.icon name="plus" /> ایجاد تیم</x-modern.ui.button>
+                    @endcan
+                @endif
+                <x-modern.public.account-menu :user="auth()->user()" />
+            @else
+                <x-modern.ui.button class="ui-topbar-cta" size="sm" :href="route('login')">ورود / ثبت‌نام</x-modern.ui.button>
+            @endauth
+            <x-modern.ui.theme-switch />
+            @auth
+                <x-modern.public.notification-menu :unread="auth()->user()->unreadNotifications()->whereIn('type',config('app.dashboard.notificationTypes',[]))->count()" />
+                <noscript><a href="{{ route('dashboard.notifications') }}">اعلان‌ها</a> · <a href="{{ route('dashboard') }}">پیشخوان</a></noscript>
+            @endauth
+            <x-modern.ui.header-popover name="navigation" label="منوی سایت">
+                <x-slot:trigger><x-modern.ui.icon name="menu" /></x-slot:trigger>
+                <nav aria-label="ناوبری عمومی" class="ui-topbar-nav">
+                    <a href="{{ route('home') }}">صفحه اصلی</a>
+                    <a href="{{ route('competitions') }}">مسابقات</a>
+                    @if (config('teams.public_enabled'))<a href="{{ route('teams.public.index') }}" @if(request()->routeIs('teams.public.*')) aria-current="page" @endif>تیم‌ها</a>@endif
+                    <a href="{{ route('faq') }}">راهنمای مسابقات</a>
+                </nav>
+            </x-modern.ui.header-popover>
+            <noscript><a href="{{ route('competitions') }}">مسابقات</a></noscript>
+        </div>
+    </div>
+</header>
+@else
 <header class="ui-public-header">
     <div class="ui-public-container ui-public-header-inner">
         <a class="ui-public-brand" href="{{ route('home') }}" aria-label="آتوریت">
@@ -37,3 +78,5 @@
         </div>
     </div>
 </header>
+
+@endif
