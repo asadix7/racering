@@ -10,7 +10,7 @@
 @else
     <div class="ui-public-team-grid">
         @foreach ($teams as $team)
-            <x-modern.public.team-card :team="$team" :annual-fee="$annualFees[$team->id]" />
+            <x-modern.public.team-card :team="$team" :annual-fee="$annualFees[$team->id]" :follow-state="$followStates[$team->id]" :can-follow="$canFollow" :follow-guest="$followGuest" />
         @endforeach
     </div>
     <x-modern.navigation.pagination :paginator="$teams" label="صفحه‌بندی نتایج تیم‌ها" />

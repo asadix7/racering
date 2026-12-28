@@ -334,6 +334,7 @@ return [
     //داشبورد
     'dashboard' => [
         'notificationTypes' => [
+            \App\Notifications\Team\TeamFollowerNotice::class,
             \App\Notifications\Team\TeamMembershipFinanceNotice::class,
             CreateCompetition::class, // مسابقه ایجاد شد
             InvitedNotifications::class, // دعوت نامه
@@ -422,6 +423,7 @@ return [
             'دعوت نامه' => [
                 InvitedNotifications::class,
             ],
+            'تیم‌های دنبال‌شده' => [\App\Notifications\Team\TeamFollowerNotice::class],
 
         ],
     ],

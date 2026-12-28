@@ -54,6 +54,37 @@ class TeamDashboardTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_followed_teams_are_private_filtered_and_reconciled_after_unfollow(): void
+    {
+        config(['teams.public_enabled'=>true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $viewer = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner,'owner')->create(['name'=>'Followed Contract Alpha']);
+        $hidden = Team::factory()->for($owner,'owner')->create(['name'=>'Followed Hidden Beta']);
+        $other = Team::factory()->for($owner,'owner')->create(['name'=>'Other Followed Gamma']);
+        foreach ([$team,$hidden] as $item) {
+            $item->likes()->create(['action'=>'follow','user_id'=>$viewer->id]);
+        }
+        $other->likes()->create(['action'=>'follow','user_id'=>$owner->id]);
+        $hidden->forceFill(['lifecycle_status'=>'suspended'])->save();
+        $url = route('dashboard.teams.followed');
+        $this->get($url)->assertRedirect();
+        $this->actingAs($viewer);
+        foreach ([[],['X-Async-Fragment'=>'1']] as $headers) {
+            $response = $this->get($url,$headers)->assertOk()
+                ->assertSee($team->name)->assertDontSee($hidden->name)->assertDontSee($other->name)
+                ->assertSee('data-follow-initial="1"',false)->assertSee('data-followed-teams',false);
+            $this->assertStringContainsString('no-store',(string) $response->headers->get('Cache-Control'));
+        }
+        $this->get($url.'?q=not-found')->assertOk()->assertDontSee($team->name)->assertSee('تیمی مطابق فیلترها یافت نشد.');
+        $this->get($url.'?game='.$team->game_id)->assertOk()->assertSee($team->name);
+        app(\App\Services\Team\TeamFollowService::class)->set($viewer,$team->public_id,false);
+        $this->get($url,['X-Async-Fragment'=>'1'])->assertOk()->assertDontSee($team->name)->assertSee('هنوز تیمی را دنبال نکرده‌اید.');
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee($other->name)->assertDontSee($team->name);
+        config(['teams.public_enabled'=>false]);
+        $this->get($url)->assertNotFound();
+    }
+
     public function test_owner_tariff_editor_preserves_native_async_and_json_contracts(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);

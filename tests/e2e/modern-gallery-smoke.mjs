@@ -136,10 +136,48 @@ try {
             assert.equal(await samples.first().evaluate(el => getComputedStyle(el).opacity),'1');
             assert.ok(await samples.first().evaluate(el => getComputedStyle(el).backdropFilter.includes('blur(24px)')));
             await page.emulateMedia({ reducedMotion: 'reduce' });
-            assert.equal(await page.locator('.ui-button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+            // The shared reduced-motion rule uses a negligible 0.01ms duration.
+            const reducedDurations = await page.locator('.ui-button').first().evaluate(el =>
+                getComputedStyle(el).transitionDuration.split(',').map(value => {
+                    const duration = value.trim();
+                    return parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
+                }));
+            assert.ok(reducedDurations.length && reducedDurations.every(ms => Number.isFinite(ms) && ms >= 0 && ms <= 0.011),
+                JSON.stringify({theme,width,reducedDurations}));
             assert.equal(await page.locator('.ui-kit-skeleton > span:not(.ui-sr-only)').first().evaluate(el => getComputedStyle(el).animationName),'none');
             await page.emulateMedia({ reducedMotion: 'no-preference' });
             await page.locator('#kit [data-icon-rendered="true"] svg').first().waitFor();
+            const followPreview = page.getByTestId('follow-preview');
+            const followButton = followPreview.getByRole('button');
+            await followButton.click();
+            assert.equal(await followButton.getAttribute('aria-pressed'),'true');
+            assert.equal(await followPreview.locator('[data-follow-count-text]').textContent(),'۱۲۱');
+            await followButton.click();
+            assert.equal(await followButton.getAttribute('aria-pressed'),'false');
+            assert.equal(await followPreview.locator('[data-follow-count-text]').textContent(),'۱۲۰');
+            assert.equal(await page.getByTestId('follow-preview-active').getByRole('button').getAttribute('aria-pressed'),'true');
+            assert.ok(await page.getByTestId('follow-preview-disabled').getByRole('button').isDisabled());
+            assert.equal(await page.getByTestId('follow-preview-guest').getByRole('link').count(),1);
+            const shareOpener = page.locator('#gallery-share [data-ui-kit-open]');
+            await shareOpener.click();
+            const shareDialog = page.locator('#gallery-share-dialog');
+            await shareDialog.waitFor({state:'visible'});
+            assert.equal(await shareDialog.locator('input[readonly]').inputValue(),'https://example.com/teams/sample');
+            await page.evaluate(() => {
+                Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__shareCopied=text;}}});
+            });
+            await shareDialog.getByRole('button',{name:'کپی لینک',exact:true}).click();
+            await shareDialog.getByText('لینک کپی شد.',{exact:true}).waitFor();
+            assert.equal(await page.evaluate(()=>window.__shareCopied),'https://example.com/teams/sample');
+            await page.evaluate(() => {
+                Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('denied');}}});
+            });
+            await shareDialog.getByRole('button',{name:'کپی لینک',exact:true}).click();
+            await shareDialog.getByRole('alert').waitFor();
+            assert.ok(await shareDialog.locator('input[readonly]').evaluate(el=>document.activeElement===el && el.selectionEnd===el.value.length));
+            await page.keyboard.press('Escape');
+            await shareDialog.waitFor({state:'hidden'});
+            assert.ok(await shareOpener.evaluate(el=>document.activeElement===el));
             const opener = page.getByRole('button',{name:'عضویت نمونه',exact:true});
             await opener.click();
             const dialog = page.getByRole('dialog',{name:'عضویت نمونه'});

@@ -27,6 +27,8 @@ class TeamContent
             app(TeamRealtime::class)->teamChanged($team);
             app(TeamRealtime::class)->publicChanged($team);
 
+            app(TeamFollowerEvents::class)->enqueue('post', (string) $id, (int) $actor->id);
+
             return $id;
         });
     }

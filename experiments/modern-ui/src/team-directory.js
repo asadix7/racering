@@ -11,6 +11,7 @@ export function normalizeDirectoryPage(value) {
 export function createTeamDirectory(options = {}) {
     const windowObject = options.window ?? globalThis.window;
     const requestKey = options.requestKey ?? SEARCH_KEY;
+    let followChanged;
     const interaction = createAsyncInteraction({
         ...options,
         queryParam: 'q',
@@ -35,9 +36,17 @@ export function createTeamDirectory(options = {}) {
             this.directoryUrl = dataset.directoryUrl ?? '';
             this.game = dataset.game ?? this.getQueryParam('game', '');
             this.page = normalizeDirectoryPage(dataset.page ?? this.getQueryParam('page', '1'));
+            followChanged = () => {
+                // A GET begun before a confirmed write could otherwise replace the new state.
+                if (this._directoryDestroyed || !this._pendingDirectoryPromise) return;
+                this._pendingDirectorySignature = null;
+                this.commitSearch({push:false,syncUrl:false});
+            };
+            windowObject?.document?.addEventListener('atorit:follow:changed', followChanged);
         },
 
         destroy() {
+            windowObject?.document?.removeEventListener('atorit:follow:changed', followChanged);
             interaction.destroy.call(this);
             this._directoryDestroyed = true;
             this._pendingDirectorySignature = null;

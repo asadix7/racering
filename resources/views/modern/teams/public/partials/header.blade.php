@@ -5,6 +5,8 @@
         <x-modern.public.membership-price :amount="$annualFee" />
     </div>
     <x-slot:actions>
+        <x-modern.ui.share-control :id="'share-team-'.$team->public_id" :url="route('teams.public.show', $team->public_id)" :share-title="$team->name" />
+        <x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" />
         <x-modern.public.membership-action :team="$team" :state="$membershipState" :kind="$membershipKind" :consent="$membershipConsent" :amount="$annualFee" :requires-transfer="$requiresTransfer" :payment-quote="$paymentQuote" :wallet-balance="$walletBalance" />
     </x-slot:actions>
     <x-slot:summary>

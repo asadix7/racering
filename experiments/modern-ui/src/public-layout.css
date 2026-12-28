@@ -113,23 +113,23 @@
 }
 .modern-shell.modern-public .ui-public-directory-feedback > .ui-alert { margin-block-end: .75rem; }
 .modern-shell.modern-public .ui-public-team-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-.modern-shell.modern-public .ui-public-team-card { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
-.modern-shell.modern-public .ui-public-team-card > p { margin: 0; }
+.modern-shell :is(.ui-public-team-card) { display: flex; flex-direction: column; gap: .75rem; min-width: 0; }
+.modern-shell :is(.ui-public-team-card) > p { margin: 0; }
 .modern-shell.modern-public .ui-public-team-actions {
     justify-content: space-between;
     margin-block-start: auto;
     padding-block-start: .75rem;
     border-block-start: 1px solid var(--ui-border);
 }
-.modern-shell.modern-public .ui-public-team-identity { display: flex; align-items: center; gap: .75rem; min-width: 0; max-width: 100%; }
-.modern-shell.modern-public .ui-public-team-identity .ui-public-team-avatar,
-.modern-shell.modern-public .ui-public-team-identity .ui-avatar { flex: none; width: 56px; height: 56px; border-radius: .75rem; object-fit: cover; }
-.modern-shell.modern-public .ui-public-team-identity[data-size="lg"] .ui-public-team-avatar,
-.modern-shell.modern-public .ui-public-team-identity[data-size="lg"] .ui-avatar { width: clamp(64px, 12vw, 96px); height: clamp(64px, 12vw, 96px); }
-.modern-shell.modern-public .ui-public-team-name { display: grid; gap: .125rem; min-width: 0; overflow-wrap: anywhere; }
-.modern-shell.modern-public .ui-public-team-name :is(h1, h3) { margin: 0; line-height: 1.4; font-weight: 700; }
-.modern-shell.modern-public .ui-public-team-name h3 { font-size: 1rem; }
-.modern-shell.modern-public .ui-public-team-name h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+.modern-shell .ui-public-team-identity { display: flex; align-items: center; gap: .75rem; min-width: 0; max-width: 100%; }
+.modern-shell .ui-public-team-identity .ui-public-team-avatar,
+.modern-shell .ui-public-team-identity .ui-avatar { flex: none; width: 56px; height: 56px; border-radius: .75rem; object-fit: cover; }
+.modern-shell .ui-public-team-identity[data-size="lg"] .ui-public-team-avatar,
+.modern-shell .ui-public-team-identity[data-size="lg"] .ui-avatar { width: clamp(64px, 12vw, 96px); height: clamp(64px, 12vw, 96px); }
+.modern-shell .ui-public-team-name { display: grid; gap: .125rem; min-width: 0; overflow-wrap: anywhere; }
+.modern-shell .ui-public-team-name :is(h1, h3) { margin: 0; line-height: 1.4; font-weight: 700; }
+.modern-shell .ui-public-team-name h3 { font-size: 1rem; }
+.modern-shell .ui-public-team-name h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
 .modern-shell.modern-public .ui-public-profile-toolbar { justify-content: space-between; margin-block-end: 1rem; }
 .modern-shell.modern-public .ui-public-profile-refresh > p { margin: 0; overflow-wrap: anywhere; }
 .modern-shell.modern-public .ui-public-profile-summary { margin-block: 1rem; }
@@ -167,17 +167,17 @@
 }
 
 /* Directory composition uses the shared entity card; cover has reserved dimensions. */
-.modern-shell.modern-public .ui-public-team-card.ui-kit-entity { padding:0; gap:0; overflow:hidden; }
-.modern-shell.modern-public .ui-public-team-card .ui-kit-cover[data-cover-ratio="profile"] { aspect-ratio:3/1; min-height:5rem; }
-.modern-shell.modern-public .ui-public-team-card .ui-kit-entity-body { flex:1; display:flex; flex-direction:column; gap:.625rem; min-width:0; padding:0 .875rem .875rem; }
-.modern-shell.modern-public .ui-public-team-card .ui-public-team-identity { align-items:end; position:relative; margin-block-start:-1rem; }
-.modern-shell.modern-public .ui-public-team-card .ui-public-team-avatar,
-.modern-shell.modern-public .ui-public-team-card .ui-avatar { border:3px solid var(--ui-surface); }
-.modern-shell.modern-public .ui-public-team-card .ui-public-team-name { padding-block-start:1.125rem; }
-.modern-shell.modern-public .ui-public-team-card .ui-kit-actions { margin-block-start:auto; display:block; }
-.modern-shell.modern-public .ui-public-team-card .ui-public-team-actions { padding-block-start:.625rem; border-block-start:1px solid var(--ui-border); }
-.modern-shell.modern-public .ui-team-card-tagline { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
-.modern-shell.modern-public .ui-team-card-region { overflow-wrap:anywhere; }
+.modern-shell :is(.ui-public-team-card).ui-kit-entity { padding:0; gap:0; overflow:hidden; }
+.modern-shell :is(.ui-public-team-card) .ui-kit-cover[data-cover-ratio="profile"] { aspect-ratio:3/1; min-height:5rem; }
+.modern-shell :is(.ui-public-team-card) .ui-kit-entity-body { flex:1; display:flex; flex-direction:column; gap:.625rem; min-width:0; padding:0 .875rem .875rem; }
+.modern-shell :is(.ui-public-team-card) .ui-public-team-identity { align-items:end; position:relative; margin-block-start:-1rem; }
+.modern-shell :is(.ui-public-team-card) .ui-public-team-avatar,
+.modern-shell :is(.ui-public-team-card) .ui-avatar { border:3px solid var(--ui-surface); }
+.modern-shell :is(.ui-public-team-card) .ui-public-team-name { padding-block-start:1.125rem; }
+.modern-shell :is(.ui-public-team-card) .ui-kit-actions { margin-block-start:auto; display:block; }
+.modern-shell :is(.ui-public-team-card) .ui-public-team-actions { padding-block-start:.625rem; border-block-start:1px solid var(--ui-border); }
+.modern-shell .ui-team-card-tagline { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.modern-shell .ui-team-card-region { overflow-wrap:anywhere; }
 .modern-shell.modern-public .ui-public-team-filter .ui-public-filters { margin-block-end:0; }
 
 /* Content-first public profile. Header and summary are one replaceable live region. */
@@ -199,3 +199,14 @@
 @media (min-width:768px) {
     .modern-shell.modern-public .ui-public-profile-overview { grid-template-columns:minmax(0,3fr) minmax(0,1fr); align-items:start; }
 }
+
+/* Shared follow control in public cards and profile actions. */
+.modern-shell :is(.ui-public-team-card) .ui-follow-control { margin-block-start:.625rem; }
+.modern-shell :is(.ui-public-team-card) .ui-follow-actions { justify-content:space-between; }
+.modern-shell :is(.ui-public-team-card) .ui-follow-actions .ui-button { flex:1 1 7rem; }
+.modern-shell.modern-public .ui-public-profile-hero .ui-kit-actions > .ui-follow-control { flex:0 1 auto; min-width:0; max-width:100%; }
+@media (max-width:479px) { .modern-shell.modern-public .ui-public-profile-hero .ui-kit-actions > .ui-follow-control { flex-basis:100%; } }
+
+.modern-shell .ui-followed-team-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; min-width:0; }
+.modern-shell .ui-followed-team-grid .ui-public-team-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
+.modern-shell [data-followed-teams] .ui-kit-filter { margin-block-end:1rem; }

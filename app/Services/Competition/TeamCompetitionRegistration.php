@@ -130,6 +130,10 @@ final class TeamCompetitionRegistration
             }
             app(TeamCompetitionRoster::class)->replace($actor, $team, $competition, $participant, $starters, $reserves, 0);
 
+            if ($competition->is_public) {
+                app(\App\Services\Team\TeamFollowerEvents::class)->enqueue('registration', (string) $participant->id, (int) $actor->id);
+            }
+
             return $participant;
         }, 3);
     }

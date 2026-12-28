@@ -79,6 +79,7 @@ Route::get('/', ['as' => 'home', 'uses' => 'App\Http\Controllers\Frontend\HomeCo
 
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); // Dashboard Home Page
 Route::get('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamDashboardController::class, 'index'])->middleware('auth')->name('dashboard.teams.index');
+Route::get('/dashboard/teams/followed', [\App\Http\Controllers\Dashboard\FollowedTeamsController::class, 'index'])->middleware('auth')->name('dashboard.teams.followed');
 Route::get('/dashboard/teams/create', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'create'])->middleware('auth')->name('dashboard.teams.create');
 Route::post('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'store'])->middleware('auth')->name('dashboard.teams.store');
 Route::get('/dashboard/teams/{publicId}/edit', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'edit'])->middleware('auth')->name('dashboard.teams.edit');
@@ -126,6 +127,7 @@ Route::post('/dashboard/teams/ownership/confirm', [\App\Http\Controllers\Dashboa
 Route::post('/dashboard/teams/ownership/reject', [\App\Http\Controllers\Dashboard\TeamOwnershipController::class, 'reject'])->middleware('auth')->name('dashboard.teams.ownership.reject');
 Route::get('/teams', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'index'])->name('teams.public.index');
 Route::get('/teams/{publicId}', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'show'])->name('teams.public.show');
+Route::post('/teams/{publicId}/follow', [\App\Http\Controllers\Frontend\TeamFollowController::class, 'store'])->middleware(['auth', 'throttle:30,1'])->name('teams.public.follow');
 
 Route::get('/dashboard/teams/content', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'index'])->middleware('auth')->name('dashboard.teams.content.index');
 Route::post('/dashboard/teams/content/publish', [\App\Http\Controllers\Dashboard\TeamContentController::class, 'publish'])->middleware('auth')->name('dashboard.teams.content.publish');

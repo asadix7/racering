@@ -701,6 +701,10 @@
             "guest": "200 q=1",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "POST /teams/{publicId}/follow": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fteams%2F01ARZ3NDEKTSV4RRFFQ69G5FAV%2Ffollow q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /tournaments": {
             "guest": "200 q=60",
             "guest_without_csrf_token": "blocked (419)"

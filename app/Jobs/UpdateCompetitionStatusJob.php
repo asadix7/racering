@@ -61,8 +61,13 @@ class UpdateCompetitionStatusJob implements ShouldQueue
             // اگر وضعیت تغییر کرده است، آن را ذخیره کنید
             if ($status != $competition->status) {
                 try {
+                    $previous = (int) $competition->status;
                     $competition->status = $status;
                     $competition->save();
+                    if ($competition->is_team && $competition->is_public && $competition->isVisible()
+                        && $previous === CompetitionStatus::SIGNING_UP && $status === CompetitionStatus::IN_PROGRESS) {
+                        app(\App\Services\Team\TeamFollowerEvents::class)->enqueue('start', (string) $competition->id);
+                    }
                 } catch (\Throwable $e) {
                     // a failing notification for one competition must not block the rest
                     report($e);

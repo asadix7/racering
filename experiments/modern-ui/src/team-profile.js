@@ -3,7 +3,7 @@ import { mountProfileLive } from './team-profile-live.js';
 
 // Progressive enhancement only. Links and POST forms remain fully functional without JS.
 export function createTeamProfile(options = {}) {
-    let live, pageHide, pageShow, navigation = 0;
+    let live, pageHide, pageShow, followChanged, navigation = 0;
     const interaction = createAsyncInteraction({
         ...options,
         onError(error, context) {
@@ -34,9 +34,11 @@ export function createTeamProfile(options = {}) {
                 teamId: publicTeamId,
                 userId,
                 refresh: scope => this.fetchLive(scope),
-                busy: () => this.loading || Boolean(this.$refs.header?.querySelector?.('dialog[open]')),
+                busy: () => this.loading || Boolean(this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')),
                 status: message => { this.liveStatus = message; },
             });
+            followChanged = () => { navigation += 1; live?.schedule('header'); };
+            windowObject.document?.addEventListener('atorit:follow:changed', followChanged);
             pageHide = () => {
                 live?.destroy();
                 this.cancelAll();
@@ -48,6 +50,7 @@ export function createTeamProfile(options = {}) {
         destroy() {
             this._ended = true;
             live?.destroy();
+            if (followChanged) windowObject.document?.removeEventListener('atorit:follow:changed', followChanged);
             if (pageHide) windowObject.removeEventListener('pagehide', pageHide);
             if (pageShow) windowObject.removeEventListener('pageshow', pageShow);
             interaction.destroy.call(this);
@@ -64,7 +67,7 @@ export function createTeamProfile(options = {}) {
                 signal => this.http().get(url.href, { responseType: 'html', signal }),
                 { store: false });
             if (!fragment || this._ended) return;
-            if (version !== navigation || this.$refs.header?.querySelector?.('dialog[open]')) {
+            if (version !== navigation || this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')) {
                 live?.schedule(scope);
                 return;
             }

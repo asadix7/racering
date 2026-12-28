@@ -31,6 +31,14 @@ class ModernUiGalleryRenderTest extends TestCase
         $this->assertStringContainsString('<h2 class="ui-profile-title"><bdi>Team_1</bdi></h2>', $compact);
     }
 
+    public function test_share_control_rejects_non_http_and_credential_urls(): void
+    {
+        foreach (['javascript:alert(1)', 'https://user:pass@example.com/path', '/relative'] as $url) {
+            $html = Blade::render('<x-modern.ui.share-control id="unsafe-share" :url="$url" />', ['url'=>$url]);
+            $this->assertStringNotContainsString('data-share-control', $html);
+        }
+    }
+
     public function test_shared_gallery_renders_in_both_themes(): void
     {
         $this->withoutVite();
@@ -49,6 +57,11 @@ class ModernUiGalleryRenderTest extends TestCase
             $this->assertStringContainsString('id="demo-actions"', $html);
             $this->assertStringContainsString('id="demo-line-chart"', $html);
             $this->assertStringContainsString('id="gallery-search"', $html);
+            $this->assertStringContainsString('id="gallery-follow"', $html);
+            $this->assertStringContainsString('data-follow-preview="1"', $html);
+            $this->assertStringContainsString('data-follow-initial="1"', $html);
+            $this->assertStringContainsString('id="gallery-share-dialog"', $html);
+            $this->assertStringContainsString('data-share-url="https://example.com/teams/sample"', $html);
         }
     }
 }

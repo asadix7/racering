@@ -319,6 +319,60 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->actingAs($owner)->get($url)->assertOk()->assertSee('ورود به پنل تیم')->assertDontSee($dialog,false);
     }
 
+    public function test_profile_share_uses_stable_public_id_not_current_query_or_viewer(): void
+    {
+        config(['teams.public_enabled'=>true, 'teams.dashboard_enabled'=>true]);
+        $team = Team::factory()->for(User::findOrFail(Seeded::ORGANIZER_ID),'owner')->create(['name'=>'Share Contract Team']);
+        $url = route('teams.public.show',$team->username);
+        $stable = route('teams.public.show',$team->public_id);
+        $this->get($stable)->assertRedirect($url);
+        foreach ([[$url.'?private_marker=not-shared',[]],[$url.'?section=header&private_marker=not-shared',['X-Async-Fragment'=>'1']],[$url.'?section=snapshot',['X-Async-Fragment'=>'1']]] as [$page,$headers]) {
+            $this->get($page,$headers)->assertOk()
+                ->assertSee('data-share-url="'.$stable.'"',false)
+                ->assertSee('data-share-title="Share Contract Team"',false)
+                ->assertDontSee('data-share-url="'.$stable.'?',false);
+        }
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->get($url)->assertOk()
+            ->assertSee('data-share-url="'.$stable.'"',false);
+        $team->forceFill(['lifecycle_status'=>'suspended'])->save();
+        $this->get($stable)->assertNotFound();
+    }
+
+    public function test_follow_state_is_consistent_across_public_cards_and_profile_fragments(): void
+    {
+        config(['teams.public_enabled'=>true, 'teams.dashboard_enabled'=>true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $viewer = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name'=>'Follow Directory Contract']);
+        $team->likes()->create(['action'=>\App\Models\Like::FOLLOW,'user_id'=>$viewer->id]);
+        $directory = route('teams.public.index',['q'=>$team->name]);
+        $profile = route('teams.public.show',$team->username);
+        $endpoint = route('teams.public.follow',$team->public_id,false);
+        $fragment = ['X-Async-Fragment'=>'1'];
+        foreach ([[$directory,[]],[$directory,$fragment],[$profile,[]],[$profile.'?section=header',$fragment],[$profile.'?section=snapshot',$fragment]] as [$url,$headers]) {
+            $this->get($url,$headers)->assertOk()
+                ->assertSee('data-follow-count="1"',false)
+                ->assertSee('data-follow-initial="0"',false)
+                ->assertSee('ورود برای دنبال کردن')
+                ->assertDontSee('data-follow-endpoint="'.$endpoint.'"',false);
+        }
+        $this->actingAs($viewer);
+        foreach ([[$directory,[]],[$directory,$fragment],[$profile,[]],[$profile.'?section=header',$fragment],[$profile.'?section=snapshot',$fragment]] as [$url,$headers]) {
+            $response = $this->get($url,$headers)->assertOk()
+                ->assertSee('data-follow-count="1"',false)
+                ->assertSee('data-follow-initial="1"',false)
+                ->assertSee('data-follow-endpoint="'.$endpoint.'"',false);
+            $this->assertStringContainsString('no-store',(string) $response->headers->get('Cache-Control'));
+        }
+        $this->actingAs($owner)->get($directory,$fragment)->assertOk()
+            ->assertSee('data-follow-initial="0"',false)->assertSee('data-follow-count="1"',false);
+        foreach (['posts','members'] as $section) {
+            $this->get($profile.'?section='.$section,$fragment)->assertOk()->assertDontSee('data-follow-control',false);
+        }
+        $team->forceFill(['lifecycle_status'=>'suspended'])->save();
+        $this->get($directory,$fragment)->assertOk()->assertDontSee($team->name)->assertDontSee($endpoint,false);
+    }
+
     public function test_realtime_snapshot_and_header_use_public_visibility_and_visitor_state(): void
     {
         config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
