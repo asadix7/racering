@@ -160,3 +160,14 @@
 @media (prefers-reduced-motion:reduce) {
     .modern-shell .ui-kit-hero[data-hero-variant="immersive"] .ui-button { transition:none; }
 }
+
+/* The live header wrapper is layout-transparent so sticky navigation follows
+   the whole profile rather than ending at the introduction fragment. */
+.modern-shell .ui-public-team-profile--immersive > .ui-public-profile-summary { display:contents; }
+.modern-shell.modern-public.modern-glass .ui-public-team-profile--immersive .ui-public-profile-hero[data-hero-variant="immersive"] .ui-kit-hero-cover { max-height:none; }
+.modern-shell.modern-public .ui-public-team-profile--immersive .ui-public-profile-hero[data-hero-variant="immersive"] .ui-profile-title { font-size:clamp(1.75rem,4.2vw,3.5rem); }
+.modern-shell.modern-public.modern-glass .ui-public-team-profile--immersive .ui-public-profile-hero[data-hero-variant="immersive"] .ui-kit-actions { align-items:flex-end; }
+.modern-shell .ui-public-team-profile--immersive .ui-profile-detail-stack { margin-block-start:1rem; }
+@media(max-width:767px) {
+    .modern-shell.modern-public.modern-glass .ui-public-team-profile--immersive .ui-public-profile-hero[data-hero-variant="immersive"] .ui-kit-actions { align-items:flex-start; }
+}
