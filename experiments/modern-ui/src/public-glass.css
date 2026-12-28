@@ -94,3 +94,12 @@
     .modern-shell.modern-public.modern-glass .ui-discovery-card:focus-within { border-color:var(--ui-primary); }
     @keyframes ui-public-enter { from { opacity:.65; transform:translateY(3px); } to { opacity:1; transform:none; } }
 }
+
+/* Final public layout guards; preserve local table scrolling and native focus. */
+.modern-shell.modern-public.modern-glass :is(.ui-public-team-profile,.ui-public-team-directory,.ui-public-sporting) { min-width:0; overflow-wrap:anywhere; }
+.modern-shell.modern-public.modern-glass .ui-public-ranking-table { min-width:0; max-width:100%; }
+.modern-shell.modern-public.modern-glass .ui-public-ranking-table .ui-ranking-team { color:var(--ui-text); text-decoration:none; }
+.modern-shell.modern-public.modern-glass .ui-public-ranking-table .ui-ranking-team:hover { text-decoration:underline; }
+.modern-shell.modern-public.modern-glass .ui-team-picker-option { white-space:normal; }
+.modern-shell.modern-public.modern-glass .ui-profile-section-nav { position:relative; }
+@media (max-width:479px) { .modern-shell.modern-public.modern-glass .ui-profile-social-actions { max-width:100%; } .modern-shell.modern-public.modern-glass .ui-public-profile-hero .ui-kit-actions { width:100%; } }
