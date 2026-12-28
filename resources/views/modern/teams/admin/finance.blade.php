@@ -1,6 +1,7 @@
 <x-modern.admin.team-workspace title="نظارت مالی تیم‌ها" :breadcrumbs="[['label'=>'مدیریت تیم‌ها','url'=>route('admin.teams.index')]]">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header title="نظارت مالی تیم‌ها" description="موجودی واقعی، دفتر گردش حساب و درخواست‌های برداشت">
+            <x-modern.ui.button :href="route('admin.teams.competitions')">نظارت مالی مسابقات</x-modern.ui.button>
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">مدیریت تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
@@ -50,7 +51,7 @@
                     </x-modern.feedback.disclosure>
                     @if(in_array($state,['pending','approved'],true))
                         @if($row->lifecycle_status !== 'active')
-                            <x-modern.feedback.alert tone="warning">تیم فعال نیست. تعیین تکلیف رزرو تابع محدودیت‌های سرویس مالی است؛ وجه را دستی در دفتر حساب تغییر ندهید.</x-modern.feedback.alert>
+                            <x-modern.feedback.alert tone="warning">تیم فعال نیست. در حالت تعلیق فقط رد درخواست و بازگشت رزرو مجاز است؛ تأیید یا پرداخت جدید مجاز نیست.</x-modern.feedback.alert>
                         @endif
                         <div class="tw:grid tw:gap-2 tw:sm:grid-cols-2">
                             @foreach($state === 'pending' ? ['approve'=>'تأیید درخواست','reject'=>'رد درخواست'] : ['settle'=>'ثبت تسویه بانکی','reject'=>'رد درخواست'] as $operation=>$label)
@@ -60,7 +61,7 @@
                                     @if($operation === 'settle')
                                         <x-modern.forms.input :id="'bank-ref-'.$row->id" name="bank_reference" label="شناسه انتقال بانکی انجام‌شده" required minlength="6" maxlength="80" dir="ltr" />
                                     @endif
-                                    <x-modern.feedback.confirm-submit :id="'withdraw-'.$row->id.'-'.$operation" :title="$label" :variant="$operation === 'reject' ? 'danger' : 'primary'" :disabled="$row->lifecycle_status !== 'active'">
+                                    <x-modern.feedback.confirm-submit :id="'withdraw-'.$row->id.'-'.$operation" :title="$label" :variant="$operation === 'reject' ? 'danger' : 'primary'" :disabled="$row->lifecycle_status !== 'active' && !($row->lifecycle_status === 'suspended' && $operation === 'reject')">
                                         <p>مبلغ: {{ number_format((int) $row->amount) }} تومان</p>
                                         <p>{{ ['approve'=>'وجه همچنان رزرو می‌ماند.','reject'=>'وجه رزروشده به موجودی آزاد بازمی‌گردد.','settle'=>'فقط انتقال بانکی انجام‌شده را ثبت کنید. این عملیات وجه رزرو را قطعی می‌کند.'][$operation] }}</p>
                                     </x-modern.feedback.confirm-submit>

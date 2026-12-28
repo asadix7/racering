@@ -56,9 +56,21 @@ class TeamWalletWithdrawalTest extends TestCase
         }
         $approval = $service->approve($admin, $team, (int) $request->id);
         $this->assertEquals($approval, $service->approve($admin, $team, (int) $request->id));
+        app(\App\Services\Team\TeamLifecycle::class)->suspend($admin,$team,'Review');
         $rejection = $service->reject($admin, $team, (int) $request->id);
         $this->assertEquals($rejection, $service->reject($admin, $team, (int) $request->id));
         $this->assertDatabaseHas('team_wallets', ['team_id' => $team->id, 'available' => 150000, 'reserved' => 0]);
+        $this->assertDatabaseHas('teams',['id'=>$team->id,'lifecycle_status'=>'suspended']);
+        // No additional spend is permitted while suspended.
+        try {
+            app(TeamWalletLedger::class)->debit($team,$admin,1,'suspended-test','suspended-test');
+            $this->fail('Suspended wallet accepted spending.');
+        } catch (ValidationException $exception) {
+            $this->assertDatabaseHas('team_wallets',['team_id'=>$team->id,'available'=>150000,'reserved'=>0]);
+        }
+        // Restore requires a current member.
+        $team->members()->attach($owner->id,['game_id'=>$team->game_id]);
+        app(\App\Services\Team\TeamLifecycle::class)->restore($admin,$team,'Review complete');
         $next = $service->request($owner, $team, (string) $card->id, 100000, 'second');
         $service->approve($admin, $team, (int) $next->id);
         $settled = $service->settle($admin, $team, (int) $next->id, 'test-ref-2');

@@ -38,6 +38,28 @@ final class TeamWalletLedger
         return $this->post($team, $actor, $amount, PaymentOrigin::team($team->id), $reference, $key, 'release');
     }
 
+    public function releaseRejectedWithdrawal(Team $team, User $admin, int $requestId): object
+    {
+        if (DB::transactionLevel() === 0 || !$admin->isSuperAdmin() || $admin->inactive || $admin->isFullyBlocked()) {
+            throw new AuthorizationException();
+        }
+        $request = DB::table('team_membership_events')->where('team_id',$team->id)
+            ->where('event','wallet_withdraw_requested')->lockForUpdate()->find($requestId);
+        if (!$request) {
+            $this->fail('درخواست برداشت معتبر نیست.');
+        }
+        $data = json_decode($request->details,true,512,JSON_THROW_ON_ERROR);
+        $reference = $data['reference'] ?? '';
+        $amount = $data['amount'] ?? null;
+        if (!is_string($reference) || !str_starts_with($reference,'withdrawal:') || !is_int($amount)
+            || DB::table('team_membership_events')->where('team_id',$team->id)
+                ->where('event','wallet_withdraw_settled')->where('details->request_id',$requestId)->exists()) {
+            $this->fail('رزرو برداشت معتبر نیست.');
+        }
+        return $this->post($team,$admin,$amount,PaymentOrigin::team((int) $team->id),
+            $reference,$reference.':release','release',true);
+    }
+
     public function capture(Team $team, User $actor, mixed $amount, string $reference, string $key): object
     {
         return $this->post($team, $actor, $amount, PaymentOrigin::team($team->id), $reference, $key, 'capture');
