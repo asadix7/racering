@@ -36,7 +36,7 @@ class TeamRosterLocks
         }
         if (DB::table('team_roster_locks')->where('user_id', $member->id)
             ->where('game_id', $gameId)->whereNull('released_at')->lockForUpdate()->first(['id'])) {
-            $this->fail('An official roster prevents membership in a new team.');
+            $this->fail('عضویت در فهرست رسمی مسابقات مانع عضویت در تیم جدید است.');
         }
     }
 

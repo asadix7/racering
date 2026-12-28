@@ -29,6 +29,54 @@ class TeamWriteController extends Controller
         return $user;
     }
 
+    /** Advisory checks only; store/update retain authoritative transactional validation. */
+    public function preflight(Request $request, \App\Services\Team\TeamUsernameService $names, \App\Services\Team\TeamSettings $settings): JsonResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate([
+            'team' => ['nullable', 'string', 'size:26'],
+            'username' => ['nullable', 'string', 'max:30'],
+            'game_id' => ['nullable', 'integer'],
+            'first_member_username' => ['nullable', 'string', 'max:255'],
+            'check' => ['required', 'in:username,membership'],
+        ], $this->validationMessages(), $this->validationAttributes());
+        $team = empty($data['team']) ? null : $this->owned($actor, $data['team']);
+        if ($team) {
+            Gate::authorize('update', $team);
+        } else {
+            Gate::authorize('create', Team::class);
+        }
+        $result = ['ok' => true, 'message' => 'بررسی اولیه موفق بود؛ نتیجه نهایی هنگام ثبت مشخص می‌شود.'];
+        if ($data['check'] === 'username') {
+            $candidate = $names->validateCandidate($data['username'] ?? null, $team ? (int) $team->id : null);
+            if ($team && $candidate === null) {
+                throw ValidationException::withMessages(['username' => 'نام کاربری تیم الزامی است.']);
+            }
+            $result['message'] = $candidate === null ? 'نام کاربری به‌صورت خودکار تولید می‌شود.' : 'این نام کاربری در حال حاضر قابل انتخاب است.';
+        } else {
+            abort_if($team !== null, 422);
+            $game = Game::query()->where('teams_enabled', true)->where('publish', 1)->find($data['game_id'] ?? 0);
+            if (!$game) {
+                throw ValidationException::withMessages(['game_id' => 'بازی معتبر انتخاب کنید.']);
+            }
+            $username = trim($data['first_member_username'] ?? '');
+            $member = $username === '' ? $actor : User::query()->where('username', $username)->first();
+            $field = $username === '' ? 'game_id' : 'first_member_username';
+            if (!$member || $member->inactive || $member->isFullyBlocked() || ($username !== '' && $member->is($actor))) {
+                throw ValidationException::withMessages([$field => 'کاربر انتخاب‌شده برای ایجاد تیم قابل انتخاب نیست.']);
+            }
+            if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->exists()
+                || DB::table('team_roster_locks')->where('user_id', $member->id)->where('game_id', $game->id)->whereNull('released_at')->exists()) {
+                throw ValidationException::withMessages([$field => $username === '' ? 'در این بازی عضو تیم دیگری هستید یا در فهرست رسمی مسابقات ثبت شده‌اید.' : 'کاربر انتخاب‌شده در حال حاضر امکان عضویت در تیم جدید را ندارد.']);
+            }
+            $limits = $settings->forGame($game);
+            if ($username === '' && Team::query()->where('creator_id', $actor->id)->where('game_id', $game->id)->count() >= $limits['max_teams_created']) {
+                throw ValidationException::withMessages(['game_id' => 'به سقف مجاز ایجاد تیم در این بازی رسیده‌اید.']);
+            }
+        }
+        return response()->json($result)->header('Cache-Control', 'private, no-store');
+    }
+
     public function create(Request $request): Response
     {
         $this->actor($request);
@@ -57,7 +105,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
         'tagline' => ['nullable', 'string', 'max:255'],
         'region' => ['nullable', 'string', 'max:120'],
         ...$this->mediaRules(),
-    ]);
+    ], $this->validationMessages(), $this->validationAttributes());
 
     $game = Game::query()->findOrFail($data['game_id']);
 
@@ -94,6 +142,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
             ]);
         }
 
+        try {
         $service->offerCreation($actor, $member, $game, [
             'name' => $data['name'],
             'username' => $data['username'] ?? null,
@@ -101,6 +150,10 @@ public function store(Request $request, TeamService $service): RedirectResponse|
             'tagline' => $data['tagline'] ?? null,
             'region' => $data['region'] ?? null,
         ]);
+
+        } catch (ValidationException $exception) {
+            throw $this->creationValidation($exception, true);
+        }
 
         return AsyncFormResponse::success($request, redirect()
             ->route('dashboard.teams.membership.index')
@@ -114,8 +167,12 @@ public function store(Request $request, TeamService $service): RedirectResponse|
         'tagline' => $data['tagline'] ?? null,
         'region' => $data['region'] ?? null,
     ];
-    $team = $this->persistMedia($request, $data, $attributes,
-        fn (array $values) => $service->create($actor, $game, $values));
+    try {
+        $team = $this->persistMedia($request, $data, $attributes,
+            fn (array $values) => $service->create($actor, $game, $values));
+    } catch (ValidationException $exception) {
+        throw $this->creationValidation($exception, false);
+    }
 
     return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', [
         'team' => $team->public_id,
@@ -149,7 +206,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
             ...$this->mediaRules(),
             'remove_avatar' => ['sometimes', 'boolean'],
             'remove_cover' => ['sometimes', 'boolean'],
-        ]);
+        ], $this->validationMessages(), $this->validationAttributes());
         $attributes = [
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
@@ -187,6 +244,55 @@ public function store(Request $request, TeamService $service): RedirectResponse|
         });
 
         return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', ['team' => $team->public_id]));
+    }
+
+    /** Adapt domain error keys to the actual form fields without changing domain contracts. */
+    private function creationValidation(ValidationException $exception, bool $otherMember): ValidationException
+    {
+        $errors = [];
+        foreach ($exception->errors() as $key => $messages) {
+            $field = match ($key) {
+                'game' => 'game_id',
+                'membership', 'offer' => $otherMember ? 'first_member_username' : 'game_id',
+                default => $key,
+            };
+            $errors[$field] = array_merge($errors[$field] ?? [], $messages);
+        }
+
+        return ValidationException::withMessages($errors);
+    }
+
+    private function validationAttributes(): array
+    {
+        return [
+            'name' => 'نام تیم', 'username' => 'نام کاربری تیم', 'game_id' => 'بازی',
+            'first_member_username' => 'نام کاربری نخستین عضو',
+            'description' => 'توضیحات تیم', 'tagline' => 'شعار تیم', 'region' => 'منطقه جغرافیایی',
+            'avatar' => 'لوگوی تیم', 'cover' => 'کاور تیم',
+            'remove_avatar' => 'حذف لوگو', 'remove_cover' => 'حذف کاور',
+        ];
+    }
+
+    private function validationMessages(): array
+    {
+        return [
+            'required' => 'وارد کردن :attribute الزامی است.',
+            'string' => ':attribute باید متن معتبر باشد.',
+            'integer' => ':attribute معتبر نیست.',
+            'exists' => ':attribute انتخاب‌شده معتبر نیست.',
+            'max.string' => ':attribute نباید بیش از :max نویسه باشد.',
+            'boolean' => 'مقدار :attribute معتبر نیست.',
+            'avatar.image' => 'فایل لوگو باید تصویر معتبر باشد.',
+            'cover.image' => 'فایل کاور باید تصویر معتبر باشد.',
+            'avatar.mimes' => 'فرمت لوگو باید JPEG، PNG یا WebP باشد.',
+            'cover.mimes' => 'فرمت کاور باید JPEG، PNG یا WebP باشد.',
+            'avatar.max' => 'حجم لوگو نباید بیشتر از ۲ مگابایت باشد.',
+            'cover.max' => 'حجم کاور نباید بیشتر از ۵ مگابایت باشد.',
+            'cover.dimensions' => 'ابعاد کاور باید حداقل ۶۰۰ در ۲۰۰ و حداکثر ۶۰۰۰ در ۶۰۰۰ پیکسل باشد.',
+            'avatar.uploaded' => 'بارگذاری لوگو ناموفق بود؛ حجم فایل و اتصال را بررسی کنید.',
+            'cover.uploaded' => 'بارگذاری کاور ناموفق بود؛ حجم فایل و اتصال را بررسی کنید.',
+            'file' => ':attribute باید فایل معتبر باشد.',
+        ];
     }
 
     private function mediaRules(): array

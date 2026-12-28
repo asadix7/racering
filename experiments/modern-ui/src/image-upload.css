@@ -1,0 +1,21 @@
+/* Opt-in image upload surface; generic file controls keep their existing appearance. */
+.modern-shell [data-image-editor] { display:grid; gap:.65rem; min-width:0; }
+.modern-shell [data-image-editor] .ui-image-native-ready { position:absolute; width:1px; height:1px; padding:0; margin:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.modern-shell [data-image-editor]:focus-within .ui-image-drop { border-color:var(--ui-focus); }
+.modern-shell .ui-image-drop { border:1px dashed var(--ui-border); border-radius:.85rem; background:var(--glass-light,var(--ui-surface)); min-width:0; transition:border-color .16s ease,background-color .16s ease; }
+.modern-shell .ui-image-drop[data-dragging="true"] { border-color:var(--ui-primary); background:var(--ui-accent-soft,var(--ui-surface)); }
+.modern-shell .ui-image-choose { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4rem; width:100%; min-height:110px; padding:.8rem; background:none; border:0; border-radius:inherit; color:var(--ui-text); cursor:pointer; font:inherit; }
+.modern-shell .ui-image-choose .ui-kit-icon { color:var(--ui-primary); width:1.65rem; height:1.65rem; }
+.modern-shell .ui-image-choose strong { font-size:.875rem; }
+.modern-shell .ui-image-choose small { color:var(--ui-muted); font-size:.75rem; }
+.modern-shell .ui-image-choose:disabled { opacity:.6; cursor:wait; }
+.modern-shell .ui-image-choose:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+.modern-shell .ui-image-preview { display:grid; gap:.65rem; min-width:0; }
+.modern-shell .ui-image-preview img { display:block; width:100%; aspect-ratio:3/1; object-fit:cover; border-radius:.75rem; background:var(--ui-surface); }
+.modern-shell .ui-image-preview img[data-ratio="1:1"] { width:min(100%,128px); aspect-ratio:1; }
+.modern-shell .ui-image-actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+.modern-shell .ui-image-crop { display:grid; gap:.5rem; border:1px solid var(--ui-border); border-radius:.75rem; padding:.75rem; }
+.modern-shell .ui-image-crop label { color:var(--ui-muted); font-size:.8rem; }
+.modern-shell .ui-image-crop input { width:100%; accent-color:var(--ui-primary); }
+.modern-shell [data-image-editor] [aria-live] { overflow-wrap:anywhere; font-size:.75rem; }
+@media(prefers-reduced-motion:reduce) { .modern-shell .ui-image-drop { transition:none; } }

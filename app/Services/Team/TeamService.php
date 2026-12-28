@@ -29,7 +29,7 @@ class TeamService
             throw new AuthorizationException();
         }
         if (!$game->exists) {
-            throw ValidationException::withMessages(['game' => 'A persisted game is required.']);
+            throw ValidationException::withMessages(['game' => 'بازی انتخاب‌شده معتبر نیست.']);
         }
 
         $data = $this->validate($attributes, true);
@@ -53,7 +53,7 @@ class TeamService
 
             Gate::forUser($actor)->authorize('create', Team::class);
             if (!$game->teams_enabled || !$game->publish) {
-                throw ValidationException::withMessages(['game' => 'Teams are unavailable for this game.']);
+                throw ValidationException::withMessages(['game' => 'امکان ایجاد تیم برای این بازی فعال نیست.']);
             }
 
             // Check the quota-th original creation using a locking current read.
@@ -67,19 +67,19 @@ class TeamService
                 ->first(['id']) !== null;
 
             if ($quotaReached) {
-                throw ValidationException::withMessages(['game' => 'Team creation limit reached.']);
+                throw ValidationException::withMessages(['game' => 'به سقف مجاز ایجاد تیم در این بازی رسیده‌اید.']);
             }
 
             if (DB::table('team_memberships')->where('user_id', $member->getKey())
                 ->where('game_id', $game->getKey())->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['membership' => 'The first member already belongs to a team in this game.']);
+                throw ValidationException::withMessages(['membership' => 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.']);
             }
 
             $this->rosterLocks->assertMayCreateMembership($member, (int) $game->id);
             $this->conditions->assertEligible($member, $game);
 
             if ($limits['max_members'] < 1) {
-                throw ValidationException::withMessages(['membership' => 'Team capacity is unavailable.']);
+                throw ValidationException::withMessages(['membership' => 'ظرفیت مجاز تیم برای این بازی فراهم نیست.']);
             }
 
             $team = new Team($data);
@@ -111,7 +111,7 @@ class TeamService
             throw new AuthorizationException();
         }
         if (array_key_exists('avatar_path', $attributes) || array_key_exists('cover_path', $attributes)) {
-            throw ValidationException::withMessages(['team' => 'Media can be added after the creation offer is accepted.']);
+            throw ValidationException::withMessages(['team' => 'تصاویر را پس از پذیرش پیشنهاد ایجاد تیم بارگذاری کنید.']);
         }
         $data = $this->validate($attributes, true);
         if (($data['username'] ?? null) !== null) {
@@ -130,10 +130,10 @@ class TeamService
             }
             Gate::forUser($owner)->authorize('create', Team::class);
             if (!$game->teams_enabled || !$game->publish) {
-                throw ValidationException::withMessages(['game' => 'Teams are unavailable for this game.']);
+                throw ValidationException::withMessages(['game' => 'امکان ایجاد تیم برای این بازی فعال نیست.']);
             }
             if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['membership' => 'The first member already belongs to a team in this game.']);
+                throw ValidationException::withMessages(['membership' => 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.']);
             }
             $this->rosterLocks->assertMayCreateMembership($member, (int) $game->id);
             $this->conditions->assertEligible($member, $game);
@@ -141,7 +141,7 @@ class TeamService
                 ->where('member_id', $member->id)->where('game_id', $game->id)->where('status', 'pending');
             (clone $pending)->where('expires_at', '<=', now())->update(['status' => 'expired', 'updated_at' => now()]);
             if ($pending->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['offer' => 'A pending creation offer already exists.']);
+                throw ValidationException::withMessages(['offer' => 'برای این عضو و بازی، پیشنهاد ایجاد تیم در انتظار پاسخ وجود دارد.']);
             }
 
             $id = DB::table('team_creation_offers')->insertGetId([
@@ -177,7 +177,7 @@ class TeamService
             }
             $offer = DB::table('team_creation_offers')->where('id', $offerId)->lockForUpdate()->first();
             if (!$offer || $offer->status !== 'pending' || \Illuminate\Support\Carbon::parse($offer->expires_at)->lte(now())) {
-                throw ValidationException::withMessages(['offer' => 'Creation offer is no longer pending.']);
+                throw ValidationException::withMessages(['offer' => 'این پیشنهاد دیگر در انتظار پاسخ نیست.']);
             }
             if (!$accept) {
                 DB::table('team_creation_offers')->where('id', $offerId)->update(['status' => 'rejected', 'updated_at' => now()]);
@@ -237,7 +237,7 @@ class TeamService
     private function validate(array $attributes, bool $creating): array
     {
         if (array_diff(array_keys($attributes), ['name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path'])) {
-            throw ValidationException::withMessages(['team' => 'Unknown team attribute.']);
+            throw ValidationException::withMessages(['team' => 'یکی از اطلاعات ارسالی تیم معتبر نیست.']);
         }
 
         foreach (['name', 'description', 'tagline', 'region'] as $field) {

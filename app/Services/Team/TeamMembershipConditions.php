@@ -32,17 +32,17 @@ class TeamMembershipConditions
         $data = array_map(fn ($value) => (int) $value, $data);
         foreach (['age', 'rank', 'level'] as $field) {
             if (isset($data['min_'.$field], $data['max_'.$field]) && $data['min_'.$field] > $data['max_'.$field]) {
-                $this->fail('Invalid membership range.');
+                $this->fail('بازه شرایط عضویت معتبر نیست.');
             }
         }
         if (isset($data['country_id'], $data['province_id']) && !DB::table('provinces')
             ->where('id', $data['province_id'])->where('country_id', $data['country_id'])->exists()) {
-            $this->fail('Province does not belong to selected country.');
+            $this->fail('استان انتخاب‌شده متعلق به کشور انتخابی نیست.');
         }
         if (isset($data['min_level']) || isset($data['max_level'])) {
             $count = count($this->thresholds());
             if (($data['min_level'] ?? 1) > $count || ($data['max_level'] ?? 1) > $count) {
-                $this->fail('Unknown membership level.');
+                $this->fail('سطح عضویت انتخاب‌شده معتبر نیست.');
             }
         }
         ksort($data);
@@ -68,14 +68,14 @@ class TeamMembershipConditions
     {
         foreach (['country_id', 'province_id', 'gender'] as $field) {
             if (isset($conditions[$field]) && (int) $member->{$field} !== (int) $conditions[$field]) {
-                $this->fail('Membership location condition not met.');
+                $this->fail('شرایط جغرافیایی عضویت برقرار نیست.');
             }
         }
         if (isset($conditions['min_age']) || isset($conditions['max_age'])) {
             $raw = (string) $member->getRawOriginal('birthday');
             try {
                 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw)) {
-                    $this->fail('A valid birthday is required.');
+                    $this->fail('تاریخ تولد معتبر در پروفایل کاربر لازم است.');
                 }
                 $year = (int) substr($raw, 0, 4);
                 $date = $year < 1700
@@ -83,10 +83,10 @@ class TeamMembershipConditions
                     : CarbonImmutable::createFromFormat('!Y-m-d', $raw);
                 if (!$date || $date->isFuture() || $date->age < ($conditions['min_age'] ?? 0)
                     || $date->age > ($conditions['max_age'] ?? 120)) {
-                    $this->fail('Membership age condition not met.');
+                    $this->fail('شرایط سنی عضویت برقرار نیست.');
                 }
             } catch (\Exception $exception) {
-                $this->fail('Membership age condition not met.');
+                $this->fail('شرایط سنی عضویت برقرار نیست.');
             }
         }
         if (isset($conditions['min_rank']) || isset($conditions['max_rank'])
@@ -94,7 +94,7 @@ class TeamMembershipConditions
             $rank = $member->meta()->where('key', 'Game_Rank_'.$game->id)->latest('id')->lockForUpdate()->first()?->value;
             if (!is_numeric($rank) || (int) $rank < ($conditions['min_rank'] ?? 0)
                 || (int) $rank > ($conditions['max_rank'] ?? PHP_INT_MAX)) {
-                $this->fail('Membership rank condition not met.');
+                $this->fail('شرایط رتبه عضویت برقرار نیست.');
             }
             if (isset($conditions['min_level']) || isset($conditions['max_level'])) {
                 $thresholds = $this->thresholds();
@@ -108,7 +108,7 @@ class TeamMembershipConditions
                     || $level > ($conditions['max_level'] ?? count($thresholds))
                     || ($conditions['min_level'] ?? 1) > count($thresholds)
                     || ($conditions['max_level'] ?? 1) > count($thresholds)) {
-                    $this->fail('Membership level condition not met.');
+                    $this->fail('شرایط سطح عضویت برقرار نیست.');
                 }
             }
         }
@@ -140,17 +140,17 @@ class TeamMembershipConditions
         $raw = $query->first()?->value;
         $levels = is_string($raw) ? json_decode($raw, true) : null;
         if (!is_array($levels) || $levels === []) {
-            $this->fail('Membership level configuration is unavailable.');
+            $this->fail('تنظیمات سطح عضویت در دسترس نیست.');
         }
         $thresholds = [];
         foreach ($levels as $name => $threshold) {
             if (filter_var($threshold, FILTER_VALIDATE_INT) === false || (int) $threshold < 0) {
-                $this->fail('Invalid membership level configuration.');
+                $this->fail('تنظیمات سطح عضویت معتبر نیست.');
             }
             $thresholds[$name] = (int) $threshold;
         }
         if (count(array_unique($thresholds)) !== count($thresholds)) {
-            $this->fail('Membership level thresholds must be distinct.');
+            $this->fail('آستانه‌های سطح عضویت باید متفاوت باشند.');
         }
         asort($thresholds, SORT_NUMERIC);
 

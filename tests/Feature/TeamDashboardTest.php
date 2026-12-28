@@ -380,7 +380,9 @@ class TeamDashboardTest extends TestCase
             ->assertSee('Team spirit')->assertSee('Tehran, Iran')
             ->assertSee('teams/avatars/', false);
         $this->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
-            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('data-hero-variant="cover"', false);
+            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('ui-team-editor-current', false)
+            ->assertSee('data-image-editor', false)->assertSee('teams/avatars/', false)
+            ->assertDontSee('data-hero-variant=', false);
 
         $oldPath = $team->avatar_path;
         $this->patch(route('dashboard.teams.update', $team->public_id), [
@@ -425,6 +427,8 @@ class TeamDashboardTest extends TestCase
             ->assertSee('data-team-identity-form', false)
             ->assertSee('enctype="multipart/form-data"', false)
             ->assertSee('data-editor-section="membership"', false)
+            ->assertSee('data-member-mode="self"', false)
+            ->assertDontSee('data-hero-variant=', false)
             ->assertSee('name="game_id"', false)
             ->assertSee('name="first_member_username"', false)
             ->assertSee('name="avatar"', false)->assertSee('name="cover"', false);
@@ -433,6 +437,8 @@ class TeamDashboardTest extends TestCase
             ->assertSee('data-editor-section="identity"', false)
             ->assertSee('data-editor-section="media"', false)
             ->assertSee('data-editor-section="about"', false)
+            ->assertDontSee('data-hero-variant=', false)
+            ->assertSee('ui-team-editor-current', false)
             ->assertSee('name="_method" value="PATCH"', false)
             ->assertDontSee('name="game_id"', false)
             ->assertDontSee('name="first_member_username"', false);
@@ -515,6 +521,58 @@ class TeamDashboardTest extends TestCase
         config(['teams.dashboard_enabled' => false]);
         $this->actingAs($owner)->patch(route('dashboard.teams.update', $team->public_id), ['name' => 'Forbidden'])->assertNotFound();
         $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => $team->name]);
+    }
+
+    public function test_team_editor_preflight_is_authorized_and_read_only(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $team = Team::factory()->for($owner, 'owner')->for($game)->create();
+        $team->members()->attach($owner->id, ['game_id' => $game->id]);
+        $url = route('dashboard.teams.preflight');
+        $this->postJson($url, ['check' => 'username', 'username' => 'available-example'])->assertUnauthorized();
+        $this->actingAs($owner)->postJson($url, ['check' => 'username', 'username' => $team->username])
+            ->assertUnprocessable()->assertJsonValidationErrors('username');
+        $this->postJson($url, ['check' => 'username', 'username' => $team->username, 'team' => $team->public_id])
+            ->assertOk()->assertJsonPath('ok', true);
+        $this->postJson($url, ['check' => 'membership', 'game_id' => $game->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('game_id');
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
+            ->postJson($url, ['check' => 'username', 'username' => $team->username, 'team' => $team->public_id])->assertNotFound();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'username' => $team->username]);
+    }
+
+    public function test_team_creation_validation_is_localized_and_field_scoped(): void
+    {
+        Storage::fake('public');
+        $actor = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $team = Team::factory()->for($actor, 'owner')->for($game)->create();
+        $team->members()->attach($actor->id, ['game_id' => $game->id]);
+        $team->members()->attach($member->id, ['game_id' => $game->id]);
+        $url = route('dashboard.teams.store');
+        $data = ['game_id' => $game->id, 'name' => 'Validation candidate'];
+        $this->actingAs($actor)->postJson($url, $data)
+            ->assertUnprocessable()->assertJsonValidationErrors('game_id')
+            ->assertJsonPath('errors.game_id.0', 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.');
+        $this->postJson($url, $data + ['first_member_username' => $member->username])
+            ->assertUnprocessable()->assertJsonValidationErrors('first_member_username')
+            ->assertJsonPath('errors.first_member_username.0', 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.');
+        $this->postJson($url, $data + ['cover' => UploadedFile::fake()->image('small.png', 100, 100)])
+            ->assertUnprocessable()->assertJsonPath('errors.cover.0', 'ابعاد کاور باید حداقل ۶۰۰ در ۲۰۰ و حداکثر ۶۰۰۰ در ۶۰۰۰ پیکسل باشد.');
+        $this->postJson($url, $data + ['avatar' => UploadedFile::fake()->image('large.png')->size(2049)])
+            ->assertUnprocessable()->assertJsonPath('errors.avatar.0', 'حجم لوگو نباید بیشتر از ۲ مگابایت باشد.');
+        $this->postJson($url, $data + ['first_member_username' => $member->username,
+            'avatar' => UploadedFile::fake()->image('logo.png')])
+            ->assertUnprocessable()->assertJsonPath('errors.avatar.0', 'تصویر را پس از پذیرش پیشنهاد ایجاد تیم بارگذاری کنید.');
+        $this->assertDatabaseMissing('teams', ['name' => 'Validation candidate']);
+        $this->assertSame([], Storage::disk('public')->allFiles());
+        $this->from(route('dashboard.teams.create'))->post($url, $data)
+            ->assertRedirect(route('dashboard.teams.create'))
+            ->assertSessionHasErrors(['game_id' => 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.']);
     }
 
     public function test_creation_uses_existing_service_and_checks_pro(): void

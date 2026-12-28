@@ -74,7 +74,10 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
             (control.closest('.ui-field') || control.parentElement).append(node);
             first ||= control;
         }
-        if (list.children.length) summary.append(list);
+        if (list.children.length) {
+            if (form.hasAttribute('data-team-identity-form')) summary.textContent = 'لطفاً موارد زیر را اصلاح کنید.';
+            summary.append(list);
+        }
         (dialog?.querySelector('.ui-kit-dialog-body') || form).prepend(summary);
         if (first && (!dialog || dialog.contains(first))) first.focus(); else summary.focus();
     }

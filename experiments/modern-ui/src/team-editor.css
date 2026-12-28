@@ -1,0 +1,23 @@
+.modern-shell .ui-team-editor-page.ui-page { max-width:64rem; }
+.modern-shell .ui-team-editor { gap:1rem; }
+.modern-shell .ui-team-editor .ui-editor-section { padding:clamp(1rem,2vw,1.5rem); }
+.modern-shell .ui-team-editor .ui-section-heading h2 { font-size:1.05rem; }
+.modern-shell .ui-team-editor-current { display:flex; align-items:center; gap:.75rem; }
+.modern-shell .ui-team-editor-current p { margin:0; }
+.modern-shell .ui-team-editor-url { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.4rem; color:var(--ui-muted); font-size:.8rem; padding:.65rem .8rem; background:var(--glass-light,var(--ui-canvas)); border-radius:.65rem; }
+.modern-shell .ui-team-editor-url bdi { overflow-wrap:anywhere; min-width:0; }
+.modern-shell .ui-team-member-options { display:grid; gap:.65rem; }
+.modern-shell .ui-team-member-option { display:flex; align-items:center; gap:.75rem; padding:.8rem; border:1px solid var(--ui-border); border-radius:.75rem; cursor:pointer; min-width:0; }
+.modern-shell .ui-team-member-option:has(input:checked) { border-color:var(--ui-primary); background:var(--ui-accent-soft,var(--ui-canvas)); }
+.modern-shell .ui-team-member-option input { accent-color:var(--ui-primary); flex:none; }
+.modern-shell .ui-team-member-option span { display:grid; gap:.2rem; }
+.modern-shell .ui-team-member-option strong { font-size:.875rem; }
+.modern-shell .ui-team-member-option small { color:var(--ui-muted); font-size:.75rem; }
+.modern-shell .ui-team-editor-media-fieldset { border:0; padding:0; margin:0; min-width:0; }
+@media(min-width:768px) { .modern-shell .ui-team-member-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+.modern-shell .ui-team-editor-avatar { width:48px; height:48px; object-fit:cover; border-radius:.75rem; flex:none; }
+
+.modern-shell .ui-editor-check { display:flex; align-items:center; gap:.4rem; font-size:.8rem; color:var(--ui-muted); }
+.modern-shell .ui-editor-check[data-state="error"] { color:var(--ui-danger); }
+.modern-shell .ui-editor-check[data-state="success"] { color:var(--ui-success); }
