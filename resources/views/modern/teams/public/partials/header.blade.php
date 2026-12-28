@@ -8,7 +8,7 @@
     <x-slot:actions>
         <x-modern.public.membership-action :team="$team" :state="$membershipState" :kind="$membershipKind" :consent="$membershipConsent" :amount="$annualFee" :requires-transfer="$requiresTransfer" :payment-quote="$paymentQuote" :wallet-balance="$walletBalance" />
         <div class="ui-profile-social-actions">
-            <x-modern.ui.share-control :id="'share-team-'.$team->public_id" :url="route('teams.public.show', $team->username)" :share-title="$team->name" size="sm" />
+            <x-modern.ui.share-control :id="'share-team-'.$team->public_id" :url="route('teams.public.show', $team->public_id)" :share-title="$team->name" size="sm" />
             <x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" size="sm" idle-variant="quiet" presentation="heart" />
         </div>
     </x-slot:actions>
