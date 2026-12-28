@@ -250,3 +250,6 @@ All four phases #183–186 included in a single descendant of main, zero missing
 
 ### Package 06 CI #353 correction
 Surface PHP 76/76 passed; browser switch blocked by decorative track, fixed pointer-events without forcing clicks. PHPStan object guards on both DB result reads. Audit artifact confirmed GHSA-5gh6-chcf-gvwv affecting league/commonmark 2.11.2; targeted lock update to upstream 2.12.0 verified tag and unchanged runtime requirements. No audit exception. Composer install/audit and browser validation pending.
+
+### Package 06 CI #354 correction
+All other jobs passed, including PHPStan and dependency audit. Surface failure 1: exact package snapshot diff for the intentional CommonMark security update, update only that version. Failure 2: gallery search immediately read visibility before Alpine's reactive DOM update; wait for actual filtered result count, assert matching wallet entry, empty-state visibility and exact restoration of initial count. No arbitrary sleeps, forced clicks, removed assertions or suppressed checks. Browser rerun required to confirm timing diagnosis.
