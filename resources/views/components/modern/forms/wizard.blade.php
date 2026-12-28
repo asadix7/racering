@@ -13,8 +13,8 @@
         </section>
     @endforeach
     <div class="ui-kit-actions">
-        <x-modern.ui.button variant="secondary" x-show="active > 0" x-cloak @click="go(active - 1)">مرحله قبل</x-modern.ui.button>
-        <x-modern.ui.button x-show="active < count - 1" @click="next()">مرحله بعد</x-modern.ui.button>
+        <x-modern.ui.button variant="secondary" x-show="active > 0" x-cloak x-on:click="go(active - 1)">مرحله قبل</x-modern.ui.button>
+        <x-modern.ui.button x-show="active < count - 1" x-on:click="next()">مرحله بعد</x-modern.ui.button>
         <div x-show="active === count - 1" x-cloak>{{ $actions ?? '' }}</div>
     </div>
     <noscript><p>برای استفاده از فرم چندمرحله‌ای، جاوااسکریپت را فعال کنید.</p></noscript>

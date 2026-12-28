@@ -229,3 +229,6 @@ All four phases #178–181 are included in the verified descendant abf4da3 of ma
 
 ### Package 05 CI #349 correction
 Feature: assert private-inclusive leaderboard denial and authorized superadmin access rather than removing privacy guard. PHPStan: narrow polymorphic participants to User before individual meta/ban methods; non-user participants have no individual ban relation. Surface PHP suite passed 76/76; gallery browser strict locator corrected to target actual disclosure by visible label, not unrelated code documentation details. No snapshot changes, no test suppression. Full rerun required.
+
+### Package 05 CI #350 correction
+All PHP, PHPStan, Modern UI, dependency and Surface contract assertions passed (76/76). Remaining failure: wizard browser step never becomes visible, not an animation timing issue. Shared Alpine wizard now resolves panels from its component root rather than the event-bound button's $el; explicit x-on directives in Blade buttons; regression checks invalid required field, valid input and both successful transitions. Full rerun requested, no tests disabled or snapshots updated.

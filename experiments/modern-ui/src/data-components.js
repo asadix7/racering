@@ -2,14 +2,15 @@ export function registerDataComponents(Alpine) {
     Alpine.data('atoritWizard', () => ({
         active: 0,
         count: 0,
-        init() { this.count = Number(this.$el.dataset.stepCount); },
+        init() { this.count = Number(this.$root.dataset.stepCount); },
         go(index) {
             if (index < 0 || index >= this.count) return;
             this.active = index;
-            this.$nextTick(() => this.$el.querySelector('[data-wizard-panel="' + index + '"] h3')?.focus());
+            this.$nextTick(() => this.$root.querySelector('[data-wizard-panel="' + index + '"] h3')?.focus());
         },
         next() {
-            const panel = this.$el.querySelector('[data-wizard-panel="' + this.active + '"]');
+            const panel = this.$root.querySelector('[data-wizard-panel="' + this.active + '"]');
+            if (!panel) return;
             const invalid = [...panel.querySelectorAll('input,select,textarea')].find(input => input.willValidate && !input.validity.valid);
             if (invalid) { invalid.reportValidity(); return; }
             this.go(this.active + 1);
