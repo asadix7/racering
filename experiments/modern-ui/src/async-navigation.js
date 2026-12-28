@@ -90,7 +90,7 @@ export function registerAsyncNavigation(Alpine) {
                 if (push && location.href !== target.href) history.pushState(history.state, '', target.href);
                 else if (!push && !background && location.href !== target.href) history.replaceState(history.state,'',target.href);
                 current = background ? location.href : target.href;
-                document.body.dataset.theme = persistTheme ? theme : next.dataset.theme;
+                if (!root.hasAttribute('data-async-preserve-host-theme')) document.body.dataset.theme = persistTheme ? theme : next.dataset.theme;
                 if (preserveScroll) {
                     const fragment = document.createDocumentFragment();
                     fragment.append(next);

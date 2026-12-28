@@ -1,15 +1,17 @@
-<x-modern.admin.layout title="مدیریت تیم‌ها">
+<x-modern.admin.team-workspace title="مدیریت تیم‌ها">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header title="مدیریت تیم‌ها" description="بررسی تیم‌ها، وضعیت عضویت و تنظیمات">
             <x-modern.ui.button :href="route('admin.teams.settings')">تنظیمات تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
-        <dl class="ui-metric-grid" aria-label="خلاصه نتایج">
-            <div class="ui-metric"><dt>تیم‌های مطابق فیلتر</dt><dd>{{ $teams->total() }}</dd></div>
-            <div class="ui-metric"><dt>بازی‌های قابل انتخاب</dt><dd>{{ $games->count() }}</dd></div>
-        </dl>
+        <x-modern.ui.stat-grid label="آمار کلی تیم‌ها" :items="[
+            ['label'=>'تیم‌های فعال','value'=>$counts['active'] ?? 0,'icon'=>'shield'],
+            ['label'=>'تیم‌های معلق','value'=>$counts['suspended'] ?? 0],
+            ['label'=>'تیم‌های منحل‌شده','value'=>$counts['dissolved'] ?? 0],
+            ['label'=>'عضویت‌های ثبت‌شده','value'=>$memberCount,'icon'=>'users']
+        ]" class="tw:mb-4" />
         <x-modern.ui.card class="tw:mb-4">
             <form method="GET" action="{{ route('admin.teams.index') }}" class="ui-admin-filters" role="search" aria-label="فیلتر تیم‌ها">
-                <x-modern.forms.input name="q" label="نام یا شناسه عمومی" :value="$search" maxlength="100" type="search" dir="auto" />
+                <x-modern.forms.input name="q" label="نام، نام کاربری یا شناسه عمومی" :value="$search" maxlength="100" type="search" dir="auto" />
                 <x-modern.forms.select name="game" label="بازی">
                     <option value="">همه بازی‌ها</option>
                     @foreach ($games as $item)
@@ -43,7 +45,7 @@
                     <x-slot:head><tr><th scope="col">تیم</th><th scope="col">بازی</th><th scope="col">مالک</th><th scope="col">اعضا</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></x-slot:head>
                     @foreach ($teams as $team)
                         <tr>
-                            <th scope="row"><x-modern.ui.identity :name="$team->name" size="sm" /></th>
+                            <th scope="row"><x-modern.ui.identity :name="$team->name" :subtitle="'@'.$team->username" size="sm" /></th>
                             <td>{{ $team->game?->faName ?: $team->game?->name }}</td>
                             <td><bdi>{{ $team->owner?->username }}</bdi></td>
                             <td>{{ $team->members_count }}</td>
@@ -56,4 +58,4 @@
             @endif
         </x-modern.ui.card>
     </x-modern.layouts.page>
-</x-modern.admin.layout>
+</x-modern.admin.team-workspace>

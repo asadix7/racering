@@ -10,6 +10,8 @@ use App\Services\Team\TeamLifecycle;
 use App\Services\Team\TeamSettings;
 use App\Services\Team\TeamUsernameService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
+use App\Support\AsyncFormResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +41,7 @@ class TeamController extends Controller
         $query = Team::query()->with('game:id,name,faName', 'owner:id,username')->withCount('members');
         if ($search !== '') {
             $query->where(fn ($q) => $q->where('name', 'like', '%'.addcslashes($search, '\\%_').'%')
-                ->orWhere('public_id', $search));
+                ->orWhere('username', $search)->orWhere('public_id', $search));
         }
         if ($game !== '') {
             $query->where('game_id', $game);
@@ -49,9 +51,10 @@ class TeamController extends Controller
         }
         $teams = $query->orderByDesc('id')->paginate(30)->withQueryString();
         $games = Game::query()->orderBy('name')->get(['id', 'name', 'faName']);
+        $counts = Team::query()->selectRaw('lifecycle_status, COUNT(*) as total')->groupBy('lifecycle_status')->pluck('total','lifecycle_status');
+        $memberCount = DB::table('team_memberships')->count();
 
-        return response()->view('modern.teams.admin.index', compact('teams', 'games', 'search', 'game', 'status'))
-            ->header('Cache-Control', 'private, no-store');
+        return $this->page($request,'modern.teams.admin.index',compact('teams','games','search','game','status','counts','memberCount'));
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response
@@ -79,11 +82,11 @@ class TeamController extends Controller
             ->where('t.team_id', $team->id)->orderByDesc('t.id')
             ->paginate(20, ['o.username as former_owner', 'n.username as recipient', 't.status', 't.created_at', 't.updated_at'], 'ownership_page')->withQueryString();
 
-        return response()->view('modern.teams.admin.show', compact('team', 'members', 'history', 'membership', 'captains', 'ownership'))
-            ->header('Cache-Control', 'private, no-store');
+        $limits = app(TeamSettings::class)->forGame($team->game()->firstOrFail());
+        return $this->page($request,'modern.teams.admin.show',compact('team','members','history','membership','captains','ownership','limits'));
     }
 
-    public function lifecycle(Request $request, string $publicId, TeamLifecycle $service): RedirectResponse
+    public function lifecycle(Request $request, string $publicId, TeamLifecycle $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate(['action' => ['required', 'in:suspend,restore'], 'reason' => ['required', 'string', 'max:2000'], 'acknowledge' => ['accepted']]);
@@ -94,7 +97,7 @@ class TeamController extends Controller
             $service->restore($actor, $team, $data['reason']);
         }
 
-        return redirect()->route('admin.teams.show', $team->public_id)->with('team_notice', 'وضعیت تیم ثبت شد.');
+        return AsyncFormResponse::success($request,redirect()->route('admin.teams.show',$team->public_id)->with('team_notice','وضعیت تیم ثبت شد.'));
     }
 
     public function settings(Request $request, TeamSettings $service): Response
@@ -113,11 +116,10 @@ class TeamController extends Controller
             ->paginate(20, ['u.username', 'r.old_values', 'r.new_values', 'r.created_at'])->withQueryString();
         $revision = $service->revision($game);
 
-        return response()->view('modern.teams.admin.settings', compact('games', 'game', 'defaults', 'overrides', 'effective', 'history', 'revision'))
-            ->header('Cache-Control', 'private, no-store');
+        return $this->page($request,'modern.teams.admin.settings',compact('games','game','defaults','overrides','effective','history','revision'));
     }
 
-    public function saveSettings(Request $request, TeamSettings $service): RedirectResponse
+    public function saveSettings(Request $request, TeamSettings $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
         $data = $request->validate([
@@ -134,6 +136,11 @@ class TeamController extends Controller
             $service->updateDefaults($actor, $changes, (int) $data['revision']);
         }
 
-        return redirect()->route('admin.teams.settings', $game ? ['game' => $game->id] : [])->with('team_notice', 'تنظیمات ثبت شد.');
+        return AsyncFormResponse::success($request,redirect()->route('admin.teams.settings',$game ? ['game'=>$game->id] : [])->with('team_notice','تنظیمات ثبت شد.'));
+    }
+    private function page(Request $request,string $view,array $data): Response
+    {
+        return response()->view($view,$data)->header('Cache-Control','private, no-store')->header('Vary','X-Async-Fragment')
+            ->header('X-Async-Fragment',$request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }
 }
