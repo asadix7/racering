@@ -33,7 +33,8 @@ final class TeamComparisonController extends Controller
     {
         if ($value === '') return null;
         abort_unless(is_string($value) && preg_match('/\A(?:[0-9A-HJKMNP-TV-Z]{26}|[a-z0-9][a-z0-9_-]{1,28}[a-z0-9])\z/iD',$value),404);
-        return Team::query()->publiclyVisible()->where(fn ($q)=>$q->where('public_id',$value)->orWhere('username',$value))
+        $column = preg_match('/\A[0-9A-HJKMNP-TV-Z]{26}\z/iD',$value) ? 'public_id' : 'username';
+        return Team::query()->publiclyVisible()->where($column,$value)
             ->firstOrFail(['id','public_id','game_id','name','username','avatar_path']);
     }
 }

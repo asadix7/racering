@@ -17,9 +17,9 @@ export function createTeamComparison(options={}) {
             if(target.origin!==base.origin||target.pathname!==base.pathname)return;
             this.target=target.href;
             const fragment=await this.runRequest('comparison',signal=>this.http().get(target.href,{responseType:'html',signal}),{mode:'replace',store:false});
-            if(!fragment||this.target!==target.href)return;
+            if(!fragment||this.target!==target.href||!this.$refs?.results)return;
             this.$refs.results.replaceChildren(fragment);
-            if(push)win.history.pushState(win.history.state,'',target.href);
+            if(push && target.href!==win.location.href)win.history.pushState(win.history.state,'',target.href);
             this.$refs.results.focus({preventScroll:true});
         },
         retry(){if(this.target)return this.load(this.target);},
