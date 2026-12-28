@@ -190,3 +190,6 @@ After-commit enqueue from published team post, completed team enrollment (all fu
 
 ### Package 03 integrated CI correction (PR #172, run 340)
 Use explicit attribute access for the follower aggregate; restore canonical write-route snapshot ordering without changing route values; add the notification category to the config shape and preserve existing numeric filter indexes; verify reduced-motion durations against the existing 0.01ms rule. No tests removed. Full CI rerun required.
+
+### UI-04.1 — legacy competition bridge and team selection
+Scope revised by product owner: no legacy redesign or modern bundle injection. Existing tournament listing and cards gain a team/individual filter and team capacity label using existing markup; existing team detail CTA links to authenticated team enrollment, individual modal/script omitted only for team competitions. Existing individual purchase authorization remains unchanged. New read-only team panel selection checks dashboard policy, visibility/private access, same game, active team, owner/captain permission, competition restrictions and deadline; existing registrations shown, no roster write or payment yet. Phase 04.2 will add roster and payment/withdrawal; 04.3 match operations/results/awards/settlement. No migration; no intermediate CI. Route snapshot expectations provisional until package integration.
