@@ -1,7 +1,8 @@
 <x-modern.admin.team-workspace title="مدیریت تیم‌ها">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header title="مدیریت تیم‌ها" description="بررسی تیم‌ها، وضعیت عضویت و تنظیمات">
-            <x-modern.ui.button :href="route('admin.teams.settings')">تنظیمات تیم‌ها</x-modern.ui.button>
+            <x-modern.ui.button :href="route('admin.teams.finance')">نظارت مالی و برداشت‌ها</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" :href="route('admin.teams.settings')">تنظیمات تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.ui.stat-grid label="آمار کلی تیم‌ها" :items="[
             ['label'=>'تیم‌های فعال','value'=>$counts['active'] ?? 0,'icon'=>'shield'],

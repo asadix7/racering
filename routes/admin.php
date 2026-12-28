@@ -363,6 +363,8 @@ Route::prefix('/media')->group(function () {
 Route::get('/teams', [\App\Http\Controllers\Admin\TeamController::class, 'index'])->name('admin.teams.index');
 Route::get('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class, 'settings'])->name('admin.teams.settings');
 Route::post('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class, 'saveSettings'])->name('admin.teams.settings.save');
+Route::get('/teams/finance', [\App\Http\Controllers\Admin\TeamFinanceController::class, 'index'])->name('admin.teams.finance');
+Route::post('/teams/finance/withdrawals/{requestId}', [\App\Http\Controllers\Admin\TeamFinanceController::class, 'resolve'])->whereNumber('requestId')->middleware('throttle:30,1')->name('admin.teams.finance.resolve');
 Route::get('/teams/{publicId}', [\App\Http\Controllers\Admin\TeamController::class, 'show'])->name('admin.teams.show');
 Route::post('/teams/{publicId}/lifecycle', [\App\Http\Controllers\Admin\TeamController::class, 'lifecycle'])->name('admin.teams.lifecycle');
 
