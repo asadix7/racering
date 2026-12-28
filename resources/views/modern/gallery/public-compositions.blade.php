@@ -1,6 +1,14 @@
 <x-modern.ui.card id="public-compositions" class="tw:mt-4">
     <x-modern.ui.section-heading title="ترکیب‌بندی عمومی تیم‌ها" description="نمونه واقعی کامپوننت‌ها؛ داده آزمایشی و بدون عملیات شبکه" />
     <div class="ui-public-composition">
+        <x-modern.public.discovery-header title="تیم‌های آتوریت" description="نمونه ترکیب عنوان و فیلترهای عمومی">
+            <x-slot:actions><span class="ui-discovery-current">همه تیم‌ها</span><x-modern.ui.button variant="quiet" size="sm" href="#public-compositions">رتبه‌بندی</x-modern.ui.button></x-slot:actions>
+            <x-modern.public.discovery-filters action="#public-compositions" x-on:submit.prevent>
+                <div class="ui-discovery-search"><x-modern.forms.input name="gallery-discovery-q" label="جستجوی تیم" placeholder="جستجوی تیم…" /><x-modern.ui.icon name="search" /></div>
+                <x-modern.forms.select name="gallery-discovery-game" label="بازی"><option>همه بازی‌ها</option></x-modern.forms.select>
+                <div class="ui-discovery-filter-actions"><x-modern.ui.button variant="secondary" size="md">جستجو</x-modern.ui.button></div>
+            </x-modern.public.discovery-filters>
+        </x-modern.public.discovery-header>
         <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2" data-gallery-button-sizes>
             <x-modern.ui.button size="sm" variant="secondary">کوچک</x-modern.ui.button>
             <x-modern.ui.button size="md" variant="quiet">کم‌تأکید</x-modern.ui.button>
