@@ -70,3 +70,16 @@
 .modern-shell.modern-public.modern-glass .ui-public-team-profile .ui-public-profile-grid { margin-block-end:1rem; }
 .modern-shell.modern-public.modern-glass .ui-public-team-profile .ui-public-profile-hero .ui-follow-actions { flex-wrap:wrap; }
 @media (min-width:900px) { .modern-shell.modern-public.modern-glass .ui-profile-terms-card .ui-public-profile-overview { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+
+/* Public sporting pages, shared compact composition. */
+.modern-shell.modern-glass .ui-public-sporting { display:grid; gap:1rem; min-width:0; }
+.modern-shell.modern-glass .ui-ranking-filter { display:flex; flex-wrap:wrap; align-items:end; gap:.75rem; }
+.modern-shell.modern-glass .ui-ranking-filter > :first-child { flex:1 1 14rem; max-width:26rem; min-width:0; }
+.modern-shell.modern-glass .ui-ranking-position { display:inline-grid; place-items:center; min-width:2rem; min-height:2rem; border-radius:.65rem; background:var(--ui-canvas); font-weight:700; }
+.modern-shell.modern-glass .ui-ranking-position[data-top-rank="1"] { color:var(--ui-text); border:2px solid #c99b42; }
+.modern-shell.modern-glass .ui-ranking-position[data-top-rank="2"] { border:2px solid #8795aa; }
+.modern-shell.modern-glass .ui-ranking-position[data-top-rank="3"] { border:2px solid #a86e4c; }
+.modern-shell.modern-glass .ui-ranking-team bdi { overflow-wrap:anywhere; }
+.modern-shell.modern-glass .ui-compare-identities { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.modern-shell.modern-glass .ui-compare-identities > * { min-width:0; }
+@media(max-width:599px) { .modern-shell.modern-glass .ui-compare-identities { grid-template-columns:minmax(0,1fr); } }
