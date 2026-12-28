@@ -29,6 +29,54 @@ class TeamWriteController extends Controller
         return $user;
     }
 
+    /** Advisory checks only; store/update retain authoritative transactional validation. */
+    public function preflight(Request $request, \App\Services\Team\TeamUsernameService $names, \App\Services\Team\TeamSettings $settings): JsonResponse
+    {
+        $actor = $this->actor($request);
+        $data = $request->validate([
+            'team' => ['nullable', 'string', 'size:26'],
+            'username' => ['nullable', 'string', 'max:30'],
+            'game_id' => ['nullable', 'integer'],
+            'first_member_username' => ['nullable', 'string', 'max:255'],
+            'check' => ['required', 'in:username,membership'],
+        ], $this->validationMessages(), $this->validationAttributes());
+        $team = empty($data['team']) ? null : $this->owned($actor, $data['team']);
+        if ($team) {
+            Gate::authorize('update', $team);
+        } else {
+            Gate::authorize('create', Team::class);
+        }
+        $result = ['ok' => true, 'message' => 'بررسی اولیه موفق بود؛ نتیجه نهایی هنگام ثبت مشخص می‌شود.'];
+        if ($data['check'] === 'username') {
+            $candidate = $names->validateCandidate($data['username'] ?? null, $team ? (int) $team->id : null);
+            if ($team && $candidate === null) {
+                throw ValidationException::withMessages(['username' => 'نام کاربری تیم الزامی است.']);
+            }
+            $result['message'] = $candidate === null ? 'نام کاربری به‌صورت خودکار تولید می‌شود.' : 'این نام کاربری در حال حاضر قابل انتخاب است.';
+        } else {
+            abort_if($team !== null, 422);
+            $game = Game::query()->where('teams_enabled', true)->where('publish', 1)->find($data['game_id'] ?? 0);
+            if (!$game) {
+                throw ValidationException::withMessages(['game_id' => 'بازی معتبر انتخاب کنید.']);
+            }
+            $username = trim($data['first_member_username'] ?? '');
+            $member = $username === '' ? $actor : User::query()->where('username', $username)->first();
+            $field = $username === '' ? 'game_id' : 'first_member_username';
+            if (!$member || $member->inactive || $member->isFullyBlocked() || ($username !== '' && $member->is($actor))) {
+                throw ValidationException::withMessages([$field => 'کاربر انتخاب‌شده برای ایجاد تیم قابل انتخاب نیست.']);
+            }
+            if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->exists()
+                || DB::table('team_roster_locks')->where('user_id', $member->id)->where('game_id', $game->id)->whereNull('released_at')->exists()) {
+                throw ValidationException::withMessages([$field => $username === '' ? 'در این بازی عضو تیم دیگری هستید یا در فهرست رسمی مسابقات ثبت شده‌اید.' : 'کاربر انتخاب‌شده در حال حاضر امکان عضویت در تیم جدید را ندارد.']);
+            }
+            $limits = $settings->forGame($game);
+            if ($username === '' && Team::query()->where('creator_id', $actor->id)->where('game_id', $game->id)->count() >= $limits['max_teams_created']) {
+                throw ValidationException::withMessages(['game_id' => 'به سقف مجاز ایجاد تیم در این بازی رسیده‌اید.']);
+            }
+        }
+        return response()->json($result)->header('Cache-Control', 'private, no-store');
+    }
+
     public function create(Request $request): Response
     {
         $this->actor($request);
