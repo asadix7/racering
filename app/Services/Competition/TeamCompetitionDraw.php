@@ -46,7 +46,7 @@ final class TeamCompetitionDraw
                 $this->fail('قرعه‌کشی اولیه قابل اجرا نیست.');
             }
             app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
-            $participants = $competition->participants()->orderBy('id')->lockForUpdate()->get();
+            $participants = $competition->participants()->where('status','!=',\App\Enums\ParticipantStatus::CANCELED)->orderBy('id')->lockForUpdate()->get();
             if ($participants->count() < 2 || $participants->count() > (int) $competition->capacity
                 || $participants->pluck('participant_id')->unique()->count() !== $participants->count()
                 || $participants->contains(fn ($p) => !$p->isTeam() || !$p->team?->isActive()

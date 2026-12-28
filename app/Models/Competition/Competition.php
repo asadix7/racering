@@ -990,7 +990,7 @@ class Competition extends Model {
 
     public function filledCapacity()
     {
-        return $this->participants()->count();
+        return $this->participants()->when($this->is_team, fn ($query) => $query->where('status', '!=', \App\Enums\ParticipantStatus::CANCELED))->count();
     }
 
     public function remainingCapacity()

@@ -10,6 +10,12 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
+use App\Models\Participant;
+use App\Enums\UserRestrictionType;
+use App\Services\Team\Finance\TeamMembershipValidity;
+use App\Services\Team\TeamMembershipConditions;
+use Illuminate\Validation\ValidationException;
 
 /** Read-only enrollment preparation. The transactional registration service remains authoritative. */
 final class TeamEnrollmentView
@@ -45,5 +51,39 @@ final class TeamEnrollmentView
             return 'شرایط ثبت‌نام تیمی این مسابقه هنوز آماده نیست.';
         }
         return $competition->remainingCapacity() <= 0 ? 'ظرفیت مسابقه تکمیل شده است.' : null;
+    }
+
+    /** Only selected authorized team; never expose other teams' players or wallet balances. */
+    public function details(User $actor, Competition $competition, Team $team, ?Participant $participant): array
+    {
+        $game = $team->game()->firstOrFail();
+        $members = $team->members()->where('users.inactive',0)->orderBy('users.username')->get()
+            ->filter(function (User $member) use ($game,$team): bool {
+                if ($member->isFullyBlocked() || $member->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
+                    || !app(TeamMembershipValidity::class)->permits($team,(int) $member->id)) {
+                    return false;
+                }
+                try {
+                    app(TeamMembershipConditions::class)->assertEligible($member,$game,$team);
+                    return true;
+                } catch (ValidationException) {
+                    return false;
+                }
+            })->values();
+        $canSpend = config('teams.competition_team_funding') && Gate::forUser($actor)->allows('hasCaptainCapability',[$team,TeamCaptainPermission::SpendCompetitionWallet]);
+        $payment = $participant ? DB::table('team_competition_payments')->where('participant_id',$participant->id)->first() : null;
+        $revision = $participant ? DB::table('team_competition_roster_revisions')->where('participant_id',$participant->id)->orderByDesc('revision')->first() : null;
+        $intent = DB::table('team_competition_gateway_intents')->where('actor_id',$actor->id)->where('competition_id',$competition->id)
+            ->where('team_id',$team->id)->whereIn('status',['quoted','pending'])->where('expires_at','>',now())->latest('created_at')->first();
+        $open = $competition->isVisible() && !$competition->is_fake && (int) $competition->status === CompetitionStatus::SIGNING_UP
+            && !$competition->end_at && $competition->start_at && Carbon::parse($competition->start_at)->isFuture()
+            && $competition->registration_deadline && Carbon::parse($competition->registration_deadline)->isFuture()
+            && !$actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK);
+        return ['members'=>$members,'canSpend'=>$canSpend,'personal'=>(int) $actor->wallet,
+            'teamBalance'=>$canSpend ? (int) DB::table('team_wallets')->where('team_id',$team->id)->value('available') : null,
+            'payment'=>$payment,'revision'=>$revision,'starters'=>$revision ? json_decode($revision->starters,true,512,JSON_THROW_ON_ERROR) : [],
+            'reserves'=>$revision ? json_decode($revision->reserves,true,512,JSON_THROW_ON_ERROR) : [],
+            'intent'=>$intent,'canEdit'=>$open && $participant && (int) $participant->getRawOriginal('status') === 1,
+            'refund'=>$payment ? intdiv((int) $payment->amount * (int) $payment->refund_percentage,100) : 0];
     }
 }

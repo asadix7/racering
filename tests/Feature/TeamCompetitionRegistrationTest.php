@@ -45,6 +45,21 @@ class TeamCompetitionRegistrationTest extends TestCase
         return [$owner, $team, $competition];
     }
 
+    public function test_free_withdrawal_is_idempotent_and_releases_capacity(): void
+    {
+        [$owner,$team,$competition] = $this->fixture();
+        $wallet = $owner->wallet;
+        $participant = app(TeamCompetitionRegistration::class)->register($owner,$team,$competition,array_slice(Seeded::PLAYER_IDS,0,2));
+        $service = app(\App\Services\Competition\TeamCompetitionPayment::class);
+        $this->assertSame(0,$service->withdraw($owner,$participant));
+        $this->assertSame(0,$service->withdraw($owner,$participant));
+        $this->assertSame(4,(int) $participant->fresh()->getRawOriginal('status'));
+        $this->assertSame(2,(int) $competition->remainingCapacity());
+        $this->assertEquals($wallet,$owner->fresh()->wallet);
+        $this->assertDatabaseMissing('team_competition_payments',['participant_id'=>$participant->id]);
+        $this->assertSame(0,DB::table('team_roster_locks')->where('team_id',$team->id)->whereNull('released_at')->count());
+    }
+
     public function test_owner_registers_team_with_numeric_id_and_uuid_participant(): void
     {
         [$owner, $team, $competition] = $this->fixture();

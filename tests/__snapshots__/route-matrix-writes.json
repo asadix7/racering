@@ -473,6 +473,10 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcaptains q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "POST /dashboard/teams/competitions/{competitionId}/registration": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcompetitions%2F3%2Fregistration q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /dashboard/teams/content/grant": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcontent%2Fgrant q=0",
             "guest_without_csrf_token": "blocked (419)"

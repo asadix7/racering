@@ -94,6 +94,8 @@ Route::post('/dashboard/teams/membership/join', [\App\Http\Controllers\Dashboard
 Route::post('/dashboard/teams/membership/creation-resolve', [\App\Http\Controllers\Dashboard\TeamMembershipController::class, 'resolveCreation'])->middleware('auth')->name('dashboard.teams.membership.resolveCreation');
 Route::get('/dashboard/teams/competitions/{competitionId}/registration', [\App\Http\Controllers\Dashboard\TeamCompetitionEnrollmentController::class, 'show'])->middleware('auth')->whereNumber('competitionId')->name('dashboard.teams.competitions.registration');
 
+Route::post('/dashboard/teams/competitions/{competitionId}/registration', [\App\Http\Controllers\Dashboard\TeamCompetitionEnrollmentController::class, 'submit'])->middleware(['auth', 'throttle:30,1'])->whereNumber('competitionId')->name('dashboard.teams.competitions.registration.submit');
+
 // Team match operations are protected by authentication and domain authorization.
 Route::get('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controllers\Dashboard\TeamMatchController::class, 'show'])->middleware('auth')->name('dashboard.teams.match-operations.show');
 Route::post('/dashboard/teams/match-operations/{kind}/{id}', [\App\Http\Controllers\Dashboard\TeamMatchController::class, 'update'])->middleware('auth')->name('dashboard.teams.match-operations.update');

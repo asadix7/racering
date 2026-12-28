@@ -105,28 +105,37 @@ final class TeamCompetitionPayment
                 $this->fail('ثبت‌نام معتبر نیست.');
             }
             $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
-            if (!$payment) {
+            $free = (string) $competition->entry_price === '0' && !$payment;
+            if (!$payment && !$free) {
                 $this->fail('پرداخت ثبت‌شده یافت نشد.');
             }
-            $this->assertPaymentHistory($competition, $participant, $payment);
-            if ($payment->status === 'withdrawn') {
+            if ($free && (int) $participant->getRawOriginal('status') === ParticipantStatus::CANCELED) {
+                return 0;
+            }
+            if ($payment) {
+                $this->assertPaymentHistory($competition, $participant, $payment);
+            }
+            if ($payment && $payment->status === 'withdrawn') {
                 if ((int) $participant->getRawOriginal('status') !== ParticipantStatus::CANCELED) {
                     $this->fail('وضعیت انصراف ناسازگار است.');
                 }
                 return (int) $payment->refunded_amount;
             }
-            if ($payment->status !== 'held' || (int) $participant->getRawOriginal('status') !== ParticipantStatus::AWAITING
+            if ((!$free && $payment->status !== 'held') || (int) $participant->getRawOriginal('status') !== ParticipantStatus::AWAITING
                 || (int) $competition->status !== CompetitionStatus::SIGNING_UP || $competition->end_at
                 || !$competition->registration_deadline || now()->gte($competition->registration_deadline)
                 || !$competition->start_at || now()->gte($competition->start_at)) {
                 $this->fail('مهلت انصراف پایان یافته یا پرداخت تعیین تکلیف شده است.');
             }
+            $amount = 0;
+            if ($payment) {
             $amount = intdiv((int) $payment->amount * (int) $payment->refund_percentage, 100);
             [$refund, $teamRefund] = $this->refundOrigin($actor, $competition, $participant, $payment, $amount, 'withdraw');
             DB::table('team_competition_payments')->where('id', $payment->id)->update([
                 'refund_id' => $refund?->id, 'team_refund_id' => $teamRefund?->id, 'refunded_amount' => $amount, 'status' => 'withdrawn',
                 'settled_by' => $actor->id, 'updated_at' => now(),
             ]);
+            }
             $participant->forceFill(['status' => ParticipantStatus::CANCELED])->saveQuietly();
             $references = DB::table('team_competition_roster_revisions')->where('participant_id', $participant->id)
                 ->pluck('revision')->map(fn ($revision) => TeamCompetitionObligations::reference($participant->id, (int) $revision));
