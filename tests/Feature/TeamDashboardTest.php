@@ -81,6 +81,29 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($owner)->get($url)->assertNotFound();
     }
 
+
+    public function test_owner_dissolution_is_confirmed_scoped_and_preserves_history(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner,'owner')->create();
+        $team->members()->attach($member->id,['game_id'=>$team->game_id]);
+        $page = route('dashboard.teams.index',['team'=>$team->public_id]);
+        $action = route('dashboard.teams.dissolve',$team->public_id);
+        $input = ['reason'=>'Owner decision','confirm_team'=>$team->public_id,'consent'=>1,'theme'=>'dark'];
+        $this->actingAs($member)->get($page)->assertOk()->assertDontSee('data-team-dissolution',false);
+        $this->postJson($action,$input)->assertNotFound();
+        $this->actingAs($owner)->get($page)->assertOk()->assertSee('data-team-dissolution',false);
+        $this->postJson($action,array_merge($input,['consent'=>0]))->assertUnprocessable();
+        $this->assertDatabaseHas('teams',['id'=>$team->id,'lifecycle_status'=>'active']);
+        $this->post($action,$input)->assertRedirect(route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>'dark']));
+        $this->assertDatabaseHas('teams',['id'=>$team->id,'lifecycle_status'=>'dissolved']);
+        $this->assertDatabaseHas('team_lifecycle_revisions',['team_id'=>$team->id,'actor_id'=>$owner->id,'new_status'=>'dissolved','reason'=>'Owner decision']);
+        $this->assertDatabaseHas('team_membership_events',['team_id'=>$team->id,'user_id'=>$member->id,'event'=>'team_dissolved']);
+        $this->assertDatabaseMissing('team_memberships',['team_id'=>$team->id,'user_id'=>$member->id]);
+        $this->get($page)->assertOk()->assertDontSee('data-team-dissolution',false);
+    }
+
     public function test_followed_teams_are_private_filtered_and_reconciled_after_unfollow(): void
     {
         config(['teams.public_enabled'=>true]);

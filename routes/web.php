@@ -79,6 +79,7 @@ Route::get('/', ['as' => 'home', 'uses' => 'App\Http\Controllers\Frontend\HomeCo
 
 Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); // Dashboard Home Page
 Route::get('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamDashboardController::class, 'index'])->middleware('auth')->name('dashboard.teams.index');
+Route::post('/dashboard/teams/{publicId}/dissolve', [\App\Http\Controllers\Dashboard\TeamDashboardController::class, 'dissolve'])->middleware(['auth','throttle:10,1'])->name('dashboard.teams.dissolve');
 Route::get('/dashboard/teams/followed', [\App\Http\Controllers\Dashboard\FollowedTeamsController::class, 'index'])->middleware('auth')->name('dashboard.teams.followed');
 Route::get('/dashboard/teams/create', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'create'])->middleware('auth')->name('dashboard.teams.create');
 Route::post('/dashboard/teams/preflight', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'preflight'])->middleware(['auth', 'throttle:30,1'])->name('dashboard.teams.preflight');

@@ -13,6 +13,30 @@ use Illuminate\Support\Facades\Gate;
 
 class TeamDashboardController extends Controller
 {
+    public function dissolve(Request $request, string $publicId, \App\Services\Team\TeamLifecycle $service): \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        abort_unless(config('teams.dashboard_enabled'),404);
+        $actor = $request->user();
+        abort_unless($actor instanceof User,403);
+        Gate::authorize('accessDashboard',Team::class);
+        $team = Team::query()->where('public_id',$publicId)->where('owner_id',$actor->id)->firstOrFail();
+        Gate::authorize('dissolve',$team);
+        $data = $request->validate([
+            'reason'=>['required','string','max:500'],
+            'confirm_team'=>['required','string','in:'.$team->public_id],
+            'consent'=>['accepted'],
+            'theme'=>['nullable','in:light,dark'],
+        ],[
+            'reason.required'=>'دلیل انحلال الزامی است.',
+            'confirm_team.in'=>'تأیید شناسه تیم معتبر نیست.',
+            'consent.accepted'=>'آثار انحلال را تأیید کنید.',
+        ]);
+        $service->dissolve($actor,$team,$data['reason']);
+        return \App\Support\AsyncFormResponse::success($request,redirect()->route('dashboard.teams.index',[
+            'team'=>$team->public_id,'theme'=>$data['theme'] ?? 'light',
+        ])->with('team_notice','انحلال تیم ثبت شد. سوابق تیم حفظ شده‌اند.'));
+    }
+
     public function index(Request $request, TeamUsernameService $usernames): Response
     {
         abort_unless(config('teams.dashboard_enabled'), 404);
@@ -54,9 +78,12 @@ class TeamDashboardController extends Controller
         $playerSporting = $team ? app(\App\Services\Competition\TeamSportingRead::class)->player($user,(int) $team->game_id) : null;
         $playerTrend = $team ? app(\App\Services\Competition\TeamSportingRead::class)->playerTrend($user,(int) $team->game_id) : [];
         $renewal = $team ? app(\App\Services\Team\Finance\MembershipRenewalView::class)->forMember($team, $user) : null;
+        $dissolution = $team && (int) $team->owner_id === (int) $user->id
+            && $team->lifecycle_status !== 'dissolved' && Gate::allows('dissolve',$team)
+            ? app(\App\Services\Team\TeamDissolutionGuard::class)->preview($team) : null;
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend'))
+        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')

@@ -82,6 +82,7 @@
             <p class="ui-muted tw:text-sm" role="status">صفحه عمومی تیم در حال حاضر در دسترس نیست.</p>
         @endunless
         </x-modern.ui.card>
+    @include('modern.teams.partials.dissolution')
     <div id="team-sporting" class="ui-sporting-section">
         <x-modern.ui.section-heading title="عملکرد و افتخارات" />
     <x-modern.ui.card class="tw:mt-3">
