@@ -57,7 +57,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
         'tagline' => ['nullable', 'string', 'max:255'],
         'region' => ['nullable', 'string', 'max:120'],
         ...$this->mediaRules(),
-    ]);
+    ], $this->validationMessages(), $this->validationAttributes());
 
     $game = Game::query()->findOrFail($data['game_id']);
 
@@ -94,6 +94,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
             ]);
         }
 
+        try {
         $service->offerCreation($actor, $member, $game, [
             'name' => $data['name'],
             'username' => $data['username'] ?? null,
@@ -101,6 +102,10 @@ public function store(Request $request, TeamService $service): RedirectResponse|
             'tagline' => $data['tagline'] ?? null,
             'region' => $data['region'] ?? null,
         ]);
+
+        } catch (ValidationException $exception) {
+            throw $this->creationValidation($exception, true);
+        }
 
         return AsyncFormResponse::success($request, redirect()
             ->route('dashboard.teams.membership.index')
@@ -114,8 +119,12 @@ public function store(Request $request, TeamService $service): RedirectResponse|
         'tagline' => $data['tagline'] ?? null,
         'region' => $data['region'] ?? null,
     ];
-    $team = $this->persistMedia($request, $data, $attributes,
-        fn (array $values) => $service->create($actor, $game, $values));
+    try {
+        $team = $this->persistMedia($request, $data, $attributes,
+            fn (array $values) => $service->create($actor, $game, $values));
+    } catch (ValidationException $exception) {
+        throw $this->creationValidation($exception, false);
+    }
 
     return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', [
         'team' => $team->public_id,
@@ -149,7 +158,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
             ...$this->mediaRules(),
             'remove_avatar' => ['sometimes', 'boolean'],
             'remove_cover' => ['sometimes', 'boolean'],
-        ]);
+        ], $this->validationMessages(), $this->validationAttributes());
         $attributes = [
             'name' => $data['name'],
             'description' => $data['description'] ?? null,
@@ -187,6 +196,55 @@ public function store(Request $request, TeamService $service): RedirectResponse|
         });
 
         return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', ['team' => $team->public_id]));
+    }
+
+    /** Adapt domain error keys to the actual form fields without changing domain contracts. */
+    private function creationValidation(ValidationException $exception, bool $otherMember): ValidationException
+    {
+        $errors = [];
+        foreach ($exception->errors() as $key => $messages) {
+            $field = match ($key) {
+                'game' => 'game_id',
+                'membership', 'offer' => $otherMember ? 'first_member_username' : 'game_id',
+                default => $key,
+            };
+            $errors[$field] = array_merge($errors[$field] ?? [], $messages);
+        }
+
+        return ValidationException::withMessages($errors);
+    }
+
+    private function validationAttributes(): array
+    {
+        return [
+            'name' => 'نام تیم', 'username' => 'نام کاربری تیم', 'game_id' => 'بازی',
+            'first_member_username' => 'نام کاربری نخستین عضو',
+            'description' => 'توضیحات تیم', 'tagline' => 'شعار تیم', 'region' => 'منطقه جغرافیایی',
+            'avatar' => 'لوگوی تیم', 'cover' => 'کاور تیم',
+            'remove_avatar' => 'حذف لوگو', 'remove_cover' => 'حذف کاور',
+        ];
+    }
+
+    private function validationMessages(): array
+    {
+        return [
+            'required' => 'وارد کردن :attribute الزامی است.',
+            'string' => ':attribute باید متن معتبر باشد.',
+            'integer' => ':attribute معتبر نیست.',
+            'exists' => ':attribute انتخاب‌شده معتبر نیست.',
+            'max.string' => ':attribute نباید بیش از :max نویسه باشد.',
+            'boolean' => 'مقدار :attribute معتبر نیست.',
+            'avatar.image' => 'فایل لوگو باید تصویر معتبر باشد.',
+            'cover.image' => 'فایل کاور باید تصویر معتبر باشد.',
+            'avatar.mimes' => 'فرمت لوگو باید JPEG، PNG یا WebP باشد.',
+            'cover.mimes' => 'فرمت کاور باید JPEG، PNG یا WebP باشد.',
+            'avatar.max' => 'حجم لوگو نباید بیشتر از ۲ مگابایت باشد.',
+            'cover.max' => 'حجم کاور نباید بیشتر از ۵ مگابایت باشد.',
+            'cover.dimensions' => 'ابعاد کاور باید حداقل ۶۰۰ در ۲۰۰ و حداکثر ۶۰۰۰ در ۶۰۰۰ پیکسل باشد.',
+            'avatar.uploaded' => 'بارگذاری لوگو ناموفق بود؛ حجم فایل و اتصال را بررسی کنید.',
+            'cover.uploaded' => 'بارگذاری کاور ناموفق بود؛ حجم فایل و اتصال را بررسی کنید.',
+            'file' => ':attribute باید فایل معتبر باشد.',
+        ];
     }
 
     private function mediaRules(): array
