@@ -17,7 +17,7 @@
                 aria-pressed="{{ $active ? 'true' : 'false' }}" x-bind:aria-pressed="following ? 'true' : 'false'"
                 aria-label="دنبال کردن {{ $subject }}" x-on:click="change()">
                 @if ($presentation === 'heart')
-                    <x-modern.ui.icon name="heart" />
+                    <span x-show="!pending"><x-modern.ui.icon name="heart" /></span><x-modern.ui.loading-indicator mode="inline" x-show="pending" x-cloak />
                     <span class="ui-sr-only" x-text="pending ? 'در حال ثبت…' : (following ? 'لغو دنبال کردن' : 'دنبال کردن')"></span>
                 @else
                 <span x-show="!following" @if ($active) x-cloak @endif><x-modern.ui.icon name="users" /></span>
