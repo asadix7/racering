@@ -63,7 +63,7 @@ export function mountPublicNavigation(root, shell, Alpine) {
         const url=new URL(link.href,location.href);
         if(!eligible(url))return;
         if(url.pathname===currentPath){if(busy){++serial;tracker.abort('public-page');clearTimeout(timer);busy=false;shell.navigationLoading=false;content.removeAttribute('aria-busy');}return;}
-        if(content.querySelector('dialog[open],[data-follow-pending="true"],[data-public-mutation="true"]')){event.preventDefault();return;}
+        if(content.querySelector('dialog[open],[data-follow-pending="true"],[data-public-mutation="true"]')){event.preventDefault();shell.navigationError='ابتدا عملیات باز را تکمیل کنید.';shell.failedUrl=url.href;return;}
         event.preventDefault();navigate(url);
     }
     function pop(event) {
