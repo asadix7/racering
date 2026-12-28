@@ -17,6 +17,7 @@
             </x-modern.ui.card>
         @endforeach
         </div>
+        @include('modern.teams.competitions.partials.roster-exception')
         <x-modern.ui.section-heading title="برنامه بازی‌ها و نتایج" />
         @foreach($matchPages as $kind=>$page)
             @if($page->total())
