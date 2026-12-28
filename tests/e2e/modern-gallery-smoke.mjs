@@ -266,6 +266,18 @@ try {
             assert.equal(await financeGroup.evaluate(el=>el.open),true);
             await financeGroup.locator('summary').click();
             assert.equal(await page.locator('#gallery-journal article').count(),1);
+            const publicSamples = page.locator('#public-compositions');
+            assert.equal(await publicSamples.locator('.ui-discovery-card').count(),3);
+            assert.equal(await publicSamples.locator('[data-button-size="icon"]').evaluate(el=>el.getBoundingClientRect().width),44);
+            const picker = page.locator('#gallery-team-first');
+            await picker.fill('پارس');
+            await page.locator('#gallery-team-first-options [role="option"]').waitFor({state:'visible'});
+            assert.equal(await page.locator('#gallery-team-first-options [role="option"]').count(),1);
+            await picker.press('ArrowDown');
+            await picker.press('Enter');
+            assert.equal(await picker.inputValue(),'پارس');
+            assert.equal(await publicSamples.locator('input[type="hidden"][name="first"]').inputValue(),'pars');
+            await publicSamples.screenshot({path:resolve(gallery,theme+'-'+width+'-public-composition.png')});
             const visibleEntries = page.locator('[data-gallery-entry]:visible');
             const initialEntries = await visibleEntries.count();
             assert.ok(initialEntries > 40);

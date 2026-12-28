@@ -1,0 +1,36 @@
+<x-modern.ui.card id="public-compositions" class="tw:mt-4">
+    <x-modern.ui.section-heading title="ترکیب‌بندی عمومی تیم‌ها" description="نمونه واقعی کامپوننت‌ها؛ داده آزمایشی و بدون عملیات شبکه" />
+    <div class="ui-public-composition">
+        <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2" data-gallery-button-sizes>
+            <x-modern.ui.button size="sm" variant="secondary">کوچک</x-modern.ui.button>
+            <x-modern.ui.button size="md" variant="quiet">کم‌تأکید</x-modern.ui.button>
+            <x-modern.ui.button size="lg">اقدام اصلی</x-modern.ui.button>
+            <x-modern.ui.button size="icon" variant="secondary" aria-label="اشتراک نمونه"><x-modern.ui.icon name="check" /></x-modern.ui.button>
+        </div>
+        <div class="ui-discovery-grid">
+            @foreach(['آریا','پارس','Racing Team'] as $name)
+                <x-modern.ui.entity-card :title="$name" cover-ratio="profile" class="ui-discovery-card">
+                    <x-slot:identity>
+                        <div class="ui-discovery-identity"><x-modern.ui.avatar :name="$name" size="lg" /><div><h3><bdi>{{ $name }}</bdi></h3><span class="ui-muted">Warzone</span></div></div>
+                    </x-slot:identity>
+                    <x-modern.ui.badge>عضویت رایگان</x-modern.ui.badge>
+                    <x-slot:actions>
+                        <x-modern.ui.button size="sm" variant="secondary" href="#public-compositions">پروفایل</x-modern.ui.button>
+                        <x-modern.ui.follow-control :preview="true" :subject="$name" size="sm" idle-variant="quiet" :count="12" />
+                    </x-slot:actions>
+                </x-modern.ui.entity-card>
+            @endforeach
+        </div>
+        <x-modern.ui.profile-hero title="تیم آریا" subtitle="Warzone" cover-ratio="profile">
+            <x-slot:actions><x-modern.ui.button size="md">عضویت</x-modern.ui.button><x-modern.ui.button size="sm" variant="quiet">دنبال کردن</x-modern.ui.button></x-slot:actions>
+        </x-modern.ui.profile-hero>
+        <x-modern.ui.stat-grid :items="[['label'=>'بازی','value'=>24],['label'=>'برد','value'=>16],['label'=>'امتیاز','value'=>51]]" />
+        <div class="ui-compare-controls">
+            <x-modern.forms.team-picker id="gallery-team-first" name="first" label="تیم اول" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
+            <x-modern.forms.team-picker id="gallery-team-second" name="second" label="تیم دوم" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
+            <x-modern.ui.button size="md" variant="secondary">مقایسه نمونه</x-modern.ui.button>
+        </div>
+        <x-modern.feedback.skeleton :rows="3" label="نمونه بارگذاری تیم‌ها" />
+        <x-modern.feedback.empty-state title="هنوز نتیجه‌ای ثبت نشده است." description="نمونه وضعیت خالی صفحات عمومی" />
+    </div>
+</x-modern.ui.card>

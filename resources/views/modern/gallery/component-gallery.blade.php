@@ -219,6 +219,7 @@
             </x-modern.ui.data-table>
             @include('modern.gallery.usage', ['groupId'=>'data-components'])
         </x-modern.ui.card>
+            @include('modern.gallery.public-compositions')
             </div>
         </div>
     </x-modern.layouts.page>
