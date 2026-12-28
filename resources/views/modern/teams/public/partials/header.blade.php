@@ -23,8 +23,9 @@
             </section>
             <x-modern.ui.stat-grid label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users'],['label'=>'بازی عمومی','value'=>$sporting['played']],['label'=>'برد','value'=>$sporting['wins']],['label'=>'تساوی','value'=>$sporting['draws']],['label'=>'باخت','value'=>$sporting['losses']],['label'=>'امتیاز عمومی','value'=>$sporting['points']]]" />
         </div>
-        <x-modern.ui.series-chart title="عملکرد عمومی در ۳۰ بازی اخیر" :points="$publicTrend" type="bar" unit="امتیاز بازی" />
+        <x-modern.ui.series-chart title="عملکرد عمومی در ۳۰ بازی اخیر" :points="$publicTrend" type="bar" unit="امتیاز بازی" :table-open="false" />
         <x-modern.ui.button variant="secondary" :href="route('teams.public.rankings',['game'=>$team->game_id])">جدول رتبه‌بندی بازی</x-modern.ui.button>
+        <x-modern.ui.button variant="secondary" :href="route('teams.public.compare',['first'=>$team->public_id])">مقایسه با تیم دیگر</x-modern.ui.button>
         <x-modern.public.membership-terms :terms="$publicTerms" :amount="$annualFee" />
     </x-slot:summary>
 </x-modern.ui.profile-hero>

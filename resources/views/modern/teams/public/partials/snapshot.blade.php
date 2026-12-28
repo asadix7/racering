@@ -7,3 +7,9 @@
 <div data-profile-fragment="members">
     @include('modern.teams.public.partials.members')
 </div>
+<div data-profile-fragment="honors">
+    @include('modern.teams.public.partials.honors')
+</div>
+<div data-profile-fragment="history">
+    @include('modern.teams.public.partials.history')
+</div>

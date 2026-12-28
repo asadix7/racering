@@ -274,6 +274,22 @@ final class TeamCompetitionCycle
     {
         $competition->forceFill(['status' => CompetitionStatus::FINISHED, 'end_at' => now()])->saveQuietly();
         app(TeamSportingHonors::class)->record($competition);
+        $competitionId = $competition->id;
+        DB::afterCommit(static function () use ($competitionId): void {
+            rescue(static function () use ($competitionId): void {
+                $competition = Competition::find($competitionId);
+                if (!$competition) return;
+                $ids = DB::table('team_sporting_honors')->where('competition_id',$competitionId)
+                    ->where('subject_kind','team')->select('team_id');
+                $refresh = app(\App\Services\Team\TeamRealtime::class);
+                \App\Models\Team::query()->whereIn('id',$ids)->chunkById(100,static function ($teams) use ($competition,$refresh): void {
+                    foreach ($teams as $team) {
+                        $refresh->teamChanged($team);
+                        if ($competition->is_public && $competition->isVisible() && !$competition->is_fake) $refresh->publicChanged($team);
+                    }
+                });
+            });
+        });
         // Sporting completion does not authorize distribution of retained fees.
         // Keep paid commitments intact until the financial settlement workflow exists.
         if ((string) $competition->entry_price === '0' && $competition->totalPrizesAmount() == 0) {

@@ -113,7 +113,14 @@ class PublicTeamController extends Controller
         $section = null;
         if ($request->header('X-Async-Fragment') === '1') {
             $section = $request->query('section');
-            abort_unless(is_string($section) && in_array($section, ['posts', 'members', 'header', 'snapshot'], true), 404);
+            abort_unless(is_string($section) && in_array($section, ['posts', 'members', 'header', 'snapshot', 'honors', 'history'], true), 404);
+        }
+
+        $sportingRead = app(\App\Services\Competition\PublicTeamSportingRead::class);
+        if (in_array($section,['honors','history'],true)) {
+            $data = $section === 'honors' ? ['publicHonors'=>$sportingRead->honors($team)] : ['publicHistory'=>$sportingRead->history($team)];
+            return response()->view('modern.teams.public.partials.'.$section,['team'=>$team]+$data)
+                ->header('X-Async-Fragment','1')->header('Cache-Control','private, no-store')->header('Vary','X-Async-Fragment');
         }
 
         // No contact, raw audit, wallet or transfer data in the public view.
@@ -168,7 +175,9 @@ class PublicTeamController extends Controller
         $followState = app(TeamFollowService::class)->states([$team], $canFollow ? $visitor : null)[$team->id];
         $sporting = app(\App\Services\Competition\PublicTeamSportingRead::class)->summary($team);
         $publicTrend = app(\App\Services\Competition\PublicTeamSportingRead::class)->trend($team);
-        $data = compact('publicTrend', 'sporting', 'team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
+        $publicHonors = $section === 'header' ? null : $sportingRead->honors($team);
+        $publicHistory = $section === 'header' ? null : $sportingRead->history($team);
+        $data = compact('publicHonors', 'publicHistory', 'publicTrend', 'sporting', 'team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')

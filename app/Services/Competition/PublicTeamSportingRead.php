@@ -19,10 +19,14 @@ final class PublicTeamSportingRead
             ->where('c.publish',1)->where('c.approval_status',1)->whereIn('c.status',[2,3,4]);
     }
 
-    private function totals(int $gameId): Builder
+    private function totals(int $gameId, ?int $teamId = null): Builder
     {
         $home = $this->results($gameId)->selectRaw('s.host_team_id as team_id, s.host_score as scored, s.guest_score as conceded');
         $away = $this->results($gameId)->selectRaw('s.guest_team_id as team_id, s.guest_score as scored, s.host_score as conceded');
+        if ($teamId !== null) {
+            $home->where('s.host_team_id',$teamId);
+            $away->where('s.guest_team_id',$teamId);
+        }
         return DB::query()->fromSub($home->unionAll($away),'sides')->select('team_id')
             ->selectRaw('COUNT(*) as played, SUM(CASE WHEN scored > conceded THEN 1 ELSE 0 END) as wins,
                 SUM(CASE WHEN scored = conceded THEN 1 ELSE 0 END) as draws,
@@ -43,7 +47,7 @@ final class PublicTeamSportingRead
 
     public function summary(Team $team): array
     {
-        $row = $this->totals((int) $team->game_id)->where('team_id',$team->id)->first();
+        $row = $this->totals((int) $team->game_id,(int) $team->id)->first();
         return [
             'played'=>(int) ($row->played ?? 0),'wins'=>(int) ($row->wins ?? 0),
             'draws'=>(int) ($row->draws ?? 0),'losses'=>(int) ($row->losses ?? 0),'points'=>(int) ($row->points ?? 0),
@@ -74,5 +78,43 @@ final class PublicTeamSportingRead
             ->orderByDesc('s.id')->paginate(10,[
                 'c.title','c.slug','s.created_at','s.host_score','s.guest_score','host.name as host_name','guest.name as guest_name'
             ],'results_page')->withQueryString();
+    }
+
+    private function honorQuery(Team $team): Builder
+    {
+        return DB::table('team_sporting_honors as h')->join('competitions as c','c.id','=','h.competition_id')
+            ->where('h.subject_kind','team')->where('h.subject_id',$team->id)->where('h.team_id',$team->id)
+            ->where('c.game_id',$team->game_id)->where('c.is_team',1)->where('c.is_fake',0)
+            ->where('c.is_public',1)->where('c.publish',1)->where('c.approval_status',1)
+            ->where('c.status',\App\Enums\CompetitionStatus::FINISHED);
+    }
+
+    public function honors(Team $team): array
+    {
+        abort_unless(config('teams.public_enabled'),404);
+        $query = $this->honorQuery($team);
+        return ['counts'=>(clone $query)->whereIn('h.medal',['gold','silver','bronze'])->groupBy('h.medal')
+                ->selectRaw('h.medal, COUNT(*) as total')->pluck('total','medal')->all(),
+            'history'=>$query->orderByDesc('h.id')->paginate(10,['c.title','c.slug','h.placement','h.medal','h.created_at'],'honors_page')->withQueryString()];
+    }
+
+    public function compare(Team $first,Team $second): array
+    {
+        abort_unless(config('teams.public_enabled') && $first->id !== $second->id && (int) $first->game_id === (int) $second->game_id,404);
+        $visible = Team::query()->publiclyVisible()->whereKey([$first->id,$second->id])->count();
+        abort_unless($visible === 2,404);
+        $query = $this->results((int) $first->game_id)->where(function ($q) use ($first,$second) {
+            $q->where(fn ($side)=>$side->where('s.host_team_id',$first->id)->where('s.guest_team_id',$second->id))
+                ->orWhere(fn ($side)=>$side->where('s.host_team_id',$second->id)->where('s.guest_team_id',$first->id));
+        });
+        $totals = (clone $query)->selectRaw('COUNT(*) as played,
+            SUM(CASE WHEN (s.host_team_id = ? AND s.host_score > s.guest_score) OR (s.guest_team_id = ? AND s.guest_score > s.host_score) THEN 1 ELSE 0 END) as first_wins,
+            SUM(CASE WHEN s.host_score = s.guest_score THEN 1 ELSE 0 END) as draws',[$first->id,$first->id])->first();
+        $played = (int) $totals->played;
+        $wins = (int) $totals->first_wins;
+        $draws = (int) $totals->draws;
+        return ['first'=>$this->summary($first),'second'=>$this->summary($second),
+            'played'=>$played,'firstWins'=>$wins,'draws'=>$draws,'secondWins'=>$played-$wins-$draws,
+            'matches'=>$query->orderByDesc('s.id')->paginate(10,['c.title','s.host_team_id','s.host_score','s.guest_score','s.created_at'],'matches_page')->withQueryString()];
     }
 }
