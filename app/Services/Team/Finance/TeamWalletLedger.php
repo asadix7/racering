@@ -56,6 +56,12 @@ final class TeamWalletLedger
                 ->where('event','wallet_withdraw_settled')->where('details->request_id',$requestId)->exists()) {
             $this->fail('رزرو برداشت معتبر نیست.');
         }
+        $reserve = DB::table('team_wallet_entries')->where('team_id',$team->id)
+            ->where('id',$data['reserve_id'] ?? 0)->where('kind','reserve')->where('reference',$reference)
+            ->lockForUpdate()->first();
+        if (!$reserve || (int) $reserve->amount !== $amount || $reserve->operation_key !== $reference.':reserve') {
+            $this->fail('سابقه رزرو برداشت معتبر نیست.');
+        }
         return $this->post($team,$admin,$amount,PaymentOrigin::team((int) $team->id),
             $reference,$reference.':release','release',true);
     }

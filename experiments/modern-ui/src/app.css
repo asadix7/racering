@@ -268,3 +268,11 @@
 .modern-shell .ui-admin-team-workspace .ui-admin-filters > * { min-width:0; }
 .modern-shell .ui-admin-team-workspace .ui-admin-team-audit-grid > * { min-width:0; overflow-wrap:anywhere; }
 .modern-shell .ui-admin-team-workspace [data-async-loading] { margin-block: .75rem; }
+
+/* Team administration only: compact wrapping tabs and readable financial cards. */
+.modern-shell .ui-admin-team-tabs { margin-block: .75rem 1rem; flex-wrap:wrap; }
+.modern-shell .ui-admin-team-tabs a { min-width:0; white-space:normal; }
+.modern-shell .ui-admin-team-workspace .ui-key-grid > * { min-width:0; overflow-wrap:anywhere; }
+.modern-shell .ui-admin-team-workspace .ui-confirm-panel { margin-block:.75rem; }
+.modern-shell .ui-admin-team-workspace .ui-card[id] { scroll-margin-block-start:1rem; }
+@media(max-width:479px){.modern-shell .ui-admin-team-tabs a { flex:1 1 42%; justify-content:center; }}

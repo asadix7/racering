@@ -46,7 +46,7 @@
                     <x-slot:head><tr><th scope="col">تیم</th><th scope="col">بازی</th><th scope="col">مالک</th><th scope="col">اعضا</th><th scope="col">وضعیت</th><th scope="col">عملیات</th></tr></x-slot:head>
                     @foreach ($teams as $team)
                         <tr>
-                            <th scope="row"><x-modern.ui.identity :name="$team->name" :subtitle="'@'.$team->username" size="sm" /></th>
+                            <th scope="row"><x-modern.ui.identity :name="$team->name" :description="'@'.$team->username" size="sm" /></th>
                             <td>{{ $team->game?->faName ?: $team->game?->name }}</td>
                             <td><bdi>{{ $team->owner?->username }}</bdi></td>
                             <td>{{ $team->members_count }}</td>
