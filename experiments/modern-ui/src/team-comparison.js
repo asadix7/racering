@@ -6,6 +6,13 @@ export function createTeamComparison(options={}) {
     return {
         ...interaction, endpoint:'', target:'',
         init(){interaction.init.call(this); this.endpoint=this.$root.dataset.comparisonUrl;},
+        selectionChanged(event){
+            const picker=event.target.closest?.('.ui-team-picker');
+            if(!picker)return;
+            for(const other of this.$refs.form.querySelectorAll('.ui-team-picker')){
+                if(other!==picker)other.dataset.pickerGame=event.detail.gameId||'';
+            }
+        },
         compare(){
             const url=new URL(this.endpoint,win.location.href);
             const data=new FormData(this.$refs.form);
@@ -33,8 +40,8 @@ export function createTeamComparison(options={}) {
         },
         handlePopState(){
             const url=new URL(win.location.href);
-            for(const key of ['first','second'])this.$refs.form.elements.namedItem(key).value=url.searchParams.get(key)??'';
-            return this.load(url);
+            // Reload restores server-resolved picker labels and game constraints.
+            win.location.reload();
         },
     };
 }

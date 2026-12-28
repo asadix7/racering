@@ -136,6 +136,7 @@ Route::post('/dashboard/teams/ownership/reject', [\App\Http\Controllers\Dashboar
 Route::get('/teams', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'index'])->name('teams.public.index');
 Route::get('/teams/rankings', [\App\Http\Controllers\Frontend\TeamRankingsController::class, 'index'])->name('teams.public.rankings');
 Route::get('/teams/compare', [\App\Http\Controllers\Frontend\TeamComparisonController::class, 'index'])->name('teams.public.compare');
+Route::get('/teams/search', [\App\Http\Controllers\Frontend\TeamComparisonController::class, 'search'])->middleware('throttle:60,1')->name('teams.public.search');
 Route::get('/teams/{publicId}', [\App\Http\Controllers\Frontend\PublicTeamController::class, 'show'])->name('teams.public.show');
 Route::post('/teams/{publicId}/follow', [\App\Http\Controllers\Frontend\TeamFollowController::class, 'store'])->middleware(['auth', 'throttle:30,1'])->name('teams.public.follow');
 

@@ -38,3 +38,6 @@ Opted /teams into public-glass, reused entity cards and compact follow controls 
 
 ## 07.4 public profile
 Opted profile into public-glass; identity hero separated from introduction/statistics, performance and membership terms; membership remains the dominant action, follow/share compact. Added native section links and moved journal/members before honors/history. Kept header/snapshot fragment boundaries, refs, membership forms and authorization intact. No controller, route or schema changes. Full CI deferred to consolidated 07 PR. Visual review and guest/member/paid/invite/transfer/live refresh regression checks pending.
+
+## 07.5 public sporting
+Glass ranking and comparison, compact controls, symmetric metrics table, rank emphasis, public team search limited to 12 visible teams, optional game constraint and throttling. Picker reuses shared HTTP adapter and cancels stale requests; server still enforces distinct teams of same game. Native identifier fallback retained; back/forward restores server labels by reload. New GET /teams/search route only; no schema changes. CI deferred. Browser and endpoint regression checks pending.
