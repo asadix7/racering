@@ -5,6 +5,7 @@
         data-game="{{ $game }}"
         data-page="{{ $teams->currentPage() }}">
         <x-modern.layouts.page-header title="تیم‌های آتوریت" description="تیم‌های فعال بازی مورد علاقه‌تان را پیدا کنید.">
+            <x-modern.ui.button variant="secondary" :href="route('teams.public.rankings')">رتبه‌بندی تیم‌ها</x-modern.ui.button>
             @auth
                 @if (config('teams.dashboard_enabled'))
                     @can('accessDashboard', \App\Models\Team::class)

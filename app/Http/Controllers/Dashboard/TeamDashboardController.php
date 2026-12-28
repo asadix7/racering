@@ -49,10 +49,11 @@ class TeamDashboardController extends Controller
                 ->paginate(30, ['*'], 'members_page')->withQueryString();
         }
 
+        $sporting = $team ? app(\App\Services\Competition\TeamSportingRead::class)->team($user,$team) : null;
         $renewal = $team ? app(\App\Services\Team\Finance\MembershipRenewalView::class)->forMember($team, $user) : null;
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user', 'renewal'))
+        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')

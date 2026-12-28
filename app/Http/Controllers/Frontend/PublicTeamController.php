@@ -166,7 +166,8 @@ class PublicTeamController extends Controller
         $followGuest = $visitor === null;
         $canFollow = $visitor instanceof User && Gate::forUser($visitor)->allows('accessDashboard', Team::class);
         $followState = app(TeamFollowService::class)->states([$team], $canFollow ? $visitor : null)[$team->id];
-        $data = compact('team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
+        $sporting = app(\App\Services\Competition\PublicTeamSportingRead::class)->summary($team);
+        $data = compact('sporting', 'team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
         if (in_array($section, ['header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')
