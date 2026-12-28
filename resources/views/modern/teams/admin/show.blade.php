@@ -11,7 +11,7 @@
             $eventLabels = ['joined'=>'عضویت','invite'=>'دعوت','request'=>'درخواست عضویت','accepted'=>'پذیرش','rejected'=>'رد','expired'=>'منقضی','transfer_ready'=>'آماده انتقال','left'=>'خروج','kicked'=>'اخراج','transferred_out'=>'انتقال از تیم','transferred_in'=>'انتقال به تیم','settings_changed'=>'تغییر شرایط عضویت','publication_permission_changed'=>'تغییر مجوز انتشار','ownership_transferred'=>'انتقال مالکیت','dissolved'=>'انحلال'];
             $transferLabels = ['sending'=>'در حال ارسال','pending'=>'در انتظار تأیید','completed'=>'تکمیل‌شده','expired'=>'منقضی','rejected'=>'ردشده','superseded'=>'جایگزین‌شده','locked'=>'مسدود','send_failed'=>'ارسال ناموفق'];
         @endphp
-        <x-modern.navigation.section-links :items="[['id'=>'overview','label'=>'مشخصات'],['id'=>'members','label'=>'اعضا'],['id'=>'lifecycle','label'=>'وضعیت'],['id'=>'membership','label'=>'عضویت'],['id'=>'captains','label'=>'کاپیتان‌ها'],['id'=>'ownership','label'=>'مالکیت']]" />
+        <x-modern.navigation.section-links :items="[['id'=>'overview','label'=>'مشخصات'],['id'=>'clearance','label'=>'تسویه و انحلال'],['id'=>'members','label'=>'اعضا'],['id'=>'lifecycle','label'=>'وضعیت'],['id'=>'membership','label'=>'عضویت'],['id'=>'captains','label'=>'کاپیتان‌ها'],['id'=>'ownership','label'=>'مالکیت']]" />
         <x-modern.ui.profile-hero :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :image="$team->coverUrl()" :avatar="$team->avatar_path ? $team->avatar() : null" cover-ratio="profile" class="tw:mb-4">
             <x-modern.ui.status :value="$team->lifecycle_status" :labels="$statusLabels" :tones="$statusTones" />
             <x-slot:summary>
@@ -35,7 +35,7 @@
                     <form method="POST" action="{{ route('admin.teams.lifecycle', $team->public_id) }}" class="tw:grid tw:gap-3" data-async-form>
                         @csrf
                         <input type="hidden" name="action" value="{{ $team->isActive() ? 'suspend' : 'restore' }}">
-                        <x-modern.forms.textarea name="reason" label="دلیل تغییر وضعیت" :value="old('reason')" :error="$errors->first('reason')" required maxlength="2000" rows="3" dir="auto" />
+                        <x-modern.forms.textarea id="lifecycle-reason" name="reason" label="دلیل تغییر وضعیت" :value="old('reason')" :error="$errors->first('reason')" required maxlength="2000" rows="3" dir="auto" />
                         <x-modern.feedback.confirm-submit id="admin-team-lifecycle" consent-name="acknowledge" :title="$team->isActive() ? 'تعلیق تیم' : 'رفع تعلیق'" :variant="$team->isActive() ? 'danger' : 'primary'">
                             <p>تیم: <bdi>{{ $team->name }}</bdi></p>
                             <p>تغییر وضعیت و دلیل آن در سوابق مدیریتی ثبت می‌شود.</p>
@@ -43,6 +43,8 @@
                     </form>
                 </x-modern.feedback.confirm-panel>
             @endif
+        </x-modern.ui.card>
+        <x-modern.ui.card id="clearance" class="tw:mb-4">
             <x-modern.ui.section-heading title="تسویه نهایی و انحلال" />
             <x-modern.ui.stat-grid :items="[
                 ['label'=>'موجودی آزاد (تومان)','value'=>number_format($clearance['available'])],
@@ -64,7 +66,7 @@
                         <form method="POST" action="{{ route('admin.teams.lifecycle',$team->public_id) }}" data-async-form class="tw:grid tw:gap-3">
                             @csrf
                             <input type="hidden" name="action" value="dissolve">
-                            <x-modern.forms.textarea name="reason" label="دلیل انحلال" required maxlength="2000" />
+                            <x-modern.forms.textarea id="dissolve-reason" name="reason" label="دلیل انحلال" required maxlength="2000" />
                             <x-modern.forms.input name="confirm_team" label="شناسه عمومی تیم را وارد کنید" :hint="$team->public_id" required maxlength="26" dir="ltr" />
                             <x-modern.feedback.confirm-submit id="admin-dissolve" consent-name="acknowledge" title="انحلال نهایی تیم" variant="danger">
                                 <p>انحلال {{ $team->name }} قابل بازگشت نیست.</p>

@@ -10,6 +10,7 @@
                 <x-slot:actions><x-modern.ui.button variant="secondary" :href="route('admin.teams.show',$team->public_id)">جزئیات تیم</x-modern.ui.button><x-modern.ui.button variant="ghost" :href="route('admin.teams.finance')">همه تیم‌ها</x-modern.ui.button></x-slot:actions>
             </x-modern.ui.profile-hero>
         @endif
+        <x-modern.feedback.alert tone="info">مبالغ به تومان هستند. موجودی آزاد و رزرو از دفتر حساب خوانده می‌شوند و مجموع درآمد تاریخی نیستند.</x-modern.feedback.alert>
         <x-modern.ui.stat-grid class="tw:my-4" label="خلاصه مالی" :items="[
             ['label'=>'موجودی آزاد (تومان)','value'=>number_format($balances->available),'icon'=>'wallet'],
             ['label'=>'موجودی رزرو (تومان)','value'=>number_format($balances->reserved),'icon'=>'shield'],
@@ -44,6 +45,7 @@
                         <x-modern.ui.key-value label="زمان ثبت"><x-modern.ui.date-time :value="$row->created_at" /></x-modern.ui.key-value>
                     </dl>
                     <x-modern.ui.button variant="ghost" :href="route('admin.teams.finance',['team'=>$row->public_id,'status'=>'all'])">گردش حساب این تیم</x-modern.ui.button>
+                    <x-modern.ui.button variant="ghost" :href="route('admin.teams.show',$row->public_id)">مشخصات تیم</x-modern.ui.button>
                     <x-modern.feedback.disclosure title="سوابق تعیین تکلیف">
                         @forelse($events->get($row->id,collect()) as $event)
                             <x-modern.ui.audit-entry :actor="$event->username" :date="$event->created_at" :title="['wallet_withdraw_approved'=>'تأیید','wallet_withdraw_rejected'=>'رد','wallet_withdraw_settled'=>'ثبت تسویه'][$event->event]" />

@@ -29,6 +29,7 @@ final class AdminTeamFinanceTest extends TestCase
         $this->actingAs($owner)->post($url,['operation'=>'approve','consent'=>1])->assertRedirect();
         $this->assertDatabaseMissing('team_membership_events',['team_id'=>$team->id,'event'=>'wallet_withdraw_approved']);
         $this->actingAs($admin)->postJson($url,['operation'=>'settle','consent'=>1,'bank_reference'=>'admin-ref'],['X-Async-Form'=>'1'])->assertUnprocessable();
+        $this->postJson($url,['operation'=>'approve'],['X-Async-Form'=>'1'])->assertUnprocessable();
         $this->postJson($url,['operation'=>'approve','consent'=>1],['X-Async-Form'=>'1'])->assertOk()->assertHeader('X-Async-Form','1')->assertJsonStructure(['notice','url']);
         $this->assertDatabaseHas('team_wallets',['team_id'=>$team->id,'available'=>50000,'reserved'=>100000]);
         $this->postJson($url,['operation'=>'reject','consent'=>1],['X-Async-Form'=>'1'])->assertOk();

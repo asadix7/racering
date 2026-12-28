@@ -35,6 +35,7 @@ export function mountConfirmForms(root=document) {
     root.addEventListener('click',event=>{
         const trigger=event.target.closest?.('[data-confirm-open]');
         if(!trigger || trigger.disabled) return;
+        delete trigger.dataset.uiKitOpen;
         const form=trigger.closest('form'),dialog=root.getElementById(trigger.dataset.confirmOpen);
         if(!form || !(dialog instanceof HTMLDialogElement) || !form.contains(dialog) || dialog.open) return;
         const consent=dialog.querySelector('[data-confirm-consent]');
