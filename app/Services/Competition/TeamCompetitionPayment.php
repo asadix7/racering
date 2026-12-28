@@ -129,12 +129,12 @@ final class TeamCompetitionPayment
             }
             $amount = 0;
             if ($payment) {
-            $amount = intdiv((int) $payment->amount * (int) $payment->refund_percentage, 100);
-            [$refund, $teamRefund] = $this->refundOrigin($actor, $competition, $participant, $payment, $amount, 'withdraw');
-            DB::table('team_competition_payments')->where('id', $payment->id)->update([
-                'refund_id' => $refund?->id, 'team_refund_id' => $teamRefund?->id, 'refunded_amount' => $amount, 'status' => 'withdrawn',
-                'settled_by' => $actor->id, 'updated_at' => now(),
-            ]);
+                $amount = intdiv((int) $payment->amount * (int) $payment->refund_percentage, 100);
+                [$refund, $teamRefund] = $this->refundOrigin($actor, $competition, $participant, $payment, $amount, 'withdraw');
+                DB::table('team_competition_payments')->where('id', $payment->id)->update([
+                    'refund_id' => $refund?->id, 'team_refund_id' => $teamRefund?->id, 'refunded_amount' => $amount, 'status' => 'withdrawn',
+                    'settled_by' => $actor->id, 'updated_at' => now(),
+                ]);
             }
             $participant->forceFill(['status' => ParticipantStatus::CANCELED])->saveQuietly();
             $references = DB::table('team_competition_roster_revisions')->where('participant_id', $participant->id)

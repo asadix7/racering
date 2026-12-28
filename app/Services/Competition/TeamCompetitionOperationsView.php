@@ -59,12 +59,17 @@ final class TeamCompetitionOperationsView
         $represented = $mine->filter(fn ($p)=>in_array((int) $p->getRawOriginal('status'),[1,2,3],true)
             && Gate::forUser($actor)->allows('hasCaptainCapability',[$myTeams->get($p->participant_id),TeamCaptainPermission::ManageMatchResults]))->pluck('id')->all();
         $matches = collect();
+        $matchPages = [];
+        $hasMatches = false;
         foreach (['elimination'=>$competition->CompetitionEliminationMatches(),'group'=>$competition->CompetitionGroupMatches(),'league'=>$competition->CompetitionLeagueMatches()] as $kind=>$query) {
+            $hasMatches = $hasMatches || (clone $query)->exists();
             if (!$permissions['result'] && (int) $actor->id !== (int) $competition->user_id && !$actor->isSuperAdmin()) {
                 $ids = $mine->pluck('id')->all();
                 $query->where(fn ($q)=>$q->whereIn('host_id',$ids)->orWhereIn('guest_id',$ids));
             }
-            foreach ($query->with(['host.team','guest.team'])->orderBy('start_at')->orderBy('id')->limit(100)->get() as $match) {
+            $page = $query->with(['host.participant','guest.participant'])->orderBy('start_at')->orderBy('id')->paginate(15,['*'],$kind.'_page')->withQueryString();
+            $matchPages[$kind] = $page;
+            foreach ($page as $match) {
                 $both = $match->host && $match->guest && $match->host->isTeam() && $match->guest->isTeam();
                 $count = count(array_intersect([$match->host_id,$match->guest_id],$represented));
                 $matches->push(['kind'=>$kind,'match'=>$match,'operate'=>$both && ($permissions['result'] || $count === 1)
@@ -88,6 +93,6 @@ final class TeamCompetitionOperationsView
                     'players'=>User::withTrashed()->whereIn('id',$ids)->orderBy('username')->get(['id','username'])];
             }
         }
-        return compact('permissions','mine','myTeams','matches','financial','fund','settlement','awards');
+        return compact('permissions','mine','myTeams','matches','financial','fund','settlement','awards','matchPages','hasMatches');
     }
 }

@@ -20,6 +20,7 @@ import { registerTeamDirectory } from './team-directory.js';
 import { registerTeamProfile } from './team-profile.js';
 import { registerFollowControl } from './follow-control.js';
 import { registerShareControl } from './share-control.js';
+import { mountConfirmForms } from './confirm-forms.js';
 
 Alpine.data('mediaUpload', mediaUpload);
 Alpine.data('publicShell', publicShell);
@@ -35,6 +36,7 @@ registerAsyncNavigation(Alpine);
 Alpine.start();
 mountUiInteractions();
 mountUiKit();
+mountConfirmForms();
 let stopTeamLive;
 const stopLive = () => { stopTeamLive?.(); stopTeamLive = undefined; };
 const startLive = () => {

@@ -199,3 +199,6 @@ Native authenticated enrollment form delegates to existing registration, roster,
 
 ### UI-04.3 — team competition operations
 Team panel list/detail scoped to members, organizers/delegates and superadmin. Match cards for three formats, result links restricted to authorized side or organizer/delegate. Existing result forms use async response and schedule guard. Explicit organizer draw, progression, cancellation, award funding and allocation; superadmin settlement only under existing policy switches. Domain transactions remain authoritative. No legacy appearance changes or migrations. Match listing bounded to 100 per format; pagination refinement and integrated CI verification pending. Route snapshots provisional until CI. 
+
+### UI-04.4 — package polish
+Shared confirmation dialog wrapper and delegated form guard; exact roster counter and cross-selection exclusion, native bank handoff retained, ordinary registration/quote use existing Fetch/AsyncFormResponse. Match pagination per kind (15 per page), independent draw existence check, corrected payment-source consistency and award allocation guard. Existing async invalidation defers while dirty or dialog open. No legacy UI changes or schema changes. Added isolated roster-state test; full CI/browser and financial regression pending integration. 

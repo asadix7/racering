@@ -79,7 +79,7 @@ final class TeamCompetitionEnrollmentController extends Controller
                 return app(TeamCompetitionGateway::class)->pay($actor,$id);
             }
             app(TeamCompetitionGateway::class)->complete($actor,$id);
-            return redirect()->to($url)->with('team_notice','ثبت‌نام تیم تکمیل شد.');
+            return AsyncFormResponse::success($request,redirect()->to($url)->with('team_notice','ثبت‌نام تیم تکمیل شد.'));
         }
         $participant = $competition->participants()->where('participant_type',$team->getMorphClass())
             ->where('participant_id',$team->id)->first();
@@ -100,7 +100,8 @@ final class TeamCompetitionEnrollmentController extends Controller
             app(TeamCompetitionRoster::class)->replace($actor,$team,$competition,$participant,$starters,$reserves,(int) $revision);
             return AsyncFormResponse::success($request,redirect()->to($url)->with('team_notice','ترکیب تیم به‌روزرسانی شد.'));
         }
-        if ($participant || ($reason = $enrollment->closedReason($competition))) {
+        $reason = $enrollment->closedReason($competition);
+        if ($participant || $reason) {
             throw ValidationException::withMessages(['competition'=>$reason ?? 'این تیم قبلاً ثبت‌نام کرده است.']);
         }
         $quote = $request->validate(['amount'=>['required','integer','between:0,9999999999999'],
@@ -110,12 +111,15 @@ final class TeamCompetitionEnrollmentController extends Controller
         if ($amount !== (int) $competition->entry_price || $percentage !== (int) $competition->team_refund_percentage) {
             throw ValidationException::withMessages(['amount'=>'هزینه یا شرایط استرداد تغییر کرده است.']);
         }
+        if (($amount === 0) !== ($quote['source'] === 'free')) {
+            throw ValidationException::withMessages(['source'=>'روش پرداخت با مبلغ ثبت‌نام سازگار نیست.']);
+        }
         if ($operation === 'quote' || $quote['source'] === 'gateway') {
             abort_unless($quote['source'] === 'gateway',422);
             $result = app(TeamCompetitionGateway::class)->quote($actor,$team,$competition,$starters,$reserves,$amount,$percentage);
-            return redirect()->to($url)->with('team_notice',$result['need_payment']
+            return AsyncFormResponse::success($request,redirect()->to($url)->with('team_notice',$result['need_payment']
                 ? 'کسری موجودی محاسبه شد؛ پرداخت بانکی را جداگانه تأیید کنید.'
-                : 'موجودی کافی است؛ ثبت‌نام با کیف پول شخصی را انتخاب کنید.');
+                : 'موجودی کافی است؛ ثبت‌نام با کیف پول شخصی را انتخاب کنید.'));
         }
         $registration = app(TeamCompetitionRegistration::class);
         match ($quote['source']) {
@@ -123,6 +127,6 @@ final class TeamCompetitionEnrollmentController extends Controller
             'personal'=>$registration->registerPaid($actor,$team,$competition,$starters,$reserves,$amount,$percentage),
             'team'=>$registration->registerTeamFunded($actor,$team,$competition,$starters,$reserves,$amount,$percentage),
         };
-        return redirect()->to($url)->with('team_notice','ثبت‌نام تیم با موفقیت انجام شد.');
+        return AsyncFormResponse::success($request,redirect()->to($url)->with('team_notice','ثبت‌نام تیم با موفقیت انجام شد.'));
     }
 }
