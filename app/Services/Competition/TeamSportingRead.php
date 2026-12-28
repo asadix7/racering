@@ -69,6 +69,33 @@ final class TeamSportingRead
         ];
     }
 
+    /** Bounded chronological official rating history; caller cannot choose another player. */
+    public function teamTrend(User $viewer, Team $team): array
+    {
+        Gate::forUser($viewer)->authorize('viewDashboard', $team);
+        return $this->trend('team',(int) $team->id,(int) $team->game_id);
+    }
+
+    public function playerTrend(User $viewer, int $gameId): array
+    {
+        Gate::forUser($viewer)->authorize('accessDashboard',Team::class);
+        return $this->trend('player',(int) $viewer->id,$gameId);
+    }
+
+    private function trend(string $kind,int $id,int $gameId): array
+    {
+        return DB::table('team_sporting_rating_events as e')
+            ->join('team_sporting_ratings as r','r.id','=','e.rating_id')
+            ->join('team_sporting_results as s','s.id','=','e.result_id')
+            ->where('r.subject_kind',$kind)->where('r.subject_id',$id)
+            ->where('r.game_id',$gameId)->whereColumn('s.game_id','r.game_id')
+            ->orderByDesc('e.id')->limit(30)->get(['e.rating_after','s.created_at'])
+            ->reverse()->values()->map(fn ($row,$index)=>[
+                'label'=>($index+1).' · '.($row->created_at ? verta($row->created_at)->format('Y/n/j') : '—'),
+                'value'=>round((float) $row->rating_after,2),
+            ])->all();
+    }
+
     private function size(int $size): int
     {
         return max(1, min(50, $size));

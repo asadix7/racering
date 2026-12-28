@@ -241,3 +241,9 @@
 .modern-shell .ui-roster-grid fieldset { min-width:0; display:grid; gap:.5rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); padding:.75rem; }
 .modern-shell .ui-roster-grid legend { padding-inline:.35rem; }
 .modern-shell [data-roster-count] { font-variant-numeric:tabular-nums; }
+
+.modern-shell .ui-sporting-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:1rem; }
+.modern-shell .ui-sporting-grid > * { min-width:0; }
+.modern-shell .ui-ranking-team { display:flex; align-items:center; gap:.65rem; min-width:9rem; }
+.modern-shell .ui-ranking-team img { width:2.5rem; height:2.5rem; border-radius:50%; object-fit:cover; }
+.modern-shell .ui-ranking-points { color:var(--ui-primary); font-variant-numeric:tabular-nums; }

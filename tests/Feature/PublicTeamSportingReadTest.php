@@ -33,6 +33,8 @@ final class PublicTeamSportingReadTest extends TestCase
         $read = app(PublicTeamSportingRead::class);
         $this->assertSame(['played'=>1,'wins'=>1,'draws'=>0,'losses'=>0,'points'=>3],$read->summary($home));
         $this->assertSame(1,$read->history($home)->total());
+        $this->assertSame([3],array_column($read->trend($home),'value'));
+        $this->assertSame([0],array_column($read->trend($away),'value'));
         $this->assertSame(2,$read->leaderboard((int) $game->id)->total());
         $away->forceFill(['lifecycle_status'=>'suspended'])->saveQuietly();
         $this->assertSame(1,$read->leaderboard((int) $game->id)->total());

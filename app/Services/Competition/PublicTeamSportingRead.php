@@ -50,6 +50,21 @@ final class PublicTeamSportingRead
         ];
     }
 
+    /** Per-match points, not cumulative rating: public results cannot reveal private events. */
+    public function trend(Team $team): array
+    {
+        return $this->results((int) $team->game_id)
+            ->where(fn ($q)=>$q->where('s.host_team_id',$team->id)->orWhere('s.guest_team_id',$team->id))
+            ->orderByDesc('s.id')->limit(30)->get(['s.host_team_id','s.host_score','s.guest_score','s.created_at'])
+            ->reverse()->values()->map(function ($row,$index) use ($team) {
+                $home = (int) $row->host_team_id === (int) $team->id;
+                $scored = (int) ($home ? $row->host_score : $row->guest_score);
+                $conceded = (int) ($home ? $row->guest_score : $row->host_score);
+                return ['label'=>($index+1).' · '.($row->created_at ? verta($row->created_at)->format('Y/n/j') : '—'),
+                    'value'=>$scored > $conceded ? 3 : ($scored === $conceded ? 1 : 0)];
+            })->all();
+    }
+
     public function history(Team $team): LengthAwarePaginator
     {
         return $this->results((int) $team->game_id)
