@@ -3,6 +3,7 @@
     route('dashboard.teams.finance.wallet.transactions',$team->public_id),
     route('dashboard.teams.finance.wallet.withdrawals',$team->public_id),
 ]">
+    <div class="ui-team-operations ui-team-finance-polish">
         <x-modern.navigation.breadcrumb :items="[
             ['label'=>'داشبورد','href'=>route('dashboard')],
             ['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],
@@ -26,7 +27,7 @@
             <x-modern.feedback.notice tone="warning">تیم فعال نیست؛ این صفحه فقط سوابق مالی را نمایش می‌دهد.</x-modern.feedback.notice>
         @endunless
         <section id="wallet-overview" class="tw:grid tw:gap-4">
-            <div class="tw:grid tw:gap-3 tw:md:grid-cols-3">
+            <div class="ui-team-operational-grid ui-team-operational-grid--three">
                 <x-modern.ui.wallet-card data-glass="medium" :available="number_format($available)" :reserved="number_format($reserved)">
                     <x-slot:actions>
                         <x-modern.ui.button :href="route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme])">برداشت وجه</x-modern.ui.button>
@@ -68,4 +69,5 @@
             <p>موجودی آزاد، مبلغ قابل استفاده تیم است. موجودی رزروشده بخشی از کل موجودی است و نباید دوباره به مبلغ قابل استفاده اضافه شود.</p>
             <x-slot:actions><x-modern.ui.button data-ui-kit-close>متوجه شدم</x-modern.ui.button></x-slot:actions>
         </x-modern.feedback.dialog>
+    </div>
 </x-modern.layouts.async-page>
