@@ -76,6 +76,7 @@ class CompetitionController extends Controller
         $validator = Validator::make($request->all(), [
             'page'         => ['nullable', 'integer', 'min:1'],
             'game_id'      => ['nullable', 'integer'],
+            'is_team'      => ['nullable', 'in:0,1'],
             'type'         => ['nullable', 'integer'],
             'category_id'  => ['nullable', 'integer'],
             'priceRange'   => ['nullable', 'array', 'size:2'],
@@ -104,7 +105,7 @@ class CompetitionController extends Controller
 
     private function listPaginator(int $total, int $page): LengthAwarePaginator
     {
-        return new LengthAwarePaginator([], $total, self::LIST_PER_PAGE, $page, ['path' => route('competitions')]);
+        return new LengthAwarePaginator([], $total, self::LIST_PER_PAGE, $page, ['path' => route('competitions'), 'query' => request()->only(['is_team','game_id','type','category_id','console_id','status','s','priceRange'])]);
     }
 
     // Shared by the page load and the ajax filter so a reloaded URL shows the same list
@@ -115,6 +116,10 @@ class CompetitionController extends Controller
             $presentable = Console::findOrFail($request->get('console_id'))->competitions()->visible()->where('competitions.is_public', '1');
         } else {
             $presentable = Competition::visible()->where('is_public', '1')->orderBy('created_at', 'DESC');
+        }
+
+        if (in_array($request->input('is_team'), ['0', '1', 0, 1], true)) {
+            $presentable->where('competitions.is_team', (int) $request->input('is_team'));
         }
 
         if ($request->get('game_id', 0) > 0) {
@@ -352,6 +357,9 @@ class CompetitionController extends Controller
 
         if (!$user) {
             return ['ok' => false, 'msg' => 'لطفا به حساب کاربری خود وارد شوید'];
+        }
+        if ($competition->is_team) {
+            return ['ok' => false, 'msg' => 'ثبت‌نام تیمی از پنل تیم‌ها انجام می‌شود'];
         }
         if ($competition->is_fake) {
             return ['ok' => false, 'msg' => 'این مسابقه غیررسمی است و امکان ثبت‌نام ندارد'];

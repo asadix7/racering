@@ -35,6 +35,13 @@
                         </select>
                     </div>
                     <div class="mods-select trn-select">
+                        <select name="is_team" aria-label="شیوه شرکت">
+                            <option value="-1">همه شیوه‌های شرکت</option>
+                            <option value="0" @selected((string) $requestData->input('is_team', '-1') === '0')>انفرادی</option>
+                            <option value="1" @selected((string) $requestData->input('is_team', '-1') === '1')>تیمی</option>
+                        </select>
+                    </div>
+                    <div class="mods-select trn-select">
                         <select name="game_id">
                             <option value="-1">همه بازی ها</option>
                             @foreach($games as $game)
@@ -142,7 +149,8 @@
             }
         }
 
-        ['game_id', 'type', 'category_id', 'console_id'].forEach(function (name) {
+        setFilter('is_team', $('select[name=is_team]').val());
+        ['is_team', 'game_id', 'type', 'category_id', 'console_id'].forEach(function (name) {
             $('select[name=' + name + ']').on('change', function () {
                 setFilter(name, $(this).val());
                 loadPage(1);

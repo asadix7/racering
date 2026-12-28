@@ -1501,6 +1501,14 @@
                     <div class="hero-cta-row d-flex align-items-center justify-content-start gap-3 mb-3 flex-wrap">
                         @if($competition->is_fake)
                             <button class="btn btn-secondary btn-lg rounded-pill px-4" disabled>مسابقه غیررسمی</button>
+                        @elseif($competition->is_team)
+                            @if(config('teams.dashboard_enabled') && $competition->isVisible())
+                                <a href="{{ route('dashboard.teams.competitions.registration', $competition->id) }}" class="btn-join-competition" data-team-registration>
+                                    <img src="{{ asset('assets/img/icons/chequered-flag.png') }}" alt=""> {{ $competition->status == 1 && !$competition->registrationDeadlinePassed() && $competition->remainingCapacity() > 0 ? 'ثبت‌نام تیمی' : 'وضعیت ثبت‌نام تیمی' }}
+                                </a>
+                            @else
+                                <button class="btn btn-secondary btn-lg rounded-pill px-4" disabled>ثبت‌نام تیمی در دسترس نیست</button>
+                            @endif
                         @elseif(!$competition->registrationDeadlinePassed() && $competition->status == 1 && $competition->remainingCapacity() > 0)
                             @auth
                                 <button type="button" onclick="openJoinModal()" class="btn-join-competition">
@@ -1590,7 +1598,7 @@
                     <span class="trn-stat-val">{{ $competition->filledCapacity() }} از {{ $competition->capacity }}</span>
                     <span class="trn-stat-lbl">
                         <img src="{{ asset('assets/img/icons/stat-people.svg') }}" width="12" height="12" alt="">
-                        شرکت کننده
+                        {{ $competition->is_team ? 'تیم شرکت‌کننده' : 'شرکت کننده' }}
                     </span>
                 </div>
                 <div class="trn-stat-item">
@@ -1699,7 +1707,7 @@
     $quotaMeta   = !$competition->is_fake ? $competition->retryChances() : null;
     $quotaPrices = $quotaMeta ? array_values(array_map('intval', (array) json_decode($quotaMeta->value, true))) : [];
 @endphp
-@if(auth()->check() && !$competition->is_fake)
+@if(auth()->check() && !$competition->is_fake && !$competition->is_team)
 @php($hasQuota = !empty($quotaPrices))
 <div id="joinCompetitionModal" class="join-modal-overlay" style="display:none;" onclick="handleOverlayClick(event)">
     <div class="join-modal-card {{ $hasQuota ? 'join-modal-card--quota' : '' }}" dir="rtl">
@@ -1872,7 +1880,7 @@
 
 {{-- =================== GAME PLATFORM ID POPUP =================== --}}
 @auth
-@if($needsGameIdView || $needsNameView)
+@if(!$competition->is_team && ($needsGameIdView || $needsNameView))
 <div id="gameIdModal" class="join-modal-overlay" style="display:none;" onclick="if(event.target===this)closeGameIdModal()">
     <div class="join-modal-card" dir="rtl">
         <div class="join-modal-header">
@@ -2503,7 +2511,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
 }
 </style>
 
-@auth
+@if(auth()->check() && !$competition->is_team)
 <script>
 (function () {
     const basePrice     = {{ (int) $competition->price() }};
@@ -2847,7 +2855,7 @@ body.light-mode .join-quota-help-inner { border-color: #e9eaeb; }
     });
 })();
 </script>
-@endauth
+@endif
 
 @if(!$competition->is_online)
 <div id="mapModal" class="map-modal-overlay" style="display:none;" onclick="if(event.target===this)closeMapModal()">

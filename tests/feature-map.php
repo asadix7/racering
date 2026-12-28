@@ -110,6 +110,7 @@ return [
         'POST /dashboard/teams/content/remove' => ['DASH-01'],
         'POST /dashboard/teams/content/grant' => ['DASH-01'],
         'GET /dashboard/teams' => ['DASH-01'],
+        'GET /dashboard/teams/competitions/{competitionId}/registration' => ['DASH-03', 'TRN-04'],
         'GET /dashboard/teams/followed' => ['DASH-03', 'COM-04'],
         'GET /dashboard/teams/ownership' => ['DASH-01'],
         'POST /dashboard/teams/ownership/issue' => ['DASH-01'],

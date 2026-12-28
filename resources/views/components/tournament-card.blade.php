@@ -31,7 +31,7 @@
     }
 @endphp
 
-<article class="trn-card">
+<article class="trn-card" @if($competition->is_team) data-team-competition="1" @endif>
     <a href="{{ $competition->url() }}" class="trn-card__link" aria-label="{{ $competition->title }}"></a>
 
     <div class="trn-card__media">
@@ -65,7 +65,7 @@
         </span>
         <span class="trn-card__capacity">
             <i class="trn-ico trn-ico--people"></i>
-            <span>{{ $competition->filledCapacity() }}/{{ $competition->capacity }}</span>
+            <span>{{ $competition->filledCapacity() }}/{{ $competition->capacity }}@if($competition->is_team) تیم @endif</span>
         </span>
     </div>
 
@@ -91,7 +91,7 @@
                     <span>{{ $statusLabel }}</span>
                 </span>
             @else
-                <a href="{{ $competition->url() }}" class="trn-card__btn trn-card__btn--primary">شرکت در مسابقه</a>
+                <a href="{{ $competition->url() }}" class="trn-card__btn trn-card__btn--primary">{{ $competition->is_team ? 'شرکت تیمی' : 'شرکت در مسابقه' }}</a>
                 <button type="button"
                         class="trn-card__btn trn-card__btn--ghost trn-card__follow toggleFollowEvent tournament-follow-btn {{ $liked ? 'is-liked' : '' }}"
                         data-type="{{ $competition->getMorphClass() }}"
