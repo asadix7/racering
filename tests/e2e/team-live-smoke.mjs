@@ -53,5 +53,26 @@ try {
     await page.locator('[data-team-refresh]').click();
     await page.waitForFunction(() => window.unsubscribed === 'private-App.Models.User.2');
     assert.equal(await page.locator('[data-team-content]').textContent(), '');
+
+    // Follow reconciliation must retain invalidation while another request is pending.
+    const queueSource = await readFile(new URL('../../experiments/modern-ui/src/live-invalidation.js', import.meta.url), 'utf8');
+    await page.evaluate(async source => {
+        const { createInvalidationQueue } = await import(URL.createObjectURL(new Blob([source], {type:'text/javascript'})));
+        window.followReads = 0;
+        window.followBusy = true;
+        window.followQueue = createInvalidationQueue({
+            delay: 10,
+            blocked: () => window.followBusy,
+            refresh: async () => { window.followReads++; return window.followReads === 1 ? 'deferred' : undefined; },
+        });
+        window.followQueue.invalidate();
+        window.followQueue.invalidate();
+    }, queueSource);
+    await page.waitForTimeout(50);
+    assert.equal(await page.evaluate(() => window.followReads), 0);
+    await page.evaluate(() => { window.followBusy = false; window.followQueue.resume(); });
+    await page.waitForFunction(() => window.followReads === 2);
+    await page.evaluate(() => window.followQueue.destroy());
+    assert.equal(await page.evaluate(() => window.followReads), 2);
     console.log('Team live: private subscription, burst coalescing, reconnect, revocation, manual refresh and cleanup passed');
 } finally { await browser.close(); }
