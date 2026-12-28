@@ -1,7 +1,7 @@
 /* Team-only opt-in public glass, and the same tokens in gallery compositions. */
 .modern-shell.modern-public.modern-glass {
     --ui-accent-soft:#fff0f3;
-    background:radial-gradient(ellipse at 85% 0%,var(--glass-halo),transparent 38rem),var(--ui-canvas);
+    background:radial-gradient(ellipse at 85% 0%,var(--glass-accent-halo),transparent 38rem),var(--ui-canvas);
     font-family:AtoritGlass,Vazirmatn,Tahoma,sans-serif;
 }
 .modern-shell.modern-public.modern-glass[data-theme="dark"] { --ui-accent-soft:#32151e; }
