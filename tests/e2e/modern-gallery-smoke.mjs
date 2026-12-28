@@ -270,6 +270,17 @@ try {
             assert.equal(await publicSamples.locator('.ui-discovery-card--arena').count(),3);
             const arenaCard=publicSamples.locator('.ui-discovery-card--arena').first();
             const cover=arenaCard.locator('.ui-kit-cover');
+            const strip=arenaCard.locator('.ui-discovery-card-footer');
+            assert.ok(await arenaCard.evaluate(el=>{
+                const card=el.getBoundingClientRect(), footer=el.querySelector('.ui-discovery-card-footer').getBoundingClientRect();
+                const css=getComputedStyle(el);
+                return Math.abs(footer.left-card.left-parseFloat(css.borderLeftWidth))<1.5 &&
+                    Math.abs(card.right-footer.right-parseFloat(css.borderRightWidth))<1.5;
+            }),'Arena card footer must reach both inner edges');
+            await arenaCard.hover();
+            assert.equal(await arenaCard.evaluate(el=>getComputedStyle(el).transform),'none');
+            assert.equal(await cover.evaluate(el=>el.querySelector('img') ? getComputedStyle(el.querySelector('img')).transform : 'none'),'none');
+            await strip.hover();
             assert.ok(await cover.evaluate(el=>Math.abs(el.clientWidth/el.clientHeight-16/9)<.04));
             const heart=arenaCard.locator('[data-follow-presentation="heart"] button');
             await heart.click();
