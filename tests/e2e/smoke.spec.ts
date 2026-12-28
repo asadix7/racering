@@ -132,3 +132,29 @@ for (const width of [320,1440]) {
         } finally {await context.close();}
     });
 }
+
+// Verify public page navigation preserves the actual document and shared header.
+test('@page-contract @PUB-09 public teams navigation and delayed loading', async ({browser}) => {
+    const {context,page}=await as(browser,'guest');
+    try {
+        await page.goto('/teams');
+        await page.evaluate(()=>{ document.body.dataset.navigationProbe='original'; });
+        await page.route('**/teams/rankings*',async route=>{
+            if(route.request().headers()['x-public-page']==='1') await new Promise(resolve=>setTimeout(resolve,450));
+            await route.continue();
+        });
+        await page.locator('.ui-discovery-navigation').getByRole('link',{name:'رتبه‌بندی'}).click();
+        await expect(page.locator('[data-loading-mode="global"]')).toBeVisible();
+        await expect(page).toHaveURL(/\/teams\/rankings/);
+        await expect(page.locator('[data-loading-mode="global"]')).toBeHidden();
+        await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
+        await expect(page.locator('[data-public-page]')).toHaveCount(1);
+        await page.goBack();
+        await expect(page.locator('.ui-discovery-header')).toBeVisible();
+        await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
+        await expect(page.locator('.ui-public-shell')).toHaveAttribute('data-public-backdrop','arena');
+        await page.locator('.ui-discovery-navigation').getByRole('link',{name:'مقایسه',exact:true}).click();
+        await expect(page.locator('#compare-first')).toBeVisible();
+        await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
+    } finally {await context.close();}
+});
