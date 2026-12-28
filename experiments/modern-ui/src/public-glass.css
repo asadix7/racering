@@ -43,3 +43,16 @@
 @media (prefers-reduced-transparency:reduce),(forced-colors:active) {
     .modern-shell.modern-public.modern-glass .ui-public-header,.modern-shell.modern-public.modern-glass .ui-public-footer { background:var(--ui-surface); }
 }
+
+/* Public discovery: stable tracks for sparse results, compact card actions. */
+.modern-shell.modern-public.modern-glass .ui-public-team-directory .ui-page-header { margin-block-end:1rem; }
+.modern-shell.modern-public.modern-glass .ui-public-team-filter { margin-block-end:1rem; }
+.modern-shell.modern-public.modern-glass .ui-public-team-grid.ui-discovery-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr)); gap:1rem; }
+.modern-shell.modern-public.modern-glass .ui-discovery-card .ui-public-team-identity { align-items:center; margin-block-start:0; }
+.modern-shell.modern-public.modern-glass .ui-discovery-card .ui-public-team-name { padding-block-start:0; }
+.modern-shell.modern-public.modern-glass .ui-discovery-card .ui-kit-entity-body { padding:1rem; gap:.65rem; }
+.modern-shell.modern-public.modern-glass .ui-discovery-card .ui-public-team-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
+.modern-shell.modern-public.modern-glass .ui-discovery-card .ui-follow-actions { flex-wrap:wrap; gap:.4rem; }
+.modern-shell.modern-public.modern-glass .ui-discovery-card .ui-follow-actions .ui-button { flex:0 1 auto; }
+.modern-shell.modern-public.modern-glass .ui-public-filter-actions > .ui-button { flex:0 1 auto; }
+.modern-shell.modern-public.modern-glass .ui-public-directory-results { min-width:0; }
