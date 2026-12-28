@@ -408,11 +408,14 @@ class TeamDashboardTest extends TestCase
         config(['teams.dashboard_enabled'=>true, 'teams.public_enabled'=>true]);
         $this->get(route('dashboard.teams.index'))->assertOk()
             ->assertSee('data-async-dashboard-nav', false)
+            ->assertSee('data-async-compact-loading', false)
+            ->assertSee('data-loading-mode="inline"', false)
             ->assertSee('data-dashboard-route="dashboard.teams.index"', false)
             ->assertSee('data-dashboard-route="dashboard.teams.membership.index"', false)
             ->assertSee('data-dashboard-route="teams.public.index"', false);
         $this->get(route('dashboard.teams.index'), ['X-Async-Fragment'=>'1'])->assertOk()
-            ->assertDontSee('data-async-dashboard-nav', false);
+            ->assertDontSee('data-async-dashboard-nav', false)
+            ->assertDontSee('data-async-compact-loading', false);
         config(['teams.dashboard_enabled'=>false, 'teams.public_enabled'=>false]);
         $groups = app(\App\Services\Navigation\DashboardNavigation::class)->groups($viewer);
         $routes = collect($groups)->pluck('items')->flatten(1)->pluck('route')->all();
