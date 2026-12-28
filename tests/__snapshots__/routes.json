@@ -557,6 +557,17 @@
             "uri": "dashboard/teams/create"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@preflight",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.preflight",
+            "uri": "dashboard/teams/preflight"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@store",
             "method": "POST",
             "middleware": [
