@@ -211,3 +211,6 @@ Fix Blade inline PHP/block interaction in callback and match operations; explici
 
 ### Package 04 CI #345 correction
 Keep pre-start result guard and test both closed and active match UI, use explicit typed Participant relations and distinct CompetitionAdmin::hasPermission method to avoid Larastan relation-builder ambiguity, preserve legacy has wrapper. Add exact numeric route constraints from CI diff. Wait for animated popover and wizard visibility without relaxing assertions. Full rerun pending.
+
+### UI-05.1 — sporting reads and standings
+Reuse existing TeamSportingRead for authorized team history and skill ratings. Public projection uses official public, approved, published nonfake team results only, with 3/1/0 standings per game; no private-result rating leakage, hidden teams excluded from standings and hidden opponent names withheld. Public ranking page and profile stats, dashboard official history using shared components. Public standings use ordinary GET filter/pagination with fragment response contract; full Fetch enhancement, chart and honors integration follow in 05.2/05.3. No schema changes. Route snapshots provisional until package CI. Public privacy and visibility regression added. 

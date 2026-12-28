@@ -1001,6 +1001,15 @@
             "uri": "teams"
         },
         {
+            "action": "App\\Http\\Controllers\\Frontend\\TeamRankingsController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "teams.public.rankings",
+            "uri": "teams/rankings"
+        },
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@show",
             "method": "GET",
             "middleware": [

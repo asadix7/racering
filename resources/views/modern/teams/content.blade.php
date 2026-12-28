@@ -46,6 +46,24 @@
     <x-modern.ui.profile-hero cover-ratio="profile" :image="$team->coverUrl()" class="tw:mt-4" :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null">
         <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
     </x-modern.ui.profile-hero>
+    <x-modern.ui.card class="tw:mt-3">
+        <x-modern.ui.section-heading title="آمار رسمی تیم" description="شامل نتایج ثبت‌شده عمومی و خصوصی؛ ویژه اعضای مجاز." />
+        @if($sporting['rating'])
+            <x-modern.ui.stat-grid :items="[['label'=>'رتبه مهارتی','value'=>number_format((float) $sporting['rating']->rating,2)],['label'=>'بازی','value'=>$sporting['rating']->played],['label'=>'برد','value'=>$sporting['rating']->wins],['label'=>'تساوی','value'=>$sporting['rating']->draws],['label'=>'باخت','value'=>$sporting['rating']->losses]]" />
+        @else
+            <x-modern.feedback.empty-state title="هنوز نتیجه رسمی ثبت نشده است." />
+        @endif
+        <x-modern.ui.section-heading title="تاریخچه نتایج" />
+        @forelse($sporting['results'] as $result)
+            <x-modern.ui.card>
+                <p>{{ verta($result->created_at)->format('Y/n/j H:i') }} · {{ (int) $result->host_team_id === (int) $team->id ? $result->host_score.' — '.$result->guest_score : $result->guest_score.' — '.$result->host_score }}</p>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.operations',['competitionId'=>$result->competition_id,'theme'=>$theme])">جزئیات مسابقه</x-modern.ui.button>
+            </x-modern.ui.card>
+        @empty
+            <x-modern.feedback.empty-state title="تاریخچه‌ای وجود ندارد." />
+        @endforelse
+        <x-modern.navigation.pagination :paginator="$sporting['results']->appends(request()->query())" />
+    </x-modern.ui.card>
     @if ($renewal !== null)
         <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
     @endif

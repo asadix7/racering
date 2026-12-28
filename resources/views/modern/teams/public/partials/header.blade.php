@@ -21,8 +21,9 @@
                     @if ($owner)<div><dt>مالک</dt><dd><bdi>{{ $owner }}</bdi></dd></div>@endif
                 </dl>
             </section>
-            <x-modern.ui.stat-grid label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users']]" />
+            <x-modern.ui.stat-grid label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users'],['label'=>'بازی عمومی','value'=>$sporting['played']],['label'=>'برد','value'=>$sporting['wins']],['label'=>'تساوی','value'=>$sporting['draws']],['label'=>'باخت','value'=>$sporting['losses']],['label'=>'امتیاز عمومی','value'=>$sporting['points']]]" />
         </div>
+        <x-modern.ui.button variant="secondary" :href="route('teams.public.rankings',['game'=>$team->game_id])">جدول رتبه‌بندی بازی</x-modern.ui.button>
         <x-modern.public.membership-terms :terms="$publicTerms" :amount="$annualFee" />
     </x-slot:summary>
 </x-modern.ui.profile-hero>
