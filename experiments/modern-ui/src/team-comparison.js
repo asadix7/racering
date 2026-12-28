@@ -4,7 +4,7 @@ export function createTeamComparison(options={}) {
     const interaction=createAsyncInteraction(options);
     const win=options.window ?? globalThis.window;
     return {
-        ...interaction, endpoint:'', target:'', restorePending:false,
+        ...interaction, endpoint:'', target:'', restorePending:false, pushPending:false,
         init(){interaction.init.call(this); this.endpoint=this.$root.dataset.comparisonUrl;},
         selectionChanged(event){
             const picker=event.target.closest?.('.ui-team-picker');
@@ -22,7 +22,7 @@ export function createTeamComparison(options={}) {
         async load(url,push=false,restore=false){
             const target=new URL(url,win.location.href),base=new URL(this.endpoint,win.location.href);
             if(target.origin!==base.origin||target.pathname!==base.pathname)return;
-            this.target=target.href;this.restorePending=restore;
+            this.target=target.href;this.restorePending=restore;this.pushPending=push;
             const fragment=await this.runRequest('comparison',signal=>this.http().get(target.href,{responseType:'html',signal}),{mode:'replace',store:false});
             if(!fragment||this.target!==target.href||!this.$refs?.results)return;
             const selections=restore?Array.from(fragment.querySelectorAll('[data-comparison-selection]')):[];
@@ -38,14 +38,14 @@ export function createTeamComparison(options={}) {
             if(push && target.href!==win.location.href)win.history.pushState(win.history.state,'',target.href);
             this.$refs.results.focus({preventScroll:true});
         },
-        retry(){if(this.target)return this.load(this.target,false,this.restorePending);},
+        retry(){if(this.target)return this.load(this.target,this.pushPending,this.restorePending);},
         paginate(event){
             if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
             const anchor=event.target.closest?.('.ui-pagination a[href]');
             if(!anchor||!this.$refs.results.contains(anchor)||anchor.target||anchor.hasAttribute('download'))return;
             const url=new URL(anchor.href,win.location.href),base=new URL(this.endpoint,win.location.href);
             if(url.origin!==base.origin||url.pathname!==base.pathname)return;
-            event.preventDefault();return this.load(url,true);
+            event.preventDefault();return this.load(url,true,true);
         },
         handlePopState(){
             const url=new URL(win.location.href);
