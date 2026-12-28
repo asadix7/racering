@@ -425,6 +425,8 @@ class TeamDashboardTest extends TestCase
             ->assertSee('data-team-identity-form', false)
             ->assertSee('enctype="multipart/form-data"', false)
             ->assertSee('data-editor-section="membership"', false)
+            ->assertSee('data-member-mode="self"', false)
+            ->assertDontSee('data-hero-variant=', false)
             ->assertSee('name="game_id"', false)
             ->assertSee('name="first_member_username"', false)
             ->assertSee('name="avatar"', false)->assertSee('name="cover"', false);
@@ -433,6 +435,8 @@ class TeamDashboardTest extends TestCase
             ->assertSee('data-editor-section="identity"', false)
             ->assertSee('data-editor-section="media"', false)
             ->assertSee('data-editor-section="about"', false)
+            ->assertDontSee('data-hero-variant=', false)
+            ->assertSee('ui-team-editor-current', false)
             ->assertSee('name="_method" value="PATCH"', false)
             ->assertDontSee('name="game_id"', false)
             ->assertDontSee('name="first_member_username"', false);
