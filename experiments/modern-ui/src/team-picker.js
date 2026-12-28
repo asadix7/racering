@@ -19,9 +19,9 @@ export function createTeamPicker(options={}) {
         search(){
             this.waiting=false;this.open=true; this.active=-1; clearTimeout(timer); this.cancel('team-picker');
             const seq=++generation;
-            if(this.term!==this.selectedLabel){this.selected='';this.selectedLabel='';this.$dispatch('atorit:team-selected',{value:'',label:'',gameId:''});}
+            if(this.term!==this.selectedLabel && this.selected){this.selected='';this.selectedLabel='';this.$dispatch('atorit:team-selected',{value:'',label:'',gameId:''});}
             const input=this.$root.querySelector('[role="combobox"]');
-            input?.setCustomValidity(this.selected||!input.required?'':'یک تیم را از فهرست انتخاب کنید.');
+            input?.setCustomValidity(this.selected||!input?.required?'':'یک تیم را از فهرست انتخاب کنید.');
             const q=this.term.trim(), endpoint=this.$root.dataset.pickerEndpoint, game=this.$root.dataset.pickerGame;
             this.error=''; this.results=[];
             if(!endpoint){
@@ -39,7 +39,7 @@ export function createTeamPicker(options={}) {
         },
         restore(item){
             this.close();this.clearError();this.results=[];
-            this.selected=String(item.value||'');this.selectedLabel=String(item.label||'');this.term=this.selectedLabel;
+            this.selected=String(item.value||'');this.selectedLabel=String(item.label||this.selected);this.term=this.selectedLabel;
             this.$root.dataset.pickerGame=String(item.game||'');
             const input=this.$root.querySelector('[role="combobox"]');
             input?.setCustomValidity('');
