@@ -1,6 +1,4 @@
-<x-modern.ui.section-heading :title="$search !== '' || $game !== '' ? 'نتایج جستجو' : 'تیم‌های فعال'">
-    <x-modern.ui.badge>{{ $teams->total() }} تیم</x-modern.ui.badge>
-</x-modern.ui.section-heading>
+<p class="ui-discovery-result-count">{{ $search !== '' || $game !== '' ? 'نتایج جستجو' : 'تیم‌های فعال' }} · نمایش {{ $teams->total() }} تیم</p>
 @if ($teams->isEmpty())
     <x-modern.public.card>
         <x-modern.feedback.empty-state :title="$search !== '' || $game !== '' ? 'تیمی مطابق جستجوی شما پیدا نشد.' : 'هنوز تیمی برای نمایش وجود ندارد.'" description="نام دیگری جستجو کنید یا فیلتر بازی را تغییر دهید.">
