@@ -1,7 +1,7 @@
 import { createAsyncInteraction } from './async-interactions.js';
 
 export function publicNotifications(options = {}) {
-    const shared = createAsyncInteraction(options);
+    const shared = createAsyncInteraction({...options,listenHistory:false});
     let opened = false;
     return {
         ...shared, tab:'personal', unread:0, writing:false,
