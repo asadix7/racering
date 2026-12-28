@@ -17,3 +17,7 @@
 @media(min-width:768px) { .modern-shell .ui-team-member-options { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 
 .modern-shell .ui-team-editor-avatar { width:48px; height:48px; object-fit:cover; border-radius:.75rem; flex:none; }
+
+.modern-shell .ui-editor-check { display:flex; align-items:center; gap:.4rem; font-size:.8rem; color:var(--ui-muted); }
+.modern-shell .ui-editor-check[data-state="error"] { color:var(--ui-danger); }
+.modern-shell .ui-editor-check[data-state="success"] { color:var(--ui-success); }
