@@ -1,6 +1,8 @@
 <x-modern.ui.card id="public-compositions" class="tw:mt-4">
     <x-modern.ui.section-heading title="ترکیب‌بندی عمومی تیم‌ها" description="نمونه واقعی کامپوننت‌ها؛ داده آزمایشی و بدون عملیات شبکه" />
     <div class="ui-public-composition">
+        <x-modern.ui.section-heading title="ویرایشگر مشترک تصویر" description="انتخاب، پیش‌نمایش و برش موضعی بدون ارسال شبکه" />
+        <div class="ui-editor-media"><x-modern.forms.file-upload name="gallery-avatar" id="gallery-avatar" label="لوگوی نمونه" accept="image/jpeg,image/png,image/webp" ratio="1:1" :enhanced="true" :max-bytes="2097152" /><x-modern.forms.file-upload name="gallery-cover" id="gallery-cover" label="کاور نمونه" accept="image/jpeg,image/png,image/webp" ratio="3:1" :enhanced="true" :max-bytes="5242880" :min-width="600" :min-height="200" :max-width="6000" :max-height="6000" /></div>
         <div class="tw:flex tw:items-center tw:gap-4"><x-modern.ui.loading-indicator label="نمونه بارگذاری موضعی" /><x-modern.ui.loading-indicator mode="inline" label="نمونه بارگذاری دکمه" /></div>
         <x-modern.public.discovery-header title="تیم‌های آتوریت" description="نمونه ترکیب عنوان و فیلترهای عمومی">
             <x-slot:actions><span class="ui-discovery-current">همه تیم‌ها</span><x-modern.ui.button variant="quiet" size="sm" href="#public-compositions">رتبه‌بندی</x-modern.ui.button></x-slot:actions>
