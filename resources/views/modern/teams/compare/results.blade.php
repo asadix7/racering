@@ -1,4 +1,7 @@
 <div data-team-comparison>
+    @foreach (['first'=>$first,'second'=>$second] as $key=>$selection)
+        <span hidden data-comparison-selection="{{ $key }}" data-value="{{ $selection?->public_id }}" data-label="{{ $selection?->name }}" data-game-id="{{ $selection?->game_id }}"></span>
+    @endforeach
     @if($error)
         <x-modern.feedback.notice tone="warning">{{ $error }}</x-modern.feedback.notice>
     @elseif($comparison)

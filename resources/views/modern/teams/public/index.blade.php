@@ -45,7 +45,7 @@
                 </div>
             </x-modern.feedback.alert>
         </div>
-        <div data-directory-results class="ui-public-directory-results" x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+        <div data-public-async-region data-directory-results class="ui-public-directory-results" x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
             @include('modern.teams.public.partials.results')
         </div>
     </div>

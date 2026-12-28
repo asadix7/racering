@@ -19,18 +19,18 @@
             @include('modern.teams.public.partials.header')
         </div>
         <div class="ui-public-profile-grid">
-            <div data-team-panel="posts" x-ref="posts" x-on:click="paginate($event, 'posts')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+            <div data-public-async-region data-team-panel="posts" x-ref="posts" x-on:click="paginate($event, 'posts')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
                 @include('modern.teams.public.partials.posts')
             </div>
-            <div data-team-panel="members" x-ref="members" x-on:click="paginate($event, 'members')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+            <div data-public-async-region data-team-panel="members" x-ref="members" x-on:click="paginate($event, 'members')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
                 @include('modern.teams.public.partials.members')
             </div>
         </div>
         <div class="ui-sporting-grid">
-            <div id="honors" data-team-panel="honors" x-ref="honors" x-on:click="paginate($event, 'honors')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+            <div id="honors" data-public-async-region data-team-panel="honors" x-ref="honors" x-on:click="paginate($event, 'honors')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
                 @include('modern.teams.public.partials.honors')
             </div>
-            <div id="history" data-team-panel="history" x-ref="history" x-on:click="paginate($event, 'history')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+            <div id="history" data-public-async-region data-team-panel="history" x-ref="history" x-on:click="paginate($event, 'history')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
                 @include('modern.teams.public.partials.history')
             </div>
         </div>
