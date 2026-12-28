@@ -375,7 +375,6 @@ return [
             SetMatchStartTimeByOwnerNotification::class, //
         ],
         'notificationName' => [
-            'تیم‌های دنبال‌شده' => [\App\Notifications\Team\TeamFollowerNotice::class],
             'مسابقه' => [
                 CreateCompetition::class,
                 \App\Notifications\competition\CompetitionApprovalNotification::class,
@@ -424,6 +423,7 @@ return [
             'دعوت نامه' => [
                 InvitedNotifications::class,
             ],
+            'تیم‌های دنبال‌شده' => [\App\Notifications\Team\TeamFollowerNotice::class],
 
         ],
     ],

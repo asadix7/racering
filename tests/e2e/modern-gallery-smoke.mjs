@@ -136,7 +136,14 @@ try {
             assert.equal(await samples.first().evaluate(el => getComputedStyle(el).opacity),'1');
             assert.ok(await samples.first().evaluate(el => getComputedStyle(el).backdropFilter.includes('blur(24px)')));
             await page.emulateMedia({ reducedMotion: 'reduce' });
-            assert.equal(await page.locator('.ui-button').first().evaluate(el => getComputedStyle(el).transitionDuration), '0s');
+            // The shared reduced-motion rule uses a negligible 0.01ms duration.
+            const reducedDurations = await page.locator('.ui-button').first().evaluate(el =>
+                getComputedStyle(el).transitionDuration.split(',').map(value => {
+                    const duration = value.trim();
+                    return parseFloat(duration) * (duration.endsWith('ms') ? 1 : 1000);
+                }));
+            assert.ok(reducedDurations.length && reducedDurations.every(ms => Number.isFinite(ms) && ms >= 0 && ms <= 0.011),
+                JSON.stringify({theme,width,reducedDurations}));
             assert.equal(await page.locator('.ui-kit-skeleton > span:not(.ui-sr-only)').first().evaluate(el => getComputedStyle(el).animationName),'none');
             await page.emulateMedia({ reducedMotion: 'no-preference' });
             await page.locator('#kit [data-icon-rendered="true"] svg').first().waitFor();

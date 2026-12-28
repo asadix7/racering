@@ -32,7 +32,7 @@ final class TeamFollowService
             ->selectRaw('likeable_id, COUNT(DISTINCT user_id) AS follower_count')
             ->groupBy('likeable_id')->get();
         foreach ($rows as $row) {
-            $states[$row->likeable_id]['count'] = (int) $row->follower_count;
+            $states[$row->likeable_id]['count'] = (int) $row->getAttribute('follower_count');
         }
         if ($viewer && $viewer->exists && !$viewer->trashed() && !$viewer->inactive && !$viewer->isFullyBlocked()) {
             $followed = $viewer->liked()->where('likeable_type', (new Team())->getMorphClass())
