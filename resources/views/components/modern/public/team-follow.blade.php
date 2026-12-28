@@ -1,4 +1,4 @@
-@props(['team','state','canFollow'=>false,'guest'=>false])
+@props(['team','state','canFollow'=>false,'guest'=>false,'size'=>null,'idleVariant'=>'primary'])
 <x-modern.ui.follow-control
     :endpoint="$canFollow ? route('teams.public.follow', $team->public_id, false) : null"
     :following="$state['following']"
@@ -6,4 +6,6 @@
     :login-href="$guest ? route('login', ['redirect'=>route('teams.public.show', $team->username)]) : null"
     :disabled="!$canFollow && !$guest"
     :subject="$team->name"
+    :size="$size"
+    :idle-variant="$idleVariant"
 />
