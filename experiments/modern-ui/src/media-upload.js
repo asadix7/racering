@@ -15,6 +15,7 @@ export function mediaUpload() {
             if (!this.enhanced) return;
             form = this.$el.closest('form');
             submitGuard = event => {
+                if (this.$refs.file.matches(':disabled')) return;
                 if (this.checking || this.cropping || this.$refs.file.validity.customError) {
                     event.preventDefault();
                     this.$el.querySelector('.ui-image-choose')?.focus();
@@ -42,7 +43,7 @@ export function mediaUpload() {
         },
         async dropFile(event) {
             this.dragging=false;
-            if(this.checking || this.cropping || this.$refs.file.disabled) return;
+            if(this.checking || this.cropping || this.$refs.file.matches(':disabled')) return;
             const files=event.dataTransfer?.files;
             if(!files?.length) return;
             if(files.length!==1) { this.error='فقط یک تصویر انتخاب کنید.'; return; }
