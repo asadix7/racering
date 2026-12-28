@@ -56,3 +56,17 @@
 .modern-shell.modern-public.modern-glass .ui-discovery-card .ui-follow-actions .ui-button { flex:0 1 auto; }
 .modern-shell.modern-public.modern-glass .ui-public-filter-actions > .ui-button { flex:0 1 auto; }
 .modern-shell.modern-public.modern-glass .ui-public-directory-results { min-width:0; }
+
+/* Public profile composition; one server-replaceable region, separate visual surfaces. */
+.modern-shell.modern-glass .ui-profile-detail-stack { display:grid; gap:1rem; margin-block-start:1rem; min-width:0; }
+.modern-shell.modern-glass .ui-profile-social-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; min-width:0; }
+.modern-shell.modern-glass .ui-profile-section-nav { display:flex; flex-wrap:wrap; align-items:center; gap:.25rem; margin-block:1rem; padding:.35rem; border:1px solid var(--glass-rim); border-radius:var(--ui-card-radius); background:var(--ui-surface); }
+.modern-shell.modern-glass .ui-profile-performance { display:grid; gap:.75rem; min-width:0; }
+.modern-shell.modern-public.modern-glass .ui-public-profile-hero .ui-kit-actions { display:flex; flex-direction:column; align-items:flex-start; gap:.75rem; }
+.modern-shell.modern-public.modern-glass .ui-public-profile-hero .ui-kit-hero-cover { max-height:19rem; }
+.modern-shell.modern-public.modern-glass .ui-public-profile-overview { grid-template-columns:minmax(0,1fr); border:0; padding:0; }
+.modern-shell.modern-public.modern-glass .ui-public-profile-overview .ui-stat-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+.modern-shell.modern-public.modern-glass .ui-public-team-profile [id] { scroll-margin-block-start:6rem; }
+.modern-shell.modern-public.modern-glass .ui-public-team-profile .ui-public-profile-grid { margin-block-end:1rem; }
+.modern-shell.modern-public.modern-glass .ui-public-team-profile .ui-public-profile-hero .ui-follow-actions { flex-wrap:wrap; }
+@media (min-width:900px) { .modern-shell.modern-public.modern-glass .ui-profile-terms-card .ui-public-profile-overview { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
