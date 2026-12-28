@@ -13,7 +13,7 @@
             </form>
         </x-modern.public.card>
         <div aria-live="polite">
-            <x-modern.feedback.alert tone="info" x-cloak x-show="loading">در حال دریافت رتبه‌بندی…</x-modern.feedback.alert>
+            <x-modern.ui.loading-indicator x-show="loading" x-cloak label="در حال دریافت رتبه‌بندی…" />
             <x-modern.feedback.alert tone="error" x-cloak x-show="error">
                 <span x-text="error"></span>
                 <x-modern.ui.button variant="secondary" size="sm" x-on:click="retry()">تلاش دوباره</x-modern.ui.button>
