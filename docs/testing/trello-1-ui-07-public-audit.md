@@ -44,3 +44,6 @@ Glass ranking and comparison, compact controls, symmetric metrics table, rank em
 
 ## 07.6 public interactions
 Connected the production comparison picker (07.5 input replacement had not applied), restored server-resolved selection and game metadata on browser history navigation without full reload, canceled obsolete directory searches immediately during debounce, added picker waiting state and shared async-region progress and restrained motion with reduced-motion support. Native GET and existing live profile contracts retained. CI deferred to integrated PR; runtime verification pending.
+
+## 07.7 final polish and verification gates
+Reserved comparison and ranking route names for new usernames, corrected comparison retry/history synchronization, guarded picker invalidation, refined wrapping and small-screen layout. Expanded gallery to 1440px and added picker invalidation/escape assertions. Added real guest directory/rankings/comparison screenshot and overflow checks at five widths in both themes. These browser contracts run in full browser suite; consolidated PR full CI also runs gallery checks. Actual browser execution, screenshots, populated profile/member scenarios and human visual acceptance are still pending; do not treat source review as visual sign-off. Check existing username collisions before deployment.
