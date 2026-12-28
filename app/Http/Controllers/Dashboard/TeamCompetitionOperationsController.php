@@ -17,6 +17,7 @@ use App\Services\Competition\TeamCompetitionCancellation;
 use App\Services\Competition\TeamCompetitionDraw;
 use App\Services\Competition\TeamCompetitionCycle;
 use App\Services\Competition\TeamCompetitionSettlement;
+use App\Services\Competition\TeamCompetitionRoster;
 use App\Support\AsyncFormResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +45,21 @@ final class TeamCompetitionOperationsController extends Controller
         $actor = $this->actor($request);
         $competition = $read->competitions($actor)->findOrFail($competitionId);
         $data = $read->detail($actor,$competition);
+        $data['exceptionTeams'] = null;
+        $data['exceptionRoster'] = null;
+        $selected = $request->query('roster');
+        if ($selected !== null) {
+            abort_unless($data['permissions']['roster_exception'],403);
+            abort_unless(is_string($selected) && preg_match('/\\A[0-9a-f-]{36}\\z/iD',$selected),404);
+        }
+        if ($data['permissions']['roster_exception'] && $read->exceptionOpen($competition)) {
+            $data['exceptionTeams'] = $read->exceptionParticipants($competition)->with('team')
+                ->orderBy('id')->paginate(15,['*'],'roster_page')->withQueryString();
+            if ($selected !== null) {
+                $participant = $read->exceptionParticipants($competition)->findOrFail($selected);
+                $data['exceptionRoster'] = $read->exceptionDetails($competition,$participant);
+            }
+        }
         return $this->page($request,'modern.teams.competitions.operations',['competition'=>$competition]+$data);
     }
 
@@ -53,10 +69,30 @@ final class TeamCompetitionOperationsController extends Controller
         abort_if($actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK),403);
         $competition = $read->competitions($actor)->findOrFail($competitionId);
         $permissions = $read->permissions($actor,$competition);
-        $input = $request->validate(['operation'=>['required','in:draw,advance,cancel,fund,award,return,revenue'],
+        $input = $request->validate(['operation'=>['required','in:draw,advance,cancel,fund,award,return,revenue,roster_exception'],
             'consent'=>['accepted'],'theme'=>['nullable','in:light,dark']]);
         $operation = $input['operation'];
         abort_unless($permissions[$operation] ?? false,403);
+        if ($operation === 'roster_exception') {
+            $roster = $request->validate([
+                'participant'=>['required','uuid'],
+                'revision'=>['required','integer','min:1'],
+                'reason'=>['required','string','max:2000'],
+                'starters'=>['required','array','list','max:65535'],
+                'starters.*'=>['required','integer','min:1','distinct'],
+                'reserves'=>['sometimes','array','list','max:65535'],
+                'reserves.*'=>['required','integer','min:1','distinct'],
+            ]);
+            $participant = $read->exceptionParticipants($competition)->findOrFail($roster['participant']);
+            $team = $participant->team;
+            abort_unless($team instanceof Team,404);
+            app(TeamCompetitionRoster::class)->replaceException($actor,$team,$competition,$participant,
+                array_map('intval',$roster['starters']),array_map('intval',$roster['reserves'] ?? []),
+                (int) $roster['revision'],$roster['reason']);
+            return AsyncFormResponse::success($request,redirect()->route('dashboard.teams.competitions.operations',[
+                'competitionId'=>$competition->id,'roster'=>$participant->id,'theme'=>$input['theme'] ?? 'light'])
+                ->with('team_notice','تغییر استثنایی ترکیب ثبت شد.'));
+        }
         if (in_array($operation,['cancel','return','revenue'],true)) {
             $reason = $request->validate(['reason'=>['required','string','max:2000']])['reason'];
             match ($operation) {
