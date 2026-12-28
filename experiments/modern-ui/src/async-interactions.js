@@ -92,7 +92,7 @@ export function createAsyncInteraction(options = {}) {
             this.query = this.getQueryParam(config.queryParam, '');
             const windowObject = ownWindow(config);
             this.lastUrl = windowObject?.location?.href ?? '';
-            if (windowObject?.addEventListener) {
+            if (config.listenHistory !== false && windowObject?.addEventListener) {
                 state.popStateHandler = event => this.handlePopState(event);
                 windowObject.addEventListener('popstate', state.popStateHandler);
             }
