@@ -1,4 +1,4 @@
-import { mountPanelInvalidation } from './live-invalidation.js';
+import { createInvalidationQueue, mountPanelInvalidation } from './live-invalidation.js';
 import { patchReadOnlyChildren } from './fragment-patch.js';
 import { mountAsyncForms } from './async-forms.js';
 import { createHttpClient, createRequestTracker, HttpError, isAbortError, HTTP_MESSAGES } from './http.js';
@@ -16,7 +16,7 @@ export function registerAsyncNavigation(Alpine) {
     Alpine.data('atoritAsyncNavigation', () => {
         const tracker = createRequestTracker();
         let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
-        let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation, followChanged, pendingFollowRefresh = false;
+        let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation, followChanged, followSettled, resumeFollowRefresh, followQueue;
         const eligible = target => ['http:', 'https:'].includes(target.protocol) && !target.username && !target.password && target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
         const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
         const withTheme = target => {
@@ -124,10 +124,7 @@ export function registerAsyncNavigation(Alpine) {
                     loading.hidden = true;
                     content.removeAttribute('aria-busy');
                     notify('idle');
-                    if (pendingFollowRefresh && content.querySelector('[data-followed-teams]')) {
-                        pendingFollowRefresh = false;
-                        queueMicrotask(() => { if (!destroyed && !tracker.isActive('navigation')) navigate(new URL(location.href),{push:false,preserveScroll:true,background:true}); });
-                    } else pendingFollowRefresh = false;
+                    followQueue?.resume();
                 }
             }
         }
@@ -227,15 +224,28 @@ export function registerAsyncNavigation(Alpine) {
                 root.addEventListener('submit',submit);
                 retry.addEventListener('click',retryClick);
                 window.addEventListener('popstate',pop);
-                followChanged = () => {
-                    if (!content.querySelector('[data-followed-teams]')) return;
-                    pendingFollowRefresh = true;
-                    if (!tracker.isActive('navigation')) {
-                        pendingFollowRefresh = false;
-                        queueMicrotask(() => { if (!destroyed && !tracker.isActive('navigation')) navigate(new URL(location.href),{push:false,preserveScroll:true,background:true}); else pendingFollowRefresh = true; });
-                    }
-                };
+                const followedPage = () => Boolean(content.querySelector('[data-followed-teams]'));
+                followQueue = createInvalidationQueue({
+                    delay: 120,
+                    blocked: () => tracker.isActive('navigation') || document.visibilityState === 'hidden'
+                        || Boolean(root.querySelector('dialog[open], [data-follow-pending="true"]'))
+                        || root.dataset.asyncMutationPending === 'true' || root.dataset.asyncDirty === 'true',
+                    refresh: () => {
+                        if (!followedPage()) return;
+                        const target = new URL(location.href);
+                        target.hash = '';
+                        return navigate(target,{push:false,preserveScroll:true,background:true});
+                    },
+                });
+                followChanged = () => { if (followedPage()) followQueue.invalidate(); };
+                resumeFollowRefresh = () => followQueue.resume();
+                followSettled = resumeFollowRefresh;
                 document.addEventListener('atorit:follow:changed',followChanged);
+                document.addEventListener('atorit:follow:settled',followSettled);
+                document.addEventListener('visibilitychange',resumeFollowRefresh);
+                root.addEventListener('close',resumeFollowRefresh,true);
+                root.addEventListener('atorit:mutation:after',resumeFollowRefresh);
+                root.addEventListener('atorit:navigation:idle',resumeFollowRefresh);
                 stopInvalidation = mountPanelInvalidation(root,{busy:()=>tracker.isActive('navigation') || Boolean(root.querySelector('[data-follow-pending="true"]')) || root.dataset.asyncMutationPending==='true',refresh:()=>{const url=new URL(location.href);url.hash='';return navigate(url,{push:false,preserveScroll:true,background:true});}});
                 forms = mountAsyncForms(root, {client, eligible, busy:()=>tracker.isActive('navigation'), refresh:target=>navigate(target,{preserveScroll:target.pathname===new URL(current).pathname && target.searchParams.get('team')===new URL(current).searchParams.get('team')}), clearPrivate:()=>{ notify('before'); for(const dialog of content.querySelectorAll('dialog[open]')) dialog.close(); Alpine.mutateDom(()=>{for(const child of content.children) Alpine.destroyTree(child); content.replaceChildren();}); }});
             },
@@ -248,7 +258,15 @@ export function registerAsyncNavigation(Alpine) {
                 if (submit) root.removeEventListener('submit',submit);
                 if (retryClick) retry.removeEventListener('click',retryClick);
                 if (pop) window.removeEventListener('popstate',pop);
+                followQueue?.destroy();
                 if (followChanged) document.removeEventListener('atorit:follow:changed',followChanged);
+                if (followSettled) document.removeEventListener('atorit:follow:settled',followSettled);
+                if (resumeFollowRefresh) {
+                    document.removeEventListener('visibilitychange',resumeFollowRefresh);
+                    root.removeEventListener('close',resumeFollowRefresh,true);
+                    root.removeEventListener('atorit:mutation:after',resumeFollowRefresh);
+                    root.removeEventListener('atorit:navigation:idle',resumeFollowRefresh);
+                }
             },
         };
     });
