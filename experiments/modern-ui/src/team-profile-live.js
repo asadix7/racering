@@ -64,7 +64,8 @@ export function mountProfileLive({ client, teamId, userId, refresh, busy, status
                 channel.unbind(event, onEvent);
                 channel.unbind('pusher:subscription_succeeded', onSubscribed);
                 channel.unbind('pusher:subscription_error', disconnected);
-                client.unsubscribe(name);
+                // The header owns a subscription to the same private inbox.
+                if (!name.startsWith('private-')) client.unsubscribe(name);
             }
             // Connection is shared with the public header; unsubscribe only owned channels.
         },
