@@ -40,7 +40,7 @@
         </x-modern.public.discovery-header>
         <div class="ui-public-directory-feedback" aria-live="polite">
             <span class="ui-sr-only" x-text="announcement"></span>
-            <x-modern.feedback.alert tone="info" x-show="loading" x-cloak>در حال به‌روزرسانی نتایج…</x-modern.feedback.alert>
+            <x-modern.ui.loading-indicator x-show="loading" x-cloak label="در حال به‌روزرسانی نتایج…" />
             <x-modern.feedback.alert tone="error" x-show="error" x-cloak>
                 <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
                     <span x-text="error"></span>
