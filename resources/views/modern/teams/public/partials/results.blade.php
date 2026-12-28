@@ -8,7 +8,7 @@
 @else
     <div class="ui-public-team-grid ui-discovery-grid">
         @foreach ($teams as $team)
-            <x-modern.public.team-card :team="$team" :annual-fee="$annualFees[$team->id]" :follow-state="$followStates[$team->id]" :can-follow="$canFollow" :follow-guest="$followGuest" :discovery="true" />
+            <x-modern.public.team-card :team="$team" :annual-fee="$annualFees[$team->id]" :follow-state="$followStates[$team->id]" :can-follow="$canFollow" :follow-guest="$followGuest" :discovery="true" :member-count="(int) ($memberCounts[$team->id] ?? 0)" />
         @endforeach
     </div>
     <x-modern.navigation.pagination :paginator="$teams" label="صفحه‌بندی نتایج تیم‌ها" />

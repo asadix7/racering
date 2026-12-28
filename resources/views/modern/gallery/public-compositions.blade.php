@@ -17,16 +17,14 @@
         </div>
         <div class="ui-discovery-grid">
             @foreach(['آریا','پارس','Racing Team'] as $name)
-                <x-modern.ui.entity-card :title="$name" cover-ratio="profile" class="ui-discovery-card">
+                <x-modern.public.discovery-card :title="$name">
+                    <x-slot:overlay><x-modern.ui.badge>عضویت آزاد</x-modern.ui.badge></x-slot:overlay>
                     <x-slot:identity>
-                        <div class="ui-discovery-identity"><x-modern.ui.avatar :name="$name" size="lg" /><div><h3><bdi>{{ $name }}</bdi></h3><span class="ui-muted">Warzone</span></div></div>
+                        <div class="ui-discovery-card-identity"><div class="ui-discovery-identity"><x-modern.ui.avatar :name="$name" size="md" /><div><h3><bdi>{{ $name }}</bdi></h3><span class="ui-muted">Warzone</span></div></div><x-modern.ui.follow-control :preview="true" :subject="$name" size="sm" idle-variant="quiet" presentation="heart" :count="12" /></div>
                     </x-slot:identity>
-                    <x-modern.ui.badge>عضویت رایگان</x-modern.ui.badge>
-                    <x-slot:actions>
-                        <x-modern.ui.button size="sm" variant="secondary" href="#public-compositions">پروفایل</x-modern.ui.button>
-                        <x-modern.ui.follow-control :preview="true" :subject="$name" size="sm" idle-variant="quiet" :count="12" />
-                    </x-slot:actions>
-                </x-modern.ui.entity-card>
+                    <div class="ui-discovery-card-meta"><span><x-modern.ui.icon name="users" /> ۵ عضو</span></div>
+                    <x-slot:footer><x-modern.public.membership-price :amount="0" /><a class="ui-discovery-card-link" href="#public-compositions">مشاهده تیم <x-modern.ui.icon name="chevron-left" /></a></x-slot:footer>
+                </x-modern.public.discovery-card>
             @endforeach
         </div>
         <x-modern.ui.profile-hero title="تیم آریا" subtitle="Warzone" cover-ratio="profile">

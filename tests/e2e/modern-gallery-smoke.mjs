@@ -267,7 +267,16 @@ try {
             await financeGroup.locator('summary').click();
             assert.equal(await page.locator('#gallery-journal article').count(),1);
             const publicSamples = page.locator('#public-compositions');
-            assert.equal(await publicSamples.locator('.ui-discovery-card').count(),3);
+            assert.equal(await publicSamples.locator('.ui-discovery-card--arena').count(),3);
+            const arenaCard=publicSamples.locator('.ui-discovery-card--arena').first();
+            const cover=arenaCard.locator('.ui-kit-cover');
+            assert.ok(await cover.evaluate(el=>Math.abs(el.clientWidth/el.clientHeight-16/9)<.04));
+            const heart=arenaCard.locator('[data-follow-presentation="heart"] button');
+            await heart.click();
+            assert.equal(await heart.getAttribute('aria-pressed'),'true');
+            assert.equal(await arenaCard.locator('[data-follow-count-text]').textContent(),'۱۳');
+            await heart.click();
+            assert.equal(await heart.getAttribute('aria-pressed'),'false');
             assert.equal(await publicSamples.locator('[data-button-size="icon"]').evaluate(el=>el.getBoundingClientRect().width),44);
             const picker = page.locator('#gallery-team-first');
             await picker.fill('پارس');
