@@ -32,7 +32,7 @@ final class TeamCompetitionCycle
             if ($actor->inactive || $actor->isFullyBlocked()
                 || $actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
                 || ((int) $actor->id !== (int) $competition->user_id
-                    && !$delegate?->has(CompetitionAdminPermission::START_END->value))) {
+                    && !$delegate?->hasPermission(CompetitionAdminPermission::START_END->value))) {
                 throw new AuthorizationException();
             }
             if ((int) $competition->game_id !== (int) $game->id || !$competition->is_team || !$competition->isVisible() || $competition->is_fake

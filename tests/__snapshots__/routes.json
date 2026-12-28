@@ -674,7 +674,10 @@
                 "auth"
             ],
             "name": "dashboard.teams.competitions.registration",
-            "uri": "dashboard/teams/competitions/{competitionId}/registration"
+            "uri": "dashboard/teams/competitions/{competitionId}/registration",
+            "where": {
+                "competitionId": "[0-9]+"
+            }
         },
         {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionEnrollmentController@submit",
@@ -685,7 +688,10 @@
                 "throttle:30,1"
             ],
             "name": "dashboard.teams.competitions.registration.submit",
-            "uri": "dashboard/teams/competitions/{competitionId}/registration"
+            "uri": "dashboard/teams/competitions/{competitionId}/registration",
+            "where": {
+                "competitionId": "[0-9]+"
+            }
         },
         {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@index",
@@ -705,7 +711,10 @@
                 "auth"
             ],
             "name": "dashboard.teams.competitions.operations",
-            "uri": "dashboard/teams/competitions/{competitionId}/operations"
+            "uri": "dashboard/teams/competitions/{competitionId}/operations",
+            "where": {
+                "competitionId": "[0-9]+"
+            }
         },
         {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@update",
@@ -716,7 +725,10 @@
                 "throttle:30,1"
             ],
             "name": "dashboard.teams.competitions.operations.update",
-            "uri": "dashboard/teams/competitions/{competitionId}/operations"
+            "uri": "dashboard/teams/competitions/{competitionId}/operations",
+            "where": {
+                "competitionId": "[0-9]+"
+            }
         },
         {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMatchController@show",

@@ -29,7 +29,7 @@ final class TeamCompetitionDraw
             $competition = Competition::query()->lockForUpdate()->findOrFail($competition->id);
             $delegate = $competition->competitionAdmins()->active()->where('user_id', $actor->id)->lockForUpdate()->first();
             if ($actor->inactive || $actor->isFullyBlocked() || $actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
-                || ((int) $actor->id !== (int) $competition->user_id && !$delegate?->has(CompetitionAdminPermission::DRAW->value))) {
+                || ((int) $actor->id !== (int) $competition->user_id && !$delegate?->hasPermission(CompetitionAdminPermission::DRAW->value))) {
                 throw new AuthorizationException();
             }
             if ((int) $competition->game_id !== (int) $game->id || !$competition->is_team || !$competition->isVisible() || $competition->is_fake

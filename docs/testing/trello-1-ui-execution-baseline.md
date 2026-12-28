@@ -208,3 +208,6 @@ All four stacked phases (PRs #173–176) are included in the integrated branch; 
 
 ### Package 04 CI #344 correction
 Fix Blade inline PHP/block interaction in callback and match operations; explicit Eloquent relation return types for Larastan; restore ordered array route snapshot and insert five actual new routes; wait for animated tab panel visibility before assertion. No test removed or failure baselined. Full rerun required.
+
+### Package 04 CI #345 correction
+Keep pre-start result guard and test both closed and active match UI, use explicit typed Participant relations and distinct CompetitionAdmin::hasPermission method to avoid Larastan relation-builder ambiguity, preserve legacy has wrapper. Add exact numeric route constraints from CI diff. Wait for animated popover and wizard visibility without relaxing assertions. Full rerun pending.

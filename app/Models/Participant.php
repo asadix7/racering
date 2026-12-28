@@ -12,6 +12,8 @@ use App\Models\Competition\Leauge\LeagueMatch;
 use App\Models\Concerns\UsesUuid;
 use App\Models\Traits\MatchModelTrait;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\DB;
 use Korridor\LaravelHasManyMerged\HasManyMergedRelation;
 
@@ -65,7 +67,8 @@ class Participant extends Model
         return $this->hasMany(Medal::class, 'participant_id', 'id');
     }
 
-    public function participant()
+    /** @return MorphTo<Model, $this> */
+    public function participant(): MorphTo
     {
         return $this->morphTo('participant');
     }
@@ -94,7 +97,8 @@ class Participant extends Model
         return $this->participant_type === morphName(Team::class);
     }
 
-    public function team()
+    /** @return BelongsTo<Team, $this> */
+    public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class, 'participant_id', 'id');
     }
@@ -110,13 +114,15 @@ class Participant extends Model
     }
 
 
-    public function user()
+    /** @return BelongsTo<User, $this> */
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'participant_id', 'id');
     }
 
 
-    public function unregistered()
+    /** @return BelongsTo<Unregistered, $this> */
+    public function unregistered(): BelongsTo
     {
         return $this->belongsTo(Unregistered::class, 'participant_id', 'id');
     }

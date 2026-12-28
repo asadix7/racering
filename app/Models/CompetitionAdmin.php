@@ -51,6 +51,11 @@ class CompetitionAdmin extends Model
 
     public function has(string $permission): bool
     {
+        return $this->hasPermission($permission);
+    }
+
+    public function hasPermission(string $permission): bool
+    {
         $permissions = $this->permissions ?? [];
 
         return in_array(CompetitionAdminPermission::FULL->value, $permissions, true)

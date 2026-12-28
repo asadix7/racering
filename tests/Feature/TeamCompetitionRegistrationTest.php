@@ -606,7 +606,11 @@ class TeamCompetitionRegistrationTest extends TestCase
         config(['teams.dashboard_enabled' => true]);
         $url = route('dashboard.teams.match-operations.show', ['kind' => 'league', 'id' => $matches[0]->id]);
         $this->actingAs(User::findOrFail(Seeded::PLAYER_IDS[0]))->get($url)->assertForbidden();
-        $this->actingAs($owner)->get($url)->assertOk()->assertSee('ارسال پیشنهاد نتیجه');
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('ثبت نتیجه در زمان مجاز بازی فعال می‌شود')->assertDontSee('ارسال پیشنهاد نتیجه');
+        $competition->forceFill(['status' => 3, 'start_at' => now()->subHour()])->saveQuietly();
+        $matches[0]->forceFill(['start_at' => now()->subMinute(), 'status' => 3])->saveQuietly();
+        $this->get($url)->assertOk()->assertSee('ارسال پیشنهاد نتیجه');
+        $competition->forceFill(['status' => 1, 'start_at' => now()->addDays(2)])->saveQuietly();
         $this->expectException(ValidationException::class);
         $draw->draw($organizer, $competition);
     }

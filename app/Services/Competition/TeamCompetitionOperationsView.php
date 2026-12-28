@@ -40,9 +40,9 @@ final class TeamCompetitionOperationsView
         $delegate = $competition->competitionAdmins()->active()->where('user_id',$actor->id)->first();
         $allowed = !$actor->inactive && !$actor->isFullyBlocked() && !$actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK);
         return [
-            'draw'=>$allowed && ($owner || $delegate?->has(CompetitionAdminPermission::DRAW->value)),
-            'advance'=>$allowed && ($owner || $delegate?->has(CompetitionAdminPermission::START_END->value)),
-            'result'=>$allowed && ($owner || $delegate?->has(CompetitionAdminPermission::SET_RESULT->value)),
+            'draw'=>$allowed && ($owner || $delegate?->hasPermission(CompetitionAdminPermission::DRAW->value)),
+            'advance'=>$allowed && ($owner || $delegate?->hasPermission(CompetitionAdminPermission::START_END->value)),
+            'result'=>$allowed && ($owner || $delegate?->hasPermission(CompetitionAdminPermission::SET_RESULT->value)),
             'cancel'=>$allowed && $owner,'fund'=>$allowed && $owner,'award'=>$allowed && $owner,
             'return'=>$allowed && $actor->isSuperAdmin() && config('teams.competition_full_return_settlement'),
             'revenue'=>$allowed && $actor->isSuperAdmin() && is_int(config('teams.competition_revenue_platform_bps'))
