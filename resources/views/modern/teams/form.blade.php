@@ -12,7 +12,7 @@
                 @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
             </x-modern.feedback.alert>
         @endif
-        <form data-async-form data-team-identity-form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="ui-profile-editor ui-team-editor" x-data="teamEditor" data-member-mode="{{ !$team && $firstMember !== '' ? 'other' : 'self' }}" data-public-base="{{ url('/teams') }}" enctype="multipart/form-data">
+        <form data-async-form data-team-identity-form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="ui-profile-editor ui-team-editor" x-data="teamEditor" data-member-mode="{{ !$team && $firstMember !== '' ? 'other' : 'self' }}" data-public-base="{{ url('/teams') }}" data-preflight-url="{{ route('dashboard.teams.preflight', [], false) }}" data-editor-team="{{ $team?->public_id }}" enctype="multipart/form-data">
             @csrf
             @if ($team) @method('PATCH') @endif
             <x-modern.ui.card data-glass="dense" class="ui-editor-section" data-editor-section="identity">
@@ -20,7 +20,7 @@
                 @if ($team)<div class="ui-team-editor-current">@if ($team->avatar_path)<img class="ui-team-editor-avatar" src="{{ $team->avatar() }}" alt="" width="48" height="48">@else<x-modern.ui.avatar :name="$team->name" size="md" />@endif<div><strong><bdi>{{ $team->name }}</bdi></strong><p class="ui-muted">اطلاعات فعلی تیم</p></div></div>@endif
                 <div class="ui-editor-fields">
                     @unless ($team)
-                        <x-modern.forms.select name="game_id" label="بازی" required :error="$errors->first('game_id')">
+                        <x-modern.forms.select name="game_id" x-on:change="schedule('membership')" label="بازی" required :error="$errors->first('game_id')">
                             <option value="">انتخاب بازی</option>
                             @foreach ($games as $game)
                                 <option value="{{ $game->id }}" @selected(is_scalar(old('game_id')) && (string) old('game_id') === (string) $game->id)>{{ $game->faName ?: $game->name }}</option>
@@ -28,24 +28,26 @@
                         </x-modern.forms.select>
                     @endunless
                     <x-modern.forms.input name="name" label="نام تیم" required maxlength="255" dir="auto" :value="old('name', $team?->name)" :error="$errors->first('name')" />
-                    <x-modern.forms.input name="username" label="نام کاربری عمومی تیم" :required="(bool) $team" maxlength="30" dir="ltr" x-model="username"
+                    <x-modern.forms.input name="username" label="نام کاربری عمومی تیم" :required="(bool) $team" maxlength="30" dir="ltr" x-model="username" x-on:input="schedule('username')"
                         :value="old('username', $team?->username)" :error="$errors->first('username')"
                         hint="۳ تا ۳۰ نویسه انگلیسی کوچک، عدد، خط تیره یا زیرخط. هنگام ایجاد، در صورت خالی بودن خودکار تولید می‌شود." />
                 </div>
+                <x-modern.forms.editor-check kind="username" />
                 <div class="ui-team-editor-url"><span>نشانی عمومی تیم</span><bdi dir="ltr" x-text="publicAddress">{{ url('/teams') }}/{{ $team?->username ?? '…' }}</bdi></div>
             </x-modern.ui.card>
             @unless ($team)
                 <x-modern.ui.card data-glass="dense" class="ui-editor-section" data-editor-section="membership">
                     <x-modern.ui.section-heading title="نخستین عضو تیم" description="ایجاد مستقیم یا ارسال پیشنهاد ایجاد تیم" />
                     <div class="ui-team-member-options" x-cloak role="group" aria-label="روش ایجاد تیم">
-                        <label class="ui-team-member-option"><input type="radio" name="editor_member_mode" value="self" x-model="mode"><span><strong>خودم نخستین عضو تیم هستم</strong><small>ایجاد مستقیم تیم و شروع مدیریت</small></span></label>
+                        <label class="ui-team-member-option"><input type="radio" name="editor_member_mode" value="self" x-model="mode" x-on:change="schedule('membership')"><span><strong>خودم نخستین عضو تیم هستم</strong><small>ایجاد مستقیم تیم و شروع مدیریت</small></span></label>
                         <label class="ui-team-member-option"><input type="radio" name="editor_member_mode" value="other" x-model="mode"><span><strong>انتخاب کاربر دیگر</strong><small>ارسال پیشنهاد و انتظار برای پذیرش عضو</small></span></label>
                     </div>
                     <div x-show="mode === 'other'">
                         <x-modern.forms.input name="first_member_username" label="نام کاربری نخستین عضو" maxlength="255" dir="ltr"
-                            :value="$firstMember" :error="$errors->first('first_member_username')" x-bind:disabled="mode === 'self'" x-bind:required="mode === 'other'"
+                            :value="$firstMember" :error="$errors->first('first_member_username')" x-bind:disabled="mode === 'self'" x-bind:required="mode === 'other'" x-on:input="schedule('membership')"
                             hint="نام کاربری دقیق شخص مورد نظر را وارد کنید." />
                     </div>
+                    <x-modern.forms.editor-check kind="membership" />
                     <noscript><p class="ui-muted">برای ایجاد مستقیم، نام کاربری نخستین عضو را خالی بگذارید. برای ارسال پیشنهاد، تصاویر را انتخاب نکنید.</p></noscript>
                 </x-modern.ui.card>
             @endunless

@@ -81,6 +81,7 @@ Route::get('/dashboard', [HomeController::class, 'index'])->name('dashboard'); /
 Route::get('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamDashboardController::class, 'index'])->middleware('auth')->name('dashboard.teams.index');
 Route::get('/dashboard/teams/followed', [\App\Http\Controllers\Dashboard\FollowedTeamsController::class, 'index'])->middleware('auth')->name('dashboard.teams.followed');
 Route::get('/dashboard/teams/create', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'create'])->middleware('auth')->name('dashboard.teams.create');
+Route::post('/dashboard/teams/preflight', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'preflight'])->middleware(['auth', 'throttle:30,1'])->name('dashboard.teams.preflight');
 Route::post('/dashboard/teams', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'store'])->middleware('auth')->name('dashboard.teams.store');
 Route::get('/dashboard/teams/{publicId}/edit', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'edit'])->middleware('auth')->name('dashboard.teams.edit');
 Route::patch('/dashboard/teams/{publicId}', [\App\Http\Controllers\Dashboard\TeamWriteController::class, 'update'])->middleware('auth')->name('dashboard.teams.update');
