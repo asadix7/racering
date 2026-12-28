@@ -19,6 +19,7 @@
 @import "./public-topbar.css";
 @import "./public-discovery.css";
 @import "./discovery-card.css";
+@import "./public-footer.css";
 @import "./loading-indicator.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
