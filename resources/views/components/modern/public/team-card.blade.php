@@ -1,6 +1,6 @@
 @props(['team','annualFee'=>null,'followState'=>null,'canFollow'=>false,'followGuest'=>false,'discovery'=>false,'memberCount'=>null])
 @if ($discovery)
-    <x-modern.public.discovery-card :title="$team->name" :image="$team->coverUrl()" :href="route('teams.public.show',$team->username)">
+    <x-modern.public.discovery-card class="ui-public-team-card" :title="$team->name" :image="$team->coverUrl()" :href="route('teams.public.show',$team->username)">
         <x-slot:overlay><x-modern.public.membership-status :mode="$team->membership_mode" /></x-slot:overlay>
         <x-slot:identity>
             <div class="ui-discovery-card-identity">
