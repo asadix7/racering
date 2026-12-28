@@ -1,6 +1,7 @@
 <x-modern.admin.team-workspace :title="$team->name" :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header :title="$team->name" description="جزئیات و سوابق مدیریتی تیم">
+            <x-modern.ui.button :href="route('admin.teams.finance',['team'=>$team->public_id,'status'=>'all'])">کیف پول و برداشت‌ها</x-modern.ui.button>
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">همه تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />

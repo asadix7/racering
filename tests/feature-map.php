@@ -387,6 +387,8 @@ return [
         'POST /admin/games/add' => ['ADM-12'],
         'POST /admin/games/{id}/edit' => ['ADM-12'],
         'GET /admin/teams' => ['ADM-12'],
+        'GET /admin/teams/finance' => ['ADM-12'],
+        'POST /admin/teams/finance/withdrawals/{requestId}' => ['ADM-12'],
         'GET /admin/teams/settings' => ['ADM-12'],
         'POST /admin/teams/settings' => ['ADM-12'],
         'GET /admin/teams/{publicId}' => ['ADM-12'],
