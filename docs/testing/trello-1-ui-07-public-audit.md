@@ -29,3 +29,6 @@ Baseline: main f6daffcfd4a9b8f0f50b282934ba79bcfe67b654. Scope: /teams, /teams/{
 
 ## Limitations
 No browser session or deployed authenticated screenshots verified in this audit. Screenshot evidence is supplied by user and may predate current deployment. Exact visual regression attribution needs browser capture. Changes deferred to following phases.
+
+## 07.2 shared design foundation
+Added opt-in public-glass composition (no consumer page switched yet), compact size variants and quiet action, configurable follow idle variant, shared discovery card/grid styling, reusable Alpine picker with preview data and shared HTTP adapter endpoint contract, gallery compositions and browser assertions. Production picker endpoint, selected-game synchronization and native flow integration belong to 07.5; no public route added. Existing default button/follow and private/admin appearance unchanged. Actual screenshots and CI pending. Gallery sample data explicitly synthetic.

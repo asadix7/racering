@@ -10,7 +10,7 @@
         <link rel="canonical" href="{{ $canonical }}">
     @endif
     <link rel="stylesheet" href="{{ asset('assets/vendor/vazirmatn/Vazirmatn-font-face.css') }}">
-    @if ($appearance === 'public')
+    @if (in_array($appearance,['public','public-glass'],true))
         <link rel="preload" href="{{ asset('assets/fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf') }}?v=3" as="font" type="font/ttf" crossorigin>
     @endif
     @php
@@ -24,8 +24,8 @@
     @endif
     {{ $modernVite(['src/app.js'], 'build-modern') }}
 </head>
-<body class="modern-shell tw:m-0 tw:min-h-screen{{ $appearance === 'public' ? ' modern-public' : '' }}{{ $appearance === 'glass' ? ' modern-glass' : '' }}" data-theme="{{ $theme === 'dark' ? 'dark' : 'light' }}">
-    @if ($appearance === 'public')
+<body class="modern-shell tw:m-0 tw:min-h-screen{{ in_array($appearance,['public','public-glass'],true) ? ' modern-public' : '' }}{{ in_array($appearance,['glass','public-glass'],true) ? ' modern-glass' : '' }}" data-theme="{{ $theme === 'dark' ? 'dark' : 'light' }}">
+    @if (in_array($appearance,['public','public-glass'],true))
         <script>(function(){try{document.body.dataset.theme=localStorage.getItem('site_theme')==='light'?'light':'dark';}catch(e){/* Retain server theme. */}}());</script>
     @endif
     {{ $slot }}
