@@ -4,8 +4,11 @@
 }
 .modern-shell .ui-public-backdrop {
     position:absolute; inset-block-start:0; inset-inline:0; height:clamp(650px,90vw,1301px);
-    z-index:-1; pointer-events:none; overflow:hidden;
+    z-index:0; pointer-events:none; overflow:hidden; display:none;
 }
+.modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-backdrop { display:block; }
+.modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-main,
+.modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-footer { position:relative; z-index:1; }
 .modern-shell .ui-public-backdrop > div {
     position:absolute; inset:0;
 }
@@ -15,11 +18,12 @@
 }
 .modern-shell[data-theme="dark"] .ui-public-backdrop-photo {
     background:url('/assets/img/bg/tournaments-hero-trophy.png') center top / max(100%,900px) auto no-repeat;
-    opacity:.1; mask-image:none;
+    opacity:.17; mask-image:none;
 }
 .modern-shell[data-theme="dark"] .ui-public-backdrop-glow {
     background:url('/assets/img/bg/tournaments-glow-wide-dark.svg') center top / min(100%,1316px) auto no-repeat,
-        url('/assets/img/bg/tournaments-glow-tall-dark.svg') center 190px / min(65%,692px) auto no-repeat;
+        url('/assets/img/bg/tournaments-glow-tall-dark.svg') center 190px / min(65%,692px) auto no-repeat,
+        radial-gradient(ellipse at 50% 20%,rgba(241,0,57,.23),transparent 58%);
 }
 .modern-shell .ui-public-backdrop-fade {
     background:linear-gradient(to bottom,transparent 30%,var(--ui-canvas) 100%);
@@ -117,7 +121,7 @@
     .modern-shell .ui-discovery-navigation { width:100%; }
 }
 @media(prefers-reduced-transparency:reduce),(forced-colors:active) {
-    .modern-shell .ui-public-backdrop { display:none; }
+    .modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-backdrop { display:none; }
     .modern-shell .ui-discovery-header { --discovery-field:var(--ui-surface); --discovery-hover:var(--ui-surface); }
     .modern-shell .ui-discovery-filters .ui-control,.modern-shell .ui-discovery-navigation { backdrop-filter:none; }
     .modern-shell[data-theme="dark"] .ui-discovery-copy h1 { background:none; -webkit-text-fill-color:currentColor; }

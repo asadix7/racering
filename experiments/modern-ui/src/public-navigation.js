@@ -17,25 +17,28 @@ export function mountPublicNavigation(root, shell, Alpine) {
         clearTimeout(timer);
         timer=setTimeout(()=>{if(id===serial)shell.navigationLoading=true;},150);
         content.setAttribute('aria-busy','true');
+        let replacing=false;
         try {
             const fragment=await tracker.run('public-page',signal=>client.get(url.href,{responseType:'html',signal}));
             if(stopped||id!==serial)return;
             const children=[...fragment.children];
             const next=children[0];
-            if(children.length!==1||!next.matches('[data-public-page]')||!next.dataset.title)throw new HttpError(HTTP_MESSAGES.invalid);
+            if(children.length!==1||!next?.matches('[data-public-page]')||!next.dataset.title||!next.querySelector('h1'))throw new HttpError(HTTP_MESSAGES.invalid,{code:'invalid_response'});
+            const page=document.importNode(next,true);
             if(content.querySelector('dialog[open],[data-follow-pending="true"],[data-public-mutation="true"]')) {
                 if(!push)location.assign(url.href);
                 else shell.navigationError='ابتدا عملیات باز را تکمیل کنید.';
                 return;
             }
             if(push&&location.href!==url.href)history.pushState(history.state,'',url.href);
-            currentPath=url.pathname;
+            replacing=true;
             Alpine.mutateDom(()=>{
                 for(const node of content.children)Alpine.destroyTree(node);
-                content.replaceChildren(next);
-                Alpine.initTree(next);
+                content.replaceChildren(page);
+                Alpine.initTree(page);
             });
-            shell.arena=next.dataset.backdrop==='arena';
+            currentPath=url.pathname;
+            shell.arena=page.dataset.backdrop==='arena';
             if(shell.arena)root.dataset.publicBackdrop='arena';else delete root.dataset.publicBackdrop;
             document.title=next.dataset.title;
             document.querySelector('link[rel="canonical"]')?.remove();
@@ -47,10 +50,10 @@ export function mountPublicNavigation(root, shell, Alpine) {
             }
             root.querySelector('main')?.focus({preventScroll:true});
             window.scrollTo(0,0);
-            if(!matchMedia('(prefers-reduced-motion: reduce)').matches)next.animate?.([{opacity:.7},{opacity:1}],{duration:160,easing:'ease-out'});
+            if(!matchMedia('(prefers-reduced-motion: reduce)').matches)page.animate?.([{opacity:.7},{opacity:1}],{duration:160,easing:'ease-out'});
         }catch(error){
             if(stopped||id!==serial||isAbortError(error))return;
-            if(!push||error?.code==='redirect'||[401,403,404,419].includes(error?.status)){location.assign(url.href);return;}
+            if(replacing||!push||['redirect','invalid_response'].includes(error?.code)||[401,403,404,419].includes(error?.status)){location.assign(url.href);return;}
             shell.navigationError=error instanceof HttpError?error.message:HTTP_MESSAGES.unexpected;
         }finally{
             if(id===serial&&!stopped){busy=false;clearTimeout(timer);shell.navigationLoading=false;content.removeAttribute('aria-busy');}

@@ -149,12 +149,17 @@ test('@page-contract @PUB-09 public teams navigation and delayed loading', async
         await expect(page.locator('[data-loading-mode="global"]')).toBeHidden();
         await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
         await expect(page.locator('[data-public-page]')).toHaveCount(1);
+        await expect(page.getByRole('heading',{name:'رتبه‌بندی تیم‌ها',exact:true})).toBeVisible();
+        await expect(page.locator('.ui-public-backdrop')).toBeHidden();
         await page.goBack();
         await expect(page.locator('.ui-discovery-header')).toBeVisible();
         await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
         await expect(page.locator('.ui-public-shell')).toHaveAttribute('data-public-backdrop','arena');
+        await expect(page.locator('.ui-public-backdrop')).toBeVisible();
+        await expect(page.locator('.ui-public-backdrop-photo')).toHaveCSS('background-image',/tournaments-hero-(trophy|light)\.png/);
         await page.locator('.ui-discovery-navigation').getByRole('link',{name:'مقایسه',exact:true}).click();
         await expect(page.locator('#compare-first')).toBeVisible();
+        await expect(page.getByRole('heading',{name:'مقایسه رودررو',exact:true})).toBeVisible();
         await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
     } finally {await context.close();}
 });
