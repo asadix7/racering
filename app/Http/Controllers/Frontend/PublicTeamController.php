@@ -30,9 +30,11 @@ class PublicTeamController extends Controller
     public function index(Request $request, TeamUsernameService $usernames): Response
     {
         $data = $this->directoryData($request, $usernames);
-        $isFragment = $request->header('X-Async-Fragment') === '1';
+        $pageFragment = $request->header('X-Public-Page') === '1';
+        $isFragment = !$pageFragment && $request->header('X-Async-Fragment') === '1';
         $view = $isFragment ? 'modern.teams.public.partials.results' : 'modern.teams.public.index';
-        $response = response()->view($view, $data)->header('Cache-Control', 'private, no-store')->header('Vary', 'X-Async-Fragment');
+        $response = response()->view($view, $data)->header('Cache-Control', 'private, no-store')->header('Vary', 'X-Async-Fragment, X-Public-Page');
+        if ($pageFragment) $response->header('X-Public-Page', '1');
         if ($isFragment) {
             $response->header('X-Async-Fragment', '1');
         }
@@ -40,7 +42,7 @@ class PublicTeamController extends Controller
         return $response;
     }
 
-    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array, followStates: array, canFollow: bool, followGuest: bool} */
+    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array, followStates: array, canFollow: bool, followGuest: bool, memberCounts: \Illuminate\Support\Collection} */
     private function directoryData(Request $request, TeamUsernameService $usernames): array
     {
         $query = $this->visible();
@@ -61,6 +63,9 @@ class PublicTeamController extends Controller
             ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])->withQueryString();
         $usernames->ensureMany($teams->getCollection());
 
+        $memberCounts = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
+            ->whereIn('m.team_id', $teams->getCollection()->pluck('id'))->whereNull('u.deleted_at')->where('u.inactive', 0)
+            ->groupBy('m.team_id')->selectRaw('m.team_id, count(*) as total')->pluck('total', 'team_id');
         $annualFees = app(TeamMembershipTariff::class)->publicAmounts($teams->getCollection());
 
         $visitor = $request->user();
@@ -68,7 +73,7 @@ class PublicTeamController extends Controller
         $canFollow = $visitor instanceof User && Gate::forUser($visitor)->allows('accessDashboard', Team::class);
         $followStates = app(TeamFollowService::class)->states($teams->getCollection(), $canFollow ? $visitor : null);
 
-        return compact('teams', 'games', 'search', 'game', 'annualFees', 'followStates', 'canFollow', 'followGuest');
+        return compact('teams', 'games', 'search', 'game', 'annualFees', 'followStates', 'canFollow', 'followGuest', 'memberCounts');
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse
@@ -111,7 +116,7 @@ class PublicTeamController extends Controller
 
         // Fragment pagination retains the exact public projection and visibility query.
         $section = null;
-        if ($request->header('X-Async-Fragment') === '1') {
+        if ($request->header('X-Public-Page') !== '1' && $request->header('X-Async-Fragment') === '1') {
             $section = $request->query('section');
             abort_unless(is_string($section) && in_array($section, ['posts', 'members', 'header', 'snapshot', 'honors', 'history'], true), 404);
         }
@@ -185,7 +190,8 @@ class PublicTeamController extends Controller
         }
 
         return response()->view('modern.teams.public.show', $data)
-            ->header('Cache-Control', 'private, no-store');
+            ->header('Cache-Control', 'private, no-store')->header('Vary','X-Async-Fragment, X-Public-Page')
+            ->header('X-Public-Page',$request->header('X-Public-Page') === '1' ? '1' : '0');
     }
 
     private function redirectToCurrent(string $username): RedirectResponse

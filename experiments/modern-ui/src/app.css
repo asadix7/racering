@@ -16,6 +16,10 @@
 @import "./follow-control.css";
 @import "./share-control.css";
 @import "./public-glass.css";
+@import "./public-topbar.css";
+@import "./public-discovery.css";
+@import "./discovery-card.css";
+@import "./loading-indicator.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";

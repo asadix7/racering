@@ -105,6 +105,7 @@ return [
         'GET /teams' => ['PUB-04'],
         'GET /teams/rankings' => ['TRN-04','DASH-03'],
         'GET /teams/compare' => ['TRN-04','DASH-03'],
+        'GET /teams/search' => ['PUB-04','TRN-04'],
         'GET /teams/{publicId}' => ['PUB-04'],
         'POST /teams/{publicId}/follow' => ['PUB-04', 'COM-04'],
         'GET /dashboard/teams/content' => ['DASH-01'],

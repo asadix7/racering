@@ -851,14 +851,14 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.index'))->assertNotFound();
         config(['teams.public_enabled' => true]);
         $this->get(route('teams.public.index'))->assertOk()->assertSee('Public Alpha')->assertDontSee('Hidden Beta')
-            ->assertSee('modern-public"', false)->assertSee('ui-public-team-grid', false)
-            ->assertSee('ui-public-team-card', false)->assertSee('ui-public-filters', false)
+            ->assertSee('modern-public modern-glass"', false)->assertSee('ui-public-team-grid', false)
+            ->assertSee('ui-public-team-card', false)->assertSee('ui-discovery-filters', false)
             ->assertSee('ui-public-header', false)->assertSee('ui-public-footer', false)
             ->assertDontSee('class="ui-hero"', false);
         $this->get(route('teams.public.index'))->assertSee('href="'.route('teams.public.show', $active->username).'"', false);
         $this->get(route('teams.public.index', ['q' => 'Beta']))->assertOk()->assertDontSee('Public Alpha')->assertDontSee('Hidden Beta');
         $this->get(route('teams.public.show', $active->username))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone)
-            ->assertSee('modern-public"', false)->assertSee('ui-public-profile-hero', false)
+            ->assertSee('modern-public modern-glass"', false)->assertSee('ui-public-profile-hero', false)
             ->assertSee('ui-public-profile-overview', false)
             ->assertSee('<h1 class="ui-profile-title"><bdi>Public Alpha</bdi></h1>', false)
             ->assertSee('id="posts"', false)->assertSee('id="members"', false)

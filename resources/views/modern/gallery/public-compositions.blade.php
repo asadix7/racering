@@ -1,6 +1,15 @@
 <x-modern.ui.card id="public-compositions" class="tw:mt-4">
     <x-modern.ui.section-heading title="ترکیب‌بندی عمومی تیم‌ها" description="نمونه واقعی کامپوننت‌ها؛ داده آزمایشی و بدون عملیات شبکه" />
     <div class="ui-public-composition">
+        <div class="tw:flex tw:items-center tw:gap-4"><x-modern.ui.loading-indicator label="نمونه بارگذاری موضعی" /><x-modern.ui.loading-indicator mode="inline" label="نمونه بارگذاری دکمه" /></div>
+        <x-modern.public.discovery-header title="تیم‌های آتوریت" description="نمونه ترکیب عنوان و فیلترهای عمومی">
+            <x-slot:actions><span class="ui-discovery-current">همه تیم‌ها</span><x-modern.ui.button variant="quiet" size="sm" href="#public-compositions">رتبه‌بندی</x-modern.ui.button></x-slot:actions>
+            <x-modern.public.discovery-filters action="#public-compositions" x-on:submit.prevent>
+                <div class="ui-discovery-search"><x-modern.forms.input name="gallery-discovery-q" label="جستجوی تیم" placeholder="جستجوی تیم…" /><x-modern.ui.icon name="search" /></div>
+                <x-modern.forms.select name="gallery-discovery-game" label="بازی"><option>همه بازی‌ها</option></x-modern.forms.select>
+                <div class="ui-discovery-filter-actions"><x-modern.ui.button variant="secondary" size="md">جستجو</x-modern.ui.button></div>
+            </x-modern.public.discovery-filters>
+        </x-modern.public.discovery-header>
         <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2" data-gallery-button-sizes>
             <x-modern.ui.button size="sm" variant="secondary">کوچک</x-modern.ui.button>
             <x-modern.ui.button size="md" variant="quiet">کم‌تأکید</x-modern.ui.button>
@@ -9,16 +18,14 @@
         </div>
         <div class="ui-discovery-grid">
             @foreach(['آریا','پارس','Racing Team'] as $name)
-                <x-modern.ui.entity-card :title="$name" cover-ratio="profile" class="ui-discovery-card">
+                <x-modern.public.discovery-card :title="$name">
+                    <x-slot:overlay><x-modern.ui.badge>عضویت آزاد</x-modern.ui.badge></x-slot:overlay>
                     <x-slot:identity>
-                        <div class="ui-discovery-identity"><x-modern.ui.avatar :name="$name" size="lg" /><div><h3><bdi>{{ $name }}</bdi></h3><span class="ui-muted">Warzone</span></div></div>
+                        <div class="ui-discovery-card-identity"><div class="ui-discovery-identity"><x-modern.ui.avatar :name="$name" size="md" /><div><h3><bdi>{{ $name }}</bdi></h3><span class="ui-muted">Warzone</span></div></div><x-modern.ui.follow-control :preview="true" :subject="$name" size="sm" idle-variant="quiet" presentation="heart" :count="12" /></div>
                     </x-slot:identity>
-                    <x-modern.ui.badge>عضویت رایگان</x-modern.ui.badge>
-                    <x-slot:actions>
-                        <x-modern.ui.button size="sm" variant="secondary" href="#public-compositions">پروفایل</x-modern.ui.button>
-                        <x-modern.ui.follow-control :preview="true" :subject="$name" size="sm" idle-variant="quiet" :count="12" />
-                    </x-slot:actions>
-                </x-modern.ui.entity-card>
+                    <div class="ui-discovery-card-meta"><span><x-modern.ui.icon name="users" /> ۵ عضو</span></div>
+                    <x-slot:footer><x-modern.public.membership-price :amount="0" /><a class="ui-discovery-card-link" href="#public-compositions">مشاهده تیم <x-modern.ui.icon name="chevron-left" /></a></x-slot:footer>
+                </x-modern.public.discovery-card>
             @endforeach
         </div>
         <x-modern.ui.profile-hero title="تیم آریا" subtitle="Warzone" cover-ratio="profile">
