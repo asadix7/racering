@@ -241,3 +241,25 @@
 .modern-shell .ui-roster-grid fieldset { min-width:0; display:grid; gap:.5rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); padding:.75rem; }
 .modern-shell .ui-roster-grid legend { padding-inline:.35rem; }
 .modern-shell [data-roster-count] { font-variant-numeric:tabular-nums; }
+
+.modern-shell .ui-sporting-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr)); gap:1rem; }
+.modern-shell .ui-sporting-grid > * { min-width:0; }
+.modern-shell .ui-ranking-team { display:flex; align-items:center; gap:.65rem; min-width:9rem; }
+.modern-shell .ui-ranking-team img { width:2.5rem; height:2.5rem; border-radius:50%; object-fit:cover; }
+.modern-shell .ui-ranking-points { color:var(--ui-primary); font-variant-numeric:tabular-nums; }
+
+.modern-shell .ui-sporting-medals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.modern-shell .ui-sporting-medals > * { min-width:0; padding:.65rem; }
+.modern-shell .ui-sporting-honor-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding-block:.6rem; border-block-end:1px solid var(--ui-border); }
+.modern-shell [data-team-panel='honors'], .modern-shell [data-team-panel='history'] { min-width:0; }
+
+/* Sporting presentation: compact identity, bounded cards and direction-safe comparison. */
+.modern-shell .ui-sporting-section { margin-block:1rem; min-width:0; }
+.modern-shell .ui-sporting-grid .ui-kit-hero { min-width:0; }
+.modern-shell .ui-head-to-head-bar { display:flex; gap:3px; min-height:12px; border-radius:999px; overflow:hidden; margin-block:1rem; background:var(--ui-canvas); }
+.modern-shell .ui-head-to-head-bar span { flex-basis:0; min-width:0; }
+.modern-shell .ui-head-to-head-bar [data-result='firstWins'] { background:var(--ui-primary); }
+.modern-shell .ui-head-to-head-bar [data-result='draws'] { background:var(--ui-muted); }
+.modern-shell .ui-head-to-head-bar [data-result='secondWins'] { background:#64748b; }
+.modern-shell .ui-sporting-medals .ui-kit-value { font-size:clamp(1rem,3vw,1.6rem); overflow-wrap:anywhere; }
+@media(max-width:479px){.modern-shell .ui-sporting-medals > *{padding:.4rem;gap:.25rem;} .modern-shell .ui-sporting-medals .ui-kit-value{font-size:1.125rem;} }

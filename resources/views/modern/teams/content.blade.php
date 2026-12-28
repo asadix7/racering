@@ -81,6 +81,50 @@
             <p class="ui-muted tw:text-sm" role="status">صفحه عمومی تیم در حال حاضر در دسترس نیست.</p>
         @endunless
         </x-modern.ui.card>
+    <div id="team-sporting" class="ui-sporting-section">
+        <x-modern.ui.section-heading title="عملکرد و افتخارات" />
+    <x-modern.ui.card class="tw:mt-3">
+        <x-modern.ui.section-heading title="آمار رسمی تیم" description="شامل نتایج ثبت‌شده عمومی و خصوصی؛ ویژه اعضای مجاز." />
+        @if($sporting['rating'])
+            <x-modern.ui.stat-grid :items="[['label'=>'امتیاز مهارتی','value'=>number_format((float) $sporting['rating']->rating,2)],['label'=>'بازی','value'=>$sporting['rating']->played],['label'=>'برد','value'=>$sporting['rating']->wins],['label'=>'تساوی','value'=>$sporting['rating']->draws],['label'=>'باخت','value'=>$sporting['rating']->losses]]" />
+        @else
+            <x-modern.feedback.empty-state title="هنوز نتیجه رسمی ثبت نشده است." />
+        @endif
+        <x-modern.ui.section-heading title="تاریخچه نتایج" />
+        @forelse($sporting['results'] as $result)
+            <x-modern.ui.card>
+                <p>{{ $result->created_at ? verta($result->created_at)->format('Y/n/j H:i') : '—' }} · {{ (int) $result->host_team_id === (int) $team->id ? $result->host_score.' — '.$result->guest_score : $result->guest_score.' — '.$result->host_score }}</p>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.operations',['competitionId'=>$result->competition_id,'theme'=>$theme])">جزئیات مسابقه</x-modern.ui.button>
+            </x-modern.ui.card>
+        @empty
+            <x-modern.feedback.empty-state title="تاریخچه‌ای وجود ندارد." />
+        @endforelse
+        <x-modern.navigation.pagination :paginator="$sporting['results']->appends(request()->query())" />
+    </x-modern.ui.card>
+    <div class="ui-sporting-grid tw:mt-3">
+        <x-modern.ui.series-chart title="روند امتیاز مهارتی تیم" :points="$teamTrend" unit="امتیاز" :table-open="false" />
+        <x-modern.ui.series-chart title="روند امتیاز مهارتی من در این بازی" :points="$playerTrend" unit="امتیاز" :table-open="false" />
+    </div>
+    <x-modern.ui.card class="tw:mt-3" data-glass="dense">
+        <x-modern.ui.section-heading title="عملکرد شخصی من" description="فقط آمار شخصی شما در بازی این تیم، شامل تمام حضورهای رسمی در تیم‌های مختلف." />
+        @if($playerSporting['rating'])
+            <x-modern.ui.stat-grid :items="[['label'=>'امتیاز مهارتی','value'=>number_format((float) $playerSporting['rating']->rating,2)],['label'=>'بازی','value'=>$playerSporting['rating']->played],['label'=>'برد','value'=>$playerSporting['rating']->wins],['label'=>'تساوی','value'=>$playerSporting['rating']->draws],['label'=>'باخت','value'=>$playerSporting['rating']->losses]]" />
+            <x-modern.ui.table label="تاریخچه عملکرد شخصی">
+                <x-slot:head><tr><th scope="col">تاریخ</th><th scope="col">امتیاز پیشین</th><th scope="col">امتیاز جدید</th><th scope="col">نتیجه</th></tr></x-slot:head>
+                @foreach($playerSporting['history'] as $row)
+                    <tr><td>{{ $row->created_at ? verta($row->created_at)->format('Y/n/j') : '—' }}</td><td>{{ number_format((float) $row->rating_before,2) }}</td><td>{{ number_format((float) $row->rating_after,2) }}</td><td>{{ [0=>'باخت',1=>'تساوی',3=>'برد'][$row->points] ?? '—' }}</td></tr>
+                @endforeach
+            </x-modern.ui.table>
+            <x-modern.navigation.pagination :paginator="$playerSporting['history']->appends(request()->query())" />
+        @else
+            <x-modern.feedback.empty-state title="هنوز حضور رسمی شما در این بازی ثبت نشده است." />
+        @endif
+    </x-modern.ui.card>
+    <div class="ui-sporting-grid tw:mt-3">
+        <x-modern.team-panel.sporting-honors title="افتخارات رسمی تیم" :counts="$sporting['medals']" :history="$sporting['honors']" />
+        <x-modern.team-panel.sporting-honors title="افتخارات شخصی من در این بازی" :counts="$playerSporting['medals']" :history="$playerSporting['honors']" />
+    </div>
+    </div>
     <x-modern.ui.card class="tw:mt-3" data-glass="dense">
         <x-modern.ui.section-heading title="اعضای فعلی" />
         <div class="tw:grid tw:gap-2 tw:sm:grid-cols-2">

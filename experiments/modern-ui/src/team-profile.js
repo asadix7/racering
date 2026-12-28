@@ -14,7 +14,8 @@ export function createTeamProfile(options = {}) {
         },
     });
     const windowObject = options.window ?? globalThis.window;
-    const validSections = new Set(['posts', 'members']);
+    const pageKeys = {posts:'posts_page',members:'members_page',honors:'honors_page',history:'results_page'};
+    const validSections = new Set(Object.keys(pageKeys));
     return {
         ...interaction,
         notice: '',
@@ -74,7 +75,7 @@ export function createTeamProfile(options = {}) {
             if (scope === 'header') {
                 this.$refs.header?.replaceChildren(fragment);
             } else {
-                const sections = ['header', 'posts', 'members'];
+                const sections = ['header', ...Object.keys(pageKeys).filter(section => this.$refs[section])];
                 const nodes = sections.map(section => fragment.querySelector('[data-profile-fragment="' + section + '"]'));
                 if (nodes.some(node => !node)) {
                     this.setError();
@@ -118,7 +119,7 @@ export function createTeamProfile(options = {}) {
             if (!panel) return;
             panel.replaceChildren(fragment);
             if (push) {
-                const pageKey = section === 'posts' ? 'posts_page' : 'members_page';
+                const pageKey = pageKeys[section];
                 const current = new URL(windowObject.location.href);
                 if (target.searchParams.has(pageKey)) {
                     current.searchParams.set(pageKey, target.searchParams.get(pageKey));
@@ -145,7 +146,7 @@ export function createTeamProfile(options = {}) {
             }
             // Links rendered before another panel paginated may contain stale sibling
             // page parameters. Carry the current URL and update only this section.
-            const pageKey = section === 'posts' ? 'posts_page' : 'members_page';
+            const pageKey = pageKeys[section];
             const current = new URL(windowObject.location.href);
             if (url.searchParams.has(pageKey)) {
                 current.searchParams.set(pageKey, url.searchParams.get(pageKey));
@@ -157,8 +158,7 @@ export function createTeamProfile(options = {}) {
         },
         handlePopState() {
             if (this._ended) return;
-            this.fetchPanel('posts', windowObject.location.href);
-            this.fetchPanel('members', windowObject.location.href);
+            for (const section of validSections) if (this.$refs[section]) this.fetchPanel(section,windowObject.location.href);
         },
         async join(form) {
             if (this._ended || this.joined || this.loading) return;

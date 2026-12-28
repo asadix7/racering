@@ -476,7 +476,15 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseCount('team_sporting_honors', 6);
         $read = app(\App\Services\Competition\TeamSportingRead::class);
         config(['teams.public_enabled' => true]);
+        try {
+            $read->leaderboard((int) $team->game_id);
+            $this->fail('Private-inclusive skill ladder accessible without authorization.');
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpException $exception) {
+            $this->assertSame(403,$exception->getStatusCode());
+        }
+        $this->actingAs(User::findOrFail(Seeded::GOD_ID));
         $this->assertSame(2, $read->leaderboard((int) $team->game_id)->total());
+        $this->actingAs($owner);
         $this->assertSame(1, $read->team($owner, $team)['honors']->total());
         $this->assertSame(1, $read->player($player, (int) $team->game_id)['history']->total());
         $this->assertSame(1, $read->player($player, (int) $team->game_id)['honors']->total());

@@ -702,7 +702,7 @@ class Competition extends Model {
         $participants = $competition->participants()->where('participant_type', $usersMorph)->with('participant')->get();
         $totalRank = $participants->reduce(function ($total, $participant) use ($game, $competition, $usersMorph) {
             $ranking = null;
-            if ($participant->participant != null)
+            if ($participant->participant instanceof User)
             {
                 $ranking = $participant->participant->meta()->firstWhere(["key" => "Game_Rank_{$game->id}"]);
             }
