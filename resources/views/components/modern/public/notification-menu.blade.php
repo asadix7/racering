@@ -1,7 +1,7 @@
 @props(['unread'=>0])
 <div x-data="publicNotifications" data-menu-url="{{ route('dashboard.notifications.menu',[],false) }}" data-read-url="{{ route('dashboard.notifications.readAll',[],false) }}" data-inbox-url="{{ route('dashboard.notifications',[],false) }}" data-unread="{{ $unread }}" data-user-id="{{ auth()->id() }}" x-effect="if (panel === 'notifications') loadOnOpen(); else resetOpen()">
     <x-modern.ui.header-popover name="notifications" label="اعلان‌ها" panel-class="ui-notification-menu">
-        <x-slot:trigger><x-modern.ui.icon name="bell" /><span class="ui-topbar-unread" x-show="unread > 0" x-text="unread > 99 ? '+۹۹' : unread.toLocaleString('fa-IR')"></span></x-slot:trigger>
+        <x-slot:trigger><x-modern.ui.icon name="bell" /><span class="ui-topbar-unread" x-cloak x-show="unread > 0" x-text="unread > 99 ? '+۹۹' : unread.toLocaleString('fa-IR')"></span></x-slot:trigger>
         <div class="ui-notification-tabs" role="group" aria-label="نوع اعلان">
             <button type="button" x-on:click="tab='personal'" x-bind:aria-pressed="tab === 'personal'">اعلان‌های من <small x-text="counts.personal || ''"></small></button>
             <button type="button" x-on:click="tab='announcements'" x-bind:aria-pressed="tab === 'announcements'">اطلاعیه‌ها <small x-text="counts.announcements || ''"></small></button>
