@@ -1010,6 +1010,15 @@
             "uri": "teams/rankings"
         },
         {
+            "action": "App\\Http\\Controllers\\Frontend\\TeamComparisonController@index",
+            "method": "GET",
+            "middleware": [
+                "web"
+            ],
+            "name": "teams.public.compare",
+            "uri": "teams/compare"
+        },
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@show",
             "method": "GET",
             "middleware": [

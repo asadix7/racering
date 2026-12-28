@@ -2815,6 +2815,17 @@
             "staff_none": "404 NotFoundHttpException q=9",
             "verified": "404 NotFoundHttpException q=9"
         },
+        "GET /teams/compare": {
+            "delegate": "404 NotFoundHttpException q=9",
+            "god": "404 NotFoundHttpException q=9",
+            "guest": "404 NotFoundHttpException q=2",
+            "member": "404 NotFoundHttpException q=9",
+            "organizer": "404 NotFoundHttpException q=9",
+            "restricted": "302 -> /login q=1",
+            "staff": "404 NotFoundHttpException q=9",
+            "staff_none": "404 NotFoundHttpException q=9",
+            "verified": "404 NotFoundHttpException q=9"
+        },
         "GET /teams/rankings": {
             "delegate": "404 NotFoundHttpException q=9",
             "god": "404 NotFoundHttpException q=9",

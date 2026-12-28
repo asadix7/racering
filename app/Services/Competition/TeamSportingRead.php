@@ -41,6 +41,8 @@ final class TeamSportingRead
             'honors' => DB::table('team_sporting_honors')->where('subject_kind', 'team')
                 ->where('subject_id', $team->id)->orderByDesc('id')
                 ->paginate($this->size($perPage), ['competition_id', 'placement', 'medal', 'created_at'], 'honors_page'),
+            'medals' => DB::table('team_sporting_honors')->where('subject_kind','team')->where('subject_id',$team->id)
+                ->whereIn('medal',['gold','silver','bronze'])->groupBy('medal')->selectRaw('medal, COUNT(*) as total')->pluck('total','medal')->all(),
         ];
     }
 
@@ -65,7 +67,10 @@ final class TeamSportingRead
             'honors' => DB::table('team_sporting_honors as h')->join('competitions as c', 'c.id', '=', 'h.competition_id')
                 ->where('h.subject_kind', 'player')->where('h.subject_id', $viewer->id)
                 ->where('c.game_id', $gameId)->orderByDesc('h.id')
-                ->paginate($this->size($perPage), ['h.competition_id', 'h.team_id', 'h.placement', 'h.medal', 'h.created_at'], 'honors_page'),
+                ->paginate($this->size($perPage), ['h.competition_id', 'h.team_id', 'h.placement', 'h.medal', 'h.created_at'], 'player_honors_page'),
+            'medals' => DB::table('team_sporting_honors as h')->join('competitions as c','c.id','=','h.competition_id')
+                ->where('h.subject_kind','player')->where('h.subject_id',$viewer->id)->where('c.game_id',$gameId)
+                ->whereIn('h.medal',['gold','silver','bronze'])->groupBy('h.medal')->selectRaw('h.medal, COUNT(*) as total')->pluck('total','medal')->all(),
         ];
     }
 

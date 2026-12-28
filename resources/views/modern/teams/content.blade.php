@@ -83,6 +83,10 @@
             <x-modern.feedback.empty-state title="هنوز حضور رسمی شما در این بازی ثبت نشده است." />
         @endif
     </x-modern.ui.card>
+    <div class="ui-sporting-grid tw:mt-3">
+        <x-modern.team-panel.sporting-honors title="افتخارات رسمی تیم" :counts="$sporting['medals']" :history="$sporting['honors']" />
+        <x-modern.team-panel.sporting-honors title="افتخارات شخصی من در این بازی" :counts="$playerSporting['medals']" :history="$playerSporting['honors']" />
+    </div>
     @if ($renewal !== null)
         <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
     @endif

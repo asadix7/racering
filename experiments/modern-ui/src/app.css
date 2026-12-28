@@ -247,3 +247,8 @@
 .modern-shell .ui-ranking-team { display:flex; align-items:center; gap:.65rem; min-width:9rem; }
 .modern-shell .ui-ranking-team img { width:2.5rem; height:2.5rem; border-radius:50%; object-fit:cover; }
 .modern-shell .ui-ranking-points { color:var(--ui-primary); font-variant-numeric:tabular-nums; }
+
+.modern-shell .ui-sporting-medals { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; }
+.modern-shell .ui-sporting-medals > * { min-width:0; padding:.65rem; }
+.modern-shell .ui-sporting-honor-row { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding-block:.6rem; border-block-end:1px solid var(--ui-border); }
+.modern-shell [data-team-panel='honors'], .modern-shell [data-team-panel='history'] { min-width:0; }

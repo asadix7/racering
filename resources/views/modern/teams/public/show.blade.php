@@ -13,6 +13,14 @@
         <div class="ui-public-profile-summary" x-ref="header">
             @include('modern.teams.public.partials.header')
         </div>
+        <div class="ui-sporting-grid">
+            <div data-team-panel="honors" x-ref="honors" x-on:click="paginate($event, 'honors')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+                @include('modern.teams.public.partials.honors')
+            </div>
+            <div data-team-panel="history" x-ref="history" x-on:click="paginate($event, 'history')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+                @include('modern.teams.public.partials.history')
+            </div>
+        </div>
         <div class="ui-public-profile-grid">
             <div data-team-panel="posts" x-ref="posts" x-on:click="paginate($event, 'posts')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
                 @include('modern.teams.public.partials.posts')

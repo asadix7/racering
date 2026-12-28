@@ -2,6 +2,7 @@
     <x-modern.layouts.page size="wide" x-data="teamDirectory" data-directory-url="{{ route('teams.public.rankings') }}" data-game="{{ $game }}" data-page="{{ $rows?->currentPage() ?? 1 }}">
         <x-modern.layouts.page-header title="رتبه‌بندی تیم‌ها" description="جدول امتیاز مسابقات عمومی، به تفکیک بازی">
             <x-modern.ui.button variant="secondary" :href="route('teams.public.index')">همه تیم‌ها</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" :href="route('teams.public.compare')">مقایسه تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.public.card>
             <form method="get" action="{{ route('teams.public.rankings') }}" class="tw:flex tw:flex-wrap tw:gap-3" x-on:submit.prevent="applyFilters()">

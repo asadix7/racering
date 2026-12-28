@@ -36,6 +36,16 @@ final class PublicTeamSportingReadTest extends TestCase
         $this->assertSame([3],array_column($read->trend($home),'value'));
         $this->assertSame([0],array_column($read->trend($away),'value'));
         $this->assertSame(2,$read->leaderboard((int) $game->id)->total());
+        foreach ([Seeded::COMPETITION_OPEN,Seeded::COMPETITION_PRIVATE] as $id) {
+            DB::table('team_sporting_honors')->insert(['competition_id'=>$id,'team_id'=>$home->id,'subject_kind'=>'team','subject_id'=>$home->id,'placement'=>1,'medal'=>'gold','created_at'=>now()]);
+        }
+        $this->assertSame(1,(int) $read->honors($home)['counts']['gold']);
+        $this->assertSame(1,$read->honors($home)['history']->total());
+        $comparison = $read->compare($home,$away);
+        $this->assertSame(1,$comparison['played']);
+        $this->assertSame(1,$comparison['firstWins']);
+        $this->assertSame(0,$comparison['secondWins']);
+        $this->assertSame(1,$comparison['matches']->total());
         $away->forceFill(['lifecycle_status'=>'suspended'])->saveQuietly();
         $this->assertSame(1,$read->leaderboard((int) $game->id)->total());
         $this->assertNull($read->history($home)->items()[0]->guest_name);
