@@ -1,0 +1,40 @@
+/* Team panel composition. Reuse the existing arena card and glass tokens. */
+.modern-shell .ui-team-panel #team-panel-content > .ui-team-polish-page { max-width:80rem; padding:clamp(.75rem,2vw,1.5rem); }
+.modern-shell .ui-team-polish-page .ui-page-header { margin-block:.5rem 1rem; }
+.modern-shell .ui-team-overview { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; }
+.modern-shell :is(.ui-team-summary-grid,.ui-team-list-grid) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem; min-width:0; align-items:stretch; }
+.modern-shell .ui-team-overview .ui-team-list-panel { display:flex; flex-direction:column; gap:.6rem; min-width:0; }
+.modern-shell .ui-team-overview .ui-team-list-panel .ui-section-heading { margin:0; }
+.modern-shell .ui-team-overview .ui-team-choice { margin:0; padding:.65rem .75rem; min-height:4rem; }
+.modern-shell .ui-team-overview .ui-team-choice-identity { flex:1; min-width:0; }
+.modern-shell .ui-team-overview .ui-team-choice-identity .ui-avatar { width:2.75rem; height:2.75rem; flex:none; border-radius:.75rem; }
+.modern-shell .ui-team-overview .ui-team-choice > .ui-badge { flex:none; }
+.modern-shell .ui-team-action-panel { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; }
+.modern-shell .ui-team-action-panel :is(.ui-section-heading,p) { margin:0; }
+.modern-shell .ui-team-action-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); align-items:stretch; gap:.5rem; min-width:0; }
+.modern-shell .ui-team-action-grid > .ui-button { min-height:42px; font-size:.8125rem; padding:.5rem .65rem; overflow-wrap:anywhere; }
+.modern-shell .ui-team-overview .ui-team-selected-hero .ui-kit-hero-cover { aspect-ratio:4/1; max-height:15rem; min-height:6rem; }
+.modern-shell .ui-team-overview .ui-team-result-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-block:.5rem; padding:.65rem .85rem; }
+.modern-shell .ui-team-result-row p { margin:0; font-variant-numeric:tabular-nums; }
+.modern-shell .ui-team-polish-page .ui-team-filter { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; align-items:end; padding:.875rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); background:var(--glass-dense,var(--ui-surface)); }
+.modern-shell .ui-team-filter .ui-kit-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:0; }
+.modern-shell .ui-team-results { display:flex; align-items:center; justify-content:space-between; margin-block:1rem .6rem; font-size:.8125rem; color:var(--ui-muted); }
+.modern-shell [data-followed-teams] .ui-followed-team-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr)); gap:1rem; align-items:stretch; }
+.modern-shell.modern-glass [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena { border-radius:.85rem; padding:0; gap:0; background:var(--arena-card-fill); border-color:var(--arena-card-rim); box-shadow:none; }
+.modern-shell [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena .ui-kit-entity-body { padding:.75rem 0 0; gap:.55rem; }
+.modern-shell [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena .ui-public-team-identity { align-items:center; margin:0; gap:.55rem; }
+.modern-shell [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena .ui-public-team-name { padding:0; }
+.modern-shell [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena .ui-public-team-name h3 { font-size:.9rem; }
+.modern-shell [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena :is(.ui-public-team-avatar,.ui-avatar) { width:38px; height:38px; border:0; }
+.modern-shell [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena .ui-kit-actions { margin-inline:0; width:100%; max-width:none; }
+.modern-shell [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena [data-follow-presentation="heart"] .ui-follow-actions .ui-button { flex:none; }
+@media(min-width:768px) {
+    .modern-shell .ui-team-polish-page .ui-team-filter { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; }
+}
+@media(hover:hover) and (pointer:fine) {
+    .modern-shell.modern-glass [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena:hover { transform:none; box-shadow:0 4px 14px #00000018; }
+    .modern-shell.modern-glass .ui-team-overview :is(.ui-kit-stat,.ui-kit-member):hover { transform:none; box-shadow:0 4px 14px #00000018; }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell.modern-glass [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena { background:var(--ui-surface); backdrop-filter:none; }
+}
