@@ -31,7 +31,7 @@ class TeamDashboardController extends Controller
             'confirm_team.in'=>'تأیید شناسه تیم معتبر نیست.',
             'consent.accepted'=>'آثار انحلال را تأیید کنید.',
         ]);
-        $service->dissolve($actor,$team,$data['reason']);
+        $service->dissolveAsOwner($actor,$team,$data['reason']);
         return \App\Support\AsyncFormResponse::success($request,redirect()->route('dashboard.teams.index',[
             'team'=>$team->public_id,'theme'=>$data['theme'] ?? 'light',
         ])->with('team_notice','انحلال تیم ثبت شد. سوابق تیم حفظ شده‌اند.'));
