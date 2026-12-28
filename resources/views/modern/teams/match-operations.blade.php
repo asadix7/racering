@@ -1,5 +1,5 @@
 <x-modern.team-panel.layout title="عملیات بازی تیمی">
-    <x-modern.layouts.page size="wide">
+    <x-modern.layouts.page size="wide" class="ui-team-polish-page ui-team-operations">
         <x-modern.layouts.page-header :title="$competition->title" description="ثبت نتیجه و ترکیب حاضر در بازی">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.operations',['competitionId'=>$competition->id,'theme'=>request()->query('theme')])">برنامه بازی‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
@@ -39,7 +39,7 @@
                 <input type="hidden" name="theme" value="{{ request()->query('theme') === 'dark' ? 'dark' : 'light' }}">
                 @foreach([$match->host, $match->guest] as $index => $side)
                     @php $prefix = $index === 0 ? 'host' : 'guest'; @endphp
-                    <fieldset class="tw:grid tw:gap-2">
+                    <fieldset class="ui-team-roster-fieldset tw:grid tw:gap-2">
                         <legend class="tw:font-bold">{{ $side->displayName() }}</legend>
                         <x-modern.forms.input :name="$prefix.'_score'" label="امتیاز" type="number" required min="0" max="255" :value="old($prefix.'_score', $payload[$prefix.'_score'] ?? '')" />
                         <p>بازیکنان حاضر ({{ $competition->team_starter_count }} نفر)</p>
