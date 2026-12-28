@@ -3,6 +3,7 @@
     route('dashboard.teams.finance.wallet.transactions',$team->public_id),
     route('dashboard.teams.finance.wallet.withdrawals',$team->public_id),
 ]">
+    <div class="ui-team-operations ui-team-finance-polish">
         @php
             $walletUrl = route('dashboard.teams.finance.wallet.dashboard', ['publicId'=>$team->public_id,'theme'=>$theme]);
             $labels = ['pending'=>'در انتظار بررسی','approved'=>'تأیید شده؛ در انتظار تسویه','rejected'=>'رد شده','settled'=>'تسویه شده'];
@@ -20,7 +21,7 @@
         <div class="tw:my-4">
             <x-modern.feedback.form-notices :notice="session('team_withdrawal_notice')" :messages="$errors->all()" />
         </div>
-        <div class="tw:grid tw:gap-4 tw:md:grid-cols-2">
+        <div class="ui-team-operational-grid">
             <x-modern.ui.wallet-card :available="number_format($available)" :reserved="number_format($reserved)" data-glass="medium" />
             <x-modern.ui.card data-glass="dense">
                 <x-modern.ui.section-heading title="درخواست برداشت جدید" />
@@ -83,4 +84,5 @@
                 @endforeach
             @endif
         </x-modern.ui.card>
+    </div>
 </x-modern.layouts.async-page>
