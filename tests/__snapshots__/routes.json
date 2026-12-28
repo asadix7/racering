@@ -4244,6 +4244,17 @@
             ],
             "name": "dashboard.teams.competitions.registration",
             "uri": "dashboard/teams/competitions/{competitionId}/registration"
+        },
+        "POST /dashboard/teams/competitions/{competitionId}/registration": {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionEnrollmentController@submit",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.competitions.registration.submit",
+            "uri": "dashboard/teams/competitions/{competitionId}/registration"
         }
     }
 }

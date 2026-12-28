@@ -17,6 +17,7 @@
                 ]" />
             </x-slot:summary>
         </x-modern.ui.profile-hero>
+        <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
         @if ($reason)
             <x-modern.feedback.notice tone="warning">{{ $reason }}</x-modern.feedback.notice>
         @endif
@@ -46,11 +47,7 @@
         @if ($team)
             <x-modern.ui.card data-selected-enrollment-team="{{ $team->public_id }}">
                 <x-modern.ui.section-heading :title="$team->name" />
-                @if ($registrations->has($team->id))
-                    <x-modern.feedback.notice>برای این تیم سابقه ثبت‌نام وجود دارد. ثبت‌نام مجدد مجاز نیست.</x-modern.feedback.notice>
-                @elseif (!$reason)
-                    <x-modern.feedback.notice>تیم انتخاب شده است. انتخاب ترکیب و تأیید هزینه در مرحله بعد انجام می‌شود. هنوز ثبت‌نام یا پرداختی انجام نشده است.</x-modern.feedback.notice>
-                @endif
+                @include('modern.teams.competitions.partials.enrollment-form')
             </x-modern.ui.card>
         @endif
     </x-modern.layouts.page>

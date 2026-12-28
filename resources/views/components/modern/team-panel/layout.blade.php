@@ -2,7 +2,7 @@
 @php
     $theme = ($theme ?? request()->query('theme')) === 'dark' ? 'dark' : 'light';
     $items = collect([
-        ['route'=>'dashboard.teams.index','label'=>'تیم‌های من','icon'=>'users','active'=>['dashboard.teams.index','dashboard.teams.create','dashboard.teams.edit','dashboard.teams.captains.index','dashboard.teams.content.index','dashboard.teams.finance.wallet.*','dashboard.teams.match-operations.show']],
+        ['route'=>'dashboard.teams.index','label'=>'تیم‌های من','icon'=>'users','active'=>['dashboard.teams.index','dashboard.teams.create','dashboard.teams.edit','dashboard.teams.captains.index','dashboard.teams.content.index','dashboard.teams.finance.wallet.*','dashboard.teams.match-operations.show','dashboard.teams.competitions.registration']],
         ['route'=>'dashboard.teams.membership.index','label'=>'عضویت و دعوت‌ها','icon'=>'check','active'=>['dashboard.teams.membership.index']],
         ['route'=>'dashboard.teams.ownership.index','label'=>'انتقال مالکیت','icon'=>'crown','active'=>['dashboard.teams.ownership.index']],
         ['route'=>'dashboard.teams.transfer.index','label'=>'انتقال عضویت','icon'=>'arrow-left','active'=>['dashboard.teams.transfer.index']],
@@ -14,6 +14,7 @@
     $activePath = collect($items)->firstWhere('active', true)['href'] ?? '';
     $paths = array_merge(array_column($items, 'href'), [
         route('dashboard.teams.create'),
+        route('dashboard.teams.competitions.registration',['competitionId'=>'__segment__']),
         route('dashboard.teams.edit', ['publicId'=>'__segment__']),
         route('dashboard.teams.captains.index'),
         route('dashboard.teams.content.index'),
