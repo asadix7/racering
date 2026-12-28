@@ -86,3 +86,37 @@
 @media(hover:hover) and (pointer:fine) {
     .modern-shell.modern-glass .ui-team-operations :is(.ui-kit-stat,.ui-kit-member,.ui-kit-wallet,.ui-kit-match,.ui-kit-entity):hover { transform:none; box-shadow:0 4px 14px #00000018; }
 }
+
+/* Final team-panel polish: no layout shift while an asynchronous GET is pending. */
+.modern-shell .ui-team-panel { position:relative; }
+.modern-shell .ui-team-panel [data-async-compact-loading] {
+    position:fixed; inset-block-end:1.25rem; inset-inline-end:1.25rem; z-index:50;
+    margin:0; width:2.75rem; height:2.75rem; display:grid; place-items:center;
+    border:1px solid var(--ui-border); border-radius:50%;
+    background:var(--ui-surface); box-shadow:0 4px 16px #00000020; pointer-events:none;
+}
+.modern-shell .ui-team-panel [data-async-compact-loading] .ui-loading-indicator { --loading-size:1.35rem; --loading-stroke:3px; }
+.modern-shell .ui-team-panel > [data-async-content][aria-busy="true"] { opacity:.82; cursor:progress; }
+.modern-shell .ui-team-panel .ui-team-polish-page :is(.ui-card,.ui-section-heading,.ui-field) { min-width:0; }
+.modern-shell .ui-team-panel .ui-team-polish-page .ui-section-heading > * { min-width:0; overflow-wrap:anywhere; }
+.modern-shell .ui-team-panel .ui-team-action-grid > .ui-button { min-height:44px; }
+.modern-shell .ui-team-panel .ui-team-filter > * { min-width:0; }
+.modern-shell .ui-team-panel .ui-team-filter .ui-kit-actions { justify-content:flex-start; }
+.modern-shell .ui-team-panel .ui-team-filter .ui-kit-actions > .ui-button { white-space:normal; }
+.modern-shell .ui-team-panel .ui-team-panel-tabs { min-width:0; max-width:100%; }
+.modern-shell .ui-team-panel .ui-team-list-panel > .ui-kit-pagination:last-child { margin-block-start:auto; }
+.modern-shell .ui-team-panel .ui-team-operation-card :is(h2,h3) { overflow-wrap:anywhere; }
+@media(max-width:639px) {
+    .modern-shell .ui-team-panel [data-async-compact-loading] { inset-inline-end:.75rem; inset-block-end:.75rem; }
+    .modern-shell .ui-team-panel .ui-team-filter { grid-template-columns:minmax(0,1fr); }
+    .modern-shell .ui-team-panel .ui-team-filter .ui-kit-actions > .ui-button { flex:1 1 7rem; min-height:44px; }
+    .modern-shell .ui-team-panel .ui-team-operations .ui-kit-member > .ui-button { min-height:44px; }
+    .modern-shell .ui-team-panel .ui-team-action-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+}
+@media(prefers-reduced-motion:no-preference) {
+    .modern-shell .ui-team-panel > [data-async-content] { transition:opacity .15s ease; }
+    .modern-shell .ui-team-panel :is(.ui-team-choice,.ui-team-operation-card,.ui-discovery-card--arena) { transition:background-color .15s ease,border-color .15s ease,box-shadow .15s ease; }
+}
+@media(prefers-reduced-motion:reduce) {
+    .modern-shell .ui-team-panel :is(.ui-team-choice,.ui-team-operation-card,.ui-discovery-card--arena) { transition:none; transform:none; }
+}
