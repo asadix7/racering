@@ -202,3 +202,6 @@ Team panel list/detail scoped to members, organizers/delegates and superadmin. M
 
 ### UI-04.4 — package polish
 Shared confirmation dialog wrapper and delegated form guard; exact roster counter and cross-selection exclusion, native bank handoff retained, ordinary registration/quote use existing Fetch/AsyncFormResponse. Match pagination per kind (15 per page), independent draw existence check, corrected payment-source consistency and award allocation guard. Existing async invalidation defers while dirty or dialog open. No legacy UI changes or schema changes. Added isolated roster-state test; full CI/browser and financial regression pending integration. 
+
+### Package 04 integration checkpoint
+All four stacked phases (PRs #173–176) are included in the integrated branch; original legacy competition presentation is retained. Full CI requested before merge. Implementation recorded, not acceptance: browser, financial, surface and regression results pending. Do not merge the stacked PRs individually if the integrated PR is merged.
