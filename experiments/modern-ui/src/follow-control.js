@@ -77,7 +77,11 @@ export function registerFollowControl(Alpine, { client = null } = {}) {
                     for (const item of current.controls) item.pending = false;
                     if (!current.controls.size) groups.delete(current.key);
                     // Notify after pending state is cleared, including Alpine DOM bindings.
-                    if (changed) Alpine.nextTick(() => document.dispatchEvent(new CustomEvent('atorit:follow:changed',{detail:{endpoint,...current.state}})));
+                    if (!preview) Alpine.nextTick(() => {
+                        if (changed) document.dispatchEvent(new CustomEvent('atorit:follow:changed',{detail:{endpoint,...current.state}}));
+                        // A failed concurrent mutation must also unblock a queued read.
+                        document.dispatchEvent(new CustomEvent('atorit:follow:settled'));
+                    });
                 }
             },
             destroy() {
