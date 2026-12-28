@@ -173,6 +173,14 @@
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Ftags%2Ftags q=0",
             "guest_without_csrf_token": "blocked (419)"
         },
+        "POST /admin/teams/competitions/{competitionId}/settle": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Fcompetitions%2F3%2Fsettle q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
+        "POST /admin/teams/finance/withdrawals/{requestId}": {
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Ffinance%2Fwithdrawals%2F1 q=0",
+            "guest_without_csrf_token": "blocked (419)"
+        },
         "POST /admin/teams/settings": {
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Fsettings q=0",
             "guest_without_csrf_token": "blocked (419)"

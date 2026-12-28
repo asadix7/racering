@@ -531,8 +531,41 @@
         },
         "GET /admin/teams": {
             "delegate": "302 -> / q=2",
-            "god": "200 q=18",
+            "god": "200 q=20",
             "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams q=0",
+            "member": "302 -> / q=2",
+            "organizer": "302 -> / q=2",
+            "restricted": "302 -> /login q=1",
+            "staff": "302 -> /admin/home q=4",
+            "staff_none": "302 -> /admin/home q=4",
+            "verified": "302 -> / q=2"
+        },
+        "GET /admin/teams/competitions": {
+            "delegate": "302 -> / q=2",
+            "god": "200 q=19",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Fcompetitions q=0",
+            "member": "302 -> / q=2",
+            "organizer": "302 -> / q=2",
+            "restricted": "302 -> /login q=1",
+            "staff": "302 -> /admin/home q=4",
+            "staff_none": "302 -> /admin/home q=4",
+            "verified": "302 -> / q=2"
+        },
+        "GET /admin/teams/competitions/{competitionId}": {
+            "delegate": "302 -> / q=2",
+            "god": "404 ModelNotFoundException q=13",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Fcompetitions%2F3 q=0",
+            "member": "302 -> / q=2",
+            "organizer": "302 -> / q=2",
+            "restricted": "302 -> /login q=1",
+            "staff": "302 -> /admin/home q=4",
+            "staff_none": "302 -> /admin/home q=4",
+            "verified": "302 -> / q=2"
+        },
+        "GET /admin/teams/finance": {
+            "delegate": "302 -> / q=2",
+            "god": "200 q=22",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fadmin%2Fteams%2Ffinance q=0",
             "member": "302 -> / q=2",
             "organizer": "302 -> / q=2",
             "restricted": "302 -> /login q=1",

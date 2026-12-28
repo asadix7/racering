@@ -3236,6 +3236,77 @@
             "uri": "admin/teams/settings"
         },
         {
+            "action": "App\\Http\\Controllers\\Admin\\TeamFinanceController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.finance",
+            "uri": "admin/teams/finance"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamFinanceController@resolve",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges",
+                "throttle:30,1"
+            ],
+            "name": "admin.teams.finance.resolve",
+            "uri": "admin/teams/finance/withdrawals/{requestId}",
+            "where": {
+                "requestId": "[0-9]+"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamCompetitionFinanceController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.competitions",
+            "uri": "admin/teams/competitions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamCompetitionFinanceController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges"
+            ],
+            "name": "admin.teams.competitions.show",
+            "uri": "admin/teams/competitions/{competitionId}",
+            "where": {
+                "competitionId": "[0-9]+"
+            }
+        },
+        {
+            "action": "App\\Http\\Controllers\\Admin\\TeamCompetitionFinanceController@settle",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "admin",
+                "auth",
+                "Privileges",
+                "throttle:30,1"
+            ],
+            "name": "admin.teams.competitions.settle",
+            "uri": "admin/teams/competitions/{competitionId}/settle",
+            "where": {
+                "competitionId": "[0-9]+"
+            }
+        },
+        {
             "action": "App\\Http\\Controllers\\Admin\\TeamController@show",
             "method": "GET",
             "middleware": [

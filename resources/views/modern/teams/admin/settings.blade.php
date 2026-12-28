@@ -1,4 +1,4 @@
-<x-modern.admin.layout title="تنظیمات تیم‌ها" :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">
+<x-modern.admin.team-workspace title="تنظیمات تیم‌ها" :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">
     <x-modern.layouts.page>
         <x-modern.layouts.page-header title="تنظیمات تیم‌ها" description="مدیریت پیش‌فرض‌ها و محدودیت‌های اختصاصی بازی">
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">مدیریت تیم‌ها</x-modern.ui.button>
@@ -23,7 +23,7 @@
             @if ($game)
                 <x-modern.feedback.alert tone="info" class="tw:mb-4">فیلد خالی یعنی استفاده از پیش‌فرض سراسری. مقدار مؤثر کنار هر فیلد نمایش داده شده است.</x-modern.feedback.alert>
             @endif
-            <form method="POST" action="{{ route('admin.teams.settings.save') }}" class="tw:grid tw:gap-4">
+            <form method="POST" action="{{ route('admin.teams.settings.save') }}" class="tw:grid tw:gap-4" data-async-form>
                 @csrf
                 <input type="hidden" name="revision" value="{{ is_scalar(old('revision', $revision)) ? old('revision', $revision) : $revision }}">
                 @if ($game)<input type="hidden" name="game_id" value="{{ $game->id }}">@endif
@@ -42,7 +42,7 @@
                         @endif
                     @endforeach
                 </div>
-                <x-modern.feedback.alert tone="warning">تنظیمات مالی فقط ذخیره می‌شوند؛ پرداخت و برداشت هنوز فعال نیستند.</x-modern.feedback.alert>
+                <x-modern.feedback.alert tone="warning">تغییر محدودیت‌ها در عملیات جدید اعمال می‌شود؛ سوابق و تعهدات مالی پیشین بازنویسی نمی‌شوند.</x-modern.feedback.alert>
                 <div class="tw:flex tw:flex-wrap tw:gap-2">
                     <x-modern.ui.button type="submit">ذخیره تنظیمات</x-modern.ui.button>
                     <x-modern.ui.button variant="secondary" :href="route('admin.teams.settings', $game ? ['game'=>$game->id] : [])">بازخوانی تنظیمات فعلی</x-modern.ui.button>
@@ -59,4 +59,4 @@
             <x-modern.navigation.pagination :paginator="$history" label="صفحه‌بندی تغییرات تنظیمات" />
         </x-modern.ui.card>
     </x-modern.layouts.page>
-</x-modern.admin.layout>
+</x-modern.admin.team-workspace>
