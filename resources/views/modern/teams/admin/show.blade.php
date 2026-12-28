@@ -1,4 +1,4 @@
-<x-modern.admin.layout :title="$team->name" :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">
+<x-modern.admin.team-workspace :title="$team->name" :breadcrumbs="[['label' => 'مدیریت تیم‌ها', 'url' => route('admin.teams.index')]]">
     <x-modern.layouts.page size="wide">
         <x-modern.layouts.page-header :title="$team->name" description="جزئیات و سوابق مدیریتی تیم">
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">همه تیم‌ها</x-modern.ui.button>
@@ -11,6 +11,12 @@
             $transferLabels = ['sending'=>'در حال ارسال','pending'=>'در انتظار تأیید','completed'=>'تکمیل‌شده','expired'=>'منقضی','rejected'=>'ردشده','superseded'=>'جایگزین‌شده','locked'=>'مسدود','send_failed'=>'ارسال ناموفق'];
         @endphp
         <x-modern.navigation.section-links :items="[['id'=>'overview','label'=>'مشخصات'],['id'=>'members','label'=>'اعضا'],['id'=>'lifecycle','label'=>'وضعیت'],['id'=>'membership','label'=>'عضویت'],['id'=>'captains','label'=>'کاپیتان‌ها'],['id'=>'ownership','label'=>'مالکیت']]" />
+        <x-modern.ui.profile-hero :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :image="$team->coverUrl()" :avatar="$team->avatar_path ? $team->avatar() : null" cover-ratio="profile" class="tw:mb-4">
+            <x-modern.ui.status :value="$team->lifecycle_status" :labels="$statusLabels" :tones="$statusTones" />
+            <x-slot:summary>
+                <x-modern.ui.stat-grid :items="[['label'=>'اعضا','value'=>$members->total(),'icon'=>'users'],['label'=>'سقف اعضای بازی','value'=>$limits['max_members']],['label'=>'سقف ایجاد تیم','value'=>$limits['max_teams_created']],['label'=>'مهلت تمدید (روز)','value'=>$limits['renewal_grace_days']]]" />
+            </x-slot:summary>
+        </x-modern.ui.profile-hero>
         <x-modern.ui.card id="overview" class="tw:mb-4">
             <x-modern.ui.section-heading title="مشخصات تیم">
                 <x-modern.ui.status :value="$team->lifecycle_status" :labels="$statusLabels" :tones="$statusTones" />
@@ -25,16 +31,18 @@
             @if ($team->description)<p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $team->description }}</p>@endif
             @if (in_array($team->lifecycle_status, ['active','suspended'], true))
                 <x-modern.feedback.confirm-panel :title="$team->isActive() ? 'تعلیق تیم' : 'رفع تعلیق تیم'" :description="$team->isActive() ? 'تعلیق، نمایش عمومی و عملیات جدید تیم را متوقف می‌کند و سوابق را حفظ می‌کند.' : 'با رفع تعلیق، تیم طبق محدودیت‌های فعلی بازی و عضویت فعال می‌شود.'">
-                    <form method="POST" action="{{ route('admin.teams.lifecycle', $team->public_id) }}" class="tw:grid tw:gap-3">
+                    <form method="POST" action="{{ route('admin.teams.lifecycle', $team->public_id) }}" class="tw:grid tw:gap-3" data-async-form>
                         @csrf
                         <input type="hidden" name="action" value="{{ $team->isActive() ? 'suspend' : 'restore' }}">
                         <x-modern.forms.textarea name="reason" label="دلیل تغییر وضعیت" :value="old('reason')" :error="$errors->first('reason')" required maxlength="2000" rows="3" dir="auto" />
-                        <x-modern.forms.checkbox name="acknowledge" label="تغییر وضعیت را تأیید می‌کنم." required />
-                        <x-modern.ui.button type="submit" :variant="$team->isActive() ? 'danger' : 'primary'">{{ $team->isActive() ? 'تعلیق تیم' : 'رفع تعلیق' }}</x-modern.ui.button>
+                        <x-modern.feedback.confirm-submit id="admin-team-lifecycle" consent-name="acknowledge" :title="$team->isActive() ? 'تعلیق تیم' : 'رفع تعلیق'" :variant="$team->isActive() ? 'danger' : 'primary'">
+                            <p>تیم: <bdi>{{ $team->name }}</bdi></p>
+                            <p>تغییر وضعیت و دلیل آن در سوابق مدیریتی ثبت می‌شود.</p>
+                        </x-modern.feedback.confirm-submit>
                     </form>
                 </x-modern.feedback.confirm-panel>
             @endif
-            <p class="ui-muted">انحلال تا تکمیل کنترل تعهدات مسابقه و مالی غیرفعال است.</p>
+            <p class="ui-muted">عملیات انحلال و تسویه نهایی در بخش نظارت مالی ارائه می‌شود.</p>
         </x-modern.ui.card>
         <x-modern.ui.card id="members" class="tw:mb-4">
             <x-modern.ui.section-heading title="اعضا"><x-modern.ui.badge>{{ $members->total() }}</x-modern.ui.badge></x-modern.ui.section-heading>
@@ -125,4 +133,4 @@
             </x-modern.ui.card>
         </div>
     </x-modern.layouts.page>
-</x-modern.admin.layout>
+</x-modern.admin.team-workspace>

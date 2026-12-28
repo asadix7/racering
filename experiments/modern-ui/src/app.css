@@ -263,3 +263,8 @@
 .modern-shell .ui-head-to-head-bar [data-result='secondWins'] { background:#64748b; }
 .modern-shell .ui-sporting-medals .ui-kit-value { font-size:clamp(1rem,3vw,1.6rem); overflow-wrap:anywhere; }
 @media(max-width:479px){.modern-shell .ui-sporting-medals > *{padding:.4rem;gap:.25rem;} .modern-shell .ui-sporting-medals .ui-kit-value{font-size:1.125rem;} }
+
+.modern-shell .ui-admin-team-workspace { min-width:0; }
+.modern-shell .ui-admin-team-workspace .ui-admin-filters > * { min-width:0; }
+.modern-shell .ui-admin-team-workspace .ui-admin-team-audit-grid > * { min-width:0; overflow-wrap:anywhere; }
+.modern-shell .ui-admin-team-workspace [data-async-loading] { margin-block: .75rem; }

@@ -1,5 +1,5 @@
-@props(['title','theme'=>'light','paths','activePath'=>'','persistTheme'=>false])
-<div x-data="atoritAsyncNavigation" data-async-paths="{{ json_encode($paths, JSON_THROW_ON_ERROR) }}" @if ($persistTheme) data-async-persist-theme @endif {{ $attributes }}>
+@props(['title','theme'=>'light','paths','activePath'=>'','persistTheme'=>false,'preserveHostTheme'=>false])
+<div x-data="atoritAsyncNavigation" data-async-paths="{{ json_encode($paths, JSON_THROW_ON_ERROR) }}" @if ($persistTheme) data-async-persist-theme @endif @if ($preserveHostTheme) data-async-preserve-host-theme @endif {{ $attributes }}>
     {{ $header ?? '' }}
     <div data-async-loading hidden role="status" aria-live="polite"><x-modern.feedback.skeleton :rows="2" label="در حال بارگذاری صفحه" /></div>
     <div data-async-error hidden role="alert" class="ui-alert" data-tone="error">
