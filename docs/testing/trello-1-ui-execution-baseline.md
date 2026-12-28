@@ -223,3 +223,6 @@ Public official honors use finished approved public competitions only. Shared me
 
 ### UI-05.4 — technical and visual code review
 Correct invalid entity-card avatar contract by using compact profile hero; prioritize management before long statistics; opt-in collapsed chart data disclosure preserving accessible table and gallery defaults; public ranking/comparison use a section instead of nested main landmarks. Scope public team aggregates before grouping, guard unused legacy aggregate skill leaderboard to superadmin, disambiguate comparison ULID vs username, protect late response DOM writes. Reuse existing TeamRealtime after committed result and sporting completion, no private-match public invalidation. Added hidden opponent comparison denial assertion. No migrations or test suppression. Static source review only; actual browser rendering, full CI, and public ranking policy approval remain pending.
+
+### Package 05 integration checkpoint
+All four phases #178–181 are included in the verified descendant abf4da3 of main 5215cd8; no missing main commits or deleted files in the comparison. Integrated full CI requested before merge. Prior main CI failed quality and Surface; these remain regression gates, not accepted exceptions. Browser rendering and public standings policy approval remain pending. No individual stacked merges required after aggregate merge.
