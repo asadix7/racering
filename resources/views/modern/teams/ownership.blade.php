@@ -1,5 +1,5 @@
 <x-modern.team-panel.layout title="انتقال مالکیت">
-    <x-modern.layouts.page size="wide">
+    <x-modern.layouts.page size="wide" class="ui-team-polish-page ui-team-operations">
         @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
         <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>'انتقال مالکیت']]" />
         <x-modern.layouts.page-header title="انتقال مالکیت تیم" description="تأیید مستقل مالک فعلی و پیشنهادی">
@@ -10,7 +10,7 @@
         @if ($team)
             <x-modern.ui.profile-hero variant="compact" :title="$team->name" subtitle="انتقال مالکیت تیم" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null" class="tw:mb-4" />
         @endif
-        <div class="tw:grid tw:gap-4 {{ $team ? 'tw:lg:grid-cols-2' : '' }}">
+        <div class="ui-team-operational-grid {{ $team ? '' : 'ui-team-operational-grid--single' }}">
         @if ($team)
             <x-modern.ui.card data-glass="dense">
                 <x-modern.ui.section-heading title="درخواست جدید" />
@@ -44,7 +44,7 @@
             </x-modern.ui.section-heading>
             @forelse ($pending as $item)
                 @php($mine = (int) $item->owner_id === (int) $actor->id ? $item->owner_confirmed_at : $item->recipient_confirmed_at)
-                <x-modern.ui.card class="tw:my-3">
+                <x-modern.ui.card class="tw:my-3 ui-team-operation-card">
                     <x-modern.ui.section-heading :title="$item->name"><x-modern.ui.badge tone="warning">در انتظار تأیید</x-modern.ui.badge></x-modern.ui.section-heading>
                     <x-modern.navigation.steps :items="['ثبت درخواست','تأیید دو طرف','انتقال نهایی']" :current="2" />
                     <div class="ui-transition-summary">
