@@ -10,14 +10,14 @@
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
         <p x-show="notice" x-cloak role="status" aria-live="polite" class="ui-alert" data-tone="success" x-text="notice"></p>
         <div x-show="error" x-cloak role="alert" class="ui-alert" data-tone="error"><span x-text="error"></span></div>
-        <div class="ui-public-profile-summary" x-ref="header">
-            @include('modern.teams.public.partials.header')
-        </div>
         <nav class="ui-profile-section-nav" aria-label="بخش‌های پروفایل تیم">
             @foreach (['overview'=>'معرفی','membership-terms'=>'عضویت','posts'=>'محتوا','members'=>'اعضا','honors'=>'افتخارات','history'=>'نتایج'] as $section=>$label)
                 <x-modern.ui.button variant="quiet" size="sm" :href="'#'.$section">{{ $label }}</x-modern.ui.button>
             @endforeach
         </nav>
+        <div class="ui-public-profile-summary" x-ref="header">
+            @include('modern.teams.public.partials.header')
+        </div>
         <div class="ui-public-profile-grid">
             <div data-team-panel="posts" x-ref="posts" x-on:click="paginate($event, 'posts')" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
                 @include('modern.teams.public.partials.posts')
