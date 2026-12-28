@@ -17,6 +17,7 @@
 @import "./share-control.css";
 @import "./public-glass.css";
 @import "./public-topbar.css";
+@import "./public-discovery.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
