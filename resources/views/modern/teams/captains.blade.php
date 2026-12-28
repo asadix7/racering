@@ -1,5 +1,5 @@
 <x-modern.team-panel.layout title="مدیریت کاپیتان‌ها">
-    <x-modern.layouts.page size="wide">
+    <x-modern.layouts.page size="wide" class="ui-team-polish-page ui-team-operations">
         @php
             $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
         @endphp
@@ -18,7 +18,7 @@
             @csrf
             <input type="hidden" name="team" value="{{ $team->public_id }}">
             <input type="hidden" name="revision" value="{{ is_scalar(old('revision', $revision)) ? old('revision', $revision) : '' }}">
-            <div class="tw:grid tw:gap-4 tw:lg:grid-cols-3">
+            <div class="ui-team-operational-grid ui-team-operational-grid--three">
             @foreach ([1, 2, 3] as $priority)
                 @php
                     $slot = $slots->get($priority);
@@ -30,7 +30,7 @@
                     $selectedPermissions = is_array($selectedPermissions) ? $selectedPermissions : [];
                     $labels = ['manage_membership' => 'مدیریت عضویت', 'publish_content' => 'انتشار محتوا', 'manage_content' => 'مدیریت محتوا', 'register_competition' => 'ثبت‌نام مسابقه', 'manage_match_results' => 'مدیریت نتایج مسابقات', 'spend_competition_wallet' => 'پرداخت ورودی از کیف پول تیم', 'request_withdrawal' => 'درخواست برداشت کیف پول تیم'];
                 @endphp
-                <fieldset class="ui-card tw:min-w-0" data-glass="dense">
+                <fieldset class="ui-card ui-team-captain-slot tw:min-w-0" data-glass="dense">
                     <legend class="tw:px-2 tw:font-bold">کاپیتان {{ $priority }}</legend>
                     <x-modern.ui.section-heading :title="'جایگاه '.$priority">
                         <x-modern.ui.badge :tone="$slot ? 'success' : 'neutral'">{{ $slot ? 'تخصیص‌یافته' : 'خالی' }}</x-modern.ui.badge>
