@@ -385,7 +385,11 @@ class Participant extends Model
     {
         $competitionInfo = $this->competition()->first();
 
-        return $this->participant->isBanForThisCompetition()->where([
+        $user = $this->participant;
+        if (!$user instanceof User || !$competitionInfo) {
+            return false;
+        }
+        return $user->isBanForThisCompetition()->where([
                         "competition_id" => $competitionInfo->id,
                         "creator_id"     => $competitionInfo->user_id,
                     ])->exists();

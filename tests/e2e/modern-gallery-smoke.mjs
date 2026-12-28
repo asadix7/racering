@@ -226,7 +226,7 @@ try {
             await page.keyboard.press('Escape');
             await page.locator('#demo-actions').waitFor({state:'hidden'});
             assert.equal(await page.locator('#demo-actions').isVisible(),false);
-            const disclosure = page.locator('#interactions details');
+            const disclosure = page.locator('#interactions details').filter({has:page.locator('summary').filter({hasText:'اطلاعات بیشتر'})});
             await disclosure.locator('summary').click();
             assert.equal(await disclosure.evaluate(el => el.open),true);
             await disclosure.locator('summary').click();

@@ -226,3 +226,6 @@ Correct invalid entity-card avatar contract by using compact profile hero; prior
 
 ### Package 05 integration checkpoint
 All four phases #178–181 are included in the verified descendant abf4da3 of main 5215cd8; no missing main commits or deleted files in the comparison. Integrated full CI requested before merge. Prior main CI failed quality and Surface; these remain regression gates, not accepted exceptions. Browser rendering and public standings policy approval remain pending. No individual stacked merges required after aggregate merge.
+
+### Package 05 CI #349 correction
+Feature: assert private-inclusive leaderboard denial and authorized superadmin access rather than removing privacy guard. PHPStan: narrow polymorphic participants to User before individual meta/ban methods; non-user participants have no individual ban relation. Surface PHP suite passed 76/76; gallery browser strict locator corrected to target actual disclosure by visible label, not unrelated code documentation details. No snapshot changes, no test suppression. Full rerun required.
