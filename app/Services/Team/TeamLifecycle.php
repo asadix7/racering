@@ -31,7 +31,13 @@ class TeamLifecycle
         $this->transition($actor, $team, 'dissolved', $reason);
     }
 
-    private function transition(User $actor, Team $team, string $next, string $reason): void
+    /** Owner dashboard action must not inherit the administrator override. */
+    public function dissolveAsOwner(User $actor, Team $team, string $reason): void
+    {
+        $this->transition($actor, $team, 'dissolved', $reason, true);
+    }
+
+    private function transition(User $actor, Team $team, string $next, string $reason, bool $ownerOnly = false): void
     {
         if (!$actor->exists || !$team->exists) {
             throw new AuthorizationException();
@@ -39,27 +45,30 @@ class TeamLifecycle
         $reason = trim($reason);
         Validator::make(['reason' => $reason], ['reason' => ['required', 'string', 'max:2000']])->validate();
 
-        DB::transaction(function () use ($actor, $team, $next, $reason): void {
+        DB::transaction(function () use ($actor, $team, $next, $reason, $ownerOnly): void {
             $this->settings->lockGameAndSettings($team->game()->firstOrFail());
             $actor = User::query()->lockForUpdate()->findOrFail($actor->id);
             $team = Team::query()->lockForUpdate()->findOrFail($team->id);
+            if ($ownerOnly && (int) $team->owner_id !== (int) $actor->id) {
+                throw new AuthorizationException();
+            }
             Gate::forUser($actor)->authorize($next === 'dissolved' ? 'dissolve' : 'manageLifecycle', $team);
             $previous = $team->lifecycle_status;
             if ($previous === $next) {
                 return;
             }
             if ($previous === 'dissolved' || !in_array($previous, ['active', 'suspended'], true)) {
-                throw ValidationException::withMessages(['team' => 'Invalid lifecycle transition.']);
+                throw ValidationException::withMessages(['team' => 'تغییر وضعیت تیم مجاز نیست.']);
             }
             if ($next === 'dissolved') {
                 // Keep the roster check here even after replacing the clearance adapter.
                 if (DB::table('team_roster_locks')->where('team_id', $team->id)->whereNull('released_at')->lockForUpdate()->first(['id'])) {
-                    throw ValidationException::withMessages(['team' => 'An official roster remains active.']);
+                    throw ValidationException::withMessages(['team' => 'ترکیب رسمی فعال مانع انحلال تیم است.']);
                 }
                 $this->guard->assertClear($team);
             }
             if ($next === 'active' && !DB::table('team_memberships')->where('team_id', $team->id)->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['team' => 'An active team requires a member.']);
+                throw ValidationException::withMessages(['team' => 'تیم فعال باید حداقل یک عضو داشته باشد.']);
             }
 
             // Capture current recipients before dissolution removes memberships.
