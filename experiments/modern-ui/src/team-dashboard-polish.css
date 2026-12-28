@@ -38,3 +38,51 @@
 @media(prefers-reduced-transparency:reduce),(forced-colors:active) {
     .modern-shell.modern-glass [data-followed-teams] .ui-public-team-card.ui-discovery-card--arena { background:var(--ui-surface); backdrop-filter:none; }
 }
+
+/* Operational surfaces opt in, keeping the gallery and public UI unchanged. */
+.modern-shell .ui-team-operations { min-width:0; }
+.modern-shell .ui-team-operations .ui-team-operational-grid {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));
+    gap:1rem; min-width:0; align-items:stretch; margin-block-end:1rem;
+}
+.modern-shell .ui-team-operations .ui-team-operational-grid:empty { display:none; }
+.modern-shell .ui-team-operations .ui-team-operational-grid--three { grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); }
+.modern-shell .ui-team-operations .ui-team-operational-grid--single { grid-template-columns:minmax(0,1fr); }
+.modern-shell .ui-team-operations .ui-team-operational-grid > * { min-width:0; }
+.modern-shell .ui-team-operations .ui-team-membership-grid > .ui-card { margin-block:0; }
+.modern-shell .ui-team-operations .ui-team-operation-card:not(.ui-kit-entity) { display:flex; flex-direction:column; align-items:stretch; gap:.65rem; padding:1rem; }
+.modern-shell .ui-team-operations .ui-team-operation-card:not(.ui-kit-entity) > .ui-button:last-child { margin-block-start:auto; align-self:flex-start; }
+.modern-shell .ui-team-operations .ui-team-operation-card > p { margin:0; }
+.modern-shell .ui-team-operations .ui-team-operation-card.ui-kit-entity { display:flex; flex-direction:column; }
+.modern-shell .ui-team-operations .ui-team-operation-card.ui-kit-entity .ui-kit-entity-body { flex:1; display:flex; flex-direction:column; }
+.modern-shell .ui-team-operations .ui-team-operation-card.ui-kit-entity .ui-kit-actions { margin-block-start:auto; }
+.modern-shell .ui-team-operations .ui-team-captain-slot { margin:0; min-width:0; padding:1rem; }
+.modern-shell .ui-team-operations .ui-team-captain-slot legend { font-size:.875rem; color:var(--ui-muted); }
+.modern-shell .ui-team-operations .ui-team-captain-slot .ui-section-heading { margin-block:0 .75rem; }
+.modern-shell .ui-team-operations .ui-kit-member { padding:.7rem; gap:.6rem; }
+.modern-shell .ui-team-operations .ui-kit-member > .ui-button { min-height:36px; padding:.4rem .65rem; font-size:.8rem; }
+.modern-shell .ui-team-operations .ui-kit-member > .ui-badge { flex:none; }
+.modern-shell .ui-team-operations .ui-kit-match { grid-template-rows:auto 1fr auto; align-content:start; gap:.75rem; }
+.modern-shell .ui-team-operations .ui-kit-match > .ui-button { justify-self:end; margin-block-start:auto; }
+.modern-shell .ui-team-operations .ui-kit-match p { margin:0; color:var(--ui-muted); font-size:.8rem; }
+.modern-shell .ui-team-operations .ui-kit-score strong { font-size:.85rem; overflow-wrap:anywhere; }
+.modern-shell .ui-team-operations .ui-team-roster-fieldset { min-width:0; border:1px solid var(--ui-border); border-radius:var(--ui-radius); padding:1rem; }
+.modern-shell .ui-team-operations .ui-team-roster-fieldset legend { padding-inline:.4rem; overflow-wrap:anywhere; max-width:100%; }
+.modern-shell .ui-team-operations .ui-transition-summary { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:stretch; gap:.5rem; }
+.modern-shell .ui-team-operations .ui-transition-summary > span[aria-hidden] { align-self:center; color:var(--ui-muted); }
+.modern-shell .ui-team-operations .ui-transition-summary > .ui-kit-member { flex-direction:column; align-items:flex-start; min-width:0; }
+.modern-shell .ui-team-operations .ui-transition-summary > .ui-kit-member .ui-kit-member-body { flex:initial; }
+.modern-shell .ui-team-operations .ui-team-post-body { line-height:1.9; overflow-wrap:anywhere; }
+.modern-shell .ui-team-finance-polish .ui-kit-value { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.modern-shell .ui-team-finance-polish td bdi { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.modern-shell .ui-team-finance-polish .ui-team-filter { display:grid; grid-template-columns:minmax(0,1fr); align-items:end; gap:.75rem; }
+@media(min-width:768px) {
+    .modern-shell .ui-team-finance-polish .ui-team-filter { grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto; }
+}
+@media(max-width:479px) {
+    .modern-shell .ui-team-operations .ui-transition-summary { grid-template-columns:minmax(0,1fr); }
+    .modern-shell .ui-team-operations .ui-transition-summary > span[aria-hidden] { justify-self:center; transform:rotate(-90deg); }
+}
+@media(hover:hover) and (pointer:fine) {
+    .modern-shell.modern-glass .ui-team-operations :is(.ui-kit-stat,.ui-kit-member,.ui-kit-wallet,.ui-kit-match,.ui-kit-entity):hover { transform:none; box-shadow:0 4px 14px #00000018; }
+}
