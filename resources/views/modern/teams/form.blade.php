@@ -12,7 +12,6 @@
                 @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
             </x-modern.feedback.alert>
         @endif
-        <x-modern.ui.profile-hero :title="$team?->name ?? 'تیم جدید'" :subtitle="$team ? 'نمای فعلی پروفایل تیم' : 'پیش‌نمایش هویت تیم'" :image="$team?->coverUrl()" :avatar="$team?->avatar_path ? $team->avatar() : null" cover-ratio="profile" class="tw:mb-4" />
         <form data-async-form data-team-identity-form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="ui-profile-editor ui-team-editor" x-data="teamEditor" data-member-mode="{{ !$team && $firstMember !== '' ? 'other' : 'self' }}" data-public-base="{{ url('/teams') }}" enctype="multipart/form-data">
             @csrf
             @if ($team) @method('PATCH') @endif
@@ -29,7 +28,7 @@
                         </x-modern.forms.select>
                     @endunless
                     <x-modern.forms.input name="name" label="نام تیم" required maxlength="255" dir="auto" :value="old('name', $team?->name)" :error="$errors->first('name')" />
-                    <x-modern.forms.input name="username" label="نام کاربری عمومی تیم" :required="(bool) $team" maxlength="30" dir="ltr"
+                    <x-modern.forms.input name="username" label="نام کاربری عمومی تیم" :required="(bool) $team" maxlength="30" dir="ltr" x-model="username"
                         :value="old('username', $team?->username)" :error="$errors->first('username')"
                         hint="۳ تا ۳۰ نویسه انگلیسی کوچک، عدد، خط تیره یا زیرخط. هنگام ایجاد، در صورت خالی بودن خودکار تولید می‌شود." />
                 </div>
@@ -39,8 +38,8 @@
                 <x-modern.ui.card data-glass="dense" class="ui-editor-section" data-editor-section="membership">
                     <x-modern.ui.section-heading title="نخستین عضو تیم" description="ایجاد مستقیم یا ارسال پیشنهاد ایجاد تیم" />
                     <div class="ui-team-member-options" x-cloak role="group" aria-label="روش ایجاد تیم">
-                        <label class="ui-team-member-option"><input type="radio" value="self" x-model="mode"><span><strong>خودم نخستین عضو تیم هستم</strong><small>ایجاد مستقیم تیم و شروع مدیریت</small></span></label>
-                        <label class="ui-team-member-option"><input type="radio" value="other" x-model="mode"><span><strong>انتخاب کاربر دیگر</strong><small>ارسال پیشنهاد و انتظار برای پذیرش عضو</small></span></label>
+                        <label class="ui-team-member-option"><input type="radio" name="editor_member_mode" value="self" x-model="mode"><span><strong>خودم نخستین عضو تیم هستم</strong><small>ایجاد مستقیم تیم و شروع مدیریت</small></span></label>
+                        <label class="ui-team-member-option"><input type="radio" name="editor_member_mode" value="other" x-model="mode"><span><strong>انتخاب کاربر دیگر</strong><small>ارسال پیشنهاد و انتظار برای پذیرش عضو</small></span></label>
                     </div>
                     <div x-show="mode === 'other'">
                         <x-modern.forms.input name="first_member_username" label="نام کاربری نخستین عضو" maxlength="255" dir="ltr"
