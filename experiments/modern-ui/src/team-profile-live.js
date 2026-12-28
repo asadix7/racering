@@ -66,7 +66,7 @@ export function mountProfileLive({ client, teamId, userId, refresh, busy, status
                 channel.unbind('pusher:subscription_error', disconnected);
                 client.unsubscribe(name);
             }
-            client?.disconnect?.();
+            // Connection is shared with the public header; unsubscribe only owned channels.
         },
     };
 }
