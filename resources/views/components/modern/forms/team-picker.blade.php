@@ -5,12 +5,12 @@
         role="combobox" aria-autocomplete="list" aria-expanded="false" x-bind:aria-expanded="open ? 'true' : 'false'"
         aria-controls="{{ $id }}-options" x-bind:aria-activedescendant="open && active >= 0 ? '{{ $id }}-option-'+active : null"
         autocomplete="off" placeholder="نام تیم را جستجو کنید"
-        x-on:input="search()" x-on:focus="search()" x-on:keydown.down.prevent="move(1)" x-on:keydown.up.prevent="move(-1)" x-on:keydown.enter="chooseActive($event)" x-on:keydown.escape.stop="close()" x-on:blur="close()" />
+        maxlength="100" dir="auto" x-on:input="search()" x-on:focus="search()" x-on:keydown.down.prevent="move(1)" x-on:keydown.up.prevent="move(-1)" x-on:keydown.enter="chooseActive($event)" x-on:keydown.escape.stop="close()" x-on:blur="close()" />
     <input type="hidden" name="{{ $name }}" disabled x-bind:disabled="!ready" x-bind:value="selected">
     <div x-cloak x-show="open">
         <p class="ui-muted" role="status" x-show="loading">در حال جستجو…</p>
         <p class="ui-error" role="alert" x-show="error" x-text="error"></p>
-        <p class="ui-muted" role="status" x-show="!loading && !error && !results.length">تیمی پیدا نشد.</p>
+        <p class="ui-muted" role="status" x-show="!loading && !error && !results.length"><span x-text="$root.dataset.pickerEndpoint && term.trim().length < 2 ? 'حداقل دو حرف وارد کنید.' : 'تیمی پیدا نشد.'"></span></p>
         <ul id="{{ $id }}-options" role="listbox" aria-label="{{ $label }}" class="ui-team-picker-list" x-show="results.length">
             <template x-for="(item,index) in results" :key="item.value">
                 <li role="option" :id="'{{ $id }}-option-'+index" :aria-selected="active===index ? 'true' : 'false'" class="ui-team-picker-option" x-on:mousedown.prevent x-on:click="choose(item)">
