@@ -17,7 +17,7 @@
             @if ($team) @method('PATCH') @endif
             <x-modern.ui.card data-glass="dense" class="ui-editor-section" data-editor-section="identity">
                 <x-modern.ui.section-heading title="هویت تیم" description="نام، بازی و نشانی عمومی تیم" />
-                @if ($team)<div class="ui-team-editor-current"><x-modern.ui.avatar :name="$team->name" :src="$team->avatar_path ? $team->avatar() : null" size="md" /><div><strong><bdi>{{ $team->name }}</bdi></strong><p class="ui-muted">اطلاعات فعلی تیم</p></div></div>@endif
+                @if ($team)<div class="ui-team-editor-current">@if ($team->avatar_path)<img class="ui-team-editor-avatar" src="{{ $team->avatar() }}" alt="" width="48" height="48">@else<x-modern.ui.avatar :name="$team->name" size="md" />@endif<div><strong><bdi>{{ $team->name }}</bdi></strong><p class="ui-muted">اطلاعات فعلی تیم</p></div></div>@endif
                 <div class="ui-editor-fields">
                     @unless ($team)
                         <x-modern.forms.select name="game_id" label="بازی" required :error="$errors->first('game_id')">
