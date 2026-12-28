@@ -93,3 +93,42 @@ for (const theme of ['light','dark']) {
         });
     }
 }
+
+for (const width of [320,1440]) {
+    test(`@page-contract @PUB-09 compact topbar member ${width}`, async ({browser},testInfo) => {
+        const {context,page}=await as(browser,'member');
+        try {
+            await context.addInitScript(()=>localStorage.setItem('site_theme','dark'));
+            await page.setViewportSize({width,height:900});
+            // Test the existing endpoint contract without changing real notification state.
+            await context.route('**/dashboard/notifications/menu',route=>route.fulfill({json:{
+                ok:true,unreadCount:2,unreadPersonalCount:1,unreadAnnouncementCount:1,
+                personal:[{id:'one',title:'اعلان نمونه',markedAsRead:false,createdAt:{friendly:'امروز'},url:'javascript:alert(1)'}],
+                announcements:[{id:'two',title:'اطلاعیه نمونه',markedAsRead:false,createdAt:{friendly:'امروز'}}]
+            }}));
+            expect((await page.goto('/teams'))?.status()).toBe(200);
+            const header=page.locator('.ui-public-topbar');
+            await expect(header).toBeVisible();
+            await header.getByRole('button',{name:'حالت روشن',exact:true}).click();
+            await expect(page.locator('body')).toHaveAttribute('data-theme','light');
+            await header.getByRole('button',{name:'حالت تاریک',exact:true}).click();
+            await expect(page.locator('body')).toHaveAttribute('data-theme','dark');
+            const account=header.getByRole('button',{name:'حساب کاربری',exact:true});
+            await account.click();
+            await expect(header.locator('.ui-account-menu')).toBeVisible();
+            await account.press('Escape');
+            await expect(account).toBeFocused();
+            await expect(header.locator('.ui-account-menu')).toBeHidden();
+            const bell=header.getByRole('button',{name:'اعلان‌ها',exact:true});
+            await bell.click();
+            await expect(header.getByText('اعلان نمونه',{exact:true})).toBeVisible();
+            await expect(header.locator('.ui-notification-item').first()).toHaveAttribute('href','/dashboard/notifications');
+            await header.getByRole('button',{name:/اطلاعیه‌ها/}).click();
+            await expect(header.getByText('اطلاعیه نمونه',{exact:true})).toBeVisible();
+            expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+            await testInfo.attach('topbar-notifications-'+width,{body:await page.screenshot(),contentType:'image/png'});
+            await bell.press('Escape');
+            await expect(header.locator('.ui-notification-menu')).toBeHidden();
+        } finally {await context.close();}
+    });
+}
