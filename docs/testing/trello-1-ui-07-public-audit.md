@@ -35,3 +35,6 @@ Added opt-in public-glass composition (no consumer page switched yet), compact s
 
 ## 07.3 public directory
 Opted /teams into public-glass, reused entity cards and compact follow controls with explicit discovery opt-in (dashboard defaults preserved), compacted search, added existing compare navigation, and used auto-fill tracks for sparse results. Existing GET/fragment contracts, visibility, follow permissions and name ordering unchanged. No new sorting or per-card comparison selection; comparison flow belongs to 07.5. CI and visual acceptance remain pending. Verify guest and signed-in states, native GET, empty/sparse/many results, mixed-direction names and both themes at 320–1440px.
+
+## 07.4 public profile
+Opted profile into public-glass; identity hero separated from introduction/statistics, performance and membership terms; membership remains the dominant action, follow/share compact. Added native section links and moved journal/members before honors/history. Kept header/snapshot fragment boundaries, refs, membership forms and authorization intact. No controller, route or schema changes. Full CI deferred to consolidated 07 PR. Visual review and guest/member/paid/invite/transfer/live refresh regression checks pending.
