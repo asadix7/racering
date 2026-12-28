@@ -71,6 +71,9 @@ final class TeamCompetitionOperationsController extends Controller
             $allocation = [];
             foreach ($data['allocation'] as $rank=>$choice) {
                 $shares = [];
+                if ($choice['mode'] === 'team' && collect($choice['shares'] ?? [])->contains(fn ($amount)=>(int) $amount > 0)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['allocation'=>'برای جایزه تیمی سهم شخصی وارد نکنید.']);
+                }
                 if ($choice['mode'] === 'players') {
                     foreach ($choice['shares'] ?? [] as $id=>$amount) {
                         if ((int) $amount > 0) {

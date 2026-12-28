@@ -29,8 +29,9 @@
             <input type="hidden" name="theme" value="{{ $theme }}">
             <input type="hidden" name="operation" value="withdraw">
             <x-modern.feedback.notice tone="warning">در صورت انصراف، {{ number_format($details['refund']) }} تومان به منبع اصلی پرداخت بازمی‌گردد. ثبت‌نام مجدد این تیم در همین مسابقه مجاز نیست.</x-modern.feedback.notice>
-            <x-modern.forms.checkbox name="consent" required label="شرایط انصراف و استرداد را تأیید می‌کنم." />
-            <x-modern.ui.button type="submit" variant="danger">انصراف از مسابقه</x-modern.ui.button>
+            <x-modern.feedback.confirm-submit id="enrollment-withdraw" title="انصراف از مسابقه" variant="danger" description="ثبت‌نام مجدد مجاز نیست.">
+                <p>مبلغ استرداد: {{ number_format($details['refund']) }} تومان به منبع اصلی پرداخت.</p>
+            </x-modern.feedback.confirm-submit>
         </form>
     @endif
 @endif
@@ -44,14 +45,16 @@
             <input type="hidden" name="theme" value="{{ $theme }}">
             <input type="hidden" name="intent" value="{{ $intent->id }}">
             <input type="hidden" name="operation" value="{{ $intent->status === 'quoted' ? 'pay' : 'complete' }}">
-            <x-modern.forms.checkbox name="consent" required label="مبلغ و ترکیب ثبت‌شده در درخواست پرداخت را تأیید می‌کنم." />
-            <x-modern.ui.button type="submit" :disabled="$intent->status === 'quoted' && $reason !== null">{{ $intent->status === 'quoted' ? 'انتقال به درگاه بانکی' : 'بررسی پرداخت و تکمیل ثبت‌نام' }}</x-modern.ui.button>
+            <x-modern.feedback.confirm-submit id="enrollment-bank" :title="$intent->status === 'quoted' ? 'انتقال به درگاه بانکی' : 'بررسی پرداخت و تکمیل ثبت‌نام'" :disabled="$intent->status === 'quoted' && $reason !== null">
+                <p>کسری موجودی: {{ number_format($intent->shortfall) }} تومان</p>
+                <p>پرداخت بانکی به معنی ثبت‌نام قطعی نیست.</p>
+            </x-modern.feedback.confirm-submit>
         </form>
         <p class="ui-muted">پرداخت بانکی فقط کیف پول شخصی را شارژ می‌کند. پس از تأیید بانک، ثبت‌نام باید تکمیل شود. اگر شرایط تغییر کند، مبلغ در کیف پول باقی می‌ماند.</p>
     </x-modern.ui.card>
 @endif
 @if ((!$registration && !$reason) || ($edit && $revision))
-    <form method="post" action="{{ $action }}" @if($registration) data-async-form @else data-async-native @endif>
+    <form method="post" action="{{ $action }}" data-async-form data-roster-selection data-starter-limit="{{ (int) $competition->team_starter_count }}" data-reserve-limit="{{ (int) $competition->team_reserve_count }}">
         @csrf
         <input type="hidden" name="team" value="{{ $team->public_id }}">
         <input type="hidden" name="theme" value="{{ $theme }}">
@@ -62,20 +65,23 @@
         @if ($details['members']->count() < (int) $competition->team_starter_count)
             <x-modern.feedback.notice tone="warning">تعداد اعضای واجد شرایط برای ترکیب اصلی کافی نیست.</x-modern.feedback.notice>
         @else
+            <p class="ui-muted" role="status" aria-live="polite" data-roster-count></p>
+            <div class="ui-roster-grid">
             <fieldset>
                 <legend>بازیکنان اصلی</legend>
                 @foreach ($details['members'] as $member)
-                    <x-modern.forms.checkbox name="starters[]" :value="$member->id" :checked="in_array((int) $member->id,(array) old('starters',$details['starters']))" :label="$member->username" />
+                    <x-modern.forms.checkbox name="starters[]" :value="$member->id" :checked="in_array((int) $member->id,array_map('intval',(array) old('starters',$details['starters'])),true)" :label="$member->username" />
                 @endforeach
             </fieldset>
             @if ((int) $competition->team_reserve_count > 0)
                 <fieldset>
                     <legend>بازیکنان ذخیره</legend>
                     @foreach ($details['members'] as $member)
-                        <x-modern.forms.checkbox name="reserves[]" :value="$member->id" :checked="in_array((int) $member->id,(array) old('reserves',$details['reserves']))" :label="$member->username" />
+                        <x-modern.forms.checkbox name="reserves[]" :value="$member->id" :checked="in_array((int) $member->id,array_map('intval',(array) old('reserves',$details['reserves'])),true)" :label="$member->username" />
                     @endforeach
                 </fieldset>
             @endif
+            </div>
             @unless ($registration)
                 <input type="hidden" name="amount" value="{{ $amount }}">
                 <input type="hidden" name="percentage" value="{{ $competition->team_refund_percentage }}">
@@ -93,8 +99,13 @@
                     </x-modern.forms.select>
                 @endif
             @endunless
-            <x-modern.forms.checkbox name="consent" required label="ترکیب و شرایط این عملیات را تأیید می‌کنم." />
-            <x-modern.ui.button type="submit">{{ $registration ? 'ذخیره ترکیب' : 'تأیید و ادامه ثبت‌نام' }}</x-modern.ui.button>
+            <x-modern.feedback.confirm-submit id="enrollment-roster" :title="$registration ? 'ذخیره ترکیب' : 'تأیید و ادامه ثبت‌نام'">
+                <p data-confirm-roster-summary></p>
+                @unless($registration)
+                    <p>هزینه ثبت‌نام: {{ number_format($amount) }} تومان · استرداد: {{ $competition->team_refund_percentage }}٪</p>
+                    <p data-confirm-source></p>
+                @endunless
+            </x-modern.feedback.confirm-submit>
         @endif
     </form>
 @endif

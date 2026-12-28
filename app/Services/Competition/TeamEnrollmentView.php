@@ -83,7 +83,8 @@ final class TeamEnrollmentView
             'teamBalance'=>$canSpend ? (int) DB::table('team_wallets')->where('team_id',$team->id)->value('available') : null,
             'payment'=>$payment,'revision'=>$revision,'starters'=>$revision ? json_decode($revision->starters,true,512,JSON_THROW_ON_ERROR) : [],
             'reserves'=>$revision ? json_decode($revision->reserves,true,512,JSON_THROW_ON_ERROR) : [],
-            'intent'=>$intent,'canEdit'=>$open && $participant && (int) $participant->getRawOriginal('status') === 1,
+            'intent'=>$intent,'canEdit'=>$open && $participant && (int) $participant->getRawOriginal('status') === 1
+                && ((int) $competition->entry_price === 0 ? !$payment : $payment && $payment->status === 'held'),
             'refund'=>$payment ? intdiv((int) $payment->amount * (int) $payment->refund_percentage,100) : 0];
     }
 }

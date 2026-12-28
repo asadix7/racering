@@ -2,7 +2,7 @@
     $status = (int) $competition->status;
     $action = route('dashboard.teams.competitions.operations.update',$competition->id);
     $options = [
-        'draw'=>['قرعه‌کشی اولیه',$status === 1 && $competition->registration_deadline && now()->gte($competition->registration_deadline) && $competition->start_at && now()->lt($competition->start_at) && $matches->isEmpty()],
+        'draw'=>['قرعه‌کشی اولیه',$status === 1 && $competition->registration_deadline && now()->gte($competition->registration_deadline) && $competition->start_at && now()->lt($competition->start_at) && !$hasMatches],
         'advance'=>['پیشبرد مرحله یا پایان ورزشی',in_array($status,[2,3],true)],
         'cancel'=>['لغو مسابقه و استرداد',$status === 1 && $competition->start_at && now()->lt($competition->start_at)],
         'fund'=>['تأمین جایزه از کیف پول برگزارکننده',in_array($status,[1,6],true) && !$fund && count($competition->normalizedPrizes()) > 0],
@@ -28,8 +28,7 @@
                 <x-modern.forms.textarea name="reason" label="دلیل عملیات" required maxlength="2000" />
             @endif
             @if($operation === 'fund')<p>مبلغ جایزه: {{ number_format(array_sum(array_column($competition->normalizedPrizes(),'amount'))) }} تومان</p>@endif
-            <x-modern.forms.checkbox name="consent" required label="این عملیات و آثار آن را تأیید می‌کنم." />
-            <x-modern.ui.button type="submit" :variant="in_array($operation,['cancel','return','revenue','fund'],true) ? 'danger' : 'primary'">{{ $label }}</x-modern.ui.button>
+            <x-modern.feedback.confirm-submit :id="'competition-'.$operation" :title="$label" :variant="in_array($operation,['cancel','return','revenue','fund'],true) ? 'danger' : 'primary'" />
         </form>
     @endif
 @endforeach
@@ -53,7 +52,9 @@
                 <p class="ui-muted">برای تخصیص شخصی، مجموع سهم‌ها باید دقیقاً برابر جایزه باشد.</p>
             </fieldset>
         @endforeach
-        <x-modern.forms.checkbox name="consent" required label="تخصیص نهایی و پرداخت جوایز را تأیید می‌کنم." />
-        <x-modern.ui.button type="submit" variant="danger">پرداخت جوایز</x-modern.ui.button>
+        <x-modern.feedback.confirm-submit id="competition-award" title="پرداخت جوایز" variant="danger">
+            <p>مجموع جوایز: {{ number_format(array_sum(array_column($awards,'amount'))) }} تومان</p>
+            <p data-confirm-awards></p>
+        </x-modern.feedback.confirm-submit>
     </form>
 @endif
