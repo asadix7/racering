@@ -12,7 +12,7 @@
         <div class="ui-public-header-actions">
             @auth
                 @if (config('teams.dashboard_enabled'))
-                    @can('accessDashboard', \App\Models\Team::class)
+                    @can('create', \App\Models\Team::class)
                         <x-modern.ui.button class="ui-topbar-cta" size="sm" :href="route('dashboard.teams.create')"><x-modern.ui.icon name="plus" /> ایجاد تیم</x-modern.ui.button>
                     @endcan
                 @endif
