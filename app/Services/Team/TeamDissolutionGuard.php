@@ -36,21 +36,21 @@ class TeamDissolutionGuard
         }
 
         if (DB::table('team_roster_locks')->where('team_id', $team->id)->whereNull('released_at')->lockForUpdate()->first(['id'])) {
-            $this->fail('An official roster remains active.');
+            $this->fail('ترکیب رسمی فعال مانع انحلال تیم است.');
         }
         $wallet = DB::table('team_wallets')->where('team_id', $team->id)->lockForUpdate()->first();
         if ($wallet && ((int) $wallet->available !== 0 || (int) $wallet->reserved !== 0)) {
-            $this->fail('Team wallet balance must be settled.');
+            $this->fail('ابتدا موجودی کیف پول تیم را تعیین تکلیف کنید.');
         }
         if (DB::table('team_wallet_reservations')->where('team_id', $team->id)->where('status', 'reserved')->lockForUpdate()->first(['id'])) {
-            $this->fail('A financial reservation remains active.');
+            $this->fail('رزرو مالی فعال مانع انحلال تیم است.');
         }
         // Refuse to discard an active paid entitlement even with zero wallet balance.
         if (DB::table('team_membership_periods as p')
             ->join('team_memberships as m', 'm.id', '=', 'p.membership_id')
             ->where('p.team_id', $team->id)->where('m.team_id', $team->id)
             ->where('p.ends_at', '>', now())->lockForUpdate()->first(['p.id'])) {
-            $this->fail('A paid membership period remains active.');
+            $this->fail('دوره عضویت پولی فعال مانع انحلال تیم است.');
         }
 
         $participants = DB::table('participants')->where('participant_type', $team->getMorphClass())
@@ -58,14 +58,14 @@ class TeamDissolutionGuard
         foreach ($participants as $participant) {
             $competition = DB::table('competitions')->where('id', $participant->competition_id)->lockForUpdate()->first();
             if (!$competition || !$competition->is_team || (int) $competition->game_id !== (int) $team->game_id) {
-                $this->fail('Competition history is inconsistent.');
+                $this->fail('سوابق مسابقات تیم نیازمند بررسی است.');
             }
             $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
             $settled = false;
             if ($payment && in_array($payment->status, ['settled', 'revenue_settled'], true)) {
                 $settlement = DB::table('team_competition_settlements')->where('competition_id', $competition->id)->lockForUpdate()->first();
                 if (!$settlement || !$settlement->completed_at || !in_array($settlement->policy, ['return_to_origin', 'organizer_revenue'], true)) {
-                    $this->fail('Competition settlement is incomplete.');
+                    $this->fail('تسویه مسابقه کامل نشده است.');
                 }
                 app(\App\Services\Competition\TeamCompetitionPayment::class)->assertSettled(
                     \App\Models\Competition\Competition::findOrFail($competition->id), \App\Models\Participant::findOrFail($participant->id));
@@ -77,14 +77,14 @@ class TeamDissolutionGuard
             }
             if ($payment && !$settled && ($payment->status !== 'canceled'
                 || (int) $payment->refunded_amount + (int) $payment->cancellation_refunded_amount !== (int) $payment->amount)) {
-                $this->fail('Competition funds are not settled.');
+                $this->fail('وجوه مسابقه هنوز تعیین تکلیف نشده‌اند.');
             }
             $awardFund = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
             $awardCleared = false;
             if ($awardFund && $awardFund->status === 'distributed') {
                 $distribution = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
                 if (!$distribution || (int) $distribution->amount !== (int) $awardFund->amount) {
-                    $this->fail('Award history is inconsistent.');
+                    $this->fail('سوابق جوایز نیازمند بررسی است.');
                 }
                 app(\App\Services\Competition\TeamCompetitionAwardFunding::class)->assertFunded(
                     \App\Models\Competition\Competition::findOrFail($competition->id), 'distributed');
@@ -92,10 +92,10 @@ class TeamDissolutionGuard
             }
             if ((int) $participant->status === ParticipantStatus::CANCELED) {
                 if ($awardFund && !in_array($awardFund->status, ['distributed', 'refunded'], true)) {
-                    $this->fail('Award obligations remain open.');
+                    $this->fail('تعهدات جوایز هنوز تعیین تکلیف نشده‌اند.');
                 }
                 if ((string) $competition->entry_price !== '0' && !$payment) {
-                    $this->fail('Paid competition history is missing.');
+                    $this->fail('سابقه پرداخت مسابقه یافت نشد.');
                 }
                 continue;
             }
@@ -104,7 +104,7 @@ class TeamDissolutionGuard
             if ((int) $competition->status !== CompetitionStatus::FINISHED || !$competition->end_at
                 || ((string) $competition->entry_price !== '0' && !$settled)
                 || (\App\Models\Competition\Competition::findOrFail($competition->id)->totalPrizesAmount() > 0 && !$awardCleared)) {
-                $this->fail('Competition obligations are not settled.');
+                $this->fail('تعهدات مسابقه هنوز تعیین تکلیف نشده‌اند.');
             }
         }
     }
