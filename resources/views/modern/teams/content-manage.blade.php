@@ -1,5 +1,5 @@
 <x-modern.team-panel.layout title="مدیریت محتوای تیم">
-    <x-modern.layouts.page size="wide">
+    <x-modern.layouts.page size="wide" class="ui-team-polish-page ui-team-operations">
         @php
             $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
         @endphp
@@ -16,7 +16,7 @@
             if ($canGrant) $tabs[] = ['label'=>'مجوز اعضا','href'=>'#publish-permissions','icon'=>'shield'];
         @endphp
         <x-modern.navigation.tabs :items="$tabs" variant="pill" label="بخش‌های مدیریت محتوا" class="tw:mb-4" />
-        <div class="tw:grid tw:gap-4 {{ $canPublish || $canGrant ? 'tw:lg:grid-cols-2' : '' }}">
+        <div class="ui-team-operational-grid {{ $canPublish || $canGrant ? '' : 'ui-team-operational-grid--single' }}">
         @if ($canPublish || $canGrant)
         <div class="tw:grid tw:gap-4 tw:content-start">
         @endif
@@ -56,8 +56,8 @@
         <x-modern.ui.card id="published-posts" data-glass="dense">
             <x-modern.ui.section-heading title="محتوای منتشرشده"><x-modern.ui.badge data-async-key="post-count">{{ $posts->total() }}</x-modern.ui.badge></x-modern.ui.section-heading>
             @forelse ($posts as $post)
-                <x-modern.ui.card class="tw:my-3">
-                    <p dir="auto" class="tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
+                <x-modern.ui.card class="tw:my-3 ui-team-operation-card"
+                    <p dir="auto" class="ui-team-post-body tw:whitespace-pre-wrap tw:break-words">{{ $post->body }}</p>
                     <x-modern.ui.date-time :value="$post->created_at" />
                     @if ($canManage)
                         <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-post-'.$post->id" :aria-controls="'remove-post-'.$post->id" aria-haspopup="dialog">حذف محتوا</x-modern.ui.button>
