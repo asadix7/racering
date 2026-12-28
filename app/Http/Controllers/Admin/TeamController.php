@@ -83,18 +83,30 @@ class TeamController extends Controller
             ->paginate(20, ['o.username as former_owner', 'n.username as recipient', 't.status', 't.created_at', 't.updated_at'], 'ownership_page')->withQueryString();
 
         $limits = app(TeamSettings::class)->forGame($team->game()->firstOrFail());
-        return $this->page($request,'modern.teams.admin.show',compact('team','members','history','membership','captains','ownership','limits'));
+        $wallet = DB::table('team_wallets')->where('team_id',$team->id)->first(['available','reserved']);
+        $clearance = [
+            'available'=>(int) ($wallet->available ?? 0),
+            'reserved'=>(int) ($wallet->reserved ?? 0),
+            'reservations'=>DB::table('team_wallet_reservations')->where('team_id',$team->id)->where('status','reserved')->count(),
+            'rosters'=>DB::table('team_roster_locks')->where('team_id',$team->id)->whereNull('released_at')->count(),
+            'periods'=>DB::table('team_membership_periods as p')->join('team_memberships as m','m.id','=','p.membership_id')
+                ->where('p.team_id',$team->id)->where('m.team_id',$team->id)->where('p.ends_at','>',now())->count(),
+        ];
+        return $this->page($request,'modern.teams.admin.show',compact('team','members','history','membership','captains','ownership','limits','clearance'));
     }
 
     public function lifecycle(Request $request, string $publicId, TeamLifecycle $service): RedirectResponse|JsonResponse
     {
         $actor = $this->actor($request);
-        $data = $request->validate(['action' => ['required', 'in:suspend,restore'], 'reason' => ['required', 'string', 'max:2000'], 'acknowledge' => ['accepted']]);
+        $data = $request->validate(['action' => ['required', 'in:suspend,restore,dissolve'], 'reason' => ['required', 'string', 'max:2000'], 'acknowledge' => ['accepted']]);
         $team = Team::query()->where('public_id', $publicId)->firstOrFail();
         if ($data['action'] === 'suspend') {
             $service->suspend($actor, $team, $data['reason']);
-        } else {
+        } elseif ($data['action'] === 'restore') {
             $service->restore($actor, $team, $data['reason']);
+        } else {
+            $request->validate(['confirm_team'=>['required','string','in:'.$team->public_id]]);
+            $service->dissolve($actor,$team,$data['reason']);
         }
 
         return AsyncFormResponse::success($request,redirect()->route('admin.teams.show',$team->public_id)->with('team_notice','وضعیت تیم ثبت شد.'));

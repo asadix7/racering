@@ -1,7 +1,7 @@
 @props(['title','breadcrumbs'=>[]])
 @php
     $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
-    $paths = [route('admin.teams.index'),route('admin.teams.settings'),route('admin.teams.finance'),route('admin.teams.show',['publicId'=>'__segment__'])];
+    $paths = [route('admin.teams.index'),route('admin.teams.settings'),route('admin.teams.finance'),route('admin.teams.competitions'),route('admin.teams.competitions.show',['competitionId'=>'__segment__']),route('admin.teams.show',['publicId'=>'__segment__'])];
 @endphp
 @if(request()->header('X-Async-Fragment') === '1')
     <x-modern.layouts.async-fragment :title="$title" :theme="$theme"><x-modern.admin.breadcrumbs :title="$title" :items="$breadcrumbs" />{{ $slot }}</x-modern.layouts.async-fragment>

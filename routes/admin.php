@@ -365,6 +365,9 @@ Route::get('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class
 Route::post('/teams/settings', [\App\Http\Controllers\Admin\TeamController::class, 'saveSettings'])->name('admin.teams.settings.save');
 Route::get('/teams/finance', [\App\Http\Controllers\Admin\TeamFinanceController::class, 'index'])->name('admin.teams.finance');
 Route::post('/teams/finance/withdrawals/{requestId}', [\App\Http\Controllers\Admin\TeamFinanceController::class, 'resolve'])->whereNumber('requestId')->middleware('throttle:30,1')->name('admin.teams.finance.resolve');
+Route::get('/teams/competitions', [\App\Http\Controllers\Admin\TeamCompetitionFinanceController::class, 'index'])->name('admin.teams.competitions');
+Route::get('/teams/competitions/{competitionId}', [\App\Http\Controllers\Admin\TeamCompetitionFinanceController::class, 'show'])->whereNumber('competitionId')->name('admin.teams.competitions.show');
+Route::post('/teams/competitions/{competitionId}/settle', [\App\Http\Controllers\Admin\TeamCompetitionFinanceController::class, 'settle'])->whereNumber('competitionId')->middleware('throttle:30,1')->name('admin.teams.competitions.settle');
 Route::get('/teams/{publicId}', [\App\Http\Controllers\Admin\TeamController::class, 'show'])->name('admin.teams.show');
 Route::post('/teams/{publicId}/lifecycle', [\App\Http\Controllers\Admin\TeamController::class, 'lifecycle'])->name('admin.teams.lifecycle');
 

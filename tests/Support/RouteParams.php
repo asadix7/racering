@@ -87,6 +87,8 @@ final class RouteParams
             '/dashboard/teams/finance/dissolve/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/match-operations/{kind}/{id}' => ['kind' => 'elimination', 'id' => Seeded::MATCH_ELIMINATION_UUID],
             '/admin/teams/finance/withdrawals/{requestId}' => ['requestId' => 1],
+            '/admin/teams/competitions/{competitionId}' => ['competitionId' => $open],
+            '/admin/teams/competitions/{competitionId}/settle' => ['competitionId' => $open],
             '/admin/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/admin/teams/{publicId}/lifecycle' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/teams/{publicId}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],

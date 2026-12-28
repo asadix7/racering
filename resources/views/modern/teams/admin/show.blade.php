@@ -43,7 +43,36 @@
                     </form>
                 </x-modern.feedback.confirm-panel>
             @endif
-            <p class="ui-muted">عملیات انحلال و تسویه نهایی در بخش نظارت مالی ارائه می‌شود.</p>
+            <x-modern.ui.section-heading title="تسویه نهایی و انحلال" />
+            <x-modern.ui.stat-grid :items="[
+                ['label'=>'موجودی آزاد (تومان)','value'=>number_format($clearance['available'])],
+                ['label'=>'موجودی رزرو (تومان)','value'=>number_format($clearance['reserved'])],
+                ['label'=>'رزرو فعال','value'=>$clearance['reservations']],
+                ['label'=>'تعهد ترکیب رسمی','value'=>$clearance['rosters']],
+                ['label'=>'عضویت پولی فعال','value'=>$clearance['periods']]
+            ]" />
+            <x-modern.feedback.alert tone="info">این اعداد بررسی اولیه‌اند. در زمان انحلال، تمام تعهدات مسابقات، جوایز و سوابق مالی دوباره زیر قفل تراکنش کنترل می‌شوند. انحلال وجهی را منتقل یا تعهدی را حذف نمی‌کند.</x-modern.feedback.alert>
+            <div class="tw:flex tw:flex-wrap tw:gap-2">
+                <x-modern.ui.button variant="secondary" :href="route('admin.teams.finance',['team'=>$team->public_id,'status'=>'all'])">تعهدات کیف پول</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('admin.teams.competitions',['team'=>$team->public_id])">تعهدات مسابقات</x-modern.ui.button>
+            </div>
+            @if(in_array($team->lifecycle_status,['active','suspended'],true))
+                @if(array_sum($clearance) > 0)
+                    <x-modern.feedback.alert tone="warning">ابتدا موجودی، رزروها و تعهدات فعال را تعیین تکلیف کنید.</x-modern.feedback.alert>
+                @else
+                    <x-modern.feedback.confirm-panel title="انحلال غیرقابل بازگشت" description="عضویت‌های جاری پایان می‌یابند؛ شناسه تیم و سوابق مالی و مدیریتی حفظ می‌شوند.">
+                        <form method="POST" action="{{ route('admin.teams.lifecycle',$team->public_id) }}" data-async-form class="tw:grid tw:gap-3">
+                            @csrf
+                            <input type="hidden" name="action" value="dissolve">
+                            <x-modern.forms.textarea name="reason" label="دلیل انحلال" required maxlength="2000" />
+                            <x-modern.forms.input name="confirm_team" label="شناسه عمومی تیم را وارد کنید" :hint="$team->public_id" required maxlength="26" dir="ltr" />
+                            <x-modern.feedback.confirm-submit id="admin-dissolve" consent-name="acknowledge" title="انحلال نهایی تیم" variant="danger">
+                                <p>انحلال {{ $team->name }} قابل بازگشت نیست.</p>
+                            </x-modern.feedback.confirm-submit>
+                        </form>
+                    </x-modern.feedback.confirm-panel>
+                @endif
+            @endif
         </x-modern.ui.card>
         <x-modern.ui.card id="members" class="tw:mb-4">
             <x-modern.ui.section-heading title="اعضا"><x-modern.ui.badge>{{ $members->total() }}</x-modern.ui.badge></x-modern.ui.section-heading>

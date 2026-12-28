@@ -157,7 +157,7 @@ final class TeamWalletWithdrawal
                 }
                 $ledgerId = (int) $this->ledger->capture($team, $admin, $amount, $reference, $reference.':capture')->id;
             } elseif ($action === 'rejected') {
-                $ledgerId = (int) $this->ledger->release($team, $admin, $amount, $reference, $reference.':release')->id;
+                $ledgerId = (int) $this->ledger->releaseRejectedWithdrawal($team,$admin,$requestId)->id;
             }
             $id = $this->record($team, $owner, $admin, $event, [
                 'request_id' => $requestId, 'reference' => $reference, 'amount' => $amount,
