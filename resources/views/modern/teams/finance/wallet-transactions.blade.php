@@ -3,6 +3,7 @@
     route('dashboard.teams.finance.wallet.transactions',$team->public_id),
     route('dashboard.teams.finance.wallet.withdrawals',$team->public_id),
 ]">
+    <div class="ui-team-operations ui-team-finance-polish">
         @php
             $walletUrl = route('dashboard.teams.finance.wallet.dashboard', ['publicId'=>$team->public_id,'theme'=>$theme]);
             $transactionsUrl = route('dashboard.teams.finance.wallet.transactions', $team->public_id);
@@ -24,7 +25,7 @@
             <x-modern.ui.section-heading title="جستجو و فیلتر تراکنش‌ها">
                 <x-modern.ui.badge>{{ number_format($entries->total()) }} نتیجه</x-modern.ui.badge>
             </x-modern.ui.section-heading>
-            <x-modern.forms.filter-bar :action="$transactionsUrl" :query="$q" id="wallet-transaction-search" label="شناسه عددی تراکنش" :reset-href="route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme])">
+            <x-modern.forms.filter-bar class="ui-team-filter" :action="$transactionsUrl" :query="$q" id="wallet-transaction-search" label="شناسه عددی تراکنش" :reset-href="route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme])">
                 <input type="hidden" name="theme" value="{{ $theme }}">
                 <x-modern.forms.select name="kind" label="نوع عملیات">
                     <option value="">همه عملیات</option>
@@ -67,4 +68,5 @@
                 @endforeach
             @endif
         </x-modern.ui.card>
+    </div>
 </x-modern.layouts.async-page>

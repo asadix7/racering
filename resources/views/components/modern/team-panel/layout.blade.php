@@ -35,7 +35,7 @@
         $navigation = app(\App\Services\Navigation\DashboardNavigation::class);
         $dashboardGroups = $viewer instanceof \App\Models\User ? $navigation->groups($viewer, $navigation->counts($viewer)) : [];
     @endphp
-    <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths" :active-path="$activePath" persist-theme :data-async-live-user="auth()->id()" class="ui-team-panel">
+    <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths" :active-path="$activePath" persist-theme :compact-loading="true" :data-async-live-user="auth()->id()" class="ui-team-panel">
         <x-slot:header>
         <a class="ui-team-panel-skip" href="#team-panel-content">رفتن به محتوای پنل</a>
         <header class="ui-team-panel-header">

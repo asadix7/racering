@@ -1,5 +1,5 @@
 <x-modern.team-panel.layout title="انتقال عضویت">
-    <x-modern.layouts.page size="wide">
+    <x-modern.layouts.page size="wide" class="ui-team-polish-page ui-team-operations">
         @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
         <x-modern.navigation.breadcrumb :items="[['label'=>'عضویت و دعوت‌ها','href'=>route('dashboard.teams.membership.index',['theme'=>$theme])],['label'=>'انتقال عضویت']]" />
         <x-modern.layouts.page-header title="انتقال عضویت تیم" description="انتقال امن با تأیید پیامکی">
@@ -15,7 +15,7 @@
                 <x-modern.navigation.steps :items="['بررسی انتقال','تأیید پیامکی','تکمیل انتقال']" :current="$pending ? 2 : 1" />
             </x-modern.ui.card>
         @endif
-        <div class="tw:grid tw:gap-4 {{ $pending && $target && $source ? 'tw:lg:grid-cols-2' : '' }}">
+        <div class="ui-team-operational-grid {{ $pending && $target && $source ? '' : 'ui-team-operational-grid--single' }}">
         @if ($target && $source)
             <x-modern.ui.card data-glass="dense">
                 <x-modern.ui.section-heading title="۱. بررسی انتقال" />

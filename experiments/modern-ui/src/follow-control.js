@@ -53,6 +53,7 @@ export function registerFollowControl(Alpine, { client = null } = {}) {
                     item.error = '';
                     item.notice = '';
                 }
+                let changed = false;
                 try {
                     const result = preview
                         ? {following:desired,count:Math.max(0,this.count+(desired?1:-1))}
@@ -65,7 +66,7 @@ export function registerFollowControl(Alpine, { client = null } = {}) {
                         item.applyState(current.state);
                         item.notice = desired ? 'تیم به دنبال‌شده‌ها اضافه شد.' : 'دنبال کردن لغو شد.';
                     }
-                    if (!preview) document.dispatchEvent(new CustomEvent('atorit:follow:changed',{detail:{endpoint,...current.state}}));
+                    changed = !preview;
                 } catch (error) {
                     for (const item of current.controls) {
                         item.error = error instanceof HttpError ? error.message : HTTP_MESSAGES.unexpected;
@@ -75,6 +76,8 @@ export function registerFollowControl(Alpine, { client = null } = {}) {
                     current.pending = false;
                     for (const item of current.controls) item.pending = false;
                     if (!current.controls.size) groups.delete(current.key);
+                    // Notify after pending state is cleared, including Alpine DOM bindings.
+                    if (changed) Alpine.nextTick(() => document.dispatchEvent(new CustomEvent('atorit:follow:changed',{detail:{endpoint,...current.state}})));
                 }
             },
             destroy() {

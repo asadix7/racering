@@ -100,7 +100,10 @@ class TeamDashboardTest extends TestCase
         foreach ([[],['X-Async-Fragment'=>'1']] as $headers) {
             $response = $this->get($url,$headers)->assertOk()
                 ->assertSee($team->name)->assertDontSee($hidden->name)->assertDontSee($other->name)
-                ->assertSee('data-follow-initial="1"',false)->assertSee('data-followed-teams',false);
+                ->assertSee('data-follow-initial="1"',false)->assertSee('data-followed-teams',false)
+                ->assertSee('ui-discovery-card--arena', false)
+                ->assertSee('ui-discovery-card-footer', false)
+                ->assertSee('data-follow-presentation="heart"', false);
             $this->assertStringContainsString('no-store',(string) $response->headers->get('Cache-Control'));
         }
         $this->get($url.'?q=not-found')->assertOk()->assertDontSee($team->name)->assertSee('تیمی مطابق فیلترها یافت نشد.');
@@ -264,6 +267,10 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))
             ->assertOk()->assertSee('نقش شما: عضو')->assertSee($user->username);
         $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
+            ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="compact"', false)
+            ->assertDontSee('data-hero-variant="cover"', false);
+        $owned->forceFill(['cover_path' => 'teams/covers/test.jpg'])->saveQuietly();
+        $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
             ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="cover"', false);
         $this->get(route('dashboard.teams.index', ['team' => $foreign->public_id]))->assertNotFound();
         $this->assertFalse(Gate::forUser($user)->allows('update', $joined));
@@ -405,11 +412,14 @@ class TeamDashboardTest extends TestCase
         config(['teams.dashboard_enabled'=>true, 'teams.public_enabled'=>true]);
         $this->get(route('dashboard.teams.index'))->assertOk()
             ->assertSee('data-async-dashboard-nav', false)
+            ->assertSee('data-async-compact-loading', false)
+            ->assertSee('data-loading-mode="inline"', false)
             ->assertSee('data-dashboard-route="dashboard.teams.index"', false)
             ->assertSee('data-dashboard-route="dashboard.teams.membership.index"', false)
             ->assertSee('data-dashboard-route="teams.public.index"', false);
         $this->get(route('dashboard.teams.index'), ['X-Async-Fragment'=>'1'])->assertOk()
-            ->assertDontSee('data-async-dashboard-nav', false);
+            ->assertDontSee('data-async-dashboard-nav', false)
+            ->assertDontSee('data-async-compact-loading', false);
         config(['teams.dashboard_enabled'=>false, 'teams.public_enabled'=>false]);
         $groups = app(\App\Services\Navigation\DashboardNavigation::class)->groups($viewer);
         $routes = collect($groups)->pluck('items')->flatten(1)->pluck('route')->all();
