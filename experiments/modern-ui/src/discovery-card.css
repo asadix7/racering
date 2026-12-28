@@ -69,3 +69,13 @@
 @media (prefers-reduced-transparency:reduce),(forced-colors:active) {
     .modern-shell .ui-discovery-card--arena { background:var(--ui-surface); backdrop-filter:none; }
 }
+
+/* Match the existing team-card specificity without modifying other variants. */
+.modern-shell .ui-public-team-card.ui-discovery-card--arena .ui-kit-cover[data-cover-ratio="wide"] { aspect-ratio:16/9; min-height:0; }
+.modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena .ui-kit-entity-body { padding:.75rem .8rem 0; gap:.55rem; }
+.modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena .ui-public-team-avatar,
+.modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena .ui-avatar { width:38px; height:38px; border:0; }
+.modern-shell .ui-public-team-card.ui-discovery-card--arena .ui-kit-actions { margin-inline:-.8rem; }
+.modern-shell .ui-public-team-card.ui-discovery-card--arena .ui-follow-control { margin:0; }
+.modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena [data-follow-presentation="heart"] .ui-follow-actions { flex-wrap:nowrap; }
+.modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena [data-follow-presentation="heart"] .ui-follow-actions .ui-button { flex:none; }
