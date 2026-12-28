@@ -267,6 +267,10 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))
             ->assertOk()->assertSee('نقش شما: عضو')->assertSee($user->username);
         $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
+            ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="compact"', false)
+            ->assertDontSee('data-hero-variant="cover"', false);
+        $owned->forceFill(['cover_path' => 'teams/covers/test.jpg'])->saveQuietly();
+        $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
             ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="cover"', false);
         $this->get(route('dashboard.teams.index', ['team' => $foreign->public_id]))->assertNotFound();
         $this->assertFalse(Gate::forUser($user)->allows('update', $joined));
