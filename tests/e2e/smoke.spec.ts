@@ -163,3 +163,18 @@ test('@page-contract @PUB-09 public teams navigation and delayed loading', async
         await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
     } finally {await context.close();}
 });
+
+test('@page-contract @PUB-09 shared public footer layout', async ({browser}) => {
+    const {context,page}=await as(browser,'guest');
+    try {
+        for (const width of [320,1440]) {
+            await page.setViewportSize({width,height:900});
+            await page.goto('/teams');
+            const footer=page.locator('.ui-public-footer');
+            await expect(footer.locator('.ui-public-footer-contact > div')).toHaveCount(3);
+            await expect(footer.locator('.ui-public-trust a')).toHaveCount(2);
+            expect(await footer.locator('.ui-public-trust a').first().evaluate(el=>Math.abs(el.clientWidth-el.clientHeight)<2)).toBe(true);
+            expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+        }
+    } finally {await context.close();}
+});
