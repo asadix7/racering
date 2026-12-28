@@ -25,9 +25,10 @@ final class TeamComparisonController extends Controller
                 $comparison = $read->compare($first,$second);
             }
         }
-        $fragment = $request->header('X-Async-Fragment') === '1';
+        $pageFragment = $request->header('X-Public-Page') === '1';
+        $fragment = !$pageFragment && $request->header('X-Async-Fragment') === '1';
         return response()->view($fragment ? 'modern.teams.compare.results' : 'modern.teams.compare.index',compact('first','second','comparison','error'))
-            ->header('Cache-Control','private, no-store')->header('Vary','X-Async-Fragment')->header('X-Async-Fragment',$fragment ? '1' : '0');
+            ->header('Cache-Control','private, no-store')->header('Vary','X-Async-Fragment, X-Public-Page')->header('X-Public-Page',$pageFragment ? '1' : '0')->header('X-Async-Fragment',$fragment ? '1' : '0');
     }
 
     public function search(Request $request): JsonResponse
