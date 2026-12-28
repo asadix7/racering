@@ -48,6 +48,21 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_public_navigation_returns_nonempty_page_fragments(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Navigation Contract Team']);
+        foreach ([route('teams.public.index'), route('teams.public.rankings'), route('teams.public.compare'), route('teams.public.show', $team->username)] as $url) {
+            $this->get($url, ['X-Public-Page' => '1'])->assertOk()
+                ->assertHeader('X-Public-Page', '1')
+                ->assertSee('data-public-page', false)
+                ->assertSee('<h1', false)
+                ->assertDontSee('<!doctype html>', false)
+                ->assertDontSee('ui-public-topbar', false);
+        }
+    }
+
     public function test_directory_full_page_and_fragment_contracts_are_distinct(): void
     {
         config(['teams.public_enabled' => true]);
