@@ -73,7 +73,7 @@ final class TeamMatchService
             if ($actor->inactive || $actor->isFullyBlocked()
                 || $actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
                 || ($proposalId === null && (int) $competition->user_id !== (int) $actor->id
-                    && !$admin?->has(CompetitionAdminPermission::SET_RESULT->value))) {
+                    && !$admin?->hasPermission(CompetitionAdminPermission::SET_RESULT->value))) {
                 throw new AuthorizationException();
             }
             if (!$competition->is_team || !$competition->isVisible() || $competition->is_fake

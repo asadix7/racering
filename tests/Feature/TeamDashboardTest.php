@@ -54,6 +54,33 @@ class TeamDashboardTest extends TestCase
         parent::tearDown();
     }
 
+
+    public function test_team_competition_selection_is_read_only_and_permission_scoped(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled'=>true,'publish'=>1])->saveQuietly();
+        $team = Team::factory()->for($owner,'owner')->for($game)->create(['name'=>'Enrollment Alpha']);
+        $foreign = Team::factory()->for($other,'owner')->for($game)->create(['name'=>'Enrollment Foreign']);
+        $competition = \App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_OPEN);
+        $competition->forceFill(['is_team'=>1,'is_public'=>1,'is_fake'=>0,'publish'=>1,'game_id'=>$game->id,
+            'status'=>1,'start_at'=>now()->addDays(2),'registration_deadline'=>now()->addDay(),'end_at'=>null,
+            'team_starter_count'=>2,'team_reserve_count'=>1,'team_refund_percentage'=>100,'entry_price'=>0])->saveQuietly();
+        $url = route('dashboard.teams.competitions.registration',$competition->id);
+        $before = $competition->participants()->count();
+        $this->get($url)->assertRedirect();
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('Enrollment Alpha')->assertDontSee('Enrollment Foreign');
+        $response = $this->get($url.'?team='.$team->public_id)->assertOk()->assertSee('data-selected-enrollment-team',false);
+        $this->assertStringContainsString('no-store',(string) $response->headers->get('Cache-Control'));
+        $this->get($url.'?team='.$foreign->public_id)->assertNotFound();
+        $this->assertSame($before,$competition->participants()->count());
+        $competition->forceFill(['is_public'=>0])->saveQuietly();
+        $this->actingAs($other)->get($url)->assertNotFound();
+        $competition->forceFill(['is_public'=>1,'is_team'=>0])->saveQuietly();
+        $this->actingAs($owner)->get($url)->assertNotFound();
+    }
+
     public function test_followed_teams_are_private_filtered_and_reconciled_after_unfollow(): void
     {
         config(['teams.public_enabled'=>true]);

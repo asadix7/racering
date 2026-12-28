@@ -78,6 +78,8 @@ final class RouteParams
             '/dashboard/teams/finance/wallet/{publicId}/withdrawals' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
             '/dashboard/teams/finance/membership/{publicId}/{operation}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'operation' => 'join'],
             '/dashboard/teams/finance/withdrawal/{publicId}/{operation}' => ['publicId' => '01ARZ3NDEKTSV4RRFFQ69G5FAV', 'operation' => 'request'],
+            '/dashboard/teams/competitions/{competitionId}/operations' => ['competitionId' => $open],
+            '/dashboard/teams/competitions/{competitionId}/registration' => ['competitionId' => $open],
             '/dashboard/teams/finance/competition/{competitionId}/{operation}' => ['competitionId' => $open, 'operation' => 'register'],
             '/dashboard/teams/finance/gateway/quote/{competitionId}' => ['competitionId' => $open],
             '/dashboard/teams/finance/gateway/pay/{intentId}' => ['intentId' => '00000000-0000-4000-8000-000000000001'],

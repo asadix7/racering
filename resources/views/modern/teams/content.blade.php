@@ -12,6 +12,7 @@
 
     @if (config('teams.public_enabled'))
         <x-modern.ui.button variant="ghost" :href="route('teams.public.index')">جستجوی تیم‌ها</x-modern.ui.button>
+        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index',['theme'=>$theme])">مسابقات تیم‌های من</x-modern.ui.button>
     @endif
     </nav>
 </x-modern.ui.card>

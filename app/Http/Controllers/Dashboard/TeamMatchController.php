@@ -95,7 +95,7 @@ final class TeamMatchController extends Controller
                 app(TeamMatchProposals::class)->reject($actor, $match, (int) $data['proposal_id'], $data['reason']);
             }
         }
-        return redirect()->route('dashboard.teams.match-operations.show', compact('kind', 'id'))
-            ->with('team_notice', 'عملیات با موفقیت ثبت شد.');
+        return \App\Support\AsyncFormResponse::success($request, redirect()->route('dashboard.teams.match-operations.show', ['kind'=>$kind,'id'=>$id,'theme'=>$request->input('theme') === 'dark' ? 'dark' : 'light'])
+            ->with('team_notice', 'عملیات با موفقیت ثبت شد.'));
     }
 }

@@ -190,3 +190,24 @@ After-commit enqueue from published team post, completed team enrollment (all fu
 
 ### Package 03 integrated CI correction (PR #172, run 340)
 Use explicit attribute access for the follower aggregate; restore canonical write-route snapshot ordering without changing route values; add the notification category to the config shape and preserve existing numeric filter indexes; verify reduced-motion durations against the existing 0.01ms rule. No tests removed. Full CI rerun required.
+
+### UI-04.1 — legacy competition bridge and team selection
+Scope revised by product owner: no legacy redesign or modern bundle injection. Existing tournament listing and cards gain a team/individual filter and team capacity label using existing markup; existing team detail CTA links to authenticated team enrollment, individual modal/script omitted only for team competitions. Existing individual purchase authorization remains unchanged. New read-only team panel selection checks dashboard policy, visibility/private access, same game, active team, owner/captain permission, competition restrictions and deadline; existing registrations shown, no roster write or payment yet. Phase 04.2 will add roster and payment/withdrawal; 04.3 match operations/results/awards/settlement. No migration; no intermediate CI. Route snapshot expectations provisional until package integration.
+
+### UI-04.2 — team registration, roster, wallet/gateway and withdrawal
+Native authenticated enrollment form delegates to existing registration, roster, payment and gateway services; server validates selected team, exact consent and terms, and restricts intents to actor/team/competition. Gateway quote and pay are separate; bank return links to explicit completion, verified wallet credit remains authoritative. Existing legacy callback appearance preserved. Read model exposes selected team's eligible members, authorized funding balance, stored payment and revision only. Free withdrawal is idempotent and releases official locks without creating a payment; active capacity and draw/cycle exclude canceled participants while financial history stays intact. Existing paid refund rules preserved. Native payment handoff, async withdrawal/roster, no new schema. No intermediate CI. Full integration and browser verification pending.
+
+### UI-04.3 — team competition operations
+Team panel list/detail scoped to members, organizers/delegates and superadmin. Match cards for three formats, result links restricted to authorized side or organizer/delegate. Existing result forms use async response and schedule guard. Explicit organizer draw, progression, cancellation, award funding and allocation; superadmin settlement only under existing policy switches. Domain transactions remain authoritative. No legacy appearance changes or migrations. Match listing bounded to 100 per format; pagination refinement and integrated CI verification pending. Route snapshots provisional until CI. 
+
+### UI-04.4 — package polish
+Shared confirmation dialog wrapper and delegated form guard; exact roster counter and cross-selection exclusion, native bank handoff retained, ordinary registration/quote use existing Fetch/AsyncFormResponse. Match pagination per kind (15 per page), independent draw existence check, corrected payment-source consistency and award allocation guard. Existing async invalidation defers while dirty or dialog open. No legacy UI changes or schema changes. Added isolated roster-state test; full CI/browser and financial regression pending integration. 
+
+### Package 04 integration checkpoint
+All four stacked phases (PRs #173–176) are included in the integrated branch; original legacy competition presentation is retained. Full CI requested before merge. Implementation recorded, not acceptance: browser, financial, surface and regression results pending. Do not merge the stacked PRs individually if the integrated PR is merged.
+
+### Package 04 CI #344 correction
+Fix Blade inline PHP/block interaction in callback and match operations; explicit Eloquent relation return types for Larastan; restore ordered array route snapshot and insert five actual new routes; wait for animated tab panel visibility before assertion. No test removed or failure baselined. Full rerun required.
+
+### Package 04 CI #345 correction
+Keep pre-start result guard and test both closed and active match UI, use explicit typed Participant relations and distinct CompetitionAdmin::hasPermission method to avoid Larastan relation-builder ambiguity, preserve legacy has wrapper. Add exact numeric route constraints from CI diff. Wait for animated popover and wizard visibility without relaxing assertions. Full rerun pending.

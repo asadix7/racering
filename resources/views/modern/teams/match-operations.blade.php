@@ -1,6 +1,8 @@
 <x-modern.team-panel.layout title="عملیات بازی تیمی">
     <x-modern.layouts.page size="wide">
-        <x-modern.layouts.page-header :title="$competition->title" description="ثبت نتیجه و ترکیب حاضر در بازی — محیط آزمایشی" />
+        <x-modern.layouts.page-header :title="$competition->title" description="ثبت نتیجه و ترکیب حاضر در بازی">
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.operations',['competitionId'=>$competition->id,'theme'=>request()->query('theme')])">برنامه بازی‌ها</x-modern.ui.button>
+        </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
         <x-modern.feedback.form-notices :messages="$errors->all()" />
         <x-modern.ui.card data-glass="dense" class="tw:grid tw:gap-3">
@@ -17,18 +19,24 @@
                 @if($proposal->reason)<p>دلیل اعتراض: {{ $proposal->reason }}</p>@endif
             @endif
         </x-modern.ui.card>
-        @if(!$match->end_at && $canAnswer)
-            <form method="POST" action="{{ route('dashboard.teams.match-operations.update', compact('kind', 'id')) }}" class="ui-card tw:grid tw:gap-3">
+        @php
+            $open = !$match->end_at && $match->start_at && \Illuminate\Support\Carbon::parse($match->start_at)->lte(now()) && (int) $competition->status === \App\Enums\CompetitionStatus::IN_PROGRESS && (int) $match->getRawOriginal('status') !== \App\Enums\MatchStatus::CANCELED->value;
+        @endphp
+        @if(!$open && !$match->end_at)<x-modern.feedback.notice>ثبت نتیجه در زمان مجاز بازی فعال می‌شود.</x-modern.feedback.notice>@endif
+        @if($open && $canAnswer)
+            <form method="POST" action="{{ route('dashboard.teams.match-operations.update', compact('kind', 'id')) }}" class="ui-card tw:grid tw:gap-3" data-async-form>
                 @csrf
+                <input type="hidden" name="theme" value="{{ request()->query('theme') === 'dark' ? 'dark' : 'light' }}">
                 <input type="hidden" name="proposal_id" value="{{ $proposal->id }}">
                 <x-modern.ui.button type="submit" name="operation" value="accept" variant="primary">تایید نتیجه</x-modern.ui.button>
                 <x-modern.forms.textarea name="reason" label="دلیل اعتراض" maxlength="2000" :value="old('reason')" :error="$errors->first('reason')" />
                 <x-modern.ui.button type="submit" name="operation" value="reject" variant="secondary">اعتراض به نتیجه</x-modern.ui.button>
             </form>
         @endif
-        @if(!$match->end_at && ($manager || (!$proposal && $sides->count() === 1)))
-            <form method="POST" action="{{ route('dashboard.teams.match-operations.update', compact('kind', 'id')) }}" class="ui-card tw:grid tw:gap-4">
+        @if($open && ($manager || (!$proposal && $sides->count() === 1)))
+            <form method="POST" action="{{ route('dashboard.teams.match-operations.update', compact('kind', 'id')) }}" class="ui-card tw:grid tw:gap-4" data-async-form>
                 @csrf
+                <input type="hidden" name="theme" value="{{ request()->query('theme') === 'dark' ? 'dark' : 'light' }}">
                 @foreach([$match->host, $match->guest] as $index => $side)
                     @php $prefix = $index === 0 ? 'host' : 'guest'; @endphp
                     <fieldset class="tw:grid tw:gap-2">

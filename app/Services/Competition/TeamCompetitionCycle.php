@@ -32,7 +32,7 @@ final class TeamCompetitionCycle
             if ($actor->inactive || $actor->isFullyBlocked()
                 || $actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
                 || ((int) $actor->id !== (int) $competition->user_id
-                    && !$delegate?->has(CompetitionAdminPermission::START_END->value))) {
+                    && !$delegate?->hasPermission(CompetitionAdminPermission::START_END->value))) {
                 throw new AuthorizationException();
             }
             if ((int) $competition->game_id !== (int) $game->id || !$competition->is_team || !$competition->isVisible() || $competition->is_fake
@@ -47,7 +47,7 @@ final class TeamCompetitionCycle
             }
 
             app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
-            $participants = $competition->participants()->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $participants = $competition->participants()->where('status','!=',\App\Enums\ParticipantStatus::CANCELED)->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             if ($participants->count() < 2 || $participants->contains(fn ($p) => !$p->isTeam()
                 || !$p->team || (int) $p->team->game_id !== (int) $competition->game_id
                 || !in_array((int) $p->getRawOriginal('status'), [1, 2, 3], true))

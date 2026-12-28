@@ -204,6 +204,7 @@ try {
             await tabs.click();
             await tabs.press('ArrowLeft');
             assert.equal(await page.locator('#demo-segmented-tab-1').getAttribute('aria-selected'),'true');
+            await page.locator('#demo-segmented-panel-1').waitFor({state:'visible'});
             assert.equal(await page.locator('#demo-segmented-panel-1').isVisible(),true);
             await page.locator('#demo-segmented-panel-0').waitFor({state:'hidden'});
             assert.equal(await page.locator('#demo-segmented-panel-0').isVisible(),false);
@@ -220,6 +221,7 @@ try {
             assert.ok(await modalButton.evaluate(el => document.activeElement===el));
             const popover = page.getByRole('button',{name:'عملیات نمونه',exact:true});
             await popover.click();
+            await page.locator('#demo-actions').waitFor({state:'visible'});
             assert.equal(await page.locator('#demo-actions').isVisible(),true);
             await page.keyboard.press('Escape');
             await page.locator('#demo-actions').waitFor({state:'hidden'});
@@ -234,6 +236,7 @@ try {
             assert.equal(await page.locator('#demo-wizard-step-0').isVisible(),true);
             await page.locator('#demo-wizard-title').fill('آزمایش');
             await wizard.getByRole('button',{name:'مرحله بعد',exact:true}).click();
+            await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
             assert.equal(await page.locator('#demo-wizard-step-1').isVisible(),true);
             await page.locator('#demo-switch').check();
             assert.equal(await page.locator('#demo-switch').isChecked(),true);
