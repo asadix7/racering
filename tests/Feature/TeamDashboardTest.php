@@ -380,7 +380,9 @@ class TeamDashboardTest extends TestCase
             ->assertSee('Team spirit')->assertSee('Tehran, Iran')
             ->assertSee('teams/avatars/', false);
         $this->get(route('dashboard.teams.edit', $team->public_id))->assertOk()
-            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('data-hero-variant="cover"', false);
+            ->assertSee('شعار تیم')->assertSee('منطقه جغرافیایی تیم')->assertSee('تصویر تیم')->assertSee('ui-kit-upload')->assertSee('ui-team-editor-current', false)
+            ->assertSee('data-image-editor', false)->assertSee('teams/avatars/', false)
+            ->assertDontSee('data-hero-variant=', false);
 
         $oldPath = $team->avatar_path;
         $this->patch(route('dashboard.teams.update', $team->public_id), [
