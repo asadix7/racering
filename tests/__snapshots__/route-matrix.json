@@ -1625,6 +1625,28 @@
             "staff_none": "404 NotFoundHttpException q=9",
             "verified": "404 NotFoundHttpException q=9"
         },
+        "GET /dashboard/teams/competitions": {
+            "delegate": "404 NotFoundHttpException q=9",
+            "god": "404 NotFoundHttpException q=9",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcompetitions q=0",
+            "member": "404 NotFoundHttpException q=9",
+            "organizer": "404 NotFoundHttpException q=9",
+            "restricted": "302 -> /login q=1",
+            "staff": "404 NotFoundHttpException q=9",
+            "staff_none": "404 NotFoundHttpException q=9",
+            "verified": "404 NotFoundHttpException q=9"
+        },
+        "GET /dashboard/teams/competitions/{competitionId}/operations": {
+            "delegate": "404 NotFoundHttpException q=9",
+            "god": "404 NotFoundHttpException q=9",
+            "guest": "302 -> /login?redirect=http%3A%2F%2Flocalhost%2Fdashboard%2Fteams%2Fcompetitions%2F3%2Foperations q=0",
+            "member": "404 NotFoundHttpException q=9",
+            "organizer": "404 NotFoundHttpException q=9",
+            "restricted": "302 -> /login q=1",
+            "staff": "404 NotFoundHttpException q=9",
+            "staff_none": "404 NotFoundHttpException q=9",
+            "verified": "404 NotFoundHttpException q=9"
+        },
         "GET /dashboard/teams/competitions/{competitionId}/registration": {
             "delegate": "404 NotFoundHttpException q=9",
             "god": "404 NotFoundHttpException q=9",
