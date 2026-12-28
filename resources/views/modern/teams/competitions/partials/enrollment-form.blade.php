@@ -65,23 +65,7 @@
         @if ($details['members']->count() < (int) $competition->team_starter_count)
             <x-modern.feedback.notice tone="warning">تعداد اعضای واجد شرایط برای ترکیب اصلی کافی نیست.</x-modern.feedback.notice>
         @else
-            <p class="ui-muted" role="status" aria-live="polite" data-roster-count></p>
-            <div class="ui-roster-grid">
-            <fieldset>
-                <legend>بازیکنان اصلی</legend>
-                @foreach ($details['members'] as $member)
-                    <x-modern.forms.checkbox name="starters[]" :value="$member->id" :checked="in_array((int) $member->id,array_map('intval',(array) old('starters',$details['starters'])),true)" :label="$member->username" />
-                @endforeach
-            </fieldset>
-            @if ((int) $competition->team_reserve_count > 0)
-                <fieldset>
-                    <legend>بازیکنان ذخیره</legend>
-                    @foreach ($details['members'] as $member)
-                        <x-modern.forms.checkbox name="reserves[]" :value="$member->id" :checked="in_array((int) $member->id,array_map('intval',(array) old('reserves',$details['reserves'])),true)" :label="$member->username" />
-                    @endforeach
-                </fieldset>
-            @endif
-            </div>
+            @include('modern.teams.competitions.partials.roster-fields',['rosterMembers'=>$details['members'],'rosterStarters'=>$details['starters'],'rosterReserves'=>$details['reserves']])
             @unless ($registration)
                 <input type="hidden" name="amount" value="{{ $amount }}">
                 <input type="hidden" name="percentage" value="{{ $competition->team_refund_percentage }}">

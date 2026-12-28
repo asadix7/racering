@@ -8,6 +8,8 @@ use App\Enums\TeamCaptainPermission;
 use App\Enums\UserRestrictionType;
 use App\Models\Competition\Competition;
 use App\Models\Team;
+use App\Models\Participant;
+use Illuminate\Support\Carbon;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -43,10 +45,41 @@ final class TeamCompetitionOperationsView
             'draw'=>$allowed && ($owner || $delegate?->hasPermission(CompetitionAdminPermission::DRAW->value)),
             'advance'=>$allowed && ($owner || $delegate?->hasPermission(CompetitionAdminPermission::START_END->value)),
             'result'=>$allowed && ($owner || $delegate?->hasPermission(CompetitionAdminPermission::SET_RESULT->value)),
+            'roster_exception'=>$allowed && $owner,
             'cancel'=>$allowed && $owner,'fund'=>$allowed && $owner,'award'=>$allowed && $owner,
             'return'=>$allowed && $actor->isSuperAdmin() && config('teams.competition_full_return_settlement'),
             'revenue'=>$allowed && $actor->isSuperAdmin() && is_int(config('teams.competition_revenue_platform_bps'))
                 && config('teams.competition_revenue_platform_bps') >= 0 && config('teams.competition_revenue_platform_bps') <= 10000,
+        ];
+    }
+
+    public function exceptionParticipants(Competition $competition)
+    {
+        return $competition->participants()->where('participant_type',(new Team())->getMorphClass())
+            ->where('status',1)->whereHas('team',fn ($query)=>$query->where('lifecycle_status','active')
+                ->where('game_id',$competition->game_id));
+    }
+
+    public function exceptionOpen(Competition $competition): bool
+    {
+        return $competition->is_team && !$competition->is_fake && $competition->isVisible()
+            && !$competition->end_at && $competition->start_at && $competition->registration_deadline
+            && Carbon::parse($competition->registration_deadline)->lte(now())
+            && in_array((int) $competition->status,[CompetitionStatus::SIGNING_UP,CompetitionStatus::IN_PROGRESS,CompetitionStatus::BREAK_TIME],true)
+            && $competition->gameRelation()->where('teams_enabled',1)->where('publish',1)->exists();
+    }
+
+    public function exceptionDetails(Competition $competition, Participant $participant): array
+    {
+        $team = $participant->team;
+        abort_unless($team instanceof Team,404);
+        $revision = DB::table('team_competition_roster_revisions')->where('participant_id',$participant->id)->orderByDesc('revision')->first();
+        abort_unless($revision,404);
+        return [
+            'team'=>$team,'participant'=>$participant,'revision'=>$revision,
+            'members'=>app(TeamEnrollmentView::class)->eligibleMembers($team),
+            'starters'=>json_decode($revision->starters,true,512,JSON_THROW_ON_ERROR),
+            'reserves'=>json_decode($revision->reserves,true,512,JSON_THROW_ON_ERROR),
         ];
     }
 
