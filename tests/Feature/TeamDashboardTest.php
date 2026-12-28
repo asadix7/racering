@@ -100,7 +100,10 @@ class TeamDashboardTest extends TestCase
         foreach ([[],['X-Async-Fragment'=>'1']] as $headers) {
             $response = $this->get($url,$headers)->assertOk()
                 ->assertSee($team->name)->assertDontSee($hidden->name)->assertDontSee($other->name)
-                ->assertSee('data-follow-initial="1"',false)->assertSee('data-followed-teams',false);
+                ->assertSee('data-follow-initial="1"',false)->assertSee('data-followed-teams',false)
+                ->assertSee('ui-discovery-card--arena', false)
+                ->assertSee('ui-discovery-card-footer', false)
+                ->assertSee('data-follow-presentation="heart"', false);
             $this->assertStringContainsString('no-store',(string) $response->headers->get('Cache-Control'));
         }
         $this->get($url.'?q=not-found')->assertOk()->assertDontSee($team->name)->assertSee('تیمی مطابق فیلترها یافت نشد.');
