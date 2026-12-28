@@ -1,0 +1,124 @@
+/* Arena backdrop reuses the original tournament artwork, without legacy CSS. */
+.modern-shell .ui-public-shell[data-public-backdrop="arena"] {
+    position:relative; isolation:isolate;
+}
+.modern-shell .ui-public-backdrop {
+    position:absolute; inset-block-start:0; inset-inline:0; height:clamp(650px,90vw,1301px);
+    z-index:-1; pointer-events:none; overflow:hidden;
+}
+.modern-shell .ui-public-backdrop > div {
+    position:absolute; inset:0;
+}
+.modern-shell .ui-public-backdrop-photo {
+    background:url('/assets/img/bg/tournaments-hero-light.png') center top / min(100%,1439px) auto no-repeat;
+    mask-image:linear-gradient(to bottom,transparent,#000 12%,#000 65%,transparent);
+}
+.modern-shell[data-theme="dark"] .ui-public-backdrop-photo {
+    background:url('/assets/img/bg/tournaments-hero-trophy.png') center top / max(100%,900px) auto no-repeat;
+    opacity:.1; mask-image:none;
+}
+.modern-shell[data-theme="dark"] .ui-public-backdrop-glow {
+    background:url('/assets/img/bg/tournaments-glow-wide-dark.svg') center top / min(100%,1316px) auto no-repeat,
+        url('/assets/img/bg/tournaments-glow-tall-dark.svg') center 190px / min(65%,692px) auto no-repeat;
+}
+.modern-shell .ui-public-backdrop-fade {
+    background:linear-gradient(to bottom,transparent 30%,var(--ui-canvas) 100%);
+}
+.modern-shell.modern-public.modern-glass:has(.ui-public-shell[data-public-backdrop="arena"]) {
+    background:var(--ui-canvas);
+}
+.modern-shell .ui-discovery-header {
+    --discovery-field:rgba(255,255,255,.62);
+    --discovery-rim:rgba(83,88,98,.24);
+    --discovery-hover:rgba(255,255,255,.92);
+    --discovery-nav:rgba(24,29,39,.06);
+    display:grid; gap:1.75rem; min-width:0; margin-block:0 1.5rem;
+    padding-block-start:clamp(1rem,4vw,3.75rem);
+}
+.modern-shell[data-theme="dark"] .ui-discovery-header {
+    --discovery-field:rgba(255,255,255,.085);
+    --discovery-rim:rgba(255,255,255,.23);
+    --discovery-hover:rgba(255,255,255,.15);
+    --discovery-nav:rgba(255,255,255,.045);
+}
+.modern-shell .ui-discovery-heading {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1.25rem;
+}
+.modern-shell .ui-discovery-copy { min-width:0; flex:1 1 17rem; }
+.modern-shell .ui-discovery-copy h1 {
+    margin:0; font-size:clamp(2rem,4.2vw,4rem); line-height:1.35;
+    font-weight:800; letter-spacing:-.035em; color:var(--ui-text);
+}
+.modern-shell[data-theme="dark"] .ui-discovery-copy h1 {
+    background:linear-gradient(100deg,#aeb0b6,#fff 85%);
+    background-clip:text; -webkit-text-fill-color:transparent;
+}
+.modern-shell .ui-discovery-copy p {
+    margin:.5rem 0 0; color:var(--ui-muted); font-size:.875rem; line-height:1.8;
+}
+.modern-shell .ui-discovery-navigation {
+    display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; padding:.3rem;
+    background:var(--discovery-nav); border-radius:.8rem; max-width:100%;
+}
+.modern-shell .ui-discovery-navigation .ui-button {
+    font-size:.8rem; white-space:nowrap; border-radius:.55rem; min-height:36px;
+    background:transparent; border-color:transparent; color:var(--ui-text);
+}
+.modern-shell .ui-discovery-navigation .ui-button:hover { background:var(--discovery-hover); }
+.modern-shell .ui-discovery-navigation .ui-discovery-current {
+    background:#181d27; color:#fff; font-size:.8rem; padding:.45rem .8rem; border-radius:.55rem;
+}
+.modern-shell[data-theme="dark"] .ui-discovery-navigation .ui-discovery-current { background:#f7f7f7; color:#181d27; }
+.modern-shell.modern-public .ui-discovery-filters,
+.modern-shell .ui-discovery-header .ui-discovery-filters {
+    display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;
+    align-items:center; gap:.75rem; margin:0;
+}
+.modern-shell .ui-discovery-filters .ui-field { min-width:0; position:relative; margin:0; }
+.modern-shell .ui-discovery-filters .ui-field-label {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+    clip-path:inset(50%); white-space:nowrap;
+}
+.modern-shell .ui-discovery-filters .ui-control {
+    width:100%; min-width:0; height:44px; min-height:44px; padding-inline:1rem;
+    border:1px solid var(--discovery-rim); border-radius:.75rem;
+    background:var(--discovery-field); color:var(--ui-text); font-size:.875rem;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.modern-shell .ui-discovery-filters .ui-control:hover { background:var(--discovery-hover); }
+.modern-shell .ui-discovery-filters .ui-control:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+.modern-shell .ui-discovery-filters .ui-control option { background:var(--ui-surface); color:var(--ui-text); }
+.modern-shell .ui-discovery-search { position:relative; min-width:0; }
+.modern-shell .ui-discovery-search .ui-control { padding-inline-start:2.75rem; }
+.modern-shell .ui-discovery-search > .ui-kit-icon {
+    position:absolute; inset-inline-start:.85rem; inset-block-start:50%; transform:translateY(-50%);
+    color:var(--ui-muted); pointer-events:none; width:1.15rem; height:1.15rem;
+}
+.modern-shell .ui-discovery-filter-actions { display:flex; gap:.4rem; align-items:center; flex-wrap:wrap; }
+.modern-shell .ui-discovery-filter-actions .ui-button { min-height:44px; white-space:nowrap; }
+.modern-shell .ui-discovery-filter-actions .ui-button[data-variant="secondary"] {
+    background:var(--discovery-field); border-color:var(--discovery-rim);
+}
+.modern-shell .ui-discovery-result-count { font-size:.8125rem; color:var(--ui-muted); margin:0 0 1rem; }
+@supports (backdrop-filter:blur(1px)) {
+    .modern-shell .ui-discovery-filters .ui-control,
+    .modern-shell .ui-discovery-navigation { backdrop-filter:blur(12px) saturate(145%); }
+}
+@media(min-width:1000px) {
+    .modern-shell.modern-public .ui-public-shell[data-public-backdrop="arena"] > .ui-public-main { padding-block-start:1rem; }
+}
+@media(max-width:599px) {
+    .modern-shell .ui-discovery-header { gap:1rem; padding-block-start:.5rem; }
+    .modern-shell .ui-discovery-heading { gap:.8rem; }
+    .modern-shell .ui-discovery-copy { flex-basis:100%; }
+    .modern-shell .ui-discovery-copy h1 { font-size:2rem; }
+    .modern-shell.modern-public .ui-discovery-filters,
+    .modern-shell .ui-discovery-header .ui-discovery-filters { grid-template-columns:minmax(0,1fr); gap:.6rem; }
+    .modern-shell .ui-discovery-navigation { width:100%; }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell .ui-public-backdrop { display:none; }
+    .modern-shell .ui-discovery-header { --discovery-field:var(--ui-surface); --discovery-hover:var(--ui-surface); }
+    .modern-shell .ui-discovery-filters .ui-control,.modern-shell .ui-discovery-navigation { backdrop-filter:none; }
+    .modern-shell[data-theme="dark"] .ui-discovery-copy h1 { background:none; -webkit-text-fill-color:currentColor; }
+}
