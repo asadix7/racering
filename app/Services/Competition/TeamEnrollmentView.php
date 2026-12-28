@@ -53,11 +53,11 @@ final class TeamEnrollmentView
         return $competition->remainingCapacity() <= 0 ? 'ظرفیت مسابقه تکمیل شده است.' : null;
     }
 
-    /** Only selected authorized team; never expose other teams' players or wallet balances. */
-    public function details(User $actor, Competition $competition, Team $team, ?Participant $participant): array
+    /** Caller must authorize access to the selected team or organizer roster. */
+    public function eligibleMembers(Team $team): Collection
     {
         $game = $team->game()->firstOrFail();
-        $members = $team->members()->where('users.inactive',0)->orderBy('users.username')->get()
+        return $team->members()->where('users.inactive',0)->orderBy('users.username')->get()
             ->filter(function (User $member) use ($game,$team): bool {
                 if ($member->isFullyBlocked() || $member->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
                     || !app(TeamMembershipValidity::class)->permits($team,(int) $member->id)) {
@@ -70,6 +70,12 @@ final class TeamEnrollmentView
                     return false;
                 }
             })->values();
+    }
+
+    /** Only selected authorized team; never expose other teams' players or wallet balances. */
+    public function details(User $actor, Competition $competition, Team $team, ?Participant $participant): array
+    {
+        $members = $this->eligibleMembers($team);
         $canSpend = config('teams.competition_team_funding') && Gate::forUser($actor)->allows('hasCaptainCapability',[$team,TeamCaptainPermission::SpendCompetitionWallet]);
         $payment = $participant ? DB::table('team_competition_payments')->where('participant_id',$participant->id)->first() : null;
         $revision = $participant ? DB::table('team_competition_roster_revisions')->where('participant_id',$participant->id)->orderByDesc('revision')->first() : null;
