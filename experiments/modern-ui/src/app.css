@@ -22,6 +22,7 @@
 @import "./public-footer.css";
 @import "./loading-indicator.css";
 @import "./image-upload.css";
+@import "./team-editor.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
