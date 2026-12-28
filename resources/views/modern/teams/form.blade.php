@@ -45,11 +45,11 @@
                 @unless ($team)<p class="ui-muted">در صورت انتخاب عضو اول دیگر، تصاویر را پس از پذیرش پیشنهاد اضافه کنید.</p>@endunless
                 <div class="ui-editor-media">
                     <div class="ui-editor-media-field">
-                        <x-modern.forms.file-upload name="avatar" id="team-avatar" label="تصویر تیم (لوگو)" accept="image/jpeg,image/png,image/webp" hint="JPG، PNG یا WebP؛ حداکثر ۲ مگابایت." :error="$errors->first('avatar')" :preview="$team?->avatar_path ? $team->avatar() : null" ratio="1:1" />
+                        <x-modern.forms.file-upload name="avatar" id="team-avatar" label="تصویر تیم (لوگو)" accept="image/jpeg,image/png,image/webp" hint="JPG، PNG یا WebP؛ حداکثر ۲ مگابایت." :error="$errors->first('avatar')" :preview="$team?->avatar_path ? $team->avatar() : null" ratio="1:1" :enhanced="true" :max-bytes="2 * 1024 * 1024" />
                         @if ($team?->avatar_path)<x-modern.forms.checkbox name="remove_avatar" label="حذف تصویر فعلی" />@endif
                     </div>
                     <div class="ui-editor-media-field">
-                        <x-modern.forms.file-upload name="cover" id="team-cover" label="تصویر کاور تیم" accept="image/jpeg,image/png,image/webp" hint="حداکثر ۵ مگابایت؛ حداقل ۶۰۰×۲۰۰ پیکسل؛ نسبت پیشنهادی ۳:۱." :error="$errors->first('cover')" :preview="$team?->coverUrl()" ratio="3:1" />
+                        <x-modern.forms.file-upload name="cover" id="team-cover" label="تصویر کاور تیم" accept="image/jpeg,image/png,image/webp" hint="حداکثر ۵ مگابایت؛ حداقل ۶۰۰×۲۰۰ پیکسل؛ نسبت پیشنهادی ۳:۱." :error="$errors->first('cover')" :preview="$team?->coverUrl()" ratio="3:1" :enhanced="true" :max-bytes="5 * 1024 * 1024" :min-width="600" :min-height="200" :max-width="6000" :max-height="6000" />
                         @if ($team?->cover_path)<x-modern.forms.checkbox name="remove_cover" label="حذف کاور فعلی" />@endif
                     </div>
                 </div>
