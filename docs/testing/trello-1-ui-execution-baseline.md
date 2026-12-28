@@ -244,3 +244,6 @@ Superadmin-only competition finance list/detail, batched payment/fund/settlement
 
 ### UI-06.4 — administration integration polish
 Static review of the three admin phases. Shared segmented workspace tabs in both full and fragment rendering, active state refreshed via Fetch; responsive wrapping, separate clearance card and unique reason field IDs, corrected identity component description. Shared confirmation trigger clears stale opener metadata before validity checks. Withdrawal rejection release additionally checks immutable reserve entry and exact amount/reference; regression checks missing consent. No bank transfer API, no manual balance editing, no new permissions or migrations. Bank destination verification remains an authorized manual operational step, not automated by this UI. Browser rendering, route query counts and integrated security checks require CI; do not treat static review as acceptance.
+
+### Package 06 integration checkpoint
+All four phases #183–186 included in a single descendant of main, zero missing main commits. Full CI requested; route query-count expectations must be checked against actual test results. Manual bank destination verification, real browser acceptance and financial regression remain release gates. No automatic payout or schema changes. Do not merge individual stacked PRs after aggregate merge.
