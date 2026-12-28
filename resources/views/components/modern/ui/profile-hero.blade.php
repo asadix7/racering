@@ -1,9 +1,11 @@
 @props(['title','subtitle' => null,'image' => null,'avatar' => null,'variant' => 'cover','coverRatio' => 'wide','headingLevel' => 2])
 @php($compact = $variant === 'compact')
+@php($immersive = $variant === 'immersive')
 @php($heading = in_array($headingLevel, [1,2,3], true) ? 'h'.$headingLevel : 'h2')
-<section data-hero-variant="{{ $compact ? 'compact' : 'cover' }}" {{ $attributes->class('ui-card ui-kit-hero') }}>
+<section data-hero-variant="{{ $compact ? 'compact' : ($immersive ? 'immersive' : 'cover') }}" {{ $attributes->class('ui-card ui-kit-hero') }}>
+    @if ($immersive)<div class="ui-kit-hero-stage" data-hero-art="{{ $image ? 'image' : 'abstract' }}">@endif
     @unless ($compact)
-        <div class="ui-kit-hero-cover" data-cover-ratio="{{ $coverRatio === 'profile' ? 'profile' : 'wide' }}">@if ($image)<img src="{{ $image }}" alt="">@endif</div>
+        <div class="ui-kit-hero-cover" data-cover-ratio="{{ $coverRatio === 'profile' ? 'profile' : 'wide' }}">@if ($image)<img src="{{ $image }}" alt="" @if($immersive) fetchpriority="high" decoding="async" @endif>@endif</div>
     @endunless
     <div class="ui-kit-hero-body">
         <div class="ui-kit-hero-avatar">@if ($avatar)<img src="{{ $avatar }}" alt="">@else<x-modern.ui.avatar :name="$title" size="lg" />@endif</div>
@@ -14,5 +16,6 @@
         </div>
         @isset($actions)<div class="ui-kit-actions">{{ $actions }}</div>@endisset
     </div>
+    @if ($immersive)</div>@endif
     @isset($summary)<div class="ui-profile-summary">{{ $summary }}</div>@endisset
 </section>
