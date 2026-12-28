@@ -33,6 +33,7 @@ export function createTeamProfile(options = {}) {
             if (!publicTeamId) return;
             live = mountProfileLive({
                 client: options.realtimeClient ?? windowObject.atoritRealtime?.get(),
+                sharedConnection: Boolean(this.$root?.closest?.('[data-public-navigation]')),
                 teamId: publicTeamId,
                 userId,
                 refresh: scope => this.fetchLive(scope),
