@@ -18,9 +18,10 @@ final class TeamRankingsController extends Controller
         abort_unless(is_string($game) && ($game === '' || preg_match('/\A[1-9][0-9]{0,18}\z/D',$game)),404);
         abort_unless($game === '' || $games->contains(fn (Game $item)=>(string) $item->id === $game),404);
         $rows = $game === '' ? null : $read->leaderboard((int) $game);
-        $fragment = $request->header('X-Async-Fragment') === '1';
+        $pageFragment = $request->header('X-Public-Page') === '1';
+        $fragment = !$pageFragment && $request->header('X-Async-Fragment') === '1';
         return response()->view($fragment ? 'modern.teams.rankings.results' : 'modern.teams.rankings.index',compact('games','game','rows'))
-            ->header('Cache-Control','private, no-store')->header('Vary','X-Async-Fragment')
+            ->header('Cache-Control','private, no-store')->header('Vary','X-Async-Fragment, X-Public-Page')->header('X-Public-Page',$pageFragment ? '1' : '0')
             ->header('X-Async-Fragment',$fragment ? '1' : '0');
     }
 }
