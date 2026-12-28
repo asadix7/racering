@@ -1,6 +1,7 @@
 import './app.css';
 import Alpine from 'alpinejs';
 import { mediaUpload } from './media-upload.js';
+import { teamEditor } from './team-editor.js';
 import { registerAsyncNavigation } from './async-navigation.js';
 import { mountUiKit } from './ui-kit.js';
 import { registerDataComponents } from './data-components.js';
@@ -26,6 +27,7 @@ import { registerShareControl } from './share-control.js';
 import { mountConfirmForms } from './confirm-forms.js';
 
 Alpine.data('mediaUpload', mediaUpload);
+Alpine.data('teamEditor', teamEditor);
 Alpine.data('publicShell', () => publicShell(Alpine));
 Alpine.data('publicNotifications', publicNotifications);
 Alpine.data('adminShell', adminShell);
