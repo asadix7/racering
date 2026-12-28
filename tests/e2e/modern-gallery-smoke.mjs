@@ -67,7 +67,7 @@ try {
     browser = await chromium.launch();
     await mkdir(gallery, { recursive:true });
     for (const theme of ['light','dark']) {
-        for (const width of [320,375,768,1280]) {
+        for (const width of [320,375,768,1280,1440]) {
             const page = await browser.newPage({ viewport:{ width, height:900 } });
             const errors = [], failedAssets = [], loadedAssets = new Set();
             page.on('pageerror', e => errors.push(e.message));
@@ -266,6 +266,23 @@ try {
             assert.equal(await financeGroup.evaluate(el=>el.open),true);
             await financeGroup.locator('summary').click();
             assert.equal(await page.locator('#gallery-journal article').count(),1);
+            const publicSamples = page.locator('#public-compositions');
+            assert.equal(await publicSamples.locator('.ui-discovery-card').count(),3);
+            assert.equal(await publicSamples.locator('[data-button-size="icon"]').evaluate(el=>el.getBoundingClientRect().width),44);
+            const picker = page.locator('#gallery-team-first');
+            await picker.fill('پارس');
+            await page.locator('#gallery-team-first-options [role="option"]').waitFor({state:'visible'});
+            assert.equal(await page.locator('#gallery-team-first-options [role="option"]').count(),1);
+            await picker.press('ArrowDown');
+            await picker.press('Enter');
+            assert.equal(await picker.inputValue(),'پارس');
+            assert.equal(await publicSamples.locator('input[type="hidden"][name="first"]').inputValue(),'pars');
+            await picker.fill('نام ناموجود');
+            await page.locator('#gallery-team-first').evaluate(el=>el.dispatchEvent(new Event('input',{bubbles:true})));
+            await page.waitForFunction(()=>document.querySelector('#gallery-team-first').closest('.ui-team-picker').querySelector('input[type="hidden"]').value==='');
+            await picker.press('Escape');
+            assert.equal(await picker.getAttribute('aria-expanded'),'false');
+            await publicSamples.screenshot({path:resolve(gallery,theme+'-'+width+'-public-composition.png')});
             const visibleEntries = page.locator('[data-gallery-entry]:visible');
             const initialEntries = await visibleEntries.count();
             assert.ok(initialEntries > 40);
@@ -302,5 +319,5 @@ try {
             await page.close();
         }
     }
-    console.log('Blade gallery: 8 RTL/theme/viewport cases, field semantics, escaping, focus, table overflow and native submitter passed');
+    console.log('Blade gallery: 10 RTL/theme/viewport cases, field semantics, escaping, focus, table overflow and native submitter passed');
 } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }

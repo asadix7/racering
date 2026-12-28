@@ -1,4 +1,4 @@
-@props(['id','url','shareTitle'=>'آتوریت','label'=>'اشتراک‌گذاری','preview'=>false])
+@props(['id','url','shareTitle'=>'آتوریت','label'=>'اشتراک‌گذاری','preview'=>false,'size'=>null])
 @php
     // Public, absolute HTTP(S) URL supplied by the consumer, not location.href.
     $parts = parse_url($url);
@@ -10,7 +10,7 @@
 <div {{ $attributes->class('ui-share-control') }} data-share-control data-share-url="{{ $url }}"
     data-share-title="{{ $shareTitle }}" data-share-preview="{{ $preview ? '1' : '0' }}"
     x-data="atoritShare">
-    <x-modern.ui.button variant="secondary" data-ui-kit-open="{{ $id }}" aria-controls="{{ $id }}" aria-haspopup="dialog">
+    <x-modern.ui.button variant="secondary" :size="$size" data-ui-kit-open="{{ $id }}" aria-controls="{{ $id }}" aria-haspopup="dialog">
         {{ $label }}
     </x-modern.ui.button>
     <x-modern.feedback.dialog :id="$id" title="اشتراک‌گذاری" description="لینک عمومی را کپی کنید یا با برنامه‌های دستگاه خود به اشتراک بگذارید." size="sm">

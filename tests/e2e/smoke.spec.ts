@@ -69,3 +69,27 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         });
     }
 }
+
+// Public team pages use the real server-rendered glass shell, not only gallery fixtures.
+for (const theme of ['light','dark']) {
+    for (const width of [320,375,768,1280,1440]) {
+        test(`@page-contract @PUB-09 team public glass ${theme} ${width}`, async ({browser},testInfo) => {
+            const {context,page}=await as(browser,'guest');
+            try {
+                await context.addInitScript(value=>localStorage.setItem('site_theme',value),theme);
+                await page.setViewportSize({width,height:900});
+                for(const path of ['/teams','/teams/rankings','/teams/compare']) {
+                    const response=await page.goto(path);
+                    expect(response?.status(),path).toBe(200);
+                    await expect(page.locator('body')).toHaveClass(/modern-glass/);
+                    await expect(page.locator('body')).toHaveClass(/modern-public/);
+                    await expect(page.locator('body')).toHaveAttribute('data-theme',theme);
+                    await page.evaluate(()=>document.fonts.ready);
+                    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),path).toBe(true);
+                    if(path.endsWith('/compare')) await expect(page.locator('[role="combobox"]')).toHaveCount(2);
+                    await testInfo.attach(path.replaceAll('/','-')+'-'+theme+'-'+width,{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
+                }
+            } finally { await context.close(); }
+        });
+    }
+}

@@ -59,6 +59,10 @@ export function createTeamDirectory(options = {}) {
                 return undefined;
             }
             this.page = '1';
+            this.cancel(requestKey);
+            this._pendingDirectorySignature = null;
+            this._pendingDirectoryPromise = null;
+            this.clearError();
 
             return interaction.scheduleSearch.call(this, term, options);
         },

@@ -1,23 +1,24 @@
-<x-modern.public.layout title="تیم‌های آتوریت">
+<x-modern.public.layout title="تیم‌های آتوریت" :glass="true">
     <div class="ui-public-team-directory"
         x-data="teamDirectory"
         data-directory-url="{{ route('teams.public.index') }}"
         data-game="{{ $game }}"
         data-page="{{ $teams->currentPage() }}">
-        <x-modern.layouts.page-header title="تیم‌های آتوریت" description="تیم‌های فعال بازی مورد علاقه‌تان را پیدا کنید.">
-            <x-modern.ui.button variant="secondary" :href="route('teams.public.rankings')">رتبه‌بندی تیم‌ها</x-modern.ui.button>
+        <x-modern.layouts.page-header title="کشف تیم‌ها" description="تیم‌های بازی مورد علاقه‌تان را پیدا کنید، دنبال کنید و با آن‌ها آشنا شوید.">
+            <x-modern.ui.button variant="secondary" size="sm" :href="route('teams.public.rankings')"><x-modern.ui.icon name="trophy" /> رتبه‌بندی</x-modern.ui.button>
+            <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.compare')">مقایسه تیم‌ها</x-modern.ui.button>
             @auth
                 @if (config('teams.dashboard_enabled'))
                     @can('accessDashboard', \App\Models\Team::class)
-                        <x-modern.ui.button :href="route('dashboard.teams.index')">تیم‌های من</x-modern.ui.button>
+                        <x-modern.ui.button variant="secondary" size="sm" :href="route('dashboard.teams.index')">تیم‌های من</x-modern.ui.button>
                     @endcan
                 @endif
             @endauth
         </x-modern.layouts.page-header>
         <x-modern.public.card class="ui-public-team-filter" data-glass="dense">
-            <x-modern.ui.section-heading title="پیدا کردن تیم" description="جستجو براساس نام، نام کاربری یا بازی" />
+            
             <x-modern.public.filters :action="route('teams.public.index')" label="جستجوی تیم‌ها" role="search" x-on:submit.prevent="applyFilters()">
-                <x-modern.forms.input name="q" label="نام یا نام کاربری تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام یا نام کاربری تیم را وارد کنید" x-model="query" x-on:input="scheduleSearch($event.target.value)" />
+                <x-modern.forms.input name="q" label="نام یا نام کاربری تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="جستجوی تیم…" x-model="query" x-on:input="scheduleSearch($event.target.value)" />
                 <x-modern.forms.select name="game" label="بازی" x-model="game" x-on:change="game = $event.target.value; applyFilters()">
                     <option value="">همه بازی‌ها</option>
                     @foreach ($games as $item)
@@ -25,11 +26,11 @@
                     @endforeach
                 </x-modern.forms.select>
                 <div class="ui-public-filter-actions">
-                    <x-modern.ui.button type="submit" x-bind:disabled="loading">جستجو</x-modern.ui.button>
+                    <x-modern.ui.button variant="secondary" size="md" type="submit" x-bind:disabled="loading">جستجو</x-modern.ui.button>
                     @if ($search === '' && $game === '')
-                        <x-modern.ui.button variant="secondary" :href="route('teams.public.index')" x-show="query.trim() !== '' || game !== ''" x-cloak x-on:click.prevent="clearFilters()">پاک‌کردن فیلترها</x-modern.ui.button>
+                        <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')" x-show="query.trim() !== '' || game !== ''" x-cloak x-on:click.prevent="clearFilters()">پاک‌کردن</x-modern.ui.button>
                     @else
-                        <x-modern.ui.button variant="secondary" :href="route('teams.public.index')" x-show="query.trim() !== '' || game !== ''" x-on:click.prevent="clearFilters()">پاک‌کردن فیلترها</x-modern.ui.button>
+                        <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')" x-show="query.trim() !== '' || game !== ''" x-on:click.prevent="clearFilters()">پاک‌کردن فیلترها</x-modern.ui.button>
                     @endif
                 </div>
             </x-modern.public.filters>
@@ -40,11 +41,11 @@
             <x-modern.feedback.alert tone="error" x-show="error" x-cloak>
                 <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2">
                     <span x-text="error"></span>
-                    <x-modern.ui.button variant="secondary" type="button" x-on:click="retry()">تلاش دوباره</x-modern.ui.button>
+                    <x-modern.ui.button variant="secondary" size="sm" type="button" x-on:click="retry()">تلاش دوباره</x-modern.ui.button>
                 </div>
             </x-modern.feedback.alert>
         </div>
-        <div data-directory-results x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+        <div data-public-async-region data-directory-results class="ui-public-directory-results" x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
             @include('modern.teams.public.partials.results')
         </div>
     </div>
