@@ -521,6 +521,26 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseHas('teams', ['id' => $team->id, 'name' => $team->name]);
     }
 
+    public function test_team_editor_preflight_is_authorized_and_read_only(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $team = Team::factory()->for($owner, 'owner')->for($game)->create();
+        $team->members()->attach($owner->id, ['game_id' => $game->id]);
+        $url = route('dashboard.teams.preflight');
+        $this->postJson($url, ['check' => 'username', 'username' => 'available-example'])->assertUnauthorized();
+        $this->actingAs($owner)->postJson($url, ['check' => 'username', 'username' => $team->username])
+            ->assertUnprocessable()->assertJsonValidationErrors('username');
+        $this->postJson($url, ['check' => 'username', 'username' => $team->username, 'team' => $team->public_id])
+            ->assertOk()->assertJsonPath('ok', true);
+        $this->postJson($url, ['check' => 'membership', 'game_id' => $game->id])
+            ->assertUnprocessable()->assertJsonValidationErrors('game_id');
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
+            ->postJson($url, ['check' => 'username', 'username' => $team->username, 'team' => $team->public_id])->assertNotFound();
+        $this->assertDatabaseHas('teams', ['id' => $team->id, 'username' => $team->username]);
+    }
+
     public function test_team_creation_validation_is_localized_and_field_scoped(): void
     {
         Storage::fake('public');
