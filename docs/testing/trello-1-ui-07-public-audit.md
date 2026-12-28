@@ -41,3 +41,6 @@ Opted profile into public-glass; identity hero separated from introduction/stati
 
 ## 07.5 public sporting
 Glass ranking and comparison, compact controls, symmetric metrics table, rank emphasis, public team search limited to 12 visible teams, optional game constraint and throttling. Picker reuses shared HTTP adapter and cancels stale requests; server still enforces distinct teams of same game. Native identifier fallback retained; back/forward restores server labels by reload. New GET /teams/search route only; no schema changes. CI deferred. Browser and endpoint regression checks pending.
+
+## 07.6 public interactions
+Connected the production comparison picker (07.5 input replacement had not applied), restored server-resolved selection and game metadata on browser history navigation without full reload, canceled obsolete directory searches immediately during debounce, added picker waiting state and shared async-region progress and restrained motion with reduced-motion support. Native GET and existing live profile contracts retained. CI deferred to integrated PR; runtime verification pending.
