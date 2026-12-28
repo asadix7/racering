@@ -32,3 +32,6 @@ No browser session or deployed authenticated screenshots verified in this audit.
 
 ## 07.2 shared design foundation
 Added opt-in public-glass composition (no consumer page switched yet), compact size variants and quiet action, configurable follow idle variant, shared discovery card/grid styling, reusable Alpine picker with preview data and shared HTTP adapter endpoint contract, gallery compositions and browser assertions. Production picker endpoint, selected-game synchronization and native flow integration belong to 07.5; no public route added. Existing default button/follow and private/admin appearance unchanged. Actual screenshots and CI pending. Gallery sample data explicitly synthetic.
+
+## 07.3 public directory
+Opted /teams into public-glass, reused entity cards and compact follow controls with explicit discovery opt-in (dashboard defaults preserved), compacted search, added existing compare navigation, and used auto-fill tracks for sparse results. Existing GET/fragment contracts, visibility, follow permissions and name ordering unchanged. No new sorting or per-card comparison selection; comparison flow belongs to 07.5. CI and visual acceptance remain pending. Verify guest and signed-in states, native GET, empty/sparse/many results, mixed-direction names and both themes at 320–1440px.
