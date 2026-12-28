@@ -173,6 +173,16 @@ final class TeamMatchService
                 app(\App\Services\Team\TeamFollowerEvents::class)->enqueue('result', $kind.':'.$match->id, (int) $actor->id);
             }
             DB::afterCommit(function () use ($competition, $match): void {
+                rescue(function () use ($competition,$match): void {
+                    $refresh = app(\App\Services\Team\TeamRealtime::class);
+                    foreach ([$match->host?->team,$match->guest?->team] as $team) {
+                        if (!$team) continue;
+                        $refresh->teamChanged($team);
+                        if ($competition->is_public && $competition->isVisible() && !$competition->is_fake) {
+                            $refresh->publicChanged($team);
+                        }
+                    }
+                });
                 try {
                     app(TeamMatchNotifications::class)->send($competition, $match, 'result');
                 } catch (\Throwable $exception) {

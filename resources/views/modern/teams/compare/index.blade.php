@@ -1,5 +1,5 @@
 <x-modern.public.layout title="مقایسه تیم‌ها">
-    <x-modern.layouts.page size="wide" x-data="teamComparison" data-comparison-url="{{ route('teams.public.compare') }}">
+    <section class="ui-page" data-size="wide" x-data="teamComparison" data-comparison-url="{{ route('teams.public.compare') }}">
         <x-modern.layouts.page-header title="مقایسه رودررو" description="مقایسه آمار عمومی و نتایج مستقیم دو تیم از یک بازی">
             <x-modern.ui.button variant="secondary" :href="route('teams.public.index')">یافتن نام کاربری تیم</x-modern.ui.button>
         </x-modern.layouts.page-header>
@@ -17,5 +17,5 @@
         <div x-ref="results" x-on:click="paginate($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
             @include('modern.teams.compare.results')
         </div>
-    </x-modern.layouts.page>
+    </section>
 </x-modern.public.layout>

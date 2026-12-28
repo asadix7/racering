@@ -14,6 +14,8 @@ final class TeamSportingRead
     public function leaderboard(int $gameId, int $perPage = 20): LengthAwarePaginator
     {
         abort_unless(config('teams.public_enabled'), 404);
+        // Skill ratings include private competitions: expose this ladder only to authorized administrators.
+        abort_unless(auth()->user() instanceof User && auth()->user()->isSuperAdmin(),403);
         return DB::table('team_sporting_ratings as r')
             ->join('teams as t', 't.id', '=', 'r.subject_id')
             ->join('games as g', 'g.id', '=', 't.game_id')

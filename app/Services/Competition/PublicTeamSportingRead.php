@@ -19,10 +19,14 @@ final class PublicTeamSportingRead
             ->where('c.publish',1)->where('c.approval_status',1)->whereIn('c.status',[2,3,4]);
     }
 
-    private function totals(int $gameId): Builder
+    private function totals(int $gameId, ?int $teamId = null): Builder
     {
         $home = $this->results($gameId)->selectRaw('s.host_team_id as team_id, s.host_score as scored, s.guest_score as conceded');
         $away = $this->results($gameId)->selectRaw('s.guest_team_id as team_id, s.guest_score as scored, s.host_score as conceded');
+        if ($teamId !== null) {
+            $home->where('s.host_team_id',$teamId);
+            $away->where('s.guest_team_id',$teamId);
+        }
         return DB::query()->fromSub($home->unionAll($away),'sides')->select('team_id')
             ->selectRaw('COUNT(*) as played, SUM(CASE WHEN scored > conceded THEN 1 ELSE 0 END) as wins,
                 SUM(CASE WHEN scored = conceded THEN 1 ELSE 0 END) as draws,
@@ -43,7 +47,7 @@ final class PublicTeamSportingRead
 
     public function summary(Team $team): array
     {
-        $row = $this->totals((int) $team->game_id)->where('team_id',$team->id)->first();
+        $row = $this->totals((int) $team->game_id,(int) $team->id)->first();
         return [
             'played'=>(int) ($row->played ?? 0),'wins'=>(int) ($row->wins ?? 0),
             'draws'=>(int) ($row->draws ?? 0),'losses'=>(int) ($row->losses ?? 0),'points'=>(int) ($row->points ?? 0),

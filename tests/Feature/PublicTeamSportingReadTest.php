@@ -49,5 +49,7 @@ final class PublicTeamSportingReadTest extends TestCase
         $away->forceFill(['lifecycle_status'=>'suspended'])->saveQuietly();
         $this->assertSame(1,$read->leaderboard((int) $game->id)->total());
         $this->assertNull($read->history($home)->items()[0]->guest_name);
+        $this->expectException(\Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class);
+        $read->compare($home,$away);
     }
 }
