@@ -23,7 +23,7 @@
 .modern-shell .ui-discovery-card--arena .ui-kit-overlay { z-index:1; inset-block-start:.5rem; inset-inline-start:.5rem; }
 .modern-shell .ui-discovery-card--arena .ui-kit-overlay > * { font-size:.7rem; }
 .modern-shell .ui-discovery-card--arena .ui-kit-entity-body {
-    flex:1; display:flex; flex-direction:column; padding:.75rem .8rem 0; gap:.55rem; min-width:0;
+    flex:1; display:flex; flex-direction:column; padding:.75rem 0 0; gap:.55rem; min-width:0;
 }
 .modern-shell .ui-discovery-card-identity { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-width:0; }
 .modern-shell .ui-discovery-card-identity .ui-public-team-identity { flex:1; min-width:0; margin:0; gap:.55rem; }
@@ -39,7 +39,7 @@
 .modern-shell .ui-discovery-card-meta > span { display:flex; align-items:center; gap:.3rem; min-width:0; }
 .modern-shell .ui-discovery-card-meta .ui-kit-icon { width:.95rem; height:.95rem; flex:none; }
 .modern-shell .ui-discovery-card-tagline { color:var(--ui-muted); font-size:.75rem; line-height:1.7; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.modern-shell .ui-discovery-card--arena .ui-kit-actions { margin-block-start:auto; display:block; margin-inline:-.8rem; }
+.modern-shell .ui-discovery-card--arena .ui-kit-actions { margin-block-start:auto; display:block; margin-inline:0; width:100%; max-width:none; }
 .modern-shell .ui-discovery-card-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem; padding:.55rem .8rem; border-block-start:1px solid var(--arena-card-rim); background:var(--arena-card-footer); min-height:44px; }
 .modern-shell .ui-discovery-card-footer [data-membership-price] { font-size:.75rem; }
 .modern-shell .ui-discovery-card-footer [data-membership-price] strong { color:var(--ui-primary); }
@@ -59,8 +59,6 @@
 }
 @media (prefers-reduced-motion:no-preference) {
     .modern-shell .ui-discovery-card--arena { transition:border-color .16s ease,box-shadow .16s ease; }
-    .modern-shell .ui-discovery-card--arena .ui-kit-cover img { transition:transform .25s ease; }
-    .modern-shell .ui-discovery-card--arena:hover .ui-kit-cover img { transform:scale(1.025); }
 }
 @media (pointer:coarse) {
     .modern-shell [data-follow-presentation="heart"] .ui-follow-actions .ui-button { min-height:44px; width:44px; }
@@ -72,10 +70,20 @@
 
 /* Match the existing team-card specificity without modifying other variants. */
 .modern-shell .ui-public-team-card.ui-discovery-card--arena .ui-kit-cover[data-cover-ratio="wide"] { aspect-ratio:16/9; min-height:0; }
-.modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena .ui-kit-entity-body { padding:.75rem .8rem 0; gap:.55rem; }
+.modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena .ui-kit-entity-body { padding:.75rem 0 0; gap:.55rem; }
 .modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena .ui-public-team-avatar,
 .modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena .ui-avatar { width:38px; height:38px; border:0; }
-.modern-shell .ui-public-team-card.ui-discovery-card--arena .ui-kit-actions { margin-inline:-.8rem; }
+.modern-shell .ui-public-team-card.ui-discovery-card--arena .ui-kit-actions { margin-inline:0; }
 .modern-shell .ui-public-team-card.ui-discovery-card--arena .ui-follow-control { margin:0; }
 .modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena [data-follow-presentation="heart"] .ui-follow-actions { flex-wrap:nowrap; }
 .modern-shell.modern-public.modern-glass .ui-public-team-card.ui-discovery-card--arena [data-follow-presentation="heart"] .ui-follow-actions .ui-button { flex:none; }
+
+/* Keep the action strip flush with the inner card edge; pad content, not the wrapper. */
+.modern-shell .ui-discovery-card--arena .ui-kit-entity-body > :not(.ui-kit-actions) {
+    margin-inline:.8rem; max-width:calc(100% - 1.6rem);
+}
+.modern-shell.modern-glass .ui-discovery-card--arena.ui-kit-entity:hover { transform:none; }
+@media (hover:hover) and (pointer:fine) {
+    .modern-shell.modern-glass .ui-discovery-card--arena.ui-kit-entity:hover { box-shadow:0 5px 18px rgba(0,0,0,.12); }
+    .modern-shell.modern-glass[data-theme="dark"] .ui-discovery-card--arena.ui-kit-entity:hover { box-shadow:0 5px 18px rgba(0,0,0,.28); }
+}
