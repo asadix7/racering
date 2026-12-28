@@ -1,5 +1,5 @@
 // Profile-only subscriptions. Public and private events are invalidation hints.
-export function mountProfileLive({ client, teamId, userId, refresh, busy, status, delay = 400 }) {
+export function mountProfileLive({ client, teamId, userId, refresh, busy, status, delay = 400, sharedConnection = false }) {
     const subscriptions = [];
     let stopped = false, timer = null, pending = null, running = false;
     const schedule = (scope = 'snapshot') => {
@@ -65,9 +65,9 @@ export function mountProfileLive({ client, teamId, userId, refresh, busy, status
                 channel.unbind('pusher:subscription_succeeded', onSubscribed);
                 channel.unbind('pusher:subscription_error', disconnected);
                 // The header owns a subscription to the same private inbox.
-                if (!name.startsWith('private-')) client.unsubscribe(name);
+                if (!sharedConnection || !name.startsWith('private-')) client.unsubscribe(name);
             }
-            // Connection is shared with the public header; unsubscribe only owned channels.
+            if (!sharedConnection) client?.disconnect?.();
         },
     };
 }
