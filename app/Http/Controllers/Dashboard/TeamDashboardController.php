@@ -13,6 +13,30 @@ use Illuminate\Support\Facades\Gate;
 
 class TeamDashboardController extends Controller
 {
+    public function dissolve(Request $request, string $publicId, \App\Services\Team\TeamLifecycle $service): \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+    {
+        abort_unless(config('teams.dashboard_enabled'),404);
+        $actor = $request->user();
+        abort_unless($actor instanceof User,403);
+        Gate::authorize('accessDashboard',Team::class);
+        $team = Team::query()->where('public_id',$publicId)->where('owner_id',$actor->id)->firstOrFail();
+        Gate::authorize('dissolve',$team);
+        $data = $request->validate([
+            'reason'=>['required','string','max:500'],
+            'confirm_team'=>['required','string','in:'.$team->public_id],
+            'consent'=>['accepted'],
+            'theme'=>['nullable','in:light,dark'],
+        ],[
+            'reason.required'=>'دلیل انحلال الزامی است.',
+            'confirm_team.in'=>'تأیید شناسه تیم معتبر نیست.',
+            'consent.accepted'=>'آثار انحلال را تأیید کنید.',
+        ]);
+        $service->dissolve($actor,$team,$data['reason']);
+        return \App\Support\AsyncFormResponse::success($request,redirect()->route('dashboard.teams.index',[
+            'team'=>$team->public_id,'theme'=>$data['theme'] ?? 'light',
+        ])->with('team_notice','انحلال تیم ثبت شد. سوابق تیم حفظ شده‌اند.'));
+    }
+
     public function index(Request $request, TeamUsernameService $usernames): Response
     {
         abort_unless(config('teams.dashboard_enabled'), 404);
