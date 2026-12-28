@@ -19,7 +19,7 @@
                 <x-modern.ui.button variant="secondary" size="sm" x-on:click="retry()">تلاش دوباره</x-modern.ui.button>
             </x-modern.feedback.alert>
         </div>
-        <div x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+        <div data-public-async-region x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
             @include('modern.teams.rankings.results')
         </div>
     </section>
