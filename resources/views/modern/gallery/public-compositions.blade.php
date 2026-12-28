@@ -1,6 +1,7 @@
 <x-modern.ui.card id="public-compositions" class="tw:mt-4">
     <x-modern.ui.section-heading title="ترکیب‌بندی عمومی تیم‌ها" description="نمونه واقعی کامپوننت‌ها؛ داده آزمایشی و بدون عملیات شبکه" />
     <div class="ui-public-composition">
+        <div class="tw:flex tw:items-center tw:gap-4"><x-modern.ui.loading-indicator label="نمونه بارگذاری موضعی" /><x-modern.ui.loading-indicator mode="inline" label="نمونه بارگذاری دکمه" /></div>
         <x-modern.public.discovery-header title="تیم‌های آتوریت" description="نمونه ترکیب عنوان و فیلترهای عمومی">
             <x-slot:actions><span class="ui-discovery-current">همه تیم‌ها</span><x-modern.ui.button variant="quiet" size="sm" href="#public-compositions">رتبه‌بندی</x-modern.ui.button></x-slot:actions>
             <x-modern.public.discovery-filters action="#public-compositions" x-on:submit.prevent>

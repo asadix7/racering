@@ -20,6 +20,7 @@ export function createTeamProfile(options = {}) {
         ...interaction,
         notice: '',
         joined: false,
+        joining: false,
         membershipLink: '',
         membershipLabel: '',
         profileUrl: '',
@@ -32,6 +33,7 @@ export function createTeamProfile(options = {}) {
             if (!publicTeamId) return;
             live = mountProfileLive({
                 client: options.realtimeClient ?? windowObject.atoritRealtime?.get(),
+                sharedConnection: Boolean(this.$root?.closest?.('[data-public-navigation]')),
                 teamId: publicTeamId,
                 userId,
                 refresh: scope => this.fetchLive(scope),
@@ -161,7 +163,9 @@ export function createTeamProfile(options = {}) {
             for (const section of validSections) if (this.$refs[section]) this.fetchPanel(section,windowObject.location.href);
         },
         async join(form) {
-            if (this._ended || this.joined || this.loading) return;
+            if (this._ended || this.joined || this.loading || this.joining) return;
+            this.joining=true;
+            try {
             this.notice = '';
             const result = await this.runRequest(
                 'join',
@@ -183,6 +187,7 @@ export function createTeamProfile(options = {}) {
             form.closest?.('dialog[open]')?.close();
             this.joined = true;
             this.$nextTick?.(() => this.$refs.header?.querySelector?.('a[x-show="joined"]')?.focus());
+            } finally { this.joining=false; }
         },
     };
 }

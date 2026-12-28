@@ -73,10 +73,10 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $fragment = $this->get($url, ['X-Async-Fragment' => '1'])->assertOk()
             ->assertHeader('X-Async-Fragment', '1')
             ->assertSee($team->name)
-            ->assertSee('ui-section-heading', false)
+            ->assertSee('ui-discovery-result-count', false)
             ->assertSee('ui-public-team-card', false)
             ->assertSee('ui-public-team-name', false)
-            ->assertSee('ui-public-team-actions', false)
+            ->assertSee('ui-discovery-card-footer', false)
             ->assertSee($team->username);
         $this->assertMatchesRegularExpression('/^text\/html\b/i', (string) $fragment->headers->get('Content-Type'));
         $this->assertStringContainsString('private', (string) $fragment->headers->get('Cache-Control'));
@@ -183,11 +183,11 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $url = route('teams.public.index', ['q'=>'Directory Media']);
         foreach ([[], ['X-Async-Fragment'=>'1']] as $headers) {
             $response = $this->get($url, $headers)->assertOk()
-                ->assertHeader('Vary','X-Async-Fragment')
+                ->assertHeader('Vary','X-Async-Fragment, X-Public-Page')
                 ->assertSee($covered->name)->assertSee($fallback->name)
                 ->assertSee('teams/covers/directory-cover.png', false)
                 ->assertSee('teams/avatars/directory-logo.png', false)
-                ->assertSee('data-cover-ratio="profile"', false)
+                ->assertSee('data-cover-ratio="wide"', false)
                 ->assertSee('loading="lazy"', false)
                 ->assertSee(route('teams.public.show', $covered->username), false)
                 ->assertDontSee($hidden->name)->assertDontSee('hidden-cover.png', false);

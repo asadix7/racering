@@ -1,0 +1,12 @@
+/* Shared Atorit red-ring loading motif; no legacy CSS dependency. */
+.modern-shell .ui-loading-indicator { display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.modern-shell .ui-loading-ring { display:block; box-sizing:border-box; width:var(--loading-size,2.25rem); height:var(--loading-size,2.25rem); border:var(--loading-stroke,4px) solid #d0003650; border-top-color:#f10039; border-inline-end-color:#e60039; border-radius:50%; animation:atorit-loading-spin .8s linear infinite; }
+.modern-shell [data-loading-mode="global"] { position:fixed; inset:0; z-index:90; background:rgba(10,11,13,.22); --loading-size:4rem; --loading-stroke:7px; }
+.modern-shell [data-loading-mode="local"] { min-height:2.5rem; --loading-size:1.75rem; --loading-stroke:3px; animation:atorit-loading-reveal 0s .15s both; }
+.modern-shell [data-loading-mode="inline"] { display:inline-flex; --loading-size:1rem; --loading-stroke:2px; animation:atorit-loading-reveal 0s .15s both; }
+.modern-shell [data-public-async-region][aria-busy="true"]::before { display:none; }
+.modern-shell [data-public-async-region][aria-busy="true"] { cursor:progress; }
+@keyframes atorit-loading-spin { to { transform:rotate(360deg); } }
+@keyframes atorit-loading-reveal { from { opacity:0; } to { opacity:1; } }
+@media(prefers-reduced-motion:reduce) { .modern-shell .ui-loading-ring { animation:none; border-color:#f10039 #d0003650 #d0003650 #f10039; } }
+@media(prefers-reduced-transparency:reduce) { .modern-shell [data-loading-mode="global"] { background:none; } }

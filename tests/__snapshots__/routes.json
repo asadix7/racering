@@ -1019,6 +1019,16 @@
             "uri": "teams/compare"
         },
         {
+            "action": "App\\Http\\Controllers\\Frontend\\TeamComparisonController@search",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "throttle:60,1"
+            ],
+            "name": "teams.public.search",
+            "uri": "teams/search"
+        },
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@show",
             "method": "GET",
             "middleware": [

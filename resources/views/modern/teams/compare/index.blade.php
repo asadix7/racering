@@ -13,7 +13,7 @@
             <noscript><p class="ui-muted">بدون جاوااسکریپت، نام کاربری یا شناسه عمومی تیم را وارد کنید.</p></noscript>
         </x-modern.public.card>
         <div aria-live="polite">
-            <x-modern.feedback.alert tone="info" x-cloak x-show="loading">در حال دریافت مقایسه…</x-modern.feedback.alert>
+            <x-modern.ui.loading-indicator x-show="loading" x-cloak label="در حال دریافت مقایسه…" />
             <x-modern.feedback.alert tone="error" x-cloak x-show="error"><span x-text="error"></span><x-modern.ui.button variant="secondary" size="sm" x-on:click="retry()">تلاش دوباره</x-modern.ui.button></x-modern.feedback.alert>
         </div>
         <div data-public-async-region x-ref="results" x-on:click="paginate($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">

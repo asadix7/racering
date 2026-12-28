@@ -1,13 +1,35 @@
 import { createAsyncInteraction } from './async-interactions.js';
 
 export function publicNotifications(options = {}) {
-    const shared = createAsyncInteraction(options);
-    let opened = false;
+    const shared = createAsyncInteraction({...options,listenHistory:false});
+    let opened = false, channel, client, timer, visible, refresh, connected, stopped=false, dirty=false;
+    const schedule = component => { dirty=true; clearTimeout(timer); if(!stopped&&!document.hidden)timer=setTimeout(()=>{if(component.writing||component.loading){schedule(component);return;}dirty=false;component.load();},400); };
     return {
         ...shared, tab:'personal', unread:0, writing:false,
         items:{personal:[],announcements:[]}, counts:{personal:0,announcements:0},
-        init(){shared.init.call(this); this.unread=Number(this.$root.dataset.unread)||0;},
-        loadOnOpen(){if(opened)return;opened=true;return this.load();},
+        init(){
+            shared.init.call(this); this.unread=Number(this.$root.dataset.unread)||0;
+            const id=this.$root.dataset.userId;
+            refresh=()=>schedule(this);
+            visible=()=>{if(!document.hidden)refresh();};
+            document.addEventListener('visibilitychange',visible);
+            try {
+                client=window.atoritRealtime?.get();
+                if(client&&/^[1-9][0-9]*$/.test(id)){
+                    channel=client.subscribe('private-App.Models.User.'+id);
+                    channel.bind('notifications.changed',refresh);
+                    channel.bind('pusher:subscription_succeeded',refresh);
+                    if(channel.subscribed)refresh();
+                }
+            }catch{/* Opening the menu still fetches authoritative data. */}
+        },
+        destroy(){
+            stopped=true;clearTimeout(timer);document.removeEventListener('visibilitychange',visible);
+            channel?.unbind('notifications.changed',refresh);
+            channel?.unbind('pusher:subscription_succeeded',refresh);
+            shared.destroy.call(this);
+        },
+        loadOnOpen(){if(opened)return;opened=true;if(!this.writing)return this.load();},
         resetOpen(){opened=false;},
         safeLink(value){
             const fallback=this.$root.dataset.inboxUrl;
@@ -29,7 +51,7 @@ export function publicNotifications(options = {}) {
                 const result=await this.runRequest('read-all',signal=>this.http().post(this.$root.dataset.readUrl,{}, {signal}),{mode:'dedupe',store:false});
                 if(result?.ok===true)await this.load();
                 else if(result)this.setError();
-            }finally{this.writing=false;}
+            }finally{this.writing=false;if(dirty)schedule(this);}
         },
     };
 }

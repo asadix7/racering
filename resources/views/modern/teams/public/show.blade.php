@@ -1,5 +1,5 @@
 <x-modern.public.layout :realtime="true" :glass="true" :title="$team->name" :canonical="route('teams.public.show', $team->username)">
-    <div class="ui-public-team-profile" x-data="teamProfile" data-profile-url="{{ route('teams.public.show', $team->username) }}" data-public-team-id="{{ $team->public_id }}" @auth data-user-id="{{ auth()->id() }}" @endauth>
+    <div class="ui-public-team-profile" x-data="teamProfile" x-bind:data-public-mutation="joining ? 'true' : 'false'" data-profile-url="{{ route('teams.public.show', $team->username) }}" data-public-team-id="{{ $team->public_id }}" @auth data-user-id="{{ auth()->id() }}" @endauth>
         <div class="ui-public-profile-toolbar">
             <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌ها','href'=>route('teams.public.index')],['label'=>'پروفایل تیم']]" />
             <div class="ui-public-profile-refresh">
@@ -15,6 +15,7 @@
                 <x-modern.ui.button variant="quiet" size="sm" :href="'#'.$section">{{ $label }}</x-modern.ui.button>
             @endforeach
         </nav>
+        <x-modern.ui.loading-indicator x-show="loading" x-cloak />
         <div class="ui-public-profile-summary" x-ref="header">
             @include('modern.teams.public.partials.header')
         </div>

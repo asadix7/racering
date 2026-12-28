@@ -26,7 +26,7 @@ import { registerShareControl } from './share-control.js';
 import { mountConfirmForms } from './confirm-forms.js';
 
 Alpine.data('mediaUpload', mediaUpload);
-Alpine.data('publicShell', publicShell);
+Alpine.data('publicShell', () => publicShell(Alpine));
 Alpine.data('publicNotifications', publicNotifications);
 Alpine.data('adminShell', adminShell);
 registerAsyncInteraction(Alpine);
