@@ -15,6 +15,7 @@ import { mountUiInteractions } from './ui-interactions.js';
 import { adminShell } from './admin-shell.js';
 
 import { publicShell } from './public-shell.js';
+import { publicNotifications } from './public-notifications.js';
 import { registerAsyncInteraction } from './async-interactions.js';
 import { registerTeamDirectory } from './team-directory.js';
 import { registerTeamPicker } from './team-picker.js';
@@ -26,6 +27,7 @@ import { mountConfirmForms } from './confirm-forms.js';
 
 Alpine.data('mediaUpload', mediaUpload);
 Alpine.data('publicShell', publicShell);
+Alpine.data('publicNotifications', publicNotifications);
 Alpine.data('adminShell', adminShell);
 registerAsyncInteraction(Alpine);
 registerTeamDirectory(Alpine);
