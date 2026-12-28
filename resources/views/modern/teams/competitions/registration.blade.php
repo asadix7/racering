@@ -1,5 +1,5 @@
 <x-modern.team-panel.layout :title="$title">
-    <x-modern.layouts.page size="wide" data-team-enrollment>
+    <x-modern.layouts.page size="wide" class="ui-team-polish-page ui-team-operations" data-team-enrollment>
         @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
         <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>'مسابقات','href'=>route('competitions',['is_team'=>1])],['label'=>'ثبت‌نام تیمی']]" />
         <x-modern.layouts.page-header title="ثبت‌نام تیمی" description="مسابقه را بررسی کنید و تیم مجاز خود را انتخاب کنید.">
@@ -29,10 +29,10 @@
                 </x-modern.feedback.empty-state>
             </x-modern.ui.card>
         @else
-            <div class="ui-followed-team-grid">
+            <div class="ui-team-operational-grid">
                 @foreach ($teams as $candidate)
                     @php($registered = $registrations->get($candidate->id))
-                    <x-modern.ui.entity-card :title="$candidate->name" :image="$candidate->coverUrl()" cover-ratio="profile" :data-enrollment-team="$candidate->public_id">
+                    <x-modern.ui.entity-card class="ui-team-operation-card" :title="$candidate->name" :image="$candidate->coverUrl()" cover-ratio="profile" :data-enrollment-team="$candidate->public_id">
                         <p class="ui-muted">{{ $candidate->members_count }} عضو · {{ (int) $candidate->owner_id === (int) auth()->id() ? 'مالک' : 'کاپیتان' }}</p>
                         @if ($registered)
                             <x-modern.ui.badge tone="neutral">دارای سابقه ثبت‌نام</x-modern.ui.badge>
