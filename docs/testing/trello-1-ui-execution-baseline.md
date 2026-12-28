@@ -253,3 +253,7 @@ Surface PHP 76/76 passed; browser switch blocked by decorative track, fixed poin
 
 ### Package 06 CI #354 correction
 All other jobs passed, including PHPStan and dependency audit. Surface failure 1: exact package snapshot diff for the intentional CommonMark security update, update only that version. Failure 2: gallery search immediately read visibility before Alpine's reactive DOM update; wait for actual filtered result count, assert matching wallet entry, empty-state visibility and exact restoration of initial count. No arbitrary sleeps, forced clicks, removed assertions or suppressed checks. Browser rerun required to confirm timing diagnosis.
+
+
+### UI-08 checkpoint — 2026-12-29
+PR #210 (07.D) and #211 (08.A hardening) merged; main 55cd21f. Targeted CI 52395693010 and Modern 52395692971 passed on #211 head 227ec87; nightly Surface/Playwright/KnownBugs skipped. UI-00–07 implementation credited, not accepted. Requirements reconciliation (TM-R01–15) found unproven organizer post-deadline roster exception UI and owner dissolution UI; resolve or demonstrate these before final acceptance. Business-policy and real-payment evidence remain open. See requirements reconciliation section 6, current-status and operational acceptance. Next: address these two gaps, then 08.B full regression and 08.C acceptance; no new scope or payment policy without approval.
