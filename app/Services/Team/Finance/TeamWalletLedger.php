@@ -45,7 +45,7 @@ final class TeamWalletLedger
         }
         $request = DB::table('team_membership_events')->where('team_id',$team->id)
             ->where('event','wallet_withdraw_requested')->lockForUpdate()->find($requestId);
-        if (!$request) {
+        if (!is_object($request)) {
             $this->fail('درخواست برداشت معتبر نیست.');
         }
         $data = json_decode($request->details,true,512,JSON_THROW_ON_ERROR);

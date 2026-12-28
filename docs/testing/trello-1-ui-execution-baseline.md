@@ -247,3 +247,6 @@ Static review of the three admin phases. Shared segmented workspace tabs in both
 
 ### Package 06 integration checkpoint
 All four phases #183–186 included in a single descendant of main, zero missing main commits. Full CI requested; route query-count expectations must be checked against actual test results. Manual bank destination verification, real browser acceptance and financial regression remain release gates. No automatic payout or schema changes. Do not merge individual stacked PRs after aggregate merge.
+
+### Package 06 CI #353 correction
+Surface PHP 76/76 passed; browser switch blocked by decorative track, fixed pointer-events without forcing clicks. PHPStan object guards on both DB result reads. Audit artifact confirmed GHSA-5gh6-chcf-gvwv affecting league/commonmark 2.11.2; targeted lock update to upstream 2.12.0 verified tag and unchanged runtime requirements. No audit exception. Composer install/audit and browser validation pending.

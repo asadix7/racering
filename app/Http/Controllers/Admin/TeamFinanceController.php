@@ -80,7 +80,7 @@ final class TeamFinanceController extends Controller
             'bank_reference'=>['required_if:operation,settle','nullable','regex:/\A[A-Za-z0-9_-]{6,80}\z/D'],
         ]);
         $withdrawal = DB::table('team_membership_events')->where('event','wallet_withdraw_requested')->find($requestId,['team_id']);
-        abort_unless($withdrawal,404);
+        abort_unless(is_object($withdrawal),404);
         $team = Team::findOrFail($withdrawal->team_id);
         match ($data['operation']) {
             'approve'=>$service->approve($actor,$team,$requestId),

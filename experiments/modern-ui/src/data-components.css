@@ -1,7 +1,7 @@
 /* New, opt-in data and form primitives. All colors derive from existing tokens. */
 .modern-shell .ui-kit-switch { display:flex; align-items:center; gap:.625rem; min-height:44px; cursor:pointer; position:relative; }
 .modern-shell .ui-kit-switch input { position:absolute; inset-inline-start:0; width:3rem; height:44px; margin:0; opacity:0; cursor:pointer; }
-.modern-shell .ui-kit-switch-track { width:3rem; height:1.75rem; border-radius:999px; background:var(--ui-border); position:relative; flex:none; }
+.modern-shell .ui-kit-switch-track { width:3rem; height:1.75rem; border-radius:999px; background:var(--ui-border); position:relative; flex:none; pointer-events:none; }
 .modern-shell .ui-kit-switch-track::after { content:""; position:absolute; inset-block-start:3px; inset-inline-start:3px; width:1.375rem; height:1.375rem; background:#fff; border-radius:50%; box-shadow:0 2px 6px #0003; transition:inset-inline-start 180ms ease; }
 .modern-shell .ui-kit-switch input:checked + .ui-kit-switch-track { background:var(--ui-primary); }
 .modern-shell .ui-kit-switch input:checked + .ui-kit-switch-track::after { inset-inline-start:calc(100% - 1.375rem - 3px); }
