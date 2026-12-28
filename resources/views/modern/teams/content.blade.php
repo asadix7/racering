@@ -64,6 +64,25 @@
         @endforelse
         <x-modern.navigation.pagination :paginator="$sporting['results']->appends(request()->query())" />
     </x-modern.ui.card>
+    <div class="ui-sporting-grid tw:mt-3">
+        <x-modern.ui.series-chart title="روند امتیاز مهارتی تیم" :points="$teamTrend" unit="امتیاز" />
+        <x-modern.ui.series-chart title="روند امتیاز مهارتی من در این بازی" :points="$playerTrend" unit="امتیاز" />
+    </div>
+    <x-modern.ui.card class="tw:mt-3" data-glass="dense">
+        <x-modern.ui.section-heading title="عملکرد شخصی من" description="فقط آمار شخصی شما در بازی این تیم، شامل تمام حضورهای رسمی در تیم‌های مختلف." />
+        @if($playerSporting['rating'])
+            <x-modern.ui.stat-grid :items="[['label'=>'امتیاز مهارتی','value'=>number_format((float) $playerSporting['rating']->rating,2)],['label'=>'بازی','value'=>$playerSporting['rating']->played],['label'=>'برد','value'=>$playerSporting['rating']->wins],['label'=>'تساوی','value'=>$playerSporting['rating']->draws],['label'=>'باخت','value'=>$playerSporting['rating']->losses]]" />
+            <x-modern.ui.table label="تاریخچه عملکرد شخصی">
+                <x-slot:head><tr><th scope="col">تاریخ</th><th scope="col">امتیاز پیشین</th><th scope="col">امتیاز جدید</th><th scope="col">نتیجه</th></tr></x-slot:head>
+                @foreach($playerSporting['history'] as $row)
+                    <tr><td>{{ $row->created_at ? verta($row->created_at)->format('Y/n/j') : '—' }}</td><td>{{ number_format((float) $row->rating_before,2) }}</td><td>{{ number_format((float) $row->rating_after,2) }}</td><td>{{ [0=>'باخت',1=>'تساوی',3=>'برد'][$row->points] ?? '—' }}</td></tr>
+                @endforeach
+            </x-modern.ui.table>
+            <x-modern.navigation.pagination :paginator="$playerSporting['history']->appends(request()->query())" />
+        @else
+            <x-modern.feedback.empty-state title="هنوز حضور رسمی شما در این بازی ثبت نشده است." />
+        @endif
+    </x-modern.ui.card>
     @if ($renewal !== null)
         <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
     @endif

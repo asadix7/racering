@@ -50,10 +50,13 @@ class TeamDashboardController extends Controller
         }
 
         $sporting = $team ? app(\App\Services\Competition\TeamSportingRead::class)->team($user,$team) : null;
+        $teamTrend = $team ? app(\App\Services\Competition\TeamSportingRead::class)->teamTrend($user,$team) : [];
+        $playerSporting = $team ? app(\App\Services\Competition\TeamSportingRead::class)->player($user,(int) $team->game_id) : null;
+        $playerTrend = $team ? app(\App\Services\Competition\TeamSportingRead::class)->playerTrend($user,(int) $team->game_id) : [];
         $renewal = $team ? app(\App\Services\Team\Finance\MembershipRenewalView::class)->forMember($team, $user) : null;
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting'))
+        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')
