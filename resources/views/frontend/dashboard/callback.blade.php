@@ -2,7 +2,9 @@
 @section('title', 'نتیجه پرداخت')
 @section('body-class', 'dl-layout dl-wide dl-full')
 @section('content')
-    @php($success = (bool) $result['ok'])
+    @php
+        $success = (bool) $result['ok'];
+    @endphp
     <div class="ntf-card pay-result {{ $success ? 'pay-result--success' : 'pay-result--failed' }}">
         <img class="pay-result__image" src="{{ asset($success ? 'assets/img/payment-success.png' : 'assets/img/payment-failed.png') }}" alt="" width="323" height="323">
         <h1 class="pay-result__title">{{ $success ? 'پرداخت با موفقیت انجام شد.' : 'پرداخت ناموفق بود.' }}</h1>

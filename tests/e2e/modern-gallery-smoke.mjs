@@ -204,6 +204,7 @@ try {
             await tabs.click();
             await tabs.press('ArrowLeft');
             assert.equal(await page.locator('#demo-segmented-tab-1').getAttribute('aria-selected'),'true');
+            await page.locator('#demo-segmented-panel-1').waitFor({state:'visible'});
             assert.equal(await page.locator('#demo-segmented-panel-1').isVisible(),true);
             await page.locator('#demo-segmented-panel-0').waitFor({state:'hidden'});
             assert.equal(await page.locator('#demo-segmented-panel-0').isVisible(),false);

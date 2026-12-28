@@ -19,7 +19,9 @@
                 @if($proposal->reason)<p>دلیل اعتراض: {{ $proposal->reason }}</p>@endif
             @endif
         </x-modern.ui.card>
-        @php($open = !$match->end_at && $match->start_at && \Illuminate\Support\Carbon::parse($match->start_at)->lte(now()) && (int) $competition->status === \App\Enums\CompetitionStatus::IN_PROGRESS && (int) $match->getRawOriginal('status') !== \App\Enums\MatchStatus::CANCELED->value)
+        @php
+            $open = !$match->end_at && $match->start_at && \Illuminate\Support\Carbon::parse($match->start_at)->lte(now()) && (int) $competition->status === \App\Enums\CompetitionStatus::IN_PROGRESS && (int) $match->getRawOriginal('status') !== \App\Enums\MatchStatus::CANCELED->value;
+        @endphp
         @if(!$open && !$match->end_at)<x-modern.feedback.notice>ثبت نتیجه در زمان مجاز بازی فعال می‌شود.</x-modern.feedback.notice>@endif
         @if($open && $canAnswer)
             <form method="POST" action="{{ route('dashboard.teams.match-operations.update', compact('kind', 'id')) }}" class="ui-card tw:grid tw:gap-3" data-async-form>

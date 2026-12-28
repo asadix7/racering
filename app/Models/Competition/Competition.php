@@ -165,7 +165,8 @@ class Competition extends Model {
         return $this->belongsTo(User::class, 'user_id', 'id');
     }
 
-    public function competitionAdmins()
+    /** @return HasMany<CompetitionAdmin, $this> */
+    public function competitionAdmins(): HasMany
     {
         return $this->hasMany(CompetitionAdmin::class, 'competition_id');
     }
@@ -259,7 +260,8 @@ class Competition extends Model {
         return $this->hasMany(CompetitionBan::class, 'competition_id');
     }
 
-    public function participants()
+    /** @return HasMany<Participant, $this> */
+    public function participants(): HasMany
     {
         return $this->hasMany(Participant::class);
     }

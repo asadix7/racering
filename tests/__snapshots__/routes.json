@@ -3,8 +3,8 @@
         "INF-01",
         "AUTH-05"
     ],
-    "data": {
-        "0": {
+    "data": [
+        {
             "action": "\\Mews\\Captcha\\CaptchaController@getCaptchaApi",
             "method": "GET",
             "middleware": [
@@ -12,7 +12,7 @@
             ],
             "uri": "captcha/api/{config?}"
         },
-        "1": {
+        {
             "action": "\\Mews\\Captcha\\CaptchaController@getCaptcha",
             "method": "GET",
             "middleware": [
@@ -20,7 +20,7 @@
             ],
             "uri": "captcha/{config?}"
         },
-        "2": {
+        {
             "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\HealthCheckController",
             "method": "GET",
             "middleware": [
@@ -29,7 +29,7 @@
             "name": "ignition.healthCheck",
             "uri": "_ignition/health-check"
         },
-        "3": {
+        {
             "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\ExecuteSolutionController",
             "method": "POST",
             "middleware": [
@@ -38,7 +38,7 @@
             "name": "ignition.executeSolution",
             "uri": "_ignition/execute-solution"
         },
-        "4": {
+        {
             "action": "Spatie\\LaravelIgnition\\Http\\Controllers\\UpdateConfigController",
             "method": "POST",
             "middleware": [
@@ -47,7 +47,7 @@
             "name": "ignition.updateConfig",
             "uri": "_ignition/update-config"
         },
-        "5": {
+        {
             "action": "\\Illuminate\\Broadcasting\\BroadcastController@authenticate",
             "method": "GET|POST",
             "middleware": [
@@ -55,7 +55,7 @@
             ],
             "uri": "broadcasting/auth"
         },
-        "6": {
+        {
             "action": "App\\Http\\Controllers\\api\\HomeController@index",
             "method": "GET",
             "middleware": [
@@ -63,7 +63,7 @@
             ],
             "uri": "api"
         },
-        "7": {
+        {
             "action": "App\\Http\\Controllers\\api\\CompetitionController@index",
             "method": "GET",
             "middleware": [
@@ -71,7 +71,7 @@
             ],
             "uri": "api/tournaments"
         },
-        "8": {
+        {
             "action": "App\\Http\\Controllers\\api\\CompetitionController@search",
             "method": "GET",
             "middleware": [
@@ -79,7 +79,7 @@
             ],
             "uri": "api/tournaments/search"
         },
-        "9": {
+        {
             "action": "App\\Http\\Controllers\\api\\CompetitionController@show",
             "method": "GET",
             "middleware": [
@@ -87,7 +87,7 @@
             ],
             "uri": "api/tournaments/{slug}"
         },
-        "10": {
+        {
             "action": "App\\Http\\Controllers\\api\\CompetitionController@actionHandler",
             "method": "POST",
             "middleware": [
@@ -95,7 +95,7 @@
             ],
             "uri": "api/tournaments/{id}/action"
         },
-        "11": {
+        {
             "action": "App\\Http\\Controllers\\api\\RegisterController@register",
             "method": "POST",
             "middleware": [
@@ -107,7 +107,7 @@
             ],
             "uri": "api/register"
         },
-        "12": {
+        {
             "action": "App\\Http\\Controllers\\api\\RegisterController@verifyOtp",
             "method": "POST",
             "middleware": [
@@ -119,7 +119,7 @@
             ],
             "uri": "api/register/verify"
         },
-        "13": {
+        {
             "action": "App\\Http\\Controllers\\api\\LoginController@login",
             "method": "POST",
             "middleware": [
@@ -128,7 +128,7 @@
             ],
             "uri": "api/login"
         },
-        "14": {
+        {
             "action": "App\\Http\\Controllers\\api\\LoginController@logout",
             "method": "POST",
             "middleware": [
@@ -137,7 +137,7 @@
             ],
             "uri": "api/logout"
         },
-        "15": {
+        {
             "action": "App\\Http\\Controllers\\api\\LoginController@me",
             "method": "GET",
             "middleware": [
@@ -146,7 +146,7 @@
             ],
             "uri": "api/user"
         },
-        "16": {
+        {
             "action": "App\\Http\\Controllers\\api\\CountriesController@index",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -155,7 +155,7 @@
             "name": "api.countries",
             "uri": "api/countries"
         },
-        "17": {
+        {
             "action": "App\\Http\\Controllers\\api\\ProvincesController@index",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -164,7 +164,7 @@
             "name": "api.provinces",
             "uri": "api/provinces"
         },
-        "18": {
+        {
             "action": "App\\Http\\Controllers\\api\\CitiesController@index",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -173,7 +173,7 @@
             "name": "api.cities",
             "uri": "api/cities"
         },
-        "19": {
+        {
             "action": "App\\Http\\Controllers\\api\\UsersController@search",
             "method": "GET",
             "middleware": [
@@ -182,7 +182,7 @@
             "name": "api.users.search",
             "uri": "api/users/search"
         },
-        "20": {
+        {
             "action": "App\\Http\\Controllers\\api\\GameController@index",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -191,7 +191,7 @@
             "name": "api.games.index",
             "uri": "api/games"
         },
-        "21": {
+        {
             "action": "App\\Http\\Controllers\\api\\GameController@single",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -200,7 +200,7 @@
             "name": "api.games.show",
             "uri": "api/games/{game_id}"
         },
-        "22": {
+        {
             "action": "App\\Http\\Controllers\\api\\GameController@single",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -209,7 +209,7 @@
             "name": "api.games.category",
             "uri": "api/games/{game_id}/categories"
         },
-        "23": {
+        {
             "action": "App\\Http\\Controllers\\api\\Dashboard\\SettingController@index",
             "method": "GET",
             "middleware": [
@@ -219,7 +219,7 @@
             ],
             "uri": "api/dashboard/settings"
         },
-        "24": {
+        {
             "action": "App\\Http\\Controllers\\api\\Dashboard\\CompetitionController@index",
             "method": "GET",
             "middleware": [
@@ -230,7 +230,7 @@
             "name": "api.competitions.index",
             "uri": "api/competitions"
         },
-        "25": {
+        {
             "action": "App\\Http\\Controllers\\api\\Dashboard\\CompetitionController@show",
             "method": "GET",
             "middleware": [
@@ -241,7 +241,7 @@
             "name": "api.competitions.show",
             "uri": "api/competitions/{slug}"
         },
-        "26": {
+        {
             "action": "App\\Http\\Controllers\\api\\BlogController@newComment",
             "method": "POST",
             "middleware": [
@@ -251,7 +251,7 @@
             "name": "api.blog.comments.new",
             "uri": "api/blog/{slug}/comments"
         },
-        "27": {
+        {
             "action": "App\\Http\\Controllers\\api\\BlogController@reportComment",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -261,7 +261,7 @@
             "name": "api.report.comment",
             "uri": "api/blog/{slug}/report"
         },
-        "28": {
+        {
             "action": "App\\Http\\Controllers\\Api\\BlogController@deleteComment",
             "method": "DELETE",
             "middleware": [
@@ -271,7 +271,7 @@
             "name": "api.blog.comment.delete",
             "uri": "api/blog/delete/{commentId}"
         },
-        "29": {
+        {
             "action": "App\\Http\\Controllers\\api\\BlogController@index",
             "method": "GET",
             "middleware": [
@@ -280,7 +280,7 @@
             "name": "api.blog",
             "uri": "api/blog"
         },
-        "30": {
+        {
             "action": "App\\Http\\Controllers\\api\\BlogController@comments",
             "method": "GET",
             "middleware": [
@@ -289,7 +289,7 @@
             "name": "api.blog.comments",
             "uri": "api/blog/{slug}/comments"
         },
-        "31": {
+        {
             "action": "App\\Http\\Controllers\\Api\\BlogController@single",
             "method": "GET",
             "middleware": [
@@ -298,7 +298,7 @@
             "name": "api.blog.single",
             "uri": "api/blog/{slug}"
         },
-        "32": {
+        {
             "action": "App\\Http\\Controllers\\api\\PageController@index",
             "method": "GET",
             "middleware": [
@@ -307,7 +307,7 @@
             "name": "api.pages",
             "uri": "api/{slug}"
         },
-        "33": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@showLoginForm",
             "method": "GET",
             "middleware": [
@@ -317,7 +317,7 @@
             "name": "login",
             "uri": "login"
         },
-        "34": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@login",
             "method": "POST",
             "middleware": [
@@ -326,7 +326,7 @@
             ],
             "uri": "login"
         },
-        "35": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@logout",
             "method": "POST",
             "middleware": [
@@ -335,7 +335,7 @@
             "name": "logout",
             "uri": "logout"
         },
-        "36": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@showRegistrationForm",
             "method": "GET",
             "middleware": [
@@ -345,7 +345,7 @@
             "name": "register",
             "uri": "register"
         },
-        "37": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@register",
             "method": "POST",
             "middleware": [
@@ -354,7 +354,7 @@
             ],
             "uri": "register"
         },
-        "38": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\ForgotPasswordController@showLinkRequestForm",
             "method": "GET",
             "middleware": [
@@ -364,7 +364,7 @@
             "name": "password.request",
             "uri": "password/reset"
         },
-        "39": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\ForgotPasswordController@sendResetLinkEmail",
             "method": "POST",
             "middleware": [
@@ -374,7 +374,7 @@
             "name": "password.email",
             "uri": "password/email"
         },
-        "40": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\ResetPasswordController@showResetForm",
             "method": "GET",
             "middleware": [
@@ -384,7 +384,7 @@
             "name": "password.reset",
             "uri": "password/reset/{token}"
         },
-        "41": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\ResetPasswordController@reset",
             "method": "POST",
             "middleware": [
@@ -394,7 +394,7 @@
             "name": "password.update",
             "uri": "password/reset"
         },
-        "42": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@showConfirmForm",
             "method": "GET",
             "middleware": [
@@ -404,7 +404,7 @@
             "name": "password.confirm",
             "uri": "password/confirm"
         },
-        "43": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\ConfirmPasswordController@confirm",
             "method": "POST",
             "middleware": [
@@ -413,7 +413,7 @@
             ],
             "uri": "password/confirm"
         },
-        "44": {
+        {
             "action": "Closure in routes/web.php",
             "method": "GET",
             "middleware": [
@@ -421,7 +421,7 @@
             ],
             "uri": "refresh-captcha"
         },
-        "45": {
+        {
             "action": "Closure in routes/web.php",
             "method": "GET",
             "middleware": [
@@ -429,7 +429,7 @@
             ],
             "uri": "dev-login/{id}"
         },
-        "46": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@VerifyToken",
             "method": "GET",
             "middleware": [
@@ -439,7 +439,7 @@
             "name": "register.verify.token",
             "uri": "VerifyToken"
         },
-        "47": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@ConfirmToken",
             "method": "POST",
             "middleware": [
@@ -449,7 +449,7 @@
             "name": "register.confirm.token",
             "uri": "ConfirmToken"
         },
-        "48": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@WithToken",
             "method": "POST",
             "middleware": [
@@ -459,7 +459,7 @@
             "name": "register.with.token",
             "uri": "WithToken"
         },
-        "49": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@WithToken",
             "method": "GET",
             "middleware": [
@@ -469,7 +469,7 @@
             "name": "register.with.token",
             "uri": "WithToken"
         },
-        "50": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@SendToken",
             "method": "GET",
             "middleware": [
@@ -479,7 +479,7 @@
             "name": "register.send_token",
             "uri": "SendToken"
         },
-        "51": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\RegisterController@SendToken",
             "method": "POST",
             "middleware": [
@@ -489,7 +489,7 @@
             "name": "register.send_token",
             "uri": "SendToken"
         },
-        "52": {
+        {
             "action": "App\\Http\\Controllers\\suggestController",
             "method": "GET",
             "middleware": [
@@ -497,7 +497,7 @@
             ],
             "uri": "user-suggestions"
         },
-        "53": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\ModeratorController@index",
             "method": "GET",
             "middleware": [
@@ -506,7 +506,7 @@
             "name": "moderators",
             "uri": "moderators"
         },
-        "54": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\HomeController@index",
             "method": "GET",
             "middleware": [
@@ -515,7 +515,7 @@
             "name": "home",
             "uri": "/"
         },
-        "55": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\HomeController@index",
             "method": "GET",
             "middleware": [
@@ -526,7 +526,7 @@
             "name": "dashboard",
             "uri": "dashboard"
         },
-        "56": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamDashboardController@index",
             "method": "GET",
             "middleware": [
@@ -536,7 +536,7 @@
             "name": "dashboard.teams.index",
             "uri": "dashboard/teams"
         },
-        "57": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowedTeamsController@index",
             "method": "GET",
             "middleware": [
@@ -546,7 +546,7 @@
             "name": "dashboard.teams.followed",
             "uri": "dashboard/teams/followed"
         },
-        "58": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@create",
             "method": "GET",
             "middleware": [
@@ -556,7 +556,7 @@
             "name": "dashboard.teams.create",
             "uri": "dashboard/teams/create"
         },
-        "59": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@store",
             "method": "POST",
             "middleware": [
@@ -566,7 +566,7 @@
             "name": "dashboard.teams.store",
             "uri": "dashboard/teams"
         },
-        "60": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@edit",
             "method": "GET",
             "middleware": [
@@ -576,7 +576,7 @@
             "name": "dashboard.teams.edit",
             "uri": "dashboard/teams/{publicId}/edit"
         },
-        "61": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWriteController@update",
             "method": "PATCH",
             "middleware": [
@@ -586,7 +586,7 @@
             "name": "dashboard.teams.update",
             "uri": "dashboard/teams/{publicId}"
         },
-        "62": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@index",
             "method": "GET",
             "middleware": [
@@ -596,7 +596,7 @@
             "name": "dashboard.teams.membership.index",
             "uri": "dashboard/teams/membership"
         },
-        "63": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@invite",
             "method": "POST",
             "middleware": [
@@ -606,7 +606,7 @@
             "name": "dashboard.teams.membership.invite",
             "uri": "dashboard/teams/membership/invite"
         },
-        "64": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@resolve",
             "method": "POST",
             "middleware": [
@@ -616,7 +616,7 @@
             "name": "dashboard.teams.membership.resolve",
             "uri": "dashboard/teams/membership/resolve"
         },
-        "65": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@leave",
             "method": "POST",
             "middleware": [
@@ -626,7 +626,7 @@
             "name": "dashboard.teams.membership.leave",
             "uri": "dashboard/teams/membership/leave"
         },
-        "66": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@kick",
             "method": "POST",
             "middleware": [
@@ -636,7 +636,7 @@
             "name": "dashboard.teams.membership.kick",
             "uri": "dashboard/teams/membership/kick"
         },
-        "67": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@configure",
             "method": "POST",
             "middleware": [
@@ -646,7 +646,7 @@
             "name": "dashboard.teams.membership.configure",
             "uri": "dashboard/teams/membership/configure"
         },
-        "68": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@join",
             "method": "POST",
             "middleware": [
@@ -656,7 +656,7 @@
             "name": "dashboard.teams.membership.join",
             "uri": "dashboard/teams/membership/join"
         },
-        "69": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMembershipController@resolveCreation",
             "method": "POST",
             "middleware": [
@@ -666,7 +666,59 @@
             "name": "dashboard.teams.membership.resolveCreation",
             "uri": "dashboard/teams/membership/creation-resolve"
         },
-        "70": {
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionEnrollmentController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.competitions.registration",
+            "uri": "dashboard/teams/competitions/{competitionId}/registration"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionEnrollmentController@submit",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.competitions.registration.submit",
+            "uri": "dashboard/teams/competitions/{competitionId}/registration"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@index",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.competitions.index",
+            "uri": "dashboard/teams/competitions"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@show",
+            "method": "GET",
+            "middleware": [
+                "web",
+                "auth"
+            ],
+            "name": "dashboard.teams.competitions.operations",
+            "uri": "dashboard/teams/competitions/{competitionId}/operations"
+        },
+        {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@update",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:30,1"
+            ],
+            "name": "dashboard.teams.competitions.operations.update",
+            "uri": "dashboard/teams/competitions/{competitionId}/operations"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMatchController@show",
             "method": "GET",
             "middleware": [
@@ -676,7 +728,7 @@
             "name": "dashboard.teams.match-operations.show",
             "uri": "dashboard/teams/match-operations/{kind}/{id}"
         },
-        "71": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamMatchController@update",
             "method": "POST",
             "middleware": [
@@ -686,7 +738,7 @@
             "name": "dashboard.teams.match-operations.update",
             "uri": "dashboard/teams/match-operations/{kind}/{id}"
         },
-        "72": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWalletWithdrawalController@index",
             "method": "GET",
             "middleware": [
@@ -697,7 +749,7 @@
             "name": "dashboard.teams.finance.wallet.withdrawals",
             "uri": "dashboard/teams/finance/wallet/{publicId}/withdrawals"
         },
-        "73": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWalletWithdrawalController@store",
             "method": "POST",
             "middleware": [
@@ -708,7 +760,7 @@
             "name": "dashboard.teams.finance.wallet.withdrawals.store",
             "uri": "dashboard/teams/finance/wallet/{publicId}/withdrawals"
         },
-        "74": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWalletTransactionsController@index",
             "method": "GET",
             "middleware": [
@@ -719,7 +771,7 @@
             "name": "dashboard.teams.finance.wallet.transactions",
             "uri": "dashboard/teams/finance/wallet/{publicId}/transactions"
         },
-        "75": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamWalletDashboardController@show",
             "method": "GET",
             "middleware": [
@@ -730,7 +782,7 @@
             "name": "dashboard.teams.finance.wallet.dashboard",
             "uri": "dashboard/teams/finance/wallet/{publicId}/dashboard"
         },
-        "76": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@wallet",
             "method": "GET",
             "middleware": [
@@ -741,7 +793,7 @@
             "name": "dashboard.teams.finance.wallet",
             "uri": "dashboard/teams/finance/wallet/{publicId}"
         },
-        "77": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@membership",
             "method": "POST",
             "middleware": [
@@ -755,7 +807,7 @@
                 "operation": "tariff|join|renew|approve|accept|refund"
             }
         },
-        "78": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@withdrawal",
             "method": "POST",
             "middleware": [
@@ -769,7 +821,7 @@
                 "operation": "request|approve|reject|settle"
             }
         },
-        "79": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@competition",
             "method": "POST",
             "middleware": [
@@ -784,7 +836,7 @@
                 "operation": "register|withdraw|fund-awards|award|cancel|settle|settle-revenue"
             }
         },
-        "80": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@gatewayQuote",
             "method": "POST",
             "middleware": [
@@ -798,7 +850,7 @@
                 "competitionId": "[0-9]+"
             }
         },
-        "81": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@gatewayPay",
             "method": "POST",
             "middleware": [
@@ -812,7 +864,7 @@
                 "intentId": "[\\da-fA-F]{8}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{12}"
             }
         },
-        "82": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@gatewayComplete",
             "method": "POST",
             "middleware": [
@@ -826,7 +878,7 @@
                 "intentId": "[\\da-fA-F]{8}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{4}-[\\da-fA-F]{12}"
             }
         },
-        "83": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamFinanceController@dissolve",
             "method": "POST",
             "middleware": [
@@ -837,7 +889,7 @@
             "name": "dashboard.teams.finance.dissolve",
             "uri": "dashboard/teams/finance/dissolve/{publicId}"
         },
-        "84": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@index",
             "method": "GET",
             "middleware": [
@@ -847,7 +899,7 @@
             "name": "dashboard.teams.captains.index",
             "uri": "dashboard/teams/captains"
         },
-        "85": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamCaptainController@update",
             "method": "POST",
             "middleware": [
@@ -857,7 +909,7 @@
             "name": "dashboard.teams.captains.update",
             "uri": "dashboard/teams/captains"
         },
-        "86": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@index",
             "method": "GET",
             "middleware": [
@@ -867,7 +919,7 @@
             "name": "dashboard.teams.transfer.index",
             "uri": "dashboard/teams/transfer"
         },
-        "87": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@issue",
             "method": "POST",
             "middleware": [
@@ -877,7 +929,7 @@
             "name": "dashboard.teams.transfer.issue",
             "uri": "dashboard/teams/transfer/issue"
         },
-        "88": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamTransferController@confirm",
             "method": "POST",
             "middleware": [
@@ -887,7 +939,7 @@
             "name": "dashboard.teams.transfer.confirm",
             "uri": "dashboard/teams/transfer/confirm"
         },
-        "89": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@index",
             "method": "GET",
             "middleware": [
@@ -897,7 +949,7 @@
             "name": "dashboard.teams.ownership.index",
             "uri": "dashboard/teams/ownership"
         },
-        "90": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@issue",
             "method": "POST",
             "middleware": [
@@ -907,7 +959,7 @@
             "name": "dashboard.teams.ownership.issue",
             "uri": "dashboard/teams/ownership/issue"
         },
-        "91": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@confirm",
             "method": "POST",
             "middleware": [
@@ -917,7 +969,7 @@
             "name": "dashboard.teams.ownership.confirm",
             "uri": "dashboard/teams/ownership/confirm"
         },
-        "92": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamOwnershipController@reject",
             "method": "POST",
             "middleware": [
@@ -927,7 +979,7 @@
             "name": "dashboard.teams.ownership.reject",
             "uri": "dashboard/teams/ownership/reject"
         },
-        "93": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@index",
             "method": "GET",
             "middleware": [
@@ -936,7 +988,7 @@
             "name": "teams.public.index",
             "uri": "teams"
         },
-        "94": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PublicTeamController@show",
             "method": "GET",
             "middleware": [
@@ -945,7 +997,7 @@
             "name": "teams.public.show",
             "uri": "teams/{publicId}"
         },
-        "95": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\TeamFollowController@store",
             "method": "POST",
             "middleware": [
@@ -956,7 +1008,7 @@
             "name": "teams.public.follow",
             "uri": "teams/{publicId}/follow"
         },
-        "96": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@index",
             "method": "GET",
             "middleware": [
@@ -966,7 +1018,7 @@
             "name": "dashboard.teams.content.index",
             "uri": "dashboard/teams/content"
         },
-        "97": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@publish",
             "method": "POST",
             "middleware": [
@@ -976,7 +1028,7 @@
             "name": "dashboard.teams.content.publish",
             "uri": "dashboard/teams/content/publish"
         },
-        "98": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@remove",
             "method": "POST",
             "middleware": [
@@ -986,7 +1038,7 @@
             "name": "dashboard.teams.content.remove",
             "uri": "dashboard/teams/content/remove"
         },
-        "99": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TeamContentController@grant",
             "method": "POST",
             "middleware": [
@@ -996,7 +1048,7 @@
             "name": "dashboard.teams.content.grant",
             "uri": "dashboard/teams/content/grant"
         },
-        "100": {
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@show",
             "method": "GET",
             "middleware": [
@@ -1006,7 +1058,7 @@
             "name": "profile.wizard",
             "uri": "profile-wizard"
         },
-        "101": {
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@username",
             "method": "POST",
             "middleware": [
@@ -1016,7 +1068,7 @@
             "name": "profile.wizard.username",
             "uri": "profile-wizard/username"
         },
-        "102": {
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@name",
             "method": "POST",
             "middleware": [
@@ -1026,7 +1078,7 @@
             "name": "profile.wizard.name",
             "uri": "profile-wizard/name"
         },
-        "103": {
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@avatar",
             "method": "POST",
             "middleware": [
@@ -1036,7 +1088,7 @@
             "name": "profile.wizard.avatar",
             "uri": "profile-wizard/avatar"
         },
-        "104": {
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@complete",
             "method": "POST",
             "middleware": [
@@ -1046,7 +1098,7 @@
             "name": "profile.wizard.complete",
             "uri": "profile-wizard/complete"
         },
-        "105": {
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@skip",
             "method": "POST",
             "middleware": [
@@ -1056,7 +1108,7 @@
             "name": "profile.wizard.skip",
             "uri": "profile-wizard/skip"
         },
-        "106": {
+        {
             "action": "App\\Http\\Controllers\\ProfileWizardController@checkUsername",
             "method": "GET",
             "middleware": [
@@ -1066,7 +1118,7 @@
             "name": "profile.wizard.username.check",
             "uri": "profile-wizard/username/check"
         },
-        "107": {
+        {
             "action": "Closure in routes/web.php",
             "method": "GET",
             "middleware": [
@@ -1075,7 +1127,7 @@
             "name": "dashboard.t",
             "uri": "dashboard/tournament"
         },
-        "108": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\HomeController@showTweet",
             "method": "GET",
             "middleware": [
@@ -1086,7 +1138,7 @@
             "name": "dashboard.tweets.show",
             "uri": "dashboard/tweets/{id}"
         },
-        "109": {
+        {
             "action": "Closure in routes/web.php",
             "method": "GET",
             "middleware": [
@@ -1096,7 +1148,7 @@
             "name": "dashboard.suggested-users",
             "uri": "dashboard/suggested-users"
         },
-        "110": {
+        {
             "action": "App\\Http\\Controllers\\OnboardingController@start",
             "method": "GET",
             "middleware": [
@@ -1106,7 +1158,7 @@
             "name": "onboarding.start",
             "uri": "onboarding"
         },
-        "111": {
+        {
             "action": "App\\Http\\Controllers\\OnboardingController@games",
             "method": "GET",
             "middleware": [
@@ -1116,7 +1168,7 @@
             "name": "onboarding.games",
             "uri": "onboarding/games"
         },
-        "112": {
+        {
             "action": "App\\Http\\Controllers\\OnboardingController@storeGames",
             "method": "POST",
             "middleware": [
@@ -1126,7 +1178,7 @@
             "name": "onboarding.games.store",
             "uri": "onboarding/games"
         },
-        "113": {
+        {
             "action": "App\\Http\\Controllers\\OnboardingController@players",
             "method": "GET",
             "middleware": [
@@ -1136,7 +1188,7 @@
             "name": "onboarding.players",
             "uri": "onboarding/players"
         },
-        "114": {
+        {
             "action": "App\\Http\\Controllers\\OnboardingController@done",
             "method": "GET",
             "middleware": [
@@ -1146,7 +1198,7 @@
             "name": "onboarding.done",
             "uri": "onboarding/done"
         },
-        "115": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\FAQController@category",
             "method": "GET",
             "middleware": [
@@ -1155,7 +1207,7 @@
             "name": "faq.category",
             "uri": "faq/category/{slug}"
         },
-        "116": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\FAQController@index",
             "method": "GET",
             "middleware": [
@@ -1164,7 +1216,7 @@
             "name": "faq",
             "uri": "faq"
         },
-        "117": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\FAQController@ajax",
             "method": "POST",
             "middleware": [
@@ -1173,7 +1225,7 @@
             "name": "faq.ajax",
             "uri": "faq"
         },
-        "118": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\FAQController@userQuestions",
             "method": "GET",
             "middleware": [
@@ -1182,7 +1234,7 @@
             "name": "faq.create",
             "uri": "faq/create"
         },
-        "119": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\FAQController@storeQuestion",
             "method": "POST",
             "middleware": [
@@ -1191,7 +1243,7 @@
             "name": "faq.store",
             "uri": "faq/create"
         },
-        "120": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\FAQController@single",
             "method": "GET",
             "middleware": [
@@ -1200,7 +1252,7 @@
             "name": "faq.single",
             "uri": "faq/{slug}"
         },
-        "121": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\RuleController@index",
             "method": "GET",
             "middleware": [
@@ -1209,7 +1261,7 @@
             "name": "rules",
             "uri": "rules"
         },
-        "122": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\RuleController@ajax",
             "method": "POST",
             "middleware": [
@@ -1218,7 +1270,7 @@
             "name": "rules.ajax",
             "uri": "rules"
         },
-        "123": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\RuleController@single",
             "method": "GET",
             "middleware": [
@@ -1227,7 +1279,7 @@
             "name": "rules.single",
             "uri": "rules/{slug}"
         },
-        "124": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@index",
             "method": "GET",
             "middleware": [
@@ -1236,7 +1288,7 @@
             "name": "competitions",
             "uri": "tournaments"
         },
-        "125": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@ajaxSearch",
             "method": "POST",
             "middleware": [
@@ -1245,7 +1297,7 @@
             "name": "competitions.ajax",
             "uri": "tournaments"
         },
-        "126": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\RankingController@index",
             "method": "GET",
             "middleware": [
@@ -1254,7 +1306,7 @@
             "name": "rankings",
             "uri": "rankings"
         },
-        "127": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\RankingController@ajaxSearch",
             "method": "POST",
             "middleware": [
@@ -1263,7 +1315,7 @@
             "name": "rankings.ajax",
             "uri": "rankings"
         },
-        "128": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\ModeratorController@ajaxSearch",
             "method": "POST",
             "middleware": [
@@ -1272,7 +1324,7 @@
             "name": "moderators.ajax",
             "uri": "moderators"
         },
-        "129": {
+        {
             "action": "Closure in routes/web.php",
             "method": "GET",
             "middleware": [
@@ -1281,7 +1333,7 @@
             "name": "competitions.show",
             "uri": "t/AT{id}"
         },
-        "130": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@iframe",
             "method": "GET",
             "middleware": [
@@ -1290,7 +1342,7 @@
             "name": "competitions.single.iframe",
             "uri": "t/AT{id}/iframe"
         },
-        "131": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@actionHandler",
             "method": "POST",
             "middleware": [
@@ -1299,7 +1351,7 @@
             "name": "competitions.single.action",
             "uri": "t/AT{id}/action"
         },
-        "132": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@checkPlatformId",
             "method": "POST",
             "middleware": [
@@ -1308,7 +1360,7 @@
             "name": "competitions.single.platform-id-check",
             "uri": "t/AT{id}/platform-id-check"
         },
-        "133": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@singleById",
             "method": "GET",
             "middleware": [
@@ -1317,7 +1369,7 @@
             "name": "competitions.show.lowercase",
             "uri": "t/at{id}"
         },
-        "134": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@single",
             "method": "GET",
             "middleware": [
@@ -1326,7 +1378,7 @@
             "name": "competitions.single",
             "uri": "t/{slug}"
         },
-        "135": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\GameController@single",
             "method": "GET",
             "middleware": [
@@ -1335,7 +1387,7 @@
             "name": "games.single",
             "uri": "g/{slug}"
         },
-        "136": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\GameController@players",
             "method": "GET",
             "middleware": [
@@ -1344,7 +1396,7 @@
             "name": "games.single.players",
             "uri": "g/{slug}/players"
         },
-        "137": {
+        {
             "action": "Closure in routes/web.php",
             "method": "GET",
             "middleware": [
@@ -1353,7 +1405,7 @@
             "name": "search.index",
             "uri": "search"
         },
-        "138": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\SearchController@index",
             "method": "GET",
             "middleware": [
@@ -1362,7 +1414,7 @@
             "name": "search",
             "uri": "search/{slug}"
         },
-        "139": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\TagController@index",
             "method": "GET",
             "middleware": [
@@ -1371,7 +1423,7 @@
             "name": "tag",
             "uri": "tag/{slug}"
         },
-        "140": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\ProfileController@index",
             "method": "GET",
             "middleware": [
@@ -1380,7 +1432,7 @@
             "name": "users.profile",
             "uri": "u/{username}"
         },
-        "141": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\ProfileController@actionHandler",
             "method": "POST",
             "middleware": [
@@ -1389,7 +1441,7 @@
             "name": "users.profile.action",
             "uri": "u/{id}/action"
         },
-        "142": {
+        {
             "action": "App\\Http\\Controllers\\Profile\\BlockController@block",
             "method": "GET",
             "middleware": [
@@ -1399,7 +1451,7 @@
             "name": "block.user",
             "uri": "u/block/{user}"
         },
-        "143": {
+        {
             "action": "App\\Http\\Controllers\\Profile\\BlockController@unblock",
             "method": "GET",
             "middleware": [
@@ -1409,7 +1461,7 @@
             "name": "unblock.user",
             "uri": "u/unblock/{user}"
         },
-        "144": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@index",
             "method": "GET",
             "middleware": [
@@ -1418,7 +1470,7 @@
             "name": "blog",
             "uri": "blog"
         },
-        "145": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@videos",
             "method": "GET",
             "middleware": [
@@ -1427,7 +1479,7 @@
             "name": "blog.videos",
             "uri": "blog/videos"
         },
-        "146": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@comments",
             "method": "GET",
             "middleware": [
@@ -1436,7 +1488,7 @@
             "name": "blog.single.comments",
             "uri": "blog/{slug}/comments"
         },
-        "147": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@deleteComment",
             "method": "GET",
             "middleware": [
@@ -1445,7 +1497,7 @@
             "name": "blog.single.comment.delete",
             "uri": "blog/delete/{commentId}"
         },
-        "148": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@newComment",
             "method": "POST",
             "middleware": [
@@ -1455,7 +1507,7 @@
             "name": "blog.single.comments.new",
             "uri": "blog/{slug}/comments"
         },
-        "149": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@single",
             "method": "GET",
             "middleware": [
@@ -1464,7 +1516,7 @@
             "name": "blog.single",
             "uri": "blog/{slug}"
         },
-        "150": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@category",
             "method": "GET",
             "middleware": [
@@ -1473,7 +1525,7 @@
             "name": "blog.category",
             "uri": "blog/category/{slug}"
         },
-        "151": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CallbackController@index",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1482,7 +1534,7 @@
             "name": "gateway.callback",
             "uri": "callback/{payment_id}"
         },
-        "152": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@showConfirmLogin",
             "method": "GET",
             "middleware": [
@@ -1492,7 +1544,7 @@
             "name": "login.confirm",
             "uri": "login/confirm"
         },
-        "153": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@confirmLogin",
             "method": "POST",
             "middleware": [
@@ -1503,7 +1555,7 @@
             "name": "login.confirm.submit",
             "uri": "login/confirm"
         },
-        "154": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@redirectToGoogle",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1513,7 +1565,7 @@
             "name": "login.google",
             "uri": "login/google"
         },
-        "155": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@handleGoogleCallback",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1523,7 +1575,7 @@
             "name": "login.google.callback",
             "uri": "login/google/callback"
         },
-        "156": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@redirectToFacebook",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1533,7 +1585,7 @@
             "name": "login.facebook",
             "uri": "login/facebook"
         },
-        "157": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@handleFacebookCallback",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1543,7 +1595,7 @@
             "name": "login.facebook.callback",
             "uri": "login/facebook/callback"
         },
-        "158": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@redirectToDiscord",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1553,7 +1605,7 @@
             "name": "login.discord",
             "uri": "login/discord"
         },
-        "159": {
+        {
             "action": "App\\Http\\Controllers\\Auth\\LoginController@handleDiscordCallback",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1563,7 +1615,7 @@
             "name": "login.discord.callback",
             "uri": "login/discord/callback"
         },
-        "160": {
+        {
             "action": "App\\Http\\Controllers\\PrivateStorageController@identity",
             "method": "GET",
             "middleware": [
@@ -1576,7 +1628,7 @@
                 "variant": "original|thumb"
             }
         },
-        "161": {
+        {
             "action": "App\\Http\\Controllers\\PrivateStorageController@index",
             "method": "GET",
             "middleware": [
@@ -1586,7 +1638,7 @@
             "name": "storage.private",
             "uri": "private/{user_id}/{file_name}"
         },
-        "162": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@media",
             "method": "GET",
             "middleware": [
@@ -1600,7 +1652,7 @@
                 "variant": "original|preview"
             }
         },
-        "163": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\ChatController@index",
             "method": "GET",
             "middleware": [
@@ -1610,7 +1662,7 @@
             "name": "chats",
             "uri": "chats"
         },
-        "164": {
+        {
             "action": "App\\Http\\Controllers\\api\\WalletController@pay",
             "method": "POST",
             "middleware": [
@@ -1620,7 +1672,7 @@
             "name": "api.pay",
             "uri": "api/pay"
         },
-        "165": {
+        {
             "action": "App\\Http\\Controllers\\api\\WalletController@rePayAction",
             "method": "POST",
             "middleware": [
@@ -1630,7 +1682,7 @@
             "name": "api.pay.orders",
             "uri": "api/pay/{order_id}/complete"
         },
-        "166": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\BlogController@reportComment",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1640,7 +1692,7 @@
             "name": "web.report.comment",
             "uri": "api/reportcomment"
         },
-        "167": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@save",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1650,7 +1702,7 @@
             "name": "api.save",
             "uri": "api/save"
         },
-        "168": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@vote",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1660,7 +1712,7 @@
             "name": "api.vote",
             "uri": "api/vote"
         },
-        "169": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@rate",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1670,7 +1722,7 @@
             "name": "api.rate",
             "uri": "api/rate"
         },
-        "170": {
+        {
             "action": "App\\Http\\Controllers\\api\\CompetitionRatingController@pending",
             "method": "GET",
             "middleware": [
@@ -1680,7 +1732,7 @@
             "name": "api.competition-rating.pending",
             "uri": "api/competition-rating/pending"
         },
-        "171": {
+        {
             "action": "App\\Http\\Controllers\\api\\CompetitionRatingController@store",
             "method": "POST",
             "middleware": [
@@ -1690,7 +1742,7 @@
             "name": "api.competition-rating.store",
             "uri": "api/competition-rating"
         },
-        "172": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@toggleLike",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1700,7 +1752,7 @@
             "name": "api.toggleLike",
             "uri": "api/toggleLike"
         },
-        "173": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@toggleDislike",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1710,7 +1762,7 @@
             "name": "api.toggleDislike",
             "uri": "api/toggleDislike"
         },
-        "174": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@toggleFollow",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1720,7 +1772,7 @@
             "name": "api.toggleFollow",
             "uri": "api/toggleFollow"
         },
-        "175": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@unfollow",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1730,7 +1782,7 @@
             "name": "api.unfollow",
             "uri": "api/unfollow"
         },
-        "176": {
+        {
             "action": "App\\Http\\Controllers\\api\\LikeController@repost",
             "method": "POST",
             "middleware": [
@@ -1740,7 +1792,7 @@
             "name": "api.repost",
             "uri": "api/repost"
         },
-        "177": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@search",
             "method": "GET",
             "middleware": [
@@ -1752,7 +1804,7 @@
             "name": "api.chat.search",
             "uri": "api/chat/search"
         },
-        "178": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@chatList",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1763,7 +1815,7 @@
             "name": "api.chat.chatList",
             "uri": "api/chat/list"
         },
-        "179": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@sendMessage",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1774,7 +1826,7 @@
             "name": "api.chat.sendMessage",
             "uri": "api/chat/sendMessage"
         },
-        "180": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@fetchMessages",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1785,7 +1837,7 @@
             "name": "api.chat.fetchMessages",
             "uri": "api/chat/fetchMessages"
         },
-        "181": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@deleteMessage",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1796,7 +1848,7 @@
             "name": "api.chat.deleteMessage",
             "uri": "api/chat/deleteMessage"
         },
-        "182": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@seenMessage",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1807,7 +1859,7 @@
             "name": "api.chat.seenMessage",
             "uri": "api/chat/seenMessage"
         },
-        "183": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@archiveAction",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1818,7 +1870,7 @@
             "name": "api.chat.archive",
             "uri": "api/chat/archive"
         },
-        "184": {
+        {
             "action": "App\\Http\\Controllers\\api\\ChatController@createChat",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -1829,7 +1881,7 @@
             "name": "api.chat.create",
             "uri": "api/chat/create/{id}"
         },
-        "185": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\CompetitionController@participate",
             "method": "GET",
             "middleware": [
@@ -1839,7 +1891,7 @@
             "name": "single.tournament.participation",
             "uri": "tournament/{unique_id}/participate"
         },
-        "186": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PageController@about",
             "method": "GET",
             "middleware": [
@@ -1848,7 +1900,7 @@
             "name": "about",
             "uri": "about-us"
         },
-        "187": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PageController@contact",
             "method": "GET",
             "middleware": [
@@ -1857,7 +1909,7 @@
             "name": "contact",
             "uri": "contact-us"
         },
-        "188": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PageController@tariffs",
             "method": "GET",
             "middleware": [
@@ -1866,7 +1918,7 @@
             "name": "tariffs",
             "uri": "tariffs"
         },
-        "189": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\UserProfileController@show",
             "method": "GET",
             "middleware": [
@@ -1876,7 +1928,7 @@
             "name": "dashboard.user.profile",
             "uri": "@{username}"
         },
-        "190": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\PageController@index",
             "method": "GET",
             "middleware": [
@@ -1885,7 +1937,7 @@
             "name": "pages",
             "uri": "{slug}"
         },
-        "191": {
+        {
             "action": "App\\Http\\Controllers\\ShortLinkController@index",
             "method": "GET",
             "middleware": [
@@ -1894,7 +1946,7 @@
             "name": "short.link",
             "uri": "r/{code}"
         },
-        "192": {
+        {
             "action": "Closure in routes/admin.php",
             "method": "GET",
             "middleware": [
@@ -1905,7 +1957,7 @@
             ],
             "uri": "admin"
         },
-        "193": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\OptimizeController@index",
             "method": "POST",
             "middleware": [
@@ -1917,7 +1969,7 @@
             "name": "admin.optimize",
             "uri": "admin/optimize"
         },
-        "194": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\IconController@index",
             "method": "POST",
             "middleware": [
@@ -1929,7 +1981,7 @@
             "name": "admin.icons",
             "uri": "admin/icons"
         },
-        "195": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\VisitController@index",
             "method": "GET",
             "middleware": [
@@ -1941,7 +1993,7 @@
             "name": "admin.visits.all",
             "uri": "admin/visits"
         },
-        "196": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\HomeController@index",
             "method": "GET",
             "middleware": [
@@ -1953,7 +2005,7 @@
             "name": "admin.home",
             "uri": "admin/home"
         },
-        "197": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\FinancialController@index",
             "method": "GET",
             "middleware": [
@@ -1965,7 +2017,7 @@
             "name": "admin.financial.all",
             "uri": "admin/financial"
         },
-        "198": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\FinancialController@frozenAssets",
             "method": "GET",
             "middleware": [
@@ -1977,7 +2029,7 @@
             "name": "admin.frozenAssets.all",
             "uri": "admin/frozenAssets"
         },
-        "199": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\FinancialController@wallTransactions",
             "method": "GET",
             "middleware": [
@@ -1989,7 +2041,7 @@
             "name": "admin.wallTransactions.all",
             "uri": "admin/wallTransactions"
         },
-        "200": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\IncomeController@index",
             "method": "GET",
             "middleware": [
@@ -2001,7 +2053,7 @@
             "name": "admin.income.all",
             "uri": "admin/income"
         },
-        "201": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BadWordsController@index",
             "method": "GET",
             "middleware": [
@@ -2013,7 +2065,7 @@
             "name": "admin.badwords.all",
             "uri": "admin/badwords"
         },
-        "202": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BadWordsController@store",
             "method": "POST",
             "middleware": [
@@ -2025,7 +2077,7 @@
             "name": "admin.badwords.store",
             "uri": "admin/badwords"
         },
-        "203": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BadWordsController@destroy",
             "method": "POST",
             "middleware": [
@@ -2037,7 +2089,7 @@
             "name": "admin.badwords.destroy",
             "uri": "admin/badwords/destroy/{badWord}"
         },
-        "204": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CheckoutController@index",
             "method": "GET",
             "middleware": [
@@ -2049,7 +2101,7 @@
             "name": "admin.withdraw.all",
             "uri": "admin/checkouts"
         },
-        "205": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CheckoutController@action",
             "method": "POST",
             "middleware": [
@@ -2061,7 +2113,7 @@
             "name": "admin.withdraw.action",
             "uri": "admin/checkouts/action"
         },
-        "206": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\NotificationController@index",
             "method": "GET",
             "middleware": [
@@ -2073,7 +2125,7 @@
             "name": "admin.notifications.all",
             "uri": "admin/notifications"
         },
-        "207": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\NotificationController@sendAnnouncement",
             "method": "POST",
             "middleware": [
@@ -2085,7 +2137,7 @@
             "name": "admin.notifications.sendAnnouncement",
             "uri": "admin/notifications/add"
         },
-        "208": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\NotificationController@readAll",
             "method": "GET",
             "middleware": [
@@ -2097,7 +2149,7 @@
             "name": "admin.notifications.read.all",
             "uri": "admin/notifications/read-all"
         },
-        "209": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\NotificationController@create",
             "method": "GET",
             "middleware": [
@@ -2109,7 +2161,7 @@
             "name": "admin.notification.add",
             "uri": "admin/notifications/add"
         },
-        "210": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\NotificationController@read",
             "method": "POST",
             "middleware": [
@@ -2121,7 +2173,7 @@
             "name": "admin.notifications.read",
             "uri": "admin/notifications/read"
         },
-        "211": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\IdentifyController@index",
             "method": "GET",
             "middleware": [
@@ -2133,7 +2185,7 @@
             "name": "admin.identify.all",
             "uri": "admin/identify"
         },
-        "212": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CommentController@index",
             "method": "GET",
             "middleware": [
@@ -2145,7 +2197,7 @@
             "name": "admin.comments",
             "uri": "admin/comments"
         },
-        "213": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CommentController@action",
             "method": "POST",
             "middleware": [
@@ -2157,7 +2209,7 @@
             "name": "admin.comments.action",
             "uri": "admin/comments/action"
         },
-        "214": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CommentController@reports",
             "method": "GET",
             "middleware": [
@@ -2169,7 +2221,7 @@
             "name": "admin.comments.reports",
             "uri": "admin/comments/reports"
         },
-        "215": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PlanController@index",
             "method": "GET",
             "middleware": [
@@ -2181,7 +2233,7 @@
             "name": "admin.plans.all",
             "uri": "admin/plans"
         },
-        "216": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PlanController@store",
             "method": "POST",
             "middleware": [
@@ -2193,7 +2245,7 @@
             "name": "admin.plans.store",
             "uri": "admin/plans/store"
         },
-        "217": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PlanController@destroy",
             "method": "DELETE",
             "middleware": [
@@ -2205,7 +2257,7 @@
             "name": "admin.plans.destroy",
             "uri": "admin/plans/destroy/{id}"
         },
-        "218": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PlanController@edit",
             "method": "GET",
             "middleware": [
@@ -2217,7 +2269,7 @@
             "name": "admin.plans.edit",
             "uri": "admin/plans/edit/{plan}"
         },
-        "219": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PlanController@update",
             "method": "PATCH",
             "middleware": [
@@ -2229,7 +2281,7 @@
             "name": "admin.plans.update",
             "uri": "admin/plans/update/{plan}"
         },
-        "220": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\DiscountController@index",
             "method": "GET",
             "middleware": [
@@ -2241,7 +2293,7 @@
             "name": "admin.discount.all",
             "uri": "admin/discount"
         },
-        "221": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\DiscountController@store",
             "method": "POST",
             "middleware": [
@@ -2253,7 +2305,7 @@
             "name": "admin.discount.store",
             "uri": "admin/discount/store"
         },
-        "222": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\DiscountController@destroy",
             "method": "DELETE",
             "middleware": [
@@ -2265,7 +2317,7 @@
             "name": "admin.discount.destroy",
             "uri": "admin/discount/destroy/{id}"
         },
-        "223": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\DiscountController@edit",
             "method": "GET",
             "middleware": [
@@ -2277,7 +2329,7 @@
             "name": "admin.discount.edit",
             "uri": "admin/discount/edit/{plan}"
         },
-        "224": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\DiscountController@update",
             "method": "PATCH",
             "middleware": [
@@ -2289,7 +2341,7 @@
             "name": "admin.discount.update",
             "uri": "admin/discount/update/{plan}"
         },
-        "225": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserController@index",
             "method": "GET",
             "middleware": [
@@ -2301,7 +2353,7 @@
             "name": "admin.users.all",
             "uri": "admin/users"
         },
-        "226": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserController@destroy",
             "method": "POST",
             "middleware": [
@@ -2313,7 +2365,7 @@
             "name": "admin.users.delete",
             "uri": "admin/users/{id}/delete"
         },
-        "227": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserController@edit",
             "method": "GET",
             "middleware": [
@@ -2325,7 +2377,7 @@
             "name": "admin.users.edit",
             "uri": "admin/users/{id}/edit"
         },
-        "228": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserController@create",
             "method": "POST",
             "middleware": [
@@ -2337,7 +2389,7 @@
             "name": "admin.users.create",
             "uri": "admin/users/add"
         },
-        "229": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserController@update",
             "method": "POST",
             "middleware": [
@@ -2349,7 +2401,7 @@
             "name": "admin.users.update",
             "uri": "admin/users/{id}/edit"
         },
-        "230": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@store",
             "method": "POST",
             "middleware": [
@@ -2361,7 +2413,7 @@
             "name": "admin.games.store",
             "uri": "admin/games/add"
         },
-        "231": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@update",
             "method": "POST",
             "middleware": [
@@ -2373,7 +2425,7 @@
             "name": "admin.games.update",
             "uri": "admin/games/{id}/edit"
         },
-        "232": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@index",
             "method": "GET",
             "middleware": [
@@ -2385,7 +2437,7 @@
             "name": "admin.games.all",
             "uri": "admin/games"
         },
-        "233": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@add",
             "method": "GET",
             "middleware": [
@@ -2397,7 +2449,7 @@
             "name": "admin.games.add",
             "uri": "admin/games/add"
         },
-        "234": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@edit",
             "method": "GET",
             "middleware": [
@@ -2409,7 +2461,7 @@
             "name": "admin.games.edit",
             "uri": "admin/games/{id}/edit"
         },
-        "235": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@categories",
             "method": "GET",
             "middleware": [
@@ -2421,7 +2473,7 @@
             "name": "admin.games.categories",
             "uri": "admin/games/categories"
         },
-        "236": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@manageCategories",
             "method": "POST",
             "middleware": [
@@ -2433,7 +2485,7 @@
             "name": "admin.games.categories.update",
             "uri": "admin/games/categories"
         },
-        "237": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@consoles",
             "method": "GET",
             "middleware": [
@@ -2445,7 +2497,7 @@
             "name": "admin.games.consoles",
             "uri": "admin/games/consoles"
         },
-        "238": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\GameController@manageConsoles",
             "method": "POST",
             "middleware": [
@@ -2457,7 +2509,7 @@
             "name": "admin.games.consoles.update",
             "uri": "admin/games/consoles"
         },
-        "239": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BlogController@store",
             "method": "POST",
             "middleware": [
@@ -2469,7 +2521,7 @@
             "name": "admin.blog.post.store",
             "uri": "admin/blog/add"
         },
-        "240": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BlogController@update",
             "method": "POST",
             "middleware": [
@@ -2481,7 +2533,7 @@
             "name": "admin.blog.post.update",
             "uri": "admin/blog/post/{id}/edit"
         },
-        "241": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BlogController@index",
             "method": "GET",
             "middleware": [
@@ -2493,7 +2545,7 @@
             "name": "admin.blog.posts",
             "uri": "admin/blog"
         },
-        "242": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BlogController@add",
             "method": "GET",
             "middleware": [
@@ -2505,7 +2557,7 @@
             "name": "admin.blog.post.add",
             "uri": "admin/blog/add"
         },
-        "243": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BlogController@edit",
             "method": "GET",
             "middleware": [
@@ -2517,7 +2569,7 @@
             "name": "admin.blog.post.edit",
             "uri": "admin/blog/post/{id}/edit"
         },
-        "244": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BlogController@categories",
             "method": "GET",
             "middleware": [
@@ -2529,7 +2581,7 @@
             "name": "admin.blog.categories",
             "uri": "admin/blog/categories"
         },
-        "245": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\BlogController@manageCategories",
             "method": "POST",
             "middleware": [
@@ -2541,7 +2593,7 @@
             "name": "admin.blog.categories.update",
             "uri": "admin/blog/categories"
         },
-        "246": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\TagController@load",
             "method": "GET",
             "middleware": [
@@ -2553,7 +2605,7 @@
             "name": "admin.tags.load",
             "uri": "admin/tags/load"
         },
-        "247": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\TagController@store",
             "method": "POST",
             "middleware": [
@@ -2565,7 +2617,7 @@
             "name": "admin.tags.add",
             "uri": "admin/tags/tags"
         },
-        "248": {
+        {
             "action": "App\\Http\\Controllers\\Frontend\\TagController@loadByIds",
             "method": "GET",
             "middleware": [
@@ -2577,7 +2629,7 @@
             "name": "admin.tags.loadByIds",
             "uri": "admin/tags"
         },
-        "249": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserReportController@index",
             "method": "GET",
             "middleware": [
@@ -2589,7 +2641,7 @@
             "name": "admin.reports",
             "uri": "admin/reports"
         },
-        "250": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserReportController@visit",
             "method": "GET",
             "middleware": [
@@ -2601,7 +2653,7 @@
             "name": "admin.reports.visit",
             "uri": "admin/reports/{id}"
         },
-        "251": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UserReportController@updateStatus",
             "method": "PATCH",
             "middleware": [
@@ -2613,7 +2665,7 @@
             "name": "admin.reports.update",
             "uri": "admin/reports/{id}"
         },
-        "252": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PageController@store",
             "method": "POST",
             "middleware": [
@@ -2625,7 +2677,7 @@
             "name": "admin.pages.store",
             "uri": "admin/pages/add"
         },
-        "253": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PageController@update",
             "method": "POST",
             "middleware": [
@@ -2637,7 +2689,7 @@
             "name": "admin.pages.update",
             "uri": "admin/pages/{id}/edit"
         },
-        "254": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PageController@index",
             "method": "GET",
             "middleware": [
@@ -2649,7 +2701,7 @@
             "name": "admin.pages.all",
             "uri": "admin/pages"
         },
-        "255": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PageController@add",
             "method": "GET",
             "middleware": [
@@ -2661,7 +2713,7 @@
             "name": "admin.pages.add",
             "uri": "admin/pages/add"
         },
-        "256": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\PageController@edit",
             "method": "GET",
             "middleware": [
@@ -2673,7 +2725,7 @@
             "name": "admin.pages.edit",
             "uri": "admin/pages/{id}/edit"
         },
-        "257": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CompetitionController@index",
             "method": "GET",
             "middleware": [
@@ -2685,7 +2737,7 @@
             "name": "admin.competitions.all",
             "uri": "admin/tournaments"
         },
-        "258": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CompetitionController@slider",
             "method": "POST",
             "middleware": [
@@ -2697,7 +2749,7 @@
             "name": "admin.competitions.slider",
             "uri": "admin/tournaments/{id}/slider"
         },
-        "259": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CompetitionController@review",
             "method": "GET",
             "middleware": [
@@ -2709,7 +2761,7 @@
             "name": "admin.competitions.review",
             "uri": "admin/tournaments/{id}/review"
         },
-        "260": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CompetitionController@approval",
             "method": "POST",
             "middleware": [
@@ -2721,7 +2773,7 @@
             "name": "admin.competitions.approval",
             "uri": "admin/tournaments/{id}/approval"
         },
-        "261": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\CompetitionController@delete",
             "method": "GET",
             "middleware": [
@@ -2733,7 +2785,7 @@
             "name": "admin.competitions.delete",
             "uri": "admin/tournaments/{id}"
         },
-        "262": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\MenuController@index",
             "method": "GET",
             "middleware": [
@@ -2745,7 +2797,7 @@
             "name": "admin.menus.all",
             "uri": "admin/nav-menus"
         },
-        "263": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\MenuController@update",
             "method": "POST",
             "middleware": [
@@ -2757,7 +2809,7 @@
             "name": "admin.menus.update",
             "uri": "admin/nav-menus"
         },
-        "264": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@index",
             "method": "GET",
             "middleware": [
@@ -2769,7 +2821,7 @@
             "name": "admin.tickets",
             "uri": "admin/tickets"
         },
-        "265": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@tickets",
             "method": "POST",
             "middleware": [
@@ -2781,7 +2833,7 @@
             "name": "admin.tickets.list",
             "uri": "admin/tickets"
         },
-        "266": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@messages",
             "method": "POST",
             "middleware": [
@@ -2793,7 +2845,7 @@
             "name": "admin.tickets.messages",
             "uri": "admin/tickets/messages"
         },
-        "267": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@sendMessage",
             "method": "POST",
             "middleware": [
@@ -2805,7 +2857,7 @@
             "name": "admin.tickets.sendMessage",
             "uri": "admin/tickets/sendMessage"
         },
-        "268": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@deleteMessage",
             "method": "POST",
             "middleware": [
@@ -2817,7 +2869,7 @@
             "name": "admin.tickets.deleteMessage",
             "uri": "admin/tickets/deleteMessage"
         },
-        "269": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@editMessage",
             "method": "POST",
             "middleware": [
@@ -2829,7 +2881,7 @@
             "name": "admin.tickets.editMessage",
             "uri": "admin/tickets/editMessage"
         },
-        "270": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@createTicket",
             "method": "POST",
             "middleware": [
@@ -2841,7 +2893,7 @@
             "name": "admin.tickets.create",
             "uri": "admin/tickets/createTicket"
         },
-        "271": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@setStatus",
             "method": "POST",
             "middleware": [
@@ -2853,7 +2905,7 @@
             "name": "admin.tickets.setStatus",
             "uri": "admin/tickets/setStatus"
         },
-        "272": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@categories",
             "method": "GET",
             "middleware": [
@@ -2865,7 +2917,7 @@
             "name": "admin.tickets.categories",
             "uri": "admin/tickets/categories"
         },
-        "273": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@manageCategories",
             "method": "POST",
             "middleware": [
@@ -2877,7 +2929,7 @@
             "name": "admin.tickets.categories.update",
             "uri": "admin/tickets/categories"
         },
-        "274": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TicketController@visit",
             "method": "GET",
             "middleware": [
@@ -2889,7 +2941,7 @@
             "name": "admin.tickets.visit",
             "uri": "admin/tickets/{id}"
         },
-        "275": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\FAQController@index",
             "method": "GET",
             "middleware": [
@@ -2901,7 +2953,7 @@
             "name": "admin.faq.questions",
             "uri": "admin/faq/questions"
         },
-        "276": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\FAQController@updateFAQ",
             "method": "POST",
             "middleware": [
@@ -2913,7 +2965,7 @@
             "name": "admin.faq.update",
             "uri": "admin/faq/questions"
         },
-        "277": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\FAQController@categories",
             "method": "GET",
             "middleware": [
@@ -2925,7 +2977,7 @@
             "name": "admin.faq.categories",
             "uri": "admin/faq/categories"
         },
-        "278": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\FAQController@manageCategories",
             "method": "POST",
             "middleware": [
@@ -2937,7 +2989,7 @@
             "name": "admin.faq.categories.update",
             "uri": "admin/faq/categories"
         },
-        "279": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@index",
             "method": "GET",
             "middleware": [
@@ -2949,7 +3001,7 @@
             "name": "admin.groups.list",
             "uri": "admin/groups"
         },
-        "280": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@manageCategories",
             "method": "POST",
             "middleware": [
@@ -2961,7 +3013,7 @@
             "name": "admin.groups.categories.update",
             "uri": "admin/groups/categories"
         },
-        "281": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@permissions",
             "method": "GET",
             "middleware": [
@@ -2973,7 +3025,7 @@
             "name": "admin.groups.permissions",
             "uri": "admin/groups/permissions/{roleId}"
         },
-        "282": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@adduser",
             "method": "GET",
             "middleware": [
@@ -2985,7 +3037,7 @@
             "name": "admin.groups.adduser",
             "uri": "admin/groups/adduser/{roleId}"
         },
-        "283": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@syncPermissionsToRole",
             "method": "POST",
             "middleware": [
@@ -2997,7 +3049,7 @@
             "name": "admin.groups.permissions.store",
             "uri": "admin/groups/syncPermissionsToRole"
         },
-        "284": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ACL\\RoleController@syncUserToRole",
             "method": "POST",
             "middleware": [
@@ -3009,7 +3061,7 @@
             "name": "admin.groups.adduser.store",
             "uri": "admin/groups/syncUserToRole"
         },
-        "285": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\RuleController@index",
             "method": "GET",
             "middleware": [
@@ -3021,7 +3073,7 @@
             "name": "admin.rules",
             "uri": "admin/rules"
         },
-        "286": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\RuleController@updateRules",
             "method": "POST",
             "middleware": [
@@ -3033,7 +3085,7 @@
             "name": "admin.rules.update",
             "uri": "admin/rules"
         },
-        "287": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\LocationController@index",
             "method": "GET",
             "middleware": [
@@ -3045,7 +3097,7 @@
             "name": "admin.locations.all",
             "uri": "admin/locations"
         },
-        "288": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\LocationController@manageLocations",
             "method": "POST",
             "middleware": [
@@ -3057,7 +3109,7 @@
             "name": "admin.locations.update",
             "uri": "admin/locations"
         },
-        "289": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\SettingController@index",
             "method": "GET",
             "middleware": [
@@ -3069,7 +3121,7 @@
             "name": "admin.settings.all",
             "uri": "admin/settings"
         },
-        "290": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\SettingController@update",
             "method": "POST",
             "middleware": [
@@ -3081,7 +3133,7 @@
             "name": "admin.settings.update",
             "uri": "admin/settings"
         },
-        "291": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ThemeOptions@index",
             "method": "GET",
             "middleware": [
@@ -3093,7 +3145,7 @@
             "name": "admin.settings.theme.all",
             "uri": "admin/theme-options"
         },
-        "292": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\ThemeOptions@update",
             "method": "POST",
             "middleware": [
@@ -3105,7 +3157,7 @@
             "name": "admin.settings.theme.update",
             "uri": "admin/theme-options"
         },
-        "293": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\MediaController@uploadImages",
             "method": "POST",
             "middleware": [
@@ -3117,7 +3169,7 @@
             "name": "api.upload.images",
             "uri": "admin/media/uploadImages"
         },
-        "294": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TeamController@index",
             "method": "GET",
             "middleware": [
@@ -3129,7 +3181,7 @@
             "name": "admin.teams.index",
             "uri": "admin/teams"
         },
-        "295": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TeamController@settings",
             "method": "GET",
             "middleware": [
@@ -3141,7 +3193,7 @@
             "name": "admin.teams.settings",
             "uri": "admin/teams/settings"
         },
-        "296": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TeamController@saveSettings",
             "method": "POST",
             "middleware": [
@@ -3153,7 +3205,7 @@
             "name": "admin.teams.settings.save",
             "uri": "admin/teams/settings"
         },
-        "297": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TeamController@show",
             "method": "GET",
             "middleware": [
@@ -3165,7 +3217,7 @@
             "name": "admin.teams.show",
             "uri": "admin/teams/{publicId}"
         },
-        "298": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\TeamController@lifecycle",
             "method": "POST",
             "middleware": [
@@ -3177,7 +3229,7 @@
             "name": "admin.teams.lifecycle",
             "uri": "admin/teams/{publicId}/lifecycle"
         },
-        "299": {
+        {
             "action": "App\\Http\\Controllers\\Admin\\UiKitController",
             "method": "GET",
             "middleware": [
@@ -3189,7 +3241,7 @@
             "name": "admin.ui-kit",
             "uri": "admin/ui-kit"
         },
-        "300": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\HeadToHeadController@search",
             "method": "GET",
             "middleware": [
@@ -3200,7 +3252,7 @@
             "name": "dashboard.head-to-head.players",
             "uri": "dashboard/head-to-head/players"
         },
-        "301": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\HeadToHeadController@show",
             "method": "GET",
             "middleware": [
@@ -3211,7 +3263,7 @@
             "name": "dashboard.head-to-head",
             "uri": "dashboard/head-to-head"
         },
-        "302": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CheckoutController@checkoutRequest",
             "method": "GET",
             "middleware": [
@@ -3222,7 +3274,7 @@
             "name": "dashboard.users.checkout.request",
             "uri": "dashboard/checkout/request/{user}"
         },
-        "303": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@updateStatus",
             "method": "PATCH",
             "middleware": [
@@ -3234,7 +3286,7 @@
             "name": "dashboard.status.update",
             "uri": "dashboard/status"
         },
-        "304": {
+        {
             "action": "App\\Http\\Controllers\\Profile\\BlockController@myBlockList",
             "method": "GET",
             "middleware": [
@@ -3245,7 +3297,7 @@
             "name": "dashboard.block.list",
             "uri": "dashboard/block/list"
         },
-        "305": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\AwardsController@myAwards",
             "method": "GET",
             "middleware": [
@@ -3257,7 +3309,7 @@
             "name": "dashboard.awards",
             "uri": "dashboard/awards"
         },
-        "306": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\AwardsController@ajaxAwards",
             "method": "GET",
             "middleware": [
@@ -3269,7 +3321,7 @@
             "name": "dashboard.awards.ajax",
             "uri": "dashboard/awards/ajax"
         },
-        "307": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@myNotifications",
             "method": "GET",
             "middleware": [
@@ -3281,7 +3333,7 @@
             "name": "dashboard.notifications",
             "uri": "dashboard/notifications"
         },
-        "308": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@readAll",
             "method": "GET|POST",
             "middleware": [
@@ -3293,7 +3345,7 @@
             "name": "dashboard.notifications.readAll",
             "uri": "dashboard/notifications/readAll"
         },
-        "309": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@ajaxNotifications",
             "method": "GET",
             "middleware": [
@@ -3305,7 +3357,7 @@
             "name": "dashboard.notifications.ajax",
             "uri": "dashboard/notifications/ajax"
         },
-        "310": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@menuNotifications",
             "method": "GET",
             "middleware": [
@@ -3317,7 +3369,7 @@
             "name": "dashboard.notifications.menu",
             "uri": "dashboard/notifications/menu"
         },
-        "311": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@markAsRead",
             "method": "PATCH",
             "middleware": [
@@ -3329,7 +3381,7 @@
             "name": "dashboard.notifications.mark",
             "uri": "dashboard/notifications/mark"
         },
-        "312": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@followRequestResponse",
             "method": "POST",
             "middleware": [
@@ -3341,7 +3393,7 @@
             "name": "dashboard.notifications.followRequestResponse",
             "uri": "dashboard/notifications/followRequestResponse"
         },
-        "313": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@inviteResponse",
             "method": "POST",
             "middleware": [
@@ -3353,7 +3405,7 @@
             "name": "dashboard.notifications.inviteResponse",
             "uri": "dashboard/notifications/inviteResponse"
         },
-        "314": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\NotificationController@adminInviteResponse",
             "method": "POST",
             "middleware": [
@@ -3365,7 +3417,7 @@
             "name": "dashboard.notifications.adminInviteResponse",
             "uri": "dashboard/notifications/adminInviteResponse"
         },
-        "315": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PushSubscriptionController@store",
             "method": "POST",
             "middleware": [
@@ -3376,7 +3428,7 @@
             "name": "dashboard.push.subscribe",
             "uri": "dashboard/push/subscribe"
         },
-        "316": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PushSubscriptionController@destroy",
             "method": "POST",
             "middleware": [
@@ -3387,7 +3439,7 @@
             "name": "dashboard.push.unsubscribe",
             "uri": "dashboard/push/unsubscribe"
         },
-        "317": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\WalletController@myWallet",
             "method": "GET",
             "middleware": [
@@ -3399,7 +3451,7 @@
             "name": "dashboard.wallet",
             "uri": "dashboard/wallet"
         },
-        "318": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\WalletController@checkoff",
             "method": "GET",
             "middleware": [
@@ -3411,7 +3463,7 @@
             "name": "dashboard.checkoff",
             "uri": "dashboard/checkoff"
         },
-        "319": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\WalletController@destroy",
             "method": "GET",
             "middleware": [
@@ -3423,7 +3475,7 @@
             "name": "dashboard.checkoff.remove",
             "uri": "dashboard/remove-off"
         },
-        "320": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@myFollowingUsers",
             "method": "GET",
             "middleware": [
@@ -3435,7 +3487,7 @@
             "name": "dashboard.followings",
             "uri": "dashboard/followings"
         },
-        "321": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxFollowingUsers",
             "method": "GET",
             "middleware": [
@@ -3447,7 +3499,7 @@
             "name": "dashboard.followings.ajax",
             "uri": "dashboard/followings/ajax"
         },
-        "322": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@removeFollower",
             "method": "POST",
             "middleware": [
@@ -3459,7 +3511,7 @@
             "name": "dashboard.followers.remove",
             "uri": "dashboard/followings/remove-follower"
         },
-        "323": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\UserBansController@myBanUsers",
             "method": "GET",
             "middleware": [
@@ -3471,7 +3523,7 @@
             "name": "dashboard.banUsers",
             "uri": "dashboard/ban-users"
         },
-        "324": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\UserBansController@removeBan",
             "method": "GET",
             "middleware": [
@@ -3483,7 +3535,7 @@
             "name": "dashboard.removeBan",
             "uri": "dashboard/ban-users/delete/{id}"
         },
-        "325": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\UserBansController@ajaxBanUsers",
             "method": "GET",
             "middleware": [
@@ -3495,7 +3547,7 @@
             "name": "dashboard.banUsers.ajax",
             "uri": "dashboard/ban-users/ajax"
         },
-        "326": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@myPayments",
             "method": "GET",
             "middleware": [
@@ -3507,7 +3559,7 @@
             "name": "dashboard.payments",
             "uri": "dashboard/payments"
         },
-        "327": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@myWalletTransactions",
             "method": "GET",
             "middleware": [
@@ -3519,7 +3571,7 @@
             "name": "dashboard.WalletTransactions",
             "uri": "dashboard/payments/walletTransactions"
         },
-        "328": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@myCheckouts",
             "method": "GET",
             "middleware": [
@@ -3531,7 +3583,7 @@
             "name": "dashboard.checkouts",
             "uri": "dashboard/payments/checkouts"
         },
-        "329": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@ajaxMyPayments",
             "method": "GET",
             "middleware": [
@@ -3543,7 +3595,7 @@
             "name": "dashboard.payments.ajax",
             "uri": "dashboard/payments/ajax"
         },
-        "330": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@withdrawRequest",
             "method": "POST",
             "middleware": [
@@ -3555,7 +3607,7 @@
             "name": "dashboard.payments.check",
             "uri": "dashboard/payments/check"
         },
-        "331": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@withdrawGiftRequest",
             "method": "POST",
             "middleware": [
@@ -3567,7 +3619,7 @@
             "name": "dashboard.payments.checkAddGift",
             "uri": "dashboard/payments/checkAddGift"
         },
-        "332": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@checkotp",
             "method": "POST",
             "middleware": [
@@ -3579,7 +3631,7 @@
             "name": "dashboard.payments.check.otp",
             "uri": "dashboard/payments/checkopt"
         },
-        "333": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\PaymentsController@cancelWithdraws",
             "method": "GET",
             "middleware": [
@@ -3591,7 +3643,7 @@
             "name": "dashboard.payments.cancelWithdraws",
             "uri": "dashboard/payments/cancelWithdraws"
         },
-        "334": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@settings",
             "method": "GET",
             "middleware": [
@@ -3603,7 +3655,7 @@
             "name": "dashboard.settings",
             "uri": "dashboard/settings"
         },
-        "335": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@games",
             "method": "GET|POST|PUT|PATCH|DELETE|OPTIONS|QUERY",
             "middleware": [
@@ -3615,7 +3667,7 @@
             "name": "dashboard.usergames",
             "uri": "dashboard/settings/games"
         },
-        "336": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@updateSettings",
             "method": "POST",
             "middleware": [
@@ -3627,7 +3679,7 @@
             "name": "dashboard.settings.account.update",
             "uri": "dashboard/settings/update"
         },
-        "337": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@updateUsernameGames",
             "method": "POST",
             "middleware": [
@@ -3639,7 +3691,7 @@
             "name": "dashboard.settings.account.updateUsernameGames",
             "uri": "dashboard/settings/updateUsernameGames"
         },
-        "338": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@identify",
             "method": "POST",
             "middleware": [
@@ -3651,7 +3703,7 @@
             "name": "dashboard.settings.identify",
             "uri": "dashboard/settings/identify"
         },
-        "339": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@resetPassword",
             "method": "POST",
             "middleware": [
@@ -3663,7 +3715,7 @@
             "name": "dashboard.settings.password.update",
             "uri": "dashboard/settings/update-password"
         },
-        "340": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@verifyData",
             "method": "POST",
             "middleware": [
@@ -3675,7 +3727,7 @@
             "name": "dashboard.settings.verify.data",
             "uri": "dashboard/settings/verify-data"
         },
-        "341": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@setToken",
             "method": "GET",
             "middleware": [
@@ -3687,7 +3739,7 @@
             "name": "dashboard.settings.set.token",
             "uri": "dashboard/settings/set-token/{type}"
         },
-        "342": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@verifyToken",
             "method": "POST",
             "middleware": [
@@ -3699,7 +3751,7 @@
             "name": "dashboard.settings.token",
             "uri": "dashboard/settings/verify-token"
         },
-        "343": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\SettingController@deactivateAccount",
             "method": "POST",
             "middleware": [
@@ -3711,7 +3763,7 @@
             "name": "dashboard.settings.deactivateAccount",
             "uri": "dashboard/settings/deactivateAccount"
         },
-        "344": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@myMatches",
             "method": "GET",
             "middleware": [
@@ -3723,7 +3775,7 @@
             "name": "dashboard.matches",
             "uri": "dashboard/matches"
         },
-        "345": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@ajaxMyMatches",
             "method": "GET",
             "middleware": [
@@ -3735,7 +3787,7 @@
             "name": "dashboard.matches.ajax",
             "uri": "dashboard/matches/ajax"
         },
-        "346": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@pendingTimeOffer",
             "method": "GET",
             "middleware": [
@@ -3747,7 +3799,7 @@
             "name": "dashboard.matches.pendingTimeOffer",
             "uri": "dashboard/matches/pending-time-offer"
         },
-        "347": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@respond",
             "method": "POST",
             "middleware": [
@@ -3759,7 +3811,7 @@
             "name": "dashboard.matches.respond",
             "uri": "dashboard/matches/respond"
         },
-        "348": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\MatchesController@actionHandler",
             "method": "POST",
             "middleware": [
@@ -3772,7 +3824,7 @@
             "name": "dashboard.matches.action",
             "uri": "dashboard/matches/{competition_id}"
         },
-        "349": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TicketController@myTickets",
             "method": "GET",
             "middleware": [
@@ -3784,7 +3836,7 @@
             "name": "dashboard.tickets",
             "uri": "dashboard/tickets"
         },
-        "350": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TicketController@ajaxTickets",
             "method": "GET",
             "middleware": [
@@ -3796,7 +3848,7 @@
             "name": "dashboard.tickets.ajax",
             "uri": "dashboard/tickets/ajax"
         },
-        "351": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TicketController@createTickets",
             "method": "GET",
             "middleware": [
@@ -3808,7 +3860,7 @@
             "name": "dashboard.tickets.create",
             "uri": "dashboard/tickets/create"
         },
-        "352": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TicketController@storeTickets",
             "method": "POST",
             "middleware": [
@@ -3820,7 +3872,7 @@
             "name": "dashboard.tickets.store",
             "uri": "dashboard/tickets/store"
         },
-        "353": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TicketController@showTicket",
             "method": "GET",
             "middleware": [
@@ -3832,7 +3884,7 @@
             "name": "dashboard.tickets.show",
             "uri": "dashboard/tickets/{ticket_id}"
         },
-        "354": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TicketController@deleteTicket",
             "method": "DELETE",
             "middleware": [
@@ -3844,7 +3896,7 @@
             "name": "dashboard.tickets.delete",
             "uri": "dashboard/tickets/{ticket_id}"
         },
-        "355": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\TicketController@replyTicket",
             "method": "POST",
             "middleware": [
@@ -3856,7 +3908,7 @@
             "name": "dashboard.tickets.reply",
             "uri": "dashboard/tickets/{ticket_id}"
         },
-        "356": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@myComplaints",
             "method": "GET",
             "middleware": [
@@ -3868,7 +3920,7 @@
             "name": "dashboard.complaints",
             "uri": "dashboard/complaint"
         },
-        "357": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@ajaxList",
             "method": "GET",
             "middleware": [
@@ -3880,7 +3932,7 @@
             "name": "dashboard.complaints.ajax",
             "uri": "dashboard/complaint/ajax"
         },
-        "358": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@show",
             "method": "GET",
             "middleware": [
@@ -3892,7 +3944,7 @@
             "name": "dashboard.complaints.show",
             "uri": "dashboard/complaint/{complaint_id}"
         },
-        "359": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\ComplaintController@reply",
             "method": "POST",
             "middleware": [
@@ -3904,7 +3956,7 @@
             "name": "dashboard.complaints.reply",
             "uri": "dashboard/complaint/{complaint_id}"
         },
-        "360": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@list",
             "method": "GET",
             "middleware": [
@@ -3916,7 +3968,7 @@
             "name": "dashboard.competitionCoupon.list",
             "uri": "dashboard/competitionCoupon"
         },
-        "361": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@add",
             "method": "GET",
             "middleware": [
@@ -3928,7 +3980,7 @@
             "name": "dashboard.competitionCoupon.add",
             "uri": "dashboard/competitionCoupon/add"
         },
-        "362": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@store",
             "method": "POST",
             "middleware": [
@@ -3940,7 +3992,7 @@
             "name": "dashboard.competitionCoupon.add",
             "uri": "dashboard/competitionCoupon/add"
         },
-        "363": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@ajaxList",
             "method": "GET",
             "middleware": [
@@ -3952,7 +4004,7 @@
             "name": "dashboard.competitionCoupon.ajax",
             "uri": "dashboard/competitionCoupon/ajax"
         },
-        "364": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionCouponController@delete",
             "method": "GET",
             "middleware": [
@@ -3964,7 +4016,7 @@
             "name": "dashboard.competitionCoupon.delete",
             "uri": "dashboard/competitionCoupon/{id}"
         },
-        "365": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@myCompetitions",
             "method": "GET",
             "middleware": [
@@ -3977,7 +4029,7 @@
             "name": "dashboard.competitions",
             "uri": "dashboard/tournaments"
         },
-        "366": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@cansel",
             "method": "GET",
             "middleware": [
@@ -3991,7 +4043,7 @@
             "name": "dashboard.competitions.cansel",
             "uri": "dashboard/tournaments/cansel/{id}"
         },
-        "367": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@ajaxCompetitions",
             "method": "GET",
             "middleware": [
@@ -4004,7 +4056,7 @@
             "name": "dashboard.competitions.ajax",
             "uri": "dashboard/tournaments/ajax"
         },
-        "368": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@myPlays",
             "method": "GET",
             "middleware": [
@@ -4017,7 +4069,7 @@
             "name": "dashboard.competitions.plays",
             "uri": "dashboard/tournaments/plays"
         },
-        "369": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@ajaxMyPlays",
             "method": "GET",
             "middleware": [
@@ -4030,7 +4082,7 @@
             "name": "dashboard.competitions.plays.ajax",
             "uri": "dashboard/tournaments/plays/ajax"
         },
-        "370": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@followingCompetitions",
             "method": "GET",
             "middleware": [
@@ -4043,7 +4095,7 @@
             "name": "dashboard.competitions.followings",
             "uri": "dashboard/tournaments/followings"
         },
-        "371": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@followingBlogs",
             "method": "GET",
             "middleware": [
@@ -4056,7 +4108,7 @@
             "name": "dashboard.blogs.followings",
             "uri": "dashboard/tournaments/followings/blogs"
         },
-        "372": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxFollowingCompetitions",
             "method": "GET",
             "middleware": [
@@ -4069,7 +4121,7 @@
             "name": "dashboard.competitions.followings.ajax",
             "uri": "dashboard/tournaments/followings/ajax"
         },
-        "373": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxFollowingBlogs",
             "method": "GET",
             "middleware": [
@@ -4082,7 +4134,7 @@
             "name": "dashboard.blogs.followings.ajax",
             "uri": "dashboard/tournaments/followings/ajax/blogs"
         },
-        "374": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowingController@ajaxSavedPosts",
             "method": "GET",
             "middleware": [
@@ -4095,7 +4147,7 @@
             "name": "dashboard.posts.saved.ajax",
             "uri": "dashboard/tournaments/followings/ajax/posts"
         },
-        "375": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@createCompetitions",
             "method": "GET",
             "middleware": [
@@ -4108,7 +4160,7 @@
             "name": "dashboard.competitions.create",
             "uri": "dashboard/tournaments/create"
         },
-        "376": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@createCustomCompetitions",
             "method": "GET",
             "middleware": [
@@ -4121,7 +4173,7 @@
             "name": "dashboard.competitions.create.custom",
             "uri": "dashboard/tournaments/create/{type}"
         },
-        "377": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@ajaxCompetitionForm",
             "method": "GET",
             "middleware": [
@@ -4134,7 +4186,7 @@
             "name": "dashboard.competitions.ajaxForm",
             "uri": "dashboard/tournaments/ajaxForm"
         },
-        "378": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@prepayCompetition",
             "method": "POST",
             "middleware": [
@@ -4147,7 +4199,7 @@
             "name": "dashboard.competitions.prepay",
             "uri": "dashboard/tournaments/prepay"
         },
-        "379": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@storeCompetitions",
             "method": "POST",
             "middleware": [
@@ -4160,7 +4212,7 @@
             "name": "dashboard.competitions.store",
             "uri": "dashboard/tournaments/store"
         },
-        "380": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@storeAnnouncement",
             "method": "POST",
             "middleware": [
@@ -4173,7 +4225,7 @@
             "name": "dashboard.competitions.announcement",
             "uri": "dashboard/tournaments/announcement"
         },
-        "381": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@storeTerms",
             "method": "POST",
             "middleware": [
@@ -4186,7 +4238,7 @@
             "name": "dashboard.competitions.terms",
             "uri": "dashboard/tournaments/terms"
         },
-        "382": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@editCompetitions",
             "method": "GET",
             "middleware": [
@@ -4199,7 +4251,7 @@
             "name": "dashboard.competitions.edit",
             "uri": "dashboard/tournaments/AT{id}"
         },
-        "383": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\CompetitionController@actionHandler",
             "method": "POST",
             "middleware": [
@@ -4212,7 +4264,7 @@
             "name": "dashboard.competitions.action",
             "uri": "dashboard/tournaments/AT{id}"
         },
-        "384": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\ProController@proPlans",
             "method": "GET",
             "middleware": [
@@ -4224,7 +4276,7 @@
             "name": "dashboard.pro",
             "uri": "dashboard/pro"
         },
-        "385": {
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\LogoutController@logout",
             "method": "GET",
             "middleware": [
@@ -4234,58 +4286,6 @@
             ],
             "name": "dashboard.logout",
             "uri": "dashboard/logout"
-        },
-        "GET /dashboard/teams/competitions": {
-            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@index",
-            "method": "GET",
-            "middleware": [
-                "web",
-                "auth"
-            ],
-            "name": "dashboard.teams.competitions.index",
-            "uri": "dashboard/teams/competitions"
-        },
-        "GET /dashboard/teams/competitions/{competitionId}/operations": {
-            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@show",
-            "method": "GET",
-            "middleware": [
-                "web",
-                "auth"
-            ],
-            "name": "dashboard.teams.competitions.operations",
-            "uri": "dashboard/teams/competitions/{competitionId}/operations"
-        },
-        "GET /dashboard/teams/competitions/{competitionId}/registration": {
-            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionEnrollmentController@show",
-            "method": "GET",
-            "middleware": [
-                "web",
-                "auth"
-            ],
-            "name": "dashboard.teams.competitions.registration",
-            "uri": "dashboard/teams/competitions/{competitionId}/registration"
-        },
-        "POST /dashboard/teams/competitions/{competitionId}/operations": {
-            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionOperationsController@update",
-            "method": "POST",
-            "middleware": [
-                "web",
-                "auth",
-                "throttle:30,1"
-            ],
-            "name": "dashboard.teams.competitions.operations.update",
-            "uri": "dashboard/teams/competitions/{competitionId}/operations"
-        },
-        "POST /dashboard/teams/competitions/{competitionId}/registration": {
-            "action": "App\\Http\\Controllers\\Dashboard\\TeamCompetitionEnrollmentController@submit",
-            "method": "POST",
-            "middleware": [
-                "web",
-                "auth",
-                "throttle:30,1"
-            ],
-            "name": "dashboard.teams.competitions.registration.submit",
-            "uri": "dashboard/teams/competitions/{competitionId}/registration"
         }
-    }
+    ]
 }

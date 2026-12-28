@@ -205,3 +205,6 @@ Shared confirmation dialog wrapper and delegated form guard; exact roster counte
 
 ### Package 04 integration checkpoint
 All four stacked phases (PRs #173–176) are included in the integrated branch; original legacy competition presentation is retained. Full CI requested before merge. Implementation recorded, not acceptance: browser, financial, surface and regression results pending. Do not merge the stacked PRs individually if the integrated PR is merged.
+
+### Package 04 CI #344 correction
+Fix Blade inline PHP/block interaction in callback and match operations; explicit Eloquent relation return types for Larastan; restore ordered array route snapshot and insert five actual new routes; wait for animated tab panel visibility before assertion. No test removed or failure baselined. Full rerun required.
