@@ -1,6 +1,6 @@
 export function registerDataComponents(Alpine) {
     Alpine.data('atoritWizard', () => {
-        let form, submit, onErrors, invalidPending = false;
+        let form, submit, onErrors, invalidPending = false, focusFrame = 0, focusGeneration = 0;
         return {
             active: 0, count: 0, completed: [], optional: [],
             init() {
@@ -31,7 +31,24 @@ export function registerDataComponents(Alpine) {
             },
             show(index, target = null) {
                 this.active = index;
-                this.$nextTick(() => (target || this.panel(index)?.querySelector('h3'))?.focus());
+                cancelAnimationFrame(focusFrame);
+                const generation = ++focusGeneration;
+                this.$nextTick(() => {
+                    let attempts = 0;
+                    const focus = () => {
+                        if (generation !== focusGeneration || this.active !== index || !this.$root.isConnected) return;
+                        const panel = this.panel(index);
+                        if (!panel) return;
+                        // Alpine x-show can defer display until after nextTick.
+                        if (!panel.getClientRects().length) {
+                            if (++attempts < 60) focusFrame = requestAnimationFrame(focus);
+                            return;
+                        }
+                        const candidate = target?.getClientRects().length ? target : target?.closest('[data-image-editor]')?.querySelector('.ui-image-choose');
+                        (candidate || panel.querySelector('h3'))?.focus();
+                    };
+                    focusFrame = requestAnimationFrame(focus);
+                });
             },
             next() {
                 if (this.active >= this.count - 1) return;
@@ -64,6 +81,8 @@ export function registerDataComponents(Alpine) {
                 this.show(index,input);
             },
             destroy() {
+                focusGeneration++;
+                cancelAnimationFrame(focusFrame);
                 form?.removeEventListener('submit',submit,true);
                 form?.removeEventListener('atorit:form-errors',onErrors);
             },
