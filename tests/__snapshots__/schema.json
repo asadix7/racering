@@ -3774,6 +3774,95 @@
                 }
             }
         },
+        "gift_wallet_transactions": {
+            "columns": {
+                "balance_after": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "decimal(18,6)"
+                },
+                "balance_before": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "decimal(18,6)"
+                },
+                "created_at": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "timestamp"
+                },
+                "delta": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint"
+                },
+                "id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "auto_increment",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                },
+                "kind": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(32)"
+                },
+                "operation_key": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(100)"
+                },
+                "reference": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(100)"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "bigint unsigned"
+                }
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "gwt_user_history_index": {
+                    "columns": [
+                        "user_id",
+                        "id"
+                    ],
+                    "unique": false
+                },
+                "gwt_user_operation_unique": {
+                    "columns": [
+                        "user_id",
+                        "operation_key"
+                    ],
+                    "unique": true
+                }
+            }
+        },
         "group_matches": {
             "columns": {
                 "competition_id": {
