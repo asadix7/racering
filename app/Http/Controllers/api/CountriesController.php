@@ -11,7 +11,7 @@ class CountriesController extends Controller
     public function index(Request $request)
     {
         $results   = [];
-        $countries = Country::all();
+        $countries = Country::query()->where('code', 'IR')->get();
         if (count($countries) !== 0) {
             $results['ok'] = true;
             foreach ($countries as $country) {
