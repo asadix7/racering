@@ -102,6 +102,47 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_profile_cover_prefers_team_then_game_then_abstract_in_full_and_live_views(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = Game::factory()->teamsEnabled()->create([
+            'gamePictures' => [['original' => 'games/photos/profile-game-cover.jpg']],
+        ]);
+        $team = Team::factory()->for($owner, 'owner')->for($game)->create([
+            'cover_path' => 'teams/covers/profile-custom-cover.jpg',
+        ]);
+        $url = route('teams.public.show', $team->username);
+        $gameCover = getImage($game->gamePictures, 0);
+
+        foreach ([
+            [$url, []],
+            [$url, ['X-Public-Page' => '1']],
+            [$url.'?section=header', ['X-Async-Fragment' => '1']],
+            [$url.'?section=snapshot&tab=overview', ['X-Async-Fragment' => '1']],
+        ] as [$page, $headers]) {
+            $team->forceFill(['cover_path' => 'teams/covers/profile-custom-cover.jpg'])->save();
+            $game->forceFill(['gamePictures' => [['original' => 'games/photos/profile-game-cover.jpg']]])->save();
+            $this->get($page, $headers)->assertOk()
+                ->assertSee('data-hero-art="image"', false)
+                ->assertSee('src="'.e($team->coverUrl()).'"', false)
+                ->assertDontSee('src="'.e($gameCover).'"', false);
+
+            $team->forceFill(['cover_path' => null])->save();
+            $this->get($page, $headers)->assertOk()
+                ->assertSee('data-hero-art="image"', false)
+                ->assertSee('src="'.e($gameCover).'"', false)
+                ->assertDontSee('profile-custom-cover.jpg', false);
+
+            foreach ([[], [['original' => '']]] as $pictures) {
+                $game->forceFill(['gamePictures' => $pictures])->save();
+                $this->get($page, $headers)->assertOk()
+                    ->assertSee('data-hero-art="abstract"', false)
+                    ->assertDontSee('profile-game-cover.jpg', false);
+            }
+        }
+    }
+
     public function test_account_sidebar_is_private_and_outside_replaceable_public_content(): void
     {
         config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
