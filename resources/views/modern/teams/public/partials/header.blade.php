@@ -16,12 +16,12 @@
         <x-modern.ui.stat-grid class="ui-profile-scoreboard" label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users'],['label'=>'بازی عمومی','value'=>$sporting['played']],['label'=>'برد','value'=>$sporting['wins']],['label'=>'تساوی','value'=>$sporting['draws']],['label'=>'باخت','value'=>$sporting['losses']],['label'=>'امتیاز عمومی','value'=>$sporting['points']]]" />
     </x-slot:summary>
 </x-modern.ui.profile-hero>
-<nav class="ui-profile-section-nav ui-profile-section-nav--immersive" aria-label="بخش‌های پروفایل تیم">
+<nav class="ui-profile-section-nav ui-profile-section-nav--immersive ui-public-contained" aria-label="بخش‌های پروفایل تیم">
     @foreach (['overview'=>'معرفی','membership-terms'=>'عضویت','members'=>'اعضا','posts'=>'محتوا','honors'=>'افتخارات','history'=>'نتایج'] as $section=>$label)
         <x-modern.ui.button variant="quiet" size="sm" :href="'#'.$section">{{ $label }}</x-modern.ui.button>
     @endforeach
 </nav>
-<div class="ui-profile-detail-stack">
+<div class="ui-profile-detail-stack ui-public-contained">
     <x-modern.public.card id="overview" class="ui-profile-intro-card">
         <div class="ui-public-profile-overview">
             <section aria-label="معرفی تیم" class="ui-public-profile-about">
