@@ -4,8 +4,8 @@
                 <div class="ui-editor-fields">
                     @unless ($team)
                         <div class="ui-team-game-selector">
-                        <div x-show="!gameCardsReady || gameSelectError" class="ui-team-game-native" x-on:atorit:form-errors.window="if ($el.querySelector('[aria-invalid=true]')) gameSelectError=true">
-                        <x-modern.forms.select name="game_id" x-on:change="schedule('membership')" x-model="selectedGame" x-on:invalid="gameSelectError=true" label="بازی" required :error="$errors->first('game_id')">
+                        <div x-show="!gameCardsReady || gameSelectError || $el.querySelector('[aria-invalid=true]')" class="ui-team-game-native" >
+                        <x-modern.forms.select name="game_id" x-on:change="schedule('membership')" x-model="selectedGame" x-on:invalid="gameSelectError=true; $nextTick(() => $el.focus())" label="بازی" required :error="$errors->first('game_id')">
                             <option value="">انتخاب بازی</option>
                             @foreach ($games as $game)
                                 <option value="{{ $game->id }}" data-game-cover="{{ $game->coverUrl() ?? '' }}" @selected(is_scalar(old('game_id')) && (string) old('game_id') === (string) $game->id)>{{ $game->faName ?: $game->name }}</option>
