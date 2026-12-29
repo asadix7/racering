@@ -50,7 +50,7 @@ const server = createServer(async (req, res) => {
         }
         const file = resolve(root, '.' + pathname);
         if (!file.startsWith(resolve(root)+sep)) { res.writeHead(404).end(); return; }
-        const type = {'.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'}[extname(file)];
+        const type = {'.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'}[extname(file)];
         if (!type) { res.writeHead(404).end(); return; }
         const body = await readFile(file);
         res.writeHead(200, {'content-type':type}).end(body);
