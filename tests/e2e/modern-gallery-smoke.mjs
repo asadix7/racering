@@ -368,6 +368,15 @@ try {
             await cinematic.screenshot({path:resolve(gallery,theme+'-'+width+'-cinematic-hero.png')});
             await cinematicImage.evaluate(img=>img.remove());
             await cinematic.locator('.ui-kit-hero-stage').evaluate(stage=>stage.dataset.heroArt='abstract');
+            const promo=page.locator('#gallery-pro-promo');
+            const upgrade=promo.getByRole('link',{name:'ارتقا به پرو'});
+            await upgrade.locator('[data-atorit-icon="rocket"] svg').waitFor({state:'visible'});
+            assert.ok(await promo.locator('.ui-sidebar-pro-mark img').evaluate(async img=>{try{await img.decode();return img.naturalWidth>0;}catch{return false;}}));
+            assert.equal(await upgrade.evaluate(el=>getComputedStyle(el).color),'rgb(255, 255, 255)');
+            assert.ok(await upgrade.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')));
+            assert.ok(await upgrade.evaluate(el=>el.getBoundingClientRect().height>=48));
+            assert.ok((await upgrade.getAttribute('href')).endsWith('/dashboard/pro'));
+            await promo.screenshot({path:resolve(gallery,theme+'-'+width+'-pro-promo.png')});
             const dynamicLoading=page.locator('#gallery-dynamic-loading');
             const dynamicPanel=dynamicLoading.locator('.ui-dynamic-tab-panel');
             const dynamicContent=dynamicPanel.locator('.ui-tab-content');
