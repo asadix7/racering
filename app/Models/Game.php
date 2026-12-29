@@ -36,6 +36,14 @@ class Game extends Model
         'rankingData'  => 'array',
         'teams_enabled' => 'boolean',
     ];
+    /** Existing first-original artwork convention, without a fabricated default image. */
+    public function coverUrl(): ?string
+    {
+        $path = data_get($this->gamePictures, '0.original');
+
+        return is_string($path) && filled($path) ? (getImage($this->gamePictures, 0) ?: null) : null;
+    }
+
     public function visits()
     {
         return visits($this);
