@@ -83,6 +83,31 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertOk()->assertSee('ui-public-contained', false)->assertDontSee('data-public-width=', false);
     }
 
+    public function test_account_sidebar_is_private_and_outside_replaceable_public_content(): void
+    {
+        config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $viewer = User::findOrFail(Seeded::GOD_ID);
+        $viewer->wallet = 87654321;
+        $viewer->saveQuietly();
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private Sidebar Contract']);
+        $url = route('teams.public.show', $team->username);
+
+        $this->get($url)->assertOk()
+            ->assertDontSee('data-public-account-sidebar', false)
+            ->assertDontSee('87,654,321');
+        $this->actingAs($viewer)->get($url)->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('data-public-account-sidebar', false)
+            ->assertSee('id="public-account-drawer"', false)
+            ->assertSee('87,654,321')
+            ->assertSee('data-pro-active="true"', false);
+        $this->get($url, ['X-Public-Page' => '1'])->assertOk()
+            ->assertDontSee('data-public-account-sidebar', false)
+            ->assertDontSee('87,654,321')
+            ->assertDontSee('id="public-account-drawer"', false);
+    }
+
     public function test_directory_full_page_and_fragment_contracts_are_distinct(): void
     {
         config(['teams.public_enabled' => true]);
