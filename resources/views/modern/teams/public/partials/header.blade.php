@@ -13,6 +13,6 @@
         </div>
     </x-slot:actions>
     <x-slot:summary>
-        <x-modern.ui.stat-grid class="ui-profile-scoreboard" label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$members->total(),'icon'=>'users'],['label'=>'بازی عمومی','value'=>$sporting['played'],'icon'=>'gamepad-2'],['label'=>'برد','value'=>$sporting['wins'],'icon'=>'trophy'],['label'=>'تساوی','value'=>$sporting['draws']],['label'=>'باخت','value'=>$sporting['losses']],['label'=>'امتیاز عمومی','value'=>$sporting['points'],'icon'=>'medal']]" />
+        <x-modern.ui.stat-grid class="ui-profile-scoreboard" label="اطلاعات عمومی تیم" :items="[['label'=>'اعضای قابل نمایش','value'=>$memberCount,'icon'=>'users'],['label'=>'بازی عمومی','value'=>$sporting['played'],'icon'=>'gamepad-2'],['label'=>'برد','value'=>$sporting['wins'],'icon'=>'trophy'],['label'=>'تساوی','value'=>$sporting['draws']],['label'=>'باخت','value'=>$sporting['losses']],['label'=>'امتیاز عمومی','value'=>$sporting['points'],'icon'=>'medal']]" />
     </x-slot:summary>
 </x-modern.ui.profile-hero>
