@@ -49,6 +49,9 @@
                 </div>
             </div>
         </div>
+        <div id="gallery-pro-promo" class="modern-shell modern-public modern-glass" data-theme="{{ $theme }}" style="width:min(100%,17rem);margin-inline:auto">
+            <x-modern.public.pro-upgrade-card :active="false" />
+        </div>
         <div id="gallery-dynamic-loading" x-data="{ activeTab:'overview', tabLoading:false, tabError:'', selectTab(event) { event.preventDefault(); this.tabError=''; this.tabLoading=true; }, retryTab() { this.tabError=''; this.tabLoading=true; } }">
             <x-modern.ui.dynamic-tabs id="gallery-dynamic" url="/gallery" active="overview" :tabs="['overview'=>'معرفی','members'=>'اعضا']">
                 <x-modern.ui.card><h3>محتوای نمونه</h3><p>نمایش پایدار محتوا هنگام بارگذاری تب دیگر.</p><button type="button" class="ui-button" data-variant="secondary">اقدام نمونه</button></x-modern.ui.card>
