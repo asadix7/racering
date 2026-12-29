@@ -48,6 +48,8 @@ class GiftWalletBaselineTest extends TestCase
         ]);
         $this->assertSame(1, $sender->wallTransactions()->count());
         $this->assertSame(0, $receiver->wallTransactions()->count());
+        $this->assertDatabaseHas('gift_wallet_transactions', ['user_id' => $receiver->id, 'delta' => 100000, 'kind' => 'transfer_received']);
+        $this->assertSame(1, DB::table('gift_wallet_transactions')->where('user_id', $receiver->id)->count());
     }
 
     public function test_gift_only_purchase_and_cancellation_restore_the_original_source(): void
@@ -69,6 +71,9 @@ class GiftWalletBaselineTest extends TestCase
         $this->assertSame(120000, (int) $buyer->fresh()->getGiftWallet());
         $this->assertSame(0, (int) $buyer->fresh()->wallet);
         $this->assertSame(0, $buyer->wallTransactions()->count());
+        $this->assertDatabaseHas('gift_wallet_transactions', ['user_id' => $buyer->id, 'delta' => -100000, 'kind' => 'ticket_spend', 'reference' => 'order:'.$order->id]);
+        $this->assertDatabaseHas('gift_wallet_transactions', ['user_id' => $buyer->id, 'delta' => 100000, 'kind' => 'ticket_refund', 'reference' => 'order:'.$order->id]);
+        $this->assertSame(2, DB::table('gift_wallet_transactions')->where('user_id', $buyer->id)->count());
         $this->assertSame(PaymentStatuses::REFUNDED->value, (int) $order->fresh()->status);
     }
 
@@ -83,7 +88,11 @@ class GiftWalletBaselineTest extends TestCase
         $this->assertSame(60000, (int) $order->payed);
         $this->assertSame(40000, (int) $order->gift_withdraw);
 
+        $stale = $order->fresh();
         DB::transaction(fn () => app(OrderRefundService::class)->refund($order, 'partial refund test', 80000));
+        $this->assertSame(0, DB::transaction(fn () => app(OrderRefundService::class)->refund($stale, 'partial refund test', 80000)));
+        $this->assertDatabaseHas('gift_wallet_transactions', ['user_id' => $buyer->id, 'delta' => 20000, 'kind' => 'ticket_refund']);
+        $this->assertSame(2, DB::table('gift_wallet_transactions')->where('user_id', $buyer->id)->count());
         $this->assertSame(60000, (int) $buyer->fresh()->wallet);
         $this->assertSame(20000, (int) $buyer->fresh()->getGiftWallet());
         $this->assertSame(0, (int) $order->fresh()->payed);
@@ -112,6 +121,9 @@ class GiftWalletBaselineTest extends TestCase
         $this->assertSame(40000, (int) $buyer->fresh()->wallet);
         $this->assertSame(0, $cup->participants()->count());
         $this->assertSame(1, $buyer->wallTransactions()->where('type', WalletTransaction::CREDIT)->count());
+        $this->assertDatabaseHas('gift_wallet_transactions', ['user_id' => $buyer->id, 'delta' => -30000, 'kind' => 'ticket_spend']);
+        $this->assertDatabaseHas('gift_wallet_transactions', ['user_id' => $buyer->id, 'delta' => 30000, 'kind' => 'failed_refund']);
+        $this->assertSame(2, DB::table('gift_wallet_transactions')->where('user_id', $buyer->id)->count());
     }
 
     public function test_history_keeps_existing_order_entries_and_is_account_scoped(): void

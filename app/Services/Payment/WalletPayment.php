@@ -40,7 +40,6 @@ class WalletPayment  extends BasePaymentStrategy implements PaymentStrategy
         // برداشت از هدیه و کیف پول
         $withdrawFromGiftWallet = $user->usableGiftAmount($this->orderService->getOrderable($request), (int) $mustPaid);
         if ($withdrawFromGiftWallet > 0) {
-            $user->updateGiftWallet($giftWalletBalance - $withdrawFromGiftWallet);
             $mustPaid -= $withdrawFromGiftWallet;
         }
 
@@ -88,6 +87,10 @@ $orderData['transaction_result'] = [
 $orderData['status']  = PaymentStatuses::CONFIRMED->value;
 
             $order = $this->orderService->createOrder($user, $orderData);
+            if ($withdrawFromGiftWallet > 0) {
+                $reference = 'order:'.$order->id;
+                app(GiftWalletLedger::class)->post($user, -(int) $withdrawFromGiftWallet, 'ticket_spend', $reference, $reference.':spend');
+            }
 
             if ($mustPaid > 0) {
                 $user->wallet -= $mustPaid;

@@ -1,0 +1,7 @@
+# G.2b — operational integration
+
+Known active personal-wallet paths now use the G.2a journal: gift transfer, wallet ticket, combined ticket, confirmed full/partial refunds and failed/expired combined refunds. Existing order fields, cash transactions, pricing, eligibility and limits retained. Existing history reader unchanged until G.3.
+
+Gift transfer locks both users in id order and uses a server-created session operation UUID. Rechecks balance, existing transfer limits and current SMS challenge; identical operation cannot debit twice. Shared OTP lifetime unchanged. Pre-release gift sessions without UUID must request a new code. Confirmed gift refunds lock order and reject stale amount/status; failed refunds lock order and user. These checks do not constitute a general concurrency certification. Cash-only confirmed refund path remains unchanged. Historical failed/refunded orders are not backfilled.
+
+Admin credit path and reachability of the separate legacy App\\Services\\OrderService remain unverified: repository search returned no hits even for known methods. Do not deploy this integration until operator confirms all active gift writers and exact admin route, balance compatibility checks and isolated CI pass. No arbitrary admin credit endpoint added. Independent concurrent tests and mixed callback/expiry race acceptance remain open. G.3 must distinguish legacy history from journal-backed orders, including refund-only legacy orders, without duplication. No team wallet or UI changes.

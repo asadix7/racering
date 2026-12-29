@@ -56,7 +56,8 @@ class CombinedPayment extends BasePaymentStrategy implements PaymentStrategy
 
             // Deduct wallet immediately; refunded in CallbackController on failure
             if ($giftAmount > 0) {
-                $user->updateGiftWallet($user->getGiftWallet() - $giftAmount);
+                $reference = 'order:'.$order->id;
+                app(GiftWalletLedger::class)->post($user, -$giftAmount, 'ticket_spend', $reference, $reference.':spend');
             }
 
             if ($walletAmount > 0) {

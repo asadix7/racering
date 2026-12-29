@@ -6,6 +6,8 @@ use App\Enums\PaymentStatuses;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\Payment\GiftWalletLedger;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Returns a confirmed order's money to where it came from: the cash parts (gateway or wallet) to the
@@ -24,6 +26,26 @@ class OrderRefundService
      * @return int  the order's share of the competition price (see Order::netAmount) that was released
      */
     public function refund(Order $order, string $description, ?int $amount = null): int
+    {
+        if ((int) $order->gift_withdraw > 0) {
+            return DB::transaction(function () use ($order, $description, $amount) {
+                $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+                if ((int) $locked->getRawOriginal('status') !== PaymentStatuses::CONFIRMED->value
+                    || (int) $locked->gift_withdraw !== (int) $order->gift_withdraw
+                    || (int) $locked->payed !== (int) $order->payed
+                    || (int) $locked->wallet_used !== (int) $order->wallet_used) {
+                    return 0;
+                }
+                $released = $this->refundLocked($locked, $description, $amount);
+                $order->setRawAttributes($locked->getAttributes(), true);
+                return $released;
+            });
+        }
+
+        return $this->refundLocked($order, $description, $amount);
+    }
+
+    private function refundLocked(Order $order, string $description, ?int $amount): int
     {
         $total = $this->refundable($order);
         if ($total <= 0) {
@@ -58,7 +80,10 @@ class OrderRefundService
         }
 
         if ($fromGift > 0) {
-            $user->updateGiftWallet($user->getGiftWallet() + $fromGift);
+            $reference = 'order:'.$order->id;
+            // Remaining gift amount identifies each legitimate partial refund.
+            $key = $reference.':refund:'.(int) $order->gift_withdraw;
+            app(GiftWalletLedger::class)->post($user, $fromGift, 'ticket_refund', $reference, $key);
         }
 
         if ($isFull) {
