@@ -1,0 +1,47 @@
+/* Account rail occupies its own RTL grid track; full-bleed content stays inside main. */
+.modern-shell.modern-public .ui-public-account-layout {
+    flex:1; display:grid; grid-template-columns:minmax(0,1fr); align-items:start;
+    min-width:0; width:100%; gap:0;
+}
+.modern-shell.modern-public .ui-public-account-layout > .ui-public-main { min-width:0; }
+.modern-shell.modern-public .ui-public-sidebar { display:none; min-width:0; }
+.modern-shell.modern-public .ui-public-sidebar-mobile { padding:.75rem 1rem 0; }
+.modern-shell.modern-public :is(.ui-public-account-summary,.ui-sidebar-navigation-card) {
+    padding:1rem; border:1px solid var(--glass-rim,var(--ui-border)); border-radius:1.25rem;
+    background:var(--glass-fill,var(--ui-surface)); min-width:0;
+}
+.modern-shell.modern-public .ui-sidebar-identity { display:flex; align-items:center; gap:.65rem; color:var(--ui-text); text-decoration:none; min-width:0; }
+.modern-shell.modern-public .ui-sidebar-identity img { flex:none; border-radius:50%; object-fit:cover; }
+.modern-shell.modern-public .ui-sidebar-identity span { display:grid; min-width:0; overflow-wrap:anywhere; }
+.modern-shell.modern-public .ui-sidebar-identity small { color:var(--ui-muted); font-size:.75rem; }
+.modern-shell.modern-public .ui-sidebar-identity > .ui-kit-icon { color:var(--ui-primary); margin-inline-start:auto; }
+.modern-shell.modern-public .ui-sidebar-metrics { margin:1rem 0 .5rem; padding-block-start:.65rem; border-block-start:1px solid var(--ui-border); display:grid; gap:.75rem; }
+.modern-shell.modern-public .ui-sidebar-metrics > div { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.5rem; }
+.modern-shell.modern-public .ui-sidebar-metrics dt { display:flex; align-items:center; gap:.35rem; font-size:.8rem; }
+.modern-shell.modern-public .ui-sidebar-metrics dt .ui-kit-icon { color:var(--ui-primary); }
+.modern-shell.modern-public .ui-sidebar-metrics dd { margin:0; font-weight:700; text-align:end; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; font-size:.85rem; }
+.modern-shell.modern-public .ui-sidebar-metrics dd small { display:block; font-weight:400; font-size:.65rem; color:var(--ui-muted); }
+.modern-shell.modern-public .ui-sidebar-wallet-link { display:flex; justify-content:space-between; align-items:center; color:var(--ui-muted); text-decoration:none; font-size:.75rem; padding:.5rem 0 0; }
+.modern-shell.modern-public .ui-sidebar-nav { display:grid; gap:.4rem; }
+.modern-shell.modern-public .ui-sidebar-group { border-block-end:1px solid var(--ui-border); padding-block:.25rem .65rem; min-width:0; }
+.modern-shell.modern-public .ui-sidebar-group summary { display:flex; justify-content:space-between; align-items:center; font-size:.85rem; font-weight:700; cursor:pointer; padding:.5rem .25rem; list-style:none; }
+.modern-shell.modern-public .ui-sidebar-group summary::-webkit-details-marker { display:none; }
+.modern-shell.modern-public .ui-sidebar-group[open] summary .ui-kit-icon { transform:rotate(180deg); }
+.modern-shell.modern-public .ui-sidebar-group a,.modern-shell.modern-public .ui-sidebar-logout { display:flex; align-items:center; gap:.5rem; min-height:44px; color:var(--ui-muted); font-size:.8rem; text-decoration:none; padding:.45rem .5rem; border-radius:.65rem; }
+.modern-shell.modern-public .ui-sidebar-group a:hover,.modern-shell.modern-public .ui-sidebar-group a:focus-visible { background:var(--ui-accent-soft); color:var(--ui-text); }
+.modern-shell.modern-public .ui-sidebar-count { margin-inline-start:auto; padding:.1rem .45rem; border-radius:999px; background:var(--public-brand-deep); color:white; font-size:.7rem; }
+.modern-shell.modern-public .ui-sidebar-logout { background:none; border:0; cursor:pointer; width:100%; color:var(--ui-primary); }
+.modern-shell.modern-public .ui-sidebar-pro { display:grid; justify-items:center; gap:.65rem; padding:1.1rem .65rem; border-radius:1rem; background:var(--ui-surface); border:1px solid var(--glass-rim,var(--ui-border)); text-align:center; margin-block-start:1rem; }
+.modern-shell.modern-public .ui-sidebar-pro-mark { display:grid; place-items:center; width:3rem; height:3rem; border-radius:50%; color:var(--ui-primary); background:var(--ui-accent-soft); }
+.modern-shell.modern-public .ui-sidebar-pro h2 { margin:0; font-size:.95rem; font-weight:700; }
+.modern-shell.modern-public .ui-sidebar-pro p { margin:0; color:var(--ui-muted); font-size:.8rem; }
+.modern-shell.modern-public .ui-sidebar-pro .ui-button { width:100%; }
+.modern-shell.modern-public #public-account-drawer .ui-sidebar-nav { margin-block:1rem; }
+@media (min-width:1200px) {
+    .modern-shell.modern-public .ui-public-account-layout:has(> .ui-public-sidebar) { grid-template-columns:minmax(15rem,17rem) minmax(0,1fr); gap:clamp(1rem,2vw,2rem); padding-inline-start:clamp(1rem,2vw,2rem); }
+    .modern-shell.modern-public .ui-public-sidebar { display:grid; gap:1rem; margin-block:2rem; align-self:start; }
+    .modern-shell.modern-public .ui-public-sidebar-mobile { display:none; }
+}
+@media (max-width:1199px) {
+    .modern-shell.modern-public .ui-public-account-layout > .ui-public-main { padding-block-start:1rem; }
+}
