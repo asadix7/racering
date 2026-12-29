@@ -23,7 +23,7 @@
                         </div>
                     @endunless
                     <x-modern.forms.input name="name" label="نام تیم" required maxlength="255" dir="auto" :value="old('name', $team?->name)" :error="$errors->first('name')" />
-                    <x-modern.forms.input name="username"  :label="$team ? 'نام کاربری عمومی تیم' : 'نام کاربری عمومی (اختیاری)'" :required="(bool) $team" maxlength="30" dir="ltr" x-model="username" x-on:input="schedule('username')"
+                    <x-modern.forms.input name="username"  :label="$team ? 'نام کاربری عمومی تیم' : 'نام کاربری عمومی تیم (اختیاری)'" :required="(bool) $team" maxlength="30" dir="ltr" x-model="username" x-on:input="schedule('username')"
                         :value="old('username', $team?->username)" :error="$errors->first('username')"
                         hint="۳ تا ۳۰ نویسه انگلیسی کوچک، عدد، خط تیره یا زیرخط. هنگام ایجاد، در صورت خالی بودن خودکار تولید می‌شود." />
                 </div>
