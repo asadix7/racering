@@ -115,13 +115,21 @@ class PublicTeamController extends Controller
         }
 
         // Fragment pagination retains the exact public projection and visibility query.
+        $tabs = ['overview', 'membership-terms', 'members', 'posts', 'honors', 'history'];
+        $activeTab = $request->query('tab', 'overview');
+        abort_unless(is_string($activeTab) && in_array($activeTab, $tabs, true), 404);
         $section = null;
         if ($request->header('X-Public-Page') !== '1' && $request->header('X-Async-Fragment') === '1') {
             $section = $request->query('section');
-            abort_unless(is_string($section) && in_array($section, ['posts', 'members', 'header', 'snapshot', 'honors', 'history'], true), 404);
+            abort_unless(is_string($section) && in_array($section, [...$tabs, 'header', 'snapshot'], true), 404);
         }
 
         $sportingRead = app(\App\Services\Competition\PublicTeamSportingRead::class);
+        // Keep the old all-section snapshot contract for existing clients. New clients
+        // explicitly ask for the active tab only; normal loads render just that tab.
+        $legacySnapshot = $section === 'snapshot' && !$request->has('tab');
+        $panel = in_array($section, $tabs, true) ? $section : $activeTab;
+        $includePanel = $section !== 'header';
         if (in_array($section,['honors','history'],true)) {
             $data = $section === 'honors' ? ['publicHonors'=>$sportingRead->honors($team)] : ['publicHistory'=>$sportingRead->history($team)];
             return response()->view('modern.teams.public.partials.'.$section,['team'=>$team]+$data)
@@ -129,13 +137,15 @@ class PublicTeamController extends Controller
         }
 
         // No contact, raw audit, wallet or transfer data in the public view.
-        $members = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
-            ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0)
-            ->orderBy('m.id')->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString();
+        $memberQuery = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
+            ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0);
+        $members = $includePanel && ($legacySnapshot || $panel === 'members')
+            ? (clone $memberQuery)->orderBy('m.id')->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString() : null;
+        $memberCount = $members?->total() ?? $memberQuery->count();
         $owner = DB::table('users')->where('id', $team->owner_id)->whereNull('deleted_at')->where('inactive', 0)->value('username');
 
-        $posts = $section === 'header' ? null : DB::table('team_posts')->where('team_id', $team->id)->whereNull('removed_at')
-            ->orderByDesc('id')->paginate(20, ['body', 'created_at'], 'posts_page')->withQueryString();
+        $posts = $includePanel && ($legacySnapshot || $panel === 'posts') ? DB::table('team_posts')->where('team_id', $team->id)->whereNull('removed_at')
+            ->orderByDesc('id')->paginate(20, ['body', 'created_at'], 'posts_page')->withQueryString() : null;
 
         if (in_array($section, ['posts', 'members'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, compact('team', 'posts', 'members'))
@@ -179,11 +189,11 @@ class PublicTeamController extends Controller
         $canFollow = $visitor instanceof User && Gate::forUser($visitor)->allows('accessDashboard', Team::class);
         $followState = app(TeamFollowService::class)->states([$team], $canFollow ? $visitor : null)[$team->id];
         $sporting = app(\App\Services\Competition\PublicTeamSportingRead::class)->summary($team);
-        $publicTrend = app(\App\Services\Competition\PublicTeamSportingRead::class)->trend($team);
-        $publicHonors = $section === 'header' ? null : $sportingRead->honors($team);
-        $publicHistory = $section === 'header' ? null : $sportingRead->history($team);
-        $data = compact('publicHonors', 'publicHistory', 'publicTrend', 'sporting', 'team', 'members', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
-        if (in_array($section, ['header', 'snapshot'], true)) {
+        $publicTrend = $includePanel && ($legacySnapshot || $panel === 'overview') ? $sportingRead->trend($team) : null;
+        $publicHonors = $includePanel && ($legacySnapshot || $panel === 'honors') ? $sportingRead->honors($team) : null;
+        $publicHistory = $includePanel && ($legacySnapshot || $panel === 'history') ? $sportingRead->history($team) : null;
+        $data = compact('publicHonors', 'publicHistory', 'publicTrend', 'sporting', 'team', 'members', 'memberCount', 'activeTab', 'legacySnapshot', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
+        if (in_array($section, ['overview', 'membership-terms', 'header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')
                 ->header('Cache-Control', 'private, no-store');
