@@ -82,6 +82,22 @@ class TeamDashboardTest extends TestCase
     }
 
 
+    public function test_owner_dissolution_rejects_stale_ownership_even_for_superadmin(): void
+    {
+        $former = User::findOrFail(Seeded::GOD_ID);
+        $current = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($former,'owner')->create();
+        $stale = clone $team;
+        $team->forceFill(['owner_id'=>$current->id])->saveQuietly();
+        try {
+            app(\App\Services\Team\TeamLifecycle::class)->dissolveAsOwner($former,$stale,'Stale owner request');
+            $this->fail('A former owner must not inherit administrator privileges in the owner action.');
+        } catch (\Illuminate\Auth\Access\AuthorizationException) {
+            $this->assertDatabaseHas('teams',['id'=>$team->id,'owner_id'=>$current->id,'lifecycle_status'=>'active']);
+            $this->assertDatabaseMissing('team_lifecycle_revisions',['team_id'=>$team->id,'new_status'=>'dissolved']);
+        }
+    }
+
     public function test_owner_dissolution_is_confirmed_scoped_and_preserves_history(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);

@@ -92,11 +92,10 @@ final class TeamCompetitionRoster
                 || !$competition->registration_deadline || !$competition->start_at
                 || $competition->end_at !== null
                 || !is_numeric($competition->entry_price)
-                || ((float) $competition->entry_price !== 0.0 && !DB::table('team_competition_payments')
-                    ->where('participant_id', $participant->id)->where('status', 'held')->exists())
                ) {
                 $this->fail('مهلت ثبت یا تغییر ترکیب پایان یافته یا مسابقه معتبر نیست.');
             }
+            app(TeamCompetitionPayment::class)->assertHeld($competition, $participant);
             app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
             $closed = Carbon::parse($competition->registration_deadline)->lte(now());
             if ($reason === null) {
