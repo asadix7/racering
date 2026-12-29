@@ -202,25 +202,43 @@
    Container queries follow the actual main column, including the account rail. */
 .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] {
     container:team-hero / inline-size;
-    --hero-ink:#fafafa;
-    --hero-muted:#d4d5db;
-    --hero-rim:rgba(255,255,255,.18);
+    --hero-ink:var(--ui-text);
+    --hero-muted:var(--ui-muted);
+    --hero-glass:color-mix(in srgb,var(--ui-surface) 90%,transparent);
+    --hero-rim:var(--glass-rim,var(--ui-border));
+    /* Fade artwork, not the stage or its interactive content. A transparent
+       edge follows the actual public canvas, including its accent halo. */
+    --hero-fade-block:linear-gradient(to bottom,transparent 0%,#000 8%,#000 32%,#0009 54%,#0003 73%,transparent 100%);
+    --hero-fade-inline:linear-gradient(to right,transparent 0%,#000b 13%,#000 30%,#000 57%,#0005 81%,transparent 100%);
 }
 .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage {
     min-height:clamp(25rem,42cqi,37rem);
     overflow:visible;
-    background:#11141b;
-}
-.modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage[data-hero-art="abstract"] {
-    background:radial-gradient(ellipse at 24% 18%,#5b253c 0%,transparent 52%),radial-gradient(ellipse at 58% 4%,#263a54 0%,transparent 56%),#11141b;
+    background:transparent;
 }
 .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-cover {
     overflow:hidden; border-radius:0;
+    background:var(--glass-cover);
 }
+.modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-cover img {
+    opacity:1;
+}
+/* Fallback for engines without composited masks: use the current canvas on
+   every edge, never a hard-coded dark scrim in light mode. */
 .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage::after {
     background:
-      linear-gradient(to top,var(--ui-canvas) 0%,rgba(10,11,15,.96) 13%,rgba(10,11,15,.76) 31%,rgba(10,11,15,.18) 64%,transparent 90%),
-      linear-gradient(270deg,rgba(10,11,15,.88) 0%,rgba(10,11,15,.55) 27%,transparent 65%);
+        linear-gradient(to bottom,var(--ui-canvas),transparent 8%,transparent 32%,color-mix(in srgb,var(--ui-canvas) 78%,transparent) 70%,var(--ui-canvas)),
+        linear-gradient(to right,var(--ui-canvas),transparent 30%,transparent 57%,var(--ui-canvas));
+}
+@supports (mask-composite:intersect) {
+    .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-cover {
+        mask-image:var(--hero-fade-block),var(--hero-fade-inline);
+        mask-composite:intersect;
+        mask-repeat:no-repeat;
+    }
+    .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage::after {
+        background:none;
+    }
 }
 .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-body {
     width:100%; max-width:1440px; padding:clamp(1.25rem,3.4cqi,3.25rem);
@@ -235,7 +253,8 @@
 }
 .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-title {
     font-size:clamp(1.8rem,4.2cqi,3.5rem); line-height:1.18; margin-block-end:.55rem;
-    letter-spacing:normal; text-shadow:0 3px 28px #0008;
+    letter-spacing:normal;
+    text-shadow:0 1px 3px var(--ui-canvas),0 0 16px var(--ui-canvas);
 }
 .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-eyebrow {
     display:flex; align-items:center; gap:.4rem; font-size:.72rem; color:var(--hero-muted);
@@ -247,7 +266,7 @@
     margin-block-start:.75rem; gap:.4rem;
 }
 .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-identity .ui-badge {
-    padding:.2rem .65rem; font-weight:500; background:#17181db8;
+    padding:.2rem .65rem; font-weight:500; background:var(--hero-glass);
 }
 .modern-shell.modern-public.modern-glass .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-body > .ui-kit-actions {
     align-items:flex-end; max-width:min(100%,19rem); gap:.65rem;
@@ -265,6 +284,13 @@
 .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] [data-follow-presentation="heart"] .ui-follow-actions > .ui-button {
     width:44px; min-width:44px; padding:0;
 }
+.modern-shell.modern-public.modern-glass .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-social-actions .ui-button:not([data-variant="primary"]):not(dialog *) {
+    background:var(--hero-glass); color:var(--hero-ink); border-color:var(--hero-rim);
+}
+.modern-shell.modern-public.modern-glass .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-social-actions .ui-button:not([data-variant="primary"]):not(dialog *):hover:not(:disabled) {
+    background:var(--ui-surface); border-color:var(--ui-primary);
+}
+.modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-social-actions [aria-pressed="true"] .ui-kit-icon { color:var(--ui-primary); }
 .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-follow-count bdi { color:var(--hero-ink); }
 .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-summary {
     width:100%; max-width:1440px; margin:0 auto; padding:0 clamp(1rem,3cqi,3rem) 1.25rem;
@@ -289,12 +315,18 @@
 .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-scoreboard .ui-kit-value {
     order:1; font-size:clamp(1.1rem,2.3cqi,1.7rem); color:var(--hero-ink); line-height:1.2;
 }
-.modern-shell.modern-public[data-theme="light"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage::after {
-    /* Keep all overlaid text on a dark scrim; fade to the light canvas below the metrics. */
-    background:linear-gradient(to top,var(--ui-canvas) 0%,#0b0d12 6%,rgba(10,11,16,.92) 18%,rgba(10,11,16,.74) 37%,rgba(10,11,16,.12) 80%),
-      linear-gradient(270deg,rgba(10,11,16,.84),transparent 70%);
-}
 @container team-hero (max-width:740px) {
+    /* On a narrow main column, stacked content starts sooner relative to the
+       full stage. End the artwork fade before the stacked actions/metrics. */
+    .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage {
+        --hero-fade-block:linear-gradient(to bottom,transparent,#000 2rem,#000 4rem,#0003 clamp(7rem,24cqi,11rem),transparent 17rem);
+        --hero-fade-inline:linear-gradient(to right,transparent,#000 12%,#000 76%,transparent);
+    }
+    @supports not (mask-composite:intersect) {
+        .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage::after {
+            background:linear-gradient(to bottom,var(--ui-canvas),transparent 2rem,transparent 4rem,var(--ui-canvas) 17rem);
+        }
+    }
     .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-body {
         grid-template-columns:auto minmax(0,1fr); align-items:center; padding-block-start:clamp(7rem,24cqi,11rem); padding-block-end:.85rem;
     }
@@ -308,7 +340,9 @@
     .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-scoreboard .ui-kit-stat-head .ui-muted { font-size:.68rem; }
 }
 @media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-cover { display:none; }
+    .modern-shell.modern-public [data-public-width="hybrid"] .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-stage::after { background:none; }
     .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-kit-hero-body,
-    .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-summary { background:#11141b; }
+    .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-summary { background:var(--ui-canvas); }
     .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-social-actions .ui-button { backdrop-filter:none; }
 }
