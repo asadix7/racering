@@ -1,7 +1,7 @@
 import {createHttpClient,createRequestTracker,isAbortError} from './http.js';
 export function teamEditor() {
     const client=createHttpClient(), tracker=createRequestTracker(), timers={}, serial={username:0,membership:0};
-    let form, reviewListener;
+    let form, reviewListener, errorListener;
     const previews = {avatar: null, cover: null};
     return {
         gameCardsReady:false, gameSelectError:false, selectedGame:'', gameLabel:'', gameCover:'', review:{}, avatarFile:'', coverFile:'',
@@ -18,6 +18,9 @@ export function teamEditor() {
                 form.addEventListener('input',reviewListener);
                 form.addEventListener('change',reviewListener);
                 form.addEventListener('atorit:media-changed',reviewListener);
+                errorListener=()=>{this.gameSelectError=form.elements.namedItem('game_id')?.getAttribute('aria-invalid')==='true';};
+                form.addEventListener('atorit:form-errors',errorListener);
+                errorListener();
                 this.$nextTick(()=>{this.refreshReview();this.gameCardsReady=Boolean(form.querySelector('[data-game-choice]'));});
             }
         },
@@ -73,6 +76,6 @@ export function teamEditor() {
                 },350);
             });
         },
-        destroy(){if(reviewListener){form?.removeEventListener('input',reviewListener);form?.removeEventListener('change',reviewListener);form?.removeEventListener('atorit:media-changed',reviewListener);for(const item of Object.values(previews)){if(item?.url)URL.revokeObjectURL(item.url);}}for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
+        destroy(){if(reviewListener){form?.removeEventListener('input',reviewListener);form?.removeEventListener('change',reviewListener);form?.removeEventListener('atorit:media-changed',reviewListener);form?.removeEventListener('atorit:form-errors',errorListener);for(const item of Object.values(previews)){if(item?.url)URL.revokeObjectURL(item.url);}}for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
     };
 }
