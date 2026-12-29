@@ -12,14 +12,18 @@
                         <div class="ui-team-game-choices" x-cloak role="group" aria-label="انتخاب تصویری بازی">
                             @foreach ($games as $game)
                                 <button type="button" class="ui-team-game-choice" data-game-choice="{{ $game->id }}" x-bind:aria-pressed="selectedGame === $el.dataset.gameChoice" x-on:click="chooseGame($el.dataset.gameChoice)">
-                                    @if(filled(data_get($game->gamePictures, '0.original')))<img src="{{ getImage($game->gamePictures, 0) }}" alt="" loading="lazy" decoding="async">@else<x-modern.ui.icon name="gamepad-2" />@endif
-                                    <span>{{ $game->faName ?: $game->name }}</span>
+                                    <span class="ui-team-game-art">
+                                        @if(filled(data_get($game->gamePictures, '0.original')))<img src="{{ getImage($game->gamePictures, 0) }}" alt="" loading="lazy" decoding="async" x-on:error="$el.hidden=true">@endif
+                                        <span class="ui-team-game-placeholder"><x-modern.ui.icon name="gamepad-2" /></span>
+                                        <span class="ui-team-game-tick" aria-hidden="true"><x-modern.ui.icon name="check" /></span>
+                                    </span>
+                                    <span class="ui-team-game-label">{{ $game->faName ?: $game->name }}</span>
                                 </button>
                             @endforeach
                         </div>
                     @endunless
                     <x-modern.forms.input name="name" label="نام تیم" required maxlength="255" dir="auto" :value="old('name', $team?->name)" :error="$errors->first('name')" />
-                    <x-modern.forms.input name="username" label="نام کاربری عمومی تیم" :required="(bool) $team" maxlength="30" dir="ltr" x-model="username" x-on:input="schedule('username')"
+                    <x-modern.forms.input name="username"  :label="$team ? 'نام کاربری عمومی تیم' : 'نام کاربری عمومی (اختیاری)'" :required="(bool) $team" maxlength="30" dir="ltr" x-model="username" x-on:input="schedule('username')"
                         :value="old('username', $team?->username)" :error="$errors->first('username')"
                         hint="۳ تا ۳۰ نویسه انگلیسی کوچک، عدد، خط تیره یا زیرخط. هنگام ایجاد، در صورت خالی بودن خودکار تولید می‌شود." />
                 </div>
