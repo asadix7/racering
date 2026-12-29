@@ -1,6 +1,6 @@
 <x-modern.ui.card data-glass="dense" class="ui-editor-section" data-editor-section="media">
                 <x-modern.ui.section-heading title="تصاویر تیم" description="لوگو و تصویر پس‌زمینه پروفایل" />
-                @unless ($team)<p class="ui-muted" x-show="mode === 'other'" x-cloak>پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید. فایل‌های انتخاب‌شده تا بازگشت به حالت ایجاد مستقیم در مرورگر باقی می‌مانند و ارسال نمی‌شوند.</p>@endunless
+                @unless ($team)<p class="ui-muted" x-show="mode === 'other'" x-cloak>پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.</p>@endunless
                 @unless($team)<p class="ui-muted" x-cloak x-show="mode !== 'other' && gameCover && !coverFile">در صورت انتخاب‌نکردن کاور اختصاصی، تصویر بازی نمایش داده می‌شود.</p>@endunless
                 <fieldset class="ui-team-editor-media-fieldset" x-show="mode !== 'other'" x-bind:disabled="mode === 'other'">
                 <div class="ui-editor-media">

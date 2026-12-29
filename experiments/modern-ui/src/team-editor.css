@@ -23,7 +23,7 @@
 .modern-shell .ui-editor-check[data-state="success"] { color:var(--ui-success); }
 
 /* Create wizard only: no edit-form or shared component overrides. */
-.modern-shell .ui-team-editor:not([data-editor-team]:not([data-editor-team=""])) .ui-team-game-choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.65rem; margin-block:.75rem; }
+.modern-shell [data-team-create-wizard] .ui-team-game-choices { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),192px)); justify-content:start; gap:.65rem; margin-block:.5rem 0; }
 .modern-shell .ui-team-editor .ui-team-game-choice { display:grid; gap:.4rem; align-content:start; text-align:start; min-width:0; padding:.5rem; border:1px solid var(--ui-border); background:var(--ui-surface); color:var(--ui-text); border-radius:var(--ui-radius); cursor:pointer; overflow-wrap:anywhere; }
 .modern-shell .ui-team-editor .ui-team-game-choice[aria-pressed="true"] { border-color:var(--ui-primary); box-shadow:inset 0 0 0 1px var(--ui-primary); background:var(--ui-accent-soft,var(--ui-canvas)); }
 .modern-shell .ui-team-editor .ui-team-game-choice img { width:100%; aspect-ratio:3/1; object-fit:cover; border-radius:.4rem; }
@@ -35,8 +35,7 @@
 .modern-shell .ui-team-editor .ui-team-create-preview-identity p { margin:0; }
 
 /* W.3 — create flow only; all colors resolve through Atorit Glass tokens. */
-.modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:.65rem; }
-.modern-shell [data-team-create-wizard] .ui-team-game-choice { padding:0; gap:0; overflow:hidden; background:var(--glass-dense,var(--ui-surface)); transition:border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease; }
+.modern-shell [data-team-create-wizard] .ui-team-game-choice { width:100%; max-width:192px; min-width:0; padding:0; gap:0; overflow:hidden; background:var(--glass-dense,var(--ui-surface)); transition:border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease; }
 .modern-shell [data-team-create-wizard] .ui-team-game-choice[aria-pressed="true"] { border-color:var(--ui-primary); box-shadow:0 0 0 1px var(--ui-primary); }
 .modern-shell [data-team-create-wizard] .ui-team-game-art { position:relative; isolation:isolate; display:grid; place-items:center; aspect-ratio:16/9; width:100%; overflow:hidden; background:var(--glass-cover,var(--ui-canvas)); }
 .modern-shell [data-team-create-wizard] .ui-team-game-art img { position:absolute; inset:0; z-index:1; width:100%; height:100%; aspect-ratio:auto; border-radius:0; object-fit:cover; }
@@ -60,16 +59,13 @@
 .modern-shell [data-team-create-wizard] .ui-team-review-details > div:last-child { grid-column:1/-1; white-space:pre-wrap; }
 .modern-shell [data-team-create-wizard] .ui-wizard-actions .ui-editor-actions { padding:0; background:none; border:0; box-shadow:none; }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) { .modern-shell [data-team-create-wizard] .ui-team-game-choice:hover { transform:translateY(-2px); border-color:var(--ui-primary); } }
-@media(max-width:480px) { .modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } .modern-shell [data-team-create-wizard] .ui-team-review-details { grid-template-columns:minmax(0,1fr); } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons { width:100%; } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons > .ui-button { width:100%; } }
+@media(max-width:480px) { .modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(2,minmax(0,192px)); } .modern-shell [data-team-create-wizard] .ui-team-review-details { grid-template-columns:minmax(0,1fr); } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons { width:100%; } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons > .ui-button { width:100%; } }
 
 /* W.3.1 — keep the artwork independent of the two-column text fields. */
 .modern-shell [data-team-create-wizard] .ui-team-game-selector { grid-column:1/-1; min-width:0; }
-.modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),12rem)); justify-content:start; margin-block:.5rem 0; }
-.modern-shell [data-team-create-wizard] .ui-team-game-choice { width:100%; min-width:0; }
 .modern-shell [data-team-create-wizard] .ui-team-game-label { text-align:center; }
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-cover { position:relative; width:100%; height:clamp(7.5rem,24vw,15rem); max-height:none; aspect-ratio:auto; }
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-cover img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; object-fit:cover; object-position:center; }
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-cover img[hidden] { display:none; }
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-cover::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,transparent 55%,var(--glass-dense,var(--ui-surface)) 100%); }
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-identity { margin-block-start:-1rem; }
-@media(max-width:480px) { .modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } }

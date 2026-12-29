@@ -487,7 +487,11 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('data-hero-variant=', false)
             ->assertSee('name="game_id"', false)
             ->assertSee('name="first_member_username"', false)
-            ->assertSee('name="avatar"', false)->assertSee('name="cover"', false);
+            ->assertSee('name="avatar"', false)->assertSee('name="cover"', false)
+            ->assertSee('پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.')
+            ->assertDontSee('در مرورگر باقی می‌مانند')
+            ->assertSee('x-show="mode !== \'other\'"', false)
+            ->assertSee('x-bind:disabled="mode === \'other\'"', false);
         $this->get(route('dashboard.teams.edit', $team->public_id), ['X-Async-Fragment'=>'1'])
             ->assertOk()->assertHeader('X-Async-Fragment', '1')
             ->assertSee('data-editor-section="identity"', false)
@@ -499,7 +503,9 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('data-game-choice=', false)
             ->assertSee('name="_method" value="PATCH"', false)
             ->assertDontSee('name="game_id"', false)
-            ->assertDontSee('name="first_member_username"', false);
+            ->assertDontSee('name="first_member_username"', false)
+            ->assertSee('name="avatar"', false)->assertSee('name="cover"', false)
+            ->assertDontSee('پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.');
     }
 
     public function test_cover_is_optional_validated_and_public_only_through_visible_profile(): void
