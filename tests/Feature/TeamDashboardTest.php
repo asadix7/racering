@@ -482,6 +482,8 @@ class TeamDashboardTest extends TestCase
             ->assertSee('data-optional-steps="[2]"', false)
             ->assertSee('data-editor-section="review"', false)
             ->assertSee('data-game-choice=', false)
+            ->assertSee('ui-team-game-selector', false)
+            ->assertSee('ui-team-create-preview-cover', false)
             ->assertDontSee('data-hero-variant=', false)
             ->assertSee('name="game_id"', false)
             ->assertSee('name="first_member_username"', false)
