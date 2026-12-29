@@ -35,6 +35,15 @@ export function registerAsyncNavigation(Alpine) {
                 toggle.href = url.href;
                 toggle.textContent = alternate === 'light' ? 'حالت روشن' : 'حالت تاریک';
             }
+            for (const choice of root.querySelectorAll('a[data-async-theme-choice]')) {
+                const value = choice.dataset.asyncThemeChoice;
+                if (!validTheme(value)) continue;
+                const url = new URL(location.href);
+                url.searchParams.set('theme', value);
+                choice.href = url.href;
+                if (value === theme) choice.setAttribute('aria-current','true');
+                else choice.removeAttribute('aria-current');
+            }
             for (const link of root.querySelectorAll('a[href]:not([data-async-native])')) {
                 if (link.getAttribute('href')?.startsWith('#')) continue;
                 const url = new URL(link.href, location.href);
@@ -155,6 +164,14 @@ export function registerAsyncNavigation(Alpine) {
                     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
                     const link = event.target.closest('a[href]');
                     if (!link || !root.contains(link) || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+                    if (persistTheme && validTheme(link.dataset.asyncThemeChoice)) {
+                        event.preventDefault();
+                        theme = link.dataset.asyncThemeChoice;
+                        history.replaceState(history.state,'',withTheme(new URL(location.href)).href);
+                        current = location.href;
+                        syncTheme();
+                        return;
+                    }
                     if (persistTheme && link.hasAttribute('data-async-theme-toggle')) {
                         event.preventDefault();
                         theme = theme === 'dark' ? 'light' : 'dark';
