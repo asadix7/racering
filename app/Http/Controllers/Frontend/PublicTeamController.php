@@ -92,7 +92,7 @@ class PublicTeamController extends Controller
             return $this->redirectToCurrent($usernames->ensure($team));
         }
 
-        $team = (clone $query)->with('game:id,name,faName,team_membership_conditions')->where('username', $publicId)
+        $team = (clone $query)->with('game:id,name,faName,team_membership_conditions,gamePictures')->where('username', $publicId)
             ->first(['id', 'public_id', 'game_id', 'owner_id', 'name', 'username', 'description', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode', 'membership_conditions', 'lifecycle_status']);
 
         if (!$team instanceof Team) {
