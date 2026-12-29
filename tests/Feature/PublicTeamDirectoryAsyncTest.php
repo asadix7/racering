@@ -376,6 +376,32 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertNotFound();
     }
 
+    public function test_each_tab_has_a_native_url_and_an_independent_public_fragment(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $team = Team::factory()->for(User::findOrFail(Seeded::ORGANIZER_ID), 'owner')->create();
+        $url = route('teams.public.show', $team->username);
+        $labels = ['overview'=>'معرفی تیم', 'membership-terms'=>'تعرفه و شرایط عضویت', 'members'=>'اعضای فعلی', 'posts'=>'محتوای تیم', 'honors'=>'مدال‌ها و افتخارات عمومی', 'history'=>'نتایج رسمی عمومی'];
+        foreach ($labels as $tab => $label) {
+            $this->get($url.'?tab='.$tab)->assertOk()
+                ->assertSee('data-active-tab="'.$tab.'"', false)
+                ->assertSee('data-team-tab-content="'.$tab.'"', false)->assertSee($label);
+            $fragment = $this->get($url.'?tab='.$tab.'&section='.$tab, ['X-Async-Fragment'=>'1'])
+                ->assertOk()->assertHeader('X-Async-Fragment','1')->assertSee($label)
+                ->assertDontSee('data-dynamic-tabs',false)->assertDontSee('data-public-account-sidebar',false);
+            foreach ($labels as $other => $otherLabel) {
+                if ($other !== $tab) $fragment->assertDontSee($otherLabel);
+            }
+            $snapshot = $this->get($url.'?tab='.$tab.'&section=snapshot', ['X-Async-Fragment'=>'1'])
+                ->assertOk()->assertSee('data-profile-fragment="header"',false)->assertSee('data-profile-fragment="'.$tab.'"',false);
+            foreach (array_keys($labels) as $other) {
+                if ($other !== $tab) $snapshot->assertDontSee('data-profile-fragment="'.$other.'"',false);
+            }
+        }
+        $this->get($url.'?tab=invalid')->assertNotFound();
+        $this->get($url.'?tab[]=members')->assertNotFound();
+    }
+
     public function test_smart_membership_action_respects_mode_price_and_viewer(): void
     {
         config(['teams.public_enabled'=>true, 'teams.dashboard_enabled'=>true]);
