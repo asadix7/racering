@@ -40,11 +40,11 @@ export function createTeamProfile(options = {}) {
                 sharedConnection: Boolean(this.$root?.closest?.('[data-public-navigation]')),
                 teamId: publicTeamId,
                 userId,
-                refresh: scope => this.fetchLive(scope),
-                busy: () => this.loading || Boolean(this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')),
+                refresh: scope => { this.invalidateTabs(); return this.fetchLive(scope); },
+                busy: () => this.loading || this.tabLoading || this.joining || Boolean(this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')),
                 status: message => { this.liveStatus = message; },
             });
-            followChanged = () => { navigation += 1; live?.schedule('header'); };
+            followChanged = () => { navigation += 1; this.invalidateTabs(); live?.schedule('header'); };
             windowObject.document?.addEventListener('atorit:follow:changed', followChanged);
             pageHide = () => {
                 live?.destroy();
