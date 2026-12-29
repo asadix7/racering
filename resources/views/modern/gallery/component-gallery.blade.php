@@ -192,12 +192,14 @@
             <div class="tw:grid tw:gap-4 tw:lg:grid-cols-2">
                 <x-modern.ui.card>
                     <x-modern.ui.section-heading title="فرم چندمرحله‌ای نمونه" />
-                    <x-modern.forms.wizard id="demo-wizard" :items="['اطلاعات','تأیید','پایان']">
+                    <form id="gallery-wizard-form" action="/gallery-submit" method="POST" enctype="multipart/form-data">
+                    <x-modern.forms.wizard id="demo-wizard" :items="['اطلاعات','تأیید','پایان']" :optional-steps="[1]">
                         <x-slot:panel0><x-modern.forms.input name="demo_title" id="demo-wizard-title" label="عنوان نمونه" required /></x-slot:panel0>
                         <x-slot:panel1><x-modern.forms.switch name="demo_enabled" id="demo-switch" label="اعلان مسابقات" /><x-modern.forms.file-upload name="demo_file" id="demo-file" label="تصویر نمونه" accept="image/*" hint="انتخاب محلی؛ فایلی ارسال نمی‌شود." /></x-slot:panel1>
                         <x-slot:panel2><p>مرور اطلاعات؛ هیچ عملیات واقعی انجام نمی‌شود.</p></x-slot:panel2>
                         <x-slot:actions><x-modern.ui.button x-on:click="$dispatch('atorit-toast',{id:'demo-toast'})">پایان نمونه</x-modern.ui.button></x-slot:actions>
                     </x-modern.forms.wizard>
+                    </form>
                     <x-modern.feedback.toast id="demo-toast" message="فرایند نمونه تکمیل شد." />
                 </x-modern.ui.card>
                 <x-modern.ui.card>

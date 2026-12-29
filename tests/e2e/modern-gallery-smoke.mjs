@@ -50,7 +50,7 @@ const server = createServer(async (req, res) => {
         }
         const file = resolve(root, '.' + pathname);
         if (!file.startsWith(resolve(root)+sep)) { res.writeHead(404).end(); return; }
-        const type = {'.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf'}[extname(file)];
+        const type = {'.css':'text/css','.js':'text/javascript','.woff2':'font/woff2','.woff':'font/woff','.ttf':'font/ttf','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp'}[extname(file)];
         if (!type) { res.writeHead(404).end(); return; }
         const body = await readFile(file);
         res.writeHead(200, {'content-type':type}).end(body);
@@ -247,6 +247,24 @@ try {
             assert.equal(await page.locator('#demo-switch').isChecked(),true);
             await page.locator('#demo-file').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from('sample')});
             assert.equal(await page.locator('.ui-kit-upload').filter({has:page.locator('#demo-file')}).locator('[aria-live]').textContent(),'sample.png');
+            await wizard.getByRole('button',{name:'مرحله قبل',exact:true}).click();
+            await page.locator('#demo-wizard-step-0').waitFor({state:'visible'});
+            assert.equal(await page.locator('#demo-wizard-title').inputValue(),'آزمایش');
+            await nextStep.click();
+            await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
+            assert.equal(await page.locator('#demo-switch').isChecked(),true);
+            assert.equal(await page.locator('#demo-file').evaluate(el=>el.files[0]?.name),'sample.png');
+            await wizard.getByRole('button',{name:'عبور از مرحله',exact:true}).click();
+            await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
+            assert.equal(await wizard.locator('[aria-current="step"]').count(),1);
+            assert.equal(await page.locator('#gallery-wizard-form').evaluate(form=>new FormData(form).get('demo_title')),'آزمایش');
+            await page.locator('#demo-wizard-title').evaluate(el=>{el.setAttribute('aria-invalid','true');el.form.dispatchEvent(new CustomEvent('atorit:form-errors'));});
+            await page.locator('#demo-wizard-step-0').waitFor({state:'visible'});
+            await page.waitForFunction(()=>document.activeElement === document.getElementById('demo-wizard-title'));
+            assert.equal(await page.locator('#demo-wizard-title').evaluate(el=>document.activeElement===el),true);
+            await page.locator('#demo-wizard-title').evaluate(el=>el.removeAttribute('aria-invalid'));
+            await nextStep.click();
+            await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
             await nextStep.click();
             await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
             await wizard.getByRole('button',{name:'پایان نمونه',exact:true}).click();
@@ -393,12 +411,12 @@ try {
             assert.equal(await dynamicContent.evaluate(el=>el.inert),true);
             assert.equal(await dynamicContent.getAttribute('aria-hidden'),'true');
             assert.equal(await dynamicPanel.locator('.ui-tab-loading').evaluate(el=>getComputedStyle(el).position),'absolute');
-            await dynamicLoading.evaluate(el=>{const state=window.Alpine.$data(el);state.tabLoading=false;state.tabError='خطای نمونه';});
+            await dynamicLoading.evaluate(el=>el.dispatchEvent(new CustomEvent('gallery:tab-error')));
             await dynamicPanel.getByRole('alert').waitFor({state:'visible'});
             assert.deepEqual(await geometryOfTabs(),beforeLoading,'Error must not insert a new layout row');
             await dynamicPanel.getByRole('button',{name:'تلاش دوباره'}).click();
             await dynamicPanel.locator('.ui-tab-loading').waitFor({state:'visible'});
-            await dynamicLoading.evaluate(el=>{window.Alpine.$data(el).tabLoading=false;});
+            await dynamicLoading.evaluate(el=>el.dispatchEvent(new CustomEvent('gallery:tab-ready')));
             await page.waitForFunction(()=>document.querySelector('#gallery-dynamic-panel').getAttribute('aria-busy')==='false');
             assert.deepEqual(await geometryOfTabs(),beforeLoading);
             assert.equal(await dynamicContent.evaluate(el=>el.inert),false);

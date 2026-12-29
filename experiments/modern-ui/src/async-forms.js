@@ -79,6 +79,8 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
             summary.append(list);
         }
         (dialog?.querySelector('.ui-kit-dialog-body') || form).prepend(summary);
+        // Notify optional form navigation before trying to focus a hidden field.
+        form.dispatchEvent(new CustomEvent('atorit:form-errors', {detail:{first}, bubbles:false}));
         if (first && (!dialog || dialog.contains(first))) first.focus(); else summary.focus();
     }
     async function submit(event) {
