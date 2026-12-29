@@ -233,6 +233,9 @@ try {
             assert.equal(await disclosure.evaluate(el => el.open),false);
             const wizard = page.locator('.ui-kit-wizard');
             const nextStep = wizard.getByRole('button',{name:'مرحله بعد',exact:true});
+            assert.equal(await wizard.getAttribute('data-wizard-appearance'),'polished');
+            assert.equal(await wizard.locator('[data-wizard-footer]').count(),1);
+            assert.ok(await wizard.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Wizard must fit viewport');
             assert.equal(await wizard.locator('[aria-current="step"]').count(),1);
             await nextStep.click();
             assert.equal(await page.locator('#demo-wizard-step-0').isVisible(),true);
@@ -266,6 +269,7 @@ try {
             await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
             await nextStep.click();
             await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
+            await wizard.screenshot({path:resolve(gallery,theme+'-'+width+'-wizard.png')});
             await wizard.getByRole('button',{name:'پایان نمونه',exact:true}).click();
             await page.locator('.ui-kit-toast').waitFor({state:'visible'});
             await page.getByRole('button',{name:'بستن اعلان'}).click();
