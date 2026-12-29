@@ -6,6 +6,7 @@ use App\Enums\PaymentStatuses;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\WalletTransaction;
+use App\Services\Payment\GiftWalletLedger;
 
 /**
  * Returns a confirmed order's money to where it came from: the cash parts (gateway or wallet) to the
@@ -58,7 +59,10 @@ class OrderRefundService
         }
 
         if ($fromGift > 0) {
-            $user->updateGiftWallet($user->getGiftWallet() + $fromGift);
+            $reference = 'order:'.$order->id;
+            // Remaining gift amount identifies each legitimate partial refund.
+            $key = $reference.':refund:'.(int) $order->gift_withdraw;
+            app(GiftWalletLedger::class)->post($user, $fromGift, 'ticket_refund', $reference, $key);
         }
 
         if ($isFull) {
