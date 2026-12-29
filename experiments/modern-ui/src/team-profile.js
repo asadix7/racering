@@ -9,7 +9,7 @@ export function createTeamProfile(options = {}) {
         ...options,
         onError(error, context) {
             options.onError?.call(this, error, context);
-            if (context.key === 'live' && (error.status === 404 || error.code === 'redirect')) {
+            if (['live','tab'].includes(context.key) && (error.status === 404 || error.code === 'redirect')) {
                 windowObject.location.reload();
             }
         },
@@ -75,11 +75,12 @@ export function createTeamProfile(options = {}) {
             const fragment = await this.runRequest('live',
                 signal => this.http().get(url.href, { responseType: 'html', signal }),
                 { store: false });
-            if (!fragment || this._ended) return;
+            if (this._ended) return;
             if (version !== navigation || this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')) {
                 live?.schedule(scope);
                 return;
             }
+            if (!fragment) return;
             if (scope === 'header') {
                 this.$refs.header?.replaceChildren(fragment);
             } else {
