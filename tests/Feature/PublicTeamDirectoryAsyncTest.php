@@ -80,7 +80,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             }
         }
         $this->get(route('teams.public.show', ['publicId' => $team->username, 'section' => 'header']), ['X-Async-Fragment' => '1'])
-            ->assertOk()->assertSee('ui-public-contained', false)->assertDontSee('data-public-width=', false);
+            ->assertOk()->assertSee('ui-team-cinematic-hero', false)->assertDontSee('data-public-width=', false);
     }
 
     public function test_cinematic_profile_preserves_overlay_and_actions_in_live_fragments(): void
@@ -292,8 +292,8 @@ class PublicTeamDirectoryAsyncTest extends TestCase
                 ->assertSee('عضویت رایگان')->assertSee('250,000')->assertDontSee('100,000');
         }
         $profile = route('teams.public.show', $team->username);
-        foreach (['', '?section=header', '?section=snapshot'] as $suffix) {
-            $this->get($profile.$suffix, $suffix === '' ? [] : ['X-Async-Fragment'=>'1'])->assertOk()
+        foreach (['?tab=membership-terms', '?section=membership-terms', '?section=snapshot'] as $suffix) {
+            $this->get($profile.$suffix, $suffix === '?tab=membership-terms' ? [] : ['X-Async-Fragment'=>'1'])->assertOk()
                 ->assertSee('250,000')->assertSee('شرایط بازی')->assertSee('شرایط اختصاصی تیم')
                 ->assertSee('18 سال')->assertSee('35 سال')->assertSee('حداقل رتبه')
                 ->assertDontSee('annual_fee')->assertDontSee('revision_id')
@@ -344,13 +344,13 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $url = route('teams.public.show', $team->username);
 
         $profile = $this->get($url)->assertOk()->assertSee('x-data="teamProfile"', false)
-            ->assertSee('data-team-panel="members"', false)
-            ->assertSee('data-team-panel="posts"', false)
+            ->assertSee('data-dynamic-tab="members"', false)
+            ->assertSee('data-dynamic-tab="posts"', false)
             ->assertSee('ui-public-profile-hero', false)
             ->assertSee('ui-public-profile-overview', false)
             ->assertSee('ui-public-profile-toolbar', false)
             ->assertSee('ui-public-profile-membership', false)
-            ->assertSee('ui-journal', false)
+            ->assertDontSee('ui-journal', false)
             ->assertSee('اعضای قابل نمایش')
             ->assertSee('معرفی تیم')
             ->assertSee($team->username);
