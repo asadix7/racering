@@ -1,14 +1,47 @@
 import {createHttpClient,createRequestTracker,isAbortError} from './http.js';
 export function teamEditor() {
     const client=createHttpClient(), tracker=createRequestTracker(), timers={}, serial={username:0,membership:0};
+    let form, reviewListener;
+    const previews = {avatar: null, cover: null};
     return {
+        selectedGame:'', gameLabel:'', gameCover:'', review:{}, avatarFile:'', coverFile:'',
         mode:'self', username:'', base:'',
         checks:{username:{state:'',message:''},membership:{state:'',message:''}},
         init() {
             this.mode=this.$el.dataset.memberMode==='other'?'other':'self';
             this.username=this.$el.elements.namedItem('username')?.value || '';
             this.base=this.$el.dataset.publicBase || '/teams';
+            form=this.$el;
+            if (!form.dataset.editorTeam) {
+                this.selectedGame=form.elements.namedItem('game_id')?.value || '';
+                reviewListener=()=>this.refreshReview();
+                form.addEventListener('input',reviewListener);
+                form.addEventListener('change',reviewListener);
+                this.$nextTick(()=>this.refreshReview());
+            }
         },
+        chooseGame(id) {
+            const select=form.elements.namedItem('game_id');
+            if (!select || !Array.from(select.options).some(option=>option.value===id)) return;
+            select.value=id;
+            select.dispatchEvent(new Event('change',{bubbles:true}));
+        },
+        refreshReview() {
+            const select=form.elements.namedItem('game_id');
+            this.selectedGame=select?.value || '';
+            this.gameLabel=this.selectedGame ? select?.selectedOptions[0]?.textContent.trim() || '' : '';
+            this.gameCover=select?.selectedOptions[0]?.dataset.gameCover || '';
+            this.review=Object.fromEntries(['name','first_member_username','tagline','region','description'].map(name=>[name,form.elements.namedItem(name)?.value || '']));
+            for(const name of ['avatar','cover']) {
+                const file=form.elements.namedItem(name)?.files?.[0] || null;
+                if(previews[name]?.file===file) continue;
+                if(previews[name]?.url) URL.revokeObjectURL(previews[name].url);
+                previews[name]=file ? {file,url:['image/jpeg','image/png','image/webp'].includes(file.type)?URL.createObjectURL(file):''} : null;
+                this[name+'File']=previews[name]?.url || '';
+            }
+        },
+        get reviewAvatar() { return this.mode==='other' ? '' : this.avatarFile; },
+        get reviewCover() { return (this.mode==='other' ? '' : this.coverFile) || this.gameCover; },
         get publicAddress() { return this.base+'/'+(this.username.trim() || '…'); },
         schedule(kind) {
             clearTimeout(timers[kind]); tracker.abort(kind);
@@ -38,6 +71,6 @@ export function teamEditor() {
                 },350);
             });
         },
-        destroy(){for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
+        destroy(){if(reviewListener){form?.removeEventListener('input',reviewListener);form?.removeEventListener('change',reviewListener);for(const item of Object.values(previews)){if(item?.url)URL.revokeObjectURL(item.url);}}for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
     };
 }

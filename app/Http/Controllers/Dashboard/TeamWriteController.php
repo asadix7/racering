@@ -82,7 +82,7 @@ class TeamWriteController extends Controller
         $this->actor($request);
         Gate::authorize('create', Team::class);
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)
-            ->orderBy('name')->get(['id', 'name', 'faName']);
+            ->orderBy('name')->get(['id', 'name', 'faName', 'gamePictures']);
 
         return response()->view('modern.teams.form', ['team' => null, 'games' => $games])
             ->header('Cache-Control', 'private, no-store')
