@@ -37,7 +37,7 @@ final class FollowedTeamsController extends Controller
             $query->where('game_id',$game);
         }
         $columns = ['id','public_id','game_id','name','username','tagline','region','avatar_path','cover_path','membership_mode'];
-        $query->with('game:id,name,faName')->orderBy('name')->orderBy('id');
+        $query->with('game:id,name,faName,gamePictures')->orderBy('name')->orderBy('id');
         $teams = (clone $query)->paginate(24,$columns)->appends($request->only(['q','game','theme']));
         // Removing the final card on a later page still shows the previous valid page.
         if ($teams->currentPage() > $teams->lastPage()) {
