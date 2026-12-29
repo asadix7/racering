@@ -318,6 +318,56 @@ try {
             await page.waitForFunction(()=>document.querySelector('#gallery-team-first').closest('.ui-team-picker').querySelector('input[type="hidden"]').value==='');
             await picker.press('Escape');
             assert.equal(await picker.getAttribute('aria-expanded'),'false');
+            // Exercise the actual shared hero with abstract and high-contrast artwork.
+            const cinematic = page.locator('#gallery-cinematic-profile');
+            const heroState = await cinematic.evaluate(root => {
+                const stage = root.querySelector('.ui-kit-hero-stage');
+                const cover = root.querySelector('.ui-kit-hero-cover');
+                const heading = root.querySelector('.ui-profile-title');
+                const value = root.querySelector('.ui-kit-value');
+                const style = getComputedStyle(root);
+                const bounds = root.getBoundingClientRect();
+                return {
+                    background:getComputedStyle(stage).backgroundColor,
+                    mask:getComputedStyle(cover).maskImage,
+                    composite:getComputedStyle(cover).maskComposite,
+                    heading:getComputedStyle(heading).color,
+                    value:getComputedStyle(value).color,
+                    ink:style.getPropertyValue('--ui-text').trim(),
+                    supportsMask:CSS.supports('mask-composite:intersect'),
+                    overflow:[heading,...root.querySelectorAll('.ui-kit-stat,.ui-kit-actions')].some(el => {
+                        const r=el.getBoundingClientRect();
+                        return r.left<bounds.left-1||r.right>bounds.right+1;
+                    }),
+                    overlay:getComputedStyle(stage,'::after').backgroundImage,
+                };
+            });
+            assert.equal(heroState.background,'rgba(0, 0, 0, 0)');
+            assert.equal(heroState.heading,theme==='dark'?'rgb(247, 247, 247)':'rgb(24, 29, 39)');
+            assert.equal(heroState.value,heroState.heading);
+            assert.equal(heroState.overflow,false,JSON.stringify({theme,width,heroState}));
+            if (heroState.supportsMask) {
+                assert.ok(heroState.mask.includes('linear-gradient'));
+                assert.ok(heroState.composite.includes('intersect'));
+                assert.equal(heroState.overlay,'none');
+            }
+            await cinematic.evaluate(root => {
+                const canvas=document.createElement('canvas');
+                canvas.width=1200;canvas.height=600;
+                const context=canvas.getContext('2d');
+                const colors=context.createLinearGradient(0,0,1200,600);
+                colors.addColorStop(0,'#ffffff');colors.addColorStop(.45,'#e30039');colors.addColorStop(1,'#101020');
+                context.fillStyle=colors;context.fillRect(0,0,1200,600);
+                const img=document.createElement('img');img.alt='';img.src=canvas.toDataURL('image/png');
+                root.querySelector('.ui-kit-hero-cover').append(img);
+                root.querySelector('.ui-kit-hero-stage').dataset.heroArt='image';
+            });
+            const cinematicImage=cinematic.locator('.ui-kit-hero-cover img');
+            await cinematicImage.evaluate(img=>img.decode());
+            assert.equal(await cinematicImage.evaluate(img=>getComputedStyle(img).opacity),'1');
+            await cinematic.screenshot({path:resolve(gallery,theme+'-'+width+'-cinematic-hero.png')});
+            await cinematicImage.evaluate(img=>img.remove());
+            await cinematic.locator('.ui-kit-hero-stage').evaluate(stage=>stage.dataset.heroArt='abstract');
             await publicSamples.screenshot({path:resolve(gallery,theme+'-'+width+'-public-composition.png')});
             const visibleEntries = page.locator('[data-gallery-entry]:visible');
             const initialEntries = await visibleEntries.count();
