@@ -54,7 +54,9 @@ export function teamEditor() {
             this.checks[kind]={state:'',message:''};
             this.$nextTick(()=>{
                 if(id!==serial[kind])return;
-                const form=this.$el;
+                // Alpine's $el can be the input that triggered this check, not the editor form.
+                const preflightUrl=form?.dataset.preflightUrl;
+                if(!preflightUrl)return;
                 const data={check:kind,team:form.dataset.editorTeam || null};
                 if(kind==='username') data.username=this.username.trim();
                 else {
@@ -65,7 +67,7 @@ export function teamEditor() {
                 this.checks[kind]={state:'loading',message:'در حال بررسی…'};
                 timers[kind]=setTimeout(async()=>{
                     try {
-                        const result=await tracker.run(kind,signal=>client.post(form.dataset.preflightUrl,data,{signal}));
+                        const result=await tracker.run(kind,signal=>client.post(preflightUrl,data,{signal}));
                         if(id!==serial[kind])return;
                         this.checks[kind]={state:result?.ok===true?'success':'warning',message:result?.ok===true?result.message:'بررسی اولیه ممکن نشد.'};
                     }catch(error){

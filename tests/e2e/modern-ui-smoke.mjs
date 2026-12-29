@@ -212,6 +212,69 @@ try {
             assert.equal(geometry.overflow,false);
         }
     }
+
+    // Real Alpine input/change handlers must use the editor root, not the triggering control.
+    const preflightRequests = [];
+    await page.route('**/dashboard/teams/preflight', async route => {
+        const request = route.request();
+        const data = request.postDataJSON();
+        preflightRequests.push({ method: request.method(), token: request.headers()['x-csrf-token'], data });
+        if (data.first_member_username === 'ineligible-member') {
+            await route.fulfill({ status: 422, json: { errors: { first_member_username: ['عضو واجد شرایط نیست.'] } } });
+            return;
+        }
+        await route.fulfill({ json: { ok: true, message: 'بررسی موفق بود.' } });
+    });
+    await page.evaluate(() => {
+        let meta = document.querySelector('meta[name="csrf-token"]');
+        if (!meta) {
+            meta = document.createElement('meta');
+            meta.name = 'csrf-token';
+            document.head.append(meta);
+        }
+        meta.content = 'test-preflight-token';
+        document.body.innerHTML = `
+            <form id="preflight-create" x-data="teamEditor" data-editor-team="" data-member-mode="self" data-preflight-url="/dashboard/teams/preflight">
+                <input name="username" x-model="username" x-on:input="schedule('username')">
+                <select name="game_id" x-model="selectedGame" x-on:change="schedule('membership')">
+                    <option value="">Select</option><option value="42">Test game</option>
+                </select>
+                <label><input type="radio" name="editor_member_mode" value="self" x-model="mode" x-on:change="schedule('membership')">Self</label>
+                <label><input type="radio" name="editor_member_mode" value="other" x-model="mode" x-on:change="schedule('membership')">Other</label>
+                <input name="first_member_username" x-show="mode === 'other'" x-on:input="schedule('membership')">
+                <span data-check="username" x-bind:data-state="checks.username.state" x-text="checks.username.message"></span>
+                <span data-check="membership" x-bind:data-state="checks.membership.state" x-text="checks.membership.message"></span>
+            </form>
+            <form id="preflight-edit" x-data="teamEditor" data-editor-team="01ARZ3NDEKTSV4RRFFQ69G5FAV" data-preflight-url="/dashboard/teams/preflight">
+                <input name="username" x-model="username" x-on:input="schedule('username')">
+                <span data-check="username" x-bind:data-state="checks.username.state" x-text="checks.username.message"></span>
+            </form>`;
+    });
+    const createEditor = page.locator('#preflight-create');
+    const editEditor = page.locator('#preflight-edit');
+    const membershipCheck = createEditor.locator('[data-check="membership"]');
+    await expect(createEditor.locator('input[value="self"]')).toBeChecked();
+    await createEditor.locator('input[name="username"]').fill('new-team');
+    await expect(createEditor.locator('[data-check="username"]')).toHaveAttribute('data-state', 'success');
+    await createEditor.locator('select[name="game_id"]').selectOption('42');
+    await expect(membershipCheck).toHaveAttribute('data-state', 'success');
+    await createEditor.locator('input[value="other"]').check();
+    await createEditor.locator('input[name="first_member_username"]').fill('ineligible-member');
+    await expect(membershipCheck).toHaveAttribute('data-state', 'error');
+    await expect(membershipCheck).toHaveText('عضو واجد شرایط نیست.');
+    await createEditor.locator('input[name="first_member_username"]').fill('eligible-member');
+    await expect(membershipCheck).toHaveAttribute('data-state', 'success');
+    await editEditor.locator('input[name="username"]').fill('renamed-team');
+    await expect(editEditor.locator('[data-check="username"]')).toHaveAttribute('data-state', 'success');
+    assert.deepEqual(preflightRequests.map(request => request.data), [
+        { check: 'username', team: null, username: 'new-team' },
+        { check: 'membership', team: null, game_id: '42', first_member_username: '' },
+        { check: 'membership', team: null, game_id: '42', first_member_username: 'ineligible-member' },
+        { check: 'membership', team: null, game_id: '42', first_member_username: 'eligible-member' },
+        { check: 'username', team: '01ARZ3NDEKTSV4RRFFQ69G5FAV', username: 'renamed-team' },
+    ]);
+    assert.ok(preflightRequests.every(request => request.method === 'POST' && request.token === 'test-preflight-token'));
+    assert.deepEqual(errors, []);
     await runAsyncFoundationChecks(browser);
     await runTeamDirectoryChecks(browser);
     await runTeamProfileChecks(browser, 'http://127.0.0.1:' + server.address().port);
