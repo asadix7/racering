@@ -34,6 +34,21 @@
             <x-slot:actions><x-modern.ui.button size="md">عضویت</x-modern.ui.button><x-modern.ui.button size="sm" variant="quiet">دنبال کردن</x-modern.ui.button></x-slot:actions>
         </x-modern.ui.profile-hero>
         <x-modern.ui.stat-grid :items="[['label'=>'بازی','value'=>24],['label'=>'برد','value'=>16],['label'=>'امتیاز','value'=>51]]" />
+        <div id="gallery-cinematic-profile" class="modern-shell modern-public modern-glass" data-theme="{{ $theme }}">
+            <div data-public-width="hybrid">
+                <div class="ui-public-team-profile ui-public-team-profile--immersive">
+                    <x-modern.ui.profile-hero variant="immersive" summary-placement="overlay" title="تیم آریا" subtitle="Warzone" class="ui-public-profile-hero ui-team-cinematic-hero">
+                        <p class="ui-profile-eyebrow"><span aria-hidden="true"></span> پروفایل رسمی تیم</p>
+                        <div class="ui-public-profile-identity-meta"><x-modern.ui.badge>عضویت آزاد</x-modern.ui.badge></div>
+                        <x-slot:actions>
+                            <div class="ui-public-profile-membership"><x-modern.ui.button size="sm">عضویت</x-modern.ui.button></div>
+                            <div class="ui-profile-social-actions"><x-modern.ui.button variant="quiet" size="sm">اشتراک‌گذاری</x-modern.ui.button></div>
+                        </x-slot:actions>
+                        <x-slot:summary><x-modern.ui.stat-grid class="ui-profile-scoreboard" label="آمار تیم نمونه" :items="[['label'=>'اعضا','value'=>12,'icon'=>'users'],['label'=>'بازی','value'=>24],['label'=>'برد','value'=>16],['label'=>'تساوی','value'=>3],['label'=>'باخت','value'=>5],['label'=>'امتیاز','value'=>51,'icon'=>'medal']]" /></x-slot:summary>
+                    </x-modern.ui.profile-hero>
+                </div>
+            </div>
+        </div>
         <div class="ui-compare-controls">
             <x-modern.forms.team-picker id="gallery-team-first" name="first" label="تیم اول" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
             <x-modern.forms.team-picker id="gallery-team-second" name="second" label="تیم دوم" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
