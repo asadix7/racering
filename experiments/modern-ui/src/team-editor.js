@@ -17,6 +17,7 @@ export function teamEditor() {
                 reviewListener=()=>this.refreshReview();
                 form.addEventListener('input',reviewListener);
                 form.addEventListener('change',reviewListener);
+                form.addEventListener('atorit:media-changed',reviewListener);
                 this.$nextTick(()=>this.refreshReview());
             }
         },
@@ -34,7 +35,7 @@ export function teamEditor() {
             this.review=Object.fromEntries(['name','first_member_username','tagline','region','description'].map(name=>[name,form.elements.namedItem(name)?.value || '']));
             for(const name of ['avatar','cover']) {
                 const file=form.elements.namedItem(name)?.files?.[0] || null;
-                if(previews[name]?.file===file) continue;
+                if((previews[name]?.file || null)===file) continue;
                 if(previews[name]?.url) URL.revokeObjectURL(previews[name].url);
                 previews[name]=file ? {file,url:['image/jpeg','image/png','image/webp'].includes(file.type)?URL.createObjectURL(file):''} : null;
                 this[name+'File']=previews[name]?.url || '';
@@ -71,6 +72,6 @@ export function teamEditor() {
                 },350);
             });
         },
-        destroy(){if(reviewListener){form?.removeEventListener('input',reviewListener);form?.removeEventListener('change',reviewListener);for(const item of Object.values(previews)){if(item?.url)URL.revokeObjectURL(item.url);}}for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
+        destroy(){if(reviewListener){form?.removeEventListener('input',reviewListener);form?.removeEventListener('change',reviewListener);form?.removeEventListener('atorit:media-changed',reviewListener);for(const item of Object.values(previews)){if(item?.url)URL.revokeObjectURL(item.url);}}for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
     };
 }

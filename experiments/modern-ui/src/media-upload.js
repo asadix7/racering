@@ -35,6 +35,7 @@ export function mediaUpload() {
             this.$refs.file.setCustomValidity('');
             this.names=''; this.error=''; this.source=this.initial;
             this.checking=false; this.editing=false; this.cropX=50; this.cropY=50;
+            this.$refs.file.dispatchEvent(new CustomEvent('atorit:media-changed',{bubbles:true}));
         },
         reject(message) {
             this.error=message;
