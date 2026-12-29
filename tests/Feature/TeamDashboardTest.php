@@ -508,6 +508,18 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.');
     }
 
+    public function test_team_editor_checks_render_text_without_inline_spinner(): void
+    {
+        foreach (['username', 'membership'] as $kind) {
+            $html = \Illuminate\Support\Facades\Blade::render('<x-modern.forms.editor-check :kind="$kind" />', ['kind' => $kind]);
+
+            $this->assertStringContainsString('role="status" aria-live="polite"', $html);
+            $this->assertStringContainsString('x-text="checks[\''.$kind.'\'].message"', $html);
+            $this->assertStringNotContainsString('ui-loading-indicator', $html);
+            $this->assertStringNotContainsString('ui-loading-ring', $html);
+        }
+    }
+
     public function test_cover_is_optional_validated_and_public_only_through_visible_profile(): void
     {
         Storage::fake('public');
