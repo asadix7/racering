@@ -33,3 +33,31 @@
 .modern-shell .ui-team-editor .ui-team-create-preview-identity { display:flex; gap:.75rem; align-items:center; min-width:0; overflow-wrap:anywhere; }
 .modern-shell .ui-team-editor .ui-team-create-preview-identity img { width:3rem; height:3rem; object-fit:cover; border-radius:var(--ui-radius); }
 .modern-shell .ui-team-editor .ui-team-create-preview-identity p { margin:0; }
+
+/* W.3 — create flow only; all colors resolve through Atorit Glass tokens. */
+.modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr)); gap:.65rem; }
+.modern-shell [data-team-create-wizard] .ui-team-game-choice { padding:0; gap:0; overflow:hidden; background:var(--glass-dense,var(--ui-surface)); transition:border-color 160ms ease,box-shadow 160ms ease,transform 160ms ease; }
+.modern-shell [data-team-create-wizard] .ui-team-game-choice[aria-pressed="true"] { border-color:var(--ui-primary); box-shadow:0 0 0 1px var(--ui-primary); }
+.modern-shell [data-team-create-wizard] .ui-team-game-art { position:relative; isolation:isolate; display:grid; place-items:center; aspect-ratio:16/9; width:100%; overflow:hidden; background:var(--glass-cover,var(--ui-canvas)); }
+.modern-shell [data-team-create-wizard] .ui-team-game-art img { position:absolute; inset:0; z-index:1; width:100%; height:100%; aspect-ratio:auto; border-radius:0; object-fit:cover; }
+.modern-shell [data-team-create-wizard] .ui-team-game-art img[hidden] { display:none; }
+.modern-shell [data-team-create-wizard] .ui-team-game-placeholder { color:var(--ui-muted); }
+.modern-shell [data-team-create-wizard] .ui-team-game-placeholder svg { width:1.75rem; height:1.75rem; }
+.modern-shell [data-team-create-wizard] .ui-team-game-tick { position:absolute; z-index:2; inset-block-start:.45rem; inset-inline-end:.45rem; display:grid; place-items:center; width:1.65rem; height:1.65rem; border-radius:50%; color:var(--ui-on-primary); background:var(--ui-primary); opacity:0; }
+.modern-shell [data-team-create-wizard] .ui-team-game-tick svg { width:1rem;height:1rem; }
+.modern-shell [data-team-create-wizard] .ui-team-game-choice[aria-pressed="true"] .ui-team-game-tick { opacity:1; }
+.modern-shell [data-team-create-wizard] .ui-team-game-label { padding:.65rem .7rem; font-size:.875rem; font-weight:650; }
+.modern-shell [data-team-create-wizard] .ui-team-member-option { min-height:84px; border-radius:var(--ui-card-radius); background:var(--glass-light,var(--ui-surface)); }
+.modern-shell [data-team-create-wizard] .ui-team-member-option:has(input:checked) { border-color:var(--ui-primary); background:var(--glass-accent-halo,var(--ui-accent-soft)); }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-hero { position:relative; border:1px solid var(--glass-rim,var(--ui-border)); border-radius:var(--ui-card-radius); overflow:hidden; background:var(--glass-dense,var(--ui-surface)); }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-cover { aspect-ratio:3/1; max-height:15rem; border-radius:0; }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-identity { position:relative; padding:.75rem 1rem 1rem; align-items:center; }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-identity > :is(img,.ui-avatar) { flex:none; width:3.75rem; height:3.75rem; margin-block-start:-1.5rem; border:3px solid var(--ui-surface); border-radius:1rem; box-shadow:var(--ui-shadow); }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-identity strong { display:block; font-size:clamp(1.05rem,3vw,1.4rem); line-height:1.4; }
+.modern-shell [data-team-create-wizard] .ui-team-preview-eyebrow { color:var(--ui-muted); font-size:.72rem; }
+.modern-shell [data-team-create-wizard] .ui-team-review-details { margin:0; gap:.65rem; }
+.modern-shell [data-team-create-wizard] .ui-team-review-details > div { background:var(--glass-light,var(--ui-canvas)); padding:.65rem .75rem; border-radius:var(--ui-radius); overflow-wrap:anywhere; min-width:0; }
+.modern-shell [data-team-create-wizard] .ui-team-review-details > div:last-child { grid-column:1/-1; white-space:pre-wrap; }
+.modern-shell [data-team-create-wizard] .ui-wizard-actions .ui-editor-actions { padding:0; background:none; border:0; box-shadow:none; }
+@media(hover:hover) and (prefers-reduced-motion:no-preference) { .modern-shell [data-team-create-wizard] .ui-team-game-choice:hover { transform:translateY(-2px); border-color:var(--ui-primary); } }
+@media(max-width:480px) { .modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } .modern-shell [data-team-create-wizard] .ui-team-review-details { grid-template-columns:minmax(0,1fr); } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons { width:100%; } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons > .ui-button { width:100%; } }
