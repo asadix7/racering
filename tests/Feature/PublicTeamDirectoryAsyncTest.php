@@ -143,6 +143,42 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_directory_card_uses_custom_cover_then_game_artwork_then_placeholder(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = Game::factory()->teamsEnabled()->create([
+            'gamePictures' => [['original' => 'games/photos/directory-fallback-cover.jpg']],
+        ]);
+        $team = Team::factory()->for($owner, 'owner')->for($game)->create([
+            'name' => 'Directory Artwork Contract',
+            'cover_path' => 'teams/covers/directory-custom-cover.jpg',
+        ]);
+        $url = route('teams.public.index', ['q' => $team->name]);
+        $gameCover = $game->coverUrl();
+
+        foreach ([[], ['X-Public-Page' => '1'], ['X-Async-Fragment' => '1']] as $headers) {
+            $team->forceFill(['cover_path' => 'teams/covers/directory-custom-cover.jpg'])->save();
+            $game->forceFill(['gamePictures' => [['original' => 'games/photos/directory-fallback-cover.jpg']]])->save();
+            $this->get($url, $headers)->assertOk()
+                ->assertSee('src="'.e($team->coverUrl()).'"', false)
+                ->assertDontSee('src="'.e($gameCover).'"', false);
+
+            $team->forceFill(['cover_path' => null])->save();
+            $this->get($url, $headers)->assertOk()
+                ->assertSee('src="'.e($gameCover).'"', false)
+                ->assertDontSee('directory-custom-cover.jpg', false);
+
+            foreach ([[], [['original' => '']]] as $pictures) {
+                $game->forceFill(['gamePictures' => $pictures])->save();
+                $this->get($url, $headers)->assertOk()
+                    ->assertSee('data-atorit-icon="shield"', false)
+                    ->assertDontSee('directory-fallback-cover.jpg', false);
+            }
+        }
+        $this->assertNull($team->fresh()->coverUrl());
+    }
+
     public function test_account_sidebar_is_private_and_outside_replaceable_public_content(): void
     {
         config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
