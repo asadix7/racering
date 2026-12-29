@@ -3,6 +3,10 @@
 namespace App\Services\Order;
 
 use App\Models\Order;
+use App\Models\User;
+use App\Enums\PaymentStatuses;
+use App\Services\Payment\GiftWalletLedger;
+use Illuminate\Support\Facades\DB;
 use App\Models\WalletTransaction;
 
 /**
@@ -15,17 +19,30 @@ class OrderWalletRefund
 
     public function refund(Order $order): void
     {
+        DB::transaction(function () use ($order) {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            if (!in_array((int) $locked->getRawOriginal('status'), [PaymentStatuses::FAILED->value, PaymentStatuses::PENDING->value], true)) {
+                return;
+            }
+            $this->refundLocked($locked);
+            $order->setRawAttributes($locked->getAttributes(), true);
+        });
+    }
+
+    private function refundLocked(Order $order): void
+    {
         $walletUsed = (int) ($order->wallet_used ?? 0);
         $giftUsed   = (int) ($order->gift_withdraw ?? 0);
         if ($walletUsed <= 0 && $giftUsed <= 0) {
             return;
         }
 
-        $user = $order->user();
+        $user = User::query()->lockForUpdate()->findOrFail($order->user_id);
 
         // gift_withdraw is zeroed after the refund, so it can't be refunded twice
         if ($giftUsed > 0) {
-            $user->updateGiftWallet($user->getGiftWallet() + $giftUsed);
+            $reference = 'order:'.$order->id;
+            app(GiftWalletLedger::class)->post($user, $giftUsed, 'failed_refund', $reference, $reference.':failed-refund');
             $order->gift_withdraw = 0;
             $order->save();
         }
