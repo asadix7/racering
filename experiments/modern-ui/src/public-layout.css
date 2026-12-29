@@ -210,3 +210,21 @@
 .modern-shell .ui-followed-team-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; min-width:0; }
 .modern-shell .ui-followed-team-grid .ui-public-team-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; }
 .modern-shell [data-followed-teams] .ui-kit-filter { margin-block-end:1rem; }
+
+/* Opt-in width modes are carried by the replaceable page, not persistent shell
+   state. Native rendering and X-Public-Page navigation share this contract.
+   The default public container, topbar and footer retain their existing widths. */
+.modern-shell.modern-public .ui-public-main:has(> [data-public-content] > [data-public-width="full-width"]),
+.modern-shell.modern-public .ui-public-main:has(> [data-public-content] > [data-public-width="hybrid"]) {
+    width:100%; max-width:none; min-width:0;
+}
+.modern-shell.modern-public [data-public-width="hybrid"] .ui-public-contained,
+.modern-shell.modern-public .ui-public-main:has(> [data-public-content] > [data-public-width="hybrid"]) > .ui-alert {
+    width:min(calc(100% - 2rem),1240px); max-width:100%; min-width:0; margin-inline:auto;
+}
+@media (min-width:900px) {
+    .modern-shell.modern-public [data-public-width="hybrid"] .ui-public-contained,
+    .modern-shell.modern-public .ui-public-main:has(> [data-public-content] > [data-public-width="hybrid"]) > .ui-alert {
+        width:min(calc(100% - 3rem),1240px);
+    }
+}
