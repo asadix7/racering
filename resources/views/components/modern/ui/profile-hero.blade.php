@@ -1,8 +1,9 @@
-@props(['title','subtitle' => null,'image' => null,'avatar' => null,'variant' => 'cover','coverRatio' => 'wide','headingLevel' => 2])
+@props(['title','subtitle' => null,'image' => null,'avatar' => null,'variant' => 'cover','coverRatio' => 'wide','headingLevel' => 2, 'summaryPlacement' => 'below'])
 @php($compact = $variant === 'compact')
 @php($immersive = $variant === 'immersive')
+@php($overlaySummary = $immersive && $summaryPlacement === 'overlay')
 @php($heading = in_array($headingLevel, [1,2,3], true) ? 'h'.$headingLevel : 'h2')
-<section data-hero-variant="{{ $compact ? 'compact' : ($immersive ? 'immersive' : 'cover') }}" {{ $attributes->class('ui-card ui-kit-hero') }}>
+<section @if($overlaySummary) data-hero-summary="overlay" @endif data-hero-variant="{{ $compact ? 'compact' : ($immersive ? 'immersive' : 'cover') }}" {{ $attributes->class('ui-card ui-kit-hero') }}>
     @if ($immersive)<div class="ui-kit-hero-stage" data-hero-art="{{ $image ? 'image' : 'abstract' }}">@endif
     @unless ($compact)
         <div class="ui-kit-hero-cover" data-cover-ratio="{{ $coverRatio === 'profile' ? 'profile' : 'wide' }}">@if ($image)<img src="{{ $image }}" alt="" @if($immersive) fetchpriority="high" decoding="async" @endif>@endif</div>
@@ -16,6 +17,7 @@
         </div>
         @isset($actions)<div class="ui-kit-actions">{{ $actions }}</div>@endisset
     </div>
+    @if ($overlaySummary && isset($summary))<div class="ui-profile-summary">{{ $summary }}</div>@endif
     @if ($immersive)</div>@endif
-    @isset($summary)<div class="ui-profile-summary">{{ $summary }}</div>@endisset
+    @if (!$overlaySummary && isset($summary))<div class="ui-profile-summary">{{ $summary }}</div>@endif
 </section>
