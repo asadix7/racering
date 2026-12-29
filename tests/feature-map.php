@@ -113,6 +113,7 @@ return [
         'POST /dashboard/teams/content/remove' => ['DASH-01'],
         'POST /dashboard/teams/content/grant' => ['DASH-01'],
         'GET /dashboard/teams' => ['DASH-01'],
+        'POST /dashboard/teams/{publicId}/dissolve' => ['DASH-01'],
         'POST /dashboard/teams/competitions/{competitionId}/registration' => ['DASH-03', 'TRN-04'],
         'GET /dashboard/teams/competitions' => ['DASH-03','TRN-04'],
         'GET /dashboard/teams/competitions/{competitionId}/operations' => ['DASH-03','MAT-03'],
