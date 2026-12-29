@@ -63,6 +63,70 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_only_team_profile_opts_into_hybrid_width_on_native_and_async_navigation(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Hybrid Width Contract']);
+
+        foreach ([[], ['X-Public-Page' => '1']] as $headers) {
+            $this->get(route('teams.public.show', $team->username), $headers)->assertOk()
+                ->assertSee('data-public-width="hybrid"', false)
+                ->assertSee('ui-public-contained', false)
+                ->assertSee('data-hero-variant="immersive"', false)
+                ->assertSee('x-ref="header"', false);
+            foreach ([route('teams.public.index'), route('teams.public.rankings'), route('teams.public.compare')] as $url) {
+                $this->get($url, $headers)->assertOk()->assertDontSee('data-public-width=', false);
+            }
+        }
+        $this->get(route('teams.public.show', ['publicId' => $team->username, 'section' => 'header']), ['X-Async-Fragment' => '1'])
+            ->assertOk()->assertSee('ui-team-cinematic-hero', false)->assertDontSee('data-public-width=', false);
+    }
+
+    public function test_cinematic_profile_preserves_overlay_and_actions_in_live_fragments(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Cinematic Hero Contract']);
+        $url = route('teams.public.show', $team->username);
+
+        foreach ([[$url, []], [$url.'?section=header', ['X-Async-Fragment' => '1']], [$url.'?section=snapshot', ['X-Async-Fragment' => '1']]] as [$page, $headers]) {
+            $response = $this->get($page, $headers)->assertOk()
+                ->assertSee('data-hero-summary="overlay"', false)
+                ->assertSee('ui-team-cinematic-hero', false)
+                ->assertSee('data-hero-variant="immersive"', false)
+                ->assertSee('ui-profile-scoreboard', false)
+                ->assertSee('data-follow-presentation="heart"', false)
+                ->assertSee('data-share-url="'.route('teams.public.show', $team->public_id).'"', false);
+            $this->assertMatchesRegularExpression('/class="ui-kit-hero-stage"[^>]*>.*class="ui-profile-summary"/s', $response->getContent());
+        }
+    }
+
+    public function test_account_sidebar_is_private_and_outside_replaceable_public_content(): void
+    {
+        config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $viewer = User::findOrFail(Seeded::GOD_ID);
+        $viewer->wallet = 87654321;
+        $viewer->saveQuietly();
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Private Sidebar Contract']);
+        $url = route('teams.public.show', $team->username);
+
+        $this->get($url)->assertOk()
+            ->assertDontSee('data-public-account-sidebar', false)
+            ->assertDontSee('87,654,321');
+        $this->actingAs($viewer)->get($url)->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertSee('data-public-account-sidebar', false)
+            ->assertSee('id="public-account-drawer"', false)
+            ->assertSee('87,654,321')
+            ->assertSee('data-pro-active="true"', false);
+        $this->get($url, ['X-Public-Page' => '1'])->assertOk()
+            ->assertDontSee('data-public-account-sidebar', false)
+            ->assertDontSee('87,654,321')
+            ->assertDontSee('id="public-account-drawer"', false);
+    }
+
     public function test_directory_full_page_and_fragment_contracts_are_distinct(): void
     {
         config(['teams.public_enabled' => true]);
@@ -228,8 +292,8 @@ class PublicTeamDirectoryAsyncTest extends TestCase
                 ->assertSee('عضویت رایگان')->assertSee('250,000')->assertDontSee('100,000');
         }
         $profile = route('teams.public.show', $team->username);
-        foreach (['', '?section=header', '?section=snapshot'] as $suffix) {
-            $this->get($profile.$suffix, $suffix === '' ? [] : ['X-Async-Fragment'=>'1'])->assertOk()
+        foreach (['?tab=membership-terms', '?section=membership-terms', '?section=snapshot'] as $suffix) {
+            $this->get($profile.$suffix, $suffix === '?tab=membership-terms' ? [] : ['X-Async-Fragment'=>'1'])->assertOk()
                 ->assertSee('250,000')->assertSee('شرایط بازی')->assertSee('شرایط اختصاصی تیم')
                 ->assertSee('18 سال')->assertSee('35 سال')->assertSee('حداقل رتبه')
                 ->assertDontSee('annual_fee')->assertDontSee('revision_id')
@@ -280,13 +344,13 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $url = route('teams.public.show', $team->username);
 
         $profile = $this->get($url)->assertOk()->assertSee('x-data="teamProfile"', false)
-            ->assertSee('data-team-panel="members"', false)
-            ->assertSee('data-team-panel="posts"', false)
+            ->assertSee('data-dynamic-tab="members"', false)
+            ->assertSee('data-dynamic-tab="posts"', false)
             ->assertSee('ui-public-profile-hero', false)
             ->assertSee('ui-public-profile-overview', false)
             ->assertSee('ui-public-profile-toolbar', false)
             ->assertSee('ui-public-profile-membership', false)
-            ->assertSee('ui-journal', false)
+            ->assertDontSee('ui-journal', false)
             ->assertSee('اعضای قابل نمایش')
             ->assertSee('معرفی تیم')
             ->assertSee($team->username);
@@ -310,6 +374,32 @@ class PublicTeamDirectoryAsyncTest extends TestCase
 
         $team->forceFill(['lifecycle_status' => 'suspended'])->save();
         $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertNotFound();
+    }
+
+    public function test_each_tab_has_a_native_url_and_an_independent_public_fragment(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $team = Team::factory()->for(User::findOrFail(Seeded::ORGANIZER_ID), 'owner')->create();
+        $url = route('teams.public.show', $team->username);
+        $labels = ['overview'=>'معرفی تیم', 'membership-terms'=>'تعرفه و شرایط عضویت', 'members'=>'اعضای فعلی', 'posts'=>'محتوای تیم', 'honors'=>'مدال‌ها و افتخارات عمومی', 'history'=>'نتایج رسمی عمومی'];
+        foreach ($labels as $tab => $label) {
+            $this->get($url.'?tab='.$tab)->assertOk()
+                ->assertSee('data-active-tab="'.$tab.'"', false)
+                ->assertSee('data-team-tab-content="'.$tab.'"', false)->assertSee($label);
+            $fragment = $this->get($url.'?tab='.$tab.'&section='.$tab, ['X-Async-Fragment'=>'1'])
+                ->assertOk()->assertHeader('X-Async-Fragment','1')->assertSee($label)
+                ->assertDontSee('data-dynamic-tabs',false)->assertDontSee('data-public-account-sidebar',false);
+            foreach ($labels as $other => $otherLabel) {
+                if ($other !== $tab) $fragment->assertDontSee($otherLabel);
+            }
+            $snapshot = $this->get($url.'?tab='.$tab.'&section=snapshot', ['X-Async-Fragment'=>'1'])
+                ->assertOk()->assertSee('data-profile-fragment="header"',false)->assertSee('data-profile-fragment="'.$tab.'"',false);
+            foreach (array_keys($labels) as $other) {
+                if ($other !== $tab) $snapshot->assertDontSee('data-profile-fragment="'.$other.'"',false);
+            }
+        }
+        $this->get($url.'?tab=invalid')->assertNotFound();
+        $this->get($url.'?tab[]=members')->assertNotFound();
     }
 
     public function test_smart_membership_action_respects_mode_price_and_viewer(): void

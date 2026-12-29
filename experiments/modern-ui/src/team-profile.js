@@ -1,5 +1,6 @@
 import { createAsyncInteraction } from './async-interactions.js';
 import { mountProfileLive } from './team-profile-live.js';
+import { createDynamicTabs } from './dynamic-tabs.js';
 
 // Progressive enhancement only. Links and POST forms remain fully functional without JS.
 export function createTeamProfile(options = {}) {
@@ -8,7 +9,7 @@ export function createTeamProfile(options = {}) {
         ...options,
         onError(error, context) {
             options.onError?.call(this, error, context);
-            if (context.key === 'live' && (error.status === 404 || error.code === 'redirect')) {
+            if (['live','tab'].includes(context.key) && (error.status === 404 || error.code === 'redirect')) {
                 windowObject.location.reload();
             }
         },
@@ -16,8 +17,10 @@ export function createTeamProfile(options = {}) {
     const windowObject = options.window ?? globalThis.window;
     const pageKeys = {posts:'posts_page',members:'members_page',honors:'honors_page',history:'results_page'};
     const validSections = new Set(Object.keys(pageKeys));
+    const tabs = createDynamicTabs({window:windowObject, keys:['overview','membership-terms','members','posts','honors','history'], pageKeys});
     return {
         ...interaction,
+        ...tabs,
         notice: '',
         joined: false,
         joining: false,
@@ -29,6 +32,7 @@ export function createTeamProfile(options = {}) {
         init() {
             interaction.init.call(this);
             this.profileUrl = this.$root?.dataset?.profileUrl ?? '';
+            tabs.initTabs.call(this);
             const { publicTeamId, userId } = this.$root?.dataset ?? {};
             if (!publicTeamId) return;
             live = mountProfileLive({
@@ -36,11 +40,11 @@ export function createTeamProfile(options = {}) {
                 sharedConnection: Boolean(this.$root?.closest?.('[data-public-navigation]')),
                 teamId: publicTeamId,
                 userId,
-                refresh: scope => this.fetchLive(scope),
-                busy: () => this.loading || Boolean(this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')),
+                refresh: scope => { this.invalidateTabs(); return this.fetchLive(scope); },
+                busy: () => this.loading || this.tabLoading || this.joining || Boolean(this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')),
                 status: message => { this.liveStatus = message; },
             });
-            followChanged = () => { navigation += 1; live?.schedule('header'); };
+            followChanged = () => { navigation += 1; this.invalidateTabs(); live?.schedule('header'); };
             windowObject.document?.addEventListener('atorit:follow:changed', followChanged);
             pageHide = () => {
                 live?.destroy();
@@ -52,6 +56,7 @@ export function createTeamProfile(options = {}) {
         },
         destroy() {
             this._ended = true;
+            tabs.destroyTabs.call(this);
             live?.destroy();
             if (followChanged) windowObject.document?.removeEventListener('atorit:follow:changed', followChanged);
             if (pageHide) windowObject.removeEventListener('pagehide', pageHide);
@@ -66,24 +71,30 @@ export function createTeamProfile(options = {}) {
             const url = new URL(windowObject.location.href);
             const version = navigation;
             url.searchParams.set('section', scope);
+            if (this.$refs.tabPanel) url.searchParams.set('tab',this.activeTab);
             const fragment = await this.runRequest('live',
                 signal => this.http().get(url.href, { responseType: 'html', signal }),
                 { store: false });
-            if (!fragment || this._ended) return;
+            if (this._ended) return;
             if (version !== navigation || this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')) {
                 live?.schedule(scope);
                 return;
             }
+            if (!fragment) return;
             if (scope === 'header') {
                 this.$refs.header?.replaceChildren(fragment);
             } else {
-                const sections = ['header', ...Object.keys(pageKeys).filter(section => this.$refs[section])];
+                const sections = ['header', ...(this.$refs.tabPanel ? [this.activeTab] : Object.keys(pageKeys).filter(section => this.$refs[section]))];
                 const nodes = sections.map(section => fragment.querySelector('[data-profile-fragment="' + section + '"]'));
                 if (nodes.some(node => !node)) {
                     this.setError();
                     return;
                 }
-                sections.forEach((section, index) => this.$refs[section]?.replaceChildren(...nodes[index].childNodes));
+                sections.forEach((section, index) => {
+                    const target = section === 'header' ? this.$refs.header : (this.$refs.tabPanel || this.$refs[section]);
+                    target?.replaceChildren(...nodes[index].childNodes);
+                });
+                if (this.$refs.tabPanel) { this.invalidateTabs(); this.displayedTab=this.activeTab; this.tabError=''; }
             }
             // Once the server no longer offers the form, a prior local join receipt
             // must not suppress a form that may reappear after later rejection.
@@ -160,8 +171,10 @@ export function createTeamProfile(options = {}) {
         },
         handlePopState() {
             if (this._ended) return;
+            if (this.$refs.tabPanel) { this.restoreTab(); return; }
             for (const section of validSections) if (this.$refs[section]) this.fetchPanel(section,windowObject.location.href);
         },
+        onTabNavigation() { navigation += 1; },
         async join(form) {
             if (this._ended || this.joined || this.loading || this.joining) return;
             this.joining=true;

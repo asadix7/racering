@@ -964,14 +964,17 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('class="ui-hero"', false);
         $this->get(route('teams.public.index'))->assertSee('href="'.route('teams.public.show', $active->username).'"', false);
         $this->get(route('teams.public.index', ['q' => 'Beta']))->assertOk()->assertDontSee('Public Alpha')->assertDontSee('Hidden Beta');
-        $this->get(route('teams.public.show', $active->username))->assertOk()->assertSee($member->username)->assertDontSee((string) $member->phone)
+        $this->get(route('teams.public.show', $active->username))->assertOk()->assertDontSee($member->username)->assertDontSee((string) $member->phone)
             ->assertSee('modern-public modern-glass"', false)->assertSee('ui-public-profile-hero', false)
             ->assertSee('data-hero-variant="immersive"', false)->assertSee('ui-profile-scoreboard', false)
-            ->assertSee('ui-profile-section-nav--immersive', false)->assertSee('data-follow-presentation="heart"', false)
+            ->assertSee('data-dynamic-tabs', false)->assertSee('data-hero-summary="overlay"', false)->assertSee('data-follow-presentation="heart"', false)
             ->assertSee('ui-public-profile-overview', false)
             ->assertSee('<h1 class="ui-profile-title"><bdi>Public Alpha</bdi></h1>', false)
-            ->assertSee('id="posts"', false)->assertSee('id="members"', false)
+            ->assertDontSee('id="posts"', false)->assertDontSee('id="members"', false)
             ->assertDontSee('class="ui-hero"', false);
+        $this->get(route('teams.public.show', ['publicId'=>$active->username, 'tab'=>'members']))->assertOk()
+            ->assertSee($member->username)->assertDontSee((string) $member->phone)->assertSee('id="members"', false)->assertDontSee('id="posts"', false);
+        $this->get(route('teams.public.show', ['publicId'=>$active->username, 'tab'=>'posts']))->assertOk()->assertSee('id="posts"', false)->assertDontSee('id="members"', false);
         $this->get(route('teams.public.show', $hidden->username))->assertNotFound();
         $active->game()->update(['teams_enabled' => false]);
         $this->get(route('teams.public.show', $active->username))->assertNotFound();
@@ -1366,14 +1369,14 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 1])->assertRedirect();
         $this->actingAs($member)->post(route('dashboard.teams.content.publish'), $payload + ['body' => '<script>Team history</script>'])->assertRedirect();
         $id = \Illuminate\Support\Facades\DB::table('team_posts')->where('team_id', $team->id)->value('id');
-        $this->get(route('teams.public.show', $team->username))->assertOk()->assertSee('Team history')->assertDontSee('<script>Team history</script>', false);
+        $this->get(route('teams.public.show', ['publicId'=>$team->username, 'tab'=>'posts']))->assertOk()->assertSee('Team history')->assertDontSee('<script>Team history</script>', false);
         $this->postJson(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertForbidden();
         $this->actingAs($owner)->post(route('dashboard.teams.content.grant'), $payload + ['member_id' => $member->id, 'allow' => 0])->assertRedirect();
         $this->actingAs($member)->postJson(route('dashboard.teams.content.publish'), $payload + ['body' => 'Denied again'])->assertForbidden();
         app(\App\Services\Team\TeamMembershipDeparture::class)->leave($member, $team);
-        $this->get(route('teams.public.show', $team->username))->assertOk()->assertSee('Team history');
+        $this->get(route('teams.public.show', ['publicId'=>$team->username, 'tab'=>'posts']))->assertOk()->assertSee('Team history');
         $this->actingAs($owner)->post(route('dashboard.teams.content.remove'), $payload + ['post_id' => $id, 'acknowledge' => 1])->assertRedirect();
-        $this->get(route('teams.public.show', $team->username))->assertOk()->assertDontSee('Team history');
+        $this->get(route('teams.public.show', ['publicId'=>$team->username, 'tab'=>'posts']))->assertOk()->assertDontSee('Team history');
         $this->assertDatabaseHas('team_posts', ['id' => $id, 'author_id' => $member->id, 'removed_by' => $owner->id]);
     }
 
