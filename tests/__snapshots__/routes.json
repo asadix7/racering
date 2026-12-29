@@ -537,6 +537,17 @@
             "uri": "dashboard/teams"
         },
         {
+            "action": "App\\Http\\Controllers\\Dashboard\\TeamDashboardController@dissolve",
+            "method": "POST",
+            "middleware": [
+                "web",
+                "auth",
+                "throttle:10,1"
+            ],
+            "name": "dashboard.teams.dissolve",
+            "uri": "dashboard/teams/{publicId}/dissolve"
+        },
+        {
             "action": "App\\Http\\Controllers\\Dashboard\\FollowedTeamsController@index",
             "method": "GET",
             "middleware": [
