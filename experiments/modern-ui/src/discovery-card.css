@@ -1,5 +1,5 @@
 /* Shared arena-card composition; existing dashboard/profile cards are unaffected. */
-.modern-shell .ui-discovery-card--arena {
+.modern-shell .ui-card.ui-discovery-card--arena {
     --arena-card-fill:rgba(255,255,255,.72);
     --arena-card-rim:rgba(24,29,39,.12);
     --arena-card-footer:rgba(24,29,39,.035);
