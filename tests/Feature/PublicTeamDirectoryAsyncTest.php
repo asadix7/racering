@@ -83,6 +83,25 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertOk()->assertSee('ui-public-contained', false)->assertDontSee('data-public-width=', false);
     }
 
+    public function test_cinematic_profile_preserves_overlay_and_actions_in_live_fragments(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Cinematic Hero Contract']);
+        $url = route('teams.public.show', $team->username);
+
+        foreach ([[$url, []], [$url.'?section=header', ['X-Async-Fragment' => '1']], [$url.'?section=snapshot', ['X-Async-Fragment' => '1']]] as [$page, $headers]) {
+            $response = $this->get($page, $headers)->assertOk()
+                ->assertSee('data-hero-summary="overlay"', false)
+                ->assertSee('ui-team-cinematic-hero', false)
+                ->assertSee('data-hero-variant="immersive"', false)
+                ->assertSee('ui-profile-scoreboard', false)
+                ->assertSee('data-follow-presentation="heart"', false)
+                ->assertSee('data-share-url="'.route('teams.public.show', $team->public_id).'"', false);
+            $this->assertMatchesRegularExpression('/class="ui-kit-hero-stage"[^>]*>.*class="ui-profile-summary"/s', $response->getContent());
+        }
+    }
+
     public function test_account_sidebar_is_private_and_outside_replaceable_public_content(): void
     {
         config(['teams.public_enabled' => true, 'teams.dashboard_enabled' => true]);
