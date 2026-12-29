@@ -10,13 +10,15 @@ export function createDynamicTabs({window:win,keys,pageKeys={},ttl=30000}) {
         activeTab:keys[0], displayedTab:keys[0], tabLoading:false, tabError:'',
         initTabs() {
             if(!this.$refs.tabPanel)return;
-            this.activeTab=this.displayedTab=this.$root.dataset.activeTab||keys[0];
+            const initial=this.$root.dataset.activeTab;
+            this.activeTab=this.displayedTab=allowed.has(initial)?initial:keys[0];
         },
         destroyTabs(){ended=true;++generation;cache.clear();},
         invalidateTabs(){cache.clear();},
         selectTab(event) {
             if(!nativeClick(event)||!this.$refs.tabPanel)return;
             const link=event.currentTarget;
+            if((link.target&&link.target!=='_self')||link.hasAttribute('download'))return;
             const url=new URL(link.href,win.location.href),base=new URL(this.profileUrl,win.location.href);
             if(!sameProfile(url,base)||!allowed.has(link.dataset.dynamicTab))return;
             event.preventDefault();
