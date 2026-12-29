@@ -17,7 +17,7 @@ export function registerDataComponents(Alpine) {
                     this.next();
                 };
                 onErrors = () => this.revealServerErrors();
-                form?.addEventListener('submit', submit);
+                form?.addEventListener('submit', submit, true);
                 form?.addEventListener('atorit:form-errors', onErrors);
                 this.$nextTick(() => this.revealServerErrors());
             },
@@ -56,7 +56,7 @@ export function registerDataComponents(Alpine) {
                 this.$nextTick(() => { invalidPending = false; });
             },
             revealServerErrors() {
-                const input = this.$root.querySelector('[data-wizard-panel] [aria-invalid="true"]');
+                const input = [...this.$root.querySelectorAll('[data-wizard-panel] [aria-invalid="true"]')].find(el => !el.disabled && el.type !== 'hidden');
                 const panel = input?.closest('[data-wizard-panel]');
                 if (!panel) return;
                 const index = Number(panel.dataset.wizardPanel);
@@ -64,7 +64,7 @@ export function registerDataComponents(Alpine) {
                 this.show(index,input);
             },
             destroy() {
-                form?.removeEventListener('submit',submit);
+                form?.removeEventListener('submit',submit,true);
                 form?.removeEventListener('atorit:form-errors',onErrors);
             },
         };
