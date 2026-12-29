@@ -171,3 +171,29 @@
 @media(max-width:767px) {
     .modern-shell.modern-public.modern-glass .ui-public-team-profile--immersive .ui-public-profile-hero[data-hero-variant="immersive"] .ui-kit-actions { align-items:flex-start; }
 }
+
+/* 08.3.1: the hybrid profile is a page-level cinematic surface, not a card.
+   Keep the existing hero component and live fragment contract intact. */
+.modern-shell.modern-public.modern-glass [data-public-width="hybrid"] .ui-public-profile-hero[data-hero-variant="immersive"] {
+    width:100%; max-width:none; padding:0; margin:0;
+    border:0; border-radius:0; background:none; box-shadow:none;
+    backdrop-filter:none;
+}
+.modern-shell.modern-public [data-public-width="hybrid"] .ui-public-profile-hero[data-hero-variant="immersive"] .ui-kit-hero-stage {
+    border-radius:0; min-height:clamp(22rem,38vw,36rem);
+}
+.modern-shell.modern-public [data-public-width="hybrid"] .ui-public-profile-hero[data-hero-variant="immersive"] .ui-kit-hero-stage::after {
+    background:linear-gradient(to top,var(--ui-canvas) 0%,rgba(9,11,16,.88) 14%,rgba(9,11,16,.35) 46%,rgba(9,11,16,.06) 80%),
+        linear-gradient(270deg,rgba(9,11,16,.78),transparent 75%);
+}
+.modern-shell.modern-public [data-public-width="hybrid"] .ui-public-profile-hero[data-hero-variant="immersive"] .ui-kit-hero-body {
+    width:min(100%,1440px); margin-inline:auto;
+}
+.modern-shell.modern-public [data-public-width="hybrid"] .ui-public-profile-hero[data-hero-variant="immersive"] .ui-profile-summary {
+    width:min(calc(100% - 2rem),1240px); margin-inline:auto; padding-inline:0;
+}
+@media (min-width:900px) {
+    .modern-shell.modern-public [data-public-width="hybrid"] .ui-public-profile-hero[data-hero-variant="immersive"] .ui-profile-summary {
+        width:min(calc(100% - 3rem),1240px);
+    }
+}
