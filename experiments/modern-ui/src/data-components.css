@@ -43,3 +43,13 @@
     .modern-shell .ui-kit-switch-track::after { transition:none; }
     .modern-shell .ui-kit-skeleton > span { animation:none; }
 }
+
+/* Shared wizard: only navigation is enhanced; controls remain in the form. */
+.modern-shell .ui-kit-wizard .ui-wizard-progress { margin:0; font-variant-numeric:tabular-nums; }
+.modern-shell .ui-kit-wizard .ui-wizard-actions { justify-content:flex-end; flex-wrap:wrap; gap:.625rem; }
+.modern-shell .ui-kit-wizard .ui-kit-steps small { display:block; font-size:.75rem; }
+@media (max-width:480px) {
+    .modern-shell .ui-kit-wizard .ui-kit-steps { flex-wrap:wrap; }
+    .modern-shell .ui-kit-wizard .ui-wizard-actions > * { flex:1 1 auto; min-width:0; }
+    .modern-shell .ui-kit-wizard .ui-wizard-actions > div > .ui-button { width:100%; }
+}
