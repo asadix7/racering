@@ -13,6 +13,7 @@ use Dflydev\DotAccessData\Data;
 use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PaymentService
@@ -116,35 +117,89 @@ class PaymentService
 
     }
 
-    /** Gift wallet history, derived from the user's orders (the gift wallet has no ledger of its own). */
+    /** Read-only merge of authoritative journal events and verifiable legacy order history. */
     private function getGiftPayments(Request $request, User $user): array
     {
-        $entries = $user->orders()
-            ->where('gift_withdraw', '>', 0)
-            ->whereIn('status', [
-                PaymentStatuses::PENDING->value,
-                PaymentStatuses::CONFIRMED->value,
-                PaymentStatuses::REFUNDED->value,
-            ])
-            ->get()
-            ->flatMap(fn (Order $order) => array_filter([
-                new GiftTransactionEntry($order, false),
-                (int) $order->status === PaymentStatuses::REFUNDED->value ? new GiftTransactionEntry($order, true) : null,
-            ]))
-            ->sortByDesc(fn (GiftTransactionEntry $entry) => $entry->occurredAt()->getTimestamp())
-            ->values();
+        // Use a single consistent read transaction: the order and journal may change together.
+        return DB::transaction(function () use ($request, $user) {
+            $journal = DB::table('gift_wallet_transactions')->where('user_id', $user->id)
+                ->orderByDesc('id')->get();
+            $byReference = $journal->groupBy('reference');
+            $entries = $journal->map(fn ($row) => new GiftLedgerHistoryEntry($row))->values();
 
-        $page    = max(1, (int) $request->get('page', 1));
-        $perPage = self::PAYMENTS_PER_PAGE;
+            // Include legacy failed orders only when a recorded return proves the original debit.
+            // Raw status avoids Order's status accessor, which can expire and refund an order.
+            $orderIds = $journal->filter(fn ($row) => $row->kind === 'failed_refund'
+                && preg_match('/\\Aorder:[0-9]+\\z/', $row->reference))
+                ->map(fn ($row) => (int) substr($row->reference, 6))->unique()->values();
+            $orders = $user->orders()->where(function ($query) use ($orderIds) {
+                $query->where(function ($legacy) {
+                    $legacy->where('gift_withdraw', '>', 0)
+                        ->whereIn('status', [PaymentStatuses::PENDING->value, PaymentStatuses::CONFIRMED->value, PaymentStatuses::REFUNDED->value]);
+                })->orWhereIn('id', $orderIds);
+            })->orderByDesc('id')->get();
 
-        return [
-            'payments'    => $entries->slice(($page - 1) * $perPage, $perPage)
-                ->map(fn ($entry) => $this->buildTransactionData($entry))
-                ->filter()->values()->toArray(),
-            'countAll'    => $entries->count(),
-            'currentPage' => $page,
-            'perPage'     => $perPage,
-        ];
+            foreach ($orders as $order) {
+                $events = $byReference->get('order:'.$order->id, collect());
+                if ($events->contains('kind', 'ticket_spend')) {
+                    continue; // Journal is authoritative for this order.
+                }
+
+                $failedRefund = $events->firstWhere('kind', 'failed_refund');
+                if ($failedRefund) {
+                    $entries->push(new GiftTransactionEntry($order, false, (int) $failedRefund->delta));
+                    continue;
+                }
+
+                $refunds = $events->where('kind', 'ticket_refund');
+                $status = (int) $order->getRawOriginal('status');
+                $amount = (int) $order->gift_withdraw;
+                if ($refunds->isNotEmpty()) {
+                    // The first recorded refund key contains the pre-refund gift amount.
+                    // Do not guess any earlier unrecorded partial refund.
+                    $first = $refunds->sortBy('id')->first();
+                    $prefix = 'order:'.$order->id.':refund:';
+                    if (str_starts_with($first->operation_key, $prefix)
+                        && ctype_digit(substr($first->operation_key, strlen($prefix)))) {
+                        $amount = (int) substr($first->operation_key, strlen($prefix));
+                    } else {
+                        // Unknown provenance: retain only real journal events.
+                        continue;
+                    }
+                }
+
+                if ($amount > 0) {
+                    $entries->push(new GiftTransactionEntry($order, false, $amount));
+                    if ($status === PaymentStatuses::REFUNDED->value && $refunds->isEmpty()) {
+                        $entries->push(new GiftTransactionEntry($order, true));
+                    }
+                }
+            }
+
+            // Stable ties preserve journal id order and legacy order order.
+            $entries = $entries->sortByDesc(fn ($entry) => $entry->occurredAt()->getTimestamp())->values();
+            $search = trim((string) $request->get('s', ''));
+            if ($search !== '') {
+                $search = strtr($search, ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9',
+                    '٠'=>'0','١'=>'1','٢'=>'2','٣'=>'3','٤'=>'4','٥'=>'5','٦'=>'6','٧'=>'7','٨'=>'8','٩'=>'9']);
+                $entries = $entries->filter(fn ($entry) =>
+                    Str::contains($entry->generateTitleForPaymentList(), $search)
+                    || Str::contains(str_replace(',', '', $entry->amount()), str_replace(',', '', $search))
+                    || Str::contains((string) $entry->id, $search))->values();
+            }
+
+            $page = max(1, (int) $request->get('page', 1));
+            $perPage = self::PAYMENTS_PER_PAGE;
+
+            return [
+                'payments' => $entries->slice(($page - 1) * $perPage, $perPage)
+                    ->map(fn ($entry) => $this->buildTransactionData($entry))
+                    ->filter()->values()->toArray(),
+                'countAll' => $entries->count(),
+                'currentPage' => $page,
+                'perPage' => $perPage,
+            ];
+        });
     }
 
     private function buildTransactionData($financial)

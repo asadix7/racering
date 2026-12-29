@@ -7,16 +7,14 @@ use App\Models\Order;
 use Carbon\Carbon;
 
 /**
- * One line of the gift wallet history. The gift wallet keeps no ledger of its own, so lines are
- * derived from orders: the gift part paid for a ticket (spend) and, once the order is refunded,
- * the same amount returning to the gift wallet (refund).
+ * Legacy order-derived history, used only where the journal lacks the original event.
  */
 class GiftTransactionEntry implements FinancialableInterface
 {
     public int $id;
     public int $user_id;
 
-    public function __construct(private Order $order, private bool $isRefund)
+    public function __construct(private Order $order, private bool $isRefund, private ?int $historicalAmount = null)
     {
         $this->id      = (int) $order->id;
         $this->user_id = (int) $order->user_id;
@@ -29,7 +27,7 @@ class GiftTransactionEntry implements FinancialableInterface
 
     public function amount(): string
     {
-        return number_format((int) $this->order->gift_withdraw);
+        return number_format($this->historicalAmount ?? (int) $this->order->gift_withdraw);
     }
 
     public function getFinancialableType(): string
