@@ -120,7 +120,18 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertSee('data-public-account-sidebar', false)
             ->assertSee('id="public-account-drawer"', false)
             ->assertSee('87,654,321')
-            ->assertSee('data-pro-active="true"', false);
+            ->assertSee('data-pro-active="true"', false)
+            ->assertSee('ارتقا حساب کاربری به آتوریت پرو')
+            ->assertSee('دسترسی کامل به امکانات ویژه و رقابت در سطح بالاتر.')
+            ->assertSee('ارتقا به پرو')
+            ->assertSee('data-atorit-icon="rocket"', false)
+            ->assertSee('href="'.route('dashboard.pro').'"', false);
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->get($url)->assertOk()
+            ->assertSee('data-pro-active="false"', false)
+            ->assertSee('ارتقا حساب کاربری به آتوریت پرو')
+            ->assertSee('ارتقا به پرو')
+            ->assertDontSee('مدیریت اشتراک');
+        $this->actingAs($viewer);
         $this->get($url, ['X-Public-Page' => '1'])->assertOk()
             ->assertDontSee('data-public-account-sidebar', false)
             ->assertDontSee('87,654,321')
