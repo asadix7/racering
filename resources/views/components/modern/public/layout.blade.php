@@ -8,6 +8,10 @@
         @if($glass)<x-modern.public.backdrop />@endif
         <a class="ui-public-skip" href="#public-content">رفتن به محتوای اصلی</a>
         <x-modern.public.header :compact="$glass" />
+        @if($glass && auth()->check())
+            <div class="ui-public-account-layout">
+                <x-modern.public.account-sidebar />
+        @endif
         <main class="ui-public-main ui-public-container" id="public-content" tabindex="-1">
             @if($glass)<x-modern.ui.loading-indicator mode="global" x-show="navigationLoading" x-cloak /><div x-show="navigationError" x-cloak role="alert" class="ui-alert" data-tone="error"><span x-text="navigationError"></span> <button type="button" class="ui-button" x-on:click="retryNavigation()">تلاش دوباره</button> <a :href="failedUrl" data-public-native>باز کردن صفحه</a></div>@endif
             <div data-public-content>
@@ -18,6 +22,9 @@
                 @endif
             </div>
         </main>
+        @if($glass && auth()->check())
+            </div>
+        @endif
         <x-modern.public.footer />
     </div>
 </x-modern.layout>
