@@ -49,6 +49,11 @@
                 </div>
             </div>
         </div>
+        <div id="gallery-dynamic-loading" x-data="{ activeTab:'overview', tabLoading:false, tabError:'', selectTab(event) { event.preventDefault(); this.tabError=''; this.tabLoading=true; }, retryTab() { this.tabError=''; this.tabLoading=true; } }">
+            <x-modern.ui.dynamic-tabs id="gallery-dynamic" url="/gallery" active="overview" :tabs="['overview'=>'معرفی','members'=>'اعضا']">
+                <x-modern.ui.card><h3>محتوای نمونه</h3><p>نمایش پایدار محتوا هنگام بارگذاری تب دیگر.</p><button type="button" class="ui-button" data-variant="secondary">اقدام نمونه</button></x-modern.ui.card>
+            </x-modern.ui.dynamic-tabs>
+        </div>
         <div class="ui-compare-controls">
             <x-modern.forms.team-picker id="gallery-team-first" name="first" label="تیم اول" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
             <x-modern.forms.team-picker id="gallery-team-second" name="second" label="تیم دوم" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
