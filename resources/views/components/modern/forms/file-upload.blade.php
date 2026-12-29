@@ -15,7 +15,7 @@
                 </button>
             </div>
         @endif
-        <input type="file" id="{{ $id }}" name="{{ $name }}" @required($required) @if ($multiple) multiple @endif @if ($accept) accept="{{ $accept }}" @endif @if ($error) aria-invalid="true" @endif @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif {{ $attributes->class('ui-control') }} x-ref="file" @if($enhanced) x-bind:class="{'ui-image-native-ready': ready}" x-bind:aria-busy="checking || cropping" @endif @change="selectFile($event.target)">
+        <input type="file" id="{{ $id }}" name="{{ $name }}" @required($required) @if ($multiple) multiple @endif @if ($accept) accept="{{ $accept }}" @endif @if ($error) aria-invalid="true" @endif @if ($describedBy !== '') aria-describedby="{{ $describedBy }}" @endif {{ $attributes->class('ui-control') }} x-ref="file" @if($enhanced) x-bind:class="{'ui-image-native-ready': ready}" x-bind:aria-busy="checking || cropping ? 'true' : 'false'" @endif @change="selectFile($event.target)">
         <span class="ui-muted" aria-live="polite" x-text="names" dir="auto"></span>
         @if ($enhanced)
             <div class="ui-image-preview" x-cloak x-show="source">
