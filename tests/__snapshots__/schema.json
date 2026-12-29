@@ -3840,7 +3840,6 @@
                     "type": "bigint unsigned"
                 }
             },
-            "foreign_keys": [],
             "indexes": {
                 "PRIMARY": {
                     "columns": [
