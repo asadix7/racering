@@ -1,6 +1,6 @@
 export function registerDataComponents(Alpine) {
     Alpine.data('atoritWizard', () => {
-        let form, submit, invalidPending = false;
+        let form, submit, onErrors, invalidPending = false;
         return {
             active: 0, count: 0, completed: [], optional: [],
             init() {
@@ -16,7 +16,9 @@ export function registerDataComponents(Alpine) {
                     event.preventDefault();
                     this.next();
                 };
+                onErrors = () => this.revealServerErrors();
                 form?.addEventListener('submit', submit);
+                form?.addEventListener('atorit:form-errors', onErrors);
                 this.$nextTick(() => this.revealServerErrors());
             },
             panel(index) {
@@ -61,7 +63,10 @@ export function registerDataComponents(Alpine) {
                 this.completed = this.completed.filter(step => step < index);
                 this.show(index,input);
             },
-            destroy() { form?.removeEventListener('submit',submit); },
+            destroy() {
+                form?.removeEventListener('submit',submit);
+                form?.removeEventListener('atorit:form-errors',onErrors);
+            },
         };
     });
     Alpine.data('atoritSeriesChart', () => {
