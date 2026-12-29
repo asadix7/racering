@@ -16,6 +16,8 @@ use App\Rules\isIdentified;
 use App\Services\Order\OrderService;
 use App\Services\OTPService;
 use App\Services\Payment\PaymentService;
+use App\Services\Payment\GiftWalletLedger;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -187,6 +189,7 @@ class PaymentsController extends Controller
             $OTP                   = Session::get(OTPService::OTP_TOKEN_SESSION_NAME);
             $OTP['withdraw_value'] = $request->requestAmount;
             $OTP['receiver'] = $receiver;
+            $OTP['gift_operation'] = (string) Str::uuid();
             Session::put(OTPService::OTP_TOKEN_SESSION_NAME, $OTP);
             return Redirect::back()->with(['message' => 'پیامک برای شما ارسال شد ']);
         }
@@ -380,47 +383,83 @@ class PaymentsController extends Controller
 
     private function invokeGiftRequest(Request $request, array $sessionData)
     {
-        // amount and receiver come from the session saved when the OTP was sent, not from the form
-        $withdraw_value = (int) ($sessionData['withdraw_value'] ?? $request->get('requestAmount'));
-        $receiverId     = $sessionData['receiver']->id ?? $request->get('receiverID');
-
-        // the form fallback and sessions saved before validation required a minimum can still carry <= 0
-        if ($withdraw_value < 1) {
-            throw ValidationException::withMessages(['message' => 'مبلغ هدیه باید بیشتر از صفر باشد']);
+        $amount = (int) ($sessionData['withdraw_value'] ?? 0);
+        $receiverId = (int) ($sessionData['receiver']->id ?? 0);
+        $operation = $sessionData['gift_operation'] ?? null;
+        if ($amount < 1 || !$receiverId || !is_string($operation) || !Str::isUuid($operation)) {
+            throw ValidationException::withMessages(['message' => 'درخواست هدیه معتبر نیست؛ دوباره درخواست دهید.']);
         }
 
-        /** @var User $receiverUserModel */
-        $receiverUserModel = User::query()->findOrFail($receiverId);
+        DB::transaction(function () use ($amount, $receiverId, $operation, $sessionData) {
+            // Use deterministic lock order for transfers in either direction.
+            $users = User::query()->whereIn('id', [$this->user->id, $receiverId])
+                ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
+            $sender = $users->get($this->user->id);
+            $receiver = $users->get($receiverId);
+            if (!$sender || !$receiver) {
+                throw ValidationException::withMessages(['message' => 'کاربر یافت نشد.']);
+            }
 
-        /** @var OrderService $orderService */
-        $orderService = app()->make(OrderService::class);
+            $key = 'gift:'.$operation;
+            $existing = DB::table('gift_wallet_transactions')->where('user_id', $receiverId)
+                ->where('operation_key', $key)->lockForUpdate()->first();
+            if ($existing) {
+                if ((int) $existing->delta !== $amount || $existing->kind !== 'transfer_received'
+                    || $existing->reference !== 'sender:'.$sender->id) {
+                    throw ValidationException::withMessages(['message' => 'درخواست هدیه معتبر نیست.']);
+                }
+                return;
+            }
 
-        DB::transaction(function () use ($withdraw_value, $receiverUserModel, $orderService) {
+            $token = SmsToken::query()->where('number', $sender->phone)->lockForUpdate()->first();
+            if (!$token || (string) $token->code !== (string) ($sessionData['token'] ?? '')
+                || Carbon::parse($token->exp_time)->lt(now())
+                || Carbon::parse($sessionData['exp_time'])->lt(now())) {
+                throw ValidationException::withMessages(['otp' => 'کد تایید اشتباه است']);
+            }
 
-            $giftWalletBalance =  $receiverUserModel->getGiftWallet();
+            if ($sender->wallet < $amount) {
+                throw ValidationException::withMessages(['message' => 'مبلغ درخواستی بیشتر از موجودی کیف پول است.']);
+            }
 
-            $receiverUserModel->updateGiftWallet( ($giftWalletBalance + $withdraw_value) );
+            $receiverIdentified = $receiver->meta()->where('key', 'identified')->first();
+            if (($receiverIdentified && $receiverIdentified->value != 1)
+                || $receiver->created_at->gt(now()->subHours(48))) {
+                throw ValidationException::withMessages(['message' => 'شرایط دریافت هدیه برقرار نیست.']);
+            }
 
+            // Recheck existing transfer limits under sender lock, without changing their values.
+            $base = WalletTransaction::query()->where('user_id', $sender->id)
+                ->where('description', 'کسر مبلغ   برای شارژ هدیه');
+            $today = (clone $base)->whereDate('created_at', Carbon::today());
+            $week = (clone $base)->whereBetween('created_at', [now()->subDays(7), now()]);
+            $month = (clone $base)->whereBetween('created_at', [now()->subMonth(), now()]);
+            if ((clone $week)->where('transactionable_id', $receiverId)->exists()
+                || (clone $today)->distinct()->count('transactionable_id') >= 3
+                || (clone $week)->distinct()->count('transactionable_id') >= 10
+                || $month->count() >= 14
+                || $today->sum('amount') + $amount > 500000
+                || $week->sum('amount') + $amount > 2000000) {
+                throw ValidationException::withMessages(['message' => 'سقف ارسال هدیه تکمیل شده است.']);
+            }
 
-            $this->user->wallet -= (int)$withdraw_value;
-            $this->user->save();
-
+            app(GiftWalletLedger::class)->post($receiver, $amount, 'transfer_received', 'sender:'.$sender->id, $key);
+            $sender->wallet -= $amount;
+            $sender->save();
 
             WalletTransaction::create([
-                'data' => json_encode(["walletBalance"=>$this->user->wallet]),
-                'user_id' => $this->user->id,
-                'amount' => $withdraw_value,
+                'data' => json_encode(['walletBalance' => $sender->wallet]),
+                'user_id' => $sender->id,
+                'amount' => $amount,
                 'description' => 'کسر مبلغ   برای شارژ هدیه',
                 'type' => WalletTransaction::DEBIT,
-                'transactionable_id' => $receiverUserModel->id,
-                'transactionable_type' => morphName($receiverUserModel),
+                'transactionable_id' => $receiver->id,
+                'transactionable_type' => morphName($receiver),
             ]);
 
+            // Consume only this gift challenge; keep the existing OTP rate-limit counter.
+            $token->exp_time = now()->subSecond();
+            $token->save();
         });
-
-
-
-
-
     }
 }
