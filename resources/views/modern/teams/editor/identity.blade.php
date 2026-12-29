@@ -3,23 +3,30 @@
                 @if ($team)<div class="ui-team-editor-current">@if ($team->avatar_path)<img class="ui-team-editor-avatar" src="{{ $team->avatar() }}" alt="" width="48" height="48">@else<x-modern.ui.avatar :name="$team->name" size="md" />@endif<div><strong><bdi>{{ $team->name }}</bdi></strong><p class="ui-muted">اطلاعات فعلی تیم</p></div></div>@endif
                 <div class="ui-editor-fields">
                     @unless ($team)
-                        <x-modern.forms.select name="game_id" x-on:change="schedule('membership')" x-model="selectedGame" label="بازی" required :error="$errors->first('game_id')">
+                        <div class="ui-team-game-selector">
+                        <div x-show="!gameCardsReady || gameSelectError" class="ui-team-game-native" >
+                        <x-modern.forms.select name="game_id" x-on:change="schedule('membership')" x-model="selectedGame" x-on:invalid="gameSelectError=true; $nextTick(() => $el.focus())" label="بازی" required :error="$errors->first('game_id')">
                             <option value="">انتخاب بازی</option>
                             @foreach ($games as $game)
-                                <option value="{{ $game->id }}" data-game-cover="{{ filled(data_get($game->gamePictures, '0.original')) ? getImage($game->gamePictures, 0) : '' }}" @selected(is_scalar(old('game_id')) && (string) old('game_id') === (string) $game->id)>{{ $game->faName ?: $game->name }}</option>
+                                <option value="{{ $game->id }}" data-game-cover="{{ $game->coverUrl() ?? '' }}" @selected(is_scalar(old('game_id')) && (string) old('game_id') === (string) $game->id)>{{ $game->faName ?: $game->name }}</option>
                             @endforeach
                         </x-modern.forms.select>
+                        </div>
+                        <div x-cloak x-show="gameCardsReady">
+                        <span class="ui-field-label">انتخاب بازی <span aria-hidden="true">*</span></span>
                         <div class="ui-team-game-choices" x-cloak role="group" aria-label="انتخاب تصویری بازی">
                             @foreach ($games as $game)
                                 <button type="button" class="ui-team-game-choice" data-game-choice="{{ $game->id }}" x-bind:aria-pressed="selectedGame === $el.dataset.gameChoice" x-on:click="chooseGame($el.dataset.gameChoice)">
                                     <span class="ui-team-game-art">
-                                        @if(filled(data_get($game->gamePictures, '0.original')))<img src="{{ getImage($game->gamePictures, 0) }}" alt="" loading="lazy" decoding="async" x-on:error="$el.hidden=true">@endif
+                                        @if($game->coverUrl())<img src="{{ $game->coverUrl() }}" alt="" loading="lazy" decoding="async" x-on:error="$el.hidden=true">@endif
                                         <span class="ui-team-game-placeholder"><x-modern.ui.icon name="gamepad-2" /></span>
                                         <span class="ui-team-game-tick" aria-hidden="true"><x-modern.ui.icon name="check" /></span>
                                     </span>
                                     <span class="ui-team-game-label">{{ $game->faName ?: $game->name }}</span>
                                 </button>
                             @endforeach
+                        </div>
+                        </div>
                         </div>
                     @endunless
                     <x-modern.forms.input name="name" label="نام تیم" required maxlength="255" dir="auto" :value="old('name', $team?->name)" :error="$errors->first('name')" />

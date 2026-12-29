@@ -61,3 +61,15 @@
 .modern-shell [data-team-create-wizard] .ui-wizard-actions .ui-editor-actions { padding:0; background:none; border:0; box-shadow:none; }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) { .modern-shell [data-team-create-wizard] .ui-team-game-choice:hover { transform:translateY(-2px); border-color:var(--ui-primary); } }
 @media(max-width:480px) { .modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } .modern-shell [data-team-create-wizard] .ui-team-review-details { grid-template-columns:minmax(0,1fr); } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons { width:100%; } .modern-shell [data-team-create-wizard] .ui-editor-action-buttons > .ui-button { width:100%; } }
+
+/* W.3.1 — keep the artwork independent of the two-column text fields. */
+.modern-shell [data-team-create-wizard] .ui-team-game-selector { grid-column:1/-1; min-width:0; }
+.modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),12rem)); justify-content:start; margin-block:.5rem 0; }
+.modern-shell [data-team-create-wizard] .ui-team-game-choice { width:100%; min-width:0; }
+.modern-shell [data-team-create-wizard] .ui-team-game-label { text-align:center; }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-cover { position:relative; width:100%; height:clamp(7.5rem,24vw,15rem); max-height:none; aspect-ratio:auto; }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-cover img { position:absolute; inset:0; display:block; width:100%; height:100%; max-width:none; object-fit:cover; object-position:center; }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-cover img[hidden] { display:none; }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-cover::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,transparent 55%,var(--glass-dense,var(--ui-surface)) 100%); }
+.modern-shell [data-team-create-wizard] .ui-team-create-preview-identity { margin-block-start:-1rem; }
+@media(max-width:480px) { .modern-shell [data-team-create-wizard] .ui-team-game-choices { grid-template-columns:repeat(2,minmax(0,1fr)); } }

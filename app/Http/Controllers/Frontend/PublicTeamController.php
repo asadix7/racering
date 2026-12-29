@@ -59,7 +59,7 @@ class PublicTeamController extends Controller
             $query->where('game_id', $game);
         }
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)->orderBy('name')->get(['id', 'name', 'faName']);
-        $teams = $query->with('game:id,name,faName')->orderBy('name')->orderBy('id')
+        $teams = $query->with('game:id,name,faName,gamePictures')->orderBy('name')->orderBy('id')
             ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])->withQueryString();
         $usernames->ensureMany($teams->getCollection());
 

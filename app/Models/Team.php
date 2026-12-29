@@ -98,6 +98,12 @@ class Team extends Model
             : null;
     }
 
+    /** Display only; coverUrl() retains its uploaded-media semantics for the editor. */
+    public function displayCoverUrl(): ?string
+    {
+        return $this->coverUrl() ?: $this->game?->coverUrl();
+    }
+
     public function displayName(bool $showVipIcon = false): string
     {
         return $this->name;
