@@ -60,7 +60,7 @@ export function mountUiKit(root = document) {
         try {
             icons ??= import('./atorit-icons.js').catch(error => { icons = undefined; throw error; });
             const library = await icons;
-            const names = {'arrow-left':'ArrowLeft','arrow-right':'ArrowRight','check':'Check','chevron-down':'ChevronDown','chevron-left':'ChevronLeft','chevron-right':'ChevronRight','circle-alert':'CircleAlert','clock':'Clock','credit-card':'CreditCard','crown':'Crown','gamepad-2':'Gamepad2','medal':'Medal','search':'Search','shield':'Shield','trophy':'Trophy','users':'Users','wallet':'Wallet','x':'X','sun':'Sun','moon':'Moon','bell':'Bell','menu':'Menu','plus':'Plus','layout-dashboard':'LayoutDashboard','life-buoy':'LifeBuoy','settings':'Settings','log-out':'LogOut','heart':'Heart','map-pin':'MapPin','phone':'Phone','mail':'Mail','image-plus':'ImagePlus'};
+            const names = {'arrow-left':'ArrowLeft','arrow-right':'ArrowRight','check':'Check','chevron-down':'ChevronDown','chevron-left':'ChevronLeft','chevron-right':'ChevronRight','circle-alert':'CircleAlert','clock':'Clock','credit-card':'CreditCard','crown':'Crown','gamepad-2':'Gamepad2','medal':'Medal','search':'Search','shield':'Shield','trophy':'Trophy','users':'Users','wallet':'Wallet','x':'X','sun':'Sun','moon':'Moon','bell':'Bell','menu':'Menu','plus':'Plus','layout-dashboard':'LayoutDashboard','life-buoy':'LifeBuoy','settings':'Settings','log-out':'LogOut','heart':'Heart','map-pin':'MapPin','phone':'Phone','mail':'Mail','image-plus':'ImagePlus','rocket':'Rocket'};
             for (const node of nodes) {
                 if (!node.isConnected || node.dataset.iconRendered) continue;
                 const shape = library[names[node.dataset.atoritIcon]];

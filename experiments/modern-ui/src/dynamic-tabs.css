@@ -14,12 +14,34 @@
 .modern-shell .ui-dynamic-tabs > a:hover { color:var(--ui-text); background:var(--ui-accent-soft); }
 .modern-shell .ui-dynamic-tabs > a[aria-current="page"] { color:var(--ui-canvas); background:var(--ui-text); }
 .modern-shell .ui-dynamic-tabs > a:focus-visible { outline-offset:-3px; }
-.modern-shell .ui-dynamic-tab-panel { min-width:0; min-height:10rem; }
-.modern-shell .ui-dynamic-tab-panel [data-team-tab-content] { min-width:0; }
-.modern-shell .ui-tab-loading { display:grid; gap:1rem; padding:1rem; }
-.modern-shell .ui-tab-skeleton { height:12rem; border-radius:1rem; background:var(--ui-surface); border:1px solid var(--ui-border); }
-@media(prefers-reduced-motion:no-preference) {
-    .modern-shell .ui-tab-skeleton { animation:ui-tab-pulse 1.4s ease-in-out infinite alternate; }
-    @keyframes ui-tab-pulse { from { opacity:.55; } to { opacity:1; } }
+.modern-shell .ui-dynamic-tab-panel { position:relative; isolation:isolate; min-width:0; min-height:10rem; }
+.modern-shell .ui-dynamic-tab-panel :is(.ui-tab-content,[data-team-tab-content]) { min-width:0; }
+.modern-shell .ui-tab-content[inert] { pointer-events:none; }
+.modern-shell .ui-dynamic-tab-panel[aria-busy="true"] .ui-tab-content {
+    opacity:.45;
 }
+.modern-shell .ui-tab-loading {
+    position:absolute; inset:0; z-index:2; pointer-events:none;
+    display:flex; align-items:flex-start; justify-content:center;
+    padding-block-start:1rem;
+}
+.modern-shell .ui-tab-loading .ui-loading-indicator {
+    padding:.65rem; border-radius:999px;
+    background:var(--ui-surface); box-shadow:0 3px 16px #0002;
+    border:1px solid var(--ui-border);
+}
+.modern-shell .ui-tab-error {
+    position:absolute; inset:0; z-index:3;
+    padding:1rem; background:var(--ui-canvas); border-radius:var(--ui-card-radius);
+}
+.modern-shell .ui-tab-error .ui-alert { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; }
+@media(prefers-reduced-motion:no-preference) {
+    .modern-shell .ui-tab-content { transition:opacity .16s ease; }
+    .modern-shell .ui-tab-loading { animation:ui-tab-loader-reveal .12s .18s both; }
+    @keyframes ui-tab-loader-reveal { from { opacity:0; } to { opacity:1; } }
+}
+@media(prefers-reduced-transparency:reduce) {
+    .modern-shell .ui-dynamic-tab-panel[aria-busy="true"] .ui-tab-content { visibility:hidden; opacity:1; }
+}
+
 @media(prefers-reduced-motion:reduce) { .modern-shell .ui-dynamic-tabs > a { transition:none; } }
