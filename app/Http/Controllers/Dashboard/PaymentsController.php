@@ -457,9 +457,8 @@ class PaymentsController extends Controller
                 'transactionable_type' => morphName($receiver),
             ]);
 
-            // Consume only this gift challenge; keep the existing OTP rate-limit counter.
-            $token->exp_time = now()->subSecond();
-            $token->save();
+            // The persisted operation key consumes this gift intent without changing
+            // the shared SMS token lifecycle or its rate-limit counter.
         });
     }
 }
