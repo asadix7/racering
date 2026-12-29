@@ -10,13 +10,16 @@
 </nav>
 <div id="{{ $id }}-panel" class="ui-dynamic-tab-panel" role="region" aria-labelledby="{{ $id }}-tab-{{ $active }}"
     x-bind:aria-labelledby="'{{ $id }}-tab-' + activeTab" x-bind:aria-busy="tabLoading ? 'true' : 'false'">
-    <div x-show="tabLoading" x-cloak class="ui-tab-loading" role="status">
-        <x-modern.ui.loading-indicator label="در حال دریافت محتوا…" />
-        <div aria-hidden="true" class="ui-tab-skeleton"></div>
+    <div class="ui-tab-content" x-bind:inert="tabLoading || Boolean(tabError)" x-bind:aria-hidden="tabLoading || tabError ? 'true' : null">
+        {{ $slot }}
     </div>
-    <div x-show="tabError" x-cloak role="alert" class="ui-alert" data-tone="error">
-        <span x-text="tabError"></span>
-        <x-modern.ui.button variant="secondary" size="sm" x-on:click="retryTab()">تلاش دوباره</x-modern.ui.button>
+    <div x-show="tabLoading" x-cloak class="ui-tab-loading">
+        <x-modern.ui.loading-indicator mode="inline" label="در حال دریافت محتوا…" />
     </div>
-    {{ $slot }}
+    <div x-show="tabError" x-cloak class="ui-tab-error">
+        <div role="alert" class="ui-alert" data-tone="error">
+            <span x-text="tabError"></span>
+            <x-modern.ui.button variant="secondary" size="sm" x-on:click="retryTab()">تلاش دوباره</x-modern.ui.button>
+        </div>
+    </div>
 </div>
