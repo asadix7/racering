@@ -4,7 +4,7 @@ export function teamEditor() {
     let form, reviewListener;
     const previews = {avatar: null, cover: null};
     return {
-        selectedGame:'', gameLabel:'', gameCover:'', review:{}, avatarFile:'', coverFile:'',
+        gameCardsReady:false, gameSelectError:false, selectedGame:'', gameLabel:'', gameCover:'', review:{}, avatarFile:'', coverFile:'',
         mode:'self', username:'', base:'',
         checks:{username:{state:'',message:''},membership:{state:'',message:''}},
         init() {
@@ -18,13 +18,14 @@ export function teamEditor() {
                 form.addEventListener('input',reviewListener);
                 form.addEventListener('change',reviewListener);
                 form.addEventListener('atorit:media-changed',reviewListener);
-                this.$nextTick(()=>this.refreshReview());
+                this.$nextTick(()=>{this.refreshReview();this.gameCardsReady=Boolean(form.querySelector('[data-game-choice]'));});
             }
         },
         chooseGame(id) {
             const select=form.elements.namedItem('game_id');
             if (!select || !Array.from(select.options).some(option=>option.value===id)) return;
             select.value=id;
+            this.gameSelectError=false;
             select.dispatchEvent(new Event('change',{bubbles:true}));
         },
         refreshReview() {
