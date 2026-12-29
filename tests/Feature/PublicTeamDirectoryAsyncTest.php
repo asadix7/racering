@@ -63,6 +63,26 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_only_team_profile_opts_into_hybrid_width_on_native_and_async_navigation(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Hybrid Width Contract']);
+
+        foreach ([[], ['X-Public-Page' => '1']] as $headers) {
+            $this->get(route('teams.public.show', $team->username), $headers)->assertOk()
+                ->assertSee('data-public-width="hybrid"', false)
+                ->assertSee('ui-public-contained', false)
+                ->assertSee('data-hero-variant="immersive"', false)
+                ->assertSee('x-ref="header"', false);
+            foreach ([route('teams.public.index'), route('teams.public.rankings'), route('teams.public.compare')] as $url) {
+                $this->get($url, $headers)->assertOk()->assertDontSee('data-public-width=', false);
+            }
+        }
+        $this->get(route('teams.public.show', ['publicId' => $team->username, 'section' => 'header']), ['X-Async-Fragment' => '1'])
+            ->assertOk()->assertSee('ui-public-contained', false)->assertDontSee('data-public-width=', false);
+    }
+
     public function test_directory_full_page_and_fragment_contracts_are_distinct(): void
     {
         config(['teams.public_enabled' => true]);
