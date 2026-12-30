@@ -104,6 +104,12 @@ class CompetitionService
         $strategy = $this->getStrategy($this->competitionTypesToSlug($data['game_type']));
 
         DB::transaction(function () use ($data, $user, $strategy) {
+            if (!empty($data['is_team'])) {
+                app(\App\Services\Competition\TeamCompetitionObligations::class)
+                    ->lockGame(\App\Models\Game::findOrFail($data['game_id']));
+                $user = User::query()->lockForUpdate()->findOrFail($user->id);
+                \App\Services\Competition\TeamCompetitionSettings::validate($data);
+            }
             if (!empty($data['draft'])) {
                 $draft = Competition::where('user_id', $user->id)->where('publish', 0)
                     ->whereKey($data['draft'])->lockForUpdate()->first();
@@ -120,12 +126,20 @@ class CompetitionService
             }
 
             $strategy->storeProcess($data, $user);
+            if (!empty($data['is_team']) && !$strategy->getCreateCompetition()->isDraft()) {
+                // No committed window in which a submitted team competition can be visible without approval.
+                $strategy->getCreateCompetition()->forceFill([
+                    'approval_status' => CompetitionApprovalStatus::PENDING,
+                ])->save();
+            }
             if (!empty($data['draft'])) {
                 $this->removeDraft($data['draft'], $user);
             }
         });
 
-        $this->handleApproval($strategy->getCreateCompetition(), $user);
+        if (!$strategy->getCreateCompetition()->is_team || $user->isAdmin()) {
+            $this->handleApproval($strategy->getCreateCompetition(), $user);
+        }
 
         return $strategy->getCreateCompetition();
     }
