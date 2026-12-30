@@ -103,6 +103,7 @@ class TeamMembershipService
                 'created_at' => now(), 'updated_at' => now(),
             ]);
             $this->record($actor, $member, $team, $kind, $id);
+            app(TeamMembershipNotices::class)->offered($actor, $member, $team, $id, $kind);
 
             return $id;
         });
@@ -144,6 +145,7 @@ class TeamMembershipService
             }
             DB::table('team_membership_requests')->where('id', $requestId)->update(['status' => $status, 'updated_at' => now()]);
             $this->record($actor, $member, $team, $status, $requestId);
+            app(TeamMembershipNotices::class)->responded($actor, $member, $team, $request, $status);
         });
     }
 
@@ -167,6 +169,7 @@ class TeamMembershipService
             if ($current && (int) $current->team_id !== (int) $team->id) {
                 DB::table('team_membership_requests')->where('id', $requestId)->update(['status'=>'transfer_ready','updated_at'=>now()]);
                 $this->record($actor, $member, $team, 'transfer_ready', $requestId);
+                app(TeamMembershipNotices::class)->responded($actor, $member, $team, $request, 'transfer_ready');
                 return;
             }
             if (!$this->paidRequestEvent($requestId, $member, $team, 'payment_approved')) {
@@ -225,6 +228,11 @@ class TeamMembershipService
                 'period_id' => (int) $period->id, 'operation_key' => $key,
             ]);
             $this->record($actor, $member, $team, 'accepted', $requestId);
+            // Paid applicants already receive the existing payment notice.
+            // Only an invitation needs a response to its original sender here.
+            if ($request->kind === 'invite') {
+                app(TeamMembershipNotices::class)->responded($actor, $member, $team, $request, 'accepted');
+            }
 
             return $period;
         });

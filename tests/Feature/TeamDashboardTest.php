@@ -758,6 +758,41 @@ class TeamDashboardTest extends TestCase
             ->assertOk()->assertDontSee('Invitation feedback team');
     }
 
+    public function test_invitation_notice_is_private_visible_in_inbox_and_response_is_persistent(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => '<b>Private invitation</b>']);
+        $type = \App\Notifications\Team\TeamMembershipNotice::class;
+        $invite = route('dashboard.teams.membership.invite');
+        $payload = ['team' => $team->public_id, 'username' => $member->username];
+        $this->actingAs($owner)->post($invite, $payload)->assertRedirect();
+        $id = (int) \Illuminate\Support\Facades\DB::table('team_membership_requests')->where('team_id', $team->id)->value('id');
+        $notice = $member->notifications()->where('type', $type)->firstOrFail();
+        $this->assertSame('invite_received', $notice->data['kind']);
+        $this->assertSame($id, $notice->data['request_id']);
+        $this->assertStringContainsString('&lt;b&gt;Private invitation&lt;/b&gt;', $notice->data['text']);
+        $this->assertStringNotContainsString('<b>Private invitation</b>', $notice->data['text']);
+        $this->assertNull($notice->read_at);
+        $this->postJson($invite, $payload)->assertUnprocessable();
+        $this->assertSame(1, $member->notifications()->where('type', $type)->count());
+
+        $this->actingAs($outsider)->getJson(route('dashboard.notifications.menu'))->assertOk()
+            ->assertJsonMissing(['id' => $notice->id]);
+        $this->postJson(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertNotFound();
+        $this->actingAs($member)->getJson(route('dashboard.notifications.menu'))->assertOk()
+            ->assertJsonFragment(['id' => $notice->id])->assertJsonFragment(['url' => $notice->data['url']]);
+        $this->getJson(route('dashboard.notifications.ajax'))->assertOk()->assertJsonFragment(['id' => $notice->id]);
+        $this->get($notice->data['url'])->assertOk()->assertSee('Private invitation');
+        $this->post(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertRedirect();
+        $this->postJson(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertUnprocessable();
+        $this->assertSame(1, $owner->notifications()->where('type', $type)->where('data->kind', 'invite_accepted')->count());
+        $this->assertSame(0, $outsider->notifications()->where('type', $type)->count());
+        $this->actingAs($owner)->getJson(route('dashboard.notifications.menu'))->assertOk()
+            ->assertJsonFragment(['title' => 'پذیرش دعوت تیم']);
+    }
+
     public function test_dashboard_departure_preserves_last_member_and_manager_authority(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
