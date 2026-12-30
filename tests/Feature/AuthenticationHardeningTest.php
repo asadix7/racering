@@ -10,6 +10,10 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Seeded;
 use Tests\TestCase;
 
 class AuthenticationHardeningTest extends TestCase
@@ -80,5 +84,55 @@ class AuthenticationHardeningTest extends TestCase
         $this->assertNull(LocalRedirect::target($request, 'https://outside.example/dashboard'));
         $this->assertNull(LocalRedirect::target($request, '//outside.example/dashboard'));
         $this->assertNull(LocalRedirect::target($request, 'https://atorit.example:9000/dashboard'));
+    }
+
+    public static function rememberCases(): array
+    {
+        return [
+            'password remembered' => ['password', true],
+            'password session only' => ['password', false],
+            'otp remembered' => ['otp', true],
+            'otp session only' => ['otp', false],
+        ];
+    }
+
+    #[DataProvider('rememberCases')]
+    public function test_two_step_login_honors_remember_choice(string $method, bool $remember): void
+    {
+        Notification::fake();
+        $user = User::findOrFail(Seeded::MEMBER_ID);
+        $user->setRememberToken(null);
+        $user->saveQuietly();
+        $input = ['username' => Seeded::MEMBER];
+        if ($remember) {
+            $input['remember'] = 'on';
+        }
+        $this->post(route('login'), $input)->assertRedirect()
+            ->assertSessionHas('credentials.remember', $remember);
+
+        $payload = ['confirmWith' => $method];
+        if ($method === 'otp') {
+            // Synthetic challenge only: no external SMS request.
+            $user->meta()->updateOrCreate(['key' => 'otp_phone'], ['value' => '1234', 'updated_at' => now()]);
+            $payload += ['device' => 'phone', 'otp' => [1, 2, 3, 4]];
+        } else {
+            $payload['password'] = Seeded::PASSWORD;
+        }
+
+        $response = $this->post(route('login.confirm.submit'), $payload);
+        $response->assertRedirect()->assertSessionMissing('credentials');
+        $this->assertAuthenticatedAs($user, 'web');
+        $name = Auth::guard('web')->getRecallerName();
+        if ($remember) {
+            $response->assertCookie($name);
+            $this->assertNotEmpty($user->fresh()->getRememberToken());
+            $cookie = $response->getCookie($name, false);
+            $this->assertNotNull($cookie);
+            $this->assertTrue($cookie->isHttpOnly());
+            $this->assertGreaterThan(time(), $cookie->getExpiresTime());
+        } else {
+            $response->assertCookieMissing($name);
+            $this->assertNull($user->fresh()->getRememberToken());
+        }
     }
 }
