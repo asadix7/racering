@@ -208,13 +208,17 @@ class CompetitionApprovalService
                     throw new \Illuminate\Auth\Access\AuthorizationException();
                 }
                 app(TeamCompetitionAwardFunding::class)->assertFunded($locked);
-                // Until dedicated rejection refunds are implemented, never strand a funded prize.
-                if (DB::table('team_competition_award_funds')->where('competition_id', $locked->id)->exists()) {
-                    throw \Illuminate\Validation\ValidationException::withMessages([
-                        'awards' => 'استرداد جایزه مسابقه تیمی هنوز فعال نیست.',
-                    ]);
-                }
-                $competition = $locked;
+                $locked->forceFill([
+                    'approval_status' => CompetitionApprovalStatus::REJECTED,
+                    'approval_note' => $note,
+                    'approved_by' => $admin->id,
+                ])->save();
+                app(TeamCompetitionAwardFunding::class)->refundRejection($admin, $locked);
+                $creator = User::query()->lockForUpdate()->findOrFail($locked->user_id);
+                $commission = $locked->siteEarn()->where('type', SiteEarnTypesEnum::COMPETITION->value)->lockForUpdate()->get();
+                $this->credit($creator, $locked, $commission->sum('amount'), 'بازگشت کمیسیون سایت به دلیل رد مسابقه توسط مدیریت');
+                $commission->each->delete();
+                return;
             }
             $this->refundCompetitionFees($competition);
 
