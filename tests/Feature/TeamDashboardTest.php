@@ -55,6 +55,29 @@ class TeamDashboardTest extends TestCase
     }
 
 
+    public function test_refund_policy_is_global_admin_only_and_audited(): void
+    {
+        $settings = app(\App\Services\Team\TeamSettings::class);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $url = route('admin.teams.settings.save');
+        $this->assertSame(100, $settings->defaults()['competition_refund_percentage']);
+        $this->actingAs($admin)->get(route('admin.teams.settings'))->assertOk()
+            ->assertSee('settings[competition_refund_percentage]', false);
+        foreach ([0, 37, 100] as $rate) {
+            $this->post($url, ['revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>$rate]])
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $this->assertSame($rate, $settings->forGame($game)['competition_refund_percentage']);
+        }
+        $this->assertDatabaseCount('team_setting_revisions', 3);
+        $this->postJson($url, ['game_id'=>$game->id, 'revision'=>$settings->revision($game),
+            'settings'=>['competition_refund_percentage'=>50]])->assertUnprocessable();
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->postJson($url, [
+            'revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>10],
+        ])->assertForbidden();
+        $this->assertSame(100, $settings->defaults()['competition_refund_percentage']);
+    }
+
     public function test_enrollment_guidance_distinguishes_no_team_from_missing_permission(): void
     {
         config(['teams.public_enabled' => true]);

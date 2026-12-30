@@ -221,7 +221,9 @@
                         <input class="ct-input" type="number" name="team_reserve_count" min="0" max="65535" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_reserve_count', 0) }}">
                     </label>
                     </div>
-                    @php($refundPolicy = \App\Services\Competition\TeamCompetitionSettings::refundPercentage())
+                    @php
+                        $refundPolicy = \App\Services\Competition\TeamCompetitionSettings::refundPercentage();
+                    @endphp
                     <div class="ct-field ct-field--287" data-ct-team-field @if(!$teamSelected) hidden @endif>
                         <span class="ct-field__label">درصد بازپرداخت انصراف تیم (سیاست مدیریت)</span>
                         <output class="ct-input" data-ct-refund-policy>{{ $refundPolicy }}٪</output>
