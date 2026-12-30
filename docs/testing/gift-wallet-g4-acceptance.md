@@ -26,3 +26,15 @@ Identify the exact management screen/route used for the reported gift credit, in
 - Run isolated full CI and verify balance/history compatibility on representative synthetic legacy data, including fractional, absent and ambiguous meta rows.
 - Verify history search/pagination and realistic large-account performance; no fabricated backfill.
 - Operator acceptance of the original admin credit report and deployment/migration readiness remain open. No production mutation or deployment authorization follows from this PR.
+
+## G.4b — deployed source discovery (2026-12-30)
+
+The operator ran the documented grep commands on the deployed application. All discovered references to OrderService outside its declarations resolve to App\\Services\\Order\\OrderService. The old App\\Services\\OrderService has no discovered caller in app, routes, config or bootstrap. All discovered active gift balance mutations use GiftWalletLedger: user gift transfer, wallet/combined ticket debit, confirmed refund and failed/expired refund. The management user edit path writes the cash wallet, not the gift wallet. No direct admin gift-credit writer was identified. Keep the legacy service unchanged for now; neither remove it nor invent a new management feature. External scripts and direct database edits are not ruled out; the original management credit report cannot be certified end-to-end without identifying that actual operation.
+
+## G.4c — order-level concurrency and callback interleavings
+
+Three additional independent MySQL worker tests load the same pre-race order snapshot and contend on the order row: full confirmed refund, partial confirmed refund, and duplicate expiry-style refund (same locked sequence, fixture-scoped). Assertions cover gift journal entries, cash credits, remaining amount and raw order status. These are service-level tests; the expiry worker reproduces the command's lock sequence rather than executing the entire command.
+
+Two integration tests deterministically interleave a simulated bank verification with the actual expiry command, and a declined callback with an already confirmed raw status. For gift-bearing combined orders, a verified callback overtaken by expiry returns the confirmed gateway amount to the cash wallet once, using the existing credit description under the order lock. A stale error callback cannot demote a confirmed/refunded order. Gift and wallet reservations are returned through the existing refund service. Cash-only callback behavior is unchanged by this patch. No schema or UI change.
+
+Limitations: deterministic callback tests are not independent simultaneous HTTP callbacks; the stale-decline test simulates the competing terminal state. A callback arriving only after expiry (before verification begins), the side-effectful Order status accessor, and broader concurrent payment initiation/reconciliation require separate review; no blanket concurrency or production certification is claimed. CI must pass on the final head. G.4d still requires legacy balance/data and history acceptance, and the original admin report remains unverified.
