@@ -688,6 +688,22 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseHas('team_competition_award_funds', ['competition_id' => $competition->id, 'status' => 'distributed']);
         $this->assertDatabaseCount('team_competition_award_distributions', 1);
         $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());
+
+        $row = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->first();
+        $entries = json_decode($row->transactions, true, 512, JSON_THROW_ON_ERROR);
+        $entries[0]['id'] = $entries[1]['id'];
+        DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)
+            ->update(['transactions' => json_encode($entries, JSON_THROW_ON_ERROR)]);
+        $wallets = User::query()->pluck('wallet', 'id')->all();
+        $count = DB::table('wallet_transactions')->count();
+        try {
+            $distribution->distribute($organizer, $competition, $allocation);
+            $this->fail('Corrupt payout history accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('awards', $exception->errors());
+            $this->assertSame($wallets, User::query()->pluck('wallet', 'id')->all());
+            $this->assertDatabaseCount('wallet_transactions', $count);
+        }
     }
 
     public function test_initial_team_draw_and_private_operation_forms(): void
@@ -786,6 +802,16 @@ class TeamCompetitionRegistrationTest extends TestCase
         $result = $settlement->returnToOrigin($admin, $competition, 'Approved resolution');
         $this->assertSame(['amount' => 40000, 'participants' => 2], $result);
         $this->assertSame($result, $settlement->returnToOrigin($admin, $competition, 'Approved resolution'));
+        DB::table('team_competition_settlements')->where('competition_id', $competition->id)->update(['amount' => 39999]);
+        try {
+            $settlement->returnToOrigin($admin, $competition, 'Approved resolution');
+            $this->fail('Corrupt return aggregate accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('settlement', $exception->errors());
+            $this->assertSame(100000, (int) $owner->fresh()->wallet);
+            $this->assertSame(100000, (int) $otherOwner->fresh()->wallet);
+        }
+        DB::table('team_competition_settlements')->where('competition_id', $competition->id)->update(['amount' => 40000]);
         $this->assertSame(100000, (int) $owner->fresh()->wallet);
         $this->assertSame(100000, (int) $otherOwner->fresh()->wallet);
         $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());
