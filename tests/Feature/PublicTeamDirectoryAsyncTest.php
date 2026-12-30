@@ -559,6 +559,51 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->assertSame($member->username, $restricted->name);
     }
 
+    public function test_member_social_actions_use_existing_user_follow_and_chat_contracts(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $viewer = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $member->forceFill(['profile_visibility' => User::PRIVATE_PROFILE])->saveQuietly();
+        $url = route('teams.public.show', $team->username);
+        $headers = ['X-Async-Fragment' => '1'];
+        $this->get($url.'?section=members', $headers)->assertOk()
+            ->assertSee('data-player-follow-login', false)
+            ->assertDontSee('data-player-follow-id="'.$member->id.'"', false)
+            ->assertDontSee('chat_id=User_'.$member->id, false);
+
+        $this->mock(\App\Services\AntiSpamService::class)->shouldReceive('check')->andReturn(['ok' => true]);
+        \Illuminate\Support\Facades\Notification::fake();
+        $member->likes()->where('user_id', $viewer->id)->whereIn('action', ['follow', 'follow_request'])->delete();
+        $this->actingAs($viewer)->get($url.'?section=members', $headers)->assertOk()
+            ->assertSee('data-player-follow-id="'.$member->id.'" data-player-follow-state="idle"', false)
+            ->assertSee('chat_id=User_'.$member->id, false);
+        $payload = ['type' => 'User', 'id' => $member->id];
+        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'requested']);
+        $this->get($url.'?section=members', $headers)->assertOk()
+            ->assertSee('data-player-follow-id="'.$member->id.'" data-player-follow-state="requested"', false);
+        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'unrequested']);
+
+        $member->forceFill(['profile_visibility'=>0])->saveQuietly();
+        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'followed']);
+        $this->get($url.'?section=members', $headers)->assertOk()
+            ->assertSee('data-player-follow-id="'.$member->id.'" data-player-follow-state="following"', false);
+        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'unfollow']);
+
+        \Illuminate\Support\Facades\DB::table('blocks')->insertOrIgnore(['blocker_id'=>$member->id,'blocked_id'=>$viewer->id]);
+        $this->get($url.'?section=members', $headers)->assertOk()
+            ->assertDontSee('data-player-follow-id="'.$member->id.'"', false)
+            ->assertDontSee('chat_id=User_'.$member->id, false);
+        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>false]);
+
+        $this->actingAs($member)->get($url.'?section=members', $headers)->assertOk()
+            ->assertDontSee('data-player-follow-id="'.$member->id.'"', false)
+            ->assertDontSee('chat_id=User_'.$member->id, false);
+    }
+
     public function test_each_tab_has_a_native_url_and_an_independent_public_fragment(): void
     {
         config(['teams.public_enabled' => true]);
