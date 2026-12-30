@@ -150,6 +150,14 @@ class TeamCompetitionSettingsTest extends TestCase
             'team_reserve_count' => 0, 'Acceptrules' => '1',
         ]);
         $this->actingAs($organizer);
+        // Keep real validation active: the baseline test plan permits only 20 in prizes.
+        $this->postJson(route('dashboard.competitions.prepay'), $data)
+            ->assertUnprocessable()->assertJsonValidationErrors('awards');
+        $awardLimit = $organizer->isVIP() ? 'VIPMaxAwards' : 'regularMaxAwards';
+        \App\Models\Options::where('key', $awardLimit)->firstOrFail()->update(['value' => '2000']);
+        $this->assertSame(2000.0, app(\App\Services\Vip\VIPService::class)->getMaxTotalAwards());
+        $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['awards' => [3000]]))
+            ->assertUnprocessable()->assertJsonValidationErrors('awards');
         $quote = $this->postJson(route('dashboard.competitions.prepay'), $data)->assertOk()
             ->assertJsonPath('cost.awards', 1000)->assertJsonPath('cost.cancellation', 0)->json('cost.total');
         $this->post(route('dashboard.competitions.store'), $data)->assertSessionHasNoErrors();
