@@ -30,6 +30,7 @@ class TeamSettingsTest extends TestCase
             'renewal_grace_days' => 7,
             'annual_fee_min' => 100000,
             'annual_fee_max' => 2000000,
+            'competition_refund_percentage' => 100,
         ], $settings->forGame($game));
 
         $settings->setGameOverrides($actor, $game, ['max_members' => '48']);
@@ -75,6 +76,9 @@ class TeamSettingsTest extends TestCase
             ['max_members' => null],
             ['annual_fee_min' => 3000000],
             ['unexpected_key' => 10],
+            ['competition_refund_percentage' => -1],
+            ['competition_refund_percentage' => 101],
+            ['competition_refund_percentage' => 1.5],
         ] as $invalid) {
             try {
                 $settings->updateDefaults($actor, $invalid);
@@ -117,6 +121,29 @@ class TeamSettingsTest extends TestCase
 
         $this->assertDatabaseCount('team_setting_revisions', 0);
         $this->assertFalse(Options::where('key', 'like', 'teams.settings.%')->exists());
+    }
+
+    public function test_refund_policy_is_global_admin_only_and_audited(): void
+    {
+        $settings = app(TeamSettings::class);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $game = Game::findOrFail(Seeded::GAME_ID);
+        $url = route('admin.teams.settings.save');
+        $this->assertSame(100, $settings->defaults()['competition_refund_percentage']);
+        $this->actingAs($admin)->get(route('admin.teams.settings'))->assertOk()
+            ->assertSee('settings[competition_refund_percentage]', false);
+        foreach ([0, 37, 100] as $rate) {
+            $this->post($url, ['revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>$rate]])
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $this->assertSame($rate, $settings->forGame($game)['competition_refund_percentage']);
+        }
+        $this->assertDatabaseCount('team_setting_revisions', 3);
+        $this->postJson($url, ['game_id'=>$game->id, 'revision'=>$settings->revision($game),
+            'settings'=>['competition_refund_percentage'=>50]])->assertUnprocessable();
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->postJson($url, [
+            'revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>10],
+        ])->assertForbidden();
+        $this->assertSame(100, $settings->defaults()['competition_refund_percentage']);
     }
 
     public function test_settings_and_history_roll_back_together(): void

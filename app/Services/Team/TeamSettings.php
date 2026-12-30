@@ -26,6 +26,7 @@ class TeamSettings
         'renewal_grace_days' => 7,
         'annual_fee_min' => 100000,
         'annual_fee_max' => 2000000,
+        'competition_refund_percentage' => 100,
     ];
 
     private const GAME_FIELDS = ['max_teams_created', 'max_members'];
@@ -203,7 +204,9 @@ class TeamSettings
 
         $rules = [];
         foreach ($allowed as $key) {
-            $rules[$key] = ['sometimes', 'required', 'integer', 'min:1'];
+            $rules[$key] = $key === 'competition_refund_percentage'
+                ? ['sometimes', 'required', 'integer', 'between:0,100']
+                : ['sometimes', 'required', 'integer', 'min:1'];
         }
         foreach ($values as $key => $value) {
             if (!is_int($value) && !is_string($value)) {

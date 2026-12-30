@@ -292,7 +292,6 @@ protected Options $options;
             'is_team'               => (int) $competition->is_team,
             'team_starter_count'    => $competition->team_starter_count,
             'team_reserve_count'    => $competition->team_reserve_count,
-            'team_refund_percentage' => $competition->team_refund_percentage,
             'platforms'             => $competition->consoles()->pluck('consoles.id')->all(),
             'capacity'              => $competition->capacity,
             'entry_price'           => $competition->entry_price,
@@ -378,11 +377,15 @@ protected Options $options;
 
         $response = ['ok' => true, 'need_payment' => $shortfall > 0, 'cost' => $cost, 'balance' => $balance, 'shortfall' => $shortfall];
 
+        if ($request->boolean('is_team')) {
+            $response['team_refund_policy_quote'] = \App\Services\Competition\TeamCompetitionSettings::refundPercentage();
+        }
         if ($shortfall > 0) {
             $token = Str::random(40);
             Cache::put(self::PREPAY_CACHE_PREFIX . $token, [
                 'user_id' => $this->user->id,
-                'data'    => array_merge($request->validated(), ['is_fake' => $request->is_fake]),
+                'data'    => array_merge($request->validated(), ['is_fake' => $request->is_fake],
+                    $request->boolean('is_team') ? ['team_refund_policy_quote' => $response['team_refund_policy_quote']] : []),
             ], now()->addHours(2));
             $response['token'] = self::PREPAY_ORDER_PREFIX . $token;
         }

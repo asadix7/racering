@@ -98,7 +98,7 @@
                 if (invalid) valid = false;
             });
             if (!valid) {
-                toast('error', 'تعداد بازیکنان و درصد بازپرداخت را با عدد صحیح در محدوده مجاز وارد کنید.');
+                toast('error', 'تعداد بازیکنان را با عدد صحیح در محدوده مجاز وارد کنید.');
                 return false;
             }
             const deadline = Number($form.find('[name=registration_deadline]').val());
@@ -465,7 +465,7 @@
                 if (isTeamDraft()) {
                     html += row('تعداد بازیکنان اصلی', fa(val('team_starter_count')));
                     html += row('تعداد بازیکنان ذخیره', fa(val('team_reserve_count')));
-                    html += row('بازپرداخت انصراف تیم', fa(val('team_refund_percentage')) + '٪');
+                    html += row('بازپرداخت انصراف تیم', fa(val('team_refund_policy_quote')) + '٪');
                     html += row('ظرفیت مسابقه (تیم)', fa(val('capacity')));
                     html += row('مهلت ثبت‌نام', $('#ct-deadline').val());
                     html += row('وضعیت', 'انتشار تیمی رایگان؛ بدون جایزه نقدی');
@@ -626,7 +626,7 @@
 
         const errorFields = $form.data('error-fields') || [];
         const locationFields = ['address', 'province', 'city', 'latitude', 'longitude', 'is_presence', 'have_restrictions', 'restric_province', 'restric_city', 'min_age', 'max_age', 'ranking_from', 'ranking_to', 'gender'];
-        const settingsFields = ['game_id', 'entry_price', 'start_at', 'registration_deadline', 'platforms', 'is_team', 'team_starter_count', 'team_reserve_count', 'team_refund_percentage'];
+        const settingsFields = ['game_id', 'entry_price', 'start_at', 'registration_deadline', 'platforms', 'is_team', 'team_starter_count', 'team_reserve_count', 'team_refund_policy_quote'];
         const infoFields = ['title', 'slug', 'description', 'rules', 'capacity', 'count_of_group', 'count_of_each_group_members', 'count_of_each_group_goNext', 'elimination_mode'];
         function stepForFields(fields) {
             const hasError = (list) => fields.some((field) => list.includes(field.split('.')[0]));

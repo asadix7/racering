@@ -31,7 +31,7 @@ class TeamCompetitionSettingsTest extends TestCase
         TeamCompetitionSettings::validate($this->payload());
         $this->assertSame([
             'is_team' => 1, 'team_starter_count' => 5,
-            'team_reserve_count' => 2, 'team_refund_percentage' => 50,
+            'team_reserve_count' => 2, 'team_refund_percentage' => 100,
         ], TeamCompetitionSettings::attributes($this->payload()));
     }
 
@@ -45,7 +45,7 @@ class TeamCompetitionSettingsTest extends TestCase
     public function test_invalid_publication_and_counts_are_rejected(): void
     {
         Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
-        foreach (['publish' => 2, 'team_starter_count' => 0, 'team_reserve_count' => -1, 'team_refund_percentage' => 101, 'registration_deadline' => 0] as $field => $value) {
+        foreach (['publish' => 2, 'team_starter_count' => 0, 'team_reserve_count' => -1, 'registration_deadline' => 0] as $field => $value) {
             try {
                 TeamCompetitionSettings::validate(array_replace($this->payload(), [$field => $value]));
                 $this->fail('Invalid field accepted: '.$field);
@@ -100,6 +100,7 @@ class TeamCompetitionSettingsTest extends TestCase
         $competition = Competition::where('slug', $slug)->sole();
         $response->assertRedirect(route('dashboard.competitions.edit', $competition->id));
         $this->assertTrue($competition->isPendingApproval());
+        $this->assertSame(100, (int) $competition->team_refund_percentage);
         $this->assertFalse($competition->isVisible());
         $this->assertEquals($before - $quote, $organizer->fresh()->wallet);
         $this->assertDatabaseMissing('frozen_assets', ['competition_id' => $competition->id]);
@@ -161,12 +162,18 @@ class TeamCompetitionSettingsTest extends TestCase
         $this->assertSame(2000.0, app(\App\Services\Vip\VIPService::class)->getMaxTotalAwards());
         $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['awards' => [3000]]))
             ->assertUnprocessable()->assertJsonValidationErrors('awards');
+        app(\App\Services\Team\TeamSettings::class)->updateDefaults(\App\Models\User::findOrFail(Seeded::GOD_ID), ['competition_refund_percentage'=>37]);
+        $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['team_refund_policy_quote'=>100]))
+            ->assertUnprocessable()->assertJsonValidationErrors('team_refund_policy_quote');
         $quote = $this->postJson(route('dashboard.competitions.prepay'), $data)->assertOk()
-            ->assertJsonPath('cost.awards', 1000)->assertJsonPath('cost.cancellation', 0)->json('cost.total');
+            ->assertJsonPath('team_refund_policy_quote', 37)->assertJsonPath('cost.awards', 1000)->assertJsonPath('cost.cancellation', 0)->json('cost.total');
         $this->post(route('dashboard.competitions.store'), $data)->assertSessionHasNoErrors();
         $competition = Competition::where('slug', $slug)->sole();
         $this->assertTrue($competition->isPendingApproval());
         $this->assertFalse($competition->purchasable());
+        $this->assertSame(37, (int) $competition->team_refund_percentage);
+        app(\App\Services\Team\TeamSettings::class)->updateDefaults(\App\Models\User::findOrFail(Seeded::GOD_ID), ['competition_refund_percentage'=>0]);
+        $this->assertSame(37, (int) $competition->fresh()->team_refund_percentage);
         $this->assertSame((string) (300001 - $quote), (string) $organizer->fresh()->wallet);
         $this->assertDatabaseHas('team_competition_award_funds', [
             'competition_id' => $competition->id, 'amount' => 1000, 'status' => 'held',
@@ -196,7 +203,7 @@ class TeamCompetitionSettingsTest extends TestCase
         $fresh = $competition->fresh();
         $this->assertSame(5, (int) $fresh->team_starter_count);
         $this->assertSame(2, (int) $fresh->team_reserve_count);
-        $this->assertSame(50, (int) $fresh->team_refund_percentage);
+        $this->assertSame(100, (int) $fresh->team_refund_percentage);
         $this->assertTrue((bool) $fresh->is_team);
         $this->assertFalse($fresh->purchasable());
     }
@@ -217,7 +224,8 @@ class TeamCompetitionSettingsTest extends TestCase
         $this->assertSame(1, (int) session()->getOldInput('is_team'));
         $this->assertSame(5, (int) session()->getOldInput('team_starter_count'));
         $this->assertSame(2, (int) session()->getOldInput('team_reserve_count'));
-        $this->assertSame(50, (int) session()->getOldInput('team_refund_percentage'));
+        $this->assertNull(session()->getOldInput('team_refund_percentage'));
+        $response->assertDontSee('name="team_refund_percentage"', false)->assertSee('سیاست مدیریت');
         $response->assertSeeInOrder(['id="ct-game"', 'id="ct-team-availability"', 'data-ct-team-settings', 'name="is_team"', 'name="team_starter_count"', 'name="team_reserve_count"'], false)
             ->assertSee('شیوه شرکت در مسابقه')
             ->assertSee('تعداد بازیکنان ذخیره تیم')
@@ -232,6 +240,21 @@ class TeamCompetitionSettingsTest extends TestCase
             ->assertOk()->assertSee('data-ct-team-field', false)
             ->assertSee('name="is_team"', false);
         $this->assertSame(0, (int) session()->getOldInput('is_team'));
+    }
+
+    public function test_server_policy_ignores_organizer_input_and_rejects_stale_publication_quote(): void
+    {
+        Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled'=>true,'publish'=>1])->saveQuietly();
+        $settings = app(\App\Services\Team\TeamSettings::class);
+        $admin = \App\Models\User::findOrFail(Seeded::GOD_ID);
+        $data = array_replace($this->payload(), ['publish'=>1, 'entry_price'=>1000]);
+        foreach ([0, 37, 100] as $rate) {
+            $settings->updateDefaults($admin, ['competition_refund_percentage'=>$rate]);
+            TeamCompetitionSettings::validate(array_replace($data, ['team_refund_percentage'=>999]));
+            $this->assertSame($rate, TeamCompetitionSettings::attributes($data)['team_refund_percentage']);
+        }
+        $this->expectException(ValidationException::class);
+        TeamCompetitionSettings::validate(array_replace($data, ['team_refund_policy_quote'=>37]));
     }
 
     public function test_team_draft_rejects_missing_deadline_and_fractional_roster(): void
