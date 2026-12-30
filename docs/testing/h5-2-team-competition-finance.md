@@ -8,8 +8,8 @@ Refs #261. Baseline: merged free publication #266. Do not merge any H.5.2 PR unt
 - TeamCompetitionCancellation returns remaining entry amounts to the original source and returns organizer award escrow. Existing individual flow remains outside this package.
 
 ## A changes
-- Preserve the exact decimal cash balance when debiting a whole-unit team entry, using a conditional database decrement under the existing lock and transaction.
-- Reject legacy frozen assets even when the team prize schedule is empty; reject non-team use of the dedicated funding assertion. No migration, backfill, route, flag or UI change. New enrollment regressions cover decimal debit/withdrawal/cancellation replay and free/paid rejection of legacy escrow without side effects.
+- Preserve the exact integer cash balance when debiting a whole-unit team entry, using a conditional database decrement under the existing lock and transaction.
+- Reject legacy frozen assets even when the team prize schedule is empty; reject non-team use of the dedicated funding assertion. No migration, backfill, route, flag or UI change. New enrollment regressions cover exact integer debit/withdrawal/cancellation replay and free/paid rejection of legacy escrow without side effects.
 - Paid publication stays disabled in TeamCompetitionSettings. No real money is moved by this PR alone beyond existing authorized domain operations.
 
 ## B — publication and enrollment (stack on A)

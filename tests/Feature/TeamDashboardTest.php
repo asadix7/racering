@@ -468,6 +468,25 @@ class TeamDashboardTest extends TestCase
         $this->assertNotContains('teams.public.index', $routes);
     }
 
+    public function test_team_panel_reuses_accessible_theme_switch_with_native_fallback(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        foreach (['light', 'dark'] as $theme) {
+            $url = route('dashboard.teams.index', ['theme'=>$theme]);
+            $response = $this->get($url)->assertOk()
+                ->assertSee('class="ui-theme-switch"', false)
+                ->assertSee('data-async-theme-choice="light"', false)
+                ->assertSee('data-async-theme-choice="dark"', false)
+                ->assertSee('data-atorit-icon="sun"', false)
+                ->assertSee('data-atorit-icon="moon"', false)
+                ->assertDontSee('data-async-theme-toggle', false);
+            $this->assertMatchesRegularExpression('/data-async-theme-choice="'.$theme.'"[^>]*aria-current="true"/', $response->getContent());
+            $this->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
+                ->assertDontSee('data-async-theme-choice=', false);
+        }
+    }
+
     public function test_team_editor_sections_preserve_create_and_edit_contracts(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
@@ -506,6 +525,18 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('name="first_member_username"', false)
             ->assertSee('name="avatar"', false)->assertSee('name="cover"', false)
             ->assertDontSee('پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.');
+    }
+
+    public function test_team_editor_checks_render_text_without_inline_spinner(): void
+    {
+        foreach (['username', 'membership'] as $kind) {
+            $html = \Illuminate\Support\Facades\Blade::render('<x-modern.forms.editor-check :kind="$kind" />', ['kind' => $kind]);
+
+            $this->assertStringContainsString('role="status" aria-live="polite"', $html);
+            $this->assertStringContainsString('x-text="checks[\''.$kind.'\'].message"', $html);
+            $this->assertStringNotContainsString('ui-loading-indicator', $html);
+            $this->assertStringNotContainsString('ui-loading-ring', $html);
+        }
     }
 
     public function test_cover_is_optional_validated_and_public_only_through_visible_profile(): void
