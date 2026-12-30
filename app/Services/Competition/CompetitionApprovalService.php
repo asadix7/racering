@@ -216,7 +216,24 @@ class CompetitionApprovalService
                 app(TeamCompetitionAwardFunding::class)->refundRejection($admin, $locked);
                 $creator = User::query()->lockForUpdate()->findOrFail($locked->user_id);
                 $commission = $locked->siteEarn()->where('type', SiteEarnTypesEnum::COMPETITION->value)->lockForUpdate()->get();
-                $this->credit($creator, $locked, $commission->sum('amount'), 'بازگشت کمیسیون سایت به دلیل رد مسابقه توسط مدیریت');
+                $amount = $commission->sum('amount');
+                if ($amount < 0 || $amount > 9_999_999_999_999 || floor((float) $amount) != $amount) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['wallet' => 'کارمزد ثبت‌شده معتبر نیست.']);
+                }
+                $amount = (int) $amount;
+                if ($amount > 0) {
+                    if (User::query()->whereKey($creator->id)->where('wallet', '<=', 9_999_999_999_999 - $amount)
+                        ->increment('wallet', $amount) !== 1) {
+                        throw \Illuminate\Validation\ValidationException::withMessages(['wallet' => 'موجودی مقصد خارج از محدوده معتبر است.']);
+                    }
+                    $creator->refresh();
+                    WalletTransaction::create([
+                        'user_id' => $creator->id, 'amount' => $amount, 'type' => WalletTransaction::CREDIT,
+                        'description' => 'بازگشت کمیسیون سایت به دلیل رد مسابقه توسط مدیریت',
+                        'transactionable_id' => $locked->id, 'transactionable_type' => morphName($locked),
+                        'data' => json_encode(['walletBalance' => $creator->wallet], JSON_THROW_ON_ERROR),
+                    ]);
+                }
                 $commission->each->delete();
                 return;
             }
