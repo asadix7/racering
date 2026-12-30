@@ -44,9 +44,7 @@ final class TeamCompetitionSettlement
                 if ($existing->policy !== 'return_to_origin' || $existing->reason !== $reason || !$existing->completed_at) {
                     $this->fail('تسویه قبلی ناسازگار است.');
                 }
-                foreach ($participants as $participant) {
-                    app(TeamCompetitionPayment::class)->assertSettled($competition, $participant);
-                }
+                $this->assertReturn($competition, $existing);
                 return ['amount' => (int) $existing->amount, 'participants' => $participants->count()];
             }
             DB::table('team_competition_settlements')->insert([
@@ -149,6 +147,31 @@ final class TeamCompetitionSettlement
             app(TeamCompetitionObligations::class)->releaseFinanciallyCleared($competition);
             return ['amount' => $total, 'organizer' => $net, 'platform' => $platform];
         }, 3);
+    }
+
+    /** Reconcile every returned entry with the recorded aggregate and policy. */
+    public function assertReturn(Competition $competition, object $settlement): void
+    {
+        if (DB::transactionLevel() === 0 || $settlement->policy !== 'return_to_origin'
+            || !$settlement->completed_at || (int) $settlement->competition_id !== (int) $competition->id) {
+            $this->fail('سابقه تسویه استرداد معتبر نیست.');
+        }
+        $total = 0;
+        $participants = $competition->participants()->orderBy('id')->lockForUpdate()->get();
+        if ($participants->isEmpty()) {
+            $this->fail('شرکت‌کنندگان معتبر نیستند.');
+        }
+        foreach ($participants as $participant) {
+            app(TeamCompetitionPayment::class)->assertSettled($competition, $participant);
+            $payment = DB::table('team_competition_payments')->where('participant_id', $participant->id)->lockForUpdate()->first();
+            if ($payment->status !== 'settled' || (int) $payment->settlement_amount > PHP_INT_MAX - $total) {
+                $this->fail('سابقه استرداد ورودی معتبر نیست.');
+            }
+            $total += (int) $payment->settlement_amount;
+        }
+        if ($total !== (int) $settlement->amount) {
+            $this->fail('مبلغ تسویه استرداد معتبر نیست.');
+        }
     }
 
     public function assertRevenue(Competition $competition, object $settlement): void
