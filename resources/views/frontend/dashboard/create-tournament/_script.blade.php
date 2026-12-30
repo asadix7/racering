@@ -112,13 +112,13 @@
             return true;
         }
 
-        function validateFreeTeamPublication() {
+        function validateTeamPublication() {
             if (!validateTeamSettings()) return false;
             const nonZero = (selector) => $form.find(selector).toArray().some(el => el.value.trim() !== '' && Number(el.value) !== 0);
             const enabled = (name) => $form.find('input[name="' + name + '"]:checked').val() === '1';
-            if (nonZero('[name=entry_price], .awards-input, .chances-input') ||
+            if (nonZero('.chances-input') ||
                 ['hasRetryChances', 'have_restrictions', 'is_private', 'want_send_sms'].some(enabled)) {
-                toast('error', 'انتشار تیمی فعلاً فقط رایگان، عمومی و بدون جایزه نقدی، تلاش مجدد یا محدودیت انفرادی مجاز است. تنظیمات را اصلاح کنید یا پیش‌نویس ذخیره کنید.');
+                toast('error', 'انتشار تیمی فقط عمومی و بدون تلاش مجدد، پیامک یا محدودیت انفرادی مجاز است. تنظیمات را اصلاح کنید یا پیش‌نویس ذخیره کنید.');
                 return false;
             }
             return true;
@@ -162,7 +162,7 @@
 
         $form.on('click', '[data-ct-next]', function () {
             if (current === last) {
-                if (isTeamDraft() && !validateFreeTeamPublication()) return;
+                if (isTeamDraft() && !validateTeamPublication()) return;
                 if (!$form.find('input[name=Acceptrules]').is(':checked')) {
                     toast('error', 'لطفاً قوانین را مطالعه کرده و بپذیرید.');
                     return;
@@ -500,7 +500,7 @@
                     showStep(first + 1);
                     return;
                 }
-                if (publish && !validateFreeTeamPublication()) return;
+                if (publish && !validateTeamPublication()) return;
             }
             $('#set_draft_type').val(publish ? '1' : '0');
             $form.find('[name=_description_text]').val($('#ct-description').val());
