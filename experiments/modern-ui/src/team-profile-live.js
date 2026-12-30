@@ -25,31 +25,46 @@ export function mountProfileLive({ client, teamId, userId, refresh, busy, status
             if (pending && !stopped && timer === null) timer = setTimeout(flush, delay);
         }
     }
-    const disconnected = () => status('اتصال بلادرنگ قطع است؛ به‌روزرسانی دستی در دسترس است.');
-    const stateChanged = state => { if (state.current !== 'connected') disconnected(); };
+    const messages = {
+        disconnected: 'اتصال بلادرنگ قطع است؛ به‌روزرسانی دستی در دسترس است.',
+        connecting: 'در حال برقراری اتصال بلادرنگ…',
+        connected: 'متصل؛ اطلاعات به‌صورت خودکار تازه می‌شود.',
+        error: 'خطا در اتصال بلادرنگ؛ به‌روزرسانی دستی در دسترس است.',
+    };
+    const report = state => { if (!stopped) status(messages[state], state); };
+    const ready = new Set(), failed = new Set();
+    const expected = /^[1-9][0-9]*$/.test(userId ?? '') ? 2 : 1;
+    const subscriptionStatus = () => report(failed.size ? 'error' : ready.size === expected ? 'connected' : 'connecting');
+    const stateChanged = ({ current }) => {
+        if (current !== 'connected') { ready.clear(); failed.clear(); }
+        if (current === 'connected' || current === 'connecting' || current === 'initialized') subscriptionStatus();
+        else report(current === 'failed' || current === 'unavailable' ? 'error' : 'disconnected');
+    };
     function subscribe(name, event, scope) {
         const channel = client.subscribe(name);
         const onEvent = data => { if (data?.refresh === true) schedule(scope); };
         const onSubscribed = () => {
-            status('متصل؛ اطلاعات به‌صورت خودکار تازه می‌شود.');
+            ready.add(name); failed.delete(name); subscriptionStatus();
             schedule(scope);
         };
-        subscriptions.push({ name, channel, onEvent, onSubscribed, event });
+        const onError = () => { ready.delete(name); failed.add(name); subscriptionStatus(); };
+        subscriptions.push({ name, channel, onEvent, onSubscribed, onError, event });
         channel.bind(event, onEvent);
         channel.bind('pusher:subscription_succeeded', onSubscribed);
-        channel.bind('pusher:subscription_error', disconnected);
+        channel.bind('pusher:subscription_error', onError);
         if (channel.subscribed) onSubscribed();
     }
-    disconnected();
+    report('disconnected');
     if (client && /^[0-9A-HJKMNP-TV-Z]{26}$/i.test(teamId ?? '')) {
         try {
+            stateChanged({ current: client.connection.state ?? 'connecting' });
             client.connection.bind('state_change', stateChanged);
             subscribe('teams.public.' + teamId, 'teams.public.updated', 'snapshot');
             if (/^[1-9][0-9]*$/.test(userId ?? '')) {
                 subscribe('private-App.Models.User.' + userId, 'teams.updated', 'header');
             }
         } catch {
-            disconnected();
+            report('error');
         }
     }
     return {
@@ -60,10 +75,10 @@ export function mountProfileLive({ client, teamId, userId, refresh, busy, status
             clearTimeout(timer);
             pending = null;
             client?.connection?.unbind('state_change', stateChanged);
-            for (const { name, channel, onEvent, onSubscribed, event } of subscriptions) {
+            for (const { name, channel, onEvent, onSubscribed, onError, event } of subscriptions) {
                 channel.unbind(event, onEvent);
                 channel.unbind('pusher:subscription_succeeded', onSubscribed);
-                channel.unbind('pusher:subscription_error', disconnected);
+                channel.unbind('pusher:subscription_error', onError);
                 // The header owns a subscription to the same private inbox.
                 if (!sharedConnection || !name.startsWith('private-')) client.unsubscribe(name);
             }
