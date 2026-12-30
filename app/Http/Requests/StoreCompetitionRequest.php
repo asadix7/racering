@@ -251,7 +251,7 @@ class StoreCompetitionRequest extends FormRequest
         $capacity = (int) $this->input('capacity', 0);
 
         $commission   = (int) $this->getSiteCommissionForCreateCompetition($capacity);
-        $cancellation = (int) $this->getCancellationPrice($capacity, (int) $this->input('entry_price', 0));
+        $cancellation = $this->boolean('is_team') ? 0 : (int) $this->getCancellationPrice($capacity, (int) $this->input('entry_price', 0));
 
         return [
             'awards'       => $awards,
