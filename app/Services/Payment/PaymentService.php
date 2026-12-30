@@ -127,6 +127,22 @@ class PaymentService
             $byReference = $journal->groupBy('reference');
             $entries = $journal->map(fn ($row) => new GiftLedgerHistoryEntry($row))->values();
 
+            // Outgoing gifts debit cash, not the recipient's gift journal.
+            // Read only the authenticated sender's explicitly recorded gift debits.
+            $sent = $user->wallTransactions()
+                ->where('type', \App\Models\WalletTransaction::DEBIT)
+                ->where('description', 'کسر مبلغ   برای شارژ هدیه')
+                ->where('amount', '>', 0)->orderByDesc('id')->get();
+            foreach ($sent as $transfer) {
+                $entries->push(new GiftLedgerHistoryEntry((object) [
+                    'id' => $transfer->id, 'user_id' => $user->id,
+                    'kind' => 'transfer_sent', 'delta' => -(int) $transfer->amount,
+                    'reference' => $transfer->transactionable_type === morphName($user)
+                        ? 'receiver:'.$transfer->transactionable_id : '',
+                    'created_at' => $transfer->created_at,
+                ]));
+            }
+
             // Include legacy failed orders only when a recorded return proves the original debit.
             // Raw status avoids Order's status accessor, which can expire and refund an order.
             $orderIds = $journal->filter(fn ($row) => $row->kind === 'failed_refund'
@@ -191,9 +207,29 @@ class PaymentService
             $page = max(1, (int) $request->get('page', 1));
             $perPage = self::PAYMENTS_PER_PAGE;
 
+            $pageEntries = $entries->slice(($page - 1) * $perPage, $perPage);
+            $ids = $pageEntries->filter(fn ($entry) => $entry instanceof GiftLedgerHistoryEntry)
+                ->map(fn ($entry) => $entry->counterpartId())->filter()->unique()->values();
+            $counterparts = User::query()->whereIn('id', $ids)
+                ->get(['id', 'displayName', 'username', 'profile_visibility'])->keyBy('id');
+
             return [
-                'payments' => $entries->slice(($page - 1) * $perPage, $perPage)
-                    ->map(fn ($entry) => $this->buildTransactionData($entry))
+                'payments' => $pageEntries
+                    ->map(function ($entry) use ($counterparts) {
+                        $dto = $this->buildTransactionData($entry);
+                        if (!$dto || !$entry instanceof GiftLedgerHistoryEntry || !$entry->counterpartRole()) {
+                            return $dto;
+                        }
+                        $person = $counterparts->get($entry->counterpartId());
+                        $dto->giftCounterpart = [
+                            'role' => $entry->counterpartRole(),
+                            'name' => $person ? ($person->displayName ?: $person->username ?: 'نامشخص') : 'نامشخص',
+                            'url' => $person && filled($person->username)
+                                && (int) $person->profile_visibility !== User::PRIVATE_PROFILE
+                                ? route('users.profile', $person->username) : null,
+                        ];
+                        return $dto;
+                    })
                     ->filter()->values()->toArray(),
                 'countAll' => $entries->count(),
                 'currentPage' => $page,
