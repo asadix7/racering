@@ -4,7 +4,7 @@ import { createDynamicTabs } from './dynamic-tabs.js';
 
 // Progressive enhancement only. Links and POST forms remain fully functional without JS.
 export function createTeamProfile(options = {}) {
-    let live, pageHide, pageShow, followChanged, navigation = 0;
+    let live, pageHide, pageShow, followChanged, playerSettled, navigation = 0;
     const interaction = createAsyncInteraction({
         ...options,
         onError(error, context) {
@@ -41,11 +41,13 @@ export function createTeamProfile(options = {}) {
                 teamId: publicTeamId,
                 userId,
                 refresh: scope => { this.invalidateTabs(); return this.fetchLive(scope); },
-                busy: () => this.loading || this.tabLoading || this.joining || Boolean(this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')),
+                busy: () => this.loading || this.tabLoading || this.joining || Boolean(this.$root?.querySelector?.('dialog[open], [data-follow-pending="true"], [data-public-mutation="true"]')),
                 status: message => { this.liveStatus = message; },
             });
             followChanged = () => { navigation += 1; this.invalidateTabs(); live?.schedule('header'); };
             windowObject.document?.addEventListener('atorit:follow:changed', followChanged);
+            playerSettled = () => { navigation += 1; this.invalidateTabs(); };
+            windowObject.document?.addEventListener('atorit:player-follow:settled', playerSettled);
             pageHide = () => {
                 live?.destroy();
                 this.cancelAll();
@@ -59,6 +61,7 @@ export function createTeamProfile(options = {}) {
             tabs.destroyTabs.call(this);
             live?.destroy();
             if (followChanged) windowObject.document?.removeEventListener('atorit:follow:changed', followChanged);
+            if (playerSettled) windowObject.document?.removeEventListener('atorit:player-follow:settled', playerSettled);
             if (pageHide) windowObject.removeEventListener('pagehide', pageHide);
             if (pageShow) windowObject.removeEventListener('pageshow', pageShow);
             interaction.destroy.call(this);
@@ -76,7 +79,7 @@ export function createTeamProfile(options = {}) {
                 signal => this.http().get(url.href, { responseType: 'html', signal }),
                 { store: false });
             if (this._ended) return;
-            if (version !== navigation || this.$refs.header?.querySelector?.('dialog[open], [data-follow-pending="true"]')) {
+            if (version !== navigation || this.$root?.querySelector?.('dialog[open], [data-follow-pending="true"], [data-public-mutation="true"]')) {
                 live?.schedule(scope);
                 return;
             }
