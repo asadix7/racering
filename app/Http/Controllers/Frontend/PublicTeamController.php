@@ -141,7 +141,7 @@ class PublicTeamController extends Controller
         $memberQuery = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0);
         $members = $includePanel && ($legacySnapshot || $panel === 'members')
-            ? (clone $memberQuery)->orderBy('m.id')->paginate(30, ['u.username', 'u.displayName', 'u.profile_visibility', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString() : null;
+            ? (clone $memberQuery)->orderBy('m.id')->paginate(30, ['u.username', 'u.displayName', 'u.profile_visibility', 'u.type', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString() : null;
         if ($members !== null) {
             $viewer = $request->user();
             $members = app(PublicMemberPresentation::class)->enrich($members, $team, $viewer instanceof User ? $viewer : null);
