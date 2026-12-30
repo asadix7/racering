@@ -21,3 +21,7 @@ Refs #261. Baseline: merged free publication #266. Do not merge any H.5.2 PR unt
 - Verify cancellation/replay, partial withdrawal plus remaining refund, payout and revenue settlement, vacant ranks, suspended/deleted recipient behavior, concurrent operations, ledger reconciliation and roster release. No unapproved fee split or new financial policy.
 - Confirm creation commission and cancellation policy with owner before enabling financial publication. Existing feature switches remain unchanged until explicit operational approval.
 - Full CI plus real browser acceptance, isolated financial concurrency tests and deployment/rollback checklist; do not run destructive tests against production. A tests are authored, not locally executed.
+
+## C checkpoint
+- Reconcile return-to-origin aggregate against settled participant payments; verify award allocation and individual/team ledger references before replay and roster clearance. Regression tests deliberately corrupt payout references and return totals and assert no new wallet mutations.
+- Release gates remain: integrated CI for all three PRs, approved revenue split configuration, real gateway verification, concurrent operations and browser acceptance. Vacant prize ranks remain fail-closed pending explicit policy; no automatic redistribution. No production deployment or merge authorized.
