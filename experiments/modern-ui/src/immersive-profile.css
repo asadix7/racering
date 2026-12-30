@@ -387,3 +387,25 @@
     .modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-social { width:100%; }
     .modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-social-buttons { justify-content:flex-start; }
 }
+
+
+/* Compact, accessible connection indicator; shape communicates state independently of color. */
+.modern-shell .ui-profile-live-status {
+    position:relative; display:inline-grid; place-items:center; flex:none;
+    width:44px; height:44px; border:1px solid var(--glass-rim,var(--ui-border));
+    border-radius:.8rem; color:var(--ui-muted); background:var(--glass-dense,var(--ui-surface));
+}
+.modern-shell .ui-profile-live-status[data-state="connected"] { color:var(--ui-success); }
+.modern-shell .ui-profile-live-status[data-state="connecting"] { color:var(--ui-warning); }
+.modern-shell .ui-profile-live-status[data-state="error"] { color:var(--ui-danger); }
+.modern-shell .ui-profile-live-status:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+.modern-shell .ui-profile-live-hint {
+    display:none; position:absolute; z-index:20; inset-block-start:calc(100% + .35rem);
+    inset-inline-end:0; width:max-content; max-width:min(15rem,70vw); padding:.5rem .65rem;
+    color:var(--ui-text); background:var(--ui-surface); border:1px solid var(--ui-border);
+    border-radius:.65rem; font-size:.75rem; box-shadow:var(--ui-shadow);
+}
+.modern-shell .ui-profile-live-status:hover .ui-profile-live-hint,
+.modern-shell .ui-profile-live-status:focus .ui-profile-live-hint { display:block; }
+.modern-shell .ui-invite-status { display:inline-flex; align-items:center; gap:.3rem; }
+.modern-shell .ui-invite-status .ui-kit-icon { width:1rem; height:1rem; }
