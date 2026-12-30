@@ -42,10 +42,11 @@ final class TeamCompetitionEnrollmentController extends Controller
         if ($actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)) {
             $reason = 'حساب شما مجاز به ثبت‌نام در مسابقات نیست.';
         }
+        $availability = $teams->isEmpty() ? $enrollment->availability($actor, $competition) : null;
         $registration = $team ? $registrations->get($team->id) : null;
         $details = $team ? $enrollment->details($actor, $competition, $team, $registration) : null;
         $title = 'ثبت‌نام تیمی';
-        return response()->view('modern.teams.competitions.registration', compact('competition', 'teams', 'team', 'registrations', 'reason', 'title', 'registration', 'details'))
+        return response()->view('modern.teams.competitions.registration', compact('competition', 'teams', 'team', 'registrations', 'reason', 'title', 'registration', 'details', 'availability'))
             ->header('Cache-Control', 'private, no-store')->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
     }

@@ -24,8 +24,16 @@
         <x-modern.ui.section-heading title="انتخاب تیم" />
         @if ($teams->isEmpty())
             <x-modern.ui.card>
-                <x-modern.feedback.empty-state title="تیم مجاز برای این مسابقه ندارید" description="مالک یا کاپیتان دارای مجوز ثبت‌نام یک تیم فعال در همین بازی باشید.">
-                    <x-modern.ui.button :href="route('dashboard.teams.index',['theme'=>$theme])">تیم‌های من</x-modern.ui.button>
+                <x-modern.feedback.empty-state :title="$availability['hasTeam'] ? 'تیم مجاز برای این مسابقه ندارید' : 'در این بازی تیم ندارید'" :description="$availability['reason']">
+                    @if (!$reason && $availability['canCreate'])
+                        <x-modern.ui.button :href="route('dashboard.teams.create',['theme'=>$theme])">ایجاد تیم</x-modern.ui.button>
+                    @endif
+                    @if ($availability['hasTeam'])
+                        <x-modern.ui.button :href="route('dashboard.teams.index',['theme'=>$theme])">تیم‌های من</x-modern.ui.button>
+                    @endif
+                    @if (config('teams.public_enabled'))
+                        <x-modern.ui.button variant="secondary" :href="route('teams.public.index',['game'=>$competition->game_id,'theme'=>$theme])">مشاهده تیم‌ها</x-modern.ui.button>
+                    @endif
                 </x-modern.feedback.empty-state>
             </x-modern.ui.card>
         @else
@@ -36,6 +44,8 @@
                         <p class="ui-muted">{{ $candidate->members_count }} عضو · {{ (int) $candidate->owner_id === (int) auth()->id() ? 'مالک' : 'کاپیتان' }}</p>
                         @if ($registered)
                             <x-modern.ui.badge tone="neutral">دارای سابقه ثبت‌نام</x-modern.ui.badge>
+                        @elseif (!$reason && $candidate->members_count < (int) $competition->team_starter_count)
+                            <x-modern.feedback.notice tone="warning">تعداد اعضای تیم برای ترکیب اصلی کافی نیست.</x-modern.feedback.notice>
                         @endif
                         <x-slot:actions>
                             <x-modern.ui.button :variant="$team && $team->is($candidate) ? 'primary' : 'secondary'" :href="route('dashboard.teams.competitions.registration',['competitionId'=>$competition->id,'team'=>$candidate->public_id,'theme'=>$theme])" :aria-current="$team && $team->is($candidate) ? 'true' : null">{{ $team && $team->is($candidate) ? 'تیم انتخاب‌شده' : 'انتخاب تیم' }}</x-modern.ui.button>

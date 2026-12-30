@@ -218,7 +218,11 @@ class TeamCompetitionSettingsTest extends TestCase
         $this->assertSame(5, (int) session()->getOldInput('team_starter_count'));
         $this->assertSame(2, (int) session()->getOldInput('team_reserve_count'));
         $this->assertSame(50, (int) session()->getOldInput('team_refund_percentage'));
-        $response->assertSee('data-ct-team-availability', false)
+        $response->assertSeeInOrder(['id="ct-game"', 'id="ct-team-availability"', 'data-ct-team-settings', 'name="is_team"', 'name="team_starter_count"', 'name="team_reserve_count"'], false)
+            ->assertSee('شیوه شرکت در مسابقه')
+            ->assertSee('تعداد بازیکنان ذخیره تیم')
+            ->assertDontSee('حداکثر تعداد بازیکنان ذخیره تیم')
+            ->assertSee('data-ct-team-availability', false)
             ->assertSee('name="team_starter_count"', false)
             ->assertSee('function validateTeamSettings()', false);
 
