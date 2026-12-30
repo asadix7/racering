@@ -73,6 +73,44 @@ class TeamCompetitionSettingsTest extends TestCase
         $this->assertFalse($fresh->purchasable());
     }
 
+    public function test_team_draft_form_restores_settings_and_individual_form_disables_them(): void
+    {
+        $owner = \App\Models\User::findOrFail(Seeded::ORGANIZER_ID);
+        Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $draft = Competition::findOrFail(Seeded::COMPETITION_DRAFT);
+        $draft->forceFill(TeamCompetitionSettings::attributes($this->payload()))->saveQuietly();
+
+        $response = $this->actingAs($owner)->get(route('dashboard.competitions.edit', $draft->id));
+        $response->assertOk()->assertViewIs('frontend.dashboard.create-tournament');
+        $this->assertSame(1, (int) session()->getOldInput('is_team'));
+        $this->assertSame(5, (int) session()->getOldInput('team_starter_count'));
+        $this->assertSame(2, (int) session()->getOldInput('team_reserve_count'));
+        $this->assertSame(50, (int) session()->getOldInput('team_refund_percentage'));
+        $response->assertSee('data-ct-team-availability', false)
+            ->assertSee('name="team_starter_count"', false)
+            ->assertSee('function validateTeamSettings()', false);
+
+        session()->forget('_old_input');
+        $draft->forceFill(['is_team' => 0])->saveQuietly();
+        $this->get(route('dashboard.competitions.edit', $draft->id))
+            ->assertOk()->assertSee('data-ct-team-field', false)
+            ->assertSee('name="is_team"', false);
+        $this->assertSame(0, (int) session()->getOldInput('is_team'));
+    }
+
+    public function test_team_draft_rejects_missing_deadline_and_fractional_roster(): void
+    {
+        Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        foreach (['registration_deadline' => null, 'team_starter_count' => '2.5', 'team_reserve_count' => 65536] as $field => $value) {
+            try {
+                TeamCompetitionSettings::validate(array_replace($this->payload(), [$field => $value]));
+                $this->fail('Invalid field accepted: '.$field);
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey($field, $exception->errors());
+            }
+        }
+    }
+
     public function test_team_competition_is_not_purchasable(): void
     {
         $competition = new Competition(['is_team' => 1]);
