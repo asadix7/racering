@@ -117,11 +117,7 @@ final class TeamCompetitionObligations
             if (!$fund || $fund->status !== 'distributed') {
                 return;
             }
-            app(TeamCompetitionAwardFunding::class)->assertFunded($competition, 'distributed');
-            $distribution = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
-            if (!$distribution || (int) $distribution->amount !== (int) $fund->amount) {
-                $this->fail('سابقه توزیع جایزه معتبر نیست.');
-            }
+            app(TeamCompetitionAwardDistribution::class)->assertDistributed($competition);
         }
         if ((int) $competition->entry_price > 0) {
             if (!$settlement || !in_array($settlement->policy, ['return_to_origin', 'organizer_revenue'], true) || !$settlement->completed_at) {
@@ -129,9 +125,8 @@ final class TeamCompetitionObligations
             }
             if ($settlement->policy === 'organizer_revenue') {
                 app(TeamCompetitionSettlement::class)->assertRevenue($competition, $settlement);
-            }
-            foreach ($competition->participants()->orderBy('id')->lockForUpdate()->get() as $participant) {
-                app(TeamCompetitionPayment::class)->assertSettled($competition, $participant);
+            } else {
+                app(TeamCompetitionSettlement::class)->assertReturn($competition, $settlement);
             }
         }
         $this->releaseFinishedRosters($competition);
