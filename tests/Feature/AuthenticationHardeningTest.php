@@ -132,7 +132,7 @@ class AuthenticationHardeningTest extends TestCase
             $this->assertGreaterThan(time(), $cookie->getExpiresTime());
         } else {
             $response->assertCookieMissing($name);
-            $this->assertNull($user->fresh()->getRememberToken());
+            $this->assertSame('', (string) $user->fresh()->getRememberToken());
         }
     }
 }

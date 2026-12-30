@@ -6818,6 +6818,72 @@
                 }
             }
         },
+        "sessions": {
+            "columns": {
+                "id": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "varchar(255)"
+                },
+                "ip_address": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "varchar(45)"
+                },
+                "last_activity": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "int"
+                },
+                "payload": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": false,
+                    "type": "longtext"
+                },
+                "user_agent": {
+                    "collation": "utf8mb4_unicode_ci",
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "text"
+                },
+                "user_id": {
+                    "collation": null,
+                    "default": null,
+                    "extra": "",
+                    "nullable": true,
+                    "type": "bigint unsigned"
+                }
+            },
+            "indexes": {
+                "PRIMARY": {
+                    "columns": [
+                        "id"
+                    ],
+                    "unique": true
+                },
+                "sessions_last_activity_index": {
+                    "columns": [
+                        "last_activity"
+                    ],
+                    "unique": false
+                },
+                "sessions_user_id_index": {
+                    "columns": [
+                        "user_id"
+                    ],
+                    "unique": false
+                }
+            }
+        },
         "shortlinks": {
             "columns": {
                 "code": {
