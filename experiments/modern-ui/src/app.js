@@ -23,6 +23,7 @@ import { registerTeamPicker } from './team-picker.js';
 import { registerTeamComparison } from './team-comparison.js';
 import { registerTeamProfile } from './team-profile.js';
 import { registerFollowControl } from './follow-control.js';
+import { registerPlayerFollow } from './player-follow.js';
 import { registerShareControl } from './share-control.js';
 import { mountConfirmForms } from './confirm-forms.js';
 
@@ -37,6 +38,7 @@ registerTeamComparison(Alpine);
 registerTeamPicker(Alpine);
 registerTeamProfile(Alpine);
 registerFollowControl(Alpine);
+registerPlayerFollow(Alpine);
 registerShareControl(Alpine);
 registerDataComponents(Alpine);
 registerMotionSystem(Alpine);

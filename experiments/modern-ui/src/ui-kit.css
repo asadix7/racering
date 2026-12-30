@@ -87,3 +87,21 @@
 /* A minimum cover height must not enlarge the aspect-ratio box beyond its card. */
 .modern-shell :is(.ui-kit-cover,.ui-kit-hero-cover) { width:100%; max-width:100%; min-width:0; }
 .modern-shell :is(.ui-kit-entity-body,.ui-kit-hero-body,.ui-kit-stat-head) > * { min-width:0; max-width:100%; }
+
+/* Player row: shared identity, role, game score and optional social actions. */
+.modern-shell .ui-list .ui-player-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem; min-width:0; padding:.75rem .25rem; }
+.modern-shell .ui-player-identity { display:flex; align-items:center; gap:.65rem; flex:1 1 12rem; min-width:0; flex-wrap:wrap; }
+.modern-shell .ui-player-profile { display:flex; align-items:center; gap:.65rem; min-width:0; flex:1 1 9rem; color:var(--ui-text); text-decoration:none; border-radius:.75rem; }
+.modern-shell a.ui-player-profile:hover strong { text-decoration:underline; text-underline-offset:.2em; }
+.modern-shell a.ui-player-profile:focus-visible { outline:2px solid var(--ui-primary); outline-offset:3px; }
+.modern-shell .ui-player-avatar { flex:none; width:44px; height:44px; border-radius:50%; object-fit:cover; background:var(--ui-surface); border:1px solid var(--ui-border); }
+.modern-shell .ui-player-name { display:grid; min-width:0; overflow-wrap:anywhere; gap:.15rem; }
+.modern-shell .ui-player-name small { color:var(--ui-muted); font-size:.75rem; }
+.modern-shell .ui-player-score { display:grid; gap:.2rem; flex:none; justify-items:start; font-size:.75rem; }
+.modern-shell .ui-player-score strong { display:flex; align-items:center; gap:.35rem; font-size:.95rem; font-variant-numeric:tabular-nums; }
+.modern-shell .ui-player-score strong .ui-kit-icon { color:var(--ui-primary); }
+.modern-shell .ui-player-actions { display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
+
+.modern-shell .ui-player-social { min-width:0; max-width:100%; }
+.modern-shell .ui-player-social-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.modern-shell .ui-player-social p { margin:.25rem 0 0; font-size:.75rem; overflow-wrap:anywhere; }

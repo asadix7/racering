@@ -178,6 +178,25 @@ class LikeController extends Controller
     }
     public function toggleFollow(Request $request)
     {
+        if ($request->has('desired_user_follow')) {
+            abort_unless($request->isMethod('POST'), 405);
+            $data = $request->validate([
+                'type' => ['required', 'in:User'],
+                'id' => ['required', 'integer', 'min:1'],
+                'desired_user_follow' => ['required', 'boolean'],
+            ]);
+            $actor = $request->user();
+            abort_unless($actor instanceof \App\Models\User, 401);
+
+            // Keep the shared quota. Explicit-state retries need no toggle duplicate fingerprint.
+            $spam = app(AntiSpamService::class)->check('follows', $request);
+            if (!$spam['ok']) return $spam;
+
+            return app(\App\Services\UserFollowIntent::class)->set(
+                $actor, (int) $data['id'], (bool) $data['desired_user_follow']
+            );
+        }
+
         $validator = Validator::make($request->all(), [
             'type' => ['required', 'string', 'in:User,Competitions'],
             'id'   => ['required', 'integer'],

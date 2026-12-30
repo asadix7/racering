@@ -22,6 +22,7 @@ export function createDynamicTabs({window:win,keys,pageKeys={},ttl=30000}) {
             const url=new URL(link.href,win.location.href),base=new URL(this.profileUrl,win.location.href);
             if(!sameProfile(url,base)||!allowed.has(link.dataset.dynamicTab))return;
             event.preventDefault();
+            if(this.$root?.querySelector?.('[data-public-mutation="true"]'))return;
             // Links are server-rendered fallbacks; use current query so pagination is retained.
             const current=new URL(win.location.href);
             current.searchParams.set('tab',link.dataset.dynamicTab);
@@ -35,6 +36,7 @@ export function createDynamicTabs({window:win,keys,pageKeys={},ttl=30000}) {
             const url=new URL(link.href,win.location.href),base=new URL(this.profileUrl,win.location.href);
             if(!sameProfile(url,base))return;
             event.preventDefault();
+            if(this.$root?.querySelector?.('[data-public-mutation="true"]'))return;
             const current=new URL(win.location.href),page=pageKeys[this.activeTab];
             if(url.searchParams.has(page))current.searchParams.set(page,url.searchParams.get(page));else current.searchParams.delete(page);
             current.searchParams.set('tab',this.activeTab);current.searchParams.delete('section');current.hash='';
