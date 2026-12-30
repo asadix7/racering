@@ -3,6 +3,7 @@
 namespace App\Services\Team;
 
 use App\Models\Meta;
+use App\Models\Media;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -23,21 +24,24 @@ final class PublicMemberPresentation
             $latestIds = Meta::query()->where('metable_type', (new User())->getMorphClass())
                 ->whereIn('metable_id', $publicIds)->whereIn('key', ['avatar', $rankKey])
                 ->groupBy('metable_id', 'key')->selectRaw('MAX(id)');
-            $metadata = Meta::query()->whereIn('id', $latestIds)->with('media')->get()->groupBy('metable_id');
+            $metadata = Meta::query()->whereIn('id', $latestIds)->get()->groupBy('metable_id');
         }
 
-        return $members->through(function ($member) use ($metadata, $rankKey, $blocked) {
+        $avatarIds = $metadata->flatten(1)->where('key', 'avatar')->pluck('value')->filter()->unique();
+        $avatars = $avatarIds->isEmpty() ? collect() : Media::query()->whereIn('id', $avatarIds)->get()->keyBy('id');
+
+        return $members->through(function ($member) use ($metadata, $avatars, $rankKey, $blocked) {
             $restricted = in_array((int) $member->user_id, $blocked, true);
             $private = (int) $member->profile_visibility === User::PRIVATE_PROFILE;
             $rows = $metadata->get($member->user_id, collect());
-            $avatar = $rows->firstWhere('key', 'avatar')?->media;
+            $avatar = $avatars->get($rows->firstWhere('key', 'avatar')?->value ?? '');
             $rank = $rows->firstWhere('key', $rankKey)?->value;
             return (object) [
                 'user_id' => $member->user_id,
                 'captain_priority' => $member->captain_priority,
                 'username' => $member->username,
                 'name' => !$private && !$restricted && filled($member->displayName) ? $member->displayName : ($member->username ?: 'کاربر'),
-                'avatar' => $avatar ? $avatar->url('small') : asset('assets/img/default.jpg'),
+                'avatar' => $avatar instanceof Media && $avatar->type() === 'image' ? $avatar->url('small') : asset('assets/img/default.jpg'),
                 'score' => !$private && !$restricted && is_numeric($rank) && is_finite((float) $rank) ? (float) $rank : null,
                 'profile_url' => !$restricted && filled($member->username) ? route('dashboard.user.profile', $member->username) : null,
             ];
