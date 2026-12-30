@@ -76,6 +76,10 @@ class TeamCompetitionSettingsTest extends TestCase
     public function test_team_draft_form_restores_settings_and_individual_form_disables_them(): void
     {
         $owner = \App\Models\User::findOrFail(Seeded::ORGANIZER_ID);
+        // The baseline organizer is Pro, but only the verified member has identity metadata.
+        // Satisfy the real creation gate rather than bypassing authorization.
+        $owner->meta()->updateOrCreate(['key' => 'identified'], ['value' => '1']);
+        $owner->forceFill(['phone_verified_at' => now()])->saveQuietly();
         Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
         $draft = Competition::findOrFail(Seeded::COMPETITION_DRAFT);
         $draft->forceFill(TeamCompetitionSettings::attributes($this->payload()))->saveQuietly();
