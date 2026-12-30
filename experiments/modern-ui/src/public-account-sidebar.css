@@ -65,3 +65,13 @@
 @media (max-width:1199px) {
     .modern-shell.modern-public .ui-public-account-layout > .ui-public-main { padding-block-start:1rem; }
 }
+
+/* One accessible link per balance; stretch its hit area over the whole metric row. */
+.modern-shell.modern-public .ui-sidebar-metric-link { position:relative; border-radius:.5rem; min-height:44px; }
+.modern-shell.modern-public .ui-sidebar-metric-link dt { min-width:0; }
+.modern-shell.modern-public .ui-sidebar-metric-link dt a { display:flex; align-items:center; gap:.35rem; color:inherit; text-decoration:none; min-width:0; }
+.modern-shell.modern-public .ui-sidebar-metric-link dt a::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+.modern-shell.modern-public .ui-sidebar-metric-link:hover,
+.modern-shell.modern-public .ui-sidebar-metric-link:focus-within { background:var(--ui-accent-soft); }
+.modern-shell.modern-public .ui-sidebar-metric-link a:focus-visible { outline:none; }
+.modern-shell.modern-public .ui-sidebar-metric-link a:focus-visible::after { outline:2px solid var(--ui-text); outline-offset:2px; border-radius:.5rem; }

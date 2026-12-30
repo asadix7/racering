@@ -178,3 +178,37 @@ test('@page-contract @PUB-09 shared public footer layout', async ({browser}) => 
         }
     } finally {await context.close();}
 });
+
+
+// Personal balances use native navigation, including the existing gift-history filter.
+for (const width of [320,1440]) {
+    test(`@page-contract @PUB-09 personal wallet links ${width}`, async ({browser}) => {
+        const {context,page}=await as(browser,'member');
+        try {
+            await page.setViewportSize({width,height:900});
+            for (const theme of ['light','dark']) {
+                expect((await page.goto('/teams'))?.status()).toBe(200);
+                await page.locator('.ui-public-topbar').getByRole('button',{name:theme==='light'?'حالت روشن':'حالت تاریک',exact:true}).click();
+                await expect(page.locator('body')).toHaveAttribute('data-theme',theme);
+                if(width===320) await page.getByRole('button',{name:'پنل کاربری',exact:true}).click();
+                const summary=page.locator(width===320?'#public-account-drawer .ui-public-account-summary':'.ui-public-sidebar .ui-public-account-summary');
+                const cash=summary.locator('[data-wallet-link="cash"]');
+                const gift=summary.locator('[data-wallet-link="gift"]');
+                await expect(cash).toBeVisible();
+                await expect(gift).toBeVisible();
+                await expect(cash).toHaveAttribute('href',/\/dashboard\/wallet$/);
+                await expect(gift).toHaveAttribute('href',/\/dashboard\/payments\/walletTransactions\?gift=1$/);
+                await gift.focus();
+                await expect(gift).toBeFocused();
+                await gift.press('Enter');
+                await expect(page).toHaveURL(/\/dashboard\/payments\/walletTransactions\?gift=1$/);
+                await expect(page.locator('[data-gift="1"]')).toHaveClass(/is-active/);
+            }
+            await page.goto('/teams');
+            if(width===320) await page.getByRole('button',{name:'پنل کاربری',exact:true}).click();
+            const summary=page.locator(width===320?'#public-account-drawer .ui-public-account-summary':'.ui-public-sidebar .ui-public-account-summary');
+            await summary.locator('[data-wallet-link="cash"]').click();
+            await expect(page).toHaveURL(/\/dashboard\/wallet$/);
+        } finally {await context.close();}
+    });
+}
