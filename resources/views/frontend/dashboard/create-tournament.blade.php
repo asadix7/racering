@@ -8,6 +8,7 @@
 @section('content')
     @php
         $isFake   = isset($draft) && $draft ? (bool) $draft->is_fake : request('fake') == 'yes';
+        $teamSelected = !$isFake && (string) old('is_team', '0') === '1';
         $sInfo    = 2;
         $sSetting = 3;
         $sAwards  = $isFake ? null : 4;
@@ -204,22 +205,23 @@
                         <span class="ct-field__label">نوع مسابقه</span>
                         <select class="ct-input" name="is_team">
                             <option value="0" @selected(!old('is_team'))>انفرادی</option>
-                            <option value="1" @selected(old('is_team'))>تیمی (پیش‌نویس)</option>
+                            <option value="1" @selected(old('is_team'))>تیمی</option>
                         </select>
                     </label>
-                    <label class="ct-field">
+                    <p class="ct-field__note" data-ct-team-availability role="status"></p>
+                    <label class="ct-field" data-ct-team-field @if(!$teamSelected) hidden @endif>
                         <span class="ct-field__label">تعداد بازیکنان اصلی تیم</span>
-                        <input class="ct-input" type="number" name="team_starter_count" min="1" max="65535" value="{{ old('team_starter_count') }}">
+                        <input class="ct-input" type="number" name="team_starter_count" min="1" max="65535" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_starter_count') }}">
                     </label>
-                    <label class="ct-field">
-                        <span class="ct-field__label">تعداد بازیکنان ذخیره تیم</span>
-                        <input class="ct-input" type="number" name="team_reserve_count" min="0" max="65535" value="{{ old('team_reserve_count', 0) }}">
+                    <label class="ct-field" data-ct-team-field @if(!$teamSelected) hidden @endif>
+                        <span class="ct-field__label">حداکثر تعداد بازیکنان ذخیره تیم</span>
+                        <input class="ct-input" type="number" name="team_reserve_count" min="0" max="65535" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_reserve_count', 0) }}">
                     </label>
-                    <label class="ct-field">
+                    <label class="ct-field" data-ct-team-field @if(!$teamSelected) hidden @endif>
                         <span class="ct-field__label">درصد بازپرداخت انصراف تیم</span>
-                        <input class="ct-input" type="number" name="team_refund_percentage" min="0" max="100" value="{{ old('team_refund_percentage', 100) }}">
+                        <input class="ct-input" type="number" name="team_refund_percentage" min="0" max="100" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_refund_percentage', 100) }}">
                     </label>
-                    <p class="ct-field__note">فقط برای بازی‌های دارای قابلیت رقابت تیمی؛ ثبت‌نام و انتشار هنوز فعال نیست. مهلت ثبت‌نام را تعیین و پیش‌نویس را ذخیره کنید.</p>
+                    <p class="ct-field__note" data-ct-team-field @if(!$teamSelected) hidden @endif>تیم باید حداقل به تعداد بازیکنان اصلی، عضو واجد شرایط داشته باشد و دقیقاً همین تعداد را در ترکیب اصلی ثبت کند. ظرفیت مسابقه بر حسب تعداد تیم است. در این فرم فعلاً فقط ذخیره پیش‌نویس تیمی فعال است.</p>
                 </fieldset>
             @endunless
 
