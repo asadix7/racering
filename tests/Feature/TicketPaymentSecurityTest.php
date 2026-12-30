@@ -77,6 +77,22 @@ class TicketPaymentSecurityTest extends TestCase
         $this->assertSame(1, $this->competition->participants()->count());
     }
 
+    public function test_team_competition_rejects_individual_ticket_and_direct_payment_without_debit()
+    {
+        $this->competition->forceFill(['is_team' => 1, 'team_starter_count' => 2,
+            'team_reserve_count' => 0, 'team_refund_percentage' => 100])->saveQuietly();
+        $user = $this->makeUser(['wallet' => 150000]);
+
+        $this->actingAs($user)->postJson(route('competitions.single.action', $this->competition->id),
+            ['action' => 'ticket', 'wallet' => 1, 'amount' => 100000])->assertJson(['ok' => false]);
+        $this->pay($user, ['wallet' => 1, 'amount' => 100000]);
+
+        $this->assertSame(150000, (int) $user->fresh()->wallet);
+        $this->assertSame(0, $this->competition->participants()->count());
+        $this->assertSame(0, $this->frozenEntrance());
+        $this->assertFalse(Order::where('user_id', $user->id)->exists());
+    }
+
     public function test_a_closed_competition_cannot_be_bought()
     {
         $this->competition->forceFill(['status' => CompetitionStatus::CANCELED])->saveQuietly();
