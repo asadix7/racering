@@ -141,7 +141,7 @@ class TeamCompetitionSettingsTest extends TestCase
         Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->saveQuietly();
         $organizer = \App\Models\User::findOrFail(Seeded::ORGANIZER_ID);
         $organizer->meta()->updateOrCreate(['key' => 'identified'], ['value' => '1']);
-        $organizer->forceFill(['phone_verified_at' => now(), 'wallet' => '300000.75'])->saveQuietly();
+        $organizer->forceFill(['phone_verified_at' => now(), 'wallet' => '300001'])->saveQuietly();
         $slug = 'paid-team-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(10));
         $data = array_replace($this->payload(), [
             'publish' => '1', 'game_type' => 1, 'title' => 'Paid team competition',
@@ -156,7 +156,7 @@ class TeamCompetitionSettingsTest extends TestCase
         $competition = Competition::where('slug', $slug)->sole();
         $this->assertTrue($competition->isPendingApproval());
         $this->assertFalse($competition->purchasable());
-        $this->assertSame(number_format(300000.75 - $quote, 2, '.', ''), (string) $organizer->fresh()->wallet);
+        $this->assertSame((string) (300001 - $quote), (string) $organizer->fresh()->wallet);
         $this->assertDatabaseHas('team_competition_award_funds', [
             'competition_id' => $competition->id, 'amount' => 1000, 'status' => 'held',
         ]);
@@ -166,7 +166,7 @@ class TeamCompetitionSettingsTest extends TestCase
         $this->actingAs($admin);
         app(\App\Services\Competition\CompetitionApprovalService::class)->reject($competition, $admin, 'Test rejection');
         $this->assertTrue($competition->fresh()->isRejected());
-        $this->assertSame('300000.75', (string) $organizer->fresh()->wallet);
+        $this->assertSame('300001', (string) $organizer->fresh()->wallet);
         $this->assertDatabaseHas('team_competition_award_funds', [
             'competition_id' => $competition->id, 'status' => 'refunded',
         ]);
