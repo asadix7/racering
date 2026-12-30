@@ -30,6 +30,9 @@ services:
     env_file: .env.testing
     environment:
       APP_ENV: e2e
+      # Public-team browser contracts exercise the enabled rollout only in E2E.
+      TEAM_PUBLIC_ENABLED: "true"
+      TEAM_DASHBOARD_ENABLED: "true"
       APP_DEBUG: "false"
       APP_URL: http://web:8000
       DB_DATABASE: atorit_e2e
