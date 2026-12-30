@@ -28,6 +28,8 @@ jobs:
       - name: Install from committed reviewed lock
         working-directory: experiments/modern-ui
         run: npm ci --no-audit --no-fund
+      - name: Test modern user follow adapter
+        run: node --test experiments/modern-ui/tests/player-follow.test.mjs
       - name: Build and check isolated output
         working-directory: experiments/modern-ui
         run: npm run build && node check-build.mjs
