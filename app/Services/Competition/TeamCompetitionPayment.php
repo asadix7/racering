@@ -69,8 +69,12 @@ final class TeamCompetitionPayment
             $reference = 'competition-entry:'.$participant->id;
             $teamDebit = app(TeamWalletLedger::class)->debit($team, $payer, $amount, $reference, $reference.':debit');
         } else {
-            $payer->wallet = (int) $payer->wallet - $amount;
-            $payer->saveQuietly();
+            // Debit the exact decimal balance, without discarding fractional legacy funds.
+            if (User::query()->whereKey($payer->id)->where('wallet', '>=', $amount)
+                ->decrement('wallet', $amount) !== 1) {
+                $this->fail('موجودی یا اطلاعات پرداخت معتبر نیست.');
+            }
+            $payer->refresh();
             $debit = $this->record($payer, $competition, $participant, $amount, false);
         }
         DB::table('team_competition_payments')->insert([
