@@ -13,8 +13,9 @@ class PersonalWalletNavigationTest extends TestCase
 
     public function test_personal_wallet_destinations_require_authentication(): void
     {
-        $this->get(route('dashboard.wallet'))->assertRedirect(route('login'));
-        $this->get(route('dashboard.WalletTransactions', ['gift' => 1]))->assertRedirect(route('login'));
+        foreach ([route('dashboard.wallet'), route('dashboard.WalletTransactions', ['gift' => 1])] as $url) {
+            $this->get($url)->assertRedirect(route('login', ['redirect' => $url]));
+        }
     }
 
     public function test_personal_wallet_and_gift_history_have_distinct_destinations(): void
