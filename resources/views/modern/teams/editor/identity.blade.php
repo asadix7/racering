@@ -8,7 +8,7 @@
                         <x-modern.forms.select name="game_id" x-on:change="schedule('membership')" x-model="selectedGame" x-on:invalid="gameSelectError=true; $nextTick(() => $el.focus())" label="بازی" required :error="$errors->first('game_id')">
                             <option value="">انتخاب بازی</option>
                             @foreach ($games as $game)
-                                <option value="{{ $game->id }}" data-game-cover="{{ $game->coverUrl() ?? '' }}" @selected(is_scalar(old('game_id')) && (string) old('game_id') === (string) $game->id)>{{ $game->faName ?: $game->name }}</option>
+                                <option value="{{ $game->id }}" data-game-cover="{{ $game->coverUrl() ?? '' }}" @if($memberships->has($game->id)) data-membership-url="{{ route('dashboard.teams.membership.index', ['team'=>$memberships->get($game->id)->public_id]) }}" @endif @selected(is_scalar(old('game_id')) && (string) old('game_id') === (string) $game->id)>{{ $game->faName ?: $game->name }}</option>
                             @endforeach
                         </x-modern.forms.select>
                         </div>
@@ -27,6 +27,19 @@
                             @endforeach
                         </div>
                         </div>
+                        <x-modern.forms.editor-check kind="membership" />
+                        <div x-cloak x-show="membershipUrl" class="tw:mt-2">
+                            <x-modern.ui.button variant="secondary" data-ui-kit-open="create-membership-conflict" aria-controls="create-membership-conflict" aria-haspopup="dialog">بررسی عضویت فعلی</x-modern.ui.button>
+                        </div>
+                        <x-modern.feedback.dialog id="create-membership-conflict" title="در این بازی عضو تیم دیگری هستید" size="sm">
+                            <p>برای ایجاد تیم جدید ابتدا وضعیت عضویت قبلی را تعیین کنید. خروج از تیم فقط از مسیر مجاز و با تأیید شما انجام می‌شود.</p>
+                            <x-slot:actions><a class="ui-button" x-bind:href="membershipUrl" x-show="membershipUrl">مشاهده عضویت فعلی</a><x-modern.ui.button variant="secondary" data-ui-kit-close>انتخاب بازی دیگر</x-modern.ui.button></x-slot:actions>
+                        </x-modern.feedback.dialog>
+                        <noscript>
+                            @foreach ($memberships as $membership)
+                                <p><a href="{{ route('dashboard.teams.membership.index', ['team'=>$membership->public_id]) }}">بررسی عضویت در {{ $membership->name }}</a></p>
+                            @endforeach
+                        </noscript>
                         </div>
                     @endunless
                     <x-modern.forms.input name="name" label="نام تیم" required maxlength="255" dir="auto" :value="old('name', $team?->name)" :error="$errors->first('name')" />

@@ -37,7 +37,7 @@ class TeamWriteController extends Controller
             'team' => ['nullable', 'string', 'size:26'],
             'username' => ['nullable', 'string', 'max:30'],
             'game_id' => ['nullable', 'integer'],
-            'first_member_username' => ['nullable', 'string', 'max:255'],
+            'first_member_username' => ['prohibited'],
             'check' => ['required', 'in:username,membership'],
         ], $this->validationMessages(), $this->validationAttributes());
         $team = empty($data['team']) ? null : $this->owned($actor, $data['team']);
@@ -59,18 +59,18 @@ class TeamWriteController extends Controller
             if (!$game) {
                 throw ValidationException::withMessages(['game_id' => 'بازی معتبر انتخاب کنید.']);
             }
-            $username = trim($data['first_member_username'] ?? '');
-            $member = $username === '' ? $actor : User::query()->where('username', $username)->first();
-            $field = $username === '' ? 'game_id' : 'first_member_username';
-            if (!$member || $member->inactive || $member->isFullyBlocked() || ($username !== '' && $member->is($actor))) {
-                throw ValidationException::withMessages([$field => 'کاربر انتخاب‌شده برای ایجاد تیم قابل انتخاب نیست.']);
+            $member = $actor;
+            if ($member->inactive || $member->isFullyBlocked()) {
+                throw ValidationException::withMessages(['game_id' => 'امکان ایجاد تیم برای حساب شما وجود ندارد.']);
             }
-            if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->exists()
-                || DB::table('team_roster_locks')->where('user_id', $member->id)->where('game_id', $game->id)->whereNull('released_at')->exists()) {
-                throw ValidationException::withMessages([$field => $username === '' ? 'در این بازی عضو تیم دیگری هستید یا در فهرست رسمی مسابقات ثبت شده‌اید.' : 'کاربر انتخاب‌شده در حال حاضر امکان عضویت در تیم جدید را ندارد.']);
+            if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->exists()) {
+                throw ValidationException::withMessages(['game_id' => 'در این بازی عضو تیم دیگری هستید. ابتدا وضعیت عضویت خود را تعیین کنید.']);
+            }
+            if (DB::table('team_roster_locks')->where('user_id', $member->id)->where('game_id', $game->id)->whereNull('released_at')->exists()) {
+                throw ValidationException::withMessages(['game_id' => 'در فهرست رسمی مسابقات ثبت شده‌اید و فعلاً امکان ایجاد تیم ندارید.']);
             }
             $limits = $settings->forGame($game);
-            if ($username === '' && Team::query()->where('creator_id', $actor->id)->where('game_id', $game->id)->count() >= $limits['max_teams_created']) {
+            if (Team::query()->where('creator_id', $actor->id)->where('game_id', $game->id)->count() >= $limits['max_teams_created']) {
                 throw ValidationException::withMessages(['game_id' => 'به سقف مجاز ایجاد تیم در این بازی رسیده‌اید.']);
             }
         }
@@ -79,12 +79,15 @@ class TeamWriteController extends Controller
 
     public function create(Request $request): Response
     {
-        $this->actor($request);
+        $actor = $this->actor($request);
         Gate::authorize('create', Team::class);
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)
             ->orderBy('name')->get(['id', 'name', 'faName', 'gamePictures']);
 
-        return response()->view('modern.teams.form', ['team' => null, 'games' => $games])
+        $memberships = DB::table('team_memberships as m')->join('teams as t', 't.id', '=', 'm.team_id')
+            ->where('m.user_id', $actor->id)->select('m.game_id', 't.public_id', 't.name')->get()->keyBy('game_id');
+
+        return response()->view('modern.teams.form', ['team' => null, 'games' => $games, 'memberships' => $memberships])
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
@@ -98,7 +101,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
 
     $data = $request->validate([
         'game_id' => ['required', 'integer', 'exists:games,id'],
-        'first_member_username' => ['nullable', 'string', 'max:255'],
+        'first_member_username' => ['prohibited'],
         'name' => ['required', 'string', 'max:255'],
         'username' => ['nullable', 'string', 'max:30'],
         'description' => ['nullable', 'string', 'max:5000'],
@@ -108,57 +111,6 @@ public function store(Request $request, TeamService $service): RedirectResponse|
     ], $this->validationMessages(), $this->validationAttributes());
 
     $game = Game::query()->findOrFail($data['game_id']);
-
-    $username = trim($data['first_member_username'] ?? '');
-
-    if ($username !== '') {
-        foreach (['avatar', 'cover'] as $field) {
-            if ($request->hasFile($field)) {
-                throw ValidationException::withMessages([$field => 'تصویر را پس از پذیرش پیشنهاد ایجاد تیم بارگذاری کنید.']);
-            }
-        }
-        $member = User::query()
-            ->where('username', $username)
-            ->first();
-
-        if (!$member) {
-            throw ValidationException::withMessages([
-                'first_member_username' =>
-                    'کاربری با این نام کاربری یافت نشد.',
-            ]);
-        }
-
-        if ($member->is($actor)) {
-            throw ValidationException::withMessages([
-                'first_member_username' =>
-                    'برای انتخاب خودتان، این فیلد را خالی بگذارید.',
-            ]);
-        }
-
-        if ($member->inactive || $member->isFullyBlocked()) {
-            throw ValidationException::withMessages([
-                'first_member_username' =>
-                    'کاربر انتخاب‌شده امکان عضویت در تیم را ندارد.',
-            ]);
-        }
-
-        try {
-        $service->offerCreation($actor, $member, $game, [
-            'name' => $data['name'],
-            'username' => $data['username'] ?? null,
-            'description' => $data['description'] ?? null,
-            'tagline' => $data['tagline'] ?? null,
-            'region' => $data['region'] ?? null,
-        ]);
-
-        } catch (ValidationException $exception) {
-            throw $this->creationValidation($exception, true);
-        }
-
-        return AsyncFormResponse::success($request, redirect()
-            ->route('dashboard.teams.membership.index')
-            ->with('team_notice', 'پیشنهاد ایجاد تیم برای عضو اول ارسال شد.'));
-    }
 
     $attributes = [
         'name' => $data['name'],
@@ -171,12 +123,12 @@ public function store(Request $request, TeamService $service): RedirectResponse|
         $team = $this->persistMedia($request, $data, $attributes,
             fn (array $values) => $service->create($actor, $game, $values));
     } catch (ValidationException $exception) {
-        throw $this->creationValidation($exception, false);
+        throw $this->creationValidation($exception);
     }
 
     return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', [
         'team' => $team->public_id,
-    ]));
+    ])->with('team_notice', 'تیم شما ایجاد شد. اکنون می‌توانید اعضا را دعوت کنید.'));
 }
 
 
@@ -247,13 +199,13 @@ public function store(Request $request, TeamService $service): RedirectResponse|
     }
 
     /** Adapt domain error keys to the actual form fields without changing domain contracts. */
-    private function creationValidation(ValidationException $exception, bool $otherMember): ValidationException
+    private function creationValidation(ValidationException $exception): ValidationException
     {
         $errors = [];
         foreach ($exception->errors() as $key => $messages) {
             $field = match ($key) {
                 'game' => 'game_id',
-                'membership', 'offer' => $otherMember ? 'first_member_username' : 'game_id',
+                'membership', 'offer' => 'game_id',
                 default => $key,
             };
             $errors[$field] = array_merge($errors[$field] ?? [], $messages);
@@ -266,7 +218,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
     {
         return [
             'name' => 'نام تیم', 'username' => 'نام کاربری تیم', 'game_id' => 'بازی',
-            'first_member_username' => 'نام کاربری نخستین عضو',
+            'first_member_username' => 'انتخاب عضو اول',
             'description' => 'توضیحات تیم', 'tagline' => 'شعار تیم', 'region' => 'منطقه جغرافیایی',
             'avatar' => 'لوگوی تیم', 'cover' => 'کاور تیم',
             'remove_avatar' => 'حذف لوگو', 'remove_cover' => 'حذف کاور',
@@ -277,6 +229,7 @@ public function store(Request $request, TeamService $service): RedirectResponse|
     {
         return [
             'required' => 'وارد کردن :attribute الزامی است.',
+            'first_member_username.prohibited' => 'ابتدا تیم خود را ایجاد کنید و سپس اعضا را دعوت کنید.',
             'string' => ':attribute باید متن معتبر باشد.',
             'integer' => ':attribute معتبر نیست.',
             'exists' => ':attribute انتخاب‌شده معتبر نیست.',
