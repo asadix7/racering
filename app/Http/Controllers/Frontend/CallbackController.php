@@ -71,6 +71,16 @@ class CallbackController extends Controller
                 // a repeated callback waits here and then finds the order already processed
                 $locked = Order::query()->lockForUpdate()->find($order->id);
                 if ((int) $locked->getRawOriginal('status') !== PaymentStatuses::PENDING->value) {
+                    // A gift-bearing combined order may expire while the bank is
+                    // verifying it. The verified gateway payment must not be lost.
+                    if ((int) $order->getRawOriginal('gift_withdraw') > 0
+                        && (int) $locked->getRawOriginal('status') === PaymentStatuses::FAILED->value) {
+                        $this->refundWalletUsed($locked);
+                        $this->creditVerifiedGiftOrderOnce($locked);
+
+                        return ['ok' => false, 'msg' => 'خرید انجام نشد و مبلغ پرداختی به کیف پول شما اضافه شد'];
+                    }
+
                     return ['ok' => false, 'msg' => 'سفارش شما قبلا پردازش شده است'];
                 }
                 $this->target_order = $locked;
@@ -85,16 +95,20 @@ class CallbackController extends Controller
             $result = $this->handel_catch_error($e);
         } catch (\Exception $e) {
             Log::channel('debug')->error('Payment callback failed: ' . $e->getMessage(), ['order' => $order->id]);
-            $order->refresh();
-            $order->status = 0;
-            $order->save();
-            $this->refundWalletUsed($order);
-            $result = ['ok' => false, 'msg' => 'مشکلی در پردازش پرداخت پیش آمد'];
+            if ((int) $order->getRawOriginal('gift_withdraw') > 0) {
+                $result = $this->failGiftOrderUnderLock($order, $receipt !== null);
+            } else {
+                $order->refresh();
+                $order->status = 0;
+                $order->save();
+                $this->refundWalletUsed($order);
+                $result = ['ok' => false, 'msg' => 'مشکلی در پردازش پرداخت پیش آمد'];
 
-            // the bank already confirmed the money, so it must not be lost
-            if ($receipt && (int) $order->payed > 0) {
-                $this->creditFailedPurchase($order);
-                $result['msg'] = 'خرید انجام نشد و مبلغ پرداختی به کیف پول شما اضافه شد';
+                // the bank already confirmed the money, so it must not be lost
+                if ($receipt && (int) $order->payed > 0) {
+                    $this->creditFailedPurchase($order);
+                    $result['msg'] = 'خرید انجام نشد و مبلغ پرداختی به کیف پول شما اضافه شد';
+                }
             }
         }
 
@@ -379,6 +393,9 @@ class CallbackController extends Controller
     private function handel_catch_error(InvalidPaymentException $e)
     {
         $order        = $this->target_order;
+        if ((int) $order->getRawOriginal('gift_withdraw') > 0) {
+            return $this->failGiftOrderUnderLock($order, false, $e);
+        }
         $result['ok'] = false;
 
         $order->status             = 0;
@@ -393,6 +410,54 @@ class CallbackController extends Controller
         $result['msg'] = $e->getCode() == 0 ? 'پرداخت ناموفق' : 'مشکلی در پرداخت پیش آمد';
 
         return $result;
+    }
+
+    /** Preserve terminal order state when verification and expiry overlap. */
+    private function failGiftOrderUnderLock(Order $order, bool $verified, ?InvalidPaymentException $failure = null): array
+    {
+        return DB::transaction(function () use ($order, $verified, $failure) {
+            $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
+            $status = (int) $locked->getRawOriginal('status');
+            if (!in_array($status, [PaymentStatuses::PENDING->value, PaymentStatuses::FAILED->value], true)) {
+                return ['ok' => false, 'msg' => 'سفارش شما قبلا پردازش شده است'];
+            }
+
+            if ($status === PaymentStatuses::PENDING->value) {
+                $locked->status = PaymentStatuses::FAILED->value;
+                if ($failure) {
+                    $locked->transaction_result = ['msg' => $failure->getMessage(), 'code' => $failure->getCode()];
+                }
+                $locked->save();
+            }
+            $this->refundWalletUsed($locked);
+
+            if ($verified && (int) $locked->payed > 0) {
+                $this->creditVerifiedGiftOrderOnce($locked);
+                return ['ok' => false, 'msg' => 'خرید انجام نشد و مبلغ پرداختی به کیف پول شما اضافه شد'];
+            }
+
+            return ['ok' => false, 'msg' => $failure && $failure->getCode() == 0 ? 'پرداخت ناموفق' : 'مشکلی در پردازش پرداخت پیش آمد'];
+        });
+    }
+
+    /** Caller holds the order lock; retain the existing cash credit format. */
+    private function creditVerifiedGiftOrderOnce(Order $order): void
+    {
+        if ((int) $order->payed <= 0) {
+            return;
+        }
+
+        $credited = WalletTransaction::query()
+            ->where('user_id', $order->user_id)
+            ->where('transactionable_id', $order->id)
+            ->where('transactionable_type', morphName($order))
+            ->where('type', WalletTransaction::CREDIT)
+            ->where('description', 'واریز مبلغ پرداختی به کیف پول (خرید ناموفق)')
+            ->lockForUpdate()->first();
+
+        if (!$credited) {
+            $this->creditFailedPurchase($order);
+        }
     }
 
     private function refundWalletUsed($order): void

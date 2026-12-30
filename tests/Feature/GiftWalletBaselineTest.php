@@ -5,6 +5,10 @@ namespace Tests\Feature;
 use App\Competition\Commands\CancelCompetitionCommand;
 use App\Enums\PaymentStatuses;
 use App\Models\WalletTransaction;
+use App\Models\Order;
+use Shetabit\Multipay\Exceptions\InvalidPaymentException;
+use Shetabit\Multipay\Receipt;
+use Shetabit\Payment\Facade\Payment;
 use App\Services\Order\OrderRefundService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -150,5 +154,71 @@ class GiftWalletBaselineTest extends TestCase
             ->assertJsonPath('countAll', 2)
             ->assertJsonCount(2, 'payments');
         $this->assertSame(100000, (int) $buyer->fresh()->getGiftWallet());
+    }
+
+    public function test_verified_combined_callback_returns_gateway_money_if_expiry_wins(): void
+    {
+        $cup = $this->competition('cup', $this->user('organizer'));
+        $buyer = $this->user('buyer', 40000);
+        $buyer->updateGiftWallet(30000);
+        $this->gatewayAcceptsPurchase();
+        $this->buyTicket($buyer, $cup)->assertJson(['ok' => true]);
+        $order = $this->lastOrder($buyer);
+        $gateway = (int) $order->payed;
+        $this->assertGreaterThan(0, $gateway);
+        $this->assertSame(30000, (int) $order->gift_withdraw);
+        $this->assertSame(40000, (int) $order->wallet_used);
+
+        // Deterministic interleaving: the real expiry command runs after the
+        // callback loaded a pending order, but before bank verification returns.
+        Payment::shouldReceive('via->amount->transactionId->verify')->once()->andReturnUsing(function () use ($order) {
+            DB::table('orders')->where('id', $order->id)->update(['created_at' => now()->subHours(4)]);
+            $this->artisan('orders:expire-pending')->assertSuccessful();
+
+            return new Receipt('idpay', 'test-ref');
+        });
+
+        $this->bankReturns($order)->assertOk();
+        $this->bankReturns($order)->assertOk();
+
+        $this->assertSame(PaymentStatuses::FAILED->value, (int) $order->fresh()->getRawOriginal('status'));
+        $this->assertSame(0, $cup->participants()->count());
+        $this->assertSame(30000, (int) $buyer->fresh()->getGiftWallet());
+        $this->assertSame(40000 + $gateway, (int) $buyer->fresh()->wallet);
+        $this->assertSame(2, $buyer->wallTransactions()->where('type', WalletTransaction::CREDIT)->count());
+        $this->assertDatabaseHas('wallet_transactions', [
+            'user_id' => $buyer->id,
+            'transactionable_id' => $order->id,
+            'amount' => $gateway,
+            'description' => 'واریز مبلغ پرداختی به کیف پول (خرید ناموفق)',
+        ]);
+        $this->assertSame(1, DB::table('gift_wallet_transactions')->where('user_id', $buyer->id)->where('kind', 'failed_refund')->count());
+        $this->assertSame(2, DB::table('gift_wallet_transactions')->where('user_id', $buyer->id)->count());
+    }
+
+    public function test_stale_declined_callback_does_not_demote_a_confirmed_gift_order(): void
+    {
+        $cup = $this->competition('cup', $this->user('organizer'));
+        $buyer = $this->user('buyer', 40000);
+        $buyer->updateGiftWallet(30000);
+        $this->gatewayAcceptsPurchase();
+        $this->buyTicket($buyer, $cup)->assertJson(['ok' => true]);
+        $order = $this->lastOrder($buyer);
+
+        // Simulate the committed terminal status observed by a late decline.
+        // This is a status interleaving test, not a second actual bank purchase.
+        Payment::shouldReceive('via->amount->transactionId->verify')->once()->andReturnUsing(function () use ($order) {
+            Order::query()->whereKey($order->id)->update(['status' => PaymentStatuses::CONFIRMED->value]);
+            throw new InvalidPaymentException('declined', 0);
+        });
+
+        $this->bankReturns($order)->assertOk();
+
+        $this->assertSame(PaymentStatuses::CONFIRMED->value, (int) $order->fresh()->getRawOriginal('status'));
+        $this->assertSame(30000, (int) $order->fresh()->gift_withdraw);
+        $this->assertSame(0, (int) $buyer->fresh()->wallet);
+        $this->assertSame(0, (int) $buyer->fresh()->getGiftWallet());
+        $this->assertSame(0, $buyer->wallTransactions()->where('type', WalletTransaction::CREDIT)->count());
+        $this->assertSame(1, DB::table('gift_wallet_transactions')->where('user_id', $buyer->id)->count());
     }
 }
