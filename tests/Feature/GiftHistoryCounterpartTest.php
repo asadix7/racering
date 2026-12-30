@@ -55,4 +55,34 @@ class GiftHistoryCounterpartTest extends TestCase
         $this->assertNull($system->giftCounterpart);
         $this->assertFalse($rows->contains(fn ($row) => $row->title === 'ارسال هدیه' && $row->amount === '12,345'));
     }
+    public function test_deleted_counterpart_and_pagination_preserve_history(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $sender = User::findOrFail(Seeded::VERIFIED_ID);
+        $ledger = app(GiftWalletLedger::class);
+        for ($i = 0; $i < 12; $i++) {
+            $ledger->post($owner, 71001 + $i, 'transfer_received', 'sender:'.$sender->id, 'gift:'.\Illuminate\Support\Str::uuid());
+        }
+        $sender->forceFill(['deleted_at' => now()])->saveQuietly();
+        $first = $this->history($owner);
+        $second = $this->history($owner, 2);
+        $this->assertSame(10, count($first['payments']));
+        $this->assertSame($first['countAll'], $second['countAll']);
+        $this->assertSame(2, $second['currentPage']);
+        $rows = collect($first['payments'])->concat($second['payments'])
+            ->filter(fn ($row) => $row->title === 'دریافت هدیه' && (int) str_replace(',', '', $row->amount) >= 71001
+                && (int) str_replace(',', '', $row->amount) <= 71012);
+        $this->assertCount(12, $rows);
+        $this->assertCount(12, $rows->pluck('id')->unique());
+        foreach ($rows as $row) {
+            $this->assertSame(['role' => 'sender', 'name' => 'نامشخص', 'url' => null], $row->giftCounterpart);
+        }
+
+        $this->actingAs($owner)->getJson(route('dashboard.payments.ajax', ['ListType' => 3, 'user_id' => $sender->id]))
+            ->assertOk()->assertJsonPath('payments.0.user_id', $owner->id);
+        $cash = app(PaymentService::class)->showList(new Request(['ListType' => 1]), $owner);
+        foreach ($cash['payments'] as $row) {
+            $this->assertNull($row->giftCounterpart);
+        }
+    }
 }
