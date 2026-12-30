@@ -74,6 +74,67 @@ class TeamCompetitionSettingsTest extends TestCase
         }
     }
 
+    public function test_free_team_submission_approval_enrollment_and_cancellation(): void
+    {
+        $game = Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->saveQuietly();
+        $organizer = \App\Models\User::findOrFail(Seeded::ORGANIZER_ID);
+        $organizer->meta()->updateOrCreate(['key' => 'identified'], ['value' => '1']);
+        $organizer->forceFill(['phone_verified_at' => now()])->saveQuietly();
+        $slug = 'free-team-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(10));
+        $data = array_replace($this->payload(), [
+            'publish' => '1', 'game_type' => 1, 'title' => 'Free team competition',
+            'description' => '<p>Free team competition</p>', 'slug' => $slug, 'capacity' => 4,
+            'entry_price' => 0, 'team_starter_count' => 2, 'team_reserve_count' => 0,
+            'Acceptrules' => '1',
+        ]);
+        $this->actingAs($organizer);
+        $before = $organizer->wallet;
+        $quote = $this->postJson(route('dashboard.competitions.prepay'), $data)->assertOk()
+            ->assertJsonPath('cost.awards', 0)->assertJsonPath('cost.cancellation', 0)->json('cost.total');
+        $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['entry_price' => 1000]))
+            ->assertUnprocessable()->assertJsonValidationErrors('entry_price');
+        $response = $this->post(route('dashboard.competitions.store'), $data);
+        $response->assertSessionHasNoErrors();
+        $competition = Competition::where('slug', $slug)->sole();
+        $response->assertRedirect(route('dashboard.competitions.edit', $competition->id));
+        $this->assertTrue($competition->isPendingApproval());
+        $this->assertFalse($competition->isVisible());
+        $this->assertEquals($before - $quote, $organizer->fresh()->wallet);
+        $this->assertDatabaseMissing('frozen_assets', ['competition_id' => $competition->id]);
+        $this->assertDatabaseMissing('team_competition_award_funds', ['competition_id' => $competition->id]);
+        $this->assertFalse($competition->purchasable());
+
+        $owner = \App\Models\User::findOrFail(Seeded::MEMBER_ID);
+        $team = \App\Models\Team::factory()->for($owner, 'owner')->for($game)->create();
+        $starters = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        foreach ($starters as $id) {
+            $team->members()->attach($id, ['game_id' => $game->id]);
+        }
+        $registration = app(\App\Services\Competition\TeamCompetitionRegistration::class);
+        try {
+            $registration->register($owner, $team, $competition, $starters);
+            $this->fail('Pending competition accepted enrollment.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(0, $competition->participants()->count());
+        }
+
+        $admin = \App\Models\User::findOrFail(Seeded::GOD_ID);
+        $this->actingAs($admin);
+        app(\App\Services\Competition\CompetitionApprovalService::class)->approve($competition, $admin);
+        $this->assertTrue($competition->fresh()->isVisible());
+        $wallet = $owner->wallet;
+        $participant = $registration->register($owner, $team, $competition, $starters);
+        $this->assertTrue($participant->isTeam());
+        $this->assertEquals($wallet, $owner->fresh()->wallet);
+        $this->assertDatabaseMissing('team_competition_payments', ['participant_id' => $participant->id]);
+
+        app(\App\Services\Competition\TeamCompetitionCancellation::class)->cancel($organizer, $competition, 'Test cancellation');
+        $this->assertSame(\App\Enums\CompetitionStatus::CANCELED, (int) $competition->fresh()->status);
+        $this->assertEquals($wallet, $owner->fresh()->wallet);
+        $this->assertDatabaseMissing('frozen_assets', ['competition_id' => $competition->id]);
+    }
+
     public function test_individual_settings_remain_unchanged(): void
     {
         TeamCompetitionSettings::validate(['publish' => 1]);
