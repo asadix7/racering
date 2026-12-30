@@ -4,7 +4,17 @@
             <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌ها','href'=>route('teams.public.index')],['label'=>'پروفایل تیم']]" />
             <div class="ui-public-profile-refresh">
                 <x-modern.ui.button :href="request()->fullUrl()" variant="quiet" size="sm" x-on:click.prevent="refreshLive()">به‌روزرسانی</x-modern.ui.button>
-                <p x-cloak x-show="liveStatus" x-text="liveStatus" role="status" aria-live="polite" class="ui-muted"></p>
+                <span x-cloak x-show="liveStatus" class="ui-profile-live-status" x-bind:data-state="liveState" x-bind:title="liveStatus" tabindex="0">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                        <path d="M5 17a4 4 0 0 1-.7-7.94A7 7 0 0 1 18 9a4 4 0 0 1 1 7.87"/>
+                        <path x-show="liveState === 'connected'" d="m8 17 2.5 2.5L16 14"/>
+                        <path x-show="liveState === 'connecting'" d="M8 18h.01M12 18h.01M16 18h.01"/>
+                        <path x-show="liveState === 'disconnected'" d="M9 15l6 6m0-6-6 6"/>
+                        <path x-show="liveState === 'error'" d="M12 14v4m0 3h.01"/>
+                    </svg>
+                    <span class="ui-sr-only" role="status" aria-live="polite" x-text="liveStatus"></span>
+                    <span class="ui-profile-live-hint" aria-hidden="true" x-text="liveStatus"></span>
+                </span>
             </div>
         </div>
         <div class="ui-public-contained">
