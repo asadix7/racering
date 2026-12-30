@@ -586,7 +586,12 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertSee('chat_id=User_'.$member->id, false);
         $payload = ['type' => 'User', 'id' => $member->id, 'desired_user_follow' => true];
         $this->postJson(route('api.toggleFollow'), array_replace($payload,['desired_user_follow'=>'invalid']))->assertUnprocessable();
-        $this->getJson(route('api.toggleFollow', $payload))->assertStatus(405);
+        // The earlier public API /{slug} GET route shadows this legacy web route.
+        // Preserve that routing contract; neither GET nor PUT may mutate explicit intent.
+        $this->getJson(route('api.toggleFollow', $payload))->assertNotFound();
+        $this->putJson(route('api.toggleFollow'), $payload)->assertStatus(405);
+        $this->assertFalse($member->likes()->where('user_id', $viewer->id)
+            ->whereIn('action', ['follow', 'follow_request'])->exists());
         $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'requested']);
         $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'requested']);
         $this->assertSame(1, $member->likes()->where('user_id',$viewer->id)->where('action','follow_request')->count());
