@@ -1,0 +1,50 @@
+import { createHttpClient, HTTP_MESSAGES, HttpError } from './http.js';
+
+// Legacy user-follow API toggles state and supports pending approval.
+// Never retry an uncertain toggle automatically; reload authoritative state first.
+export function createPlayerFollow({client = null, document = globalThis.document} = {}) {
+    return {
+        state:'idle', ready:false, pending:false, uncertain:false, notice:'', error:'',
+        get label() {
+            if(this.pending) return 'در حال ثبت…';
+            if(this.state==='following') return 'لغو دنبال کردن';
+            if(this.state==='requested') return 'لغو درخواست دنبال کردن';
+            return 'دنبال کردن';
+        },
+        init() {
+            const data=this.$el.dataset;
+            this.state=['idle','following','requested'].includes(data.playerFollowState)?data.playerFollowState:'idle';
+            this.ready=/^[1-9][0-9]*$/.test(data.playerFollowId||'') && Boolean(data.playerFollowEndpoint);
+        },
+        async change() {
+            if(!this.ready||this.pending||this.uncertain) return;
+            this.pending=true; this.error=''; this.notice='';
+            // Set the DOM marker synchronously before a live fragment can replace this row.
+            this.$el.dataset.publicMutation='true';
+            try {
+                const result=await (client??createHttpClient()).post(this.$el.dataset.playerFollowEndpoint,{
+                    type:'User', id:this.$el.dataset.playerFollowId,
+                });
+                if(result?.ok===false) {
+                    this.error=typeof result.msg==='string'?result.msg:HTTP_MESSAGES.unexpected;
+                    return;
+                }
+                const states={followed:'following',unfollow:'idle',requested:'requested',unrequested:'idle'};
+                if(result?.ok!==true||!Object.hasOwn(states,result.status)) throw new HttpError(HTTP_MESSAGES.invalid,{code:'invalid_response'});
+                this.state=states[result.status];
+                this.notice=({following:'دنبال شد.',requested:'درخواست ارسال شد.',idle:'لغو شد.'})[this.state];
+            } catch(error) {
+                this.uncertain=true;
+                this.error=(error instanceof HttpError?error.message:HTTP_MESSAGES.unexpected)+' برای بررسی وضعیت، صفحه را تازه‌سازی کنید.';
+            } finally {
+                this.pending=false;
+                delete this.$el.dataset.publicMutation;
+                document?.dispatchEvent(new CustomEvent('atorit:player-follow:settled'));
+            }
+        },
+    };
+}
+
+export function registerPlayerFollow(Alpine) {
+    Alpine.data('atoritPlayerFollow',()=>createPlayerFollow());
+}
