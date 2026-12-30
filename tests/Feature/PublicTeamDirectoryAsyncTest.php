@@ -575,13 +575,18 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertDontSee('data-player-follow-id="'.$member->id.'"', false)
             ->assertDontSee('chat_id=User_'.$member->id, false);
 
-        $this->mock(\App\Services\AntiSpamService::class)->shouldReceive('check')->andReturn(['ok' => true]);
+        $this->postJson(route('api.toggleFollow'), ['type'=>'User','id'=>$member->id,'desired_user_follow'=>true])->assertUnauthorized();
+        $spam = $this->mock(\App\Services\AntiSpamService::class);
+        $spam->shouldReceive('check')->with('follows', \Mockery::any())->andReturn(['ok'=>true]);
+        $spam->shouldReceive('check')->with('follows', \Mockery::any(), 'User|'.$member->id.'|toggle')->andReturn(['ok'=>true]);
         \Illuminate\Support\Facades\Notification::fake();
         $member->likes()->where('user_id', $viewer->id)->whereIn('action', ['follow', 'follow_request'])->delete();
         $this->actingAs($viewer)->get($url.'?section=members', $headers)->assertOk()
             ->assertSee('data-player-follow-id="'.$member->id.'" data-player-follow-state="idle"', false)
             ->assertSee('chat_id=User_'.$member->id, false);
         $payload = ['type' => 'User', 'id' => $member->id, 'desired_user_follow' => true];
+        $this->postJson(route('api.toggleFollow'), array_replace($payload,['desired_user_follow'=>'invalid']))->assertUnprocessable();
+        $this->getJson(route('api.toggleFollow', $payload))->assertStatus(405);
         $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'requested']);
         $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'requested']);
         $this->assertSame(1, $member->likes()->where('user_id',$viewer->id)->where('action','follow_request')->count());
@@ -606,7 +611,8 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertDontSee('chat_id=User_'.$member->id, false);
         $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>false]);
 
-        $this->actingAs($member)->get($url.'?section=members', $headers)->assertOk()
+        $this->actingAs($member)->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>false]);
+        $this->get($url.'?section=members', $headers)->assertOk()
             ->assertDontSee('data-player-follow-id="'.$member->id.'"', false)
             ->assertDontSee('chat_id=User_'.$member->id, false);
     }
