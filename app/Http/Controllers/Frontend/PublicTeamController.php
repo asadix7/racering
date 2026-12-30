@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Services\Team\TeamUsernameService;
 use App\Services\Team\Finance\TeamMembershipTariff;
 use App\Services\Team\PublicMembershipTerms;
+use App\Services\Team\PublicMemberPresentation;
 use App\Services\Team\TeamFollowService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -140,7 +141,11 @@ class PublicTeamController extends Controller
         $memberQuery = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->where('m.team_id', $team->id)->whereNull('u.deleted_at')->where('u.inactive', 0);
         $members = $includePanel && ($legacySnapshot || $panel === 'members')
-            ? (clone $memberQuery)->orderBy('m.id')->paginate(30, ['u.username', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString() : null;
+            ? (clone $memberQuery)->orderBy('m.id')->paginate(30, ['u.username', 'u.displayName', 'u.profile_visibility', 'm.user_id', 'm.captain_priority'], 'members_page')->withQueryString() : null;
+        if ($members !== null) {
+            $viewer = $request->user();
+            $members = app(PublicMemberPresentation::class)->enrich($members, $team, $viewer instanceof User ? $viewer : null);
+        }
         $memberCount = $members?->total() ?? $memberQuery->count();
         $owner = DB::table('users')->where('id', $team->owner_id)->whereNull('deleted_at')->where('inactive', 0)->value('username');
 
