@@ -114,4 +114,42 @@ class TeamMembershipTransferConsentTest extends TestCase
         $this->assertSame(0, app(TeamMembershipExpiry::class)->expireTransfers());
         $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
     }
+
+    public function test_last_member_preview_blocks_sms_and_preserves_invitation(): void
+    {
+        $this->withoutVite(); // Backend suite does not build frontend assets; browser suite covers real assets.
+        [$owner, $member, $source, $target] = $this->fixture('invite', false);
+        config(['teams.dashboard_enabled' => true]);
+        $memberships = app(TeamMembershipService::class);
+        $request = $memberships->invite($owner, $member, $target);
+        $memberships->resolve($member, $request, true);
+        $source->members()->detach($owner->id);
+        $url = route('dashboard.teams.transfer.index', ['consent' => $request]);
+        $this->actingAs($member)->get($url)->assertOk()
+            ->assertSee(TeamMembershipTransfer::LAST_MEMBER_MESSAGE)
+            ->assertSee('مشاهده تیم مبدأ')->assertDontSee('ارسال کد پیامکی');
+        $this->from($url)->post(route('dashboard.teams.transfer.issue'), [
+            'consent' => $request, 'target' => $target->public_id, 'acknowledge' => 1,
+        ])->assertRedirect($url)->assertSessionHasErrors(['transfer' => TeamMembershipTransfer::LAST_MEMBER_MESSAGE]);
+        $this->assertDatabaseMissing('team_membership_transfers', ['user_id' => $member->id]);
+        $this->assertDatabaseHas('team_membership_requests', ['id' => $request, 'status' => 'transfer_ready']);
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+    }
+
+    public function test_becoming_last_member_after_issue_blocks_confirmation(): void
+    {
+        [$owner, $member, $source, $target] = $this->fixture('open');
+        $service = app(TeamMembershipTransfer::class);
+        $id = $service->issue($member, $source, $target);
+        $source->members()->detach($owner->id);
+        try {
+            $service->confirm($member, $id, $this->code);
+            $this->fail('Last member transferred.');
+        } catch (ValidationException $exception) {
+            $this->assertSame(TeamMembershipTransfer::LAST_MEMBER_MESSAGE, $exception->errors()['transfer'][0]);
+        }
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $source->id, 'user_id' => $member->id]);
+        $this->assertDatabaseMissing('team_memberships', ['team_id' => $target->id, 'user_id' => $member->id]);
+        $this->assertDatabaseHas('team_membership_transfers', ['id' => $id, 'status' => 'pending']);
+    }
 }

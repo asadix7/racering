@@ -34,7 +34,12 @@
                         <x-modern.ui.button :href="route('dashboard.wallet')" data-async-native>کیف پول شخصی</x-modern.ui.button>
                     @endif
                 @endif
-                @if ($verified && $walletBalance >= $quote['amount'])
+                @if ($lastMember)
+                    <x-modern.feedback.notice tone="warning">{{ \App\Services\Team\TeamMembershipTransfer::LAST_MEMBER_MESSAGE }}</x-modern.feedback.notice>
+                    <p class="ui-muted tw:text-sm">پیش از انتقال، وضعیت تیم مبدأ را در پنل تیم بررسی کنید. هیچ انتقال یا انحلالی به‌صورت خودکار انجام نمی‌شود.</p>
+                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team'=>$source->public_id, 'theme'=>$theme])">مشاهده تیم مبدأ</x-modern.ui.button>
+                @endif
+                @if (!$lastMember && $verified && $walletBalance >= $quote['amount'])
                     <form method="POST" action="{{ route('dashboard.teams.transfer.issue') }}" class="tw:grid tw:gap-3">
                         @csrf
                         <input type="hidden" name="target" value="{{ $target->public_id }}">
