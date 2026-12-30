@@ -155,6 +155,30 @@ class TeamCompetitionRegistrationTest extends TestCase
             ->whereIn('description', ['استرداد ورودی مسابقه تیمی', 'پرداخت ورودی مسابقه تیمی'])->count());
     }
 
+    public function test_withdrawal_at_zero_and_full_refund_uses_persisted_contract(): void
+    {
+        foreach ([0, 100] as $rate) {
+            DB::beginTransaction();
+            try {
+                [$owner, $team, $competition] = $this->fixture();
+                $owner->forceFill(['wallet'=>100001])->saveQuietly();
+                $competition->forceFill(['entry_price'=>20000,'team_refund_percentage'=>$rate])->saveQuietly();
+                $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner,$team,$competition,
+                    array_slice(Seeded::PLAYER_IDS,0,2),[],20000,$rate);
+                app(\App\Services\Team\TeamSettings::class)->updateDefaults(User::findOrFail(Seeded::GOD_ID),
+                    ['competition_refund_percentage'=>100-$rate]);
+                $expected = intdiv(20000*$rate,100);
+                $payments = app(\App\Services\Competition\TeamCompetitionPayment::class);
+                $this->assertSame($expected,$payments->withdraw($owner,$participant));
+                $this->assertSame($expected,$payments->withdraw($owner,$participant));
+                $this->assertSame(80001+$expected,(int) $owner->fresh()->wallet);
+                $this->assertDatabaseHas('team_competition_payments',['participant_id'=>$participant->id,'refund_percentage'=>$rate,'refunded_amount'=>$expected]);
+            } finally {
+                DB::rollBack();
+            }
+        }
+    }
+
     public function test_personal_entry_and_cancellation_preserve_exact_integer_cash_balance(): void
     {
         [$owner, $team, $competition] = $this->fixture();

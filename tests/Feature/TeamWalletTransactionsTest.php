@@ -15,7 +15,8 @@ class TeamWalletTransactionsTest extends TestCase
 
     public function test_filters_and_details_are_scoped_to_the_authorized_team(): void
     {
-        config(['teams.dashboard_enabled' => true]);
+        // Expected 4xx responses need the ordinary error page, not Ignition's debug renderer.
+        config(['teams.dashboard_enabled' => true, 'app.debug' => false]);
         $this->withoutVite();
         $team = Team::factory()->create();
         $owner = $team->owner;

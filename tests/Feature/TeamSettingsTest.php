@@ -30,6 +30,7 @@ class TeamSettingsTest extends TestCase
             'renewal_grace_days' => 7,
             'annual_fee_min' => 100000,
             'annual_fee_max' => 2000000,
+            'competition_refund_percentage' => 100,
         ], $settings->forGame($game));
 
         $settings->setGameOverrides($actor, $game, ['max_members' => '48']);
@@ -75,6 +76,9 @@ class TeamSettingsTest extends TestCase
             ['max_members' => null],
             ['annual_fee_min' => 3000000],
             ['unexpected_key' => 10],
+            ['competition_refund_percentage' => -1],
+            ['competition_refund_percentage' => 101],
+            ['competition_refund_percentage' => 1.5],
         ] as $invalid) {
             try {
                 $settings->updateDefaults($actor, $invalid);

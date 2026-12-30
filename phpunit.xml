@@ -19,6 +19,8 @@
     </testsuite>
   </testsuites>
   <php>
+    <!-- Full feature suite has grown past the CLI default 128 MiB. Test-only budget. -->
+    <ini name="memory_limit" value="256M"/>
     <server name="APP_ENV" value="testing"/>
     <server name="BCRYPT_ROUNDS" value="4"/>
     <server name="CACHE_DRIVER" value="array"/>
