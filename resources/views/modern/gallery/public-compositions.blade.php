@@ -49,6 +49,14 @@
                 </div>
             </div>
         </div>
+        <x-modern.ui.card id="gallery-player-rows">
+            <x-modern.ui.section-heading title="ردیف اعضای تیم" description="نمونه مشترک امتیاز بازی، نقش و پروفایل" />
+            <ul class="ui-list">
+                <x-modern.ui.player-row name="Shadow" username="shadow" :avatar="asset('assets/img/default.jpg')" role="مالک" :score="2480.0" profile-url="#gallery-player-rows" />
+                <x-modern.ui.player-row name="Phoenix" username="phoenix" :avatar="asset('assets/img/default.jpg')" role="کاپیتان 1" :score="2150.5" />
+                <x-modern.ui.player-row name="Ghost" username="ghost" :avatar="asset('assets/img/default.jpg')" role="عضو" />
+            </ul>
+        </x-modern.ui.card>
         <div id="gallery-pro-promo" class="modern-shell modern-public modern-glass" data-theme="{{ $theme }}" style="width:min(100%,17rem);margin-inline:auto">
             <x-modern.public.pro-upgrade-card :active="false" />
         </div>
