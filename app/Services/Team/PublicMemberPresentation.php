@@ -52,7 +52,7 @@ final class PublicMemberPresentation
             $rank = $rows->firstWhere('key', $rankKey)?->value;
             $actions = $states->get($member->user_id, collect())->pluck('action');
             $state = $actions->contains(Like::FOLLOW) ? 'following' : ($actions->contains(Like::FOLLOW_REQUEST) ? 'requested' : 'idle');
-            $eligible = $socialIds->contains($member->user_id);
+            $eligible = $socialIds->contains($member->user_id) && (!$viewer || (!$viewer->inactive && (int) $viewer->type !== 0));
             return (object) [
                 'user_id' => $member->user_id,
                 'captain_priority' => $member->captain_priority,
