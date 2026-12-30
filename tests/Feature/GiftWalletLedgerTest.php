@@ -130,4 +130,69 @@ class GiftWalletLedgerTest extends TestCase
             $this->assertSame(0, DB::table('gift_wallet_transactions')->where('user_id', $user->id)->count());
         }
     }
+
+    public function test_missing_legacy_balance_is_created_only_on_successful_credit(): void
+    {
+        $user = $this->user('buyer', 7000);
+        $this->assertSame(0, $user->meta()->where('key', 'giftWallet')->count());
+
+        try {
+            app(GiftWalletLedger::class)->post($user, -1, 'ticket_spend', 'order:1', 'order:1:spend');
+            $this->fail('Missing balance must not allow a debit.');
+        } catch (DomainException) {
+            $this->assertSame(0, $user->meta()->where('key', 'giftWallet')->count());
+            $this->assertSame(0, DB::table('gift_wallet_transactions')->where('user_id', $user->id)->count());
+        }
+
+        $entry = app(GiftWalletLedger::class)->post($user, 1000, 'transfer_received', 'sender:1', 'gift:1');
+        $this->assertSame('0.000000', (string) $entry->balance_before);
+        $this->assertSame('1000.000000', (string) $entry->balance_after);
+        $this->assertSame(1, $user->meta()->where('key', 'giftWallet')->count());
+        $this->assertSame(7000, (int) $user->fresh()->wallet);
+    }
+
+    public function test_six_decimal_legacy_precision_survives_credit_and_debit(): void
+    {
+        $user = $this->user('buyer');
+        $user->meta()->create(['key' => 'giftWallet', 'value' => '123.456789']);
+        $ledger = app(GiftWalletLedger::class);
+        $credit = $ledger->post($user, 1000, 'transfer_received', 'sender:1', 'gift:1');
+        $debit = $ledger->post($user, -1000, 'ticket_spend', 'order:1', 'order:1:spend');
+
+        $this->assertSame('123.456789', (string) $credit->balance_before);
+        $this->assertSame('1123.456789', (string) $credit->balance_after);
+        $this->assertSame('1123.456789', (string) $debit->balance_before);
+        $this->assertSame('123.456789', (string) $debit->balance_after);
+        $this->assertSame('123.456789', $user->meta()->where('key', 'giftWallet')->value('value'));
+    }
+
+    public function test_unsupported_legacy_values_are_preserved_without_creating_entries(): void
+    {
+        $user = $this->user('buyer', 7000);
+        foreach (['-1', '1.1234567', 'not-a-number', '1000000000000'] as $value) {
+            $user->meta()->where('key', 'giftWallet')->delete();
+            $user->meta()->create(['key' => 'giftWallet', 'value' => $value]);
+            try {
+                app(GiftWalletLedger::class)->post($user, 1, 'transfer_received', 'sender:1', 'gift:1');
+                $this->fail('Unsupported balance must not be silently converted.');
+            } catch (DomainException) {
+                $this->assertSame($value, $user->meta()->where('key', 'giftWallet')->value('value'));
+                $this->assertSame(0, DB::table('gift_wallet_transactions')->where('user_id', $user->id)->count());
+                $this->assertSame(7000, (int) $user->fresh()->wallet);
+            }
+        }
+    }
+
+    public function test_upper_balance_limit_is_atomic(): void
+    {
+        $user = $this->user('buyer');
+        $user->meta()->create(['key' => 'giftWallet', 'value' => '999999999999.999999']);
+        try {
+            app(GiftWalletLedger::class)->post($user, 1, 'transfer_received', 'sender:1', 'gift:1');
+            $this->fail('Balance overflow must be rejected.');
+        } catch (DomainException) {
+            $this->assertSame('999999999999.999999', $user->meta()->where('key', 'giftWallet')->value('value'));
+            $this->assertSame(0, DB::table('gift_wallet_transactions')->where('user_id', $user->id)->count());
+        }
+    }
 }
