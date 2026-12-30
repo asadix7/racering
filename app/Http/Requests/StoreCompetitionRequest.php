@@ -99,11 +99,11 @@ class StoreCompetitionRequest extends FormRequest
      */
     public function rules()
     {
-        $maxCapacity    = $this->get('max_capacity', CompetitionController::MAX_CAPACITY);
-        $maxTotalAwards = $this->get('maxTotalAwards', CompetitionController::MAX_NUMBERS_OF_AWARDS);
-        $maxEntryPrice  = $this->get('maxEntryPrice', CompetitionController::MAX_ENTRY_PRICE);
+        $maxCapacity    = $this->input('max_capacity', CompetitionController::MAX_CAPACITY);
+        $maxTotalAwards = $this->input('maxTotalAwards', CompetitionController::MAX_NUMBERS_OF_AWARDS);
+        $maxEntryPrice  = $this->input('maxEntryPrice', CompetitionController::MAX_ENTRY_PRICE);
         $publish = request()->get('publish');
-        $availableTypes = implode(',', $this->get('availableTypes', ['1'])); // پیش‌فرض به لیست مورد نظر
+        $availableTypes = implode(',', $this->input('availableTypes', ['1'])); // پیش‌فرض به لیست مورد نظر
 
 
 
