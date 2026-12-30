@@ -50,12 +50,12 @@ final class TeamCompetitionSettings
             return;
         }
 
-        // Registration currently supports free, public, unrestricted team competitions.
+        // Team publication supports public, unrestricted competitions.
         // Do not accept unsupported terms even through prepay or direct service calls.
         Validator::make($data, [
-            'entry_price' => ['nullable', 'integer', 'in:0'],
+            'entry_price' => ['nullable', 'integer', 'between:0,9999999999999'],
             'awards' => ['nullable', 'array'],
-            'awards.*' => ['nullable', 'integer', 'in:0'],
+            'awards.*' => ['nullable', 'integer', 'between:1000,9999999999999'],
             'hasRetryChances' => ['nullable', 'in:0'],
             'retryChances' => ['nullable', 'array'],
             'retryChances.*' => ['nullable', 'integer', 'in:0'],
@@ -63,7 +63,7 @@ final class TeamCompetitionSettings
             'is_private' => ['nullable', 'in:0'],
             'want_send_sms' => ['nullable', 'in:0'],
         ], [
-            'in' => 'در این مرحله فقط انتشار مسابقات تیمی رایگان، عمومی و بدون جایزه نقدی یا محدودیت انفرادی مجاز است.',
+            'in' => 'انتشار مسابقات تیمی خصوصی یا دارای محدودیت انفرادی، تلاش مجدد یا پیامک مجاز نیست.',
         ])->validate();
     }
 
