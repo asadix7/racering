@@ -28,6 +28,7 @@ export function createTeamProfile(options = {}) {
         membershipLabel: '',
         profileUrl: '',
         liveStatus: '',
+        liveState: 'disconnected',
         _ended: false,
         init() {
             interaction.init.call(this);
@@ -42,7 +43,7 @@ export function createTeamProfile(options = {}) {
                 userId,
                 refresh: scope => { this.invalidateTabs(); return this.fetchLive(scope); },
                 busy: () => this.loading || this.tabLoading || this.joining || Boolean(this.$root?.querySelector?.('dialog[open], [data-follow-pending="true"], [data-public-mutation="true"]')),
-                status: message => { this.liveStatus = message; },
+                status: (message, state) => { this.liveStatus = message; this.liveState = state; },
             });
             followChanged = () => { navigation += 1; this.invalidateTabs(); live?.schedule('header'); };
             windowObject.document?.addEventListener('atorit:follow:changed', followChanged);
