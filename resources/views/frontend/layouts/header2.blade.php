@@ -1,4 +1,4 @@
-<header class="navbar">
+<header class="navbar atorit-legacy-topbar">
 <div class="navbar-inner container container--1500" style="flex-wrap: nowrap">
     <div class="mobile-header-bar d-xl-none" aria-label="Mobile header">
         @auth
@@ -8,7 +8,7 @@
         {{-- Auth RTL: first child = right side visually --}}
         {{-- RIGHT: brand (logo rightmost, hamburger left of logo) --}}
         <div class="mhb-brand-group">
-            <button class="mhb-hamburger" id="openMenuBtn" type="button" aria-label="باز کردن منو">
+            <button class="mhb-hamburger" id="openMenuBtn" type="button" aria-label="باز کردن منو" aria-controls="mobileSidebar" aria-expanded="false">
                 <img
                         class="mobile-theme-asset"
                         src="{{ asset('assets/img/icons/hamburger-dark.svg') }}"
@@ -58,7 +58,7 @@
         @else
         {{-- Guest: Right (RTL start) = hamburger + logo; Left (RTL end) = user-circle --}}
         <div class="mhb-brand-group">
-            <button class="mhb-hamburger" id="openMenuBtn" type="button" aria-label="باز کردن منو">
+            <button class="mhb-hamburger" id="openMenuBtn" type="button" aria-label="باز کردن منو" aria-controls="mobileSidebar" aria-expanded="false">
                 <img
                     class="mobile-theme-asset"
                     src="{{ asset('assets/img/icons/hamburger-dark.svg') }}"
@@ -248,6 +248,14 @@
             </div>
         @endauth
 
+        <details class="legacy-nav-popover" id="legacyDesktopNavigation">
+            <summary aria-label="منوی سایت" title="منوی سایت">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </summary>
+            <nav aria-label="ناوبری عمومی" class="legacy-nav-panel">
+                @include('frontend.layouts.public-nav-links')
+            </nav>
+        </details>
     </div>
 </div>
 </header>
@@ -380,7 +388,7 @@
 </div>
 @endauth
 
-<div class="mobile-sidebar d-none" id="mobileSidebar" style="visibility: hidden;">
+<div class="mobile-sidebar d-none" id="mobileSidebar" aria-label="منوی سایت" aria-hidden="true" style="visibility: hidden;">
 
     <div class="sidebar-header">
 
@@ -423,7 +431,8 @@
                 </a>
             </div>
 
-            <nav class="sidebar-nav">
+            <nav class="sidebar-nav" aria-label="ناوبری سایت">
+                <div class="legacy-mobile-public-links">@include('frontend.layouts.public-nav-links')</div>
                 @auth
                 <button type="button" class="sidebar-nav-item sidebar-nav-item--icon" id="sidebarNotifBtn" style="background:none; border:none; width:100%; cursor:pointer; text-align:right;">
                     <span class="sidebar-nav-icon">
