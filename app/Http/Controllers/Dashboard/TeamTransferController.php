@@ -77,6 +77,9 @@ class TeamTransferController extends Controller
             ->join('teams as s', 's.id', '=', 'tr.source_team_id')->join('teams as t', 't.id', '=', 'tr.target_team_id')
             ->where('tr.user_id', $actor->id)->where('tr.status', 'pending')->where('tr.expires_at', '>', now())
             ->orderByDesc('tr.id')->first(['tr.id', 'tr.expires_at', 'tr.attempts', 's.name as source_name', 't.name as target_name']);
+        // Advisory preview only; issue and confirm still enforce the locked domain guard.
+        $lastMember = $source !== null && !DB::table('team_memberships')->where('team_id', $source->id)
+            ->where('user_id', '!=', $actor->id)->exists();
         $verified = $actor->hasVerifiedPhone();
         $quote = $target ? app(TeamMembershipTariff::class)->quote($target) : null;
         $walletBalance = max(0, (int) $actor->wallet);
@@ -85,7 +88,7 @@ class TeamTransferController extends Controller
         $pendingQuote = $pending && is_array($binding) && ($binding['id'] ?? null) === (int) $pending->id
             && ($binding['user'] ?? null) === (int) $actor->id ? $binding['quote'] : null;
 
-        return response()->view('modern.teams.transfer', compact('target', 'source', 'consent', 'pending', 'verified', 'quote', 'walletBalance', 'pendingQuote'))
+        return response()->view('modern.teams.transfer', compact('target', 'source', 'consent', 'pending', 'verified', 'quote', 'walletBalance', 'pendingQuote', 'lastMember'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
