@@ -49,7 +49,7 @@
             $form.find('[data-ct-prev-icon]').prop('hidden', isReview);
             $form.find('[data-ct-edit-icon]').prop('hidden', !isReview);
             $form.find('[data-ct-prev-label]').text(isReview ? 'ویرایش' : 'مرحله قبل');
-            $form.find('[data-ct-next-label]').text(isReview ? (isTeamDraft() ? 'ذخیره پیش‌نویس' : 'تایید و انتشار') : 'ادامه');
+            $form.find('[data-ct-next-label]').text(isReview ? 'تایید و انتشار' : 'ادامه');
             $form.find('[data-ct-next-icon]').attr('src', isReview ? icons.rocket : icons.next);
 
             if (isReview) buildSummary();
@@ -112,6 +112,18 @@
             return true;
         }
 
+        function validateFreeTeamPublication() {
+            if (!validateTeamSettings()) return false;
+            const nonZero = (selector) => $form.find(selector).toArray().some(el => el.value.trim() !== '' && Number(el.value) !== 0);
+            const enabled = (name) => $form.find('input[name="' + name + '"]:checked').val() === '1';
+            if (nonZero('[name=entry_price], .awards-input, .chances-input') ||
+                ['hasRetryChances', 'have_restrictions', 'is_private', 'want_send_sms'].some(enabled)) {
+                toast('error', 'انتشار تیمی فعلاً فقط رایگان، عمومی و بدون جایزه نقدی، تلاش مجدد یا محدودیت انفرادی مجاز است. تنظیمات را اصلاح کنید یا پیش‌نویس ذخیره کنید.');
+                return false;
+            }
+            return true;
+        }
+
         $form.on('change', '[name=is_team], #ct-game', syncTeamSettings);
         syncTeamSettings();
 
@@ -150,10 +162,7 @@
 
         $form.on('click', '[data-ct-next]', function () {
             if (current === last) {
-                if (isTeamDraft()) {
-                    submit(false);
-                    return;
-                }
+                if (isTeamDraft() && !validateFreeTeamPublication()) return;
                 if (!$form.find('input[name=Acceptrules]').is(':checked')) {
                     toast('error', 'لطفاً قوانین را مطالعه کرده و بپذیرید.');
                     return;
@@ -459,7 +468,7 @@
                     html += row('بازپرداخت انصراف تیم', fa(val('team_refund_percentage')) + '٪');
                     html += row('ظرفیت مسابقه (تیم)', fa(val('capacity')));
                     html += row('مهلت ثبت‌نام', $('#ct-deadline').val());
-                    html += row('وضعیت', 'پیش‌نویس تیمی؛ انتشار از این فرم غیرفعال است');
+                    html += row('وضعیت', 'انتشار تیمی رایگان؛ بدون جایزه نقدی');
                 }
             }
             html += row('آدرس', presence ? [selectedText('province'), selectedText('city'), val('address')].filter(Boolean).join('، ') : 'آنلاین');
@@ -491,7 +500,7 @@
                     showStep(first + 1);
                     return;
                 }
-                publish = false;
+                if (publish && !validateFreeTeamPublication()) return;
             }
             $('#set_draft_type').val(publish ? '1' : '0');
             $form.find('[name=_description_text]').val($('#ct-description').val());

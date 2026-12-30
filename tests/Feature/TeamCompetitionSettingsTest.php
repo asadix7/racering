@@ -42,15 +42,34 @@ class TeamCompetitionSettingsTest extends TestCase
         TeamCompetitionSettings::validate($this->payload());
     }
 
-    public function test_publication_and_invalid_counts_are_rejected(): void
+    public function test_invalid_publication_and_counts_are_rejected(): void
     {
         Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
-        foreach (['publish' => 1, 'team_starter_count' => 0, 'team_reserve_count' => -1, 'team_refund_percentage' => 101, 'registration_deadline' => 0] as $field => $value) {
+        foreach (['publish' => 2, 'team_starter_count' => 0, 'team_reserve_count' => -1, 'team_refund_percentage' => 101, 'registration_deadline' => 0] as $field => $value) {
             try {
                 TeamCompetitionSettings::validate(array_replace($this->payload(), [$field => $value]));
                 $this->fail('Invalid field accepted: '.$field);
             } catch (ValidationException $exception) {
                 $this->assertArrayHasKey($field, $exception->errors());
+            }
+        }
+    }
+
+    public function test_only_free_public_team_publication_is_allowed(): void
+    {
+        Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $data = array_replace($this->payload(), ['publish' => 1, 'status' => 1, 'entry_price' => 0]);
+        TeamCompetitionSettings::validate($data);
+        foreach ([
+            ['entry_price' => 1000], ['awards' => [1000]], ['hasRetryChances' => 1],
+            ['retryChances' => [1000]], ['have_restrictions' => 1], ['is_private' => 1],
+            ['want_send_sms' => 1], ['status' => 6],
+        ] as $invalid) {
+            try {
+                TeamCompetitionSettings::validate(array_replace($data, $invalid));
+                $this->fail('Unsupported publication accepted');
+            } catch (ValidationException $exception) {
+                $this->assertNotEmpty($exception->errors());
             }
         }
     }
