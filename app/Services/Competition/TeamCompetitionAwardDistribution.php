@@ -34,10 +34,10 @@ final class TeamCompetitionAwardDistribution
             $plan = app(TeamCompetitionAwardPlan::class)->build($competition, $allocation);
             $existing = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
             if ($existing) {
-                if (json_decode($existing->allocation, true, 512, JSON_THROW_ON_ERROR) != $plan
-                    || !DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->where('status', 'distributed')->exists()) {
+                if (json_decode($existing->allocation, true, 512, JSON_THROW_ON_ERROR) != $plan) {
                     $this->fail('تخصیص قبلی با درخواست فعلی سازگار نیست.');
                 }
+                $this->assertDistributed($competition);
                 return ['amount' => (int) $existing->amount, 'awards' => count($plan)];
             }
             $fund = app(TeamCompetitionAwardFunding::class)->assertFunded($competition);
@@ -84,6 +84,72 @@ final class TeamCompetitionAwardDistribution
             app(TeamCompetitionObligations::class)->releaseFinanciallyCleared($competition);
             return ['amount' => (int) $fund->amount, 'awards' => count($plan)];
         }, 3);
+    }
+
+    /** Validate recorded recipients, amounts, origin and ledger references before clearance. */
+    public function assertDistributed(Competition $competition): void
+    {
+        $fund = app(TeamCompetitionAwardFunding::class)->assertFunded($competition, 'distributed');
+        $row = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
+        if (!$fund || !$row || (int) $row->amount !== (int) $fund->amount
+            || (int) $row->actor_id !== (int) $fund->organizer_id) {
+            $this->fail('سابقه توزیع جایزه معتبر نیست.');
+        }
+        $plan = json_decode($row->allocation, true, 512, JSON_THROW_ON_ERROR);
+        $transactions = json_decode($row->transactions, true, 512, JSON_THROW_ON_ERROR);
+        $choices = [];
+        foreach ($plan as $award) {
+            $choices[$award['rank']] = ['mode' => $award['mode'], 'shares' => $award['shares']];
+        }
+        if ($plan !== app(TeamCompetitionAwardPlan::class)->build($competition, $choices)
+            || array_sum(array_column($plan, 'amount')) !== (int) $fund->amount) {
+            $this->fail('تخصیص ثبت‌شده جایزه معتبر نیست.');
+        }
+        $expected = [];
+        foreach ($plan as $award) {
+            if ($award['mode'] === 'team') {
+                $expected[] = ['kind' => 'team', 'recipient' => $award['team_id'], 'amount' => $award['amount'], 'participant' => $award['participant_id']];
+            } else {
+                foreach ($award['shares'] as $id => $amount) {
+                    $expected[] = ['kind' => 'personal', 'recipient' => $id, 'amount' => $amount, 'participant' => $award['participant_id']];
+                }
+            }
+        }
+        if (count($expected) !== count($transactions)) {
+            $this->fail('تعداد تراکنش‌های جایزه ناسازگار است.');
+        }
+        $seen = [];
+        foreach ($expected as $index => $item) {
+            $tx = $transactions[$index];
+            $key = ($tx['kind'] ?? '').':'.($tx['id'] ?? '');
+            if (isset($seen[$key]) || ($tx['kind'] ?? null) !== $item['kind']
+                || (int) ($tx['recipient'] ?? 0) !== $item['recipient']
+                || (int) ($tx['amount'] ?? 0) !== $item['amount'] || empty($tx['id'])) {
+                $this->fail('مرجع تراکنش جایزه معتبر نیست.');
+            }
+            $seen[$key] = true;
+            if ($item['kind'] === 'team') {
+                $entry = DB::table('team_wallet_entries')->where('id', $tx['id'])->lockForUpdate()->first();
+                $reference = 'competition-award:'.$item['participant'];
+                if (!$entry || (int) $entry->team_id !== $item['recipient']
+                    || (int) $entry->actor_id !== (int) $row->actor_id || $entry->kind !== 'credit'
+                    || $entry->source_kind !== 'personal' || (int) $entry->source_user_id !== (int) $fund->organizer_id
+                    || $entry->source_team_id !== null || $entry->reference !== $reference || $entry->operation_key !== $reference
+                    || (int) $entry->amount !== $item['amount'] || (int) $entry->available_delta !== $item['amount']
+                    || (int) $entry->reserved_delta !== 0 || $entry->reservation_id !== null) {
+                    $this->fail('تراکنش جایزه کیف پول تیم معتبر نیست.');
+                }
+            } else {
+                $entry = WalletTransaction::query()->lockForUpdate()->find($tx['id']);
+                if (!$entry || (int) $entry->user_id !== $item['recipient']
+                    || (int) $entry->type !== WalletTransaction::CREDIT || (string) $entry->amount !== $item['amount'].'.00'
+                    || (int) $entry->transactionable_id !== (int) $competition->id
+                    || $entry->transactionable_type !== morphName($competition)
+                    || data_get(json_decode($entry->data, true), 'team_award_participant') !== $item['participant']) {
+                    $this->fail('تراکنش جایزه کیف پول شخصی معتبر نیست.');
+                }
+            }
+        }
     }
 
     private function fail(string $message): never
