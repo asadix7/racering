@@ -155,6 +155,56 @@ class TeamCompetitionRegistrationTest extends TestCase
             ->whereIn('description', ['استرداد ورودی مسابقه تیمی', 'پرداخت ورودی مسابقه تیمی'])->count());
     }
 
+    public function test_personal_entry_and_cancellation_preserve_fractional_cash_balance(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => '100000.75'])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
+        $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner, $team, $competition,
+            array_slice(Seeded::PLAYER_IDS, 0, 2), [], 20000, 50);
+        $this->assertSame('80000.75', (string) $owner->fresh()->wallet);
+        $this->assertSame(10000, app(\App\Services\Competition\TeamCompetitionPayment::class)->withdraw($owner, $participant));
+        $this->assertSame('90000.75', (string) $owner->fresh()->wallet);
+        $organizer = User::findOrFail($competition->user_id);
+        $service = app(\App\Services\Competition\TeamCompetitionCancellation::class);
+        $result = $service->cancel($organizer, $competition, 'لغو');
+        $this->assertSame($result, $service->cancel($organizer, $competition, 'لغو'));
+        $this->assertSame('100000.75', (string) $owner->fresh()->wallet);
+    }
+
+    public function test_legacy_frozen_assets_block_free_and_paid_team_enrollment_without_mutation(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => '100000.75'])->saveQuietly();
+        $id = DB::table('frozen_assets')->insertGetId([
+            'competition_id' => $competition->id, 'user_id' => $competition->user_id,
+            'amount' => '1000', 'type' => \App\Enums\FrozenAssetTypes::CANCELLATION_PRICE,
+            'status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $registration = app(TeamCompetitionRegistration::class);
+        $ids = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        $transactions = DB::table('wallet_transactions')->count();
+        foreach ([0, 20000] as $amount) {
+            $competition->forceFill(['entry_price' => $amount])->saveQuietly();
+            try {
+                if ($amount === 0) {
+                    $registration->register($owner, $team, $competition, $ids);
+                } else {
+                    $registration->registerPaid($owner, $team, $competition, $ids, [], $amount, 100);
+                }
+                $this->fail('Legacy escrow was accepted in team enrollment.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('awards', $exception->errors());
+                $this->assertSame('100000.75', (string) $owner->fresh()->wallet);
+                $this->assertSame(0, $competition->participants()->count());
+                $this->assertDatabaseCount('team_competition_payments', 0);
+                $this->assertSame($transactions, DB::table('wallet_transactions')->count());
+                $this->assertDatabaseHas('frozen_assets', ['id' => $id, 'amount' => '1000', 'status' => 1]);
+                $this->assertSame(0, DB::table('team_roster_locks')->where('team_id', $team->id)->whereNull('released_at')->count());
+            }
+        }
+    }
+
     public function test_team_funded_entry_requires_explicit_delegation_and_refunds_original_team(): void
     {
         [$owner, $team, $competition] = $this->fixture();
