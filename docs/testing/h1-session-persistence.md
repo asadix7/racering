@@ -18,3 +18,19 @@ If findmnt is unavailable, inspect mount metadata via the deployment dashboard. 
 
 ## Decision gate
 If file storage is ephemeral or replica-local, prefer an existing durable shared Redis/database session backend, subject to availability, migration and configuration review. If domain or remember cookie handling is wrong, fix the exact cause instead. Switching storage may invalidate existing sessions; plan rollout explicitly. No production configuration change in this PR. Full persistence/restart/logout tests follow once actual infrastructure is known.
+
+## Confirmed deployment findings and selected backend (2026-12-30)
+
+Operator confirmed: driver=file, lifetime=120, cookie=atorit_session, domain=null, Secure/HttpOnly=true, SameSite=null, expire_on_close=false, remember_token exists. The sessions directory is on the container overlay filesystem; sessions cannot survive container replacement. No Redis is available and sessions table is absent. Database sessions selected by operator. This explains loss of file sessions on replacement, not necessarily every logout with a valid remember cookie.
+
+The additive guarded migration creates the standard Laravel database session table, with indexes on user_id and last_activity; rollback intentionally preserves it. Tests use the actual database handler with synthetic payloads to verify persistence across fresh handler instances, deletion and expiry. They do not simulate a real production container rollout.
+
+### Rollout (after merge and deployment of migration)
+
+1. Back up the database and ensure all application instances share the same database and stable APP_KEY.
+2. While SESSION_DRIVER is still file, run php artisan migrate --force on the deployed release. Confirm sessions table and columns exist.
+3. Set SESSION_DRIVER=database in the deployment environment for all application instances; keep the current cookie name, lifetime and security settings. Do not place environment secrets in Git. Redeploy/restart consistently and clear cached configuration if needed.
+4. Verify config('session.driver') is database. Use a dedicated test account to log in with remember on/off, check only aggregate session counts, and verify authenticated navigation across a controlled container restart. Expect some existing sessions to require one login after the switch.
+5. Verify logout and expiry still work; never export session payloads or cookie values. If rollback is needed, restore SESSION_DRIVER=file and restart consistently; do not drop the sessions table.
+
+Database session payloads contain sensitive state; restrict database and backup access, maintain Laravel's session garbage collection, and monitor table growth. No production ENV change is performed by this PR. Cookie SameSite policy and broader OTP hardening are separate concerns.
