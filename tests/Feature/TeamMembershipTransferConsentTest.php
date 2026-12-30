@@ -117,6 +117,7 @@ class TeamMembershipTransferConsentTest extends TestCase
 
     public function test_last_member_preview_blocks_sms_and_preserves_invitation(): void
     {
+        $this->withoutVite(); // Backend suite does not build frontend assets; browser suite covers real assets.
         [$owner, $member, $source, $target] = $this->fixture('invite', false);
         config(['teams.dashboard_enabled' => true]);
         $memberships = app(TeamMembershipService::class);
