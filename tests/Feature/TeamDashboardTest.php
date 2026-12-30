@@ -72,9 +72,13 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseCount('team_setting_revisions', 3);
         $this->postJson($url, ['game_id'=>$game->id, 'revision'=>$settings->revision($game),
             'settings'=>['competition_refund_percentage'=>50]])->assertUnprocessable();
-        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))->postJson($url, [
-            'revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>10],
-        ])->assertForbidden();
+        // Exercise both the existing outer ACL and the independent domain policy.
+        $staff = User::findOrFail(Seeded::STAFF_NONE_ID);
+        $payload = ['revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>10]];
+        $this->actingAs($staff)->post($url, $payload)->assertRedirect(route('admin.home'));
+        $this->assertFalse(Gate::forUser($staff)->allows('manageSettings', Team::class));
+        $this->withoutMiddleware(\App\Http\Middleware\Privileges::class);
+        $this->postJson($url, $payload)->assertForbidden();
         $this->assertSame(100, $settings->defaults()['competition_refund_percentage']);
     }
 
