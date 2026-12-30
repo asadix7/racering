@@ -516,6 +516,49 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertDontSee($member->username);
     }
 
+    public function test_member_projection_queries_are_bounded_and_blocked_profiles_are_not_enriched(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $member->meta()->create(['key' => 'Game_Rank_'.$team->game_id, 'value' => '321']);
+        $service = app(\App\Services\Team\PublicMemberPresentation::class);
+        $row = (object) [
+            'user_id' => $member->id, 'username' => $member->username,
+            'displayName' => 'Public member example', 'profile_visibility' => 0, 'captain_priority' => null,
+        ];
+
+        $connection = \Illuminate\Support\Facades\DB::connection();
+        $connection->enableQueryLog();
+        try {
+            $counts = [];
+            foreach ([1, 30] as $size) {
+                $connection->flushQueryLog();
+                $page = new \Illuminate\Pagination\LengthAwarePaginator(array_fill(0, $size, $row), 31, 30, 2, ['pageName' => 'members_page']);
+                $result = $service->enrich($page, $team, null);
+                $this->assertSame(31, $result->total());
+                $this->assertSame(2, $result->currentPage());
+                $this->assertSame('members_page', $result->getPageName());
+                $this->assertSame(321.0, $result->items()[0]->score);
+                $counts[] = count($connection->getQueryLog());
+            }
+            $this->assertSame($counts[0], $counts[1]);
+            $this->assertLessThanOrEqual(2, $counts[1]);
+        } finally {
+            $connection->disableQueryLog();
+            $connection->flushQueryLog();
+        }
+
+        \Illuminate\Support\Facades\DB::table('blocks')->insertOrIgnore([
+            'blocker_id' => $member->id, 'blocked_id' => $owner->id,
+        ]);
+        $page = new \Illuminate\Pagination\LengthAwarePaginator([$row], 1, 30);
+        $restricted = $service->enrich($page, $team, $owner)->items()[0];
+        $this->assertNull($restricted->profile_url);
+        $this->assertNull($restricted->score);
+        $this->assertSame($member->username, $restricted->name);
+    }
+
     public function test_each_tab_has_a_native_url_and_an_independent_public_fragment(): void
     {
         config(['teams.public_enabled' => true]);
