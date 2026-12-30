@@ -1,0 +1,23 @@
+# H.5.2-A — team competition finance foundation
+
+Refs #261. Baseline: merged free publication #266. Do not merge any H.5.2 PR until integrated CI and operational acceptance.
+
+## Existing contracts (reuse, not replacement)
+- TeamCompetitionRegistration validates the locked competition, game, authorization, exact quote, roster and capacity. TeamCompetitionPayment records immutable personal/team funding provenance. Team funding requires its existing flag and distinct captain capability. TeamCompetitionGateway provides existing shortfall/recharge intent; no automatic registration in a bank callback.
+- TeamCompetitionAwardFunding holds organizer cash independently of legacy frozen_assets. TeamCompetitionAwardDistribution and TeamCompetitionSettlement are separate clearances; revenue split has no assumed default.
+- TeamCompetitionCancellation returns remaining entry amounts to the original source and returns organizer award escrow. Existing individual flow remains outside this package.
+
+## A changes
+- Preserve the exact decimal cash balance when debiting a whole-unit team entry, using a conditional database decrement under the existing lock and transaction.
+- Reject legacy frozen assets even when the team prize schedule is empty; reject non-team use of the dedicated funding assertion. No migration, backfill, route, flag or UI change. New enrollment regressions cover decimal debit/withdrawal/cancellation replay and free/paid rejection of legacy escrow without side effects.
+- Paid publication stays disabled in TeamCompetitionSettings. No real money is moved by this PR alone beyond existing authorized domain operations.
+
+## B — publication and enrollment (stack on A)
+- Audit prepay/store parity, exact amounts and existing VIP limits, game/organizer eligibility, creation commission and draft replacement. Never create legacy cancellation or prize freezes for team competitions. Existing award funding must be bound to the new competition in the same transaction as creation. Approval and rejection must validate/return dedicated escrow without double refunds; rejection currently uses legacy refundCompetitionFees, so do not enable paid publication until the complete rejection path is covered.
+- Preserve explicit wallet/roster quote consent, team funding permission, individual purchase guards, and free/individual flows. No automatic gateway debit/enrollment, no gift wallet involvement. Keep unsupported private/retry/restriction/SMS modes blocked.
+- Verify no orphan escrow when creation fails, repeat submission, insufficient balance, stale quote, tampered direct requests, approval/rejection race and pending approval enrollment rejection.
+
+## C — settlement and end-to-end gates (stack on B)
+- Verify cancellation/replay, partial withdrawal plus remaining refund, payout and revenue settlement, vacant ranks, suspended/deleted recipient behavior, concurrent operations, ledger reconciliation and roster release. No unapproved fee split or new financial policy.
+- Confirm creation commission and cancellation policy with owner before enabling financial publication. Existing feature switches remain unchanged until explicit operational approval.
+- Full CI plus real browser acceptance, isolated financial concurrency tests and deployment/rollback checklist; do not run destructive tests against production. A tests are authored, not locally executed.
