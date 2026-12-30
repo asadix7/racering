@@ -160,6 +160,28 @@ class CompetitionApprovalService
 
     private function approveNewCompetition(Competition $competition, User $admin, ?string $note): void
     {
+        if ($competition->is_team) {
+            DB::transaction(function () use ($competition, $admin, $note) {
+                app(TeamCompetitionObligations::class)->lockGame(\App\Models\Game::findOrFail($competition->game_id));
+                User::query()->lockForUpdate()->findOrFail($competition->user_id);
+                $competition->refresh();
+                $locked = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+                if (!$admin->isAdmin() || !$locked->is_team || !$locked->isPendingApproval()) {
+                    throw new \Illuminate\Auth\Access\AuthorizationException();
+                }
+                app(TeamCompetitionAwardFunding::class)->assertFunded($locked);
+                $locked->forceFill([
+                    'approval_status' => CompetitionApprovalStatus::APPROVED,
+                    'approval_note' => $note,
+                    'approved_at' => now(),
+                    'approved_by' => $admin->id,
+                ])->save();
+            }, 3);
+            $competition->refresh();
+            $this->announce($competition);
+            return;
+        }
+
         $firstApproval = is_null($competition->approved_at);
 
         $competition->forceFill([
@@ -177,6 +199,23 @@ class CompetitionApprovalService
     private function rejectNewCompetition(Competition $competition, User $admin, string $note): void
     {
         DB::transaction(function () use ($competition, $admin, $note) {
+            if ($competition->is_team) {
+                app(TeamCompetitionObligations::class)->lockGame(\App\Models\Game::findOrFail($competition->game_id));
+                User::query()->lockForUpdate()->findOrFail($competition->user_id);
+                $locked = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+                if (!$admin->isAdmin() || !$locked->is_team || !$locked->isPendingApproval()
+                    || $locked->participants()->exists() || $locked->orders()->exists()) {
+                    throw new \Illuminate\Auth\Access\AuthorizationException();
+                }
+                app(TeamCompetitionAwardFunding::class)->assertFunded($locked);
+                // Until dedicated rejection refunds are implemented, never strand a funded prize.
+                if (DB::table('team_competition_award_funds')->where('competition_id', $locked->id)->exists()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages([
+                        'awards' => 'استرداد جایزه مسابقه تیمی هنوز فعال نیست.',
+                    ]);
+                }
+                $competition = $locked;
+            }
             $this->refundCompetitionFees($competition);
 
             $competition->forceFill([
