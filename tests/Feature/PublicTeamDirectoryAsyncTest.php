@@ -480,6 +480,11 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $member->meta()->create(['key' => 'Game_Rank_'.$team->game_id, 'value' => '2480']);
         $member->meta()->create(['key' => 'Game_Rank_99999999', 'value' => '987654321']);
         $member->meta()->create(['key' => 'private_member_fixture', 'value' => 'NOT_PUBLIC_MEMBER_DATA']);
+        $media = \App\Models\Media::create([
+            'user_id' => $member->id, 'name' => 'member fixture', 'type' => 'jpg',
+            'path' => ['original' => 'users/member-fixture.jpg', 'small' => 'users/member-small.jpg'],
+        ]);
+        $member->meta()->create(['key' => 'avatar', 'value' => $media->id]);
         $url = route('teams.public.show', $team->username);
         foreach ([
             [$url.'?tab=members', []],
@@ -491,6 +496,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
                 ->assertSee('ui-player-row', false)
                 ->assertSee('&lt;Member &amp; Player&gt;', false)
                 ->assertSee('2,480')
+                ->assertSee('uploads/users/member-small.jpg', false)
                 ->assertSee('کاپیتان 1')
                 ->assertSee('href="'.route('dashboard.user.profile', $member->username).'"', false)
                 ->assertDontSee('<Member & Player>', false)
@@ -503,6 +509,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertSee($member->username)
             ->assertSee('assets/img/default.jpg', false)
             ->assertDontSee('2,480')
+            ->assertDontSee('uploads/users/member-small.jpg', false)
             ->assertDontSee('&lt;Member &amp; Player&gt;', false);
         $member->forceFill(['inactive' => 1])->saveQuietly();
         $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertOk()
