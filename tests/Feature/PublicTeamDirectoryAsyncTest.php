@@ -581,17 +581,24 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->actingAs($viewer)->get($url.'?section=members', $headers)->assertOk()
             ->assertSee('data-player-follow-id="'.$member->id.'" data-player-follow-state="idle"', false)
             ->assertSee('chat_id=User_'.$member->id, false);
-        $payload = ['type' => 'User', 'id' => $member->id];
+        $payload = ['type' => 'User', 'id' => $member->id, 'desired_user_follow' => true];
         $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'requested']);
+        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'requested']);
+        $this->assertSame(1, $member->likes()->where('user_id',$viewer->id)->where('action','follow_request')->count());
         $this->get($url.'?section=members', $headers)->assertOk()
             ->assertSee('data-player-follow-id="'.$member->id.'" data-player-follow-state="requested"', false);
-        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'unrequested']);
+        $this->postJson(route('api.toggleFollow'), array_replace($payload,['desired_user_follow'=>false]))->assertOk()->assertJson(['ok'=>true,'status'=>'unrequested']);
 
         $member->forceFill(['profile_visibility'=>0])->saveQuietly();
         $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'followed']);
         $this->get($url.'?section=members', $headers)->assertOk()
             ->assertSee('data-player-follow-id="'.$member->id.'" data-player-follow-state="following"', false);
-        $this->postJson(route('api.toggleFollow'), $payload)->assertOk()->assertJson(['ok'=>true,'status'=>'unfollow']);
+        $this->postJson(route('api.toggleFollow'), array_replace($payload,['desired_user_follow'=>false]))->assertOk()->assertJson(['ok'=>true,'status'=>'unfollow']);
+        $this->postJson(route('api.toggleFollow'), array_replace($payload,['desired_user_follow'=>false]))->assertOk()->assertJson(['ok'=>true,'status'=>'unfollow']);
+        $this->assertFalse($member->likes()->where('user_id',$viewer->id)->where('action','follow')->exists());
+        // Existing callers without the opt-in flag retain the original toggle contract.
+        $this->postJson(route('api.toggleFollow'), ['type'=>'User','id'=>$member->id])->assertOk()->assertJson(['ok'=>true,'status'=>'followed']);
+        $this->postJson(route('api.toggleFollow'), ['type'=>'User','id'=>$member->id])->assertOk()->assertJson(['ok'=>true,'status'=>'unfollow']);
 
         \Illuminate\Support\Facades\DB::table('blocks')->insertOrIgnore(['blocker_id'=>$member->id,'blocked_id'=>$viewer->id]);
         $this->get($url.'?section=members', $headers)->assertOk()
