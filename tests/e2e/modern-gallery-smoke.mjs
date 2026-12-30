@@ -313,8 +313,8 @@ try {
             // Reopen the picker after a rejected file; picking the same filename must work.
             const pickerPromise=page.waitForEvent('filechooser');
             await editor.locator('.ui-image-choose').click();
-            const picker=await pickerPromise;
-            await picker.setFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+            const retryFilePicker=await pickerPromise;
+            await retryFilePicker.setFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
             await page.waitForFunction(()=>{const el=document.querySelector('#gallery-cover');return el.files.length===1 && el.validity.valid && el.getAttribute('aria-busy')==='false';});
             await editor.getByRole('button',{name:'لغو انتخاب',exact:true}).click();
             assert.equal(await page.locator('#gallery-cover').evaluate(el=>el.files.length),0);
