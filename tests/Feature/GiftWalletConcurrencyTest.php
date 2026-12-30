@@ -3,6 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Order;
+use App\Models\WalletTransaction;
+use App\Enums\PaymentStatuses;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Symfony\Component\Process\InputStream;
@@ -13,6 +16,8 @@ class GiftWalletConcurrencyTest extends TestCase
 {
     // Committed fixtures are required for independent worker connections.
     private ?User $user = null;
+
+    private ?Order $order = null;
 
     private function fixture(): User
     {
@@ -48,6 +53,11 @@ class GiftWalletConcurrencyTest extends TestCase
         try {
             if ($this->user) {
                 DB::table('gift_wallet_transactions')->where('user_id', $this->user->id)->delete();
+                DB::table('financials')->where('user_id', $this->user->id)->delete();
+                DB::table('wallet_transactions')->where('user_id', $this->user->id)->delete();
+                if ($this->order) {
+                    $this->order->delete();
+                }
                 $this->user->meta()->delete();
                 $this->user->forceDelete();
             }
@@ -56,7 +66,7 @@ class GiftWalletConcurrencyTest extends TestCase
         }
     }
 
-    private function race(User $user, array $operations): array
+    private function race(User $user, array $operations, ?Order $order = null): array
     {
         $workers = [];
         try {
@@ -73,7 +83,11 @@ class GiftWalletConcurrencyTest extends TestCase
             }
             DB::beginTransaction();
             try {
-                User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                if ($order) {
+                    Order::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+                } else {
+                    User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
+                }
                 foreach ($workers as [$process, $input]) {
                     $input->write("GO\n");
                     $input->close();
@@ -164,5 +178,76 @@ class GiftWalletConcurrencyTest extends TestCase
         $entry = DB::table('gift_wallet_transactions')->where('user_id', $user->id)->first();
         $this->assertContains((int) $entry->delta, [200, 300]);
         $this->assertBalances($user, 1000.25 + (int) $entry->delta, 1);
+    }
+
+    private function order(User $user, int $status): Order
+    {
+        $this->actingAs($user);
+        return $this->order = Order::create([
+            'user_id' => $user->id,
+            'payment_id' => Str::random(32),
+            'payed_for' => 'Competitions',
+            'payed' => 600,
+            'real_amount' => 1400,
+            'wallet_used' => 300,
+            'gift_withdraw' => 500,
+            'driver' => 'wallet',
+            'status' => $status,
+            'created_at' => now()->subHours(4),
+        ]);
+    }
+
+    private function assertOrderRefund(User $user, Order $order, int $cash, int $gift, string $kind, int $status): void
+    {
+        $this->assertSame(7000 + $cash, (int) $user->fresh()->wallet);
+        $this->assertSame(1000.25 + $gift, $user->fresh()->getGiftWallet());
+        $entries = DB::table('gift_wallet_transactions')->where('user_id', $user->id)->get();
+        $this->assertCount(1, $entries);
+        $this->assertSame($gift, (int) $entries[0]->delta);
+        $this->assertSame($kind, $entries[0]->kind);
+        $this->assertSame('order:'.$order->id, $entries[0]->reference);
+        $this->assertSame(1000.25, (float) $entries[0]->balance_before);
+        $this->assertSame(1000.25 + $gift, (float) $entries[0]->balance_after);
+        $credits = $user->wallTransactions()->where('type', WalletTransaction::CREDIT)->get();
+        $this->assertCount(1, $credits);
+        $this->assertSame($cash, (int) $credits[0]->amount);
+        $this->assertSame($status, (int) $order->fresh()->getRawOriginal('status'));
+    }
+
+    public function test_concurrent_full_refunds_return_both_sources_once(): void
+    {
+        $user = $this->fixture();
+        $order = $this->order($user, PaymentStatuses::CONFIRMED->value);
+        $operation = ['refund', $order->id];
+        $results = $this->race($user, [$operation, $operation], $order);
+        $this->assertSame(['success', 'success'], array_column($results, 0));
+        $this->assertSame(['0', '1400'], array_column($results, 1));
+        $this->assertOrderRefund($user, $order, 900, 500, 'ticket_refund', PaymentStatuses::REFUNDED->value);
+    }
+
+    public function test_concurrent_partial_refunds_reject_the_stale_snapshot(): void
+    {
+        $user = $this->fixture();
+        $order = $this->order($user, PaymentStatuses::CONFIRMED->value);
+        $operation = ['refund', $order->id, 1100];
+        $results = $this->race($user, [$operation, $operation], $order);
+        $this->assertSame(['success', 'success'], array_column($results, 0));
+        $this->assertSame(['0', '1100'], array_column($results, 1));
+        $this->assertOrderRefund($user, $order, 900, 200, 'ticket_refund', PaymentStatuses::CONFIRMED->value);
+        $fresh = $order->fresh();
+        $this->assertSame(0, (int) $fresh->payed);
+        $this->assertSame(0, (int) $fresh->wallet_used);
+        $this->assertSame(300, (int) $fresh->gift_withdraw);
+    }
+
+    public function test_concurrent_expiry_returns_reserved_money_once(): void
+    {
+        $user = $this->fixture();
+        $order = $this->order($user, PaymentStatuses::PENDING->value);
+        $operation = ['expire', $order->id];
+        $results = $this->race($user, [$operation, $operation], $order);
+        $this->assertSame(['success', 'success'], array_column($results, 0));
+        $this->assertOrderRefund($user, $order, 300, 500, 'failed_refund', PaymentStatuses::FAILED->value);
+        $this->assertSame(0, (int) $order->fresh()->gift_withdraw);
     }
 }
