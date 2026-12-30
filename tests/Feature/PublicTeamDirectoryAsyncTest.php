@@ -468,6 +468,47 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertNotFound();
     }
 
+    public function test_member_rows_project_only_public_identity_and_same_game_score_in_all_render_modes(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id, 'captain_priority' => 1]);
+        $member->forceFill(['displayName' => '<Member & Player>', 'profile_visibility' => 0])->saveQuietly();
+        $member->meta()->create(['key' => 'Game_Rank_'.$team->game_id, 'value' => '1234']);
+        $member->meta()->create(['key' => 'Game_Rank_'.$team->game_id, 'value' => '2480']);
+        $member->meta()->create(['key' => 'Game_Rank_99999999', 'value' => '987654321']);
+        $member->meta()->create(['key' => 'private_member_fixture', 'value' => 'NOT_PUBLIC_MEMBER_DATA']);
+        $url = route('teams.public.show', $team->username);
+        foreach ([
+            [$url.'?tab=members', []],
+            [$url.'?tab=members', ['X-Public-Page' => '1']],
+            [$url.'?section=members', ['X-Async-Fragment' => '1']],
+            [$url.'?section=snapshot&tab=members', ['X-Async-Fragment' => '1']],
+        ] as [$page, $headers]) {
+            $this->get($page, $headers)->assertOk()
+                ->assertSee('ui-player-row', false)
+                ->assertSee('&lt;Member &amp; Player&gt;', false)
+                ->assertSee('2,480')
+                ->assertSee('کاپیتان 1')
+                ->assertSee('href="'.route('dashboard.user.profile', $member->username).'"', false)
+                ->assertDontSee('<Member & Player>', false)
+                ->assertDontSee('987,654,321')
+                ->assertDontSee('NOT_PUBLIC_MEMBER_DATA');
+        }
+
+        $member->forceFill(['profile_visibility' => User::PRIVATE_PROFILE])->saveQuietly();
+        $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertOk()
+            ->assertSee($member->username)
+            ->assertSee('assets/img/default.jpg', false)
+            ->assertDontSee('2,480')
+            ->assertDontSee('&lt;Member &amp; Player&gt;', false);
+        $member->forceFill(['inactive' => 1])->saveQuietly();
+        $this->get($url.'?section=members', ['X-Async-Fragment' => '1'])->assertOk()
+            ->assertDontSee($member->username);
+    }
+
     public function test_each_tab_has_a_native_url_and_an_independent_public_fragment(): void
     {
         config(['teams.public_enabled' => true]);
