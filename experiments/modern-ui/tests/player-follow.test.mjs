@@ -13,7 +13,7 @@ test('private request and cancellation respect server status',async()=>{
     const responses=['requested','unrequested'];
     const control=make(async(url,body)=>{
         assert.equal(url,'/api/toggleFollow');
-        assert.deepEqual(body,{type:'User',id:'42'});
+        assert.deepEqual(body,{type:'User',id:'42',desired_user_follow:responses.length===2});
         return {ok:true,status:responses.shift()};
     });
     await control.change(); assert.equal(control.state,'requested');
