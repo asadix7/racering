@@ -34,7 +34,7 @@ final class TeamCompetitionAwardDistribution
             $plan = app(TeamCompetitionAwardPlan::class)->build($competition, $allocation);
             $existing = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->lockForUpdate()->first();
             if ($existing) {
-                if (json_decode($existing->allocation, true, 512, JSON_THROW_ON_ERROR) != $plan) {
+                if ($this->canonicalAllocation(json_decode($existing->allocation, true, 512, JSON_THROW_ON_ERROR)) !== $this->canonicalAllocation($plan)) {
                     $this->fail('تخصیص قبلی با درخواست فعلی سازگار نیست.');
                 }
                 $this->assertDistributed($competition);
@@ -101,12 +101,13 @@ final class TeamCompetitionAwardDistribution
         foreach ($plan as $award) {
             $choices[$award['rank']] = ['mode' => $award['mode'], 'shares' => $award['shares']];
         }
-        if ($plan !== app(TeamCompetitionAwardPlan::class)->build($competition, $choices)
+        if ($this->canonicalAllocation($plan) !== $this->canonicalAllocation(app(TeamCompetitionAwardPlan::class)->build($competition, $choices))
             || array_sum(array_column($plan, 'amount')) !== (int) $fund->amount) {
             $this->fail('تخصیص ثبت‌شده جایزه معتبر نیست.');
         }
         $expected = [];
-        foreach ($plan as $award) {
+        // Rebuild the validated plan to restore numeric share ordering lost by JSON storage.
+        foreach (app(TeamCompetitionAwardPlan::class)->build($competition, $choices) as $award) {
             if ($award['mode'] === 'team') {
                 $expected[] = ['kind' => 'team', 'recipient' => $award['team_id'], 'amount' => $award['amount'], 'participant' => $award['participant_id']];
             } else {
@@ -150,6 +151,22 @@ final class TeamCompetitionAwardDistribution
                 }
             }
         }
+    }
+
+    /** MySQL JSON normalizes object key order. Preserve scalar types and list ordering. */
+    private function canonicalAllocation(array $value): array
+    {
+        if (!array_is_list($value)) {
+            ksort($value);
+        }
+        foreach ($value as &$item) {
+            if (is_array($item)) {
+                $item = $this->canonicalAllocation($item);
+            }
+        }
+        unset($item);
+
+        return $value;
     }
 
     private function fail(string $message): never
