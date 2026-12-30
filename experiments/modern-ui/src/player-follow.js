@@ -1,7 +1,7 @@
 import { createHttpClient, HTTP_MESSAGES, HttpError } from './http.js';
 
-// Legacy user-follow API toggles state and supports pending approval.
-// Never retry an uncertain toggle automatically; reload authoritative state first.
+// Explicit user-follow intent on the existing endpoint supports private approval.
+// On an uncertain response reload authoritative state instead of repeating a mutation.
 export function createPlayerFollow({client = null, document = globalThis.document} = {}) {
     return {
         state:'idle', ready:false, pending:false, uncertain:false, notice:'', error:'',
@@ -23,7 +23,7 @@ export function createPlayerFollow({client = null, document = globalThis.documen
             this.$el.dataset.publicMutation='true';
             try {
                 const result=await (client??createHttpClient()).post(this.$el.dataset.playerFollowEndpoint,{
-                    type:'User', id:this.$el.dataset.playerFollowId,
+                    type:'User', id:this.$el.dataset.playerFollowId, desired_user_follow:this.state==='idle',
                 });
                 if(result?.ok===false) {
                     this.error=typeof result.msg==='string'?result.msg:HTTP_MESSAGES.unexpected;
