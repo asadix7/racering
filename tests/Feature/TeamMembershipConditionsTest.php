@@ -19,7 +19,7 @@ class TeamMembershipConditionsTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function test_game_rules_cannot_be_weakened_by_team_or_first_member_creation(): void
+    public function test_game_rules_cannot_be_weakened_by_team_or_direct_creation(): void
     {
         $game = Game::factory()->teamsEnabled()->create();
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
@@ -32,7 +32,6 @@ class TeamMembershipConditionsTest extends TestCase
         foreach ([
             fn () => $service->join($member, $team),
             fn () => app(TeamService::class)->create($owner, $game, ['name' => 'Denied']),
-            fn () => app(TeamService::class)->offerCreation($owner, $member, $game, ['name' => 'Denied']),
         ] as $operation) {
             try {
                 $operation();
@@ -40,6 +39,12 @@ class TeamMembershipConditionsTest extends TestCase
             } catch (ValidationException $exception) {
                 $this->assertArrayHasKey('membership', $exception->errors());
             }
+        }
+        try {
+            app(TeamService::class)->offerCreation($owner, $member, $game, ['name' => 'Denied']);
+            $this->fail('Retired creation offers must not bypass game conditions.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('offer', $exception->errors());
         }
         $this->assertDatabaseCount('team_memberships', 0);
         $this->assertDatabaseCount('team_creation_offers', 0);

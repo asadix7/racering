@@ -75,31 +75,33 @@ class TeamUsernameTest extends TestCase
         $this->assertDatabaseHas('team_usernames', ['team_id' => $team->id, 'username' => 'alpha_team-1']);
     }
 
-    public function test_creation_offer_defers_username_reservation_until_acceptance(): void
+    public function test_legacy_offer_cannot_reserve_or_claim_username_and_direct_creation_can(): void
     {
         $owner = $this->actor();
         $member = User::findOrFail(Seeded::MEMBER_ID);
+        $game = $this->game();
 
-        $explicitOffer = $this->service()->offerCreation($owner, $member, $this->game(), [
-            'name' => 'Explicit offered team',
-            'username' => 'offered_team',
+        $offer = DB::table('team_creation_offers')->insertGetId([
+            'owner_id' => $owner->id, 'member_id' => $member->id, 'game_id' => $game->id,
+            'attributes' => json_encode(['name' => 'Offered team', 'username' => 'offered_team'], JSON_THROW_ON_ERROR),
+            'status' => 'pending', 'expires_at' => now()->addDay(), 'created_at' => now(), 'updated_at' => now(),
         ]);
         $this->assertDatabaseCount('teams', 0);
         $this->assertDatabaseCount('team_usernames', 0);
+        $this->assertUsernameError(fn () => $this->service()->resolveCreation($member, $offer, true), 'offer');
+        $this->assertDatabaseCount('teams', 0);
+        $this->assertDatabaseCount('team_usernames', 0);
+        $this->assertDatabaseHas('team_creation_offers', ['id' => $offer, 'status' => 'pending', 'team_id' => null]);
 
-        $explicitTeam = $this->service()->resolveCreation($member, $explicitOffer, true);
-        $this->assertSame('offered_team', $explicitTeam->username);
-        $this->assertDatabaseHas('team_usernames', ['team_id' => $explicitTeam->id, 'username' => 'offered_team']);
-
-        $blankOffer = $this->service()->offerCreation($owner, $member, $this->game(), [
-            'name' => 'Blank offered team',
-            'username' => '   ',
-        ]);
+        $team = $this->service()->create($owner, $game, ['name' => 'Direct team', 'username' => 'offered_team']);
+        $this->assertSame('offered_team', $team->username);
+        $this->assertDatabaseHas('team_usernames', ['team_id' => $team->id, 'username' => 'offered_team']);
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
+        $this->assertUsernameError(fn () => $this->service()->create($owner, $this->game(), [
+            'name' => 'Duplicate', 'username' => 'offered_team',
+        ]));
         $this->assertDatabaseCount('teams', 1);
-
-        $blankTeam = $this->service()->resolveCreation($member, $blankOffer, true);
-        $this->assertMatchesRegularExpression('/\Ateam-[a-z0-9]{8}\z/', $blankTeam->username);
-        $this->assertDatabaseHas('team_usernames', ['team_id' => $blankTeam->id, 'username' => $blankTeam->username]);
+        $this->assertDatabaseCount('team_usernames', 1);
     }
 
     public function test_creation_rejects_invalid_reserved_ulid_like_and_route_collision_usernames(): void

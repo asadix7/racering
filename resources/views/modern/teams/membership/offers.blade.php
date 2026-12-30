@@ -11,8 +11,8 @@
             <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.resolveCreation') }}" class="tw:mt-2 tw:flex tw:gap-2">
                 @csrf
                 <input type="hidden" name="offer_id" value="{{ $offer->id }}">
-                <x-modern.ui.button type="submit" variant="primary" name="accept" value="1">پذیرش عضویت</x-modern.ui.button>
-                <x-modern.ui.button type="submit" variant="secondary" name="accept" value="0">رد</x-modern.ui.button>
+                <p class="ui-muted">روش ایجاد تیم تغییر کرده است. این پیشنهاد دیگر قابل پذیرش نیست؛ سازنده باید ابتدا تیم خود را ایجاد کند و سپس شما را دعوت کند.</p>
+                <x-modern.ui.button type="submit" variant="secondary" name="accept" value="0">رد پیشنهاد قدیمی</x-modern.ui.button>
             </form>
         </x-modern.feedback.dialog>
     @empty

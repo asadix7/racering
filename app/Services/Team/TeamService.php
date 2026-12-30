@@ -72,7 +72,7 @@ class TeamService
 
             if (DB::table('team_memberships')->where('user_id', $member->getKey())
                 ->where('game_id', $game->getKey())->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['membership' => 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.']);
+                throw ValidationException::withMessages(['membership' => 'در این بازی عضو تیم دیگری هستید. ابتدا وضعیت عضویت خود را تعیین کنید.']);
             }
 
             $this->rosterLocks->assertMayCreateMembership($member, (int) $game->id);
@@ -104,58 +104,13 @@ class TeamService
         }, 3);
     }
 
-    /** Pro creator proposes an immutable team payload to a consenting first member. */
+    /** Legacy entry point: new creation offers are no longer supported. */
     public function offerCreation(User $owner, User $member, Game $game, array $attributes): int
     {
-        if (!$owner->exists || !$member->exists || !$game->exists || $owner->id === $member->id) {
-            throw new AuthorizationException();
-        }
-        if (array_key_exists('avatar_path', $attributes) || array_key_exists('cover_path', $attributes)) {
-            throw ValidationException::withMessages(['team' => 'تصاویر را پس از پذیرش پیشنهاد ایجاد تیم بارگذاری کنید.']);
-        }
-        $data = $this->validate($attributes, true);
-        if (($data['username'] ?? null) !== null) {
-            // Fail early for an already reserved name; acceptance rechecks atomically.
-            $this->usernames->validateCandidate($data['username'], null, true);
-        }
-
-        return DB::transaction(function () use ($owner, $member, $game, $data): int {
-            $context = $this->settings->lockGameAndSettings($game);
-            $game = $context['game'];
-            $users = User::query()->whereIn('id', [$owner->id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            $owner = $users->get($owner->id);
-            $member = $users->get($member->id);
-            if (!$owner || !$member || $member->inactive || $member->isFullyBlocked()) {
-                throw new AuthorizationException();
-            }
-            Gate::forUser($owner)->authorize('create', Team::class);
-            if (!$game->teams_enabled || !$game->publish) {
-                throw ValidationException::withMessages(['game' => 'امکان ایجاد تیم برای این بازی فعال نیست.']);
-            }
-            if (DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $game->id)->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['membership' => 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.']);
-            }
-            $this->rosterLocks->assertMayCreateMembership($member, (int) $game->id);
-            $this->conditions->assertEligible($member, $game);
-            $pending = DB::table('team_creation_offers')->where('owner_id', $owner->id)
-                ->where('member_id', $member->id)->where('game_id', $game->id)->where('status', 'pending');
-            (clone $pending)->where('expires_at', '<=', now())->update(['status' => 'expired', 'updated_at' => now()]);
-            if ($pending->lockForUpdate()->first(['id'])) {
-                throw ValidationException::withMessages(['offer' => 'برای این عضو و بازی، پیشنهاد ایجاد تیم در انتظار پاسخ وجود دارد.']);
-            }
-
-            $id = DB::table('team_creation_offers')->insertGetId([
-                'owner_id' => $owner->id, 'member_id' => $member->id, 'game_id' => $game->id,
-                'attributes' => json_encode($data, JSON_THROW_ON_ERROR), 'status' => 'pending',
-                'expires_at' => now()->addDays(7), 'created_at' => now(), 'updated_at' => now(),
-            ]);
-            app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $member->id]);
-
-            return $id;
-        }, 3);
+        throw ValidationException::withMessages(['offer' => 'ابتدا تیم خود را ایجاد کنید و سپس اعضا را دعوت کنید.']);
     }
 
-    /** Only the invited member can accept or reject. No team exists until acceptance. */
+    /** Legacy offers can be declined by their recipient but cannot create new teams. */
     public function resolveCreation(User $member, int $offerId, bool $accept): ?Team
     {
         if (!$member->exists) {
@@ -170,7 +125,6 @@ class TeamService
             $game = Game::query()->findOrFail($preview->game_id);
             $this->settings->lockGameAndSettings($game);
             $users = User::query()->whereIn('id', [$preview->owner_id, $member->id])->orderBy('id')->lockForUpdate()->get()->keyBy('id');
-            $owner = $users->get($preview->owner_id);
             $member = $users->get($member->id);
             if (!$member || $member->inactive || $member->isFullyBlocked()) {
                 throw new AuthorizationException();
@@ -186,15 +140,7 @@ class TeamService
 
                 return null;
             }
-            if (!$owner) {
-                throw new AuthorizationException();
-            }
-            $team = $this->createWithMember($owner, $member, $game, $this->validate(\Illuminate\Support\Arr::except(json_decode($offer->attributes, true, 512, JSON_THROW_ON_ERROR), ['avatar_path', 'cover_path']), true));
-            DB::table('team_creation_offers')->where('id', $offerId)->update([
-                'status' => 'accepted', 'team_id' => $team->id, 'updated_at' => now(),
-            ]);
-
-            return $team;
+            throw ValidationException::withMessages(['offer' => 'این روش ایجاد تیم دیگر فعال نیست. سازنده باید ابتدا تیم خود را ایجاد کند.']);
         }, 3);
     }
 
