@@ -461,10 +461,10 @@
 
             let html = row('نام مسابقه', val('title'));
             if ($form.find('[name=is_team]').length) {
-                html += row('نوع شرکت‌کننده', isTeamDraft() ? 'تیمی' : 'انفرادی');
+                html += row('شیوه شرکت در مسابقه', isTeamDraft() ? 'تیمی' : 'انفرادی');
                 if (isTeamDraft()) {
                     html += row('تعداد بازیکنان اصلی', fa(val('team_starter_count')));
-                    html += row('حداکثر بازیکنان ذخیره', fa(val('team_reserve_count')));
+                    html += row('تعداد بازیکنان ذخیره', fa(val('team_reserve_count')));
                     html += row('بازپرداخت انصراف تیم', fa(val('team_refund_percentage')) + '٪');
                     html += row('ظرفیت مسابقه (تیم)', fa(val('capacity')));
                     html += row('مهلت ثبت‌نام', $('#ct-deadline').val());

@@ -32,6 +32,24 @@ final class TeamEnrollmentView
             ->values();
     }
 
+    /** Distinguish missing teams from existing but unauthorized/inactive teams. */
+    public function availability(User $actor, Competition $competition): array
+    {
+        $related = Team::query()->where('game_id', $competition->game_id)
+            ->where(fn ($query) => $query->where('owner_id', $actor->id)
+                ->orWhereHas('members', fn ($members) => $members->where('users.id', $actor->id)));
+        $hasTeam = (clone $related)->exists();
+        $active = (clone $related)->publiclyVisible()->exists();
+
+        return [
+            'hasTeam' => $hasTeam,
+            'reason' => !$hasTeam ? 'در این بازی هنوز تیمی ندارید.'
+                : (!$active ? 'تیم شما در این بازی فعال یا قابل ثبت‌نام نیست.'
+                    : 'برای ثبت‌نام باید مالک یا کاپیتان دارای مجوز ثبت‌نام مسابقه باشید.'),
+            'canCreate' => !$hasTeam && Gate::forUser($actor)->allows('create', Team::class),
+        ];
+    }
+
     public function closedReason(Competition $competition): ?string
     {
         if (!$competition->is_team || !$competition->isVisible() || $competition->is_fake

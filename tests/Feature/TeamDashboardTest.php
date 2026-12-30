@@ -55,6 +55,33 @@ class TeamDashboardTest extends TestCase
     }
 
 
+    public function test_enrollment_guidance_distinguishes_no_team_from_missing_permission(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled'=>true,'publish'=>1])->saveQuietly();
+        $competition = \App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_OPEN);
+        $competition->forceFill(['is_team'=>1,'is_public'=>1,'is_fake'=>0,'publish'=>1,'game_id'=>$game->id,
+            'status'=>1,'start_at'=>now()->addDays(2),'registration_deadline'=>now()->addDay(),'end_at'=>null,
+            'team_starter_count'=>2,'team_reserve_count'=>1,'team_refund_percentage'=>100,'entry_price'=>0])->saveQuietly();
+        $url = route('dashboard.teams.competitions.registration',$competition->id);
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('در این بازی هنوز تیمی ندارید.')
+            ->assertSee(route('teams.public.index',['game'=>$game->id,'theme'=>'light']));
+        $team = Team::factory()->for($owner,'owner')->for($game)->create(['name'=>'Guide team']);
+        $team->members()->attach($member->id,['game_id'=>$game->id]);
+        $this->actingAs($member)->get($url.'?theme=dark')->assertOk()
+            ->assertSee('برای ثبت‌نام باید مالک یا کاپیتان دارای مجوز ثبت‌نام مسابقه باشید.')
+            ->assertDontSee('در این بازی هنوز تیمی ندارید.');
+        $this->postJson(route('dashboard.teams.competitions.registration.submit',$competition->id),[
+            'team'=>$team->public_id,'operation'=>'register','consent'=>1,
+        ])->assertNotFound();
+        $this->actingAs($owner)->get($url.'?team='.$team->public_id)->assertOk()
+            ->assertSee('Guide team');
+        $this->assertDatabaseMissing('participants',['competition_id'=>$competition->id,'participant_id'=>$team->id,'participant_type'=>$team->getMorphClass()]);
+    }
+
     public function test_team_competition_selection_is_read_only_and_permission_scoped(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
