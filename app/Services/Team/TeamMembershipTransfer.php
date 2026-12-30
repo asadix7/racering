@@ -15,6 +15,8 @@ class TeamMembershipTransfer
 {
     private const MAX_ATTEMPTS = 5;
 
+    public const LAST_MEMBER_MESSAGE = 'شما آخرین عضو تیم فعلی هستید. ابتدا باید وضعیت تیم مبدأ را تعیین کنید.';
+
     public function __construct(
         private TeamSettings $settings,
         private TeamMembershipConditions $conditions,
@@ -213,7 +215,7 @@ class TeamMembershipTransfer
             $this->fail('Original membership not found.');
         }
         if (!DB::table('team_memberships')->where('team_id', $source->id)->orderBy('id')->offset(1)->lockForUpdate()->first(['id'])) {
-            $this->fail('The last member requires team lifecycle resolution.');
+            $this->fail(self::LAST_MEMBER_MESSAGE);
         }
         if (DB::table('team_memberships')->where('team_id', $target->id)->orderBy('id')->offset($capacity - 1)->lockForUpdate()->first(['id'])) {
             $this->fail('Team capacity reached.');
