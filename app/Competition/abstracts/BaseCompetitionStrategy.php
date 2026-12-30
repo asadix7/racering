@@ -73,7 +73,10 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
         if ($this->createdCompetition->isDraft()) {
             $this->handleDraftCompetition($user);
         }
-        else {
+        elseif ($this->createdCompetition->is_team) {
+            // Validated free team publication must never create legacy prize/cancellation holds.
+            $this->handleLocation();
+        } else {
             $this->handlePublishedCompetition($user);
         }
 

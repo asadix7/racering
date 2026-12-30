@@ -30,13 +30,13 @@ final class TeamCompetitionSettings
 
         $validator = Validator::make($data, [
             'game_id' => ['required', 'integer'],
-            'publish' => ['required', 'in:0'],
-            'status' => ['sometimes', 'in:6'],
+            'publish' => ['required', 'in:0,1'],
+            'status' => ['sometimes', 'in:'.((string) ($data['publish'] ?? 0) === '1' ? '1' : '6')],
             'registration_deadline' => ['required', 'integer', 'min:'.(now()->timestamp + 1)],
             'start_at' => ['required', 'integer', 'gte:registration_deadline'],
             'is_fake' => ['nullable', 'in:0'],
         ], [
-            'publish.in' => 'مسابقات تیمی فعلاً فقط به صورت پیش‌نویس قابل ذخیره هستند.',
+            'publish.in' => 'وضعیت انتشار مسابقه معتبر نیست.',
         ]);
         $validator->after(function ($validator) use ($data) {
             if (!$validator->errors()->has('game_id') && !Game::query()
@@ -45,6 +45,26 @@ final class TeamCompetitionSettings
             }
         });
         $validator->validate();
+
+        if ((string) $data['publish'] !== '1') {
+            return;
+        }
+
+        // Registration currently supports free, public, unrestricted team competitions.
+        // Do not accept unsupported terms even through prepay or direct service calls.
+        Validator::make($data, [
+            'entry_price' => ['nullable', 'integer', 'in:0'],
+            'awards' => ['nullable', 'array'],
+            'awards.*' => ['nullable', 'integer', 'in:0'],
+            'hasRetryChances' => ['nullable', 'in:0'],
+            'retryChances' => ['nullable', 'array'],
+            'retryChances.*' => ['nullable', 'integer', 'in:0'],
+            'have_restrictions' => ['nullable', 'in:0'],
+            'is_private' => ['nullable', 'in:0'],
+            'want_send_sms' => ['nullable', 'in:0'],
+        ], [
+            'in' => 'در این مرحله فقط انتشار مسابقات تیمی رایگان، عمومی و بدون جایزه نقدی یا محدودیت انفرادی مجاز است.',
+        ])->validate();
     }
 
     public static function attributes(array $data): array

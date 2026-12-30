@@ -110,6 +110,11 @@ class CompetitionService
                 if (!$draft) {
                     throw new \Exception('پیش‌نویس معتبر نیست.');
                 }
+                // Replacing a funded draft would orphan the dedicated escrow.
+                if (\Illuminate\Support\Facades\DB::table('team_competition_award_funds')
+                    ->where('competition_id', $draft->id)->exists()) {
+                    throw new \Exception('پیش‌نویس دارای تأمین مالی جایزه قابل جایگزینی نیست.');
+                }
                 $draft->slug = 'draft-'.\Illuminate\Support\Str::uuid();
                 $draft->save();
             }
