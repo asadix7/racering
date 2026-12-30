@@ -155,27 +155,27 @@ class TeamCompetitionRegistrationTest extends TestCase
             ->whereIn('description', ['استرداد ورودی مسابقه تیمی', 'پرداخت ورودی مسابقه تیمی'])->count());
     }
 
-    public function test_personal_entry_and_cancellation_preserve_fractional_cash_balance(): void
+    public function test_personal_entry_and_cancellation_preserve_exact_integer_cash_balance(): void
     {
         [$owner, $team, $competition] = $this->fixture();
-        $owner->forceFill(['wallet' => '100000.75'])->saveQuietly();
+        $owner->forceFill(['wallet' => '100001'])->saveQuietly();
         $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
         $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner, $team, $competition,
             array_slice(Seeded::PLAYER_IDS, 0, 2), [], 20000, 50);
-        $this->assertSame('80000.75', (string) $owner->fresh()->wallet);
+        $this->assertSame('80001', (string) $owner->fresh()->wallet);
         $this->assertSame(10000, app(\App\Services\Competition\TeamCompetitionPayment::class)->withdraw($owner, $participant));
-        $this->assertSame('90000.75', (string) $owner->fresh()->wallet);
+        $this->assertSame('90001', (string) $owner->fresh()->wallet);
         $organizer = User::findOrFail($competition->user_id);
         $service = app(\App\Services\Competition\TeamCompetitionCancellation::class);
         $result = $service->cancel($organizer, $competition, 'لغو');
         $this->assertSame($result, $service->cancel($organizer, $competition, 'لغو'));
-        $this->assertSame('100000.75', (string) $owner->fresh()->wallet);
+        $this->assertSame('100001', (string) $owner->fresh()->wallet);
     }
 
     public function test_legacy_frozen_assets_block_free_and_paid_team_enrollment_without_mutation(): void
     {
         [$owner, $team, $competition] = $this->fixture();
-        $owner->forceFill(['wallet' => '100000.75'])->saveQuietly();
+        $owner->forceFill(['wallet' => '100001'])->saveQuietly();
         $id = DB::table('frozen_assets')->insertGetId([
             'competition_id' => $competition->id, 'user_id' => $competition->user_id,
             'amount' => '1000', 'type' => \App\Enums\FrozenAssetTypes::CANCELLATION_PRICE,
@@ -195,7 +195,7 @@ class TeamCompetitionRegistrationTest extends TestCase
                 $this->fail('Legacy escrow was accepted in team enrollment.');
             } catch (ValidationException $exception) {
                 $this->assertArrayHasKey('awards', $exception->errors());
-                $this->assertSame('100000.75', (string) $owner->fresh()->wallet);
+                $this->assertSame('100001', (string) $owner->fresh()->wallet);
                 $this->assertSame(0, $competition->participants()->count());
                 $this->assertDatabaseCount('team_competition_payments', 0);
                 $this->assertSame($transactions, DB::table('wallet_transactions')->count());
