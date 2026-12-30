@@ -82,7 +82,7 @@
         @endcan
         @if ($canManage)
             <x-modern.ui.button data-ui-kit-open="invite-member" aria-controls="invite-member" aria-haspopup="dialog" class="tw:my-3"><x-modern.ui.icon name="users" />دعوت عضو جدید</x-modern.ui.button>
-            <x-modern.feedback.dialog id="invite-member" title="دعوت عضو جدید" size="sm">
+            <x-modern.feedback.dialog id="invite-member" title="دعوت عضو جدید" size="sm" :open="$inviteRetry">
             <form data-async-form data-clear-field-errors method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">

@@ -41,7 +41,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
     function onEdit(event) {
         const control=event.target;
         const form=control?.form;
-        if (!form || !root.contains(form) || !optedIn(form) || !control.name || control.type==='hidden') return;
+        if (!form || !root.contains(form) || !optedIn(form) || !control.name || control.type==='hidden' || typeof control.getAttribute!=='function') return;
         const key=canonicalName(control.name);
         let fields=revisions.get(form);
         if (!fields) revisions.set(form,fields=new Map());

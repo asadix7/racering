@@ -43,6 +43,12 @@ const server = createServer(async (req, res) => {
         return;
     }
     try {
+        // Explicit test-only source modules for exercising real async error handling.
+        if (['/test-source/async-forms.js','/test-source/http.js'].includes(pathname)) {
+            const source = fileURLToPath(new URL('../../experiments/modern-ui/src/'+pathname.split('/').pop(), import.meta.url));
+            res.writeHead(200, {'content-type':'text/javascript; charset=utf-8'}).end(await readFile(source));
+            return;
+        }
         if (['/light','/dark'].includes(pathname)) {
             const html = localAssetUrls(await readFile(resolve(gallery, pathname.slice(1)+'.html'), 'utf8'));
             res.writeHead(200, {'content-type':'text/html; charset=utf-8'}).end(html);
@@ -304,7 +310,39 @@ try {
             await page.locator('#gallery-cover').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
             await editor.getByRole('alert').waitFor({state:'visible'});
             assert.equal(await page.locator('#gallery-cover').evaluate(el=>el.validity.valid),false);
-            await page.locator('#gallery-cover').setInputFiles([]);
+            // Reopen the picker after a rejected file; picking the same filename must work.
+            const pickerPromise=page.waitForEvent('filechooser');
+            await editor.locator('.ui-image-choose').click();
+            const picker=await pickerPromise;
+            await picker.setFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+            await page.waitForFunction(()=>{const el=document.querySelector('#gallery-cover');return el.files.length===1 && el.validity.valid && el.getAttribute('aria-busy')==='false';});
+            await editor.getByRole('button',{name:'لغو انتخاب',exact:true}).click();
+            assert.equal(await page.locator('#gallery-cover').evaluate(el=>el.files.length),0);
+            if(width===375) {
+                const result=await page.evaluate(async()=>{
+                    const {mountAsyncForms}=await import('/test-source/async-forms.js');
+                    const {HttpError}=await import('/test-source/http.js');
+                    const root=document.createElement('div');
+                    root.innerHTML='<form method="post" action="/gallery-submit" data-async-form data-clear-field-errors><div class="ui-field"><input name="username" value="old"></div><div class="ui-field"><input name="name" value="old-name"></div><button type="submit">Submit</button></form>';
+                    document.body.append(root);
+                    let rejectRequest;
+                    const mounted=mountAsyncForms(root,{client:{post:()=>new Promise((resolve,reject)=>{rejectRequest=reject;})},busy:()=>false,eligible:()=>true,refresh:async()=>true,clearPrivate:()=>{}});
+                    const form=root.querySelector('form'), username=form.elements.namedItem('username'), name=form.elements.namedItem('name');
+                    const invalid=()=>new HttpError('invalid',{status:422,errors:{username:['old recipient error'],name:['other error']}});
+                    const response=()=>new Promise(resolve=>form.addEventListener('atorit:form-errors',resolve,{once:true}));
+                    const edit=()=>{username.value='new';username.dispatchEvent(new Event('input',{bubbles:true}));};
+                    try {
+                        let done=response();form.requestSubmit();rejectRequest(invalid());await done;await Promise.resolve();
+                        const before=Boolean(username.dataset.asyncErrorId && name.dataset.asyncErrorId);
+                        edit();
+                        const isolated=!username.dataset.asyncErrorId && Boolean(name.dataset.asyncErrorId) && !root.textContent.includes('old recipient error') && root.textContent.includes('other error');
+                        done=response();form.requestSubmit();edit();rejectRequest(invalid());await done;await Promise.resolve();
+                        const staleIgnored=!username.dataset.asyncErrorId && Boolean(name.dataset.asyncErrorId) && !root.textContent.includes('old recipient error');
+                        return {before,isolated,staleIgnored};
+                    } finally {mounted.destroy();root.remove();}
+                });
+                assert.deepEqual(result,{before:true,isolated:true,staleIgnored:true});
+            }
             assert.equal(await publicSamples.locator('.ui-discovery-card--arena').count(),3);
             const arenaCard=publicSamples.locator('.ui-discovery-card--arena').first();
             const cover=arenaCard.locator('.ui-kit-cover');
