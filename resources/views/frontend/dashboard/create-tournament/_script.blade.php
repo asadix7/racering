@@ -61,11 +61,55 @@
             return $form.find('[name=is_team]').val() === '1';
         }
 
+        function teamGameEnabled() {
+            return $form.find('#ct-game option:selected').attr('data-teams-enabled') === '1';
+        }
+
         function syncTeamSettings() {
+            const $mode = $form.find('[name=is_team]');
+            if (!$mode.length) return;
             const team = isTeamDraft();
-            $form.find('[data-ct-team-settings] input').prop('disabled', !team);
-            const enabled = $form.find('#ct-game option:selected').attr('data-teams-enabled') === '1';
-            $form.find('[name=is_team] option[value=1]').prop('disabled', !enabled && !team);
+            const enabled = teamGameEnabled();
+            // Preserve a restored team draft even if its game is no longer eligible.
+            // Never silently convert a team draft into an individual competition.
+            $mode.find('option[value=1]').prop('disabled', !enabled && !team);
+            const $fields = $form.find('[data-ct-team-field]');
+            $fields.prop('hidden', !team).find('input').prop('disabled', !team).prop('required', team);
+            if (!team) $fields.find('input').removeClass('is-invalid');
+            $form.find('[data-ct-team-availability]').text(enabled
+                ? 'این بازی از مسابقات تیمی پشتیبانی می‌کند.'
+                : team ? 'بازی انتخاب‌شده برای مسابقات تیمی مجاز نیست. بازی دیگری انتخاب کنید یا نوع مسابقه را تغییر دهید.'
+                    : 'برای انتخاب مسابقه تیمی ابتدا یک بازی دارای قابلیت تیمی انتخاب کنید.');
+        }
+
+        function validateTeamSettings() {
+            if (!isTeamDraft()) return true;
+            if (!teamGameEnabled()) {
+                toast('error', 'بازی انتخاب‌شده برای مسابقات تیمی مجاز نیست.');
+                return false;
+            }
+            let valid = true;
+            $form.find('[data-ct-team-field] input').each(function () {
+                const value = this.value.trim();
+                const number = Number(value);
+                const invalid = !/^\d+$/.test(value) || !Number.isInteger(number)
+                    || number < Number(this.min) || number > Number(this.max);
+                $(this).toggleClass('is-invalid', invalid);
+                if (invalid) valid = false;
+            });
+            if (!valid) {
+                toast('error', 'تعداد بازیکنان و درصد بازپرداخت را با عدد صحیح در محدوده مجاز وارد کنید.');
+                return false;
+            }
+            const deadline = Number($form.find('[name=registration_deadline]').val());
+            const start = Number($form.find('[name=start_at]').val());
+            if (!Number.isInteger(deadline) || deadline <= Math.floor(Date.now() / 1000)
+                || !Number.isInteger(start) || start < deadline) {
+                $('#ct-deadline').closest('.ct-select').addClass('is-invalid');
+                toast('error', 'مهلت ثبت‌نام تیمی باید در آینده و حداکثر تا زمان شروع مسابقه باشد.');
+                return false;
+            }
+            return true;
         }
 
         $form.on('change', '[name=is_team], #ct-game', syncTeamSettings);
@@ -96,6 +140,7 @@
                 toast('error', 'مهلت ثبت نام نباید بعد از زمان شروع مسابقه باشد.');
                 valid = false;
             }
+            if (valid && $stepEl.find('[data-ct-team-settings]').length) valid = validateTeamSettings();
             return valid;
         }
 
@@ -406,6 +451,17 @@
             const genders = {'0': 'همه', '1': 'مرد', '2': 'زن'};
 
             let html = row('نام مسابقه', val('title'));
+            if ($form.find('[name=is_team]').length) {
+                html += row('نوع شرکت‌کننده', isTeamDraft() ? 'تیمی' : 'انفرادی');
+                if (isTeamDraft()) {
+                    html += row('تعداد بازیکنان اصلی', fa(val('team_starter_count')));
+                    html += row('حداکثر بازیکنان ذخیره', fa(val('team_reserve_count')));
+                    html += row('بازپرداخت انصراف تیم', fa(val('team_refund_percentage')) + '٪');
+                    html += row('ظرفیت مسابقه (تیم)', fa(val('capacity')));
+                    html += row('مهلت ثبت‌نام', $('#ct-deadline').val());
+                    html += row('وضعیت', 'پیش‌نویس تیمی؛ انتشار از این فرم غیرفعال است');
+                }
+            }
             html += row('آدرس', presence ? [selectedText('province'), selectedText('city'), val('address')].filter(Boolean).join('، ') : 'آنلاین');
             if ($awards.length) html += tagsRow('جوایز', awards);
             if ($form.find('[name=entry_price]').length) html += row('هزینه شرکت', entry ? `${fa(entry)} تومان` : 'رایگان');
@@ -430,6 +486,13 @@
             return text.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
         }
         function submit(publish) {
+            if (isTeamDraft()) {
+                if (!validateTeamSettings()) {
+                    showStep(first + 1);
+                    return;
+                }
+                publish = false;
+            }
             $('#set_draft_type').val(publish ? '1' : '0');
             $form.find('[name=_description_text]').val($('#ct-description').val());
             $form.find('[name=_rules_text]').val($('#ct-rules').val());
