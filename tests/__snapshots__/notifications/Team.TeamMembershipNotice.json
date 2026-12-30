@@ -1,0 +1,18 @@
+{
+    "features": [
+        "NOT-01"
+    ],
+    "data": {
+        "toArray": {
+            "kind": "invite_received",
+            "request_id": 42,
+            "text": "برای عضویت دعوت شده‌اید. <a href=\"/dashboard/teams/membership#invitations\">مشاهده</a>",
+            "title": "دعوت به عضویت تیم",
+            "type": "دعوت به عضویت تیم",
+            "url": "/dashboard/teams/membership#invitations"
+        },
+        "via": [
+            "database"
+        ]
+    }
+}

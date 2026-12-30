@@ -42,6 +42,14 @@ export function mediaUpload() {
             this.$refs.file.setCustomValidity(message);
             this.release(); this.source=this.initial;
         },
+        chooseFile() {
+            const input=this.$refs.file;
+            if(this.checking || this.cropping || input.matches(':disabled')) return;
+            // A rejected file can be selected again, including the same filename.
+            // Keep a valid selection when the picker is cancelled.
+            if(input.validity.customError || input.getAttribute('aria-invalid')==='true') this.clearFile();
+            input.click();
+        },
         async dropFile(event) {
             this.dragging=false;
             if(this.checking || this.cropping || this.$refs.file.matches(':disabled')) return;

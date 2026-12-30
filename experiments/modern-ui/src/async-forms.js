@@ -25,20 +25,72 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) toast.animate?.([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:200,easing:'ease-out'});
         timer = setTimeout(() => { toast.hidden = true; }, 6500);
     }
+    const revisions = new WeakMap();
+    const optedIn = form => form.hasAttribute('data-clear-field-errors');
+    const revision = (form, key) => revisions.get(form)?.get(key) || 0;
+    function clearControlError(control) {
+        const id = control.dataset?.asyncErrorId;
+        if (!id) return;
+        const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(x=>x && x!==id);
+        if (ids.length) control.setAttribute('aria-describedby',ids.join(' ')); else control.removeAttribute('aria-describedby');
+        if (control.dataset.asyncPreviousInvalid === undefined) control.removeAttribute('aria-invalid');
+        else control.setAttribute('aria-invalid',control.dataset.asyncPreviousInvalid);
+        delete control.dataset.asyncPreviousInvalid;
+        delete control.dataset.asyncErrorId;
+    }
+    function onEdit(event) {
+        const control=event.target;
+        const form=control?.form;
+        if (!form || !root.contains(form) || !optedIn(form) || !control.name || control.type==='hidden' || typeof control.getAttribute!=='function') return;
+        const key=canonicalName(control.name);
+        let fields=revisions.get(form);
+        if (!fields) revisions.set(form,fields=new Map());
+        fields.set(key,revision(form,key)+1);
+        for (const node of root.querySelectorAll('[data-async-form-error]')) {
+            if (node.dataset.formErrorOwner===form.dataset.asyncErrorOwner && node.dataset.errorField && sameField(control.name,node.dataset.errorField)) node.remove();
+        }
+        clearControlError(control);
+        // Server-rendered field errors use the component's stable id. Leave hints and other fields intact.
+        const staticId=control.id && control.id+'-error';
+        const staticNode=staticId && document.getElementById(staticId);
+        if (staticNode && control.closest('.ui-field')?.contains(staticNode)) {
+            staticNode.remove();
+            const ids=(control.getAttribute('aria-describedby') || '').split(/\s+/).filter(x=>x && x!==staticId);
+            if(ids.length) control.setAttribute('aria-describedby',ids.join(' ')); else control.removeAttribute('aria-describedby');
+            control.removeAttribute('aria-invalid');
+        }
+        for(const node of form.querySelectorAll('[data-team-server-error]')) {
+            if(sameField(control.name,node.dataset.teamServerError)) node.remove();
+        }
+        for(const summary of root.querySelectorAll('.ui-async-form-summary[data-async-form-error]')) {
+            if(summary.dataset.formErrorOwner===form.dataset.asyncErrorOwner && summary.dataset.fieldSummary==='true' && !summary.querySelector('li')) summary.remove();
+        }
+        const staticSummary=form.querySelector('[data-team-server-summary]');
+        if(staticSummary && !staticSummary.querySelector('[data-team-server-error]')) staticSummary.remove();
+    }
     function clearErrors(form) {
         for (const node of root.querySelectorAll('[data-async-form-error]')) if (node.dataset.formErrorOwner === form.dataset.asyncErrorOwner) node.remove();
         for (const control of Array.from(form.elements)) {
-            const id = control.dataset?.asyncErrorId;
-            if (!id) continue;
-            const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(x=>x && x!==id);
-            if (ids.length) control.setAttribute('aria-describedby',ids.join(' ')); else control.removeAttribute('aria-describedby');
-            if (control.dataset.asyncPreviousInvalid === undefined) control.removeAttribute('aria-invalid');
-            else control.setAttribute('aria-invalid',control.dataset.asyncPreviousInvalid);
-            delete control.dataset.asyncPreviousInvalid;
-            delete control.dataset.asyncErrorId;
+            clearControlError(control);
+            if(optedIn(form) && control.id) {
+                const node=document.getElementById(control.id+'-error');
+                if(node && control.closest('.ui-field')?.contains(node)) {
+                    node.remove();
+                    const ids=(control.getAttribute('aria-describedby') || '').split(/\s+/).filter(x=>x && x!==control.id+'-error');
+                    if(ids.length) control.setAttribute('aria-describedby',ids.join(' ')); else control.removeAttribute('aria-describedby');
+                    control.removeAttribute('aria-invalid');
+                }
+            }
         }
+        if(optedIn(form)) form.querySelector('[data-team-server-summary]')?.remove();
     }
-    function renderErrors(form, error, submitter) {
+    function renderErrors(form, error, submitter, submittedRevisions = null) {
+        const entries=Object.entries(error.errors || {}).filter(([key])=>{
+            if(!submittedRevisions || !optedIn(form)) return true;
+            const control=Array.from(form.elements).find(el=>el.name && el.type!=='hidden' && sameField(el.name,key));
+            return !control || revision(form,canonicalName(control.name))===(submittedRevisions.get(canonicalName(control.name)) || 0);
+        });
+        if (Object.keys(error.errors || {}).length && !entries.length) return;
         const owner = form.dataset.asyncErrorOwner ||= String(++errorSequence);
         const dialog = submitter?.closest('dialog[open]') || form.closest('dialog[open]');
         const summary = document.createElement('div');
@@ -51,10 +103,13 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         summary.textContent = error.message || HTTP_MESSAGES.unexpected;
         const list = document.createElement('ul');
         let first;
-        for (const [key,messages] of Object.entries(error.errors || {})) {
+        for (const [key,messages] of entries) {
             for (const message of messages) {
                 const li = document.createElement('li');
                 li.textContent = message;
+                li.dataset.asyncFormError = '';
+                li.dataset.formErrorOwner = owner;
+                li.dataset.errorField = key;
                 list.append(li);
             }
             const control = Array.from(form.elements).find(el=>el.name && el.type!=='hidden' && sameField(el.name,key));
@@ -65,6 +120,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
             node.className = 'ui-error';
             node.dataset.asyncFormError = '';
             node.dataset.formErrorOwner = owner;
+            node.dataset.errorField = key;
             node.textContent = messages[0];
             const previous = control.getAttribute('aria-invalid');
             if (previous !== null) control.dataset.asyncPreviousInvalid = previous;
@@ -75,7 +131,8 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
             first ||= control;
         }
         if (list.children.length) {
-            if (form.hasAttribute('data-team-identity-form')) summary.textContent = 'لطفاً موارد زیر را اصلاح کنید.';
+            if (optedIn(form) || form.hasAttribute('data-team-identity-form')) summary.textContent = 'لطفاً موارد زیر را اصلاح کنید.';
+            summary.dataset.fieldSummary = 'true';
             summary.append(list);
         }
         (dialog?.querySelector('.ui-kit-dialog-body') || form).prepend(summary);
@@ -93,6 +150,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         event.preventDefault();
         if (pending || busy() || form.dataset.asyncOutcomeUnknown === 'true') return;
         const data = new FormData(form, submitter || undefined);
+        const submittedRevisions = optedIn(form) ? new Map(revisions.get(form) || []) : null;
         clearErrors(form);
         pending = true;
         root.dataset.asyncMutationPending = 'true';
@@ -129,7 +187,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
                 clearPrivate();
                 announce(normalized.message,'error');
             } else if (normalized.isValidationError && !committed) {
-                renderErrors(form,normalized,submitter);
+                renderErrors(form,normalized,submitter,submittedRevisions);
             } else {
                 // Transport failures may occur after a successful write. Never auto-retry.
                 form.dataset.asyncOutcomeUnknown = 'true';
@@ -145,5 +203,8 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         }
     }
     root.addEventListener('submit',submit);
-    return { destroy() { disposed=true; clearTimeout(timer); root.removeEventListener('submit',submit); toast.remove(); } };
+    root.addEventListener('input',onEdit);
+    root.addEventListener('change',onEdit);
+    root.addEventListener('atorit:media-changed',onEdit);
+    return { destroy() { disposed=true; clearTimeout(timer); root.removeEventListener('submit',submit); root.removeEventListener('input',onEdit); root.removeEventListener('change',onEdit); root.removeEventListener('atorit:media-changed',onEdit); toast.remove(); } };
 }

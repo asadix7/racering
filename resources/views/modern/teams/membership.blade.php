@@ -7,7 +7,11 @@
         <x-modern.layouts.page-header :title="$team || $membershipSection === 'management' ? 'مدیریت عضویت تیم' : 'عضویت و دعوت‌نامه‌ها'" :description="$team?->name ?? ($membershipSection === 'management' ? 'بررسی درخواست‌های تیم‌های تحت مدیریت' : 'یافتن تیم و پیگیری درخواست‌های شخصی')">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', $team ? ['team' => $team->public_id] : [])">بازگشت به تیم‌های من</x-modern.ui.button>
         </x-modern.layouts.page-header>
-        <x-modern.feedback.form-notices :messages="$errors->all()" />
+        @php
+            $inviteRetry = $team && $canManage && old('team') === $team->public_id && $errors->has('username');
+            $pageErrors = $inviteRetry ? collect($errors->getMessages())->except('username')->flatten()->all() : $errors->all();
+        @endphp
+        <x-modern.feedback.form-notices :messages="$pageErrors" />
         <x-modern.feedback.form-notices :notice="session('team_notice')" />
         @php
             $membershipTabs = [
