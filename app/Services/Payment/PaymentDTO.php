@@ -18,6 +18,7 @@ class PaymentDTO
     const IS_FROZEN = 1;
     const IS_WALLET = 2;
 
+    public ?array $giftCounterpart = null;
     public $id;
     public $title;
     public $type;
