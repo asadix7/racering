@@ -97,9 +97,25 @@ final class TeamCompetitionAwardFunding
                 ->where('actor_id', $actor->id)->exists()) {
             throw new AuthorizationException();
         }
+        $this->returnHeldAward($competition);
+    }
+
+    /** Called only by the locked administrative rejection transaction. */
+    public function refundRejection(User $admin, Competition $competition): void
+    {
+        if (DB::transactionLevel() === 0 || !$admin->isAdmin() || !$competition->is_team
+            || !$competition->isRejected() || (int) $competition->approved_by !== (int) $admin->id
+            || $competition->participants()->exists() || $competition->orders()->exists()) {
+            throw new AuthorizationException();
+        }
+        $this->returnHeldAward($competition);
+    }
+
+    private function returnHeldAward(Competition $competition): void
+    {
         $row = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
         if (!$row) {
-            // An unfunded prize schedule is not a debit; legacy frozen funds are handled elsewhere.
+            // An unfunded prize schedule is not a debit.
             return;
         }
         if ($row->status === 'refunded') {
