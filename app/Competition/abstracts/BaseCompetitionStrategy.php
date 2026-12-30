@@ -74,8 +74,12 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
             $this->handleDraftCompetition($user);
         }
         elseif ($this->createdCompetition->is_team) {
-            // Validated free team publication must never create legacy prize/cancellation holds.
+            // Team publication uses dedicated prize escrow, never legacy holds.
             $this->handleLocation();
+            $this->addAwardsToCompetition($this->createdCompetition, $this->fetchAwardsFromRequest($this->data));
+            if ($this->createdCompetition->totalPrizesAmount() > 0) {
+                app(\App\Services\Competition\TeamCompetitionAwardFunding::class)->fund($user, $this->createdCompetition);
+            }
         } else {
             $this->handlePublishedCompetition($user);
         }
@@ -133,10 +137,36 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     private function handleSiteCommission(): void
     {
         if (!$this->createdCompetition->isDraft()) {
+            if ($this->createdCompetition->is_team) {
+                $this->chargeTeamCreationCommission($this->createdCompetition);
+                return;
+            }
             $this->siteCommissionProcess($this->createdCompetition);
         }
     }
 
+
+    private function chargeTeamCreationCommission(Competition $competition): void
+    {
+        $amount = $competition->getCapacity() * app(\App\Services\CompetitionService::class)->getSiteCommissionForCreateCompetition();
+        if (!is_int($amount) || $amount < 0 || $amount > 9_999_999_999_999) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['wallet' => 'کارمزد ایجاد معتبر نیست.']);
+        }
+        $creator = User::query()->lockForUpdate()->findOrFail($competition->user_id);
+        if ($amount > 0) {
+            if (User::query()->whereKey($creator->id)->where('wallet', '>=', $amount)->decrement('wallet', $amount) !== 1) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['wallet' => 'موجودی برای کارمزد ایجاد کافی نیست.']);
+            }
+            $creator->refresh();
+            WalletTransaction::create([
+                'user_id' => $creator->id, 'amount' => $amount, 'type' => WalletTransaction::DEBIT,
+                'description' => 'کسر کمیسیون سایت برای ایجاد یا ویرایش مسابقه',
+                'transactionable_id' => $competition->id, 'transactionable_type' => morphName($competition),
+                'data' => json_encode(['walletBalance' => $creator->wallet], JSON_THROW_ON_ERROR),
+            ]);
+        }
+        $this->dependencies->getIncomeService()->setIncomeFromCommissionOFCompetition($competition, $amount);
+    }
 
     public function storeProcess(array $data, User $user): void
     {
@@ -220,6 +250,9 @@ abstract class BaseCompetitionStrategy implements CompetitionStrategy
     /** update only the awards of a competition (used by competition admins with the entry_prizes permission) */
     public function updateAwardsProcess(Competition $competition, array $data, User $creator): void
     {
+        if ($competition->is_team) {
+            throw new \Exception('ویرایش جوایز مسابقه تیمی منتشرشده مجاز نیست.');
+        }
         $this->data = $data;
         $this->setCreateCompetition($competition);
         $this->handleAwards($creator);

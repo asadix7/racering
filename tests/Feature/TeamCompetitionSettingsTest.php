@@ -55,13 +55,14 @@ class TeamCompetitionSettingsTest extends TestCase
         }
     }
 
-    public function test_only_free_public_team_publication_is_allowed(): void
+    public function test_only_supported_public_team_publication_is_allowed(): void
     {
         Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
         $data = array_replace($this->payload(), ['publish' => 1, 'status' => 1, 'entry_price' => 0]);
         TeamCompetitionSettings::validate($data);
+        TeamCompetitionSettings::validate(array_replace($data, ['entry_price' => 1000, 'awards' => [1000]]));
         foreach ([
-            ['entry_price' => 1000], ['awards' => [1000]], ['hasRetryChances' => 1],
+            ['entry_price' => -1], ['awards' => [-1000]], ['hasRetryChances' => 1],
             ['retryChances' => [1000]], ['have_restrictions' => 1], ['is_private' => 1],
             ['want_send_sms' => 1], ['status' => 6],
         ] as $invalid) {
@@ -92,7 +93,7 @@ class TeamCompetitionSettingsTest extends TestCase
         $before = $organizer->wallet;
         $quote = $this->postJson(route('dashboard.competitions.prepay'), $data)->assertOk()
             ->assertJsonPath('cost.awards', 0)->assertJsonPath('cost.cancellation', 0)->json('cost.total');
-        $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['entry_price' => 1000]))
+        $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['entry_price' => -1000]))
             ->assertUnprocessable()->assertJsonValidationErrors('entry_price');
         $response = $this->post(route('dashboard.competitions.store'), $data);
         $response->assertSessionHasNoErrors();
@@ -133,6 +134,53 @@ class TeamCompetitionSettingsTest extends TestCase
         $this->assertSame(\App\Enums\CompetitionStatus::CANCELED, (int) $competition->fresh()->status);
         $this->assertEquals($wallet, $owner->fresh()->wallet);
         $this->assertDatabaseMissing('frozen_assets', ['competition_id' => $competition->id]);
+    }
+
+    public function test_paid_team_submission_funds_prizes_and_rejection_restores_exact_balance(): void
+    {
+        Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->saveQuietly();
+        $organizer = \App\Models\User::findOrFail(Seeded::ORGANIZER_ID);
+        $organizer->meta()->updateOrCreate(['key' => 'identified'], ['value' => '1']);
+        $organizer->forceFill(['phone_verified_at' => now(), 'wallet' => '300001'])->saveQuietly();
+        $slug = 'paid-team-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(10));
+        $data = array_replace($this->payload(), [
+            'publish' => '1', 'game_type' => 1, 'title' => 'Paid team competition',
+            'description' => '<p>Paid team competition</p>', 'slug' => $slug, 'capacity' => 4,
+            'entry_price' => 1000, 'awards' => [1000], 'team_starter_count' => 2,
+            'team_reserve_count' => 0, 'Acceptrules' => '1',
+        ]);
+        $this->actingAs($organizer);
+        // Explicitly set the policy under test rather than assuming a seeded VIP limit.
+        $awardLimit = $organizer->isVIP() ? 'VIPMaxAwards' : 'regularMaxAwards';
+        $option = \App\Models\Options::where('key', $awardLimit)->firstOrFail();
+        $option->update(['value' => '500']);
+        $this->assertSame(500.0, app(\App\Services\Vip\VIPService::class)->getMaxTotalAwards());
+        $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['maxTotalAwards' => 999999]))
+            ->assertUnprocessable()->assertJsonValidationErrors('awards');
+        $option->update(['value' => '2000']);
+        $this->assertSame(2000.0, app(\App\Services\Vip\VIPService::class)->getMaxTotalAwards());
+        $this->postJson(route('dashboard.competitions.prepay'), array_replace($data, ['awards' => [3000]]))
+            ->assertUnprocessable()->assertJsonValidationErrors('awards');
+        $quote = $this->postJson(route('dashboard.competitions.prepay'), $data)->assertOk()
+            ->assertJsonPath('cost.awards', 1000)->assertJsonPath('cost.cancellation', 0)->json('cost.total');
+        $this->post(route('dashboard.competitions.store'), $data)->assertSessionHasNoErrors();
+        $competition = Competition::where('slug', $slug)->sole();
+        $this->assertTrue($competition->isPendingApproval());
+        $this->assertFalse($competition->purchasable());
+        $this->assertSame((string) (300001 - $quote), (string) $organizer->fresh()->wallet);
+        $this->assertDatabaseHas('team_competition_award_funds', [
+            'competition_id' => $competition->id, 'amount' => 1000, 'status' => 'held',
+        ]);
+        $this->assertDatabaseMissing('frozen_assets', ['competition_id' => $competition->id]);
+
+        $admin = \App\Models\User::findOrFail(Seeded::GOD_ID);
+        $this->actingAs($admin);
+        app(\App\Services\Competition\CompetitionApprovalService::class)->reject($competition, $admin, 'Test rejection');
+        $this->assertTrue($competition->fresh()->isRejected());
+        $this->assertSame('300001', (string) $organizer->fresh()->wallet);
+        $this->assertDatabaseHas('team_competition_award_funds', [
+            'competition_id' => $competition->id, 'status' => 'refunded',
+        ]);
     }
 
     public function test_individual_settings_remain_unchanged(): void

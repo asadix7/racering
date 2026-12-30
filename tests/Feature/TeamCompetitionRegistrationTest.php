@@ -576,6 +576,57 @@ class TeamCompetitionRegistrationTest extends TestCase
         $cycle->advance($organizer, $competition);
     }
 
+    public function test_pending_funded_team_rejection_returns_prize_once_and_cannot_be_approved(): void
+    {
+        [, , $competition] = $this->fixture();
+        $organizer = User::findOrFail($competition->user_id);
+        $organizer->forceFill(['wallet' => '300001'])->saveQuietly();
+        $competition->forceFill(['approval_status' => \App\Models\Enums\CompetitionApprovalStatus::PENDING])->saveQuietly();
+        $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
+            ['name' => 'First', 'amount' => 100000],
+        ], JSON_THROW_ON_ERROR)]);
+        app(\App\Services\Competition\TeamCompetitionAwardFunding::class)->fund($organizer, $competition);
+        $this->assertSame('200001', (string) $organizer->fresh()->wallet);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $this->actingAs($admin);
+        $approval = app(\App\Services\Competition\CompetitionApprovalService::class);
+        $approval->reject($competition, $admin, 'رد آزمایشی');
+        $this->assertTrue($competition->fresh()->isRejected());
+        $balance = $organizer->fresh()->wallet;
+        $this->assertGreaterThanOrEqual(300001, (float) $balance);
+        $this->assertDatabaseHas('team_competition_award_funds', [
+            'competition_id' => $competition->id, 'status' => 'refunded',
+        ]);
+        foreach (['reject', 'approve'] as $action) {
+            try {
+                $approval->{$action}($competition, $admin, 'تکرار');
+                $this->fail('Stale administrative decision accepted.');
+            } catch (AuthorizationException) {
+                $this->assertEquals($balance, $organizer->fresh()->wallet);
+            }
+        }
+        $this->assertSame(1, DB::table('wallet_transactions')->where('description', 'استرداد جایزه مسابقه تیمی')
+            ->where('transactionable_id', $competition->id)->count());
+    }
+
+    public function test_pending_team_with_unfunded_awards_cannot_be_approved(): void
+    {
+        [, , $competition] = $this->fixture();
+        $competition->forceFill(['approval_status' => \App\Models\Enums\CompetitionApprovalStatus::PENDING])->saveQuietly();
+        $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
+            ['name' => 'First', 'amount' => 100000],
+        ], JSON_THROW_ON_ERROR)]);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $this->actingAs($admin);
+        try {
+            app(\App\Services\Competition\CompetitionApprovalService::class)->approve($competition, $admin);
+            $this->fail('Unfunded competition approved.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('awards', $exception->errors());
+            $this->assertTrue($competition->fresh()->isPendingApproval());
+        }
+    }
+
     public function test_cancellation_returns_funded_prizes_once(): void
     {
         [, , $competition] = $this->fixture();

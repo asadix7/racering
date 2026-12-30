@@ -221,7 +221,7 @@
                         <span class="ct-field__label">درصد بازپرداخت انصراف تیم</span>
                         <input class="ct-input" type="number" name="team_refund_percentage" min="0" max="100" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_refund_percentage', 100) }}">
                     </label>
-                    <p class="ct-field__note" data-ct-team-field @if(!$teamSelected) hidden @endif>تیم باید حداقل به تعداد بازیکنان اصلی، عضو واجد شرایط داشته باشد و دقیقاً همین تعداد را در ترکیب اصلی ثبت کند. ظرفیت مسابقه بر حسب تعداد تیم است. انتشار فعلاً فقط برای مسابقات تیمی رایگان، عمومی، بدون جایزه نقدی، تلاش مجدد، پیامک یا محدودیت انفرادی فعال است. کارمزد ایجاد طبق تنظیمات سایت محاسبه می‌شود.</p>
+                    <p class="ct-field__note" data-ct-team-field @if(!$teamSelected) hidden @endif>تیم باید حداقل به تعداد بازیکنان اصلی، عضو واجد شرایط داشته باشد و دقیقاً همین تعداد را در ترکیب اصلی ثبت کند. ظرفیت مسابقه بر حسب تعداد تیم است. انتشار برای مسابقات تیمی عمومی رایگان یا پولی، بدون تلاش مجدد، پیامک یا محدودیت انفرادی فعال است. جایزه نقدی از کیف پول برگزارکننده تأمین می‌شود. کارمزد ایجاد طبق تنظیمات سایت محاسبه می‌شود.</p>
                 </fieldset>
             @endunless
 
