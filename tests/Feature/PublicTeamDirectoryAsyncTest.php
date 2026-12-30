@@ -191,12 +191,15 @@ class PublicTeamDirectoryAsyncTest extends TestCase
 
         $this->get($url)->assertOk()
             ->assertDontSee('data-public-account-sidebar', false)
-            ->assertDontSee('87,654,321');
+            ->assertDontSee('87,654,321')
+            ->assertDontSee('data-wallet-link=', false);
         $this->actingAs($viewer)->get($url)->assertOk()
             ->assertHeader('Cache-Control', 'no-store, private')
             ->assertSee('data-public-account-sidebar', false)
             ->assertSee('id="public-account-drawer"', false)
             ->assertSee('87,654,321')
+            ->assertSee('href="'.route('dashboard.wallet').'" data-public-native data-wallet-link="cash"', false)
+            ->assertSee('href="'.route('dashboard.WalletTransactions', ['gift' => 1]).'" data-public-native data-wallet-link="gift"', false)
             ->assertSee('data-pro-active="true"', false)
             ->assertSee('ارتقا حساب کاربری به آتوریت پرو')
             ->assertSee('دسترسی کامل به امکانات ویژه و رقابت در سطح بالاتر.')
@@ -212,7 +215,8 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->get($url, ['X-Public-Page' => '1'])->assertOk()
             ->assertDontSee('data-public-account-sidebar', false)
             ->assertDontSee('87,654,321')
-            ->assertDontSee('id="public-account-drawer"', false);
+            ->assertDontSee('id="public-account-drawer"', false)
+            ->assertDontSee('data-wallet-link=', false);
     }
 
     public function test_directory_full_page_and_fragment_contracts_are_distinct(): void
