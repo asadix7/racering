@@ -101,3 +101,7 @@
 .modern-shell .ui-player-score strong { display:flex; align-items:center; gap:.35rem; font-size:.95rem; font-variant-numeric:tabular-nums; }
 .modern-shell .ui-player-score strong .ui-kit-icon { color:var(--ui-primary); }
 .modern-shell .ui-player-actions { display:flex; align-items:center; gap:.35rem; flex-wrap:wrap; }
+
+.modern-shell .ui-player-social { min-width:0; max-width:100%; }
+.modern-shell .ui-player-social-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+.modern-shell .ui-player-social p { margin:.25rem 0 0; font-size:.75rem; overflow-wrap:anywhere; }
