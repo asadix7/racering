@@ -89,7 +89,7 @@
                 return false;
             }
             let valid = true;
-            $form.find('[data-ct-team-field] input').each(function () {
+            $form.find('[data-ct-team-field] input[type=number]').each(function () {
                 const value = this.value.trim();
                 const number = Number(value);
                 const invalid = !/^\d+$/.test(value) || !Number.isInteger(number)
@@ -572,6 +572,12 @@
             const $btn = $(this).prop('disabled', true);
             $.ajax({url: prepayUrl, type: 'POST', data: formPayload(), dataType: 'json'})
                 .done((res) => {
+                    if (isTeamDraft() && Number(res.team_refund_policy_quote) !== Number($form.find('[name=team_refund_policy_quote]').val())) {
+                        $btn.prop('disabled', false);
+                        closeModal();
+                        toast('error', 'سیاست بازپرداخت تغییر کرده است. صفحه را دوباره باز کنید.');
+                        return;
+                    }
                     if (res.need_payment) {
                         $btn.prop('disabled', false);
                         openPayModal(res);

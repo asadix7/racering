@@ -257,6 +257,32 @@ class TeamCompetitionSettingsTest extends TestCase
         TeamCompetitionSettings::validate(array_replace($data, ['team_refund_policy_quote'=>37]));
     }
 
+    public function test_draft_policy_is_replaced_at_publication_without_mutating_previous_contract(): void
+    {
+        $settings = app(\App\Services\Team\TeamSettings::class);
+        $admin = \App\Models\User::findOrFail(Seeded::GOD_ID);
+        $game = Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled'=>true,'publish'=>1])->saveQuietly();
+        $owner = \App\Models\User::findOrFail(Seeded::ORGANIZER_ID);
+        $owner->meta()->updateOrCreate(['key'=>'identified'],['value'=>'1']);
+        $owner->forceFill(['phone_verified_at'=>now(),'wallet'=>1000000])->saveQuietly();
+        $draft = Competition::findOrFail(Seeded::COMPETITION_DRAFT);
+        $draft->forceFill(['is_team'=>1,'team_starter_count'=>2,'team_reserve_count'=>0,'team_refund_percentage'=>50])->saveQuietly();
+        $old = Competition::findOrFail(Seeded::COMPETITION_OPEN);
+        $old->forceFill(['is_team'=>1,'team_refund_percentage'=>25])->saveQuietly();
+        $settings->updateDefaults($admin,['competition_refund_percentage'=>0]);
+        $slug = 'policy-draft-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(10));
+        $data = array_replace($this->payload(), [
+            'publish'=>'1','game_type'=>1,'title'=>'Policy draft','description'=>'<p>Policy draft</p>',
+            'slug'=>$slug,'capacity'=>4,'entry_price'=>0,'team_starter_count'=>2,'team_reserve_count'=>0,
+            'draft'=>$draft->id,'Acceptrules'=>'1','team_refund_policy_quote'=>0,'team_refund_percentage'=>100,
+        ]);
+        $this->actingAs($owner)->post(route('dashboard.competitions.store'),$data)->assertSessionHasNoErrors();
+        $published = Competition::where('slug',$slug)->sole();
+        $this->assertSame(0,(int) $published->team_refund_percentage);
+        $this->assertSame(25,(int) $old->fresh()->team_refund_percentage);
+    }
+
     public function test_team_draft_rejects_missing_deadline_and_fractional_roster(): void
     {
         Game::findOrFail(Seeded::GAME_ID)->forceFill(['teams_enabled' => true, 'publish' => 1])->save();

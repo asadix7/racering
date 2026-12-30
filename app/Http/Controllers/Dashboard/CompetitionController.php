@@ -378,7 +378,11 @@ protected Options $options;
         $response = ['ok' => true, 'need_payment' => $shortfall > 0, 'cost' => $cost, 'balance' => $balance, 'shortfall' => $shortfall];
 
         if ($request->boolean('is_team')) {
-            $response['team_refund_policy_quote'] = \App\Services\Competition\TeamCompetitionSettings::refundPercentage();
+            $rate = \App\Services\Competition\TeamCompetitionSettings::refundPercentage();
+            if ($request->has('team_refund_policy_quote') && (int) $request->input('team_refund_policy_quote') !== $rate) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['team_refund_policy_quote'=>'سیاست بازپرداخت تغییر کرده است. صفحه را دوباره باز کنید.']);
+            }
+            $response['team_refund_policy_quote'] = $rate;
         }
         if ($shortfall > 0) {
             $token = Str::random(40);

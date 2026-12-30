@@ -138,7 +138,11 @@ class TeamController extends Controller
             'game_id' => ['nullable', 'integer', 'min:1'],
             'revision' => ['required', 'integer', 'min:0'],
             'settings' => ['required', 'array:max_teams_created,max_members,renewal_grace_days,annual_fee_min,annual_fee_max,competition_refund_percentage'],
-            'settings.*' => ['nullable', 'integer'],
+            'settings.max_teams_created' => ['nullable', 'integer', 'min:1'],
+            'settings.max_members' => ['nullable', 'integer', 'min:1'],
+            'settings.renewal_grace_days' => ['nullable', 'integer', 'min:1'],
+            'settings.annual_fee_min' => ['nullable', 'integer', 'min:1'],
+            'settings.annual_fee_max' => ['nullable', 'integer', 'min:1'],
             'settings.competition_refund_percentage' => ['sometimes', 'required', 'integer', 'between:0,100'],
         ]);
         $game = isset($data['game_id']) ? Game::query()->findOrFail($data['game_id']) : null;
