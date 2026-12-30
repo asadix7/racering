@@ -28,8 +28,10 @@ ln -sfn "$uploads_dir" public/uploads
 chown -R www-data:www-data bootstrap/cache storage/framework storage/logs storage/app/public storage/app/private
 chmod -R ug+rwX bootstrap/cache storage/framework storage/logs storage/app/public storage/app/private
 
+# Clear only local framework artifacts. optimize:clear also flushes the default cache,
+# which may be shared Redis (rate limits, scheduler locks, online presence, etc.).
 # Database-backed config must remain dynamic; duplicate route names block route caching.
-su -s /bin/sh www-data -c 'php artisan optimize:clear && php artisan optimize --except=config,routes'
+su -s /bin/sh www-data -c 'php artisan config:clear && php artisan route:clear && php artisan event:clear && php artisan view:clear && php artisan clear-compiled && php artisan optimize --except=config,routes'
 
 # Build and validate modern frontend assets.
 echo 'Building modern frontend assets...'
