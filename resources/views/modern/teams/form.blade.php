@@ -6,13 +6,15 @@
     <x-modern.layouts.page size="wide" class="ui-team-editor-page">
         <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>$back],['label'=>$title]]" />
         <x-modern.layouts.page-header :title="$title" :description="$team ? 'هویت و اطلاعات عمومی تیم را مدیریت کنید.' : 'هویت تیم و بازی مورد نظر را مشخص کنید.'" />
-        @if ($errors->any())
-            <x-modern.feedback.alert tone="error" class="tw:mb-4">
-                @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
-            </x-modern.feedback.alert>
-        @endif
-        <form data-async-form data-team-identity-form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="ui-profile-editor ui-team-editor" @unless($team) data-team-create-wizard @endunless x-data="teamEditor" data-public-base="{{ url('/teams') }}" data-preflight-url="{{ route('dashboard.teams.preflight', [], false) }}" data-editor-team="{{ $team?->public_id }}" enctype="multipart/form-data">
+        <form data-async-form data-clear-field-errors data-team-identity-form method="POST" action="{{ $team ? route('dashboard.teams.update', $team->public_id) : route('dashboard.teams.store') }}" class="ui-profile-editor ui-team-editor" @unless($team) data-team-create-wizard @endunless x-data="teamEditor" data-public-base="{{ url('/teams') }}" data-preflight-url="{{ route('dashboard.teams.preflight', [], false) }}" data-editor-team="{{ $team?->public_id }}" enctype="multipart/form-data">
             @csrf
+            @if ($errors->any())
+                <x-modern.feedback.alert tone="error" class="tw:mb-4" data-team-server-summary>
+                    @foreach ($errors->getMessages() as $field => $messages)
+                        @foreach ($messages as $error)<p data-team-server-error="{{ $field }}">{{ $error }}</p>@endforeach
+                    @endforeach
+                </x-modern.feedback.alert>
+            @endif
             @if ($team) @method('PATCH') @endif
             @if ($team)
                 @include('modern.teams.editor.identity')

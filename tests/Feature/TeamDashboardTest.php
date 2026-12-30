@@ -715,6 +715,22 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseMissing('team_membership_requests', ['team_id' => $team->id]);
     }
 
+    public function test_invitation_recipient_error_is_field_scoped_and_can_be_retried(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $url = route('dashboard.teams.membership.invite');
+        $this->actingAs($owner)->postJson($url, ['team' => $team->public_id, 'username' => $member->username])
+            ->assertUnprocessable()->assertJsonValidationErrors('username')->assertJsonMissingValidationErrors('membership');
+        $this->assertDatabaseMissing('team_membership_requests', ['team_id' => $team->id, 'user_id' => $member->id]);
+        $this->post($url, ['team' => $team->public_id, 'username' => $other->username])
+            ->assertRedirect(route('dashboard.teams.membership.index', ['team' => $team->public_id]));
+        $this->assertDatabaseHas('team_membership_requests', ['team_id' => $team->id, 'user_id' => $other->id, 'status' => 'pending']);
+    }
+
     public function test_invitation_confirms_creation_in_recipient_inbox_and_preserves_privacy(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);

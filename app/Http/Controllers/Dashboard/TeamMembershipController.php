@@ -180,7 +180,17 @@ class TeamMembershipController extends Controller
                 'username' => 'کاربری با این نام کاربری یافت نشد.',
             ]);
         }
-        $service->invite($actor, $member, $team);
+        try {
+            $service->invite($actor, $member, $team);
+        } catch (ValidationException $exception) {
+            // Invitation eligibility belongs to the selected recipient, not a second generic error.
+            $errors = $exception->errors();
+            if (isset($errors['membership'])) {
+                $errors['username'] = array_merge($errors['username'] ?? [], $errors['membership']);
+                unset($errors['membership']);
+            }
+            throw ValidationException::withMessages($errors);
+        }
 
         return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.membership.index', ['team' => $team->public_id])
             ->with('team_notice', 'دعوت ثبت شد و در بخش دعوت‌های دریافتی کاربر نمایش داده می‌شود.'));

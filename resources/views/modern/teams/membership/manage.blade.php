@@ -83,10 +83,10 @@
         @if ($canManage)
             <x-modern.ui.button data-ui-kit-open="invite-member" aria-controls="invite-member" aria-haspopup="dialog" class="tw:my-3"><x-modern.ui.icon name="users" />دعوت عضو جدید</x-modern.ui.button>
             <x-modern.feedback.dialog id="invite-member" title="دعوت عضو جدید" size="sm">
-            <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
+            <form data-async-form data-clear-field-errors method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
-                <x-modern.forms.input name="username" id="invite-username" label="نام کاربری عضو پیشنهادی" required maxlength="255" dir="ltr" hint="نام کاربری دقیق گیرنده را وارد کنید. دعوت در پنل او نمایش داده می‌شود." />
+                <x-modern.forms.input name="username" id="invite-username" label="نام کاربری عضو پیشنهادی" required maxlength="255" dir="ltr" :value="old('team') === $team->public_id ? old('username') : null" :error="old('team') === $team->public_id ? $errors->first('username') : null" hint="نام کاربری دقیق گیرنده را وارد کنید. دعوت در پنل او نمایش داده می‌شود." />
                 <x-modern.ui.button type="submit" variant="primary">ارسال دعوت‌نامه</x-modern.ui.button>
             </form>
             </x-modern.feedback.dialog>
