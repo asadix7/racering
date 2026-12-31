@@ -20,6 +20,22 @@ export function mountUiKit(root = document) {
         };
         animation.finished.then(finish, finish);
     }
+    // Native details provide a no-JS fallback. Close on outside interaction
+    // without intercepting links, forms, or the existing navigation router.
+    root.addEventListener('click', event => {
+        if (!(event.target instanceof Element)) return;
+        for (const menu of root.querySelectorAll('.modern-shell [data-ui-action-menu][open]')) {
+            if (!menu.contains(event.target) && !event.target.closest('dialog[open]')) menu.open = false;
+        }
+    });
+    root.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+        const menu = event.target.closest('[data-ui-action-menu][open]');
+        if (!menu || event.target.closest('dialog[open]')) return;
+        event.preventDefault();
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+    });
     root.addEventListener('click', event => {
         if (!(event.target instanceof Element)) return;
         const opener = event.target.closest('[data-ui-kit-open]');
@@ -37,7 +53,10 @@ export function mountUiKit(root = document) {
                 });
                 dialog.addEventListener('close', () => {
                     const previous = openers.get(dialog);
-                    if (previous?.isConnected) previous.focus();
+                    if (previous?.isConnected) {
+                        const menu = previous.closest('[data-ui-action-menu]');
+                        (menu && !menu.open ? menu.querySelector('summary') : previous)?.focus();
+                    }
                     openers.delete(dialog);
                 });
             }

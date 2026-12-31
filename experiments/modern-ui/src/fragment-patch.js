@@ -1,6 +1,6 @@
 // Explicitly keyed, read-only islands. The server remains the source of truth.
 const selector = '[data-async-key]';
-const stateful = 'form, input, textarea, select, dialog, [x-data], [data-async-form], [data-ui-kit-open], [data-ui-countdown]';
+const stateful = 'form, input, textarea, select, dialog, [x-data], [data-async-form], [data-ui-kit-open], [data-ui-countdown], [data-ui-action-menu], details';
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const safe = node => !node.matches(stateful) && !node.querySelector(stateful) && !node.parentElement?.closest(selector);
 

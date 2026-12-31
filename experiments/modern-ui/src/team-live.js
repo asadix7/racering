@@ -92,6 +92,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     const onManual = event => { event.preventDefault(); schedule(); };
     const onVisible = () => { if (document.visibilityState === 'visible') schedule(); };
     const onIdle = () => { if (pending && !blocked()) schedule(); };
+    const resumeAfterFocus = () => queueMicrotask(onIdle);
     const onPageShow = event => { if (event.persisted) window.location.reload(); };
     function destroy(event) {
         if (stopped) return;
@@ -106,6 +107,9 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
         manual.removeEventListener('click', onManual);
         document.removeEventListener('visibilitychange', onVisible);
         document.removeEventListener('atorit:mutation:after', onIdle);
+        document.removeEventListener('close', onIdle, true);
+        document.removeEventListener('toggle', onIdle, true);
+        document.removeEventListener('focusout', resumeAfterFocus);
         window.removeEventListener('online', schedule);
         window.removeEventListener('pagehide', destroy);
         // Retain the restoration listener only for an actual pagehide.
@@ -114,6 +118,9 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     manual.addEventListener('click', onManual);
     document.addEventListener('visibilitychange', onVisible);
     document.addEventListener('atorit:mutation:after', onIdle);
+    document.addEventListener('close', onIdle, true);
+    document.addEventListener('toggle', onIdle, true);
+    document.addEventListener('focusout', resumeAfterFocus);
     window.addEventListener('online', schedule);
     window.addEventListener('pagehide', destroy);
     window.addEventListener('pageshow', onPageShow);

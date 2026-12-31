@@ -1,5 +1,5 @@
 @props(['id','title','description'=>null,'presentation'=>'modal','closeLabel'=>'بستن','size'=>null])
-@php($presentation = in_array($presentation, ['modal','sheet','drawer'], true) ? $presentation : 'modal')
+@php($presentation = in_array($presentation, ['modal','sheet','drawer','responsive'], true) ? $presentation : 'modal')
 @php($size = in_array($size, ['sm','md','lg','full'], true) ? $size : null)
 <dialog @if ($size) data-size="{{ $size }}" @endif id="{{ $id }}" aria-labelledby="{{ $id }}-title" @if ($description) aria-describedby="{{ $id }}-description" @endif data-ui-kit-dialog data-presentation="{{ $presentation }}" {{ $attributes->class('ui-kit-dialog') }}>
     <div class="ui-kit-dialog-head">

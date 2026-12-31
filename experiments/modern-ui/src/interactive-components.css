@@ -65,3 +65,19 @@
     .modern-shell.modern-glass .ui-kit-tabs[data-variant="segmented"] :is(a[aria-current="page"],button[aria-selected="true"]),
     .modern-shell.modern-glass :is(.ui-kit-popover-panel,.ui-kit-tooltip-panel) { background:var(--ui-surface); }
 }
+
+/* Shared opt-in action disclosure: native links and buttons retain their semantics. */
+.modern-shell .ui-kit-action-menu { position:relative; display:inline-block; max-width:100%; min-width:0; }
+.modern-shell .ui-kit-action-menu > summary { list-style:none; cursor:pointer; }
+.modern-shell .ui-kit-action-menu > summary::-webkit-details-marker { display:none; }
+.modern-shell .ui-kit-action-menu[open] > summary .ui-kit-icon { transform:rotate(180deg); }
+.modern-shell .ui-kit-action-menu-panel { display:grid; gap:.375rem; padding:.5rem; margin-block-start:.375rem; border:1px solid var(--ui-border); border-radius:var(--ui-radius); background:var(--ui-surface); min-width:min(14rem,100%); }
+.modern-shell .ui-kit-action-menu:not([open]) > .ui-kit-action-menu-panel { display:none; }
+.modern-shell .ui-kit-action-menu-panel > :is(a,button,form) { min-width:0; }
+.modern-shell .ui-kit-action-menu-panel :is(a,button) { min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+.modern-shell .ui-kit-action-menu-panel > :is(a,button) { justify-content:flex-start; }
+.modern-shell .ui-kit-dialog[data-presentation="responsive"] { max-height:calc(100dvh - 2rem); }
+@media(max-width:639px) {
+    .modern-shell .ui-kit-dialog[data-presentation="responsive"] { width:100%; max-width:100%; margin:auto 0 0; max-height:90dvh; border-radius:16px 16px 0 0; padding-block-end:max(1rem,env(safe-area-inset-bottom)); }
+    .modern-shell.modern-glass .ui-kit-dialog[data-presentation="responsive"] { border-radius:22px 22px 0 0; }
+}

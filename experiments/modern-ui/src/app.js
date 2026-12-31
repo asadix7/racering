@@ -53,7 +53,13 @@ const startLive = () => {
     stopLive();
     const dashboard = document.querySelector('[data-team-live]');
     if (dashboard) stopTeamLive = mountTeamLive(dashboard, {
-        blocked:()=>Boolean(dashboard.closest('[data-async-mutation-pending="true"]')),
+        blocked:()=> {
+            const shell = dashboard.closest('[data-async-content]') ?? dashboard.closest('.ui-team-panel') ?? dashboard;
+            const dirty = dashboard.closest('[data-async-mutation-pending="true"], [data-async-dirty="true"]');
+            return Boolean(dirty || shell.matches('[data-async-mutation-pending="true"], [data-async-dirty="true"]')
+                || shell.querySelector('dialog[open], [data-ui-action-menu][open], [data-follow-pending="true"]')
+                || dashboard.contains(document.activeElement) && document.activeElement?.matches('input,textarea,select'));
+        },
         sanitize:html=>sanitizeFragmentHtml(html),
         patch:(container,fragment)=>patchReadOnlyChildren(container,fragment,Alpine),
     });

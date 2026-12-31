@@ -556,6 +556,18 @@ class TeamDashboardTest extends TestCase
             ->assertOk()->assertDontSee('Private fragment team');
     }
 
+    public function test_shared_polish_gallery_previews_are_available_only_to_super_admin(): void
+    {
+        $this->actingAs(User::findOrFail(Seeded::GOD_ID))
+            ->get(route('admin.ui-kit'))->assertOk()
+            ->assertSee('data-ui-action-menu', false)
+            ->assertSee('id="gallery-responsive-dialog"', false)
+            ->assertSee('data-presentation="responsive"', false)
+            ->assertSee('feedback.action-menu');
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
+            ->get(route('admin.ui-kit'))->assertForbidden();
+    }
+
     public function test_team_live_connection_icon_retains_accessible_status_and_manual_refresh(): void
     {
         $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
