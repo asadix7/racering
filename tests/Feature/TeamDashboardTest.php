@@ -140,7 +140,10 @@ class TeamDashboardTest extends TestCase
                     && !collect($c['days'])->flatMap(fn ($d)=>$d['events'])->contains(fn ($e)=>$e['competition_id']===$hidden->id))
                 ->assertSee('data-team-calendar',false)
                 ->assertSee('data-calendar-day="2027-01-03"',false)
-                ->assertSee('ui-calendar-agenda',false);
+                ->assertSee('ui-calendar-agenda',false)
+                ->assertSee('data-selected-date=',false)
+                ->assertSee('ui-calendar-number',false)
+                ->assertSee('ui-calendar-empty',false);
             $this->get($url.'?calendar=month&date=2027-01-03',$headers)->assertOk()
                 ->assertViewHas('calendar',fn ($c)=>count($c['days'])>=29 && count($c['days'])<=31 && $c['mode']==='month');
             $this->get($url.'?calendar=week&date=2027-01-03&team='.$foreign->public_id,$headers)->assertNotFound();
