@@ -5,7 +5,7 @@
 @if (count($items))
 <section {{ $attributes->class('ui-team-recommendations') }} data-team-recommendations>
     <x-modern.ui.section-heading title="تیم‌های پیشنهادی برای شما" description="تیم‌های مرتبط برای آشنایی، دنبال‌کردن و بررسی عضویت">
-        <x-modern.ui.button variant="quiet" size="sm" :href="$preview ? '#team-recommendations' : route('teams.public.index')">کشف تیم‌ها <x-modern.ui.icon name="chevron-left" /></x-modern.ui.button>
+        <x-modern.ui.button variant="quiet" size="sm" :href="$preview ? '#team-recommendations' : route('teams.public.index')">یافتن تیم‌ها <x-modern.ui.icon name="chevron-left" /></x-modern.ui.button>
     </x-modern.ui.section-heading>
     <div class="ui-recommendation-grid">
         @foreach ($items as $item)
@@ -36,6 +36,5 @@
             </x-modern.ui.card>
         @endforeach
     </div>
-    <p class="ui-recommendation-note ui-muted">پیشنهاد کشف صرفاً برای آشنایی با تیم است. پذیرش و هزینه عضویت مطابق شرایط فعلی تیم بررسی می‌شود.</p>
 </section>
 @endif
