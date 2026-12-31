@@ -140,7 +140,7 @@
     @endphp
     <x-modern.navigation.tabs :items="$workspaceTabs" variant="segmented" label="بخش‌های تیم منتخب" />
     @if ($workspaceSection === 'overview')
-    <x-modern.ui.stat-grid :items="[['label'=>'تعداد اعضا','value'=>$members->total(),'icon'=>'users'],['label'=>'امتیاز مهارتی','value'=>$sporting['rating'] ? number_format((float)$sporting['rating']->rating,2) : '—','icon'=>'trophy'],['label'=>'بازی‌های رسمی','value'=>$sporting['rating']?->played ?? 0,'icon'=>'gamepad-2']]" />
+    <x-modern.ui.stat-grid :items="[['label'=>'تعداد اعضا','value'=>$rosterTotal,'icon'=>'users'],['label'=>'امتیاز مهارتی','value'=>$sporting['rating'] ? number_format((float)$sporting['rating']->rating,2) : '—','icon'=>'trophy'],['label'=>'بازی‌های رسمی','value'=>$sporting['rating']?->played ?? 0,'icon'=>'gamepad-2']]" />
     <div class="ui-team-operational-grid" data-team-management-actions>
         <x-modern.ui.card data-glass="dense">
             <x-modern.ui.section-heading title="اعضا و عضویت" />
