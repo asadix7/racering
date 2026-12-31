@@ -55,15 +55,21 @@ final class TeamCompetitionOperationsController extends Controller
     {
         $actor = $this->actor($request);
         $competition = $read->competitions($actor)->findOrFail($competitionId);
-        $data = $read->detail($actor,$competition);
+        $matchFilter = $request->query('matches', 'all');
+        abort_unless(in_array($matchFilter, ['all','upcoming','results','pending'], true), 404);
         $contextId = $request->query('team');
-        $data['selectedTeam'] = null;
+        $selectedTeam = null;
         if ($contextId !== null) {
             abort_unless(is_string($contextId),404);
-            $data['selectedTeam'] = $data['myTeams']->first(fn (Team $candidate) => $candidate->public_id === $contextId);
-            abort_unless($data['selectedTeam'] instanceof Team,404);
-            Gate::forUser($actor)->authorize('viewDashboard', $data['selectedTeam']);
+            $selectedTeam = Team::query()->where('public_id',$contextId)
+                ->where(fn ($q) => $q->where('owner_id',$actor->id)
+                    ->orWhereHas('members',fn ($m) => $m->where('users.id',$actor->id)))->firstOrFail();
+            Gate::forUser($actor)->authorize('viewDashboard', $selectedTeam);
+            abort_unless($competition->participants()->where('participant_type',$selectedTeam->getMorphClass())
+                ->where('participant_id',$selectedTeam->id)->exists(),404);
         }
+        $data = $read->detail($actor,$competition,$matchFilter,$selectedTeam);
+        $data['selectedTeam'] = $selectedTeam;
         $data['exceptionTeams'] = null;
         $data['exceptionRoster'] = null;
         $selected = $request->query('roster');
