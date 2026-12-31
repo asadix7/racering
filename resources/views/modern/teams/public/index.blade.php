@@ -54,6 +54,9 @@
                 </div>
             </form>
         </x-modern.public.discovery-header>
+        <div x-show="!loading && !$refs.filters.querySelector('input[name=q]').value.trim() && !Array.from($refs.filters.querySelectorAll('select')).some(el => Array.from(el.selectedOptions).some(option => option.value !== ''))">
+            <x-modern.ui.team-recommendations :items="$recommendations" :theme="request()->query('theme') === 'dark' ? 'dark' : 'light'" />
+        </div>
         <div class="ui-public-directory-feedback" aria-live="polite">
             <span class="ui-sr-only" x-text="announcement"></span>
             <x-modern.ui.loading-indicator x-show="loading" x-cloak label="در حال به‌روزرسانی نتایج…" />
