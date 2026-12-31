@@ -15,13 +15,13 @@
             @if ($memberLimit !== null)<span>سقف اعضا در بازی: <bdi>{{ number_format($memberLimit) }}</bdi></span>@endif
         </div>
         @if ($publicOwner || $publicCaptain)
-            <div class="ui-discovery-card-meta">
+            <div class="ui-discovery-card-meta ui-team-card-people">
                 @if ($publicOwner)<span>مالک: <bdi>{{ $publicOwner }}</bdi></span>@endif
                 @if ($publicCaptain)<span>کاپیتان اول: <bdi>{{ $publicCaptain }}</bdi></span>@endif
             </div>
         @endif
         @if ($publicFacts !== null)
-            <div class="ui-discovery-card-meta" data-public-sporting-facts>
+            <div class="ui-discovery-card-meta ui-team-card-sporting" data-public-sporting-facts>
                 <span>مسابقات عمومی: <bdi>{{ number_format($publicFacts['competitions']) }}</bdi></span>
                 <span>مدال عمومی: <bdi>{{ number_format($publicFacts['honors']) }}</bdi></span>
             </div>

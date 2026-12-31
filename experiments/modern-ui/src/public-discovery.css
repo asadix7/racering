@@ -130,3 +130,12 @@
     .modern-shell .ui-discovery-filters .ui-control,.modern-shell .ui-discovery-navigation { backdrop-filter:none; }
     .modern-shell[data-theme="dark"] .ui-discovery-copy h1 { background:none; -webkit-text-fill-color:currentColor; }
 }
+
+/* Native game selectors retain keyboard and no-JS form behavior. */
+.modern-shell :is(.ui-discovery-filters,.ui-ranking-filter) select.ui-control { color-scheme:light; min-height:44px; }
+.modern-shell[data-theme="dark"] :is(.ui-discovery-filters,.ui-ranking-filter) select.ui-control { color-scheme:dark; }
+.modern-shell :is(.ui-ranking-filter,.ui-compare-controls) > * { min-width:0; }
+@media (max-width:599px) {
+    .modern-shell :is(.ui-ranking-filter,.ui-compare-controls) { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; }
+    .modern-shell :is(.ui-ranking-filter,.ui-compare-controls) > .ui-button { width:100%; min-height:44px; }
+}

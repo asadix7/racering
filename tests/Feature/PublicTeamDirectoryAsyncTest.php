@@ -61,6 +61,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
                 ->assertSee($team->name)->assertSee('data-team-membership-link',false)
                 ->assertSee('ui-card-stretched-link',false)
                 ->assertSee(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))
+                ->assertSee('ui-team-card-people',false)->assertSee('ui-team-card-sporting',false)
                 ->assertSee('data-public-sporting-facts',false)->assertSee('سقف اعضا در بازی')
                 ->assertSee($owner->username)->assertSee($captain->username)->assertSee('کاپیتان اول')
                 ->assertSee('فقط دعوت')->assertDontSee($hidden->name);
@@ -94,6 +95,15 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             $this->get($page,$headers)->assertOk()->assertSee('Public event visible')
                 ->assertSee(route('competitions.single',\App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_OPEN)->slug))
                 ->assertDontSee('Private event hidden')->assertDontSee('Withdrawn event hidden');
+        }
+    }
+
+    public function test_comparison_links_to_public_rankings(): void
+    {
+        config(['teams.public_enabled' => true]);
+        foreach ([[], ['X-Public-Page' => '1']] as $headers) {
+            $this->get(route('teams.public.compare'), $headers)->assertOk()
+                ->assertSee(route('teams.public.rankings'));
         }
     }
 
