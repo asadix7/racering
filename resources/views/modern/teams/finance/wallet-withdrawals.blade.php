@@ -13,18 +13,15 @@
         <x-modern.layouts.page-header title="برداشت وجه" :description="$team->name">
             <x-modern.ui.button variant="secondary" :href="$walletUrl">بازگشت به کیف پول</x-modern.ui.button>
         </x-modern.layouts.page-header>
-        <x-modern.navigation.tabs :async="true" variant="segmented" label="بخش‌های کیف پول" :items="[
-            ['label'=>'نمای کلی','href'=>$walletUrl,'icon'=>'wallet'],
-            ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions',['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'credit-card'],
-            ['label'=>'برداشت وجه','href'=>route('dashboard.teams.finance.wallet.withdrawals',['publicId'=>$team->public_id,'theme'=>$theme]),'active'=>true,'icon'=>'wallet'],
-        ]" />
+        <x-modern.team-panel.wallet-nav :team="$team" :theme="$theme" active="withdrawals" />
         <div class="tw:my-4">
             <x-modern.feedback.form-notices :notice="session('team_withdrawal_notice')" :messages="$errors->all()" />
         </div>
-        <div class="ui-team-operational-grid">
-            <x-modern.ui.wallet-card :available="number_format($available)" :reserved="number_format($reserved)" data-glass="medium" />
+        <div class="ui-team-wallet-operation">
+            <x-wallet.brand-card :name="$team->name" :balance="number_format($available)" subtitle="Team Wallet" data-team-wallet-brand />
             <x-modern.ui.card data-glass="dense">
                 <x-modern.ui.section-heading title="درخواست برداشت جدید" />
+                <p class="ui-muted">موجودی رزروشده: <bdi>{{ number_format($reserved) }}</bdi> تومان</p>
                 @if (!$canRequest)
                     <x-modern.feedback.alert tone="info">مجوز ثبت برداشت برای شما فعال نیست؛ سوابق در پایین قابل مشاهده است.</x-modern.feedback.alert>
                 @elseif (!$configured)
@@ -38,7 +35,7 @@
                     <x-modern.feedback.alert tone="info">پس از ثبت، وجه رزرو می‌شود. تأیید مدیریت به معنای انتقال بانکی نیست.</x-modern.feedback.alert>
                     <x-modern.ui.button data-ui-kit-open="withdrawal-request" aria-haspopup="dialog" aria-controls="withdrawal-request" class="tw:mt-3">ثبت درخواست برداشت</x-modern.ui.button>
                     <x-modern.feedback.dialog id="withdrawal-request" title="ثبت و تأیید برداشت" size="md">
-                        <form method="POST" action="{{ route('dashboard.teams.finance.wallet.withdrawals.store',$team->public_id) }}" class="tw:grid tw:gap-3" x-data="{ sending:false }" x-on:submit="if (sending) { $event.preventDefault(); } else { sending=true; }">
+                        <form method="POST" action="{{ route('dashboard.teams.finance.wallet.withdrawals.store',$team->public_id) }}" class="tw:grid tw:gap-3" x-data="{ sending:false, amount: @js(is_scalar(old('amount')) ? (string) old('amount') : '') }" x-on:submit="if (sending) { $event.preventDefault(); } else { sending=true; }">
                             @csrf
                             <input type="hidden" name="theme" value="{{ $theme }}">
                             <input type="hidden" name="key" value="{{ $key }}">
@@ -48,10 +45,20 @@
                                     <option value="{{ $card['id'] }}" @selected(old('card_id') === $card['id'])>{{ $card['label'] }}</option>
                                 @endforeach
                             </x-modern.forms.select>
-                            <x-modern.forms.input name="amount" label="مبلغ برداشت (تومان)" type="number" :min="$min" :max="min($max,$available)" step="1" :value="old('amount')" inputmode="numeric" required />
+                            @php
+                                $ceiling = min($max,$available);
+                                $presets = array_filter([100000,200000,500000],fn ($amount) => $amount >= $min && $amount <= $ceiling);
+                            @endphp
+                            <div class="ui-team-wallet-filter-tabs" role="group" aria-label="انتخاب سریع مبلغ برداشت" x-cloak>
+                                @foreach ($presets as $preset)
+                                    <x-modern.ui.button variant="secondary" size="sm" data-wallet-amount="{{ $preset }}" x-on:click="amount = $el.dataset.walletAmount" x-bind:aria-pressed="String(amount) === $el.dataset.walletAmount">{{ number_format($preset) }} تومان</x-modern.ui.button>
+                                @endforeach
+                                <x-modern.ui.button variant="secondary" size="sm" data-wallet-amount="{{ $ceiling }}" x-on:click="amount = $el.dataset.walletAmount" x-bind:aria-pressed="String(amount) === $el.dataset.walletAmount">حداکثر مجاز ({{ number_format($ceiling) }})</x-modern.ui.button>
+                            </div>
+                            <x-modern.forms.input name="amount" label="مبلغ برداشت (تومان)" type="number" :min="$min" :max="$ceiling" step="1" :value="old('amount')" x-model="amount" inputmode="numeric" required />
                             <x-modern.feedback.alert tone="warning">مبلغ واردشده از موجودی قابل استفاده به موجودی رزرو منتقل می‌شود و فقط پس از تعیین تکلیف آزاد یا تسویه خواهد شد.</x-modern.feedback.alert>
                             <x-modern.forms.checkbox name="confirmed" label="مبلغ و مقصد برداشت را تأیید می‌کنم." value="1" required />
-                            <x-modern.ui.button type="submit" x-bind:disabled="sending">تأیید و ثبت درخواست</x-modern.ui.button>
+                            <x-modern.ui.button type="submit" x-bind:disabled="sending"><span x-show="!sending">تأیید و ثبت درخواست</span><span x-cloak x-show="sending" role="status">در حال ثبت درخواست…</span></x-modern.ui.button>
                         </form>
                     </x-modern.feedback.dialog>
                 @endif
