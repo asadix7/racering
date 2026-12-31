@@ -1,0 +1,36 @@
+/* Shared legacy brand-card markup, styled using the modern theme tokens.
+   Do not import the legacy dashboard stylesheet into the team shell. */
+.modern-shell .ui-team-finance-polish { min-width:0; }
+.modern-shell .ui-team-wallet-summary {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap:.75rem; min-width:0;
+}
+.modern-shell .ui-team-wallet-operation {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap:1rem; align-items:start; min-width:0;
+}
+.modern-shell .ui-team-wallet-operation > *, .modern-shell .ui-team-wallet-summary > * { min-width:0; margin:0; box-sizing:border-box; }
+.modern-shell .ui-team-wallet-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:.5rem; }
+.modern-shell .ui-team-wallet-filter-tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:.75rem; }
+.modern-shell .ui-team-wallet-filter-tabs .ui-button[aria-current="page"],
+.modern-shell .ui-team-wallet-filter-tabs .ui-button[aria-pressed="true"] { border-color:var(--ui-primary); color:var(--ui-primary); background:var(--ui-accent-soft); }
+.modern-shell .ui-team-finance-polish .wlt-card {
+    position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr) auto;
+    align-content:space-between; align-items:start; gap:1rem; direction:ltr; overflow:hidden;
+    min-height:13rem; padding:1.25rem; border:1px solid var(--glass-rim,var(--ui-border));
+    border-radius:20px; color:var(--ui-text); background:linear-gradient(124deg,var(--glass-dense,var(--ui-surface)),var(--glass-light,var(--ui-canvas)));
+}
+.modern-shell .ui-team-finance-polish .wlt-card__rings { position:absolute; inset:0; z-index:-1; pointer-events:none; }
+.modern-shell .ui-team-finance-polish .wlt-card__rings i { position:absolute; top:0; left:28px; width:36rem; height:36rem; border:2px solid var(--glass-rim,var(--ui-border)); border-radius:50%; transform:translate(-50%,-50%); }
+.modern-shell .ui-team-finance-polish .wlt-card__rings i:nth-child(2) { width:27rem; height:27rem; }
+.modern-shell .ui-team-finance-polish .wlt-card__rings i:nth-child(3) { width:18rem; height:18rem; }
+.modern-shell .ui-team-finance-polish .wlt-card__rings i:nth-child(4) { width:8rem; height:8rem; }
+.modern-shell .ui-team-finance-polish .wlt-card__texture { position:absolute; inset:0; z-index:-1; background:url('/assets/img/wallet-card-texture.jpg') center/cover; opacity:.14; mix-blend-mode:soft-light; pointer-events:none; }
+.modern-shell .ui-team-finance-polish .wlt-card small { display:block; font-size:.75rem; color:var(--ui-muted); }
+.modern-shell .ui-team-finance-polish .wlt-card__brand { font-weight:700; }
+.modern-shell .ui-team-finance-polish .wlt-card__logo { width:61px; height:22px; background:url('/assets/img/icons/wallet-card-logo.svg') center/contain no-repeat; }
+.modern-shell .ui-team-finance-polish .wlt-card__name { grid-column:1/-1; direction:rtl; font-size:1.25rem; font-weight:700; overflow-wrap:anywhere; }
+.modern-shell .ui-team-finance-polish .wlt-card__balance { grid-column:1/-1; direction:rtl; text-align:right; min-width:0; overflow-wrap:anywhere; }
+.modern-shell .ui-team-finance-polish .wlt-card__balance strong { font-size:clamp(1.25rem,3vw,1.75rem); font-variant-numeric:tabular-nums; }
+@media(prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell .ui-team-finance-polish .wlt-card { background:var(--ui-surface); }
+    .modern-shell .ui-team-finance-polish :is(.wlt-card__rings,.wlt-card__texture) { display:none; }
+}
