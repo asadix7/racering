@@ -126,9 +126,11 @@ class TeamDashboardController extends Controller
         $dissolution = $team && (int) $team->owner_id === (int) $user->id
             && $team->lifecycle_status !== 'dissolved' && Gate::allows('dissolve',$team)
             ? app(\App\Services\Team\TeamDissolutionGuard::class)->preview($team) : null;
+        $recommendations = $team === null && $search === '' && $dashboardFilters['game'] === '' && $dashboardFilters['role'] === ''
+            ? app(\App\Services\Team\TeamRecommendations::class)->read($user, 3) : collect();
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('rosterTotal','dashboardFilters','gameChoices','selectedRole','teamChoices','overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
+        return response()->view($view, compact('recommendations','rosterTotal','dashboardFilters','gameChoices','selectedRole','teamChoices','overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')

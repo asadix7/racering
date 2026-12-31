@@ -34,6 +34,11 @@ class PublicTeamController extends Controller
         $pageFragment = $request->header('X-Public-Page') === '1';
         $isFragment = !$pageFragment && $request->header('X-Async-Fragment') === '1';
         $view = $isFragment ? 'modern.teams.public.partials.results' : 'modern.teams.public.index';
+        $visitor = $request->user();
+        $data['recommendations'] = !$isFragment && $visitor instanceof User && config('teams.dashboard_enabled')
+            && $data['search'] === '' && $data['game'] === '' && $data['teams']->currentPage() === 1
+            && $data['filters']['games'] === [] && !array_filter(array_diff_key($data['filters'], ['games'=>true]))
+            ? app(\App\Services\Team\TeamRecommendations::class)->read($visitor, 3) : collect();
         $response = response()->view($view, $data)->header('Cache-Control', 'private, no-store')->header('Vary', 'X-Async-Fragment, X-Public-Page');
         if ($pageFragment) $response->header('X-Public-Page', '1');
         if ($isFragment) {

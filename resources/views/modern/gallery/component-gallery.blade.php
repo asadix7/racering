@@ -55,6 +55,17 @@
                     </div>
                     @include('modern.gallery.usage', ['groupId'=>'foundation'])
                 </section>
+        <section id="team-recommendations">
+            @php
+                $recommendationSamples = collect(['آریا','پارس','ققنوس'])->map(function ($name,$index) {
+                    $sample = new \App\Models\Team(['name'=>$name]);
+                    $sample->forceFill(['public_id'=>'preview-'.$index,'membership_mode'=>$index===1?'approval':'open','roster_count'=>4+$index]);
+                    $sample->setRelation('game', new \App\Models\Game(['name'=>'Dota 2']));
+                    return ['team'=>$sample,'reasons'=>['favorite_game',$index===1?'recent_activity':'available_capacity']];
+                });
+            @endphp
+            <x-modern.ui.team-recommendations :items="$recommendationSamples" :preview="true" />
+        </section>
         <section id="competition-calendar">
             @php
                 $sampleStart = now()->startOfWeek(\Illuminate\Support\Carbon::SATURDAY);

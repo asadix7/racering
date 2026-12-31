@@ -1,0 +1,16 @@
+.modern-shell .ui-team-recommendations{margin-block:1.75rem;min-width:0}
+.modern-shell .ui-recommendation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem}
+.modern-shell .ui-recommendation-card{display:flex;flex-direction:column;gap:.85rem;padding:1rem;min-width:0}
+.ui-recommendation-identity{display:flex;align-items:center;gap:.75rem;min-width:0}
+.ui-recommendation-identity img{width:48px;height:48px;flex:none;object-fit:cover;border-radius:12px;border:1px solid var(--glass-rim,var(--ui-border))}
+.ui-recommendation-name{min-width:0}
+.ui-recommendation-name h3{margin:0;font-size:var(--ui-type-name,1rem);font-weight:700;overflow-wrap:anywhere}
+.ui-recommendation-name h3 a{color:var(--ui-text);text-decoration:none}
+.ui-recommendation-name p{margin:.15rem 0 0}
+.ui-recommendation-reasons{display:flex;flex-wrap:wrap;gap:.35rem}
+.ui-recommendation-reason{display:inline-flex;align-items:center;gap:.3rem;max-width:100%;padding:.3rem .55rem;border-radius:999px;background:color-mix(in srgb,var(--ui-success) 9%,transparent);color:var(--ui-success);font-size:var(--ui-type-caption,.75rem)}
+.ui-recommendation-reason svg{width:12px;height:12px;flex:none}
+.ui-recommendation-footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:auto;padding-top:.7rem;border-top:1px solid color-mix(in srgb,var(--ui-text) 9%,transparent)}
+.modern-shell .ui-recommendation-note{margin:.65rem 0 0;font-size:var(--ui-type-caption,.75rem)}
+@media(prefers-reduced-motion:no-preference){.modern-shell .ui-recommendation-card{transition:border-color .16s,background-color .16s}}
+.modern-shell .ui-recommendation-card:focus-within{border-color:var(--ui-focus)}
