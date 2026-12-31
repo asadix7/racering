@@ -343,6 +343,8 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $full = $this->get($url)->assertOk()
             ->assertHeaderMissing('X-Async-Fragment')
             ->assertSee('<!doctype html>', false)
+            ->assertSee('<title>آتوریت - تیم‌های آتوریت</title>', false)
+            ->assertSee('href="'.asset('assets/admin/img/brand/favicon.ico').'"', false)
             ->assertSee('ui-public-team-directory', false)
             ->assertSee('x-data="teamDirectory"', false)
             ->assertSee('data-directory-url="'.$url.'"', false)
@@ -360,6 +362,9 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertSee($team->name);
         $this->assertStringContainsString('private', (string) $full->headers->get('Cache-Control'));
         $this->assertStringContainsString('no-store', (string) $full->headers->get('Cache-Control'));
+
+        $this->get($url, ['X-Public-Page' => '1'])->assertOk()
+            ->assertSee('data-title="آتوریت - تیم‌های آتوریت"', false);
 
         $fragment = $this->get($url, ['X-Async-Fragment' => '1'])->assertOk()
             ->assertHeader('X-Async-Fragment', '1')
