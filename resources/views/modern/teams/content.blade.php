@@ -189,7 +189,7 @@
         @forelse($sporting['results'] as $result)
             <x-modern.ui.card class="ui-team-result-row">
                 <p>{{ $result->created_at ? verta($result->created_at)->format('Y/n/j H:i') : '—' }} · {{ (int) $result->host_team_id === (int) $team->id ? $result->host_score.' — '.$result->guest_score : $result->guest_score.' — '.$result->host_score }}</p>
-                <x-modern.ui.button variant="secondary" size="sm" :href="route('dashboard.teams.competitions.operations',['competitionId'=>$result->competition_id,'theme'=>$theme])">جزئیات مسابقه</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" size="sm" :href="route('dashboard.teams.competitions.operations',['competitionId'=>$result->competition_id,'team'=>$team->public_id,'theme'=>$theme])">جزئیات مسابقه</x-modern.ui.button>
             </x-modern.ui.card>
         @empty
             <x-modern.feedback.empty-state title="تاریخچه‌ای وجود ندارد." />
