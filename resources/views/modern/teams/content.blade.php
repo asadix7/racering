@@ -30,16 +30,28 @@
     @endif
     </nav>
 </x-modern.ui.card>
-<form method="GET" action="{{ route('dashboard.teams.index') }}" class="ui-team-filter" data-async-native>
+<form method="GET" action="{{ route('dashboard.teams.index') }}" data-dashboard-filter class="tw:my-3">
     <input type="hidden" name="theme" value="{{ $theme }}">
-    @if($team)<input type="hidden" name="team" value="{{ $team->public_id }}">@endif
-    <x-modern.forms.input name="q" label="جستجوی تیم‌های من" :value="$search" maxlength="100" />
-    <x-modern.forms.select name="sort" label="مرتب‌سازی">
-        <option value="oldest" @selected($sort==='oldest')>قدیمی‌ترین</option>
-        <option value="newest" @selected($sort==='newest')>جدیدترین</option>
-        <option value="name" @selected($sort==='name')>نام تیم</option>
-    </x-modern.forms.select>
-    <div class="ui-kit-actions"><x-modern.ui.button type="submit">جستجو</x-modern.ui.button><x-modern.ui.button variant="quiet" :href="route('dashboard.teams.index',array_filter(['theme'=>$theme,'team'=>$team?->public_id]))">پاک‌کردن</x-modern.ui.button></div>
+    <x-modern.ui.glass-filter-bar>
+        <x-slot:search><x-modern.ui.glass-filter-search name="q" label="جستجوی تیم‌های من" placeholder="جستجوی تیم..." :value="$search" maxlength="100" /></x-slot:search>
+        <x-modern.ui.glass-filter-select name="game" label="بازی" :enhanced="true">
+            <option value="">همه بازی‌ها</option>
+            @foreach ($gameChoices as $gameChoice)
+                <option value="{{ $gameChoice->id }}" @selected($dashboardFilters['game']===(string)$gameChoice->id)>{{ $gameChoice->faName ?: $gameChoice->name }}</option>
+            @endforeach
+        </x-modern.ui.glass-filter-select>
+        <x-modern.ui.glass-filter-select name="role" label="نقش من" :enhanced="true" :searchable="false">
+            @foreach ([''=>'همه نقش‌ها','owner'=>'مالک','captain'=>'کاپیتان','member'=>'عضو'] as $value=>$label)
+                <option value="{{ $value }}" @selected($dashboardFilters['role']===$value)>{{ $label }}</option>
+            @endforeach
+        </x-modern.ui.glass-filter-select>
+        <x-modern.ui.glass-filter-select name="sort" label="مرتب‌سازی" :enhanced="true" :searchable="false">
+            @foreach (['oldest'=>'قدیمی‌ترین','newest'=>'جدیدترین','name'=>'نام تیم'] as $value=>$label)
+                <option value="{{ $value }}" @selected($sort===$value)>{{ $label }}</option>
+            @endforeach
+        </x-modern.ui.glass-filter-select>
+    </x-modern.ui.glass-filter-bar>
+    <x-modern.ui.button type="submit" variant="secondary" size="sm" class="tw:mt-2">اعمال فیلترها</x-modern.ui.button>
 </form>
 <div class="ui-team-list-grid">
     @foreach ([['تیم‌های تحت مالکیت', $owned], ['عضویت در سایر تیم‌ها', $joined]] as [$heading, $items])
@@ -243,6 +255,7 @@
     @elseif ($workspaceSection === 'members')
     <x-modern.ui.card id="team-roster" class="tw:mt-3" data-glass="dense">
         <x-modern.ui.section-heading title="اعضای فعلی" />
+        @include('modern.teams.partials.roster-filters', ['filterAction'=>route('dashboard.teams.index'),'filterSection'=>'members'])
         <div class="tw:grid tw:gap-2 tw:sm:grid-cols-2">
             @forelse ($members as $member)
                 <x-modern.ui.member-card :data-async-key="'roster-'.$team->public_id.'-'.$member->user_id" :name="$member->username">
