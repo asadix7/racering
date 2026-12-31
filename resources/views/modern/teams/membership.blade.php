@@ -24,7 +24,13 @@
         @if ($team || $membershipSection === 'management')
 
             @if ($manageableTeams->isNotEmpty())
-                @include('modern.teams.membership.incoming-requests')
+                @if ($team)
+                    <x-modern.feedback.disclosure :title="'متقاضیان عضویت ('.$requests->total().')'" :open="$membershipSection === 'management' || request()->has('requests_page') || $errors->any()" class="tw:mb-4">
+                        @include('modern.teams.membership.incoming-requests')
+                    </x-modern.feedback.disclosure>
+                @else
+                    @include('modern.teams.membership.incoming-requests')
+                @endif
             @endif
             @if ($team)
                 @include('modern.teams.membership.manage')
@@ -50,7 +56,7 @@
                 <x-modern.ui.stat-card data-async-key="offer-count" label="پیشنهادهای ایجاد تیم" :value="$creationOffers->total()" icon="trophy" />
             </div>
             <x-modern.navigation.tabs variant="pill" label="بخش‌های عضویت" class="tw:mb-4" :items="[['label'=>'یافتن تیم','href'=>'#join','icon'=>'search'],['label'=>'درخواست‌های من','href'=>'#my-requests','icon'=>'clock'],['label'=>'دعوت‌نامه‌ها','href'=>'#invitations','icon'=>'users'],['label'=>'پیشنهادهای ایجاد تیم','href'=>'#offers','icon'=>'trophy'],['label'=>'سوابق عضویت','href'=>'#membership-history','icon'=>'clock']]" />
-            <div class="ui-team-operational-grid ui-team-membership-grid">
+            <div class="ui-team-operational-grid ui-team-operational-grid--single ui-team-membership-grid">
             @include('modern.teams.membership.join')
             @include('modern.teams.membership.my-requests')
             @include('modern.teams.membership.invitations')

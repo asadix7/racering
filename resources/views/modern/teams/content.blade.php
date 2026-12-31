@@ -118,22 +118,31 @@
             <p class="ui-muted tw:text-sm" role="status">صفحه عمومی تیم در حال حاضر در دسترس نیست.</p>
         @endif
     </x-modern.ui.card>
+    @php
+        $workspaceSection = request()->query('section', request()->has('members_page') ? 'members' : (request()->hasAny(['results_page','player_page','rating_page']) ? 'performance' : 'overview'));
+        if (!in_array($workspaceSection,['overview','members','performance','honors','settings'],true) || ($workspaceSection === 'settings' && $dissolution === null)) $workspaceSection = 'overview';
+        $workspaceTabs = [];
+        foreach (['overview'=>'نمای کلی','members'=>'اعضا','performance'=>'عملکرد','honors'=>'افتخارات'] + ($dissolution !== null ? ['settings'=>'تنظیمات حساس'] : []) as $key=>$label) {
+            $workspaceTabs[] = ['label'=>$label,'href'=>route('dashboard.teams.index',$context+['section'=>$key]),'active'=>$workspaceSection===$key];
+        }
+    @endphp
+    <x-modern.navigation.tabs :items="$workspaceTabs" variant="segmented" label="بخش‌های تیم منتخب" />
+    @if ($workspaceSection === 'overview')
+    <x-modern.ui.stat-grid :items="[['label'=>'تعداد اعضا','value'=>$members->total(),'icon'=>'users'],['label'=>'امتیاز مهارتی','value'=>$sporting['rating'] ? number_format((float)$sporting['rating']->rating,2) : '—','icon'=>'trophy'],['label'=>'بازی‌های رسمی','value'=>$sporting['rating']?->played ?? 0,'icon'=>'gamepad-2']]" />
     <div class="ui-team-operational-grid" data-team-management-actions>
         <x-modern.ui.card data-glass="dense">
             <x-modern.ui.section-heading title="اعضا و عضویت" />
             <nav aria-label="اعضا و عضویت" class="ui-team-action-grid">
-                <x-modern.ui.button variant="secondary" href="#team-roster">اعضای فعلی</x-modern.ui.button>
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', $context)">عضویت و اعضای تیم</x-modern.ui.button>
-                @if ($team->isActive())
-                    @if ($canManageMembership)
-                        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', $context + ['section'=>'management'])">دعوت و بررسی درخواست‌ها</x-modern.ui.button>
-                    @endif
-                @endif
-                @can('manageCaptains', $team)
-                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.captains.index', $context)">مدیریت کاپیتان‌ها</x-modern.ui.button>
-                @endcan
-                @if ($renewal !== null)
-                    <x-modern.ui.button variant="quiet" href="#membership-validity">اعتبار و تمدید عضویت</x-modern.ui.button>
+                @if ($canManageMembership || \Illuminate\Support\Facades\Gate::allows('manageCaptains',$team))
+                    <x-modern.feedback.action-menu id="team-member-actions" label="عملیات اعضا">
+                        @if ($canManageMembership)
+                            <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.membership.index', $context + ['section'=>'management'])">دعوت و بررسی درخواست‌ها</x-modern.ui.button>
+                        @endif
+                        @can('manageCaptains', $team)
+                            <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.captains.index', $context)">مدیریت کاپیتان‌ها</x-modern.ui.button>
+                        @endcan
+                    </x-modern.feedback.action-menu>
                 @endif
             </nav>
         </x-modern.ui.card>
@@ -141,7 +150,6 @@
             <x-modern.ui.section-heading title="مسابقات و عملکرد" />
             <nav aria-label="مسابقات و عملکرد" class="ui-team-action-grid">
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index', $context)">مسابقات تیمی</x-modern.ui.button>
-                <x-modern.ui.button variant="secondary" href="#team-sporting">نتایج و افتخارات</x-modern.ui.button>
             </nav>
         </x-modern.ui.card>
         @can('view', $team)
@@ -149,13 +157,15 @@
                 <x-modern.ui.section-heading title="امور مالی تیم" />
                 <nav aria-label="امور مالی تیم" class="ui-team-action-grid">
                     <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.dashboard', $walletContext)"><x-modern.ui.icon name="wallet" />کیف پول تیم</x-modern.ui.button>
-                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.transactions', $walletContext)">تراکنش‌های تیم</x-modern.ui.button>
-                    @can('hasCaptainCapability', [$team, \App\Enums\TeamCaptainPermission::RequestWithdrawal])
-                        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.finance.wallet.withdrawals', $walletContext)">درخواست برداشت وجه</x-modern.ui.button>
-                    @endcan
-                    @if ($activeGame && \Illuminate\Support\Facades\Gate::allows('update', $team))
-                        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', $context)">تعرفه و سوابق حق عضویت</x-modern.ui.button>
-                    @endif
+                    <x-modern.feedback.action-menu id="team-wallet-actions" label="عملیات مالی">
+                        <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.finance.wallet.transactions', $walletContext)">تراکنش‌های تیم</x-modern.ui.button>
+                        @can('hasCaptainCapability', [$team, \App\Enums\TeamCaptainPermission::RequestWithdrawal])
+                            <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.finance.wallet.withdrawals', $walletContext)">درخواست برداشت وجه</x-modern.ui.button>
+                        @endcan
+                        @if ($activeGame && \Illuminate\Support\Facades\Gate::allows('update', $team))
+                            <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.membership.index', $context)">تعرفه و سوابق حق عضویت</x-modern.ui.button>
+                        @endif
+                    </x-modern.feedback.action-menu>
                 </nav>
             </x-modern.ui.card>
         @endcan
@@ -165,14 +175,18 @@
                 @if ($activeGame)
                     <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.content.index', $context)">محتوای تیم</x-modern.ui.button>
                 @endif
-                @can('update', $team)
-                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.edit', $walletContext)">ویرایش تیم</x-modern.ui.button>
-                @endcan
-                @can('transferOwnership', $team)
-                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.ownership.index', $context)">انتقال مالکیت این تیم</x-modern.ui.button>
-                @endcan
-                @if ($dissolution !== null)
-                    <x-modern.ui.button variant="danger" href="#team-dissolution">بررسی شرایط انحلال تیم</x-modern.ui.button>
+                @if (\Illuminate\Support\Facades\Gate::allows('update',$team) || \Illuminate\Support\Facades\Gate::allows('transferOwnership',$team) || $dissolution !== null)
+                    <x-modern.feedback.action-menu id="team-settings-actions" label="تنظیمات تیم">
+                        @can('update', $team)
+                            <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.edit', $walletContext)">ویرایش تیم</x-modern.ui.button>
+                        @endcan
+                        @can('transferOwnership', $team)
+                            <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.ownership.index', $context)">انتقال مالکیت این تیم</x-modern.ui.button>
+                        @endcan
+                        @if ($dissolution !== null)
+                            <x-modern.ui.button variant="danger" :href="route('dashboard.teams.index',$context+['section'=>'settings']).'#team-dissolution'">بررسی شرایط انحلال تیم</x-modern.ui.button>
+                        @endif
+                    </x-modern.feedback.action-menu>
                 @endif
             </nav>
             @unless ($activeGame)
@@ -180,6 +194,7 @@
             @endunless
         </x-modern.ui.card>
     </div>
+    @elseif ($workspaceSection === 'performance')
     <div id="team-sporting" class="ui-sporting-section">
         <x-modern.ui.section-heading title="عملکرد و افتخارات" />
     <x-modern.ui.card class="tw:mt-3">
@@ -198,7 +213,7 @@
         @empty
             <x-modern.feedback.empty-state title="تاریخچه‌ای وجود ندارد." />
         @endforelse
-        <x-modern.navigation.pagination :paginator="$sporting['results']->appends(request()->query())" />
+        <x-modern.navigation.pagination :paginator="$sporting['results']->appends(request()->query())->appends(['section'=>'performance'])" />
     </x-modern.ui.card>
     <div class="ui-sporting-grid tw:mt-3">
         <x-modern.ui.series-chart title="روند امتیاز مهارتی تیم" :points="$teamTrend" unit="امتیاز" :table-open="false" />
@@ -214,16 +229,18 @@
                     <tr><td>{{ $row->created_at ? verta($row->created_at)->format('Y/n/j') : '—' }}</td><td>{{ number_format((float) $row->rating_before,2) }}</td><td>{{ number_format((float) $row->rating_after,2) }}</td><td>{{ [0=>'باخت',1=>'تساوی',3=>'برد'][$row->points] ?? '—' }}</td></tr>
                 @endforeach
             </x-modern.ui.table>
-            <x-modern.navigation.pagination :paginator="$playerSporting['history']->appends(request()->query())" />
+            <x-modern.navigation.pagination :paginator="$playerSporting['history']->appends(request()->query())->appends(['section'=>'performance'])" />
         @else
             <x-modern.feedback.empty-state title="هنوز حضور رسمی شما در این بازی ثبت نشده است." />
         @endif
     </x-modern.ui.card>
+    </div>
+    @elseif ($workspaceSection === 'honors')
     <div class="ui-sporting-grid tw:mt-3">
         <x-modern.team-panel.sporting-honors title="افتخارات رسمی تیم" :counts="$sporting['medals']" :history="$sporting['honors']" />
         <x-modern.team-panel.sporting-honors title="افتخارات شخصی من در این بازی" :counts="$playerSporting['medals']" :history="$playerSporting['honors']" />
     </div>
-    </div>
+    @elseif ($workspaceSection === 'members')
     <x-modern.ui.card id="team-roster" class="tw:mt-3" data-glass="dense">
         <x-modern.ui.section-heading title="اعضای فعلی" />
         <div class="tw:grid tw:gap-2 tw:sm:grid-cols-2">
@@ -235,9 +252,11 @@
                 <x-modern.feedback.empty-state title="عضوی برای نمایش وجود ندارد." />
             @endforelse
         </div>
-        <x-modern.navigation.pagination :paginator="$members" label="صفحه‌بندی اعضای تیم" />
+        <x-modern.navigation.pagination :paginator="$members->appends(['section'=>'members'])" label="صفحه‌بندی اعضای تیم" />
     </x-modern.ui.card>
+    @elseif ($workspaceSection === 'settings')
     @include('modern.teams.partials.dissolution')
+    @endif
     </div>
 @endif
 

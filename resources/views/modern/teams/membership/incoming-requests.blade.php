@@ -21,7 +21,7 @@
                 @if ($paid && $approved)<x-modern.ui.badge>در انتظار پرداخت متقاضی</x-modern.ui.badge>@endif
                 <x-modern.ui.button variant="secondary" :data-ui-kit-open="'membership-request-'.$item->id" :aria-controls="'membership-request-'.$item->id" aria-haspopup="dialog">بررسی درخواست</x-modern.ui.button>
             </x-modern.ui.member-card>
-            <x-modern.feedback.dialog :id="'membership-request-'.$item->id" title="بررسی درخواست عضویت" size="sm">
+            <x-modern.feedback.dialog :id="'membership-request-'.$item->id" title="بررسی درخواست عضویت" presentation="responsive" size="sm">
                 <x-modern.feedback.confirm-panel :title="$item->username" :description="$item->team_name" />
                 @if ($paid && !$approved)
                     <p class="ui-muted">تأیید مدیر فقط مجوز پرداخت است و از کیف پول متقاضی وجهی برداشت نمی‌کند.</p>
