@@ -29,7 +29,7 @@
 @if (request()->header('X-Async-Fragment') === '1')
     <x-modern.layouts.async-fragment :title="$title" :theme="$theme" :active-path="$activePath"><div id="team-panel-content" tabindex="-1">{{ $slot }}</div></x-modern.layouts.async-fragment>
 @else
-<x-modern.layout :title="$title" :realtime="true" :theme="$theme" appearance="glass">
+<x-modern.layout :title="$title" :realtime="true" :theme="$theme" appearance="team-public-glass">
     @php
         $viewer = auth()->user();
         $navigation = app(\App\Services\Navigation\DashboardNavigation::class);
@@ -38,18 +38,16 @@
     <x-modern.layouts.async-region :title="$title" :theme="$theme" :paths="$paths" :active-path="$activePath" persist-theme :compact-loading="true" :data-async-live-user="auth()->id()" class="ui-team-panel">
         <x-slot:header>
         <a class="ui-team-panel-skip" href="#team-panel-content">رفتن به محتوای پنل</a>
-        <header class="ui-team-panel-header">
-            <div class="ui-team-panel-brand">
-                <span class="ui-team-panel-mark"><x-modern.ui.icon name="users" /></span>
-                <div><strong>پنل تیم‌ها</strong><span class="ui-muted">آتوریت</span></div>
-            </div>
+        <div class="ui-team-site-header" x-data="publicShell">
+            <x-modern.public.header :compact="true" :theme="$theme" />
+        </div>
+        <div class="ui-team-panel-header">
             <x-modern.navigation.tabs :items="$items" :async="true" data-async-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
-            <x-modern.ui.theme-switch :theme="$theme" />
-        </header>
+        </div>
         <aside class="ui-team-global-sidebar">
             <details class="ui-team-global-menu" open>
                 <summary>منوی پیشخوان</summary>
-                <x-modern.navigation.grouped-sidebar :groups="$dashboardGroups" data-async-dashboard-nav />
+                <x-modern.navigation.grouped-sidebar :groups="$dashboardGroups" data-async-dashboard-nav class="ui-sidebar-nav" />
             </details>
         </aside>
         </x-slot:header>
