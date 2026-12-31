@@ -187,6 +187,8 @@ export function registerAsyncNavigation(Alpine) {
                     if (root.dataset.asyncMutationPending === 'true') { event.preventDefault(); return; }
                     withTheme(target);
                     event.preventDefault();
+                    const drawer = link.closest('#team-account-drawer[open]');
+                    if (drawer instanceof HTMLDialogElement) drawer.close();
                     if (target.href === location.href && target.href === current && !tracker.isActive('navigation') && content.firstElementChild && errorBox.hidden) return;
                     navigate(target);
                 };
