@@ -7,7 +7,13 @@
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
         <div data-team-live data-user-id="{{ $user->id }}" data-index-url="{{ route('dashboard.teams.index') }}">
             <div class="ui-team-live-status">
-                <span class="ui-team-live-indicator" aria-hidden="true"></span><span data-team-status role="status" class="ui-muted">در حال بررسی اتصال</span>
+                <span class="ui-team-live-indicator" data-team-connection="checking" tabindex="0" title="در حال بررسی اتصال" aria-label="در حال بررسی اتصال" role="img">
+                    <span data-team-connection-icon="online"><x-modern.ui.icon name="cloud" /></span>
+                    <span data-team-connection-icon="offline"><x-modern.ui.icon name="cloud-off" /></span>
+                    <span data-team-connection-icon="checking"><x-modern.ui.icon name="refresh-cw" /></span>
+                    <span data-team-connection-icon="error"><x-modern.ui.icon name="circle-alert" /></span>
+                </span>
+                <span data-team-status role="status" class="ui-sr-only">در حال بررسی اتصال</span>
                 <x-modern.ui.button variant="ghost" data-team-refresh :href="request()->fullUrl()">به‌روزرسانی</x-modern.ui.button>
             </div>
             <div data-team-content>
