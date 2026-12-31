@@ -15,9 +15,9 @@ export function createTeamProfile(options = {}) {
         },
     });
     const windowObject = options.window ?? globalThis.window;
-    const pageKeys = {posts:'posts_page',members:'members_page',honors:'honors_page',history:'results_page'};
+    const pageKeys = {posts:'posts_page',members:'members_page',honors:'honors_page',history:'results_page',competitions:'competitions_page'};
     const validSections = new Set(Object.keys(pageKeys));
-    const tabs = createDynamicTabs({window:windowObject, keys:['overview','membership-terms','members','posts','honors','history'], pageKeys});
+    const tabs = createDynamicTabs({window:windowObject, keys:['overview','membership-terms','members','posts','honors','history','competitions'], pageKeys});
     return {
         ...interaction,
         ...tabs,

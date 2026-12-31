@@ -37,6 +37,26 @@ class TeamSettings
         return array_replace(self::DEFAULTS, $this->decode(Options::where('key', self::DEFAULT_KEY)->value('value')));
     }
 
+    /** Read only the configured member ceilings for games on the public page.
+     * @param iterable<Game> $games
+     * @return array<int,int>
+     */
+    public function publicMemberLimits(iterable $games): array
+    {
+        $scopes = [];
+        foreach ($games as $game) {
+            $scopes[(int) $game->getKey()] = $this->gameKey($game);
+        }
+        if ($scopes === []) return [];
+        $values = Options::whereIn('key',[self::DEFAULT_KEY,...array_values($scopes)])->pluck('value','key');
+        $defaults = array_replace(self::DEFAULTS,$this->decode($values->get(self::DEFAULT_KEY)));
+        $limits = [];
+        foreach ($scopes as $id=>$scope) {
+            $limits[$id] = $this->decode($values->get($scope),true)['max_members'] ?? $defaults['max_members'];
+        }
+        return $limits;
+    }
+
     /** @return array<string,int> */
     public function forGame(Game $game): array
     {

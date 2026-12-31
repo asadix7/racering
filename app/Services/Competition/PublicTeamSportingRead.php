@@ -117,11 +117,12 @@ final class PublicTeamSportingRead
 
     public function competitions(Team $team): LengthAwarePaginator
     {
-        return $this->publicRegistrations()->where('t.id',$team->id)->where('c.game_id',$team->game_id)
-            ->select(['c.id','c.title','c.slug','c.status','c.start_at'])->distinct()
+        $registrations = $this->publicRegistrations()->where('t.id',$team->id)->where('c.game_id',$team->game_id)
+            ->select('c.id')->distinct();
+        return DB::table('competitions as c')->whereIn('c.id',$registrations)
             ->orderByRaw('CASE WHEN c.status IN (1,2,3) THEN 0 ELSE 1 END')
             ->orderByDesc('c.start_at')->orderByDesc('c.id')
-            ->paginate(10,['*'],'competitions_page')->withQueryString();
+            ->paginate(10,['c.id','c.title','c.slug','c.status','c.start_at'],'competitions_page')->withQueryString();
     }
 
     private function honorQuery(Team $team): Builder

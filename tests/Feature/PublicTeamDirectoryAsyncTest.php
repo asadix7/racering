@@ -57,7 +57,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             $this->get(route('teams.public.index',['q'=>$team->public_id]),$headers)->assertOk()
                 ->assertSee($team->name)->assertSee('data-team-membership-link',false)
                 ->assertSee(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))
-                ->assertSee('data-public-sporting-facts',false)
+                ->assertSee('data-public-sporting-facts',false)->assertSee('سقف اعضا در بازی')
                 ->assertSee('فقط دعوت')->assertDontSee($hidden->name);
             $this->get(route('teams.public.index',['q'=>$hidden->public_id]),$headers)->assertOk()
                 ->assertDontSee($hidden->name);
@@ -657,7 +657,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         config(['teams.public_enabled' => true]);
         $team = Team::factory()->for(User::findOrFail(Seeded::ORGANIZER_ID), 'owner')->create();
         $url = route('teams.public.show', $team->username);
-        $labels = ['overview'=>'معرفی تیم', 'membership-terms'=>'تعرفه و شرایط عضویت', 'members'=>'اعضای فعلی', 'posts'=>'محتوای تیم', 'honors'=>'مدال‌ها و افتخارات عمومی', 'history'=>'نتایج رسمی عمومی'];
+        $labels = ['overview'=>'معرفی تیم', 'membership-terms'=>'تعرفه و شرایط عضویت', 'members'=>'اعضای فعلی', 'posts'=>'محتوای تیم', 'honors'=>'مدال‌ها و افتخارات عمومی', 'history'=>'نتایج رسمی عمومی','competitions'=>'مسابقات عمومی تیم'];
         foreach ($labels as $tab => $label) {
             $this->get($url.'?tab='.$tab)->assertOk()
                 ->assertSee('data-active-tab="'.$tab.'"', false)
