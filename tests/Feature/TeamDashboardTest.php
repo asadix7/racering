@@ -589,7 +589,8 @@ class TeamDashboardTest extends TestCase
             ->assertSee('data-presentation="responsive"', false)
             ->assertSee('feedback.action-menu');
         $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
-            ->get(route('admin.ui-kit'))->assertForbidden();
+            ->get(route('admin.ui-kit'))->assertRedirect(route('home'))
+            ->assertDontSee('gallery-responsive-dialog', false);
     }
 
     public function test_team_live_connection_icon_retains_accessible_status_and_manual_refresh(): void
