@@ -382,3 +382,49 @@ test('@page-contract @PUB-09 selected team workspace preserves context', async (
         await expect(page.locator('[data-selected-team]')).toHaveCount(0);
     } finally {await context.close();}
 });
+
+
+// Shared component regression: the actual super-admin gallery, not a parallel fixture.
+for (const theme of ['light','dark']) {
+    for (const width of [375,1440]) {
+        test('@page-contract shared polish gallery '+theme+' '+width, async ({browser}) => {
+            const {context,page}=await as(browser,'god');
+            try {
+                await page.setViewportSize({width,height:900});
+                await page.goto('/admin/ui-kit?theme='+theme+'#interactions');
+                const menu=page.locator('[data-ui-action-menu]').filter({has:page.locator('#gallery-polish-actions')});
+                const summary=menu.locator('summary');
+                await summary.focus();
+                await page.keyboard.press('Enter');
+                await expect(menu).toHaveAttribute('open','');
+                const opener=menu.getByRole('button',{name:'تنظیمات نمونه'});
+                await opener.click();
+                const dialog=page.locator('#gallery-responsive-dialog');
+                await expect(dialog).toBeVisible();
+                await expect(dialog).toHaveAttribute('data-presentation','responsive');
+                await page.locator('#gallery-responsive-input').fill('متن آزمایشی');
+                const bounds=await dialog.boundingBox();
+                expect(bounds).not.toBeNull();
+                if(width<640) expect(Math.abs(bounds!.y+bounds!.height-900)).toBeLessThan(4);
+                else expect(Math.abs(bounds!.y+bounds!.height/2-450)).toBeLessThan(4);
+                await dialog.getByRole('button',{name:'بستن نمونه',exact:true}).click();
+                await expect(dialog).not.toBeVisible();
+                await expect(opener).toBeFocused();
+                await page.keyboard.press('Escape');
+                await expect(menu).not.toHaveAttribute('open','');
+                await expect(summary).toBeFocused();
+                await summary.click();
+                await page.locator('#interactions > .ui-section-heading').click();
+                await expect(menu).not.toHaveAttribute('open','');
+                const help=page.getByRole('button',{name:'راهنمای نمونه',exact:true});
+                await help.focus();
+                await expect(page.locator('#demo-hint')).toBeVisible();
+                await page.keyboard.press('Escape');
+                await expect(page.locator('#demo-hint')).not.toBeVisible();
+                await help.click();
+                await expect(page.locator('#demo-hint')).toBeVisible();
+                expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+            } finally {await context.close();}
+        });
+    }
+}
