@@ -348,7 +348,13 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertSee('data-directory-url="'.$url.'"', false)
             ->assertSee('method="GET"', false)
             ->assertSee('name="q"', false)
-            ->assertSee('name="game"', false)
+            ->assertSee('name="games[]"', false)
+            ->assertSee('name="fee"', false)
+            ->assertSee('name="admission"', false)
+            ->assertSee('name="capacity"', false)
+            ->assertSee('name="competition"', false)
+            ->assertSee('name="sort"', false)
+            ->assertSee('ui-glass-filter-bar', false)
             ->assertSee('ui-public-header', false)
             ->assertSee('ui-public-footer', false)
             ->assertSee($team->name);
@@ -374,6 +380,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         $this->assertStringNotContainsString('ui-public-footer', $body);
         $this->assertStringNotContainsString('ui-public-team-directory', $body);
         $this->assertStringNotContainsString('ui-public-filters', $body);
+        $this->assertStringNotContainsString('ui-glass-filter-bar', $body);
         $this->assertStringNotContainsString('<form', $body);
         $this->assertStringNotContainsString('ui-page-header', $body);
 
