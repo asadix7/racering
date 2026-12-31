@@ -119,7 +119,8 @@
         @endif
     </x-modern.ui.card>
     @php
-        $workspaceSection = request()->query('section','overview');
+        $workspaceSection = request()->query('section', request()->has('members_page') ? 'members' : (request()->hasAny(['results_page','player_page','rating_page']) ? 'performance' : 'overview'));
+        if (!in_array($workspaceSection,['overview','members','performance','honors','settings'],true) || ($workspaceSection === 'settings' && $dissolution === null)) $workspaceSection = 'overview';
         $workspaceTabs = [];
         foreach (['overview'=>'نمای کلی','members'=>'اعضا','performance'=>'عملکرد','honors'=>'افتخارات'] + ($dissolution !== null ? ['settings'=>'تنظیمات حساس'] : []) as $key=>$label) {
             $workspaceTabs[] = ['label'=>$label,'href'=>route('dashboard.teams.index',$context+['section'=>$key]),'active'=>$workspaceSection===$key];
@@ -212,7 +213,7 @@
         @empty
             <x-modern.feedback.empty-state title="تاریخچه‌ای وجود ندارد." />
         @endforelse
-        <x-modern.navigation.pagination :paginator="$sporting['results']->appends(request()->query())" />
+        <x-modern.navigation.pagination :paginator="$sporting['results']->appends(request()->query())->appends(['section'=>'performance'])" />
     </x-modern.ui.card>
     <div class="ui-sporting-grid tw:mt-3">
         <x-modern.ui.series-chart title="روند امتیاز مهارتی تیم" :points="$teamTrend" unit="امتیاز" :table-open="false" />
@@ -228,7 +229,7 @@
                     <tr><td>{{ $row->created_at ? verta($row->created_at)->format('Y/n/j') : '—' }}</td><td>{{ number_format((float) $row->rating_before,2) }}</td><td>{{ number_format((float) $row->rating_after,2) }}</td><td>{{ [0=>'باخت',1=>'تساوی',3=>'برد'][$row->points] ?? '—' }}</td></tr>
                 @endforeach
             </x-modern.ui.table>
-            <x-modern.navigation.pagination :paginator="$playerSporting['history']->appends(request()->query())" />
+            <x-modern.navigation.pagination :paginator="$playerSporting['history']->appends(request()->query())->appends(['section'=>'performance'])" />
         @else
             <x-modern.feedback.empty-state title="هنوز حضور رسمی شما در این بازی ثبت نشده است." />
         @endif
@@ -251,7 +252,7 @@
                 <x-modern.feedback.empty-state title="عضوی برای نمایش وجود ندارد." />
             @endforelse
         </div>
-        <x-modern.navigation.pagination :paginator="$members" label="صفحه‌بندی اعضای تیم" />
+        <x-modern.navigation.pagination :paginator="$members->appends(['section'=>'members'])" label="صفحه‌بندی اعضای تیم" />
     </x-modern.ui.card>
     @elseif ($workspaceSection === 'settings')
     @include('modern.teams.partials.dissolution')
