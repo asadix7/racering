@@ -67,7 +67,7 @@ class TeamMembershipController extends Controller
             $lastMember = $isMember && !$hasOtherMembers;
             if ($canManage) {
                 $rosterTotal = $team->members()->count();
-                $members = $filterService->roster($team->members()->getQuery(), $dashboardFilters)->paginate(30, ['users.id', 'users.username'], 'members_page')->withQueryString();
+                $members = $filterService->roster($team->members()->getQuery(), $dashboardFilters, $team)->paginate(30, ['users.id', 'users.username'], 'members_page')->withQueryString();
             }
         }
         // Scope candidates to owned teams or current captain memberships, then
