@@ -212,3 +212,15 @@
 @media (prefers-reduced-transparency:reduce),(forced-colors:active) {
     .modern-shell.modern-glass :is([data-glass],.ui-kit-dialog,.ui-card.ui-kit-chart,.ui-card:has(.ui-control)) { background:var(--ui-surface); backdrop-filter:none; }
 }
+
+/* H.7.4b-4c: semantic typography for shared glass components only. */
+.modern-shell.modern-glass :is(.ui-button,.ui-field-label,.ui-kit-tabs,.ui-kit-disclosure summary,.ui-details > summary) { font-size:var(--ui-type-nav); font-weight:var(--ui-weight-bold); }
+.modern-shell.modern-glass .ui-control { font-family:var(--ui-font-family); font-size:var(--ui-type-nav); font-weight:var(--ui-weight-regular); }
+.modern-shell.modern-glass :is(.ui-error,.ui-kit-tooltip-panel) { font-size:var(--ui-type-body); line-height:var(--ui-leading-body); }
+.modern-shell.modern-glass :is(.ui-badge,.ui-player-name small,.ui-player-social p,.ui-kit-value small,.ui-kit-wizard .ui-kit-steps small) { font-size:var(--ui-type-caption); }
+.modern-shell.modern-glass :is(.ui-kit-stat-head h2,.ui-kit-entity h3,.ui-kit-dialog h2) { font-size:var(--ui-type-name); font-weight:var(--ui-weight-bold); line-height:1.5; overflow-wrap:anywhere; }
+.modern-shell.modern-glass .ui-table thead th { font-size:var(--ui-type-nav); font-weight:var(--ui-weight-bold); }
+.modern-shell.modern-glass .ui-table tbody th { font-weight:var(--ui-weight-semibold); }
+.modern-shell.modern-glass .ui-metric dt { font-size:var(--ui-type-nav); }
+.modern-shell.modern-glass :is(.ui-metric dd,.ui-kit-value) { font-weight:var(--ui-weight-bold); }
+.modern-shell.modern-glass .ui-player-score strong { font-size:var(--ui-type-label); }
