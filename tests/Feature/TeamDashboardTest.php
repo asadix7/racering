@@ -1633,7 +1633,13 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.content.index', ['team'=>$foreign->public_id]))->assertForbidden();
         $this->get(route('dashboard.teams.content.index', ['team'=>'not-a-team']))->assertNotFound();
         $this->get(route('dashboard.teams.content.index', ['team'=>['invalid']]))->assertNotFound();
-        $empty = User::factory()->create(['username'=>'empty-content-'.Str::lower(Str::random(10)), 'code_melli'=>'', 'cart_number'=>'']);
+        $empty = User::factory()->create([
+            'username'=>'empty-content-'.Str::lower(Str::random(10)),
+            'type'=>\App\Enums\UserTypes::USER->value,
+            'inactive'=>0,
+            'code_melli'=>'',
+            'cart_number'=>'',
+        ])->refresh();
         $this->actingAs($empty)->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
             ->assertHeader('X-Async-Fragment','1')->assertSee('تیم فعالی برای مشاهده محتوا ندارید.')
             ->assertDontSee($owned->name)->assertDontSee($foreign->name);
