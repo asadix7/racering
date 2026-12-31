@@ -7,7 +7,7 @@
         : $calendar['label'];
     $weekdays = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
 @endphp
-<x-modern.ui.card data-glass="dense" data-team-calendar class="ui-calendar" x-data="{ selected: {{ \Illuminate\Support\Js::from($selected) }} }" x-init="$nextTick(() => { const day = $el.querySelector('[data-today]'); if (day && $el.querySelector('.ui-calendar-grid').scrollWidth > $el.querySelector('.ui-calendar-grid').clientWidth) day.scrollIntoView({block: 'nearest', inline: 'center'}); })">
+<x-modern.ui.card data-glass="dense" data-team-calendar class="ui-calendar" :data-selected-date="$selected" x-data="{ selected: $el.dataset.selectedDate }" x-init="$nextTick(() => { const day = $el.querySelector('[data-today]'); if (day && $el.querySelector('.ui-calendar-grid').scrollWidth > $el.querySelector('.ui-calendar-grid').clientWidth) day.scrollIntoView({block: 'nearest', inline: 'center'}); })">
     <div class="ui-calendar-header">
         <x-modern.ui.section-heading title="تقویم مسابقات" description="برنامه تیم‌های شما · به وقت تهران" />
         <x-modern.navigation.tabs class="ui-calendar-switch" label="نمای تقویم" :items="[['label'=>'هفتگی','href'=>$url('week',$calendar['date']),'active'=>$calendar['mode']==='week'],['label'=>'ماهانه','href'=>$url('month',$calendar['date']),'active'=>$calendar['mode']==='month']]" />
@@ -33,7 +33,7 @@
         @endfor
         @foreach ($calendar['days'] as $day)
             <div class="ui-calendar-day" data-calendar-day="{{ $day['date'] }}" @if($day['today']) data-today @endif>
-                <button type="button" class="ui-calendar-day-button" @click="selected = {{ \Illuminate\Support\Js::from($day['date']) }}" aria-pressed="{{ $day['date']===$selected ? 'true' : 'false' }}" ::aria-pressed="selected === {{ \Illuminate\Support\Js::from($day['date']) }}" aria-label="{{ $weekdays[$day['weekday']] }} {{ $day['label'] }}، {{ count($day['events']) }} رویداد">
+                <button type="button" data-date="{{ $day['date'] }}" class="ui-calendar-day-button" @click="selected = $el.dataset.date" aria-pressed="{{ $day['date']===$selected ? 'true' : 'false' }}" ::aria-pressed="selected === $el.dataset.date" aria-label="{{ $weekdays[$day['weekday']] }} {{ $day['label'] }}، {{ count($day['events']) }} رویداد">
                     <span class="ui-calendar-mobile-weekday">{{ $weekdays[$day['weekday']] }}</span>
                     <span class="ui-calendar-number" @if($day['today']) aria-current="date" @endif>{{ $day['label'] }}</span>
                     @if (count($day['events']))<span class="ui-calendar-count">{{ count($day['events']) }}</span>@endif
@@ -45,7 +45,7 @@
                         </a>
                     @endforeach
                     @if (count($day['events'])>3)
-                        <button class="ui-calendar-more" type="button" @click="selected = {{ \Illuminate\Support\Js::from($day['date']) }}; $nextTick(() => $refs.agenda.focus())">+{{ count($day['events'])-3 }} رویداد</button>
+                        <button data-date="{{ $day['date'] }}" class="ui-calendar-more" type="button" @click="selected = $el.dataset.date; $nextTick(() => $refs.agenda.focus())">+{{ count($day['events'])-3 }} رویداد</button>
                     @endif
                 </div>
             </div>
@@ -56,7 +56,7 @@
     </div>
     <div class="ui-calendar-agenda" x-ref="agenda" tabindex="-1">
         @foreach ($calendar['days'] as $day)
-            <section x-show="selected === {{ \Illuminate\Support\Js::from($day['date']) }}" @if($day['date']!==$selected) x-cloak @endif>
+            <section data-date="{{ $day['date'] }}" x-show="selected === $el.dataset.date" @if($day['date']!==$selected) x-cloak @endif>
                 <h3>{{ $weekdays[$day['weekday']] }} {{ \Morilog\Jalali\Jalalian::fromCarbon(\Illuminate\Support\Carbon::parse($day['date']))->format('j F') }}</h3>
                 @forelse ($day['events'] as $event)
                     <details class="ui-calendar-event">
