@@ -55,6 +55,67 @@ class TeamDashboardTest extends TestCase
     }
 
 
+
+    public function test_dashboard_filters_keep_team_scope_and_accept_empty_controls(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $owned = Team::factory()->for($owner,'owner')->create(['name'=>'Filter owned alpha']);
+        $joined = Team::factory()->for($other,'owner')->create(['name'=>'Filter joined beta']);
+        $foreign = Team::factory()->for($other,'owner')->create(['name'=>'Filter foreign gamma']);
+        $joined->members()->attach($owner->id,['game_id'=>$joined->game_id,'captain_priority'=>1]);
+        $url = route('dashboard.teams.index');
+        foreach ([[],['X-Async-Fragment'=>'1'],['X-Team-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url.'?q=&game=&role=',$headers)->assertOk()
+                ->assertViewHas('owned',fn ($p)=>$p->total()===1)
+                ->assertViewHas('joined',fn ($p)=>$p->total()===1)
+                ->assertDontSee($foreign->name);
+            $this->get($url.'?role=captain',$headers)->assertOk()
+                ->assertViewHas('owned',fn ($p)=>$p->total()===0)
+                ->assertViewHas('joined',fn ($p)=>$p->total()===1)
+                ->assertViewHas('ownedTotal',1);
+            $this->get($url.'?role=owner&game='.$owned->game_id,$headers)->assertOk()
+                ->assertViewHas('owned',fn ($p)=>$p->total()===1)
+                ->assertViewHas('joined',fn ($p)=>$p->total()===0);
+            $this->get($url.'?team='.$foreign->public_id.'&member_q=a',$headers)->assertNotFound();
+        }
+        foreach (['game[]=1','role[]=owner','member_q[]=x','member_role=invalid','member_sort=invalid'] as $query) {
+            $this->get($url.'?'.$query)->assertNotFound();
+        }
+    }
+
+    public function test_roster_filters_preserve_counts_and_management_permissions(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $captain = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner,'owner')->create();
+        $team->members()->attach($member->id,['game_id'=>$team->game_id]);
+        $team->members()->attach($captain->id,['game_id'=>$team->game_id,'captain_priority'=>1]);
+        $dashboard = route('dashboard.teams.index',['team'=>$team->public_id,'section'=>'members']);
+        $management = route('dashboard.teams.membership.index',['team'=>$team->public_id]);
+        $this->actingAs($owner);
+        foreach ([[],['X-Async-Fragment'=>'1']] as $headers) {
+            foreach ([$dashboard,$management] as $url) {
+                $this->get($url.'&member_role=captain&member_q=&member_sort=name',$headers)->assertOk()
+                    ->assertViewHas('rosterTotal',2)
+                    ->assertViewHas('members',fn ($p)=>$p->total()===1 && $p->first()->username===$captain->username)
+                    ->assertSee('data-dashboard-filter',false);
+                $this->get($url.'&member_role=member',$headers)->assertOk()
+                    ->assertViewHas('members',fn ($p)=>$p->total()===1 && $p->first()->username===$member->username);
+                $this->get($url.'&member_q=zz-no-match-zz',$headers)->assertOk()
+                    ->assertViewHas('rosterTotal',2)
+                    ->assertViewHas('members',fn ($p)=>$p->total()===0);
+            }
+            $this->get($management.'&member_role=member',$headers)->assertOk()
+                ->assertSee('remove-member-'.$member->id,false);
+        }
+        $this->actingAs($member)->get($management.'&member_role=captain')->assertOk()
+            ->assertViewHas('canManage',false)
+            ->assertDontSee('data-dashboard-filter',false);
+        $this->assertDatabaseHas('team_memberships',['team_id'=>$team->id,'user_id'=>$member->id]);
+    }
+
     public function test_overview_counts_membership_independently_and_filters_without_changing_totals(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
