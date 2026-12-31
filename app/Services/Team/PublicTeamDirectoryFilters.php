@@ -22,7 +22,7 @@ final class PublicTeamDirectoryFilters
         $filters = ['games' => array_values(array_unique($games))];
         foreach ([
             'fee' => ['free', 'paid'],
-            'admission' => ['open', 'approval'],
+            'admission' => ['open', 'approval', 'invite'],
             'capacity' => ['available', 'full'],
             'competition' => ['active', 'none'],
             'sort' => ['name', 'popularity', 'members', 'honors'],
@@ -67,7 +67,7 @@ final class PublicTeamDirectoryFilters
             $scope = $driver === 'sqlite' ? "'teams.membership.tariff.' || teams.id" : "CONCAT('teams.membership.tariff.', teams.id)";
             $amount = DB::table('team_setting_revisions')->whereRaw("scope = ".$scope)
                 ->orderByDesc('id')->limit(1)->selectRaw("JSON_EXTRACT(new_values, '$.annual_fee')");
-            $query->whereRaw('COALESCE(('.$amount->toSql().'), 0) '.($filters['fee'] === 'free' ? '=' : '>').' 0', $amount->getBindings());
+            $query->whereRaw('COALESCE(CAST(('.$amount->toSql().') AS DECIMAL(20,0)), 0) '.($filters['fee'] === 'free' ? '=' : '>').' 0', $amount->getBindings());
         }
         if ($filters['competition'] !== '') {
             $registrations = DB::table('participants as p')->join('competitions as c', 'c.id', '=', 'p.competition_id')
