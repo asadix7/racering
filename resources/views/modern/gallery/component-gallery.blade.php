@@ -39,7 +39,15 @@
                             <div class="gallery-token"><span style="background:var(--ui-{{ $token }})"></span><strong>{{ $label }}</strong><bdi>--ui-{{ $token }}</bdi></div>
                         @endforeach
                     </div>
-                    <div class="gallery-type"><span class="gallery-eyebrow">TYPOGRAPHY / YEKAN BAKH</span><h2>عنوان نمونه آتوریت</h2><p>متن فارسی خوانا، فاصله‌گذاری منظم و اعداد قابل تشخیص.</p><div class="gallery-metrics"><span>۱۲px · کنترل</span><span>۲۲px · کارت</span><span>۴۴px · لمس</span><span>۱۲۰–۳۲۰ms · حرکت</span></div></div>
+                    <div class="gallery-type" data-typography-reference><span class="gallery-eyebrow">TYPOGRAPHY / YEKAN BAKH</span>
+                        <div style="display:grid;gap:.5rem;font-family:var(--ui-font-family)">
+                            @foreach (['name'=>'نام کاربر','label'=>'کیف پول','nav'=>'مدیریت تیم‌ها','body'=>'اطلاعات حساب کاربری','caption'=>'نام کاربری','unit'=>'تومان','value'=>'۱۲۳٬۴۵۶'] as $role=>$sample)
+                                <div style="font-size:var(--ui-type-{{ $role }});font-weight:var(--ui-weight-{{ in_array($role,['name','label','nav','value']) ? 'bold' : 'regular' }})">{{ $sample }} <bdi class="ui-muted">{{ $role }}</bdi></div>
+                            @endforeach
+                            @foreach ([100,200,300,400,500,600,700,725,900] as $weight)
+                                <div style="font-weight:{{ $weight }}">آتوریت — {{ $weight }}</div>
+                            @endforeach
+                        </div><h2>عنوان نمونه آتوریت</h2><p>متن فارسی خوانا، فاصله‌گذاری منظم و اعداد قابل تشخیص.</p><div class="gallery-metrics"><span>۱۲px · کنترل</span><span>۲۲px · کارت</span><span>۴۴px · لمس</span><span>۱۲۰–۳۲۰ms · حرکت</span></div></div>
                     <div class="gallery-glass-samples" aria-label="سطوح شفافیت">
                         <div class="gallery-glass-sample" data-glass="light"><strong>شیشه سبک</strong><bdi>{{ $theme === 'dark' ? '۱۵٪' : '۳۰٪' }}</bdi><span>متن نمونه خوانا</span></div>
                         <div class="gallery-glass-sample" data-glass="medium"><strong>شیشه متوسط</strong><bdi>{{ $theme === 'dark' ? '۷۶٪' : '۸۰٪' }}</bdi><span>متن نمونه خوانا</span></div>
