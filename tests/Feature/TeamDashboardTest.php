@@ -445,6 +445,43 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))->assertNotFound();
     }
 
+    public function test_selected_team_workspace_scopes_actions_and_switcher_to_current_roles(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $captain = User::findOrFail(Seeded::MEMBER_ID);
+        $member = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner,'owner')->create(['name'=>'Workspace team']);
+        $foreign = Team::factory()->for($member,'owner')->create(['name'=>'Unrelated workspace']);
+        $team->members()->attach($captain->id, ['game_id'=>$team->game_id,'captain_priority'=>1,
+            'captain_permissions'=>json_encode(['publish_content'], JSON_THROW_ON_ERROR)]);
+        $team->members()->attach($member->id, ['game_id'=>$team->game_id]);
+        $context = ['team'=>$team->public_id,'theme'=>'dark'];
+        $url = route('dashboard.teams.index',$context);
+        foreach ([[],['X-Async-Fragment'=>'1'],['X-Team-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url,$headers)->assertOk()
+                ->assertSee('data-selected-team="'.$team->public_id.'"',false)
+                ->assertSee('مالک (بدون عضویت)')->assertSee('مدیریت کاپیتان‌ها')
+                ->assertSee('data-team-finance-actions',false)->assertSee('درخواست برداشت وجه')
+                ->assertSee('دعوت و بررسی درخواست‌ها')->assertSee('بررسی شرایط انحلال تیم')
+                ->assertDontSee('خلاصه تیم‌های من')->assertDontSee($foreign->name);
+            $this->actingAs($captain)->get($url,$headers)->assertOk()
+                ->assertSee('نقش شما: کاپیتان 1')->assertSee('data-team-finance-actions',false)
+                ->assertDontSee('درخواست برداشت وجه')->assertDontSee('دعوت و بررسی درخواست‌ها')
+                ->assertDontSee('انتقال مالکیت این تیم')->assertDontSee($foreign->name);
+            $this->actingAs($member)->get($url,$headers)->assertOk()
+                ->assertSee('نقش شما: عضو')->assertDontSee('data-team-finance-actions',false)
+                ->assertDontSee('درخواست برداشت وجه')->assertDontSee('انتقال مالکیت این تیم');
+        }
+        $this->actingAs($owner)->get(route('dashboard.teams.membership.index',$context))->assertOk()
+            ->assertSee(e($url),false);
+        $this->get(route('dashboard.teams.competitions.index',$context))->assertOk()->assertSee(e($url),false);
+        $this->get(route('dashboard.teams.competitions.index',['team'=>$foreign->public_id]))->assertNotFound();
+        $team->members()->attach($owner->id,['game_id'=>$team->game_id]);
+        $this->get($url)->assertOk()->assertSee('مالک و عضو');
+        $team->members()->detach($captain->id);
+        $this->actingAs($captain)->get($url,['X-Team-Fragment'=>'1'])->assertNotFound();
+    }
+
     public function test_owned_membership_is_not_duplicated_in_dashboard_lists(): void
     {
         $owner = User::findOrFail(Seeded::MEMBER_ID);
