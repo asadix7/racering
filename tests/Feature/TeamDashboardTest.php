@@ -1337,7 +1337,7 @@ class TeamDashboardTest extends TestCase
         config(['teams.public_enabled' => true]);
         $this->get(route('teams.public.index'))->assertOk()->assertSee('Public Alpha')->assertDontSee('Hidden Beta')
             ->assertSee('modern-public modern-glass"', false)->assertSee('ui-public-team-grid', false)
-            ->assertSee('ui-public-team-card', false)->assertSee('ui-discovery-filters', false)
+            ->assertSee('ui-public-team-card', false)->assertSee('ui-glass-filter-bar', false)
             ->assertSee('ui-public-header', false)->assertSee('ui-public-footer', false)
             ->assertDontSee('class="ui-hero"', false);
         $this->get(route('teams.public.index'))->assertSee('href="'.route('teams.public.show', $active->username).'"', false);
