@@ -615,6 +615,22 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('data-async-dashboard-nav', false);
     }
 
+    public function test_team_panel_reuses_shared_footer_once_outside_async_fragments(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        foreach (['dashboard.teams.index', 'dashboard.teams.content.index', 'dashboard.teams.membership.index'] as $name) {
+            $url = route($name, ['theme'=>'dark']);
+            $response = $this->get($url)->assertOk()
+                ->assertSee('class="ui-public-footer"', false)
+                ->assertSee('ui-public-footer-contact', false)
+                ->assertSee('ui-public-trust', false);
+            $this->assertSame(1, substr_count($response->getContent(), 'class="ui-public-footer"'));
+            $this->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
+                ->assertDontSee('ui-public-footer', false);
+        }
+    }
+
     public function test_team_panel_reuses_accessible_theme_switch_with_native_fallback(): void
     {
         $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
