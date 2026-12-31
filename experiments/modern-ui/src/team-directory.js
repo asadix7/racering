@@ -84,7 +84,8 @@ export function createTeamDirectory(options = {}) {
         syncFilterControls() {
             const form = this.$refs?.filters;
             if (!form) return;
-            form.elements.namedItem('q').value = this.query;
+            const search = form.elements.namedItem('q');
+            if (search) search.value = this.query;
             for (const [name,value] of Object.entries(this.advanced)) {
                 const select = form.elements.namedItem(name);
                 if (!select) continue;
@@ -177,7 +178,7 @@ export function createTeamDirectory(options = {}) {
                 }),
                 { mode: 'replace', store: false },
             ).then(fragment => {
-                if (!fragment || this._directoryDestroyed) {
+                if (!fragment || this._directoryDestroyed || this._pendingDirectoryPromise !== promise) {
                     return undefined;
                 }
                 const results = this.$refs?.results;
