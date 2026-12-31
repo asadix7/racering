@@ -50,12 +50,12 @@ class TeamMembershipConditions
         return $data;
     }
 
-    public function assertEligible(User $member, Game $game, ?Team $team = null): void
+    public function assertEligible(User $member, Game $game, ?Team $team = null, bool $lock = true): void
     {
         // Independent checks enforce intersection, never allow a team to weaken a game rule.
-        $this->check($member, $game, $this->decode($game->team_membership_conditions));
+        $this->check($member, $game, $this->decode($game->team_membership_conditions), $lock);
         if ($team) {
-            $this->check($member, $game, $this->decode($team->membership_conditions));
+            $this->check($member, $game, $this->decode($team->membership_conditions), $lock);
         }
     }
 
@@ -64,7 +64,7 @@ class TeamMembershipConditions
         return $value === null ? [] : json_decode($value, true, 512, JSON_THROW_ON_ERROR);
     }
 
-    private function check(User $member, Game $game, array $conditions): void
+    private function check(User $member, Game $game, array $conditions, bool $lock): void
     {
         foreach (['country_id', 'province_id', 'gender'] as $field) {
             if (isset($conditions[$field]) && (int) $member->{$field} !== (int) $conditions[$field]) {
@@ -91,13 +91,14 @@ class TeamMembershipConditions
         }
         if (isset($conditions['min_rank']) || isset($conditions['max_rank'])
             || isset($conditions['min_level']) || isset($conditions['max_level'])) {
-            $rank = $member->meta()->where('key', 'Game_Rank_'.$game->id)->latest('id')->lockForUpdate()->first()?->value;
+            $query = $member->meta()->where('key', 'Game_Rank_'.$game->id)->latest('id');
+            $rank = ($lock ? $query->lockForUpdate() : $query)->first()?->value;
             if (!is_numeric($rank) || (int) $rank < ($conditions['min_rank'] ?? 0)
                 || (int) $rank > ($conditions['max_rank'] ?? PHP_INT_MAX)) {
                 $this->fail('شرایط رتبه عضویت برقرار نیست.');
             }
             if (isset($conditions['min_level']) || isset($conditions['max_level'])) {
-                $thresholds = $this->thresholds();
+                $thresholds = $this->thresholds($lock);
                 $level = 0;
                 foreach ($thresholds as $threshold) {
                     if ((int) $rank >= $threshold) {
@@ -115,9 +116,9 @@ class TeamMembershipConditions
     }
 
     /** Ascending, distinct thresholds from the existing site level configuration. */
-    private function thresholds(): array
+    private function thresholds(bool $lock = true): array
     {
-        return array_values($this->namedThresholds());
+        return array_values($this->namedThresholds($lock));
     }
 
     /** Same ordered source for validation and UI; no duplicate level mapping. */
@@ -131,10 +132,10 @@ class TeamMembershipConditions
         return $choices;
     }
 
-    private function namedThresholds(): array
+    private function namedThresholds(bool $lock = true): array
     {
         $query = Options::query()->where('key', 'levels');
-        if (DB::transactionLevel() > 0) {
+        if ($lock && DB::transactionLevel() > 0) {
             $query->lockForUpdate();
         }
         $raw = $query->first()?->value;
