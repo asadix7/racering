@@ -596,6 +596,25 @@ class TeamDashboardTest extends TestCase
         $this->assertNotContains('teams.public.index', $routes);
     }
 
+    public function test_team_panel_shared_topbar_is_unique_and_not_in_fragments(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        $url = route('dashboard.teams.index', ['theme'=>'dark']);
+        $response = $this->get($url)->assertOk()
+            ->assertSee('ui-public-header ui-public-topbar', false)
+            ->assertSee('ui-team-site-header', false)
+            ->assertSee('data-async-primary-nav', false)
+            ->assertSee('data-async-dashboard-nav', false)
+            ->assertDontSee('ui-team-panel-brand', false);
+        $this->assertSame(1, substr_count($response->getContent(), 'class="ui-public-header ui-public-topbar"'));
+        $this->assertSame(1, substr_count($response->getContent(), 'class="ui-theme-switch"'));
+        $this->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertDontSee('ui-public-topbar', false)
+            ->assertDontSee('ui-team-site-header', false)
+            ->assertDontSee('data-async-dashboard-nav', false);
+    }
+
     public function test_team_panel_reuses_accessible_theme_switch_with_native_fallback(): void
     {
         $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
