@@ -109,6 +109,10 @@ for (const width of [320,1440]) {
             expect((await page.goto('/teams'))?.status()).toBe(200);
             const header=page.locator('.ui-public-topbar');
             await expect(header).toBeVisible();
+            if (width === 1440) {
+                await expect(header).toHaveCSS('position', 'sticky');
+                await expect(header).toHaveCSS('top', '0px');
+            }
             await header.getByRole('button',{name:'حالت روشن',exact:true}).click();
             await expect(page.locator('body')).toHaveAttribute('data-theme','light');
             await header.getByRole('button',{name:'حالت تاریک',exact:true}).click();

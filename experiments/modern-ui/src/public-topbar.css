@@ -1,72 +1,93 @@
-/* Compact topbar opt-in. The legacy shell and existing panel controls retain their styles. */
+/* Compact topbar opt-in. Desktop parity with the legacy Bootstrap topbar. */
 .modern-shell .ui-public-topbar {
-    --topbar-fill:rgba(255,255,255,.82);
-    --topbar-control:rgba(247,248,251,.9);
-    --topbar-panel:rgba(250,251,253,.97);
+    --topbar-fill:rgba(255,255,255,.9);
+    --topbar-control:rgba(255,255,255,.7);
+    --topbar-panel:rgba(250,251,253,.98);
     --topbar-rim:rgba(87,95,115,.17);
+    --topbar-control-rim:rgba(0,0,0,.1);
     --topbar-shadow:0 12px 40px rgba(30,34,48,.13);
-    --topbar-active:#fff;
-    --topbar-active-text:#a9002c;
-    background:transparent; border-block-end:0; position:relative; z-index:40;
+    --topbar-active:rgba(255,255,255,.8);
+    --topbar-active-text:#e53935;
+    position:sticky; top:0; z-index:100;
+    background:var(--topbar-fill); border-block-end:1px solid var(--topbar-rim);
+    backdrop-filter:blur(16px) saturate(135%);
+    -webkit-backdrop-filter:blur(16px) saturate(135%);
 }
 .modern-shell[data-theme="dark"] .ui-public-topbar {
-    --topbar-fill:rgba(13,14,17,.75);
-    --topbar-control:rgba(29,31,37,.78);
+    --topbar-fill:rgba(13,14,17,.88);
+    --topbar-control:rgba(148,151,156,.10);
     --topbar-panel:rgba(24,27,34,.97);
     --topbar-rim:rgba(255,255,255,.12);
-    --topbar-shadow:0 16px 48px rgba(0,0,0,.4);
-    --topbar-active:#e9e9eb;
-    --topbar-active-text:#b9002c;
+    --topbar-control-rim:rgba(255,255,255,.1);
+    --topbar-shadow:0 16px 48px rgba(0,0,0,.32);
+    --topbar-active:rgba(255,255,255,.8);
+    --topbar-active-text:#e53935;
 }
-.modern-shell.modern-public.modern-glass .ui-public-topbar { background:transparent; }
+.modern-shell.modern-public .ui-public-topbar,
+.modern-shell.modern-public.modern-glass .ui-public-topbar {
+    background:var(--topbar-fill); border-block-end:1px solid var(--topbar-rim);
+}
 .modern-shell.modern-public .ui-public-topbar .ui-public-header-inner {
-    display:flex; flex-wrap:nowrap; align-items:center; gap:.625rem; min-height:76px;
+    display:flex; flex-wrap:nowrap; align-items:center; gap:.75rem; min-height:72px;
     width:min(100% - 3rem, 1440px); padding-block:.75rem;
 }
 .modern-shell .ui-public-topbar .ui-public-brand img { width:clamp(84px,9vw,116px); height:auto; }
-.modern-shell .ui-topbar-guide { font-size:.78rem; white-space:nowrap; color:var(--ui-text); text-decoration:none; }
+.modern-shell .ui-topbar-guide { font-size:14px; font-weight:400; line-height:20px; white-space:nowrap; color:var(--ui-text); text-decoration:none; }
 .modern-shell .ui-topbar-guide:hover { color:var(--ui-primary); }
 .modern-shell .ui-topbar-spacer { flex:1 1 auto; min-width:0; }
 .modern-shell.modern-public .ui-public-topbar .ui-topbar-search { flex:0 1 21rem; min-width:8rem; }
 .modern-shell.modern-public .ui-topbar-search .ui-control {
-    height:42px; min-height:42px; font-size:.8125rem; border:1px solid var(--topbar-rim);
-    border-radius:.6rem; padding-inline:2.5rem .75rem; background:var(--topbar-control);
+    height:42px; min-height:42px; font-size:14px; line-height:24px; color:var(--ui-text);
+    border:1px solid var(--topbar-control-rim); border-radius:8px;
+    padding-inline:2.75rem .5rem; background:var(--topbar-control);
+    -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px);
 }
-.modern-shell.modern-public .ui-topbar-search .ui-public-search-submit { inset-inline-start:0; inset-inline-end:auto; width:40px; }
-.modern-shell .ui-topbar-search input::placeholder { color:var(--ui-muted); opacity:.85; }
-.modern-shell.modern-public .ui-public-topbar .ui-public-header-actions { flex-wrap:nowrap; gap:.45rem; margin-inline-start:0; }
-.modern-shell .ui-public-topbar .ui-kit-icon { flex:none; width:1rem; height:1rem; }
+.modern-shell.modern-public .ui-topbar-search .ui-public-search-submit { inset-inline-start:0; inset-inline-end:auto; width:44px; }
+.modern-shell .ui-topbar-search input::placeholder { color:#717680; opacity:1; font-size:16px; font-weight:400; line-height:24px; }
+.modern-shell.modern-public .ui-public-topbar .ui-public-header-actions { flex-wrap:nowrap; gap:.5rem; margin-inline-start:0; }
+.modern-shell .ui-public-topbar .ui-kit-icon { flex:none; width:20px; height:20px; }
+.modern-shell .ui-public-topbar .ui-topbar-cta .ui-kit-icon { width:16px; height:16px; }
+.modern-shell .ui-public-topbar .ui-topbar-trigger img ~ .ui-kit-icon { width:14px; height:14px; }
 .modern-shell .ui-public-topbar .ui-kit-icon svg { width:100%; height:100%; stroke-width:1.6; }
 .modern-shell .ui-public-topbar .ui-topbar-cta[data-variant="primary"] {
-    background:linear-gradient(180deg,#e4003c,#b0002c); color:#fff; border:1px solid #e4003c55;
-    border-radius:.55rem; min-height:36px; font-size:.78rem; padding:.35rem .65rem;
-    box-shadow:0 4px 12px #c5003026; white-space:nowrap;
+    background:linear-gradient(180deg,#F10039 0%,#8B0021 100%); color:#fff;
+    border:1px solid var(--topbar-rim); border-radius:9px;
+    height:36px; min-height:36px; padding-inline:8px 12px; gap:4px;
+    font-size:12px; font-weight:500; line-height:18px;
+    box-shadow:0 1px 1px rgba(0,0,0,.16), 0 0 1px #b7b7b7, 0 4px 12px rgba(116,116,116,.24);
+    white-space:nowrap;
 }
-.modern-shell .ui-public-topbar .ui-topbar-cta[data-variant="primary"]:hover { background:#b0002c; }
+.modern-shell .ui-public-topbar .ui-topbar-cta[data-variant="primary"]:hover { background:#8B0021; }
+.modern-shell[data-theme="light"] .ui-public-topbar .ui-topbar-cta[data-variant="primary"] { box-shadow:none; }
 .modern-shell .ui-header-popover { position:relative; }
 .modern-shell .ui-topbar-trigger,.modern-shell .ui-theme-switch {
     display:flex; align-items:center; justify-content:center; gap:.4rem; min-height:36px;
-    border:1px solid var(--topbar-rim,var(--ui-border)); border-radius:.55rem;
+    border:1px solid var(--topbar-rim,var(--ui-border)); border-radius:9px;
     background:var(--topbar-control,var(--ui-surface)); color:var(--ui-text);
 }
-.modern-shell .ui-topbar-trigger { position:relative; min-width:36px; padding:.3rem .5rem; font-size:.78rem; cursor:pointer; }
+.modern-shell .ui-topbar-trigger { position:relative; min-width:36px; padding:.3rem .5rem; font-size:12px; line-height:18px; cursor:pointer; }
+.modern-shell .ui-public-topbar .ui-topbar-trigger { height:36px; min-height:36px; padding:0 8px; border-radius:9px; }
+.modern-shell .ui-public-topbar .ui-topbar-trigger:has(img) { padding:0 10px; gap:6px; }
 .modern-shell .ui-topbar-trigger:hover,.modern-shell .ui-topbar-trigger[aria-expanded="true"] { border-color:var(--ui-muted); }
-.modern-shell .ui-topbar-trigger img { width:24px; height:24px; object-fit:cover; border-radius:50%; }
+.modern-shell .ui-topbar-trigger img { width:22px; height:22px; object-fit:cover; border-radius:50%; }
 .modern-shell .ui-topbar-account-name { max-width:9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .modern-shell .ui-theme-switch { gap:.15rem; padding:.15rem; }
+.modern-shell .ui-public-topbar .ui-theme-switch { width:80px; height:36px; min-height:36px; padding:4px; gap:0; border-color:var(--topbar-rim); }
 .modern-shell .ui-theme-switch :is(button,a[data-async-theme-choice]) {
     display:grid; place-items:center; width:30px; min-height:28px; border:0; border-radius:.35rem;
     background:transparent; color:inherit; cursor:pointer; text-decoration:none;
 }
+.modern-shell .ui-public-topbar .ui-theme-switch :is(button,a[data-async-theme-choice]) { flex:1 1 0; width:auto; min-height:26px; height:26px; border-radius:6px; }
 .modern-shell .ui-theme-switch :is(button[aria-pressed="true"],a[aria-current="true"]) { background:var(--topbar-active,var(--ui-surface)); color:var(--topbar-active-text,var(--ui-primary)); }
-.modern-shell .ui-public-topbar :is(button,a,input):focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+.modern-shell .ui-public-topbar :is(button,a,input):focus-visible { outline:2px solid #e4003c; outline-offset:3px; }
 .modern-shell .ui-header-panel {
     position:absolute; inset-block-start:calc(100% + .65rem); inset-inline-end:0; z-index:45;
-    width:min(17rem,calc(100vw - 2rem)); min-width:0; padding:.75rem;
-    border:1px solid var(--topbar-rim,var(--ui-border)); border-radius:1.4rem;
+    width:min(15rem,calc(100vw - 2rem)); min-width:0; padding:.75rem;
+    border:1px solid var(--topbar-rim,var(--ui-border)); border-radius:14px;
     background:var(--topbar-panel,var(--ui-surface)); color:var(--ui-text);
     box-shadow:var(--topbar-shadow,var(--ui-shadow)); overflow-wrap:anywhere;
 }
+.modern-shell .ui-account-menu { width:min(16.75rem,calc(100vw - 2rem)); }
 @supports (backdrop-filter:blur(1px)) {
     .modern-shell .ui-public-topbar .ui-header-panel { backdrop-filter:blur(24px) saturate(135%); }
 }
@@ -84,7 +105,7 @@
 .modern-shell .ui-account-menu nav a:hover,.modern-shell .ui-topbar-nav a:hover,.modern-shell .ui-topbar-nav a[aria-current="page"] { background:var(--topbar-control); }
 .modern-shell .ui-account-menu form { border-block-start:1px solid var(--topbar-rim); padding-block-start:.3rem; }
 .modern-shell .ui-account-logout { color:var(--ui-primary); width:100%; cursor:pointer; }
-.modern-shell .ui-topbar-unread { position:absolute; inset-block-start:-.3rem; inset-inline-start:-.25rem; min-width:18px; padding:.05rem .2rem; font-size:.625rem; line-height:1.5; border-radius:1rem; background:#d00036; color:#fff; text-align:center; }
+.modern-shell .ui-topbar-unread { position:absolute; inset-block-start:-4px; inset-inline-start:-4px; display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 4px; font-size:10px; font-weight:700; line-height:16px; border-radius:8px; background:#F10039; color:#fff; text-align:center; box-shadow:0 2px 5px rgba(241,0,57,.4); }
 .modern-shell .ui-notification-menu { width:min(30rem,calc(100vw - 2rem)); }
 .modern-shell .ui-notification-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem; padding:.25rem; background:var(--topbar-control); border-radius:.75rem; }
 .modern-shell .ui-notification-tabs button { border:0; border-radius:.55rem; background:transparent; color:var(--ui-text); cursor:pointer; min-height:36px; font-size:.8rem; }
@@ -118,5 +139,8 @@
     .modern-shell .ui-theme-switch button { min-height:40px; min-width:40px; }
 }
 @media (prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell.modern-public .ui-public-topbar,
+    .modern-shell.modern-public.modern-glass .ui-public-topbar { background:var(--ui-surface); backdrop-filter:none; -webkit-backdrop-filter:none; }
+    .modern-shell.modern-public .ui-topbar-search .ui-control { background:var(--ui-surface); backdrop-filter:none; -webkit-backdrop-filter:none; }
     .modern-shell .ui-public-topbar .ui-header-panel { background:var(--ui-surface); backdrop-filter:none; }
 }
