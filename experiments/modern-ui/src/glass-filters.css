@@ -107,3 +107,9 @@
 .modern-shell .ui-glass-filter-select[data-display="compact"] .ts-dropdown .option.selected::after {content:"✓";float:left;}
 .modern-shell .ui-glass-filter-select .gf-summary-clear {width:100%;padding:8px;border:0;border-top:1px solid var(--gf-border);background:transparent;color:var(--ui-text);font:inherit;cursor:pointer;}
 .modern-shell .ui-glass-filter-select .gf-summary-clear[hidden] {display:none;}
+
+/* Empty compact selects use the same readable foreground as selected values. */
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-control input::placeholder {
+    color:var(--ui-text);
+    opacity:1;
+}
