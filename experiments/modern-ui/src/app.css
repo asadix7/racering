@@ -29,6 +29,7 @@
 @import "./dynamic-tabs.css";
 @import "./glass-filters.css";
 @import "./team-recommendations.css";
+@import "./team-wallet.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
