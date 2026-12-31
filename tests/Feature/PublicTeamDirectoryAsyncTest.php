@@ -61,6 +61,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
                 ->assertSee($team->name)->assertSee('data-team-membership-link',false)
                 ->assertSee('ui-card-stretched-link',false)
                 ->assertSee(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))
+                ->assertSee('ui-team-card-people',false)->assertSee('ui-team-card-sporting',false)
                 ->assertSee('data-public-sporting-facts',false)->assertSee('سقف اعضا در بازی')
                 ->assertSee($owner->username)->assertSee($captain->username)->assertSee('کاپیتان اول')
                 ->assertSee('فقط دعوت')->assertDontSee($hidden->name);
