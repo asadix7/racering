@@ -80,6 +80,51 @@ final class PublicTeamSportingRead
             ],'results_page')->withQueryString();
     }
 
+    /** A public registration projection matching the follower event visibility rules.
+     * Raw participant rows avoid the legacy Participant status accessor's writes.
+     */
+    private function publicRegistrations(): Builder
+    {
+        return DB::table('participants as p')->join('competitions as c','c.id','=','p.competition_id')
+            ->join('teams as t','t.id','=','p.participant_id')->whereColumn('c.game_id','t.game_id')
+            ->where('p.participant_type',(new Team())->getMorphClass())
+            ->whereIn('p.status',[\App\Enums\ParticipantStatus::AWAITING,\App\Enums\ParticipantStatus::IN_PROGRESS,\App\Enums\ParticipantStatus::FINISHED])
+            ->where('c.is_team',1)->where('c.is_fake',0)->where('c.is_public',1)
+            ->where('c.publish',1)->where('c.approval_status',1)
+            ->whereIn('c.status',[\App\Enums\CompetitionStatus::SIGNING_UP,\App\Enums\CompetitionStatus::BREAK_TIME,\App\Enums\CompetitionStatus::IN_PROGRESS,\App\Enums\CompetitionStatus::FINISHED]);
+    }
+
+    /** @param iterable<Team> $teams */
+    public function directoryFacts(iterable $teams): array
+    {
+        $ids = collect($teams)->pluck('id')->all();
+        if ($ids === []) return [];
+        $registrations = $this->publicRegistrations()->whereIn('t.id',$ids)
+            ->selectRaw('t.id as team_id, COUNT(DISTINCT c.id) as total')->groupBy('t.id')->pluck('total','team_id');
+        $honors = DB::table('team_sporting_honors as h')->join('competitions as c','c.id','=','h.competition_id')
+            ->join('teams as t','t.id','=','h.team_id')->whereColumn('c.game_id','t.game_id')
+            ->whereIn('h.team_id',$ids)->where('h.subject_kind','team')->whereColumn('h.subject_id','h.team_id')
+            ->where('c.is_team',1)->where('c.is_fake',0)->where('c.is_public',1)->where('c.publish',1)
+            ->where('c.approval_status',1)->where('c.status',\App\Enums\CompetitionStatus::FINISHED)
+            ->whereIn('h.medal',['gold','silver','bronze'])->groupBy('h.team_id')
+            ->selectRaw('h.team_id, COUNT(*) as total')->pluck('total','team_id');
+        $facts = [];
+        foreach ($ids as $id) {
+            $facts[$id] = ['competitions'=>(int)($registrations[$id] ?? 0),'honors'=>(int)($honors[$id] ?? 0)];
+        }
+        return $facts;
+    }
+
+    public function competitions(Team $team): LengthAwarePaginator
+    {
+        $registrations = $this->publicRegistrations()->where('t.id',$team->id)->where('c.game_id',$team->game_id)
+            ->select('c.id')->distinct();
+        return DB::table('competitions as c')->whereIn('c.id',$registrations)
+            ->orderByRaw('CASE WHEN c.status IN (1,2,3) THEN 0 ELSE 1 END')
+            ->orderByDesc('c.start_at')->orderByDesc('c.id')
+            ->paginate(10,['c.id','c.title','c.slug','c.status','c.start_at'],'competitions_page')->withQueryString();
+    }
+
     private function honorQuery(Team $team): Builder
     {
         return DB::table('team_sporting_honors as h')->join('competitions as c','c.id','=','h.competition_id')

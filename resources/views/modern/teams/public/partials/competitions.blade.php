@@ -1,0 +1,15 @@
+<x-modern.public.card>
+    <x-modern.ui.section-heading title="مسابقات عمومی تیم" description="مسابقاتی که تیم در آن ثبت‌نام معتبر دارد؛ موارد خصوصی نمایش داده نمی‌شوند." />
+    @forelse($publicCompetitions as $competition)
+        <x-modern.ui.card class="ui-team-result-row" data-public-competition>
+            <x-modern.ui.section-heading :title="$competition->title">
+                <x-modern.ui.badge>{{ \App\Enums\CompetitionStatus::getStatusName((int) $competition->status) }}</x-modern.ui.badge>
+            </x-modern.ui.section-heading>
+            <p class="ui-muted">{{ $competition->start_at ? verta($competition->start_at)->format('Y/n/j H:i') : 'زمان شروع مشخص نشده' }}</p>
+            <x-modern.ui.button variant="secondary" size="sm" :href="route('competitions.single',$competition->slug)">جزئیات مسابقه</x-modern.ui.button>
+        </x-modern.ui.card>
+    @empty
+        <x-modern.feedback.empty-state title="مسابقه عمومی ثبت نشده است." />
+    @endforelse
+    <x-modern.navigation.pagination :paginator="$publicCompetitions" label="صفحه‌بندی مسابقات" />
+</x-modern.public.card>

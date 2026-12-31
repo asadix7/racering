@@ -346,3 +346,66 @@
     .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-summary { background:var(--ui-canvas); }
     .modern-shell.modern-public .ui-team-cinematic-hero[data-hero-summary="overlay"] .ui-profile-social-actions .ui-button { backdrop-filter:none; }
 }
+
+
+/* H.6.3: public member roster only; shared player components retain their defaults. */
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-list {
+    display:grid; gap:.55rem; padding:0; margin:0;
+}
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-list .ui-profile-member-row {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(5.5rem,auto) minmax(0,auto);
+    align-items:center; gap:.65rem 1rem; padding:.75rem;
+    border:1px solid var(--glass-rim,var(--ui-border)); border-radius:1rem;
+    background:linear-gradient(145deg,var(--glass-dense,var(--ui-surface)),var(--ui-surface));
+}
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-identity {
+    flex-wrap:nowrap; gap:.55rem;
+}
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-avatar {
+    width:48px; height:48px; border:2px solid var(--ui-border);
+}
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-score {
+    padding-inline-start:.75rem; border-inline-start:1px solid var(--ui-border);
+}
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-social-buttons {
+    justify-content:flex-end;
+}
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-social-buttons .ui-button {
+    min-height:44px; border-radius:.75rem;
+}
+.modern-shell .ui-public-team-profile--immersive .ui-profile-member-row:focus-within {
+    border-color:var(--ui-primary);
+}
+@media (max-width: 760px) {
+    .modern-shell .ui-public-team-profile--immersive .ui-profile-member-list .ui-profile-member-row {
+        grid-template-columns:minmax(0,1fr) auto; gap:.65rem; padding:.65rem;
+    }
+    .modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-identity { flex-wrap:wrap; }
+    .modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-actions {
+        grid-column:1/-1; border-block-start:1px solid var(--ui-border); padding-block-start:.5rem;
+    }
+    .modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-social { width:100%; }
+    .modern-shell .ui-public-team-profile--immersive .ui-profile-member-row .ui-player-social-buttons { justify-content:flex-start; }
+}
+
+
+/* Compact, accessible connection indicator; shape communicates state independently of color. */
+.modern-shell .ui-profile-live-status {
+    position:relative; display:inline-grid; place-items:center; flex:none;
+    width:44px; height:44px; border:1px solid var(--glass-rim,var(--ui-border));
+    border-radius:.8rem; color:var(--ui-muted); background:var(--glass-dense,var(--ui-surface));
+}
+.modern-shell .ui-profile-live-status[data-state="connected"] { color:var(--ui-success); }
+.modern-shell .ui-profile-live-status[data-state="connecting"] { color:var(--ui-warning); }
+.modern-shell .ui-profile-live-status[data-state="error"] { color:var(--ui-danger); }
+.modern-shell .ui-profile-live-status:focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
+.modern-shell .ui-profile-live-hint {
+    display:none; position:absolute; z-index:20; inset-block-start:calc(100% + .35rem);
+    inset-inline-end:0; width:max-content; max-width:min(15rem,70vw); padding:.5rem .65rem;
+    color:var(--ui-text); background:var(--ui-surface); border:1px solid var(--ui-border);
+    border-radius:.65rem; font-size:.75rem; box-shadow:var(--ui-shadow);
+}
+.modern-shell .ui-profile-live-status:hover .ui-profile-live-hint,
+.modern-shell .ui-profile-live-status:focus .ui-profile-live-hint { display:block; }
+.modern-shell .ui-invite-status { display:inline-flex; align-items:center; gap:.3rem; }
+.modern-shell .ui-invite-status .ui-kit-icon { width:1rem; height:1rem; }

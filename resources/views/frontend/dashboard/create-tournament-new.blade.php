@@ -5,9 +5,9 @@
     @php
         // Figma order (RTL): تک حذفی، لیگ، گروهی
         $ctMeta = [
-            'elimination' => ['icon' => 'ct-document.svg', 'title' => 'تک حذفی', 'desc' => 'جدول حذفی رو‌در‌رو؛ بازندهٔ هر بازی حذف می‌شود.'],
-            'league'      => ['icon' => 'ct-cup-24.svg',   'title' => 'لیگ',     'desc' => 'همه با هم بازی می‌کنند و بر پایهٔ امتیاز رتبه می‌گیرند.'],
-            'group'       => ['icon' => 'ct-people.svg',   'title' => 'گروهی',   'desc' => 'تقسیم به گروه‌ها، سپس صعود به مرحلهٔ حذفی.'],
+            'elimination' => ['title' => 'تک حذفی', 'desc' => 'جدول حذفی رو‌در‌رو؛ بازندهٔ هر بازی حذف می‌شود.'],
+            'league'      => ['title' => 'لیگ',     'desc' => 'همه با هم بازی می‌کنند و بر پایهٔ امتیاز رتبه می‌گیرند.'],
+            'group'       => ['title' => 'گروهی',   'desc' => 'تقسیم به گروه‌ها، سپس صعود به مرحلهٔ حذفی.'],
         ];
         $ctTypes = collect($types)->filter(fn ($t) => isset($ctMeta[$t->name]))
             ->sortBy(fn ($t) => array_search($t->name, array_keys($ctMeta)))->values();
@@ -35,7 +35,7 @@
                         <input type="radio" name="ct_type" value="{{ $type->name }}"
                                data-url="{{ route($type->routeName, ['type' => $type->name]) }}" {{ $i === 0 ? 'checked' : '' }}>
                         <span class="ct-option__icon">
-                            <span class="dl-ico" style="--s:24px;--ico:url('{{ asset('assets/img/icons/' . $ctMeta[$type->name]['icon']) }}')"></span>
+                            @include('frontend.dashboard.create-tournament._type-icon', ['type' => $type->name])
                         </span>
                         <span class="ct-option__text">
                             <span class="ct-option__title">{{ $ctMeta[$type->name]['title'] }}</span>

@@ -19,6 +19,26 @@ final class GiftLedgerHistoryEntry implements FinancialableInterface
         }
     }
 
+    public function counterpartId(): ?int
+    {
+        $prefix = match ($this->entry->kind) {
+            'transfer_received' => 'sender:',
+            'transfer_sent' => 'receiver:',
+            default => null,
+        };
+        return $prefix !== null && preg_match('/\A'. $prefix .'([1-9][0-9]*)\z/', $this->entry->reference, $matches)
+            && filter_var($matches[1], FILTER_VALIDATE_INT) !== false ? (int) $matches[1] : null;
+    }
+
+    public function counterpartRole(): ?string
+    {
+        return match ($this->entry->kind) {
+            'transfer_received' => 'sender',
+            'transfer_sent' => 'receiver',
+            default => null,
+        };
+    }
+
     public function occurredAt(): Carbon
     {
         return Carbon::parse($this->entry->created_at);
@@ -55,6 +75,7 @@ final class GiftLedgerHistoryEntry implements FinancialableInterface
             'admin_credit' => 'افزایش هدیه توسط مدیریت',
             'admin_debit' => 'کاهش هدیه توسط مدیریت',
             'transfer_received' => 'دریافت هدیه',
+            'transfer_sent' => 'ارسال هدیه',
             'ticket_spend' => 'خرید بلیط با کیف پول هدیه',
             'ticket_refund' => 'بازگشت هدیه بابت انصراف از مسابقه',
             'failed_refund' => 'بازگشت هدیه بابت پرداخت ناموفق',

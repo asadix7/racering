@@ -36,7 +36,7 @@
 @media (max-width:639px) {
     .modern-shell.modern-glass .ui-team-panel-header { padding:.75rem 1rem; gap:.75rem; }
     .modern-shell .ui-team-panel-tabs { order:3; flex-basis:100%; overflow-x:auto; }
-    .modern-shell .ui-team-panel-header > .ui-button { margin-inline-start:auto; }
+    .modern-shell .ui-team-panel-header > :is(.ui-button,.ui-theme-switch) { margin-inline-start:auto; }
 }
 
 /* Shared global navigation stays outside replaceable content. */
@@ -53,3 +53,5 @@
     .modern-shell .ui-team-global-sidebar { padding:.5rem 1rem; border-inline-end:0; border-block-end:1px solid var(--glass-rim); }
     .modern-shell .ui-team-global-menu[open] .ui-grouped-sidebar { max-height:50vh; overflow:auto; }
 }
+
+.modern-shell .ui-team-panel-header > .ui-theme-switch { flex:none; --topbar-rim:var(--glass-rim,var(--ui-border)); --topbar-control:var(--glass-control,var(--ui-surface)); --topbar-active:var(--ui-surface); --topbar-active-text:var(--ui-primary); }

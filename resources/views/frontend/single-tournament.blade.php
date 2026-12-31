@@ -1503,7 +1503,14 @@
                             <button class="btn btn-secondary btn-lg rounded-pill px-4" disabled>مسابقه غیررسمی</button>
                         @elseif($competition->is_team)
                             @if(config('teams.dashboard_enabled') && $competition->isVisible())
-                                <a href="{{ route('dashboard.teams.competitions.registration', $competition->id) }}" class="btn-join-competition" data-team-registration>
+                                @php
+                                    $teamEnrollment = app(\App\Services\Competition\TeamEnrollmentView::class);
+                                    $teamGuide = auth()->check() && !$teamEnrollment->closedReason($competition)
+                                        && !auth()->user()->hasActiveRestriction(\App\Enums\UserRestrictionType::COMPETITION_BLOCK)
+                                        && $teamEnrollment->teams(auth()->user(), $competition)->isEmpty()
+                                        ? $teamEnrollment->availability(auth()->user(), $competition) : null;
+                                @endphp
+                                <a href="{{ route('dashboard.teams.competitions.registration', $competition->id) }}" class="btn-join-competition" data-team-registration @if($teamGuide) data-team-guide-trigger aria-haspopup="dialog" aria-controls="teamEnrollmentGuide" @endif>
                                     <img src="{{ asset('assets/img/icons/chequered-flag.png') }}" alt=""> {{ $competition->status == 1 && !$competition->registrationDeadlinePassed() && $competition->remainingCapacity() > 0 ? 'ثبت‌نام تیمی' : 'وضعیت ثبت‌نام تیمی' }}
                                 </a>
                             @else
@@ -1877,6 +1884,51 @@
     </div>
 </div>
 @endauth
+
+@if(!empty($teamGuide))
+<dialog id="teamEnrollmentGuide" class="join-modal-card team-enrollment-guide" aria-labelledby="teamEnrollmentGuideTitle" dir="rtl">
+    <div class="join-modal-header">
+        <h2 class="join-modal-title" id="teamEnrollmentGuideTitle">{{ $teamGuide['hasTeam'] ? 'مجوز ثبت‌نام تیمی' : 'ابتدا تیم خود را انتخاب کنید' }}</h2>
+        <form method="dialog"><button class="join-modal-close" aria-label="بستن" autofocus>×</button></form>
+    </div>
+    <div class="join-modal-body">
+        <p class="join-modal-desc">{{ $teamGuide['reason'] }}</p>
+        @if($teamGuide['canCreate'])
+            <a class="btn-join-competition" href="{{ route('dashboard.teams.create') }}">ایجاد تیم</a>
+        @elseif($teamGuide['hasTeam'])
+            <a class="btn-join-competition" href="{{ route('dashboard.teams.index') }}">تیم‌های من</a>
+        @else
+            <p>ایجاد تیم به دسترسی لازم نیاز دارد؛ می‌توانید تیم‌های موجود را بررسی کنید.</p>
+        @endif
+        @if(config('teams.public_enabled'))
+            <a class="btn btn-outline-secondary rounded-pill" href="{{ route('teams.public.index', ['game'=>$competition->game_id]) }}">مشاهده تیم‌ها</a>
+        @endif
+        <a href="{{ route('dashboard.teams.competitions.registration', $competition->id) }}">بررسی وضعیت ثبت‌نام</a>
+    </div>
+</dialog>
+<style>
+    .team-enrollment-guide { margin: auto; padding: 0; color: var(--text-color-primary); max-height: calc(100dvh - 32px); overflow-y: auto; }
+    .team-enrollment-guide::backdrop { background: rgba(10,11,13,.65); backdrop-filter: blur(8px); }
+</style>
+<script>
+    (() => {
+        const dialog = document.getElementById('teamEnrollmentGuide');
+        if (!dialog || typeof dialog.showModal !== 'function') return;
+        document.querySelectorAll('[data-team-guide-trigger]').forEach(trigger => {
+            trigger.addEventListener('click', event => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                event.preventDefault();
+                if (!dialog.open) dialog.showModal();
+            });
+        });
+        dialog.addEventListener('click', event => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        });
+    })();
+</script>
+@endif
 
 {{-- =================== GAME PLATFORM ID POPUP =================== --}}
 @auth

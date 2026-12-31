@@ -13,13 +13,13 @@
         </div>
         <dl class="ui-key-grid ui-team-review-details">
             <x-modern.ui.key-value label="نام کاربری"><bdi x-text="username.trim() || 'تولید خودکار'"></bdi></x-modern.ui.key-value>
-            <x-modern.ui.key-value label="روش ایجاد"><span x-text="mode === 'other' ? 'پیشنهاد ایجاد تیم' : 'ایجاد مستقیم'"></span></x-modern.ui.key-value>
-            <x-modern.ui.key-value label="نخستین عضو"><bdi x-text="mode === 'other' ? review.first_member_username : 'خودم'"></bdi></x-modern.ui.key-value>
+            <x-modern.ui.key-value label="روش ایجاد"><span>ایجاد مستقیم</span></x-modern.ui.key-value>
+            <x-modern.ui.key-value label="نخستین عضو"><span>خودم</span></x-modern.ui.key-value>
             <x-modern.ui.key-value label="شعار"><span dir="auto" x-text="review.tagline || '—'"></span></x-modern.ui.key-value>
             <x-modern.ui.key-value label="منطقه"><span dir="auto" x-text="review.region || '—'"></span></x-modern.ui.key-value>
             <x-modern.ui.key-value label="توضیحات"><span dir="auto" x-text="review.description || '—'"></span></x-modern.ui.key-value>
         </dl>
-        <p class="ui-alert" data-tone="info" x-show="mode === 'other'">تصاویر انتخاب‌شده ارسال نمی‌شوند؛ تیم پس از پذیرش نخستین عضو ایجاد خواهد شد.</p>
+        <p class="ui-muted">پس از ثبت تیم می‌توانید اعضای دیگر را دعوت کنید.</p>
     </div>
     <noscript><p>اطلاعات مراحل بالا را مرور کرده و سپس ثبت کنید.</p></noscript>
 </x-modern.ui.card>

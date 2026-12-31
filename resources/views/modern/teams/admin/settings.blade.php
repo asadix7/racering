@@ -4,7 +4,7 @@
             <x-modern.ui.button variant="secondary" :href="route('admin.teams.index')">مدیریت تیم‌ها</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
-        @php($labels = ['max_teams_created'=>'سقف ایجاد تیم','max_members'=>'حداکثر اعضا','renewal_grace_days'=>'مهلت تمدید (روز)','annual_fee_min'=>'حداقل حق عضویت (تومان)','annual_fee_max'=>'حداکثر حق عضویت (تومان)'])
+        @php($labels = ['max_teams_created'=>'سقف ایجاد تیم','max_members'=>'حداکثر اعضا','renewal_grace_days'=>'مهلت تمدید (روز)','annual_fee_min'=>'حداقل حق عضویت (تومان)','annual_fee_max'=>'حداکثر حق عضویت (تومان)','competition_refund_percentage'=>'درصد بازپرداخت انصراف از مسابقه تیمی'])
         <x-modern.ui.card class="tw:mb-4">
             <form method="GET" action="{{ route('admin.teams.settings') }}" class="ui-filter-grid">
                 <x-modern.forms.select name="game" label="دامنه تنظیمات">
@@ -31,10 +31,13 @@
                     @foreach ($labels as $key=>$label)
                         @if (!$game || in_array($key, ['max_teams_created','max_members'], true))
                             <div>
-                                <x-modern.forms.input :name="'settings['.$key.']'" :label="$label" type="number" min="1" step="1"
+                                <x-modern.forms.input :name="'settings['.$key.']'" :label="$label" type="number" :min="$key === 'competition_refund_percentage' ? 0 : 1" :max="$key === 'competition_refund_percentage' ? 100 : null" step="1"
                                     :required="!$game" :value="old('settings.'.$key, $game ? ($overrides[$key] ?? '') : $defaults[$key])"
                                     :error="$errors->first('settings.'.$key) ?: $errors->first($key)"
                                     :hint="'مقدار مؤثر: '.number_format($effective[$key])" />
+                                @if ($key === 'competition_refund_percentage')
+                                    <p class="ui-muted">فقط برای انتشار مسابقات جدید؛ لغو مسابقه توسط برگزارکننده همچنان بازپرداخت کامل دارد.</p>
+                                @endif
                                 @if ($game)
                                     <x-modern.ui.badge :tone="array_key_exists($key, $overrides) ? 'success' : 'neutral'">{{ array_key_exists($key, $overrides) ? 'اختصاصی' : 'ارث‌بری از سراسری' }}</x-modern.ui.badge>
                                 @endif

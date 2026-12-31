@@ -155,6 +155,80 @@ class TeamCompetitionRegistrationTest extends TestCase
             ->whereIn('description', ['استرداد ورودی مسابقه تیمی', 'پرداخت ورودی مسابقه تیمی'])->count());
     }
 
+    public function test_withdrawal_at_zero_and_full_refund_uses_persisted_contract(): void
+    {
+        foreach ([0, 100] as $rate) {
+            DB::beginTransaction();
+            try {
+                [$owner, $team, $competition] = $this->fixture();
+                $owner->forceFill(['wallet'=>100001])->saveQuietly();
+                $competition->forceFill(['entry_price'=>20000,'team_refund_percentage'=>$rate])->saveQuietly();
+                $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner,$team,$competition,
+                    array_slice(Seeded::PLAYER_IDS,0,2),[],20000,$rate);
+                app(\App\Services\Team\TeamSettings::class)->updateDefaults(User::findOrFail(Seeded::GOD_ID),
+                    ['competition_refund_percentage'=>100-$rate]);
+                $expected = intdiv(20000*$rate,100);
+                $payments = app(\App\Services\Competition\TeamCompetitionPayment::class);
+                $this->assertSame($expected,$payments->withdraw($owner,$participant));
+                $this->assertSame($expected,$payments->withdraw($owner,$participant));
+                $this->assertSame(80001+$expected,(int) $owner->fresh()->wallet);
+                $this->assertDatabaseHas('team_competition_payments',['participant_id'=>$participant->id,'refund_percentage'=>$rate,'refunded_amount'=>$expected]);
+            } finally {
+                DB::rollBack();
+            }
+        }
+    }
+
+    public function test_personal_entry_and_cancellation_preserve_exact_integer_cash_balance(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => '100001'])->saveQuietly();
+        $competition->forceFill(['entry_price' => 20000, 'team_refund_percentage' => 50])->saveQuietly();
+        $participant = app(TeamCompetitionRegistration::class)->registerPaid($owner, $team, $competition,
+            array_slice(Seeded::PLAYER_IDS, 0, 2), [], 20000, 50);
+        $this->assertSame('80001', (string) $owner->fresh()->wallet);
+        $this->assertSame(10000, app(\App\Services\Competition\TeamCompetitionPayment::class)->withdraw($owner, $participant));
+        $this->assertSame('90001', (string) $owner->fresh()->wallet);
+        $organizer = User::findOrFail($competition->user_id);
+        $service = app(\App\Services\Competition\TeamCompetitionCancellation::class);
+        $result = $service->cancel($organizer, $competition, 'لغو');
+        $this->assertSame($result, $service->cancel($organizer, $competition, 'لغو'));
+        $this->assertSame('100001', (string) $owner->fresh()->wallet);
+    }
+
+    public function test_legacy_frozen_assets_block_free_and_paid_team_enrollment_without_mutation(): void
+    {
+        [$owner, $team, $competition] = $this->fixture();
+        $owner->forceFill(['wallet' => '100001'])->saveQuietly();
+        $id = DB::table('frozen_assets')->insertGetId([
+            'competition_id' => $competition->id, 'user_id' => $competition->user_id,
+            'amount' => '1000', 'type' => \App\Enums\FrozenAssetTypes::CANCELLATION_PRICE,
+            'status' => 1, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $registration = app(TeamCompetitionRegistration::class);
+        $ids = array_slice(Seeded::PLAYER_IDS, 0, 2);
+        $transactions = DB::table('wallet_transactions')->count();
+        foreach ([0, 20000] as $amount) {
+            $competition->forceFill(['entry_price' => $amount])->saveQuietly();
+            try {
+                if ($amount === 0) {
+                    $registration->register($owner, $team, $competition, $ids);
+                } else {
+                    $registration->registerPaid($owner, $team, $competition, $ids, [], $amount, 100);
+                }
+                $this->fail('Legacy escrow was accepted in team enrollment.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('awards', $exception->errors());
+                $this->assertSame('100001', (string) $owner->fresh()->wallet);
+                $this->assertSame(0, $competition->participants()->count());
+                $this->assertDatabaseCount('team_competition_payments', 0);
+                $this->assertSame($transactions, DB::table('wallet_transactions')->count());
+                $this->assertDatabaseHas('frozen_assets', ['id' => $id, 'amount' => '1000', 'status' => 1]);
+                $this->assertSame(0, DB::table('team_roster_locks')->where('team_id', $team->id)->whereNull('released_at')->count());
+            }
+        }
+    }
+
     public function test_team_funded_entry_requires_explicit_delegation_and_refunds_original_team(): void
     {
         [$owner, $team, $competition] = $this->fixture();
@@ -526,6 +600,57 @@ class TeamCompetitionRegistrationTest extends TestCase
         $cycle->advance($organizer, $competition);
     }
 
+    public function test_pending_funded_team_rejection_returns_prize_once_and_cannot_be_approved(): void
+    {
+        [, , $competition] = $this->fixture();
+        $organizer = User::findOrFail($competition->user_id);
+        $organizer->forceFill(['wallet' => '300001'])->saveQuietly();
+        $competition->forceFill(['approval_status' => \App\Models\Enums\CompetitionApprovalStatus::PENDING])->saveQuietly();
+        $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
+            ['name' => 'First', 'amount' => 100000],
+        ], JSON_THROW_ON_ERROR)]);
+        app(\App\Services\Competition\TeamCompetitionAwardFunding::class)->fund($organizer, $competition);
+        $this->assertSame('200001', (string) $organizer->fresh()->wallet);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $this->actingAs($admin);
+        $approval = app(\App\Services\Competition\CompetitionApprovalService::class);
+        $approval->reject($competition, $admin, 'رد آزمایشی');
+        $this->assertTrue($competition->fresh()->isRejected());
+        $balance = $organizer->fresh()->wallet;
+        $this->assertGreaterThanOrEqual(300001, (float) $balance);
+        $this->assertDatabaseHas('team_competition_award_funds', [
+            'competition_id' => $competition->id, 'status' => 'refunded',
+        ]);
+        foreach (['reject', 'approve'] as $action) {
+            try {
+                $approval->{$action}($competition, $admin, 'تکرار');
+                $this->fail('Stale administrative decision accepted.');
+            } catch (AuthorizationException) {
+                $this->assertEquals($balance, $organizer->fresh()->wallet);
+            }
+        }
+        $this->assertSame(1, DB::table('wallet_transactions')->where('description', 'استرداد جایزه مسابقه تیمی')
+            ->where('transactionable_id', $competition->id)->count());
+    }
+
+    public function test_pending_team_with_unfunded_awards_cannot_be_approved(): void
+    {
+        [, , $competition] = $this->fixture();
+        $competition->forceFill(['approval_status' => \App\Models\Enums\CompetitionApprovalStatus::PENDING])->saveQuietly();
+        $competition->meta()->updateOrCreate(['key' => 'Prizes'], ['value' => json_encode([
+            ['name' => 'First', 'amount' => 100000],
+        ], JSON_THROW_ON_ERROR)]);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $this->actingAs($admin);
+        try {
+            app(\App\Services\Competition\CompetitionApprovalService::class)->approve($competition, $admin);
+            $this->fail('Unfunded competition approved.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('awards', $exception->errors());
+            $this->assertTrue($competition->fresh()->isPendingApproval());
+        }
+    }
+
     public function test_cancellation_returns_funded_prizes_once(): void
     {
         [, , $competition] = $this->fixture();
@@ -587,6 +712,22 @@ class TeamCompetitionRegistrationTest extends TestCase
         $this->assertDatabaseHas('team_competition_award_funds', ['competition_id' => $competition->id, 'status' => 'distributed']);
         $this->assertDatabaseCount('team_competition_award_distributions', 1);
         $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());
+
+        $row = DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)->first();
+        $entries = json_decode($row->transactions, true, 512, JSON_THROW_ON_ERROR);
+        $entries[0]['id'] = $entries[1]['id'];
+        DB::table('team_competition_award_distributions')->where('competition_id', $competition->id)
+            ->update(['transactions' => json_encode($entries, JSON_THROW_ON_ERROR)]);
+        $wallets = User::query()->pluck('wallet', 'id')->all();
+        $count = DB::table('wallet_transactions')->count();
+        try {
+            $distribution->distribute($organizer, $competition, $allocation);
+            $this->fail('Corrupt payout history accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('awards', $exception->errors());
+            $this->assertSame($wallets, User::query()->pluck('wallet', 'id')->all());
+            $this->assertDatabaseCount('wallet_transactions', $count);
+        }
     }
 
     public function test_initial_team_draw_and_private_operation_forms(): void
@@ -685,6 +826,16 @@ class TeamCompetitionRegistrationTest extends TestCase
         $result = $settlement->returnToOrigin($admin, $competition, 'Approved resolution');
         $this->assertSame(['amount' => 40000, 'participants' => 2], $result);
         $this->assertSame($result, $settlement->returnToOrigin($admin, $competition, 'Approved resolution'));
+        DB::table('team_competition_settlements')->where('competition_id', $competition->id)->update(['amount' => 39999]);
+        try {
+            $settlement->returnToOrigin($admin, $competition, 'Approved resolution');
+            $this->fail('Corrupt return aggregate accepted.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('settlement', $exception->errors());
+            $this->assertSame(100000, (int) $owner->fresh()->wallet);
+            $this->assertSame(100000, (int) $otherOwner->fresh()->wallet);
+        }
+        DB::table('team_competition_settlements')->where('competition_id', $competition->id)->update(['amount' => 40000]);
         $this->assertSame(100000, (int) $owner->fresh()->wallet);
         $this->assertSame(100000, (int) $otherOwner->fresh()->wallet);
         $this->assertSame(0, DB::table('team_roster_locks')->whereNull('released_at')->count());

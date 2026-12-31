@@ -55,6 +55,102 @@ class TeamDashboardTest extends TestCase
     }
 
 
+    public function test_overview_counts_membership_independently_and_filters_without_changing_totals(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $owned = Team::factory()->for($owner,'owner')->create(['name'=>'Overview owned member']);
+        $nonmember = Team::factory()->for($owner,'owner')->create(['name'=>'Overview owned nonmember']);
+        $joined = Team::factory()->for($other,'owner')->create(['name'=>'Overview joined']);
+        $foreign = Team::factory()->for($other,'owner')->create(['name'=>'Overview foreign']);
+        foreach ([$owned,$joined] as $team) $team->members()->attach($owner->id,['game_id'=>$team->game_id]);
+        $url = route('dashboard.teams.index');
+        foreach ([[],['X-Team-Fragment'=>'1'],['X-Async-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url,$headers)->assertOk()
+                ->assertViewHas('ownedTotal',2)
+                ->assertViewHas('overview',fn ($o)=>$o['stats']['memberships']===2 && $o['stats']['owned_members']===1)
+                ->assertSee('مالک و عضو')->assertSee('مالک (بدون عضویت)')->assertSee($joined->name)->assertDontSee($foreign->name);
+            $this->get($url.'?q=nonmember&sort=name',$headers)->assertOk()->assertViewHas('ownedTotal',2)
+                ->assertSee($nonmember->name)->assertDontSee($owned->name)->assertDontSee($joined->name);
+        }
+    }
+
+    public function test_overview_competition_totals_are_unique_and_exclude_unrelated_and_withdrawn_teams(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $first = Team::factory()->for($owner,'owner')->for($game)->create();
+        $second = Team::factory()->for($owner,'owner')->for($game)->create();
+        $foreign = Team::factory()->for($other,'owner')->for($game)->create();
+        foreach ([Seeded::COMPETITION_OPEN=>3,Seeded::COMPETITION_PRIVATE=>1,Seeded::COMPETITION_DRAFT=>3] as $id=>$status) {
+            $competition = \App\Models\Competition\Competition::findOrFail($id);
+            $competition->forceFill(['game_id'=>$game->id,'is_team'=>1,'is_fake'=>0,'publish'=>1,'approval_status'=>1,
+                'status'=>$status,'start_at'=>now()->addDay()])->saveQuietly();
+            foreach (($id===Seeded::COMPETITION_DRAFT ? [$foreign,$first] : [$first,$second]) as $team) {
+                $competition->participants()->create(['participant_type'=>$team->getMorphClass(),'participant_id'=>$team->id,
+                    'status'=>$id===Seeded::COMPETITION_DRAFT && $team->id===$first->id ? 4 : 1,'quota'=>1]);
+            }
+        }
+        $this->actingAs($owner)->get(route('dashboard.teams.index'),['X-Team-Fragment'=>'1'])->assertOk()
+            ->assertViewHas('overview',fn ($o)=>$o['stats']['active']===1 && $o['stats']['upcoming']===1
+                && $o['cards'][$first->id]['active']===1 && !isset($o['cards'][$foreign->id]));
+    }
+
+    public function test_refund_policy_is_global_admin_only_and_audited(): void
+    {
+        $settings = app(\App\Services\Team\TeamSettings::class);
+        $admin = User::findOrFail(Seeded::GOD_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $url = route('admin.teams.settings.save');
+        $this->assertSame(100, $settings->defaults()['competition_refund_percentage']);
+        $this->actingAs($admin)->get(route('admin.teams.settings'))->assertOk()
+            ->assertSee('settings[competition_refund_percentage]', false);
+        foreach ([0, 37, 100] as $rate) {
+            $this->post($url, ['revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>$rate]])
+                ->assertRedirect()->assertSessionHasNoErrors();
+            $this->assertSame($rate, $settings->forGame($game)['competition_refund_percentage']);
+        }
+        $this->assertDatabaseCount('team_setting_revisions', 3);
+        $this->postJson($url, ['game_id'=>$game->id, 'revision'=>$settings->revision($game),
+            'settings'=>['competition_refund_percentage'=>50]])->assertUnprocessable();
+        // Exercise both the existing outer ACL and the independent domain policy.
+        $staff = User::findOrFail(Seeded::STAFF_NONE_ID);
+        $payload = ['revision'=>$settings->revision(), 'settings'=>['competition_refund_percentage'=>10]];
+        $this->actingAs($staff)->post($url, $payload)->assertRedirect(route('admin.home'));
+        $this->assertFalse(Gate::forUser($staff)->allows('manageSettings', Team::class));
+        $this->withoutMiddleware(\App\Http\Middleware\Privileges::class);
+        $this->postJson($url, $payload)->assertForbidden();
+        $this->assertSame(100, $settings->defaults()['competition_refund_percentage']);
+    }
+
+    public function test_enrollment_guidance_distinguishes_no_team_from_missing_permission(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled'=>true,'publish'=>1])->saveQuietly();
+        $competition = \App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_OPEN);
+        $competition->forceFill(['is_team'=>1,'is_public'=>1,'is_fake'=>0,'publish'=>1,'game_id'=>$game->id,
+            'status'=>1,'start_at'=>now()->addDays(2),'registration_deadline'=>now()->addDay(),'end_at'=>null,
+            'team_starter_count'=>2,'team_reserve_count'=>1,'team_refund_percentage'=>100,'entry_price'=>0])->saveQuietly();
+        $url = route('dashboard.teams.competitions.registration',$competition->id);
+        $this->actingAs($owner)->get($url)->assertOk()->assertSee('در این بازی هنوز تیمی ندارید.')
+            ->assertSee(route('teams.public.index',['game'=>$game->id,'theme'=>'light']));
+        $team = Team::factory()->for($owner,'owner')->for($game)->create(['name'=>'Guide team']);
+        $team->members()->attach($member->id,['game_id'=>$game->id]);
+        $this->actingAs($member)->get($url.'?theme=dark')->assertOk()
+            ->assertSee('برای ثبت‌نام باید مالک یا کاپیتان دارای مجوز ثبت‌نام مسابقه باشید.')
+            ->assertDontSee('در این بازی هنوز تیمی ندارید.');
+        $this->postJson(route('dashboard.teams.competitions.registration.submit',$competition->id),[
+            'team'=>$team->public_id,'operation'=>'register','consent'=>1,
+        ])->assertNotFound();
+        $this->actingAs($owner)->get($url.'?team='.$team->public_id)->assertOk()
+            ->assertSee('Guide team');
+        $this->assertDatabaseMissing('participants',['competition_id'=>$competition->id,'participant_id'=>$team->id,'participant_type'=>$team->getMorphClass()]);
+    }
+
     public function test_team_competition_selection_is_read_only_and_permission_scoped(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
@@ -468,6 +564,25 @@ class TeamDashboardTest extends TestCase
         $this->assertNotContains('teams.public.index', $routes);
     }
 
+    public function test_team_panel_reuses_accessible_theme_switch_with_native_fallback(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        foreach (['light', 'dark'] as $theme) {
+            $url = route('dashboard.teams.index', ['theme'=>$theme]);
+            $response = $this->get($url)->assertOk()
+                ->assertSee('class="ui-theme-switch"', false)
+                ->assertSee('data-async-theme-choice="light"', false)
+                ->assertSee('data-async-theme-choice="dark"', false)
+                ->assertSee('data-atorit-icon="sun"', false)
+                ->assertSee('data-atorit-icon="moon"', false)
+                ->assertDontSee('data-async-theme-toggle', false);
+            $this->assertMatchesRegularExpression('/data-async-theme-choice="'.$theme.'"[^>]*aria-current="true"/', $response->getContent());
+            $this->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
+                ->assertDontSee('data-async-theme-choice=', false);
+        }
+    }
+
     public function test_team_editor_sections_preserve_create_and_edit_contracts(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
@@ -475,23 +590,20 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($owner)->get(route('dashboard.teams.create'))->assertOk()
             ->assertSee('data-team-identity-form', false)
             ->assertSee('enctype="multipart/form-data"', false)
-            ->assertSee('data-editor-section="membership"', false)
-            ->assertSee('data-member-mode="self"', false)
+            ->assertDontSee('data-editor-section="membership"', false)
             ->assertSee('id="team-create-wizard-step-0"', false)
-            ->assertSee('id="team-create-wizard-step-3"', false)
-            ->assertSee('data-optional-steps="[2]"', false)
+            ->assertSee('id="team-create-wizard-step-2"', false)
+            ->assertSee('data-optional-steps="[1]"', false)
             ->assertSee('data-editor-section="review"', false)
             ->assertSee('data-game-choice=', false)
             ->assertSee('ui-team-game-selector', false)
             ->assertSee('ui-team-create-preview-cover', false)
             ->assertDontSee('data-hero-variant=', false)
             ->assertSee('name="game_id"', false)
-            ->assertSee('name="first_member_username"', false)
+            ->assertDontSee('name="first_member_username"', false)
             ->assertSee('name="avatar"', false)->assertSee('name="cover"', false)
-            ->assertSee('پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.')
-            ->assertDontSee('در مرورگر باقی می‌مانند')
-            ->assertSee('x-show="mode !== \'other\'"', false)
-            ->assertSee('x-bind:disabled="mode === \'other\'"', false);
+            ->assertSee('شما مالک و نخستین عضو تیم خواهید بود.')
+            ->assertDontSee('در مرورگر باقی می‌مانند');
         $this->get(route('dashboard.teams.edit', $team->public_id), ['X-Async-Fragment'=>'1'])
             ->assertOk()->assertHeader('X-Async-Fragment', '1')
             ->assertSee('data-editor-section="identity"', false)
@@ -506,6 +618,18 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('name="first_member_username"', false)
             ->assertSee('name="avatar"', false)->assertSee('name="cover"', false)
             ->assertDontSee('پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.');
+    }
+
+    public function test_team_editor_checks_render_text_without_inline_spinner(): void
+    {
+        foreach (['username', 'membership'] as $kind) {
+            $html = \Illuminate\Support\Facades\Blade::render('<x-modern.forms.editor-check :kind="$kind" />', ['kind' => $kind]);
+
+            $this->assertStringContainsString('role="status" aria-live="polite"', $html);
+            $this->assertStringContainsString('x-text="checks[\''.$kind.'\'].message"', $html);
+            $this->assertStringNotContainsString('ui-loading-indicator', $html);
+            $this->assertStringNotContainsString('ui-loading-ring', $html);
+        }
     }
 
     public function test_cover_is_optional_validated_and_public_only_through_visible_profile(): void
@@ -621,22 +745,22 @@ class TeamDashboardTest extends TestCase
         $data = ['game_id' => $game->id, 'name' => 'Validation candidate'];
         $this->actingAs($actor)->postJson($url, $data)
             ->assertUnprocessable()->assertJsonValidationErrors('game_id')
-            ->assertJsonPath('errors.game_id.0', 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.');
+            ->assertJsonPath('errors.game_id.0', 'در این بازی عضو تیم دیگری هستید. ابتدا وضعیت عضویت خود را تعیین کنید.');
         $this->postJson($url, $data + ['first_member_username' => $member->username])
             ->assertUnprocessable()->assertJsonValidationErrors('first_member_username')
-            ->assertJsonPath('errors.first_member_username.0', 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.');
+            ->assertJsonPath('errors.first_member_username.0', 'ابتدا تیم خود را ایجاد کنید و سپس اعضا را دعوت کنید.');
         $this->postJson($url, $data + ['cover' => UploadedFile::fake()->image('small.png', 100, 100)])
             ->assertUnprocessable()->assertJsonPath('errors.cover.0', 'ابعاد کاور باید حداقل ۶۰۰ در ۲۰۰ و حداکثر ۶۰۰۰ در ۶۰۰۰ پیکسل باشد.');
         $this->postJson($url, $data + ['avatar' => UploadedFile::fake()->image('large.png')->size(2049)])
             ->assertUnprocessable()->assertJsonPath('errors.avatar.0', 'حجم لوگو نباید بیشتر از ۲ مگابایت باشد.');
         $this->postJson($url, $data + ['first_member_username' => $member->username,
             'avatar' => UploadedFile::fake()->image('logo.png')])
-            ->assertUnprocessable()->assertJsonPath('errors.avatar.0', 'تصویر را پس از پذیرش پیشنهاد ایجاد تیم بارگذاری کنید.');
+            ->assertUnprocessable()->assertJsonValidationErrors('first_member_username');
         $this->assertDatabaseMissing('teams', ['name' => 'Validation candidate']);
         $this->assertSame([], Storage::disk('public')->allFiles());
         $this->from(route('dashboard.teams.create'))->post($url, $data)
             ->assertRedirect(route('dashboard.teams.create'))
-            ->assertSessionHasErrors(['game_id' => 'نخستین عضو انتخاب‌شده در این بازی عضو تیم دیگری است.']);
+            ->assertSessionHasErrors(['game_id' => 'در این بازی عضو تیم دیگری هستید. ابتدا وضعیت عضویت خود را تعیین کنید.']);
     }
 
     public function test_creation_uses_existing_service_and_checks_pro(): void
@@ -687,6 +811,22 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseMissing('team_membership_requests', ['team_id' => $team->id]);
     }
 
+    public function test_invitation_recipient_error_is_field_scoped_and_can_be_retried(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id' => $team->game_id]);
+        $url = route('dashboard.teams.membership.invite');
+        $this->actingAs($owner)->postJson($url, ['team' => $team->public_id, 'username' => $member->username])
+            ->assertUnprocessable()->assertJsonValidationErrors('username')->assertJsonMissingValidationErrors('membership');
+        $this->assertDatabaseMissing('team_membership_requests', ['team_id' => $team->id, 'user_id' => $member->id]);
+        $this->post($url, ['team' => $team->public_id, 'username' => $other->username])
+            ->assertRedirect(route('dashboard.teams.membership.index', ['team' => $team->public_id]));
+        $this->assertDatabaseHas('team_membership_requests', ['team_id' => $team->id, 'user_id' => $other->id, 'status' => 'pending']);
+    }
+
     public function test_invitation_confirms_creation_in_recipient_inbox_and_preserves_privacy(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
@@ -712,6 +852,41 @@ class TeamDashboardTest extends TestCase
             ->assertOk()->assertSee('Invitation feedback team');
         $this->actingAs($outsider)->get(route('dashboard.teams.membership.index'))
             ->assertOk()->assertDontSee('Invitation feedback team');
+    }
+
+    public function test_invitation_notice_is_private_visible_in_inbox_and_response_is_persistent(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $outsider = User::findOrFail(Seeded::VERIFIED_ID);
+        $team = Team::factory()->for($owner, 'owner')->create(['name' => '<b>Private invitation</b>']);
+        $type = \App\Notifications\Team\TeamMembershipNotice::class;
+        $invite = route('dashboard.teams.membership.invite');
+        $payload = ['team' => $team->public_id, 'username' => $member->username];
+        $this->actingAs($owner)->post($invite, $payload)->assertRedirect();
+        $id = (int) \Illuminate\Support\Facades\DB::table('team_membership_requests')->where('team_id', $team->id)->value('id');
+        $notice = $member->notifications()->where('type', $type)->firstOrFail();
+        $this->assertSame('invite_received', $notice->data['kind']);
+        $this->assertSame($id, $notice->data['request_id']);
+        $this->assertStringContainsString('&lt;b&gt;Private invitation&lt;/b&gt;', $notice->data['text']);
+        $this->assertStringNotContainsString('<b>Private invitation</b>', $notice->data['text']);
+        $this->assertNull($notice->read_at);
+        $this->postJson($invite, $payload)->assertUnprocessable();
+        $this->assertSame(1, $member->notifications()->where('type', $type)->count());
+
+        $this->actingAs($outsider)->getJson(route('dashboard.notifications.menu'))->assertOk()
+            ->assertJsonMissing(['id' => $notice->id]);
+        $this->postJson(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertNotFound();
+        $this->actingAs($member)->getJson(route('dashboard.notifications.menu'))->assertOk()
+            ->assertJsonFragment(['id' => $notice->id])->assertJsonFragment(['url' => $notice->data['url']]);
+        $this->getJson(route('dashboard.notifications.ajax'))->assertOk()->assertJsonFragment(['id' => $notice->id]);
+        $this->get($notice->data['url'])->assertOk()->assertSee('Private invitation');
+        $this->post(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertRedirect();
+        $this->postJson(route('dashboard.teams.membership.resolve'), ['request_id' => $id, 'accept' => 1])->assertUnprocessable();
+        $this->assertSame(1, $owner->notifications()->where('type', $type)->where('data->kind', 'invite_accepted')->count());
+        $this->assertSame(0, $outsider->notifications()->where('type', $type)->count());
+        $this->actingAs($owner)->getJson(route('dashboard.notifications.menu'))->assertOk()
+            ->assertJsonFragment(['title' => 'پذیرش دعوت تیم']);
     }
 
     public function test_dashboard_departure_preserves_last_member_and_manager_authority(): void
@@ -809,26 +984,29 @@ class TeamDashboardTest extends TestCase
         $this->get($personal.'?section=invalid')->assertNotFound();
     }
 
-    public function test_dashboard_creation_offer_requires_first_member_consent(): void
+    public function test_dashboard_rejects_new_creation_offers_and_preserves_legacy_rejection(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
         $member = User::findOrFail(Seeded::MEMBER_ID);
         $game = \App\Models\Game::query()->findOrFail(Seeded::GAME_ID);
         $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
-        $this->actingAs($owner)->post(route('dashboard.teams.store'), [
+        $this->actingAs($owner)->postJson(route('dashboard.teams.store'), [
             'game_id' => $game->id, 'name' => 'Consent team', 'first_member_username' => $member->username,
-            'tagline' => 'Together we win', 'region' => 'Shiraz',
-        ])->assertRedirect();
+        ])->assertUnprocessable()->assertJsonValidationErrors('first_member_username');
         $this->assertDatabaseMissing('teams', ['name' => 'Consent team']);
-        $id = \Illuminate\Support\Facades\DB::table('team_creation_offers')->where('member_id', $member->id)->value('id');
+        $this->assertDatabaseMissing('team_creation_offers', ['member_id' => $member->id, 'game_id' => $game->id]);
+        $id = \Illuminate\Support\Facades\DB::table('team_creation_offers')->insertGetId([
+            'owner_id' => $owner->id, 'member_id' => $member->id, 'game_id' => $game->id,
+            'attributes' => json_encode(['name' => 'Consent team'], JSON_THROW_ON_ERROR),
+            'status' => 'pending', 'expires_at' => now()->addDay(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
         $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertNotFound();
-        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Consent team');
-        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertRedirect();
-        $team = Team::query()->where('name', 'Consent team')->firstOrFail();
-        $this->assertSame('Together we win', $team->tagline);
-        $this->assertSame('Shiraz', $team->region);
-        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $member->id]);
-        $this->assertDatabaseMissing('team_memberships', ['team_id' => $team->id, 'user_id' => $owner->id]);
+        $this->actingAs($member)->get(route('dashboard.teams.membership.index'))->assertOk()->assertSee('Consent team')->assertSee('این پیشنهاد دیگر قابل پذیرش نیست');
+        $this->postJson(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 1])->assertUnprocessable()->assertJsonValidationErrors('offer');
+        $this->assertDatabaseHas('team_creation_offers', ['id' => $id, 'status' => 'pending']);
+        $this->post(route('dashboard.teams.membership.resolveCreation'), ['offer_id' => $id, 'accept' => 0])->assertRedirect();
+        $this->assertDatabaseHas('team_creation_offers', ['id' => $id, 'status' => 'rejected']);
+        $this->assertDatabaseMissing('teams', ['name' => 'Consent team']);
     }
 
     public function test_membership_selectors_use_canonical_labels_and_preserve_conditions(): void

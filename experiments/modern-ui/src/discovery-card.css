@@ -87,3 +87,6 @@
     .modern-shell.modern-glass .ui-discovery-card--arena.ui-kit-entity:hover { box-shadow:0 5px 18px rgba(0,0,0,.12); }
     .modern-shell.modern-glass[data-theme="dark"] .ui-discovery-card--arena.ui-kit-entity:hover { box-shadow:0 5px 18px rgba(0,0,0,.28); }
 }
+
+/* Directory membership is a read-only link to the authoritative profile flow. */
+.modern-shell .ui-discovery-card-footer .ui-team-membership-link { flex-basis:100%; min-height:44px; border-block-start:1px solid var(--arena-card-rim); justify-content:center; text-align:center; }

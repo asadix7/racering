@@ -7,29 +7,58 @@ document.addEventListener('DOMContentLoaded', () => {
         const body = document.body;
 
         // --- Mobile Menu Toggle ---
-        function toggleMenu(show) {
+        let menuTimer = null;
+        let menuOpen = false;
+        let priorOverflow = '';
+        function toggleMenu(show, restoreFocus = true) {
+            if (!mobileSidebar || menuOpen === show) return;
+            menuOpen = show;
+            clearTimeout(menuTimer);
+            openMenuBtn?.setAttribute('aria-expanded', String(show));
+            mobileSidebar.setAttribute('aria-hidden', String(!show));
             if (show) {
-                if (mobileSidebar) mobileSidebar.style.visibility = 'visible';
-                mobileSidebar?.classList.remove('d-none');
-                setTimeout(() => {
-                    mobileSidebar?.classList.add('open');
-                    sidebarOverlay?.classList.add('open');
-                }, 10);
-                document.body.style.overflow = 'hidden';
+                priorOverflow = body.style.overflow;
+                mobileSidebar.style.visibility = 'visible';
+                mobileSidebar.classList.remove('d-none');
+                mobileSidebar.classList.add('open');
+                sidebarOverlay?.classList.add('open');
+                body.style.overflow = 'hidden';
+                closeMenuBtn?.focus();
             } else {
-                mobileSidebar?.classList.remove('open');
+                if (restoreFocus && openMenuBtn?.getClientRects().length) openMenuBtn.focus();
+                mobileSidebar.classList.remove('open');
                 sidebarOverlay?.classList.remove('open');
-                setTimeout(() => {
-                    mobileSidebar?.classList.add('d-none');
-                    if (mobileSidebar) mobileSidebar.style.visibility = 'hidden';
+                menuTimer = setTimeout(() => {
+                    mobileSidebar.classList.add('d-none');
+                    mobileSidebar.style.visibility = 'hidden';
                 }, 300);
-                document.body.style.overflow = '';
+                body.style.overflow = priorOverflow;
             }
         }
 
         if (openMenuBtn) openMenuBtn.addEventListener('click', () => toggleMenu(true));
         if (closeMenuBtn) closeMenuBtn.addEventListener('click', () => toggleMenu(false));
         if (sidebarOverlay) sidebarOverlay.addEventListener('click', () => toggleMenu(false));
+
+        const desktopNavigation = document.getElementById('legacyDesktopNavigation');
+        const desktopMenuTrigger = desktopNavigation?.querySelector('summary');
+        document.addEventListener('click', event => {
+            if (desktopNavigation?.open && !desktopNavigation.contains(event.target)) desktopNavigation.open = false;
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Escape') return;
+            if (desktopNavigation?.open) {
+                desktopNavigation.open = false;
+                desktopMenuTrigger?.focus();
+            } else if (menuOpen) {
+                toggleMenu(false);
+            }
+        });
+        const desktopViewport = window.matchMedia('(min-width:1201px)');
+        desktopViewport.addEventListener('change', event => {
+            if (event.matches && menuOpen) toggleMenu(false, false);
+            if (!event.matches && desktopNavigation) desktopNavigation.open = false;
+        });
 
         // --- Pillar Render Engine Logic ---
         const pillarsContainer = document.getElementById('pillars-container');

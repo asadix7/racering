@@ -54,11 +54,11 @@
 .modern-shell .ui-topbar-trigger img { width:24px; height:24px; object-fit:cover; border-radius:50%; }
 .modern-shell .ui-topbar-account-name { max-width:9rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .modern-shell .ui-theme-switch { gap:.15rem; padding:.15rem; }
-.modern-shell .ui-theme-switch button {
+.modern-shell .ui-theme-switch :is(button,a[data-async-theme-choice]) {
     display:grid; place-items:center; width:30px; min-height:28px; border:0; border-radius:.35rem;
-    background:transparent; color:inherit; cursor:pointer;
+    background:transparent; color:inherit; cursor:pointer; text-decoration:none;
 }
-.modern-shell .ui-theme-switch button[aria-pressed="true"] { background:var(--topbar-active,var(--ui-surface)); color:var(--topbar-active-text,var(--ui-primary)); }
+.modern-shell .ui-theme-switch :is(button[aria-pressed="true"],a[aria-current="true"]) { background:var(--topbar-active,var(--ui-surface)); color:var(--topbar-active-text,var(--ui-primary)); }
 .modern-shell .ui-public-topbar :is(button,a,input):focus-visible { outline:2px solid var(--ui-focus); outline-offset:2px; }
 .modern-shell .ui-header-panel {
     position:absolute; inset-block-start:calc(100% + .65rem); inset-inline-end:0; z-index:45;

@@ -44,7 +44,7 @@
                 <div><strong>پنل تیم‌ها</strong><span class="ui-muted">آتوریت</span></div>
             </div>
             <x-modern.navigation.tabs :items="$items" :async="true" data-async-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
-            <x-modern.ui.button variant="secondary" data-async-native data-async-theme-toggle :href="request()->fullUrlWithQuery(['theme'=>$theme === 'dark' ? 'light' : 'dark'])">{{ $theme === 'dark' ? 'حالت روشن' : 'حالت تاریک' }}</x-modern.ui.button>
+            <x-modern.ui.theme-switch :theme="$theme" />
         </header>
         <aside class="ui-team-global-sidebar">
             <details class="ui-team-global-menu" open>

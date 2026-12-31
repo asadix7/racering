@@ -26,6 +26,7 @@ class TeamSettings
         'renewal_grace_days' => 7,
         'annual_fee_min' => 100000,
         'annual_fee_max' => 2000000,
+        'competition_refund_percentage' => 100,
     ];
 
     private const GAME_FIELDS = ['max_teams_created', 'max_members'];
@@ -34,6 +35,26 @@ class TeamSettings
     public function defaults(): array
     {
         return array_replace(self::DEFAULTS, $this->decode(Options::where('key', self::DEFAULT_KEY)->value('value')));
+    }
+
+    /** Read only the configured member ceilings for games on the public page.
+     * @param iterable<Game> $games
+     * @return array<int,int>
+     */
+    public function publicMemberLimits(iterable $games): array
+    {
+        $scopes = [];
+        foreach ($games as $game) {
+            $scopes[(int) $game->getKey()] = $this->gameKey($game);
+        }
+        if ($scopes === []) return [];
+        $values = Options::whereIn('key',[self::DEFAULT_KEY,...array_values($scopes)])->pluck('value','key');
+        $defaults = array_replace(self::DEFAULTS,$this->decode($values->get(self::DEFAULT_KEY)));
+        $limits = [];
+        foreach ($scopes as $id=>$scope) {
+            $limits[$id] = $this->decode($values->get($scope),true)['max_members'] ?? $defaults['max_members'];
+        }
+        return $limits;
     }
 
     /** @return array<string,int> */
@@ -203,7 +224,9 @@ class TeamSettings
 
         $rules = [];
         foreach ($allowed as $key) {
-            $rules[$key] = ['sometimes', 'required', 'integer', 'min:1'];
+            $rules[$key] = $key === 'competition_refund_percentage'
+                ? ['sometimes', 'required', 'integer', 'between:0,100']
+                : ['sometimes', 'required', 'integer', 'min:1'];
         }
         foreach ($values as $key => $value) {
             if (!is_int($value) && !is_string($value)) {

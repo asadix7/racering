@@ -44,13 +44,27 @@
                     '</div>';
             }
 
+            function counterpart(item) {
+                var person = item.giftCounterpart;
+                if (data.ListType !== 3 || !person) return '';
+                var label = person.role === 'sender' ? 'فرستنده: ' : 'دریافت‌کننده: ';
+                var $name = $('<span>').text(person.name);
+                if (person.url) {
+                    var url = new URL(person.url, window.location.origin);
+                    if (url.origin === window.location.origin && /^https?:$/.test(url.protocol)) {
+                        $name = $('<a>').attr('href', url.href).text(person.name);
+                    }
+                }
+                return $('<span>').addClass('fin-cell__link').text(label).append($name).prop('outerHTML');
+            }
+
             function row(item, number) {
                 var amountClass = item.color === 'green' ? 'fin-cell--gain' : 'fin-cell--loss';
                 var link = Fin.hasLink(item.titleLink) ? item.titleLink : '';
                 return '<div class="fin-table__row">' +
                     Fin.cell(number) +
                     '<div class="fin-cell fin-cell--title"><span class="fin-cell__text">' + Fin.title(item.title, link) + '</span>' +
-                    (link ? '<span class="fin-cell__link">' + link + '</span>' : '') + '</div>' +
+                    (link ? '<span class="fin-cell__link">' + link + '</span>' : '') + counterpart(item) + '</div>' +
                     Fin.cell(Fin.amount(item.amount), amountClass) +
                     Fin.cell(data.ListType === 3 ? item.type : item.walletBalance, 'fin-optional') +
                     Fin.date(item.createdAt, 'fin-optional') +

@@ -65,6 +65,10 @@ final class TeamCompetitionAwardFunding
         if (DB::transactionLevel() === 0) {
             throw new \LogicException('Prize escrow requires a transaction.');
         }
+        // Even a zero-prize team competition must not share the legacy escrow lifecycle.
+        if (!$competition->is_team || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
+            $this->fail('تأمین مالی جوایز معتبر نیست یا شرایط جایزه تغییر کرده است.');
+        }
         [$prizes, $total] = $this->terms($competition);
         $row = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
         if ($total === 0 && !$row) {
@@ -79,8 +83,7 @@ final class TeamCompetitionAwardFunding
             || (string) $debit->amount !== $total.'.00'
             || (int) $debit->transactionable_id !== (int) $competition->id
             || $debit->transactionable_type !== morphName($competition)
-            || data_get(json_decode($debit->data, true), 'team_award_funding') !== (int) $competition->id
-            || DB::table('frozen_assets')->where('competition_id', $competition->id)->exists()) {
+            || data_get(json_decode($debit->data, true), 'team_award_funding') !== (int) $competition->id) {
             $this->fail('تأمین مالی جوایز معتبر نیست یا شرایط جایزه تغییر کرده است.');
         }
         return $row;
@@ -94,9 +97,25 @@ final class TeamCompetitionAwardFunding
                 ->where('actor_id', $actor->id)->exists()) {
             throw new AuthorizationException();
         }
+        $this->returnHeldAward($competition);
+    }
+
+    /** Called only by the locked administrative rejection transaction. */
+    public function refundRejection(User $admin, Competition $competition): void
+    {
+        if (DB::transactionLevel() === 0 || !$admin->isAdmin() || !$competition->is_team
+            || !$competition->isRejected() || (int) $competition->approved_by !== (int) $admin->id
+            || $competition->participants()->exists() || $competition->orders()->exists()) {
+            throw new AuthorizationException();
+        }
+        $this->returnHeldAward($competition);
+    }
+
+    private function returnHeldAward(Competition $competition): void
+    {
         $row = DB::table('team_competition_award_funds')->where('competition_id', $competition->id)->lockForUpdate()->first();
         if (!$row) {
-            // An unfunded prize schedule is not a debit; legacy frozen funds are handled elsewhere.
+            // An unfunded prize schedule is not a debit.
             return;
         }
         if ($row->status === 'refunded') {

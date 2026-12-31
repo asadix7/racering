@@ -8,7 +8,7 @@
     <div class="ui-kit-upload" x-data="mediaUpload" data-preview-url="{{ $preview }}" data-preview-ratio="{{ $ratio }}" @if($enhanced) data-image-editor data-max-bytes="{{ $maxBytes }}" data-min-width="{{ $minWidth }}" data-min-height="{{ $minHeight }}" data-max-width="{{ $maxWidth }}" data-max-height="{{ $maxHeight }}" @endif>
         @if($enhanced)
             <div class="ui-image-drop" x-cloak x-bind:data-dragging="dragging" x-on:dragover.prevent="dragging=true" x-on:dragleave.prevent="dragging=false" x-on:drop.prevent="dropFile($event)">
-                <button type="button" class="ui-image-choose" x-on:click="$refs.file.click()" x-bind:disabled="checking || cropping">
+                <button type="button" class="ui-image-choose" x-on:click="chooseFile()" x-bind:disabled="checking || cropping">
                     <x-modern.ui.icon name="image-plus" />
                     <strong x-text="source ? 'تغییر تصویر' : 'انتخاب تصویر'"></strong>
                     <small>یا فایل را اینجا رها کنید</small>

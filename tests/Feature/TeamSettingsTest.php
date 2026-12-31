@@ -30,16 +30,20 @@ class TeamSettingsTest extends TestCase
             'renewal_grace_days' => 7,
             'annual_fee_min' => 100000,
             'annual_fee_max' => 2000000,
+            'competition_refund_percentage' => 100,
         ], $settings->forGame($game));
 
         $settings->setGameOverrides($actor, $game, ['max_members' => '48']);
         $settings->updateDefaults($actor, ['max_members' => 40, 'renewal_grace_days' => 10]);
         $this->assertSame(48, $settings->forGame($game)['max_members']);
+        $this->assertSame([$game->id=>48,$other->id=>40],$settings->publicMemberLimits([$game,$other,$game]));
+        $this->assertSame([],$settings->publicMemberLimits([]));
         $this->assertSame(40, $settings->forGame($other)['max_members']);
         $this->assertSame(10, $settings->forGame($game)['renewal_grace_days']);
 
         $settings->setGameOverrides($actor, $game, []);
         $this->assertSame(40, $settings->forGame($game)['max_members']);
+        $this->assertSame([$game->id=>40],$settings->publicMemberLimits([$game]));
         $this->assertDatabaseCount('team_setting_revisions', 3);
     }
 
@@ -75,6 +79,9 @@ class TeamSettingsTest extends TestCase
             ['max_members' => null],
             ['annual_fee_min' => 3000000],
             ['unexpected_key' => 10],
+            ['competition_refund_percentage' => -1],
+            ['competition_refund_percentage' => 101],
+            ['competition_refund_percentage' => 1.5],
         ] as $invalid) {
             try {
                 $settings->updateDefaults($actor, $invalid);

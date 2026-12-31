@@ -43,7 +43,7 @@ class PublicTeamController extends Controller
         return $response;
     }
 
-    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array, followStates: array, canFollow: bool, followGuest: bool, memberCounts: \Illuminate\Support\Collection} */
+    /** @return array{teams: \Illuminate\Contracts\Pagination\LengthAwarePaginator, games: \Illuminate\Database\Eloquent\Collection<int, Game>, search: string, game: string, annualFees: array, followStates: array, canFollow: bool, followGuest: bool, memberCounts: \Illuminate\Support\Collection, publicFacts: array, memberFacts: \Illuminate\Support\Collection, memberLimits: array} */
     private function directoryData(Request $request, TeamUsernameService $usernames): array
     {
         $query = $this->visible();
@@ -54,27 +54,38 @@ class PublicTeamController extends Controller
         $search = trim($search);
         if ($search !== '') {
             $pattern = '%'.addcslashes($search, '\\%_').'%';
-            $query->where(fn ($match) => $match->where('name', 'like', $pattern)->orWhere('username', 'like', $pattern));
+            $query->where(function ($match) use ($pattern, $search) {
+                $match->where('name', 'like', $pattern)->orWhere('username', 'like', $pattern);
+                if (preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $search)) {
+                    $match->orWhere('public_id', strtoupper($search));
+                }
+            });
         }
         if ($game !== '') {
             $query->where('game_id', $game);
         }
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)->orderBy('name')->get(['id', 'name', 'faName']);
         $teams = $query->with('game:id,name,faName,gamePictures')->orderBy('name')->orderBy('id')
-            ->paginate(24, ['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])->withQueryString();
+            ->select(['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])
+            ->addSelect(['public_owner'=>DB::table('users')->whereColumn('users.id','teams.owner_id')
+                ->whereNull('deleted_at')->where('inactive',0)->select('username')->limit(1)])
+            ->paginate(24)->withQueryString();
         $usernames->ensureMany($teams->getCollection());
 
-        $memberCounts = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
+        $memberFacts = DB::table('team_memberships as m')->join('users as u', 'u.id', '=', 'm.user_id')
             ->whereIn('m.team_id', $teams->getCollection()->pluck('id'))->whereNull('u.deleted_at')->where('u.inactive', 0)
-            ->groupBy('m.team_id')->selectRaw('m.team_id, count(*) as total')->pluck('total', 'team_id');
+            ->groupBy('m.team_id')->selectRaw('m.team_id, count(*) as total, MAX(CASE WHEN m.captain_priority = 1 THEN u.username ELSE NULL END) as captain')->get()->keyBy('team_id');
+        $memberCounts = $memberFacts->pluck('total','team_id');
+        $memberLimits = app(\App\Services\Team\TeamSettings::class)->publicMemberLimits($teams->getCollection()->pluck('game')->filter());
         $annualFees = app(TeamMembershipTariff::class)->publicAmounts($teams->getCollection());
+        $publicFacts = app(\App\Services\Competition\PublicTeamSportingRead::class)->directoryFacts($teams->getCollection());
 
         $visitor = $request->user();
         $followGuest = $visitor === null;
         $canFollow = $visitor instanceof User && Gate::forUser($visitor)->allows('accessDashboard', Team::class);
         $followStates = app(TeamFollowService::class)->states($teams->getCollection(), $canFollow ? $visitor : null);
 
-        return compact('teams', 'games', 'search', 'game', 'annualFees', 'followStates', 'canFollow', 'followGuest', 'memberCounts');
+        return compact('teams', 'games', 'search', 'game', 'annualFees', 'followStates', 'canFollow', 'followGuest', 'memberCounts', 'publicFacts', 'memberFacts', 'memberLimits');
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse
@@ -116,7 +127,7 @@ class PublicTeamController extends Controller
         }
 
         // Fragment pagination retains the exact public projection and visibility query.
-        $tabs = ['overview', 'membership-terms', 'members', 'posts', 'honors', 'history'];
+        $tabs = ['overview', 'membership-terms', 'members', 'posts', 'honors', 'history', 'competitions'];
         $activeTab = $request->query('tab', 'overview');
         abort_unless(is_string($activeTab) && in_array($activeTab, $tabs, true), 404);
         $section = null;
@@ -131,8 +142,12 @@ class PublicTeamController extends Controller
         $legacySnapshot = $section === 'snapshot' && !$request->has('tab');
         $panel = in_array($section, $tabs, true) ? $section : $activeTab;
         $includePanel = $section !== 'header';
-        if (in_array($section,['honors','history'],true)) {
-            $data = $section === 'honors' ? ['publicHonors'=>$sportingRead->honors($team)] : ['publicHistory'=>$sportingRead->history($team)];
+        if (in_array($section,['honors','history','competitions'],true)) {
+            $data = match ($section) {
+                'honors' => ['publicHonors'=>$sportingRead->honors($team)],
+                'history' => ['publicHistory'=>$sportingRead->history($team)],
+                'competitions' => ['publicCompetitions'=>$sportingRead->competitions($team)],
+            };
             return response()->view('modern.teams.public.partials.'.$section,['team'=>$team]+$data)
                 ->header('X-Async-Fragment','1')->header('Cache-Control','private, no-store')->header('Vary','X-Async-Fragment');
         }
@@ -197,7 +212,8 @@ class PublicTeamController extends Controller
         $publicTrend = $includePanel && ($legacySnapshot || $panel === 'overview') ? $sportingRead->trend($team) : null;
         $publicHonors = $includePanel && ($legacySnapshot || $panel === 'honors') ? $sportingRead->honors($team) : null;
         $publicHistory = $includePanel && ($legacySnapshot || $panel === 'history') ? $sportingRead->history($team) : null;
-        $data = compact('publicHonors', 'publicHistory', 'publicTrend', 'sporting', 'team', 'members', 'memberCount', 'activeTab', 'legacySnapshot', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
+        $publicCompetitions = $includePanel && $panel === 'competitions' ? $sportingRead->competitions($team) : null;
+        $data = compact('publicHonors', 'publicHistory', 'publicCompetitions', 'publicTrend', 'sporting', 'team', 'members', 'memberCount', 'activeTab', 'legacySnapshot', 'owner', 'posts', 'membershipState', 'membershipKind', 'membershipConsent', 'annualFee', 'publicTerms', 'requiresTransfer', 'paymentQuote', 'walletBalance', 'followState', 'canFollow', 'followGuest');
         if (in_array($section, ['overview', 'membership-terms', 'header', 'snapshot'], true)) {
             return response()->view('modern.teams.public.partials.'.$section, $data)
                 ->header('X-Async-Fragment', '1')

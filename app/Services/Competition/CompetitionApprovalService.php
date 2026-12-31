@@ -160,6 +160,28 @@ class CompetitionApprovalService
 
     private function approveNewCompetition(Competition $competition, User $admin, ?string $note): void
     {
+        if ($competition->is_team) {
+            DB::transaction(function () use ($competition, $admin, $note) {
+                app(TeamCompetitionObligations::class)->lockGame(\App\Models\Game::findOrFail($competition->game_id));
+                User::query()->lockForUpdate()->findOrFail($competition->user_id);
+                $competition->refresh();
+                $locked = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+                if (!$admin->isAdmin() || !$locked->is_team || !$locked->isPendingApproval()) {
+                    throw new \Illuminate\Auth\Access\AuthorizationException();
+                }
+                app(TeamCompetitionAwardFunding::class)->assertFunded($locked);
+                $locked->forceFill([
+                    'approval_status' => CompetitionApprovalStatus::APPROVED,
+                    'approval_note' => $note,
+                    'approved_at' => now(),
+                    'approved_by' => $admin->id,
+                ])->save();
+            }, 3);
+            $competition->refresh();
+            $this->announce($competition);
+            return;
+        }
+
         $firstApproval = is_null($competition->approved_at);
 
         $competition->forceFill([
@@ -177,6 +199,44 @@ class CompetitionApprovalService
     private function rejectNewCompetition(Competition $competition, User $admin, string $note): void
     {
         DB::transaction(function () use ($competition, $admin, $note) {
+            if ($competition->is_team) {
+                app(TeamCompetitionObligations::class)->lockGame(\App\Models\Game::findOrFail($competition->game_id));
+                User::query()->lockForUpdate()->findOrFail($competition->user_id);
+                $locked = Competition::query()->lockForUpdate()->findOrFail($competition->id);
+                if (!$admin->isAdmin() || !$locked->is_team || !$locked->isPendingApproval()
+                    || $locked->participants()->exists() || $locked->orders()->exists()) {
+                    throw new \Illuminate\Auth\Access\AuthorizationException();
+                }
+                app(TeamCompetitionAwardFunding::class)->assertFunded($locked);
+                $locked->forceFill([
+                    'approval_status' => CompetitionApprovalStatus::REJECTED,
+                    'approval_note' => $note,
+                    'approved_by' => $admin->id,
+                ])->save();
+                app(TeamCompetitionAwardFunding::class)->refundRejection($admin, $locked);
+                $creator = User::query()->lockForUpdate()->findOrFail($locked->user_id);
+                $commission = $locked->siteEarn()->where('type', SiteEarnTypesEnum::COMPETITION->value)->lockForUpdate()->get();
+                $amount = $commission->sum('amount');
+                if ($amount < 0 || $amount > 9_999_999_999_999 || floor((float) $amount) != $amount) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['wallet' => 'کارمزد ثبت‌شده معتبر نیست.']);
+                }
+                $amount = (int) $amount;
+                if ($amount > 0) {
+                    if (User::query()->whereKey($creator->id)->where('wallet', '<=', 9_999_999_999_999 - $amount)
+                        ->increment('wallet', $amount) !== 1) {
+                        throw \Illuminate\Validation\ValidationException::withMessages(['wallet' => 'موجودی مقصد خارج از محدوده معتبر است.']);
+                    }
+                    $creator->refresh();
+                    WalletTransaction::create([
+                        'user_id' => $creator->id, 'amount' => $amount, 'type' => WalletTransaction::CREDIT,
+                        'description' => 'بازگشت کمیسیون سایت به دلیل رد مسابقه توسط مدیریت',
+                        'transactionable_id' => $locked->id, 'transactionable_type' => morphName($locked),
+                        'data' => json_encode(['walletBalance' => $creator->wallet], JSON_THROW_ON_ERROR),
+                    ]);
+                }
+                $commission->each->delete();
+                return;
+            }
             $this->refundCompetitionFees($competition);
 
             $competition->forceFill([

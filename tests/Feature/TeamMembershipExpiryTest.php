@@ -9,7 +9,6 @@ use App\Models\Team;
 use App\Models\User;
 use App\Services\Team\TeamMembershipExpiry;
 use App\Services\Team\TeamMembershipService;
-use App\Services\Team\TeamService;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -30,7 +29,7 @@ class TeamMembershipExpiryTest extends TestCase
         $service = app(TeamMembershipService::class);
         $expired = $service->invite($owner, $member, $team);
         $live = $service->invite($owner, $other, $team);
-        $offer = app(TeamService::class)->offerCreation($owner, $member, $game, ['name' => 'Pending']);
+        $offer = $this->legacyOffer($owner, $member, $game);
         DB::table('team_membership_requests')->where('id', $expired)->update(['expires_at' => now()->subMinute()]);
         DB::table('team_creation_offers')->where('id', $offer)->update(['expires_at' => now()->subMinute()]);
 
@@ -83,7 +82,7 @@ class TeamMembershipExpiryTest extends TestCase
         $team = Team::factory()->for($game)->for($owner, 'owner')->create();
         $team->members()->attach($other->id, ['game_id' => $game->id]);
         $request = app(TeamMembershipService::class)->invite($owner, $member, $team);
-        $offer = app(TeamService::class)->offerCreation($owner, $member, $game, ['name' => 'Pending']);
+        $offer = $this->legacyOffer($owner, $member, $game);
         DB::table('team_membership_requests')->where('id', $request)->update(['expires_at' => now()->subSecond()]);
         DB::table('team_creation_offers')->where('id', $offer)->update(['expires_at' => now()->subSecond()]);
         Event::fake([TeamDashboardUpdated::class]);
@@ -92,6 +91,16 @@ class TeamMembershipExpiryTest extends TestCase
         Event::fake([TeamDashboardUpdated::class]);
         $this->assertSame(['requests' => 0, 'offers' => 0], app(TeamMembershipExpiry::class)->run());
         Event::assertNotDispatched(TeamDashboardUpdated::class);
+    }
+
+    // Historical records remain subject to expiry even though new offers are disabled.
+    private function legacyOffer(User $owner, User $member, Game $game): int
+    {
+        return DB::table('team_creation_offers')->insertGetId([
+            'owner_id' => $owner->id, 'member_id' => $member->id, 'game_id' => $game->id,
+            'attributes' => json_encode(['name' => 'Pending'], JSON_THROW_ON_ERROR),
+            'status' => 'pending', 'expires_at' => now()->addDay(), 'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 
     private function assertRefreshAudience(array $ids): void

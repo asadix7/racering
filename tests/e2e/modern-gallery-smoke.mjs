@@ -43,6 +43,12 @@ const server = createServer(async (req, res) => {
         return;
     }
     try {
+        // Explicit test-only source modules for exercising real async error handling.
+        if (['/test-source/async-forms.js','/test-source/http.js'].includes(pathname)) {
+            const source = fileURLToPath(new URL('../../experiments/modern-ui/src/'+pathname.split('/').pop(), import.meta.url));
+            res.writeHead(200, {'content-type':'text/javascript; charset=utf-8'}).end(await readFile(source));
+            return;
+        }
         if (['/light','/dark'].includes(pathname)) {
             const html = localAssetUrls(await readFile(resolve(gallery, pathname.slice(1)+'.html'), 'utf8'));
             res.writeHead(200, {'content-type':'text/html; charset=utf-8'}).end(html);
@@ -304,7 +310,39 @@ try {
             await page.locator('#gallery-cover').setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('invalid')});
             await editor.getByRole('alert').waitFor({state:'visible'});
             assert.equal(await page.locator('#gallery-cover').evaluate(el=>el.validity.valid),false);
-            await page.locator('#gallery-cover').setInputFiles([]);
+            // Reopen the picker after a rejected file; picking the same filename must work.
+            const pickerPromise=page.waitForEvent('filechooser');
+            await editor.locator('.ui-image-choose').click();
+            const retryFilePicker=await pickerPromise;
+            await retryFilePicker.setFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+            await page.waitForFunction(()=>{const el=document.querySelector('#gallery-cover');return el.files.length===1 && el.validity.valid && el.getAttribute('aria-busy')==='false';});
+            await editor.getByRole('button',{name:'لغو انتخاب',exact:true}).click();
+            assert.equal(await page.locator('#gallery-cover').evaluate(el=>el.files.length),0);
+            if(width===375) {
+                const result=await page.evaluate(async()=>{
+                    const {mountAsyncForms}=await import('/test-source/async-forms.js');
+                    const {HttpError}=await import('/test-source/http.js');
+                    const root=document.createElement('div');
+                    root.innerHTML='<form method="post" action="/gallery-submit" data-async-form data-clear-field-errors><div class="ui-field"><input name="username" value="old"></div><div class="ui-field"><input name="name" value="old-name"></div><button type="submit">Submit</button></form>';
+                    document.body.append(root);
+                    let rejectRequest;
+                    const mounted=mountAsyncForms(root,{client:{post:()=>new Promise((resolve,reject)=>{rejectRequest=reject;})},busy:()=>false,eligible:()=>true,refresh:async()=>true,clearPrivate:()=>{}});
+                    const form=root.querySelector('form'), username=form.elements.namedItem('username'), name=form.elements.namedItem('name');
+                    const invalid=()=>new HttpError('invalid',{status:422,errors:{username:['old recipient error'],name:['other error']}});
+                    const response=()=>new Promise(resolve=>form.addEventListener('atorit:form-errors',resolve,{once:true}));
+                    const edit=()=>{username.value='new';username.dispatchEvent(new Event('input',{bubbles:true}));};
+                    try {
+                        let done=response();form.requestSubmit();rejectRequest(invalid());await done;await Promise.resolve();
+                        const before=Boolean(username.dataset.asyncErrorId && name.dataset.asyncErrorId);
+                        edit();
+                        const isolated=!username.dataset.asyncErrorId && Boolean(name.dataset.asyncErrorId) && !root.textContent.includes('old recipient error') && root.textContent.includes('other error');
+                        done=response();form.requestSubmit();edit();rejectRequest(invalid());await done;await Promise.resolve();
+                        const staleIgnored=!username.dataset.asyncErrorId && Boolean(name.dataset.asyncErrorId) && !root.textContent.includes('old recipient error');
+                        return {before,isolated,staleIgnored};
+                    } finally {mounted.destroy();root.remove();}
+                });
+                assert.deepEqual(result,{before:true,isolated:true,staleIgnored:true});
+            }
             assert.equal(await publicSamples.locator('.ui-discovery-card--arena').count(),3);
             const arenaCard=publicSamples.locator('.ui-discovery-card--arena').first();
             const cover=arenaCard.locator('.ui-kit-cover');
@@ -461,5 +499,87 @@ try {
             await page.close();
         }
     }
-    console.log('Blade gallery: 10 RTL/theme/viewport cases, field semantics, escaping, focus, table overflow and native submitter passed');
+    // Real compiled CSS against the authenticated public shell structure.
+    // The PHP contract test verifies this structure is emitted by the actual routes.
+    for (const theme of ['light','dark']) {
+        for (const width of [375,1199,1200,1440]) {
+            const page = await browser.newPage({viewport:{width,height:900}});
+            try {
+                await page.goto(origin+'/'+theme);
+                // Keep the compiled styles; use an isolated layout fixture without
+                // live account requests or mutation of the gallery's shared tests.
+                await page.setContent(`<!doctype html><html dir="rtl" lang="fa"><head>
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    ${entry.css.map(file=>'<link rel="stylesheet" href="'+origin+'/build-modern/'+file+'">').join('')}
+                    </head><body class="modern-shell modern-public modern-glass tw:m-0" data-theme="${theme}">
+                    <div class="ui-public-shell" data-public-backdrop="arena">
+                      <div class="ui-public-backdrop" aria-hidden="true"><div class="ui-public-backdrop-photo"></div><div class="ui-public-backdrop-fade"></div></div>
+                      <header class="ui-public-header ui-public-topbar"><button id="topbar-action">منو</button></header>
+                      <div class="ui-public-account-layout">
+                        <aside class="ui-public-sidebar" data-public-account-sidebar>
+                          <div class="ui-public-account-summary"><a href="#account" id="account-action">حساب کاربری</a></div>
+                        </aside>
+                        <div class="ui-public-sidebar-mobile"><button id="drawer-action">پنل کاربری</button>
+                          <dialog id="public-account-drawer" class="ui-kit-dialog" data-presentation="drawer"><button id="drawer-close">بستن</button></dialog>
+                        </div>
+                        <main class="ui-public-main ui-public-container" id="public-content"><div data-public-content><h1>تیم‌های آتوریت</h1><button id="content-action">جستجو</button></div></main>
+                      </div>
+                      <footer class="ui-public-footer">آتوریت</footer>
+                    </div></body></html>`,{waitUntil:'load'});
+                const desktop = width >= 1200;
+                const wrapper = page.locator('.ui-public-account-layout');
+                const backdrop = page.locator('.ui-public-backdrop');
+                assert.equal(await backdrop.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+                const verifyForeground = async (arena) => {
+                    const state = await wrapper.evaluate(el=>{
+                        const bg = document.querySelector('.ui-public-backdrop');
+                        const sidebar = el.querySelector('.ui-public-sidebar');
+                        const mobile = el.querySelector('.ui-public-sidebar-mobile');
+                        const main = el.querySelector('main');
+                        return {layer:getComputedStyle(el).zIndex,position:getComputedStyle(el).position,
+                            bg:getComputedStyle(bg).zIndex,background:getComputedStyle(bg).display,
+                            sidebar:getComputedStyle(sidebar).display,mobile:getComputedStyle(mobile).display,
+                            right:sidebar.getBoundingClientRect().left>=main.getBoundingClientRect().right-1,
+                            scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth};
+                    });
+                    if (arena) {
+                        assert.equal(state.position,'relative');
+                        assert.ok(Number(state.layer)>Number(state.bg),JSON.stringify({theme,width,state}));
+                    } else assert.equal(state.background,'none');
+                    assert.equal(state.sidebar==='none',!desktop);
+                    assert.equal(state.mobile==='none',desktop);
+                    if (desktop) assert.ok(state.right,JSON.stringify({theme,width,state}));
+                    assert.ok(state.scroll<=state.viewport+1,JSON.stringify({theme,width,state}));
+                    const action = page.locator(desktop?'#account-action':'#drawer-action');
+                    // Hit testing with the decorative layer temporarily enabled
+                    // detects paint-order regressions even though it is normally inert.
+                    await backdrop.evaluate(el=>el.style.pointerEvents='auto');
+                    try {
+                        assert.ok(await action.evaluate(el=>{
+                            const r=el.getBoundingClientRect();
+                            return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+                        }), 'Account rail covered: '+theme+' '+width);
+                        await action.click({trial:true});
+                    } finally { await backdrop.evaluate(el=>el.style.removeProperty('pointer-events')); }
+                    await page.locator('#content-action').click({trial:true});
+                    await page.locator('#topbar-action').click({trial:true});
+                };
+                await verifyForeground(true);
+                // Simulate the shell's directory -> profile -> directory backdrop
+                // state changes without replacing the persistent account wrapper.
+                await page.locator('.ui-public-shell').evaluate(el=>delete el.dataset.publicBackdrop);
+                await verifyForeground(false);
+                await page.locator('.ui-public-shell').evaluate(el=>el.dataset.publicBackdrop='arena');
+                await verifyForeground(true);
+                if (!desktop) {
+                    const drawer = page.locator('#public-account-drawer');
+                    await drawer.evaluate(el=>el.showModal());
+                    await page.locator('#drawer-close').click({trial:true});
+                    await page.keyboard.press('Escape');
+                    assert.equal(await drawer.evaluate(el=>el.open),false);
+                }
+            } finally { await page.close(); }
+        }
+    }
+    console.log('Blade gallery: 10 RTL/theme/viewport cases plus 8 public sidebar layering cases passed');
 } finally { await browser?.close(); await new Promise(resolve => server.close(resolve)); }

@@ -1,8 +1,14 @@
 @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
 <div class="ui-team-overview">
 <div class="ui-team-summary-grid" aria-label="خلاصه تیم‌های من">
-    <x-modern.ui.stat-card data-async-key="owned-count" label="تیم‌های تحت مالکیت" :value="$owned->total()" icon="crown" data-glass="medium" />
-    <x-modern.ui.stat-card data-async-key="joined-count" label="عضویت در سایر تیم‌ها" :value="$joined->total()" icon="users" data-glass="medium" />
+    <x-modern.ui.stat-card data-async-key="owned-count" label="تیم‌های تحت مالکیت" :value="$ownedTotal" icon="crown" data-glass="medium" />
+    <x-modern.ui.stat-card data-async-key="joined-count" label="عضویت‌های من" :value="$overview['stats']['memberships']" hint="شامل عضویت در تیم‌های تحت مالکیت" icon="users" data-glass="medium" />
+    <x-modern.ui.stat-card label="اعضای یکتای تیم‌های تحت مالکیت" :value="$overview['stats']['owned_members']" />
+    <x-modern.ui.stat-card label="مسابقات در حال برگزاری" :value="$overview['stats']['active']" />
+    <x-modern.ui.stat-card label="مسابقات پیش رو" :value="$overview['stats']['upcoming']" />
+    <x-modern.ui.stat-card label="افتخارات تیم‌ها" :value="$overview['stats']['honors']" :hint="'قهرمانی: '.$overview['stats']['championships']" />
+    <x-modern.ui.stat-card label="درخواست‌های در انتظار بررسی" :value="$overview['stats']['incoming']" />
+    <x-modern.ui.stat-card label="دعوت‌های دریافتی" :value="$overview['stats']['invites']" />
 </div>
 <x-modern.ui.card class="ui-team-action-panel" data-glass="dense">
     <x-modern.ui.section-heading title="دسترسی سریع" />
@@ -13,10 +19,25 @@
 
     @if (config('teams.public_enabled'))
         <x-modern.ui.button variant="ghost" :href="route('teams.public.index')">جستجوی تیم‌ها</x-modern.ui.button>
-        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index',['theme'=>$theme])">مسابقات تیم‌های من</x-modern.ui.button>
+    @endif
+    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index',['theme'=>$theme])">مسابقات تیم‌های من</x-modern.ui.button>
+    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['theme'=>$theme])">دعوت‌ها و عضویت‌های من</x-modern.ui.button>
+    @if ($overview['can_manage'])
+        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['section'=>'management','theme'=>$theme])">بررسی درخواست‌های عضویت</x-modern.ui.button>
     @endif
     </nav>
 </x-modern.ui.card>
+<form method="GET" action="{{ route('dashboard.teams.index') }}" class="ui-team-filter" data-async-native>
+    <input type="hidden" name="theme" value="{{ $theme }}">
+    @if($team)<input type="hidden" name="team" value="{{ $team->public_id }}">@endif
+    <x-modern.forms.input name="q" label="جستجوی تیم‌های من" :value="$search" maxlength="100" />
+    <x-modern.forms.select name="sort" label="مرتب‌سازی">
+        <option value="oldest" @selected($sort==='oldest')>قدیمی‌ترین</option>
+        <option value="newest" @selected($sort==='newest')>جدیدترین</option>
+        <option value="name" @selected($sort==='name')>نام تیم</option>
+    </x-modern.forms.select>
+    <div class="ui-kit-actions"><x-modern.ui.button type="submit">جستجو</x-modern.ui.button><x-modern.ui.button variant="quiet" :href="route('dashboard.teams.index',array_filter(['theme'=>$theme,'team'=>$team?->public_id]))">پاک‌کردن</x-modern.ui.button></div>
+</form>
 <div class="ui-team-list-grid">
     @foreach ([['تیم‌های تحت مالکیت', $owned], ['عضویت در سایر تیم‌ها', $joined]] as [$heading, $items])
         <x-modern.ui.card data-glass="dense" class="ui-team-list-panel">
@@ -24,15 +45,22 @@
                 <x-modern.ui.badge>{{ $items->total() }}</x-modern.ui.badge>
             </x-modern.ui.section-heading>
             @forelse ($items as $item)
+                @php($facts = $overview['cards'][$item->id])
                 <a data-async-key="team-{{ $item->public_id }}" class="ui-choice-card ui-team-choice" @if ($team?->id === $item->id) aria-current="true" @endif
-                   href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme]) }}">
+                   href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme,'q'=>$search,'sort'=>$sort]) }}">
                     <div class="ui-team-choice-identity">
                         @if ($item->avatar_path)
                             <img class="ui-team-choice-avatar" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->avatar_path) }}" alt="" loading="lazy">
                         @else
                             <x-modern.ui.avatar :name="$item->name" />
                         @endif
-                        <div class="tw:min-w-0"><strong><bdi>{{ $item->name }}</bdi></strong><p class="ui-muted"><bdi>{{ $item->game?->faName ?: $item->game?->name }}</bdi> · {{ $item->members_count }} عضو</p></div>
+                        <div class="tw:min-w-0"><strong><bdi>{{ $item->name }}</bdi></strong><p class="ui-muted"><bdi>{{ $item->game?->faName ?: $item->game?->name }}</bdi> · {{ $item->members_count }} عضو</p>
+                        <p class="ui-muted">{{ $facts['role'] }} · {{ $facts['fee'] > 0 ? 'عضویت پولی' : 'عضویت رایگان' }} · {{ $facts['active'] }} مسابقه در حال برگزاری</p>
+                        @if ($facts['state'])
+                            <p class="ui-muted">{{ ['free'=>'بدون دوره پولی فعال','active'=>'دارای اعتبار','scheduled'=>'دوره آتی','grace'=>'مهلت تمدید','expired'=>'منقضی'][$facts['state']] }}
+                            @if($facts['ends_at'] && $facts['state'] !== 'free') · <x-modern.ui.date-time :value="$facts['ends_at']" />@endif</p>
+                        @endif
+                        <span class="ui-muted">{{ (int)$item->owner_id === (int)$user->id ? 'مدیریت تیم' : 'مشاهده تیم و عضویت' }}</span></div>
                     </div>
                     <x-modern.ui.status :value="$item->lifecycle_status" :labels="['active' => 'فعال', 'suspended' => 'معلق', 'dissolved' => 'منحل‌شده']" :tones="['active' => 'success', 'suspended' => 'warning', 'dissolved' => 'error']" />
                 </a>

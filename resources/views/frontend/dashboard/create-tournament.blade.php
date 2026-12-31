@@ -155,7 +155,7 @@
                     <label class="ct-field ct-field--287">
                         <span class="ct-field__label">بازی مورد نظر</span>
                         <span class="ct-select">
-                            <select name="game_id" id="ct-game" required>
+                            <select name="game_id" id="ct-game" @unless($isFake) aria-describedby="ct-team-availability" @endunless required>
                                 <option value="" disabled {{ old('game_id') ? '' : 'selected' }}>بازی را انتخاب کنید</option>
                                 @foreach($games as $game)
                                     <option value="{{ $game->id }}" data-teams-enabled="{{ (int) $game->teams_enabled }}" {{ old('game_id') == $game->id ? 'selected' : '' }}>{{ $game->name('en') }}</option>
@@ -163,6 +163,9 @@
                             </select>
                             <span class="dl-ico" style="--s:24px;--ico:url('{{ $ico('dl-arrow-down.svg') }}')"></span>
                         </span>
+                        @unless($isFake)
+                            <span class="ct-team-game-note" id="ct-team-availability" data-ct-team-availability role="status"></span>
+                        @endunless
                     </label>
                     @unless($isFake)
                         <div class="ct-field ct-field--note">
@@ -199,8 +202,9 @@
             </div>
 
             @unless($isFake)
-                <fieldset class="ct-row" data-ct-team-settings>
-                    <legend>نوع شرکت‌کننده</legend>
+                <fieldset class="ct-team-settings" data-ct-team-settings>
+                    <legend>شیوه شرکت در مسابقه</legend>
+                    <div class="ct-row ct-team-roster-row">
                     <label class="ct-field">
                         <span class="ct-field__label">نوع مسابقه</span>
                         <select class="ct-input" name="is_team">
@@ -208,20 +212,25 @@
                             <option value="1" @selected(old('is_team'))>تیمی</option>
                         </select>
                     </label>
-                    <p class="ct-field__note" data-ct-team-availability role="status"></p>
                     <label class="ct-field" data-ct-team-field @if(!$teamSelected) hidden @endif>
                         <span class="ct-field__label">تعداد بازیکنان اصلی تیم</span>
                         <input class="ct-input" type="number" name="team_starter_count" min="1" max="65535" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_starter_count') }}">
                     </label>
                     <label class="ct-field" data-ct-team-field @if(!$teamSelected) hidden @endif>
-                        <span class="ct-field__label">حداکثر تعداد بازیکنان ذخیره تیم</span>
+                        <span class="ct-field__label">تعداد بازیکنان ذخیره تیم</span>
                         <input class="ct-input" type="number" name="team_reserve_count" min="0" max="65535" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_reserve_count', 0) }}">
                     </label>
-                    <label class="ct-field" data-ct-team-field @if(!$teamSelected) hidden @endif>
-                        <span class="ct-field__label">درصد بازپرداخت انصراف تیم</span>
-                        <input class="ct-input" type="number" name="team_refund_percentage" min="0" max="100" step="1" @if($teamSelected) required @else disabled @endif value="{{ old('team_refund_percentage', 100) }}">
-                    </label>
-                    <p class="ct-field__note" data-ct-team-field @if(!$teamSelected) hidden @endif>تیم باید حداقل به تعداد بازیکنان اصلی، عضو واجد شرایط داشته باشد و دقیقاً همین تعداد را در ترکیب اصلی ثبت کند. ظرفیت مسابقه بر حسب تعداد تیم است. انتشار فعلاً فقط برای مسابقات تیمی رایگان، عمومی، بدون جایزه نقدی، تلاش مجدد، پیامک یا محدودیت انفرادی فعال است. کارمزد ایجاد طبق تنظیمات سایت محاسبه می‌شود.</p>
+                    </div>
+                    @php
+                        $refundPolicy = \App\Services\Competition\TeamCompetitionSettings::refundPercentage();
+                    @endphp
+                    <div class="ct-field ct-field--287" data-ct-team-field @if(!$teamSelected) hidden @endif>
+                        <span class="ct-field__label">درصد بازپرداخت انصراف تیم (سیاست مدیریت)</span>
+                        <output class="ct-input" data-ct-refund-policy>{{ $refundPolicy }}٪</output>
+                        <p class="ct-team-settings-note">این نرخ توسط مدیریت تعیین و هنگام انتشار ثبت می‌شود.</p>
+                        <input type="hidden" name="team_refund_policy_quote" min="0" max="100" value="{{ $refundPolicy }}" @disabled(!$teamSelected)>
+                    </div>
+                    <p class="ct-team-settings-note" data-ct-team-field @if(!$teamSelected) hidden @endif>تیم باید حداقل به تعداد بازیکنان اصلی، عضو واجد شرایط داشته باشد و دقیقاً همین تعداد را در ترکیب اصلی ثبت کند. تعداد ذخیره، سقف مجاز بازیکنان ذخیره است. ظرفیت مسابقه بر حسب تعداد تیم است. انتشار برای مسابقات تیمی عمومی رایگان یا پولی، بدون تلاش مجدد، پیامک یا محدودیت انفرادی فعال است. جایزه نقدی از کیف پول برگزارکننده تأمین می‌شود. کارمزد ایجاد طبق تنظیمات سایت محاسبه می‌شود.</p>
                 </fieldset>
             @endunless
 

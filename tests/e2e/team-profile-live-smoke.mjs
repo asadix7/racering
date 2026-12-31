@@ -33,15 +33,19 @@ export async function runTeamProfileLiveChecks() {
     const client = fakeClient();
     const calls = [];
     let busy = false;
+    const states = [];
     const live = mountProfileLive({
         client, teamId, userId: '42', delay: 1,
         refresh: async scope => { calls.push(scope); },
         busy: () => busy,
-        status: () => {},
+        status: (_message, state) => states.push(state),
     });
     const pub = client.channels.get('teams.public.' + teamId);
     const priv = client.channels.get('private-App.Models.User.42');
     assert.ok(pub && priv);
+    assert.equal(states.at(-1), 'connecting');
+    priv.emit('pusher:subscription_error');
+    assert.equal(states.at(-1), 'error');
     pub.emit('teams.public.updated', { refresh: false });
     await wait(10);
     assert.deepEqual(calls, []);
@@ -58,8 +62,17 @@ export async function runTeamProfileLiveChecks() {
     await wait(20);
     assert.deepEqual(calls, ['header', 'snapshot']);
     pub.emit('pusher:subscription_succeeded');
+    assert.equal(states.at(-1), 'error');
     await wait(10);
     assert.deepEqual(calls, ['header', 'snapshot', 'snapshot']);
+    priv.emit('pusher:subscription_succeeded');
+    assert.equal(states.at(-1), 'connected');
+    client.connection.emit('state_change', { current: 'unavailable' });
+    assert.equal(states.at(-1), 'error');
+    client.connection.emit('state_change', { current: 'connecting' });
+    assert.equal(states.at(-1), 'connecting');
+    client.connection.emit('state_change', { current: 'disconnected' });
+    assert.equal(states.at(-1), 'disconnected');
     live.schedule();
     live.destroy();
     pub.emit('teams.public.updated', { refresh: true });

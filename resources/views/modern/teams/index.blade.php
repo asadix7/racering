@@ -1,6 +1,6 @@
-<x-modern.team-panel.layout title="تیم‌های من" :realtime="true">
+<x-modern.team-panel.layout title="داشبورد تیم‌های من" :realtime="true">
     <x-modern.layouts.page size="wide" class="ui-team-polish-page">
-        <x-modern.layouts.page-header title="تیم‌های من" description="تیم‌های خود را مدیریت کنید و به امکانات آن‌ها دسترسی داشته باشید.">
+        <x-modern.layouts.page-header title="داشبورد تیم‌های من" description="تیم‌های خود را مدیریت کنید و به امکانات آن‌ها دسترسی داشته باشید.">
             <x-modern.ui.button variant="ghost" data-ui-kit-open="team-panel-guide" aria-haspopup="dialog" aria-controls="team-panel-guide"><x-modern.ui.icon name="circle-alert" />راهنما</x-modern.ui.button>
             <x-modern.ui.button variant="secondary" :href="route('dashboard')">بازگشت به داشبورد</x-modern.ui.button>
         </x-modern.layouts.page-header>
