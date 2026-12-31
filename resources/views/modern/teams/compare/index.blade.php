@@ -2,6 +2,7 @@
     <section class="ui-page ui-public-sporting" data-size="wide" x-data="teamComparison" data-comparison-url="{{ route('teams.public.compare') }}">
         <x-modern.layouts.page-header title="مقایسه رودررو" description="مقایسه آمار عمومی و نتایج مستقیم دو تیم از یک بازی">
             <x-modern.ui.button variant="secondary" size="sm" :href="route('teams.public.index')">همه تیم‌ها</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" size="sm" :href="route('teams.public.rankings')">رتبه‌بندی</x-modern.ui.button>
         </x-modern.layouts.page-header>
         <x-modern.public.card>
             <form method="get" action="{{ route('teams.public.compare') }}" x-ref="form" x-on:submit.prevent="compare()" class="ui-compare-controls" x-on:atorit:team-selected="selectionChanged($event)">
