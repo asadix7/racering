@@ -13,7 +13,7 @@
                 <x-modern.ui.section-heading :title="$competition->title">
                     <x-modern.ui.badge>{{ $competition->status()['name'] ?? 'نامشخص' }}</x-modern.ui.badge>
                 </x-modern.ui.section-heading>
-                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.operations',['competitionId'=>$competition->id,'theme'=>request()->query('theme')])">مشاهده بازی‌ها و وضعیت</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.operations',array_filter(['competitionId'=>$competition->id,'team'=>$selectedTeam?->public_id,'theme'=>request()->query('theme')]))">مشاهده بازی‌ها و وضعیت</x-modern.ui.button>
             </x-modern.ui.card>
         @empty
             <x-modern.feedback.empty-state title="هنوز مسابقه‌ای برای نمایش وجود ندارد." />
