@@ -45,10 +45,16 @@
             <x-modern.navigation.tabs :items="$items" :async="true" data-async-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
         </div>
         <aside class="ui-team-global-sidebar">
-            <details class="ui-team-global-menu" open>
-                <summary>منوی پیشخوان</summary>
+            <div class="ui-team-global-menu">
                 <x-modern.navigation.grouped-sidebar :groups="$dashboardGroups" data-async-dashboard-nav class="ui-sidebar-nav" />
-            </details>
+            </div>
+            <div class="ui-team-global-mobile">
+                <x-modern.ui.button variant="secondary" size="sm" data-ui-kit-open="team-account-drawer" aria-controls="team-account-drawer" aria-haspopup="dialog"><x-modern.ui.icon name="menu" /> پنل کاربری</x-modern.ui.button>
+                <noscript><a href="{{ route('dashboard') }}">پیشخوان</a></noscript>
+                <x-modern.feedback.dialog id="team-account-drawer" title="پنل کاربری" presentation="drawer">
+                    <x-modern.navigation.grouped-sidebar :groups="$dashboardGroups" data-async-dashboard-nav class="ui-sidebar-nav" />
+                </x-modern.feedback.dialog>
+            </div>
         </aside>
         </x-slot:header>
         <div id="team-panel-content" tabindex="-1">{{ $slot }}</div>
