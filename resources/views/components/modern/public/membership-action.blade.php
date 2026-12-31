@@ -10,7 +10,7 @@
     @elseif ($state === 'eligible' && in_array($team->membership_mode, ['open','approval'], true))
         @if ($amount > 0 && $team->membership_mode === 'open')
             @if ($paymentQuote !== null)
-                <x-modern.public.payment-confirmation :id="'paid-join-'.$team->public_id" :team-public-id="$team->public_id" :team-name="$team->name" :quote="$paymentQuote" :balance="$walletBalance" operation="join" />
+                <x-modern.public.payment-confirmation :id="'paid-join-'.$team->public_id" :team-public-id="$team->public_id" :team-name="$team->name" :quote="$paymentQuote" :balance="$walletBalance" operation="join" presentation="responsive" />
             @else
                 <x-modern.feedback.alert tone="info">برای عضویت پولی در این تیم ابتدا باید وضعیت عضویت فعلی در همین بازی تعیین تکلیف شود. هیچ وجهی برداشت نشده است.</x-modern.feedback.alert>
                 <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.transfer.index',['target'=>$team->public_id])">بررسی انتقال پولی</x-modern.ui.button>
