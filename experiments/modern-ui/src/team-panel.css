@@ -79,3 +79,14 @@
     .modern-shell.modern-public .ui-team-global-sidebar { padding:.5rem 1rem; }
     .modern-shell.modern-public .ui-team-global-menu[open] .ui-grouped-sidebar { max-height:50vh; overflow:auto; }
 }
+
+/* Native drawer uses the same grouped navigation data, never a second router. */
+.modern-shell .ui-team-global-mobile { display:none; }
+.modern-shell.modern-public .ui-team-global-sidebar :is(.ui-sidebar-group ul) { list-style:none; margin:0; padding:0; }
+.modern-shell.modern-public .ui-team-global-sidebar .ui-sidebar-group a[aria-current="page"] { color:var(--ui-primary); background:var(--ui-accent-soft); font-weight:700; }
+.modern-shell.modern-public .ui-team-global-sidebar .ui-sidebar-group a .ui-badge { margin-inline-start:auto; }
+.modern-shell.modern-public #team-account-drawer .ui-sidebar-nav { margin-block:1rem; }
+@media (max-width:1199px) {
+    .modern-shell .ui-team-global-menu { display:none; }
+    .modern-shell .ui-team-global-mobile { display:block; }
+}
