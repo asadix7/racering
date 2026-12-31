@@ -29,6 +29,7 @@ class TeamWalletTransactionsTest extends TestCase
 
         $this->actingAs($owner)->get($url.'?kind=reserve&theme=dark')->assertOk()
             ->assertSee('123,456')->assertSee('wallet-entry-'.$reserve->id)
+            ->assertSee('ui-team-wallet-filter-tabs', false)->assertSee('برداشت و تسویه')
             ->assertDontSee('wallet-entry-'.$credit->id)->assertDontSee('987,654')
             ->assertDontSee('private-reserve')->assertSee('data-theme="dark"', false);
         $this->get($url.'?q='.$credit->id)->assertOk()->assertSee('wallet-entry-'.$credit->id)->assertDontSee('wallet-entry-'.$reserve->id);
