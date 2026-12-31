@@ -30,11 +30,11 @@
                     'sort' => ['مرتب‌سازی', ['name'=>'نام تیم','popularity'=>'محبوبیت','members'=>'تعداد اعضا','honors'=>'افتخارات']],
                 ];
             @endphp
-            <form method="GET" action="{{ route('teams.public.index') }}" class="ui-directory-glass-form" role="search" aria-label="جستجوی تیم‌ها">
+            <form method="GET" action="{{ route('teams.public.index') }}" class="ui-directory-glass-form" x-ref="filters" x-on:submit.prevent="applyFilters()" x-on:change="if ($event.target.matches('select')) applyFilters()" role="search" aria-label="جستجوی تیم‌ها">
                 <input type="hidden" name="game" value="" disabled>
                 <x-modern.ui.glass-filter-bar>
                     <x-slot:search>
-                        <x-modern.ui.glass-filter-search name="q" :value="$search" label="نام، نام کاربری یا شناسه عمومی تیم" placeholder="جستجوی تیم..." maxlength="100" />
+                        <x-modern.ui.glass-filter-search name="q" :value="$search" label="نام، نام کاربری یا شناسه عمومی تیم" placeholder="جستجوی تیم..." maxlength="100" x-on:input="readFilters(); scheduleSearch($event.target.value, { push: true })" />
                     </x-slot:search>
                     <x-modern.ui.glass-filter-select name="games[]" label="بازی‌ها" :enhanced="true" multiple placeholder="همه بازی‌ها">
                         @foreach ($games as $item)
@@ -51,8 +51,8 @@
                     @endforeach
                 </x-modern.ui.glass-filter-bar>
                 <div class="ui-directory-glass-actions">
-                    <x-modern.ui.button variant="secondary" size="sm" type="submit">اعمال فیلترها</x-modern.ui.button>
-                    <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')">پاک کردن فیلترها</x-modern.ui.button>
+                    <x-modern.ui.button variant="secondary" size="sm" type="submit" x-show="false">اعمال فیلترها</x-modern.ui.button>
+                    <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')" x-on:click.prevent="clearFilters()">پاک کردن فیلترها</x-modern.ui.button>
                 </div>
             </form>
         </x-modern.public.discovery-header>
@@ -66,7 +66,7 @@
                 </div>
             </x-modern.feedback.alert>
         </div>
-        <div data-public-async-region data-directory-results class="ui-public-directory-results" x-ref="results" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+        <div data-public-async-region data-directory-results class="ui-public-directory-results" x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
             @include('modern.teams.public.partials.results')
         </div>
     </div>
