@@ -26,7 +26,7 @@ export function registerAsyncNavigation(Alpine) {
         function syncTheme() {
             if (!persistTheme) return;
             document.body.dataset.theme = theme;
-            try { localStorage.setItem(THEME_KEY, theme); } catch {}
+            try { localStorage.setItem(THEME_KEY, theme); if (root.classList.contains('ui-team-panel')) localStorage.setItem('site_theme', theme); } catch {}
             const toggle = root.querySelector('[data-async-theme-toggle]');
             if (toggle) {
                 const alternate = theme === 'dark' ? 'light' : 'dark';
@@ -153,7 +153,7 @@ export function registerAsyncNavigation(Alpine) {
                 if (persistTheme) {
                     const explicit = new URL(location.href).searchParams.get('theme');
                     let saved;
-                    try { saved = localStorage.getItem(THEME_KEY); } catch {}
+                    try { saved = (root.classList.contains('ui-team-panel') ? localStorage.getItem('site_theme') : null) || localStorage.getItem(THEME_KEY); } catch {}
                     theme = validTheme(explicit) ? explicit : validTheme(saved) ? saved : document.body.dataset.theme === 'dark' ? 'dark' : 'light';
                     const url = withTheme(new URL(location.href));
                     if (url.href !== location.href) history.replaceState(history.state,'',url.href);
