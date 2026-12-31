@@ -56,7 +56,7 @@ class TeamCaptainService
                 if (!$byUser->has($userId) || $userId === (int) $team->owner_id
                     || !$candidate || $candidate->inactive || $candidate->isFullyBlocked()
                     || !app(\App\Services\Team\Finance\TeamMembershipValidity::class)->permits($team, $userId)) {
-                    throw ValidationException::withMessages(['captains' => 'Only eligible current non-owner members may be captains.']);
+                    throw ValidationException::withMessages(['captains' => 'فقط اعضای فعلی واجد شرایط که مالک نیستند می‌توانند کاپیتان شوند.']);
                 }
             }
 

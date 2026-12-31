@@ -328,12 +328,13 @@ try {
                     let rejectRequest;
                     const mounted=mountAsyncForms(root,{client:{post:()=>new Promise((resolve,reject)=>{rejectRequest=reject;})},busy:()=>false,eligible:()=>true,refresh:async()=>true,clearPrivate:()=>{}});
                     const form=root.querySelector('form'), username=form.elements.namedItem('username'), name=form.elements.namedItem('name');
-                    const invalid=()=>new HttpError('invalid',{status:422,errors:{username:['old recipient error'],name:['other error']}});
+                    const invalid=()=>new HttpError('old recipient error',{status:422,errors:{username:['old recipient error'],name:['other error']}});
                     const response=()=>new Promise(resolve=>form.addEventListener('atorit:form-errors',resolve,{once:true}));
                     const edit=()=>{username.value='new';username.dispatchEvent(new Event('input',{bubbles:true}));};
                     try {
                         let done=response();form.requestSubmit();rejectRequest(invalid());await done;await Promise.resolve();
-                        const before=Boolean(username.dataset.asyncErrorId && name.dataset.asyncErrorId);
+                        const before=Boolean(username.dataset.asyncErrorId && name.dataset.asyncErrorId)
+                            && root.querySelector('[data-field-summary]').firstChild.textContent==='لطفاً موارد زیر را اصلاح کنید.';
                         edit();
                         const isolated=!username.dataset.asyncErrorId && Boolean(name.dataset.asyncErrorId) && !root.textContent.includes('old recipient error') && root.textContent.includes('other error');
                         done=response();form.requestSubmit();edit();rejectRequest(invalid());await done;await Promise.resolve();

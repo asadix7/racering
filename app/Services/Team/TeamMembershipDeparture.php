@@ -12,6 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 class TeamMembershipDeparture
 {
+    public const LAST_MEMBER_MESSAGE = 'آخرین عضو تیم نمی‌تواند خارج یا حذف شود. ابتدا باید وضعیت تیم تعیین تکلیف شود.';
+
     public function __construct(private TeamSettings $settings)
     {
     }
@@ -61,12 +63,11 @@ class TeamMembershipDeparture
             ->orderBy('id')->lockForUpdate()->get();
         $membership = $members->firstWhere('user_id', $member->id);
         if (!$membership) {
-            throw ValidationException::withMessages(['membership' => 'Current membership not found.']);
+            throw ValidationException::withMessages(['membership' => 'عضویت فعلی یافت نشد. صفحه را دوباره باز کنید.']);
         }
-        // Do not silently dissolve the team. An explicit lifecycle policy will
-        // handle the last member in 03.3.
+        // An explicit, authorized dissolution is required; leaving never dissolves a team.
         if ($members->count() <= 1) {
-            throw ValidationException::withMessages(['membership' => 'The last member requires team lifecycle resolution.']);
+            throw ValidationException::withMessages(['membership' => self::LAST_MEMBER_MESSAGE]);
         }
         if ($membership->captain_priority !== null) {
             $before = $members->filter(fn ($row) => $row->captain_priority !== null)

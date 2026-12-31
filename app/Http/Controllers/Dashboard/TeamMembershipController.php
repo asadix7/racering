@@ -48,6 +48,8 @@ class TeamMembershipController extends Controller
         $team = null;
         $canManage = false;
         $isMember = false;
+        $lastMember = false;
+        $hasOtherMembers = false;
         $members = collect();
         $selected = $request->query('team');
         if ($selected !== null && $selected !== '') {
@@ -56,6 +58,10 @@ class TeamMembershipController extends Controller
             Gate::authorize('viewDashboard', $team);
             $canManage = Gate::allows('hasCaptainCapability', [$team, TeamCaptainPermission::ManageMembership]);
             $isMember = $team->members()->where('users.id', $actor->id)->exists();
+            // Use the same raw membership rows as the locked departure guard, not a paginated roster.
+            $hasOtherMembers = DB::table('team_memberships')->where('team_id', $team->id)
+                ->where('user_id', '!=', $actor->id)->exists();
+            $lastMember = $isMember && !$hasOtherMembers;
             if ($canManage) {
                 $members = $team->members()->orderBy('users.id')->paginate(30, ['users.id', 'users.username'], 'members_page')->withQueryString();
             }
@@ -161,7 +167,7 @@ class TeamMembershipController extends Controller
 
         $history = !$team && $membershipSection === 'personal' ? app(\App\Services\Team\Finance\MembershipHistoryView::class)->personal($actor) : null;
 
-        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods', 'history'))
+        return response()->view('modern.teams.membership', compact('actor', 'membershipSection', 'team', 'canManage', 'isMember', 'lastMember', 'hasOtherMembers', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods', 'history'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');

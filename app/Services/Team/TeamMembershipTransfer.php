@@ -48,7 +48,7 @@ class TeamMembershipTransfer
                 ->where('created_at', '>=', now()->subMinute())->lockForUpdate()->first(['id'])
                 || DB::table('team_membership_transfers')->where('user_id', $member->id)
                     ->where('created_at', '>=', now()->subMinutes(15))->orderBy('id')->offset(2)->lockForUpdate()->first(['id'])) {
-                $this->fail('Too many transfer code requests.');
+                $this->fail('تعداد درخواست‌های کد انتقال بیش از حد مجاز است.');
             }
             DB::table('team_membership_transfers')->where('user_id', $member->id)
                 ->whereIn('status', ['sending', 'pending'])->update(['status' => 'superseded', 'code_digest' => null, 'updated_at' => now()]);
@@ -69,11 +69,11 @@ class TeamMembershipTransfer
                 ->update(['status' => 'send_failed', 'code_digest' => null, 'updated_at' => now()]);
             app(TeamRealtime::class)->usersChanged([(int) $member->id]);
             // Do not expose provider errors containing phone numbers or codes.
-            $this->fail('Transfer code could not be sent.');
+            $this->fail('ارسال کد انتقال انجام نشد.');
         }
         if (DB::table('team_membership_transfers')->where('id', $id)->where('status', 'sending')
             ->where('expires_at', '>', now())->update(['status' => 'pending', 'updated_at' => now()]) !== 1) {
-            $this->fail('Transfer challenge is no longer available.');
+            $this->fail('درخواست تأیید انتقال دیگر در دسترس نیست.');
         }
 
         app(TeamRealtime::class)->usersChanged([(int) $member->id]);
@@ -105,19 +105,19 @@ class TeamMembershipTransfer
             $row = DB::table('team_membership_transfers')->where('id', $transferId)->lockForUpdate()->first();
             if (!$row || (int) $row->user_id !== (int) $member->id || (int) $row->source_team_id !== (int) $source->id
                 || (int) $row->target_team_id !== (int) $target->id || $row->status !== 'pending') {
-                return 'Transfer challenge is no longer available.';
+                return 'درخواست تأیید انتقال دیگر در دسترس نیست.';
             }
             // Only the participant sees private challenge updates; a rollback drops the hint.
             app(TeamRealtime::class)->usersChanged([(int) $member->id]);
             if (CarbonImmutable::parse($row->expires_at)->lte(now())) {
                 $this->finish($transferId, 'expired');
 
-                return 'Transfer challenge expired.';
+                return 'مهلت تأیید انتقال پایان یافته است.';
             }
             if (!$member->hasVerifiedPhone() || !hash_equals($row->phone_digest, $this->digest((string) $member->phone))) {
                 $this->finish($transferId, 'superseded');
 
-                return 'Verified phone has changed.';
+                return 'شماره تلفن تأییدشده تغییر کرده است.';
             }
             if (!preg_match('/^\d{6}$/D', $code) || !$row->code_digest || !hash_equals($row->code_digest, $this->challengeDigest($transferId, $code, $quote))) {
                 $attempts = (int) $row->attempts + 1;
@@ -126,11 +126,11 @@ class TeamMembershipTransfer
                     $this->finish($transferId, 'locked');
                 }
 
-                return 'Invalid transfer code.';
+                return 'کد انتقال معتبر نیست.';
             }
             $membership = $this->validateDestination($member, $source, $target, $capacity, $row->request_id === null ? null : (int) $row->request_id, $quote);
             if ((int) $membership->id !== (int) $row->source_membership_id) {
-                $this->fail('Original membership has changed.');
+                $this->fail('عضویت مبدأ تغییر کرده است.');
             }
             $this->departure->detachLocked($member, $member, $source, 'transferred_out');
             $target->members()->attach($member->id, ['game_id' => $target->game_id]);
@@ -168,7 +168,7 @@ class TeamMembershipTransfer
     {
         if (!$member->exists || !$source->exists || !$target->exists || (int) $source->id === (int) $target->id
             || (int) $source->game_id !== (int) $target->game_id) {
-            $this->fail('Transfer requires distinct teams in the same game.');
+            $this->fail('انتقال فقط بین دو تیم متفاوت در یک بازی امکان‌پذیر است.');
         }
 
         return DB::transaction(function () use ($member, $source, $target, $operation) {
@@ -183,7 +183,7 @@ class TeamMembershipTransfer
             $target = $teams->get($target->id);
             if (!$source || !$target || (int) $source->game_id !== (int) $game->id || (int) $target->game_id !== (int) $game->id
                 || !$source->isActive() || !$target->isActive() || !$game->teams_enabled || !$game->publish) {
-                $this->fail('Team transfer is unavailable.');
+                $this->fail('انتقال عضویت در حال حاضر امکان‌پذیر نیست.');
             }
 
             return $operation($member, $source, $target, $context['settings']['max_members']);
@@ -194,10 +194,10 @@ class TeamMembershipTransfer
     {
         $current = app(TeamMembershipTariff::class)->lockedQuote($target);
         if ($quote === null ? $current['amount'] > 0 : $current !== $quote) {
-            $this->fail('Paid destination membership requires confirmation of the current tariff.');
+            $this->fail('عضویت پولی در مقصد نیازمند تأیید تعرفه فعلی است.');
         }
         if (!$member->hasVerifiedPhone()) {
-            $this->fail('A verified phone is required.');
+            $this->fail('شماره تلفن تأییدشده لازم است.');
         }
         if ($requestId !== null) {
             $request = DB::table('team_membership_requests')->where('id', $requestId)->lockForUpdate()->first();
@@ -205,20 +205,20 @@ class TeamMembershipTransfer
                 || $request->status !== 'transfer_ready' || CarbonImmutable::parse($request->expires_at)->lte(now())
                 || !in_array($request->kind, ['invite', 'request'], true)
                 || ($target->membership_mode === 'invite' && $request->kind !== 'invite')) {
-                $this->fail('Valid destination consent is required.');
+                $this->fail('موافقت معتبر تیم مقصد لازم است.');
             }
         } elseif ($target->membership_mode !== 'open') {
-            $this->fail('Valid destination consent is required.');
+            $this->fail('موافقت معتبر تیم مقصد لازم است.');
         }
         $membership = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $source->game_id)->lockForUpdate()->first();
         if (!$membership || (int) $membership->team_id !== (int) $source->id) {
-            $this->fail('Original membership not found.');
+            $this->fail('عضویت مبدأ یافت نشد.');
         }
         if (!DB::table('team_memberships')->where('team_id', $source->id)->orderBy('id')->offset(1)->lockForUpdate()->first(['id'])) {
             $this->fail(self::LAST_MEMBER_MESSAGE);
         }
         if (DB::table('team_memberships')->where('team_id', $target->id)->orderBy('id')->offset($capacity - 1)->lockForUpdate()->first(['id'])) {
-            $this->fail('Team capacity reached.');
+            $this->fail('ظرفیت اعضای تیم تکمیل شده است.');
         }
         $this->rosterLocks->assertMayJoin($member, $target);
         $this->conditions->assertEligible($member, $target->game()->lockForUpdate()->firstOrFail(), $target);
@@ -230,7 +230,7 @@ class TeamMembershipTransfer
     private function paidQuote(mixed $revision, mixed $amount): array
     {
         if (!is_int($revision) || $revision < 1 || !is_int($amount) || $amount < 1 || $amount > 9_999_999_999_999) {
-            $this->fail('Invalid paid transfer quote.');
+            $this->fail('مبلغ یا نسخه تعرفه انتقال معتبر نیست.');
         }
 
         return ['revision_id' => $revision, 'amount' => $amount];
