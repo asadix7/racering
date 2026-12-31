@@ -30,7 +30,7 @@
     @endif
     </nav>
 </x-modern.ui.card>
-<form method="GET" action="{{ route('dashboard.teams.index') }}" data-dashboard-filter class="tw:my-3">
+<form method="GET" action="{{ route('dashboard.teams.index') }}" data-dashboard-filter class="ui-team-overview-filter">
     <input type="hidden" name="theme" value="{{ $theme }}">
     <x-modern.ui.glass-filter-bar>
         <x-slot:search><x-modern.ui.glass-filter-search name="q" label="جستجوی تیم‌های من" placeholder="جستجوی تیم..." :value="$search" maxlength="100" /></x-slot:search>
@@ -90,7 +90,7 @@
 </div>
 <x-modern.ui.team-recommendations :items="$recommendations" :theme="$theme" />
 @else
-    <div data-selected-team="{{ $team->public_id }}" class="tw:grid tw:gap-3">
+    <div data-selected-team="{{ $team->public_id }}" class="ui-team-selected-workspace">
     <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>$team->name]]" />
     <x-modern.ui.card data-glass="dense">
         <form method="GET" action="{{ route('dashboard.teams.index') }}" data-async-native class="ui-team-filter">

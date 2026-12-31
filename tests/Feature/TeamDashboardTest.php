@@ -647,7 +647,8 @@ class TeamDashboardTest extends TestCase
         $url = route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>'dark']);
         foreach ([[],['X-Team-Fragment'=>'1'],['X-Async-Fragment'=>'1']] as $headers) {
             $this->actingAs($owner)->get($url,$headers)->assertOk()
-                ->assertSee('data-team-management-actions',false)->assertDontSee('id="team-roster"',false);
+                ->assertSee('data-team-management-actions',false)->assertSee('ui-team-selected-workspace',false)
+                ->assertSee('data-ui-action-menu',false)->assertDontSee('id="team-roster"',false);
             $this->get($url.'&section=members',$headers)->assertOk()->assertSee('id="team-roster"',false)
                 ->assertSee($member->username)->assertDontSee('data-team-management-actions',false);
             $this->get($url.'&section=performance',$headers)->assertOk()->assertSee('آمار رسمی تیم');
@@ -762,7 +763,10 @@ class TeamDashboardTest extends TestCase
             ->assertSee('data-atorit-icon="cloud-off"', false)
             ->assertSee('data-atorit-icon="refresh-cw"', false)
             ->assertSee('data-team-status role="status" class="ui-sr-only"', false)
-            ->assertSee('data-team-refresh', false);
+            ->assertSee('data-team-refresh', false)
+            ->assertSee('aria-label="به‌روزرسانی"', false)
+            ->assertSee('data-button-size="icon"', false)
+            ->assertDontSee('>به‌روزرسانی</a>', false);
     }
 
     public function test_realtime_settings_do_not_expose_server_secret(): void
