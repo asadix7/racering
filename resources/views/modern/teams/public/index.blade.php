@@ -51,7 +51,7 @@
                 </x-modern.ui.glass-filter-bar>
                 <div class="ui-directory-glass-actions">
                     <x-modern.ui.button variant="secondary" size="sm" type="submit" x-show="false">اعمال فیلترها</x-modern.ui.button>
-                    <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')" x-on:click.prevent="clearFilters()">پاک کردن فیلترها</x-modern.ui.button>
+                    <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')" data-public-refresh="true">پاک کردن فیلترها</x-modern.ui.button>
                 </div>
             </form>
         </x-modern.public.discovery-header>
