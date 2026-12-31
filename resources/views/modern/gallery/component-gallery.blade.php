@@ -55,6 +55,16 @@
                     </div>
                     @include('modern.gallery.usage', ['groupId'=>'foundation'])
                 </section>
+        <x-modern.ui.card id="glass-filters" class="tw:mb-4">
+            <x-modern.ui.section-heading title="فیلتر شیشه‌ای — نمونه مسابقات" />
+            <x-modern.ui.glass-filter-bar data-gallery-glass-filters>
+                <x-slot:search><x-modern.ui.glass-filter-search placeholder="جستجوی تیم..." /></x-slot:search>
+                <x-modern.ui.glass-filter-select name="game" label="بازی"><option value="">همه بازی‌ها</option><option>Warzone</option><option>Fortnite</option></x-modern.ui.glass-filter-select>
+                <x-modern.ui.glass-filter-select name="membership" label="حق عضویت"><option value="">حق عضویت</option><option>رایگان</option><option>پولی</option></x-modern.ui.glass-filter-select>
+                <x-modern.ui.glass-filter-select name="capacity" label="ظرفیت"><option value="">ظرفیت</option><option>دارای ظرفیت</option></x-modern.ui.glass-filter-select>
+            </x-modern.ui.glass-filter-bar>
+            <p class="ui-muted">نمونه بصری؛ بدون درخواست شبکه.</p>
+        </x-modern.ui.card>
         <x-modern.ui.card id="buttons" class="tw:mb-4">
             <x-modern.ui.section-heading title="عملیات و وضعیت‌ها" />
             <div class="tw:flex tw:flex-wrap tw:gap-2">
