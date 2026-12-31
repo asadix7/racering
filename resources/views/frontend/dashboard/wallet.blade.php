@@ -134,15 +134,7 @@
             </div>
 
             <div class="wlt-side">
-                <div class="wlt-card">
-                    <span class="wlt-card__rings" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-                    <span class="wlt-card__texture" aria-hidden="true"></span>
-                    <span class="wlt-card__brand">Atorit<small>Credit Card</small></span>
-                    <span class="wlt-card__logo" aria-hidden="true"></span>
-                    <span class="wlt-card__name">{{ $user->displayName() }}</span>
-                    <span class="wlt-card__id"><small>User ID</small>{{ $user->id }}</span>
-                    <span class="wlt-card__balance"><strong>{{ number_format($user->wallet) }}</strong><small>تومان</small></span>
-                </div>
+                <x-wallet.brand-card :name="$user->displayName()" :balance="number_format($user->wallet)" :identifier="$user->id" />
                 <div class="wlt-giftcard">
                     <span class="wlt-giftcard__icon" aria-hidden="true"></span>
                     <div>

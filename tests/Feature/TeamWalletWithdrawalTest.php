@@ -18,6 +18,28 @@ class TeamWalletWithdrawalTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function test_withdrawal_presets_respect_available_balance_and_owner_permissions(): void
+    {
+        config(['teams.dashboard_enabled' => true, 'teams.withdrawal_min' => 10000, 'teams.withdrawal_max' => 200000, 'teams.withdrawal_daily_limit' => 2]);
+        $this->withoutVite();
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner, 'owner')->create();
+        $team->members()->attach($member->id, ['game_id'=>$team->game_id]);
+        $owner->meta()->updateOrCreate(['key'=>'identified'], ['value'=>'1']);
+        $card = $owner->cards()->create(['name'=>'Test', 'iban'=>'IR062960000000100324200001', 'account_number'=>'100324200001', 'status'=>1]);
+        app(TeamWalletLedger::class)->credit($team, $owner, 150000, PaymentOrigin::personal((int) $owner->id), 'presets-fixture', 'presets-fixture');
+        $url = route('dashboard.teams.finance.wallet.withdrawals', $team->public_id);
+        $this->actingAs($owner)->get($url)->assertOk()
+            ->assertSee('data-team-wallet-brand', false)
+            ->assertSee('data-wallet-amount="100000"', false)
+            ->assertSee('data-wallet-amount="150000"', false)
+            ->assertDontSee('data-wallet-amount="200000"', false)
+            ->assertDontSee($card->iban);
+        $this->actingAs($member)->get($url)->assertForbidden();
+        $this->assertDatabaseHas('team_wallets', ['team_id'=>$team->id,'available'=>150000,'reserved'=>0]);
+    }
+
     public function test_request_reserves_admin_approval_and_rejection_are_repeatable(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
