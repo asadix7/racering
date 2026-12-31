@@ -75,6 +75,38 @@ class TeamDashboardTest extends TestCase
         }
     }
 
+    public function test_competition_dashboard_distinguishes_event_and_registration_without_mutation(): void
+    {
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $team = Team::factory()->for($owner,'owner')->for($game)->create();
+        $foreign = Team::factory()->for($other,'owner')->for($game)->create();
+        $competition = \App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_OPEN);
+        $competition->forceFill(['game_id'=>$game->id,'is_team'=>1,'is_fake'=>0,'publish'=>1,'approval_status'=>1,
+            'status'=>3,'start_at'=>now()->subDay(),'end_at'=>null])->saveQuietly();
+        $participant = $competition->participants()->create(['participant_type'=>$team->getMorphClass(),
+            'participant_id'=>$team->id,'status'=>3,'placement'=>2,'quota'=>1]);
+        $competition->participants()->create(['participant_type'=>$foreign->getMorphClass(),
+            'participant_id'=>$foreign->id,'status'=>1,'quota'=>1]);
+        $url = route('dashboard.teams.competitions.index',['team'=>$team->public_id,'theme'=>'dark']);
+        foreach ([[],['X-Async-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url.'&status=running',$headers)->assertOk()
+                ->assertSee('در حال برگزاری')->assertSee('پایان حضور')->assertSee('رتبه ثبت‌شده')
+                ->assertDontSee($foreign->name)
+                ->assertViewHas('counts',fn ($counts)=>$counts['running']===1 && $counts['registered']===1);
+            $this->get($url.'&status=finished',$headers)->assertOk()
+                ->assertViewHas('competitions',fn ($page)=>$page->total()===0);
+        }
+        $this->assertDatabaseHas('participants',['id'=>$participant->id,'status'=>3,'placement'=>2]);
+        $this->get($url.'&status=invalid')->assertNotFound();
+        $this->get(route('dashboard.teams.competitions.index',['team'=>$foreign->public_id]))->assertNotFound();
+        $this->get(route('dashboard.teams.competitions.operations',['competitionId'=>$competition->id,'team'=>$team->public_id,'matches'=>'results']))
+            ->assertOk()->assertSee('فیلتر برنامه و نتایج');
+        $this->get(route('dashboard.teams.competitions.operations',['competitionId'=>$competition->id,'team'=>$foreign->public_id,'matches'=>'results']))
+            ->assertNotFound();
+    }
+
     public function test_overview_competition_totals_are_unique_and_exclude_unrelated_and_withdrawn_teams(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
