@@ -16,6 +16,7 @@ export function registerAsyncNavigation(Alpine) {
     Alpine.data('atoritAsyncNavigation', () => {
         const tracker = createRequestTracker();
         let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
+        let filterTimer, filterInput, filterChange;
         let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation, followChanged, followSettled, resumeFollowRefresh, followQueue;
         const eligible = target => ['http:', 'https:'].includes(target.protocol) && !target.username && !target.password && target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
         const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
@@ -78,6 +79,7 @@ export function registerAsyncNavigation(Alpine) {
             errorBox.hidden = false;
         };
         async function navigate(target, { push = true, preserveScroll = false, background = false } = {}) {
+            clearTimeout(filterTimer);
             target = withTheme(target);
             const id = ++serial;
             errorBox.hidden = true;
@@ -239,6 +241,20 @@ export function registerAsyncNavigation(Alpine) {
                     }
                 };
                 retryClick = () => { if (failed && root.dataset.asyncMutationPending !== 'true') navigate(failed); };
+                const scheduleFilter = (event, delay) => {
+                    const field = event.target;
+                    const form = field.closest?.('form[data-dashboard-filter]');
+                    if (!form || !content.contains(form) || event.isComposing) return;
+                    clearTimeout(filterTimer);
+                    filterTimer = setTimeout(() => {
+                        if (form.isConnected && root.dataset.asyncMutationPending !== 'true') form.requestSubmit();
+                    }, delay);
+                };
+                filterInput = event => { if (event.target.matches?.('input[type="search"], input[name="q"], input[name="member_q"]')) scheduleFilter(event,500); };
+                filterChange = event => { if (event.target.matches?.('select')) scheduleFilter(event,0); };
+                root.addEventListener('input',filterInput);
+                root.addEventListener('compositionend',filterInput);
+                root.addEventListener('change',filterChange);
                 root.addEventListener('click',click);
                 root.addEventListener('submit',submit);
                 retry.addEventListener('click',retryClick);
@@ -270,6 +286,10 @@ export function registerAsyncNavigation(Alpine) {
             },
             destroy() {
                 destroyed = true;
+                clearTimeout(filterTimer);
+                root.removeEventListener('input',filterInput);
+                root.removeEventListener('compositionend',filterInput);
+                root.removeEventListener('change',filterChange);
                 tracker.abortAll();
                 forms?.destroy();
                 stopInvalidation?.();
