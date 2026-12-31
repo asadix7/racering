@@ -37,6 +37,19 @@ class TeamContentController extends Controller
     {
         $actor = $this->actor($request);
         $id = $request->query('team');
+        if ($id === null) {
+            // The standalone content route is a read-only, permission-scoped team picker.
+            $teams = Team::query()->where('lifecycle_status', 'active')
+                ->whereHas('game', fn ($q) => $q->where('teams_enabled', true)->where('publish', 1))
+                ->where(fn ($q) => $q->where('owner_id', $actor->id)
+                    ->orWhereHas('members', fn ($members) => $members->where('users.id', $actor->id)))
+                ->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
+
+            return response()->view('modern.teams.content-manage', compact('teams'))
+                ->header('Cache-Control', 'private, no-store')
+                ->header('Vary', 'X-Async-Fragment')
+                ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
+        }
         abort_unless(is_string($id), 404);
         $team = $this->team($id);
         Gate::authorize('viewDashboard', $team);
