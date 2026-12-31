@@ -38,6 +38,8 @@
 .modern-shell .ui-discovery-card-meta:empty { display:none; }
 .modern-shell .ui-discovery-card-meta > span { display:flex; align-items:center; gap:.3rem; min-width:0; }
 .modern-shell .ui-discovery-card-meta .ui-kit-icon { width:.95rem; height:.95rem; flex:none; }
+/* Team cards: group metadata at the inline start instead of spreading it across the card. */
+.modern-shell .ui-public-team-card .ui-discovery-card-meta { justify-content:flex-start; gap:.25rem .85rem; }
 .modern-shell .ui-discovery-card-tagline { color:var(--ui-muted); font-size:.75rem; line-height:1.7; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .modern-shell .ui-discovery-card--arena .ui-kit-actions { margin-block-start:auto; display:block; margin-inline:0; width:100%; max-width:none; }
 .modern-shell .ui-discovery-card-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.4rem; padding:.55rem .8rem; border-block-start:1px solid var(--arena-card-rim); background:var(--arena-card-footer); min-height:44px; }

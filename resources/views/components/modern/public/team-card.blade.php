@@ -8,6 +8,7 @@
                 @if ($followState !== null)<x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" size="sm" idle-variant="quiet" presentation="heart" />@endif
             </div>
         </x-slot:identity>
+        @if ($team->tagline)<p dir="auto" class="ui-discovery-card-tagline">{{ $team->tagline }}</p>@endif
         <div class="ui-discovery-card-meta">
             @if ($team->region)<span><x-modern.ui.icon name="map-pin" /><bdi>{{ $team->region }}</bdi></span>@endif
             @if ($memberCount !== null)<span><x-modern.ui.icon name="users" /><bdi>{{ number_format($memberCount) }}</bdi> عضو</span>@endif
@@ -25,7 +26,6 @@
                 <span>مدال عمومی: <bdi>{{ number_format($publicFacts['honors']) }}</bdi></span>
             </div>
         @endif
-        @if ($team->tagline)<p dir="auto" class="ui-discovery-card-tagline">{{ $team->tagline }}</p>@endif
         <x-slot:footer>
             @if ($annualFee !== null)<x-modern.public.membership-price :amount="$annualFee" />@endif
             <a class="ui-discovery-card-link" href="{{ route('teams.public.show',$team->username) }}" aria-label="مشاهده تیم {{ $team->name }}">مشاهده تیم <x-modern.ui.icon name="chevron-left" /></a>
