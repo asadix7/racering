@@ -345,3 +345,34 @@ for (const width of [320,768,1199,1200,1440,1550,1920]) {
         } finally {await context.close();}
     });
 }
+
+
+test('@page-contract @PUB-09 selected team workspace preserves context', async ({browser}) => {
+    const {context,page}=await as(browser,'member');
+    try {
+        await page.goto('/dashboard/teams?theme=dark');
+        const cards=page.locator('a.ui-team-choice');
+        // Seeded environments may have no team memberships; the empty overview is valid.
+        if(await cards.count()===0) {
+            await expect(page.getByText('تیمی در این بخش وجود ندارد.').first()).toBeVisible();
+            return;
+        }
+        const href=await cards.first().getAttribute('href');
+        const selected=new URL(href!,page.url()).searchParams.get('team');
+        await cards.first().click();
+        await expect(page.locator('[data-selected-team]')).toHaveAttribute('data-selected-team',selected!);
+        await expect(page.locator('.ui-team-summary-grid')).toHaveCount(0);
+        await page.locator('[data-team-management-actions]').getByRole('link',{name:'عضویت و اعضای تیم',exact:true}).click();
+        await expect(page).toHaveURL(/membership/);
+        expect(new URL(page.url()).searchParams.get('team')).toBe(selected);
+        await page.getByRole('link',{name:'بازگشت به تیم‌های من',exact:true}).click();
+        await expect(page.locator('[data-selected-team]')).toHaveAttribute('data-selected-team',selected!);
+        await page.goBack();
+        await expect(page).toHaveURL(/membership/);
+        await page.goForward();
+        await expect(page.locator('[data-selected-team]')).toHaveAttribute('data-selected-team',selected!);
+        await page.getByRole('link',{name:'همه تیم‌های من',exact:true}).click();
+        await expect(page.locator('.ui-team-summary-grid')).toBeVisible();
+        await expect(page.locator('[data-selected-team]')).toHaveCount(0);
+    } finally {await context.close();}
+});
