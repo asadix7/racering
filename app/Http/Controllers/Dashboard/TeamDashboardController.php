@@ -60,11 +60,30 @@ class TeamDashboardController extends Controller
             if ($sort === 'name') $query->orderBy('name');
             return $query->orderBy('id',$sort === 'newest' ? 'desc' : 'asc');
         };
+        $filterService = app(\App\Services\Team\DashboardTeamFilters::class);
+        $dashboardFilters = $filterService->parse($request);
         $ownedQuery = Team::query()->where('owner_id', $user->id)
             ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members');
-        $owned = $filter($ownedQuery)->paginate(15, ['*'], 'owned_page')->withQueryString();
         $joinedQuery = Team::query()->where('owner_id', '!=', $user->id)->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
             ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members');
+        $gameChoices = \App\Models\Game::query()->whereIn('id', Team::query()
+            ->where(fn ($q) => $q->where('owner_id', $user->id)->orWhereHas('members', fn ($m) => $m->where('users.id', $user->id)))
+            ->select('game_id'))->orderBy('name')->get(['id','name','faName']);
+        if ($dashboardFilters['game'] !== '') {
+            $ownedQuery->where('game_id', $dashboardFilters['game']);
+            $joinedQuery->where('game_id', $dashboardFilters['game']);
+        }
+        if ($dashboardFilters['role'] === 'owner') {
+            $joinedQuery->whereRaw('1 = 0');
+        } elseif ($dashboardFilters['role'] !== '') {
+            $ownedQuery->whereRaw('1 = 0');
+            $joinedQuery->whereExists(function ($q) use ($user, $dashboardFilters) {
+                $q->selectRaw('1')->from('team_memberships')->whereColumn('team_id', 'teams.id')->where('user_id', $user->id);
+                if ($dashboardFilters['role'] === 'captain') $q->whereBetween('captain_priority', [1,3]);
+                else $q->whereNull('captain_priority');
+            });
+        }
+        $owned = $filter($ownedQuery)->paginate(15, ['*'], 'owned_page')->withQueryString();
         $joined = $filter($joinedQuery)->paginate(15, ['*'], 'joined_page')->withQueryString();
         $overview = app(\App\Services\Team\TeamDashboardOverview::class)->read($user,$owned->getCollection()->concat($joined->getCollection()));
         $ownedTotal = Team::query()->where('owner_id',$user->id)->count();
@@ -93,9 +112,9 @@ class TeamDashboardController extends Controller
                 ->join('users', 'users.id', '=', 'team_memberships.user_id')
                 ->where('team_memberships.team_id', $team->id)
                 ->whereNull('users.deleted_at')
-                ->orderBy('team_memberships.id')
                 ->select(['users.username', 'team_memberships.user_id', 'team_memberships.captain_priority'])
-                ->paginate(30, ['*'], 'members_page')->withQueryString();
+                ;
+            $members = $filterService->roster($members, $dashboardFilters)->paginate(30, ['*'], 'members_page')->withQueryString();
         }
 
         $sporting = $team ? app(\App\Services\Competition\TeamSportingRead::class)->team($user,$team) : null;
@@ -108,7 +127,7 @@ class TeamDashboardController extends Controller
             ? app(\App\Services\Team\TeamDissolutionGuard::class)->preview($team) : null;
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('selectedRole','teamChoices','overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
+        return response()->view($view, compact('dashboardFilters','gameChoices','selectedRole','teamChoices','overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')
