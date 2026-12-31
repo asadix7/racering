@@ -75,6 +75,28 @@ class TeamDashboardTest extends TestCase
         }
     }
 
+    public function test_overview_competition_totals_are_unique_and_exclude_unrelated_and_withdrawn_teams(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $first = Team::factory()->for($owner,'owner')->for($game)->create();
+        $second = Team::factory()->for($owner,'owner')->for($game)->create();
+        $foreign = Team::factory()->for($other,'owner')->for($game)->create();
+        foreach ([Seeded::COMPETITION_OPEN=>3,Seeded::COMPETITION_PRIVATE=>1,Seeded::COMPETITION_DRAFT=>3] as $id=>$status) {
+            $competition = \App\Models\Competition\Competition::findOrFail($id);
+            $competition->forceFill(['game_id'=>$game->id,'is_team'=>1,'is_fake'=>0,'publish'=>1,'approval_status'=>1,
+                'status'=>$status,'start_at'=>now()->addDay()])->saveQuietly();
+            foreach (($id===Seeded::COMPETITION_DRAFT ? [$foreign,$first] : [$first,$second]) as $team) {
+                $competition->participants()->create(['participant_type'=>$team->getMorphClass(),'participant_id'=>$team->id,
+                    'status'=>$id===Seeded::COMPETITION_DRAFT && $team->id===$first->id ? 4 : 1,'quota'=>1]);
+            }
+        }
+        $this->actingAs($owner)->get(route('dashboard.teams.index'),['X-Team-Fragment'=>'1'])->assertOk()
+            ->assertViewHas('overview',fn ($o)=>$o['stats']['active']===1 && $o['stats']['upcoming']===1
+                && $o['cards'][$first->id]['active']===1 && !isset($o['cards'][$foreign->id]));
+    }
+
     public function test_refund_policy_is_global_admin_only_and_audited(): void
     {
         $settings = app(\App\Services\Team\TeamSettings::class);

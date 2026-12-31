@@ -61,12 +61,10 @@ class TeamDashboardController extends Controller
             return $query->orderBy('id',$sort === 'newest' ? 'desc' : 'asc');
         };
         $ownedQuery = Team::query()->where('owner_id', $user->id)
-            ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members')
-            ;
+            ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members');
         $owned = $filter($ownedQuery)->paginate(15, ['*'], 'owned_page')->withQueryString();
         $joinedQuery = Team::query()->where('owner_id', '!=', $user->id)->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
-            ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members')
-            ;
+            ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members');
         $joined = $filter($joinedQuery)->paginate(15, ['*'], 'joined_page')->withQueryString();
         $overview = app(\App\Services\Team\TeamDashboardOverview::class)->read($user,$owned->getCollection()->concat($joined->getCollection()));
         $ownedTotal = Team::query()->where('owner_id',$user->id)->count();

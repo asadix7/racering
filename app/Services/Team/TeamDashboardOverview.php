@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Gate;
 /** Private, read-only overview; ownership and actual membership are independent. */
 final class TeamDashboardOverview
 {
+    /** @param iterable<Team> $pageTeams */
     public function read(User $actor, iterable $pageTeams): array
     {
         Gate::forUser($actor)->authorize('accessDashboard', Team::class);
@@ -51,7 +52,10 @@ final class TeamDashboardOverview
             'championships'=>(clone $honors)->where('h.medal','gold')->count(),
             'incoming'=>$incoming,'invites'=>$invites,
         ];
+        // Defense in depth: never project arbitrary caller-provided team IDs.
         $teams = collect($pageTeams)->keyBy('id');
+        $allowedIds = (clone $related)->whereIn('teams.id',$teams->keys())->pluck('teams.id');
+        $teams = $teams->only($allowedIds->all());
         $roles = (clone $memberships)->whereIn('team_id',$teams->keys())->get(['team_id','captain_priority'])->keyBy('team_id');
         $fees = app(TeamMembershipTariff::class)->publicAmounts($teams);
         $activeCounts = (clone $active)->whereIn('t.id',$teams->keys())->groupBy('t.id')
