@@ -116,6 +116,9 @@ function readCsrfToken({ document, csrfToken }) {
 }
 
 function buildUrl(url, query, origin) {
+    if (url == null || (typeof url === 'string' && /^(?:undefined|null)?$/i.test(url.trim()))) {
+        throw new HttpError(HTTP_MESSAGES.invalidUrl, { code: 'invalid_url' });
+    }
     const base = origin || (typeof globalThis.location !== 'undefined' ? globalThis.location.origin : '');
     let target;
     try {
