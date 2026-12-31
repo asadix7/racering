@@ -1,6 +1,10 @@
 import { createAsyncInteraction } from './async-interactions.js';
 
 const SEARCH_KEY = 'directory';
+const FILTER_KEYS = ['fee','admission','capacity','competition','sort'];
+export function directoryFilterParams(params) {
+    return { 'games[]': [...new Set([...params].filter(([key]) => key === 'games[]' || /^games\[\d+\]$/.test(key)).map(([,v]) => v).filter(Boolean))], ...Object.fromEntries(FILTER_KEYS.map(key => [key, params.get(key) ?? ''])) };
+}
 
 export function normalizeDirectoryPage(value) {
     const text = value === undefined || value === null ? '' : String(value);
@@ -15,6 +19,7 @@ export function createTeamDirectory(options = {}) {
     const interaction = createAsyncInteraction({
         ...options,
         queryParam: 'q',
+        debounceMs: 500,
         searchKey: requestKey,
         window: windowObject,
     });
@@ -22,6 +27,7 @@ export function createTeamDirectory(options = {}) {
     return {
         ...interaction,
         game: '',
+        advanced: directoryFilterParams(new URLSearchParams()),
         page: '1',
         directoryUrl: '',
         announcement: '',
@@ -36,6 +42,7 @@ export function createTeamDirectory(options = {}) {
             this.directoryUrl = dataset.directoryUrl ?? '';
             this.game = dataset.game ?? this.getQueryParam('game', '');
             this.page = normalizeDirectoryPage(dataset.page ?? this.getQueryParam('page', '1'));
+            this.advanced = directoryFilterParams(new URL(windowObject?.location?.href ?? 'http://localhost').searchParams);
             followChanged = () => {
                 // A GET begun before a confirmed write could otherwise replace the new state.
                 if (this._directoryDestroyed || !this._pendingDirectoryPromise) return;
@@ -67,11 +74,33 @@ export function createTeamDirectory(options = {}) {
             return interaction.scheduleSearch.call(this, term, options);
         },
 
+        readFilters() {
+            if (!this.$refs?.filters) return;
+            const params = new URLSearchParams(new FormData(this.$refs.filters));
+            this.query = params.get('q') ?? '';
+            this.game = '';
+            this.advanced = directoryFilterParams(params);
+        },
+        syncFilterControls() {
+            const form = this.$refs?.filters;
+            if (!form) return;
+            const search = form.elements.namedItem('q');
+            if (search) search.value = this.query;
+            for (const [name,value] of Object.entries(this.advanced)) {
+                const select = form.elements.namedItem(name);
+                if (!select) continue;
+                const next = name === 'games[]' && !value.length && this.game ? [this.game] : value;
+                if (select.tomselect) select.tomselect.setValue(next,true);
+                else if (select.multiple) for (const option of select.options) option.selected = next.includes(option.value);
+                else select.value = next;
+            }
+        },
         applyFilters(options = {}) {
             if (this._directoryDestroyed) {
                 return Promise.resolve(undefined);
             }
             this.cancelSearch();
+            this.readFilters();
             this.page = '1';
 
             return this.commitSearch({
@@ -88,6 +117,8 @@ export function createTeamDirectory(options = {}) {
             this.cancelSearch();
             this.query = '';
             this.game = '';
+            this.advanced = directoryFilterParams(new URLSearchParams());
+            this.syncFilterControls();
             this.page = '1';
             this.$root?.querySelector?.('input[name="q"]')?.focus?.();
 
@@ -113,17 +144,20 @@ export function createTeamDirectory(options = {}) {
             this.game = game;
             if (syncUrl) {
                 this.setQueryParams({
+                    ...this.advanced,
+                    ...Object.fromEntries([...new URL(windowObject.location.href).searchParams.keys()].filter(key => /^games\[\d+\]$/.test(key)).map(key => [key,null])),
                     q: term || null,
                     game: game || null,
                     page: page === '1' ? null : page,
                 }, { push });
             }
 
-            const signature = JSON.stringify([term, game, page]);
+            const signature = JSON.stringify([term, game, page, this.advanced]);
             if (this._pendingDirectorySignature === signature && this._pendingDirectoryPromise) {
                 return this._pendingDirectoryPromise;
             }
             const requestQuery = {};
+            for (const [key,value] of Object.entries(this.advanced)) if (value.length) requestQuery[key] = value;
             if (term !== '') {
                 requestQuery.q = term;
             }
@@ -144,7 +178,7 @@ export function createTeamDirectory(options = {}) {
                 }),
                 { mode: 'replace', store: false },
             ).then(fragment => {
-                if (!fragment || this._directoryDestroyed) {
+                if (!fragment || this._directoryDestroyed || this._pendingDirectoryPromise !== promise) {
                     return undefined;
                 }
                 const results = this.$refs?.results;
@@ -178,6 +212,8 @@ export function createTeamDirectory(options = {}) {
             this.query = this.getQueryParam('q', '');
             this.game = this.getQueryParam('game', '');
             this.page = normalizeDirectoryPage(this.getQueryParam('page', '1'));
+            this.advanced = directoryFilterParams(new URL(windowObject.location.href).searchParams);
+            this.syncFilterControls();
             this.lastUrl = windowObject?.location?.href ?? this.lastUrl;
 
             return this.commitSearch({ push: false, syncUrl: false });
@@ -214,6 +250,8 @@ export function createTeamDirectory(options = {}) {
             this.query = target.searchParams.get('q') ?? '';
             this.game = target.searchParams.get('game') ?? '';
             this.page = normalizeDirectoryPage(target.searchParams.get('page') ?? '1');
+            this.advanced = directoryFilterParams(target.searchParams);
+            this.syncFilterControls();
 
             return this.commitSearch({ push: true, syncUrl: true, focus: true });
         },

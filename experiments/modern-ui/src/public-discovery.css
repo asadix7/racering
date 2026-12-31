@@ -139,3 +139,22 @@
     .modern-shell :is(.ui-ranking-filter,.ui-compare-controls) { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; }
     .modern-shell :is(.ui-ranking-filter,.ui-compare-controls) > .ui-button { width:100%; min-height:44px; }
 }
+
+/* Directory composition only; visual controls belong to glass-filters.css. */
+.modern-shell .ui-directory-glass-form {min-width:0;}
+.modern-shell .ui-directory-glass-actions {display:flex;justify-content:flex-start;gap:8px;margin-block-start:12px;flex-wrap:wrap;}
+.modern-shell .ui-public-team-directory .ui-discovery-result-count {text-align:left;}
+.modern-shell .ui-directory-glass-form .ui-glass-filter-options {flex-wrap:wrap;}
+.modern-shell .ui-directory-glass-form .ui-glass-filter-select {flex:1 1 120px;}
+.modern-shell .ui-directory-glass-form .ui-glass-filter-select .ts-control {min-width:0;}
+.modern-shell .ui-directory-glass-form .ui-glass-filter-select .ts-control .item {max-width:100%;}
+@media (min-width:768px) and (max-width:1500px) {
+    .modern-shell .ui-directory-glass-form .ui-glass-filter-bar {flex-wrap:wrap;gap:12px;}
+    .modern-shell .ui-directory-glass-form .ui-glass-filter-search {flex:1 1 100%;width:100%;}
+    .modern-shell .ui-directory-glass-form .ui-glass-filter-options {flex-basis:100%;flex-wrap:wrap;}
+    .modern-shell .ui-directory-glass-form .ui-glass-filter-select {flex:1 1 120px;}
+}
+@media(max-width:767.98px) {
+    .modern-shell .ui-directory-glass-form .ui-glass-filter-search {flex:1 1 0;width:auto;}
+    .modern-shell .ui-directory-glass-form .ui-glass-filter-select {flex:none;width:100%;}
+}

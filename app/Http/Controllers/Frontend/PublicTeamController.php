@@ -65,6 +65,9 @@ class PublicTeamController extends Controller
             $query->where('game_id', $game);
         }
         $games = Game::query()->where('teams_enabled', true)->where('publish', 1)->orderBy('name')->get(['id', 'name', 'faName']);
+        $directoryFilters = app(\App\Services\Team\PublicTeamDirectoryFilters::class);
+        $filters = $directoryFilters->parse($request);
+        $directoryFilters->apply($query, $filters, $games);
         $teams = $query->with('game:id,name,faName,gamePictures')->orderBy('name')->orderBy('id')
             ->select(['id', 'public_id', 'game_id', 'name', 'username', 'tagline', 'region', 'avatar_path', 'cover_path', 'membership_mode'])
             ->addSelect(['public_owner'=>DB::table('users')->whereColumn('users.id','teams.owner_id')
@@ -85,7 +88,7 @@ class PublicTeamController extends Controller
         $canFollow = $visitor instanceof User && Gate::forUser($visitor)->allows('accessDashboard', Team::class);
         $followStates = app(TeamFollowService::class)->states($teams->getCollection(), $canFollow ? $visitor : null);
 
-        return compact('teams', 'games', 'search', 'game', 'annualFees', 'followStates', 'canFollow', 'followGuest', 'memberCounts', 'publicFacts', 'memberFacts', 'memberLimits');
+        return compact('filters', 'teams', 'games', 'search', 'game', 'annualFees', 'followStates', 'canFollow', 'followGuest', 'memberCounts', 'publicFacts', 'memberFacts', 'memberLimits');
     }
 
     public function show(Request $request, string $publicId, TeamUsernameService $usernames): Response|RedirectResponse

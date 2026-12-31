@@ -1,7 +1,8 @@
-<p class="ui-discovery-result-count">{{ $search !== '' || $game !== '' ? 'نتایج جستجو' : 'تیم‌های فعال' }} · نمایش {{ $teams->total() }} تیم</p>
+@php($hasFilters = $search !== '' || $game !== '' || collect($filters)->contains(fn ($value) => $value !== '' && $value !== []))
+<p class="ui-discovery-result-count">{{ $hasFilters ? 'نتایج جستجو' : 'تیم‌های فعال' }} · نمایش {{ $teams->total() }} تیم</p>
 @if ($teams->isEmpty())
     <x-modern.public.card>
-        <x-modern.feedback.empty-state :title="$search !== '' || $game !== '' ? 'تیمی مطابق جستجوی شما پیدا نشد.' : 'هنوز تیمی برای نمایش وجود ندارد.'" description="نام دیگری جستجو کنید یا فیلتر بازی را تغییر دهید.">
+        <x-modern.feedback.empty-state :title="$hasFilters ? 'تیمی مطابق جستجوی شما پیدا نشد.' : 'هنوز تیمی برای نمایش وجود ندارد.'" description="نام دیگری جستجو کنید یا فیلترها را تغییر دهید.">
             <x-modern.ui.button variant="secondary" size="sm" :href="route('teams.public.index')">مشاهده همه تیم‌ها</x-modern.ui.button>
         </x-modern.feedback.empty-state>
     </x-modern.public.card>
