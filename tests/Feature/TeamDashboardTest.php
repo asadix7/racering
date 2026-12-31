@@ -56,6 +56,55 @@ class TeamDashboardTest extends TestCase
 
 
 
+    public function test_recommendations_respect_visibility_membership_and_personalization(): void
+    {
+        config(['teams.public_enabled'=>true]);
+        $actor = User::findOrFail(Seeded::MEMBER_ID);
+        $owner = User::findOrFail(Seeded::VERIFIED_ID);
+        $game = \App\Models\Game::factory()->teamsEnabled()->create();
+        $otherGame = \App\Models\Game::factory()->teamsEnabled()->create();
+        $actor->meta()->updateOrCreate(['key'=>'favorite_games'],['value'=>json_encode([$game->id])]);
+        $actor->meta()->updateOrCreate(['key'=>'Game_Rank_'.$game->id],['value'=>'0']);
+        $make = fn ($attributes=[]) => Team::factory()->for($owner,'owner')->for($game)->create($attributes + ['membership_mode'=>'open']);
+        $preferred = $make(['name'=>'Recommendation eligible']);
+        $followed = $make(['name'=>'Recommendation followed']);
+        $followed->likes()->create(['user_id'=>$actor->id,'action'=>'follow','value'=>1]);
+        $invite = $make(['membership_mode'=>'invite']);
+        $suspended = $make(['lifecycle_status'=>'suspended']);
+        $restricted = $make(['membership_conditions'=>json_encode(['min_rank'=>100])]);
+        $owned = Team::factory()->for($actor,'owner')->for($game)->create(['membership_mode'=>'open']);
+        $joined = Team::factory()->for($owner,'owner')->for($otherGame,'game')->create(['membership_mode'=>'open']);
+        $joined->members()->attach($actor->id,['game_id'=>$otherGame->id]);
+        $sameGame = Team::factory()->for($owner,'owner')->for($otherGame,'game')->create(['membership_mode'=>'open']);
+        $disabledGame = \App\Models\Game::factory()->create(['teams_enabled'=>false]);
+        $disabled = Team::factory()->for($owner,'owner')->for($disabledGame,'game')->create(['membership_mode'=>'open']);
+        $engine = app(\App\Services\Team\TeamRecommendations::class);
+        $results = $engine->read($actor,12);
+        $ids = $results->pluck('team.id')->all();
+        $this->assertContains($preferred->id,$ids);
+        $this->assertContains($followed->id,$ids);
+        foreach ([$invite,$suspended,$restricted,$owned,$joined,$sameGame,$disabled] as $excluded) {
+            $this->assertNotContains($excluded->id,$ids);
+        }
+        $this->assertSame($followed->id,$results->first()['team']->id);
+        $this->assertContains('favorite_game',$results->first()['reasons']);
+        $this->assertContains('followed_team',$results->first()['reasons']);
+        $this->assertCount(1,$engine->read($actor,1));
+        foreach ([[],['X-Team-Fragment'=>'1'],['X-Async-Fragment'=>'1']] as $headers) {
+            $this->actingAs($actor)->get(route('dashboard.teams.index'),$headers)->assertOk()
+                ->assertSee('data-team-recommendations',false)->assertSee($followed->name);
+            $this->get(route('dashboard.teams.index',['q'=>'no-match']),$headers)->assertOk()
+                ->assertDontSee('data-team-recommendations',false);
+        }
+        $this->get(route('teams.public.index'))->assertOk()
+            ->assertSee('data-team-recommendations',false);
+        $this->get(route('teams.public.index'),['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertDontSee('data-team-recommendations',false);
+        $this->assertDatabaseMissing('team_memberships',['team_id'=>$followed->id,'user_id'=>$actor->id]);
+        config(['teams.public_enabled'=>false]);
+        $this->assertTrue($engine->read($actor)->isEmpty());
+    }
+
     public function test_dashboard_filters_keep_team_scope_and_accept_empty_controls(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
