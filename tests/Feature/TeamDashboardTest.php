@@ -83,9 +83,15 @@ class TeamDashboardTest extends TestCase
         $ids = $results->pluck('team.id')->all();
         $this->assertContains($preferred->id,$ids);
         $this->assertContains($followed->id,$ids);
-        foreach ([$invite,$suspended,$restricted,$owned,$joined,$sameGame,$disabled] as $excluded) {
+        foreach ([$suspended,$owned,$joined,$disabled] as $excluded) {
             $this->assertNotContains($excluded->id,$ids);
         }
+        foreach ([$invite,$restricted,$sameGame] as $discovery) {
+            $item = $results->first(fn ($item) => $item['team']->id === $discovery->id);
+            $this->assertNotNull($item);
+            $this->assertFalse($item['joinable']);
+        }
+        $this->assertTrue($results->first()['joinable']);
         $this->assertSame($followed->id,$results->first()['team']->id);
         $this->assertContains('favorite_game',$results->first()['reasons']);
         $this->assertContains('followed_team',$results->first()['reasons']);
@@ -101,6 +107,13 @@ class TeamDashboardTest extends TestCase
         $this->get(route('teams.public.index'),['X-Async-Fragment'=>'1'])->assertOk()
             ->assertDontSee('data-team-recommendations',false);
         $this->assertDatabaseMissing('team_memberships',['team_id'=>$followed->id,'user_id'=>$actor->id]);
+        $preferred->forceFill(['membership_mode'=>'invite'])->saveQuietly();
+        $followed->forceFill(['membership_mode'=>'invite'])->saveQuietly();
+        $fallback = $engine->read($actor,12);
+        $this->assertNotEmpty($fallback);
+        $this->assertFalse($fallback->first(fn ($item) => $item['team']->id === $followed->id)['joinable']);
+        $this->get(route('dashboard.teams.index'))->assertOk()
+            ->assertSee('پیشنهاد کشف تیم')->assertSee('فقط دعوت');
         config(['teams.public_enabled'=>false]);
         $this->assertTrue($engine->read($actor)->isEmpty());
     }
