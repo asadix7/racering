@@ -28,6 +28,7 @@
 @import "./public-account-sidebar.css";
 @import "./dynamic-tabs.css";
 @import "./glass-filters.css";
+@import "./team-recommendations.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";
