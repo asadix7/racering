@@ -57,6 +57,14 @@ final class TeamCompetitionOperationsController extends Controller
         $actor = $this->actor($request);
         $competition = $read->competitions($actor)->findOrFail($competitionId);
         $data = $read->detail($actor,$competition);
+        $contextId = $request->query('team');
+        $data['selectedTeam'] = null;
+        if ($contextId !== null) {
+            abort_unless(is_string($contextId),404);
+            $data['selectedTeam'] = $data['myTeams']->first(fn (Team $candidate) => $candidate->public_id === $contextId);
+            abort_unless($data['selectedTeam'] instanceof Team,404);
+            Gate::forUser($actor)->authorize('viewDashboard', $data['selectedTeam']);
+        }
         $data['exceptionTeams'] = null;
         $data['exceptionRoster'] = null;
         $selected = $request->query('roster');
