@@ -1,7 +1,7 @@
 @props(['title' => 'آتوریت', 'canonical' => null, 'realtime' => false, 'glass' => false, 'backdrop' => null, 'width' => 'contained'])
 @php($publicWidth = in_array($width, ['contained', 'full-width', 'hybrid'], true) ? $width : 'contained')
 @if (request()->header('X-Public-Page') === '1' && $glass)
-    <div data-public-page @if($publicWidth !== 'contained') data-public-width="{{ $publicWidth }}" @endif data-title="{{ $title }}" data-backdrop="{{ $backdrop === 'arena' ? 'arena' : '' }}" data-canonical="{{ $canonical ?? '' }}">{{ $slot }}</div>
+    <div data-public-page @if($publicWidth !== 'contained') data-public-width="{{ $publicWidth }}" @endif data-title="{{ ($title === 'آتوریت' || str_starts_with($title, 'آتوریت - ')) ? $title : 'آتوریت - '.$title }}" data-backdrop="{{ $backdrop === 'arena' ? 'arena' : '' }}" data-canonical="{{ $canonical ?? '' }}">{{ $slot }}</div>
 @else
 <x-modern.layout :title="$title" :canonical="$canonical" :realtime="$realtime || $glass" theme="dark" :appearance="$glass ? 'public-glass' : 'public'">
     <div class="ui-public-shell" x-data="publicShell" @if($glass) data-public-navigation @endif @if($backdrop === 'arena') data-public-backdrop="arena" @endif>
