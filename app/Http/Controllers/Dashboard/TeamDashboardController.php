@@ -48,12 +48,28 @@ class TeamDashboardController extends Controller
         if ($selected !== null) {
             abort_unless(is_string($selected) && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $selected), 404);
         }
-        $owned = Team::query()->where('owner_id', $user->id)
+        $search = $request->query('q','');
+        $sort = $request->query('sort','oldest');
+        abort_unless(is_string($search) && mb_strlen($search)<=100 && in_array($sort,['oldest','newest','name'],true),404);
+        $search = trim($search);
+        $filter = function ($query) use ($search,$sort) {
+            if ($search !== '') {
+                $pattern = '%'.addcslashes($search,'\\\\%_').'%';
+                $query->where(fn ($q)=>$q->where('name','like',$pattern)->orWhere('username','like',$pattern));
+            }
+            if ($sort === 'name') $query->orderBy('name');
+            return $query->orderBy('id',$sort === 'newest' ? 'desc' : 'asc');
+        };
+        $ownedQuery = Team::query()->where('owner_id', $user->id)
             ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members')
-            ->orderBy('id')->paginate(15, ['*'], 'owned_page')->withQueryString();
-        $joined = Team::query()->where('owner_id', '!=', $user->id)->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
+            ;
+        $owned = $filter($ownedQuery)->paginate(15, ['*'], 'owned_page')->withQueryString();
+        $joinedQuery = Team::query()->where('owner_id', '!=', $user->id)->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
             ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->withCount('members')
-            ->orderBy('id')->paginate(15, ['*'], 'joined_page')->withQueryString();
+            ;
+        $joined = $filter($joinedQuery)->paginate(15, ['*'], 'joined_page')->withQueryString();
+        $overview = app(\App\Services\Team\TeamDashboardOverview::class)->read($user,$owned->getCollection()->concat($joined->getCollection()));
+        $ownedTotal = Team::query()->where('owner_id',$user->id)->count();
 
         $team = null;
         $members = collect();
@@ -83,7 +99,7 @@ class TeamDashboardController extends Controller
             ? app(\App\Services\Team\TeamDissolutionGuard::class)->preview($team) : null;
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
+        return response()->view($view, compact('overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')

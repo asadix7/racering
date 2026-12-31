@@ -55,6 +55,26 @@ class TeamDashboardTest extends TestCase
     }
 
 
+    public function test_overview_counts_membership_independently_and_filters_without_changing_totals(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $owned = Team::factory()->for($owner,'owner')->create(['name'=>'Overview owned member']);
+        $nonmember = Team::factory()->for($owner,'owner')->create(['name'=>'Overview owned nonmember']);
+        $joined = Team::factory()->for($other,'owner')->create(['name'=>'Overview joined']);
+        $foreign = Team::factory()->for($other,'owner')->create(['name'=>'Overview foreign']);
+        foreach ([$owned,$joined] as $team) $team->members()->attach($owner->id,['game_id'=>$team->game_id]);
+        $url = route('dashboard.teams.index');
+        foreach ([[],['X-Team-Fragment'=>'1'],['X-Async-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url,$headers)->assertOk()
+                ->assertViewHas('ownedTotal',2)
+                ->assertViewHas('overview',fn ($o)=>$o['stats']['memberships']===2 && $o['stats']['owned_members']===1)
+                ->assertSee('مالک و عضو')->assertSee('مالک (بدون عضویت)')->assertSee($joined->name)->assertDontSee($foreign->name);
+            $this->get($url.'?q=nonmember&sort=name',$headers)->assertOk()->assertViewHas('ownedTotal',2)
+                ->assertSee($nonmember->name)->assertDontSee($owned->name)->assertDontSee($joined->name);
+        }
+    }
+
     public function test_refund_policy_is_global_admin_only_and_audited(): void
     {
         $settings = app(\App\Services\Team\TeamSettings::class);
