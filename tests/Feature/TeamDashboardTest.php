@@ -615,6 +615,22 @@ class TeamDashboardTest extends TestCase
             ->assertDontSee('data-async-dashboard-nav', false);
     }
 
+    public function test_team_panel_reuses_shared_footer_once_outside_async_fragments(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        foreach (['dashboard.teams.index', 'dashboard.teams.content.index', 'dashboard.teams.membership.index'] as $name) {
+            $url = route($name, ['theme'=>'dark']);
+            $response = $this->get($url)->assertOk()
+                ->assertSee('class="ui-public-footer"', false)
+                ->assertSee('ui-public-footer-contact', false)
+                ->assertSee('ui-public-trust', false);
+            $this->assertSame(1, substr_count($response->getContent(), 'class="ui-public-footer"'));
+            $this->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
+                ->assertDontSee('ui-public-footer', false);
+        }
+    }
+
     public function test_team_panel_reuses_accessible_theme_switch_with_native_fallback(): void
     {
         $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
@@ -1617,7 +1633,13 @@ class TeamDashboardTest extends TestCase
         $this->get(route('dashboard.teams.content.index', ['team'=>$foreign->public_id]))->assertForbidden();
         $this->get(route('dashboard.teams.content.index', ['team'=>'not-a-team']))->assertNotFound();
         $this->get(route('dashboard.teams.content.index', ['team'=>['invalid']]))->assertNotFound();
-        $empty = User::factory()->create(['username'=>'empty-content-'.Str::lower(Str::random(10)), 'code_melli'=>'', 'cart_number'=>'']);
+        $empty = User::factory()->create([
+            'username'=>'empty-content-'.Str::lower(Str::random(10)),
+            'type'=>\App\Enums\UserTypes::USER->value,
+            'inactive'=>0,
+            'code_melli'=>'',
+            'cart_number'=>'',
+        ])->refresh();
         $this->actingAs($empty)->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
             ->assertHeader('X-Async-Fragment','1')->assertSee('تیم فعالی برای مشاهده محتوا ندارید.')
             ->assertDontSee($owned->name)->assertDontSee($foreign->name);
