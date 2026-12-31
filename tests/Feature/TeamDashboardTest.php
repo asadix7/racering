@@ -1599,6 +1599,52 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($owner)->get($url)->assertOk()->assertSee('ورود به پنل تیم');
     }
 
+    public function test_content_without_team_shows_scoped_picker_and_preserves_access_guards(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $owned = Team::factory()->for($owner, 'owner')->create(['name'=>'Content picker owned']);
+        $joined = Team::factory()->for($other, 'owner')->create(['name'=>'Content picker joined']);
+        $foreign = Team::factory()->for($other, 'owner')->create(['name'=>'Content picker foreign']);
+        $joined->members()->attach($owner->id, ['game_id'=>$joined->game_id]);
+        $url = route('dashboard.teams.content.index', ['theme'=>'dark']);
+        foreach ([[], ['X-Async-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url, $headers)->assertOk()
+                ->assertSee('انتخاب تیم')->assertSee($owned->name)->assertSee($joined->name)
+                ->assertDontSee($foreign->name)->assertDontSee('id="publish-post"', false)
+                ->assertSee(route('dashboard.teams.content.index', ['team'=>$owned->public_id,'theme'=>'dark']));
+        }
+        $this->get(route('dashboard.teams.content.index', ['team'=>$foreign->public_id]))->assertForbidden();
+        $this->get(route('dashboard.teams.content.index', ['team'=>'not-a-team']))->assertNotFound();
+        $this->get(route('dashboard.teams.content.index', ['team'=>['invalid']]))->assertNotFound();
+        $empty = User::factory()->create(['username'=>'empty-content-'.Str::lower(Str::random(10)), 'code_melli'=>'', 'cart_number'=>'']);
+        $this->actingAs($empty)->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertHeader('X-Async-Fragment','1')->assertSee('تیم فعالی برای مشاهده محتوا ندارید.')
+            ->assertDontSee($owned->name)->assertDontSee($foreign->name);
+    }
+
+    public function test_team_sidebar_reuses_shared_account_summary_and_pro_without_fragment_leakage(): void
+    {
+        $viewer = User::findOrFail(Seeded::ORGANIZER_ID);
+        $this->actingAs($viewer);
+        $url = route('dashboard.teams.index');
+        $response = $this->get($url)->assertOk()
+            ->assertSee('ui-public-sidebar ui-team-global-menu', false)
+            ->assertSee('id="team-account-drawer"', false)
+            ->assertSee('data-wallet-link="cash"', false)
+            ->assertSee('data-wallet-link="gift"', false)
+            ->assertSee('ui-sidebar-navigation-card', false)
+            ->assertSee('ui-sidebar-logout', false)
+            ->assertSee('ui-sidebar-pro', false)
+            ->assertSee('data-async-dashboard-nav', false);
+        $this->assertSame(2, substr_count($response->getContent(), 'class="ui-public-account-summary"'));
+        $this->get($url, ['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertDontSee('ui-public-account-summary', false)
+            ->assertDontSee('data-wallet-link=', false)
+            ->assertDontSee('ui-sidebar-pro', false)
+            ->assertDontSee('id="team-account-drawer"', false);
+    }
+
     public function test_content_permissions_revocation_and_history(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
