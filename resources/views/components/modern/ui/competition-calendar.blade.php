@@ -4,7 +4,7 @@
     $selected = collect($calendar['days'])->firstWhere('today',true)['date'] ?? $calendar['days'][0]['date'];
     $weekdays = ['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
 @endphp
-<x-modern.ui.card data-glass="dense" data-team-calendar class="ui-calendar" x-data="{ selected: @js($selected) }">
+<x-modern.ui.card data-glass="dense" data-team-calendar class="ui-calendar" x-data="{ selected: @js($selected) }" x-init="$nextTick(() => { const day = $el.querySelector('[data-today]'); if (day && $el.querySelector('.ui-calendar-grid').scrollWidth > $el.querySelector('.ui-calendar-grid').clientWidth) day.scrollIntoView({block: 'nearest', inline: 'center'}); })">
     <div class="ui-calendar-header">
         <x-modern.ui.section-heading title="تقویم مسابقات" description="برنامه تیم‌های شما · به وقت تهران" />
         <x-modern.navigation.tabs variant="segmented" label="نمای تقویم" :items="[['label'=>'هفتگی','href'=>$url('week',$calendar['date']),'active'=>$calendar['mode']==='week'],['label'=>'ماهانه','href'=>$url('month',$calendar['date']),'active'=>$calendar['mode']==='month']]" />
@@ -28,7 +28,7 @@
         @endfor
         @foreach ($calendar['days'] as $day)
             <div class="ui-calendar-day" data-calendar-day="{{ $day['date'] }}" @if($day['today']) data-today @endif>
-                <button type="button" class="ui-calendar-day-button" @click="selected = @js($day['date'])" ::aria-pressed="selected === @js($day['date'])" aria-label="{{ $weekdays[$day['weekday']] }} {{ $day['label'] }}، {{ count($day['events']) }} رویداد">
+                <button type="button" class="ui-calendar-day-button" @click="selected = @js($day['date'])" aria-pressed="{{ $day['date']===$selected ? 'true' : 'false' }}" ::aria-pressed="selected === @js($day['date'])" aria-label="{{ $weekdays[$day['weekday']] }} {{ $day['label'] }}، {{ count($day['events']) }} رویداد">
                     <span class="ui-calendar-mobile-weekday">{{ $weekdays[$day['weekday']] }}</span>
                     <span>{{ $day['label'] }}</span>
                     @if ($day['today'])<span class="ui-calendar-today-dot" aria-label="امروز"></span>@endif
@@ -62,5 +62,5 @@
             </section>
         @endforeach
     </div>
-    <noscript><p>برای مشاهده همه رویدادهای روز، جاوااسکریپت را فعال کنید.</p></noscript>
+    <noscript><style>.ui-calendar-agenda [x-cloak]{display:block!important}.ui-calendar-grid{display:none!important}</style></noscript>
 </x-modern.ui.card>
