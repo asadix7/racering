@@ -12,7 +12,7 @@
         <x-modern.ui.profile-hero variant="compact" :title="$team->name" subtitle="ترکیب و اختیارات نمایندگان تیم" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null" class="tw:mb-4">
             <x-modern.ui.badge tone="neutral">{{ $slots->count() }} از ۳ جایگاه</x-modern.ui.badge>
         </x-modern.ui.profile-hero>
-        <x-modern.feedback.notice tone="info">حداکثر سه کاپیتان با اولویت مشخص؛ هر عضو فقط یک جایگاه دارد. خالی کردن جایگاه، نقش و اختیارات آن را لغو می‌کند. انتقال مالکیت قابل تفویض نیست. مجوزهای ثبت‌نام، مدیریت نتایج، پرداخت ورودی و برداشت مستقل هستند.</x-modern.feedback.notice>
+        <x-modern.feedback.disclosure title="راهنمای اختیارات کاپیتان‌ها" class="tw:mb-3"><x-modern.feedback.notice tone="info">حداکثر سه کاپیتان با اولویت مشخص؛ هر عضو فقط یک جایگاه دارد. خالی کردن جایگاه، نقش و اختیارات آن را لغو می‌کند. انتقال مالکیت قابل تفویض نیست. مجوزهای ثبت‌نام، مدیریت نتایج، پرداخت ورودی و برداشت مستقل هستند.</x-modern.feedback.notice></x-modern.feedback.disclosure>
         <x-modern.ui.button variant="ghost" :href="route('dashboard.teams.captains.index', ['team' => $team->public_id,'theme'=>$theme])">بازخوانی ترکیب فعلی</x-modern.ui.button>
         <form id="captains-form" data-async-form method="POST" action="{{ route('dashboard.teams.captains.update') }}" class="tw:grid tw:gap-4">
             @csrf
@@ -44,15 +44,17 @@
                                 <option value="{{ $member->id }}" @selected((string) $chosen === (string) $member->id)>{{ $member->username }}{{ $member->inactive ? ' (غیرفعال)' : '' }}</option>
                             @endforeach
                     </x-modern.forms.select>
-                    <x-modern.feedback.disclosure title="اختیارات عملیاتی" :open="true" class="tw:mt-3">
+                    <div class="ui-captain-permission-summary" data-captain-permissions>
+                        <p class="ui-muted">برای انتخاب یا بازبینی اختیارات این جایگاه، تنظیمات را باز کنید. تغییرات پس از ذخیره نهایی اعمال می‌شوند.</p>
+                        <x-modern.feedback.disclosure title="تنظیم اختیارات" :open="$errors->any()" class="tw:mt-3">
+                        <x-modern.ui.section-heading title="اختیارات عملیاتی" />
                     <div class="tw:grid tw:gap-2">
                         @foreach ($permissions as $permission)
                             @continue(in_array($permission->value, ['spend_competition_wallet','request_withdrawal'], true))
                             <x-modern.forms.checkbox :name="'slots['.$priority.'][permissions][]'" :value="$permission->value" :label="$labels[$permission->value]" :checked="in_array($permission->value, $selectedPermissions, true)" />
                         @endforeach
                     </div>
-                    </x-modern.feedback.disclosure>
-                    <x-modern.feedback.disclosure title="اختیارات مالی" :open="true" class="tw:mt-3">
+                    <x-modern.ui.section-heading title="اختیارات مالی" class="tw:mt-3" />
                         <x-modern.feedback.notice tone="warning">اختیارات مالی به‌صورت پیش‌فرض به کاپیتان داده نمی‌شوند. برای واگذاری، مالک تیم باید گزینه موردنظر را انتخاب و ذخیره کند. انجام عملیات همچنان تابع شرایط و تنظیمات مالی سیستم است.</x-modern.feedback.notice>
                         <div class="tw:grid tw:gap-2 tw:mt-2">
                         @foreach ($permissions as $permission)
@@ -60,7 +62,8 @@
                             <x-modern.forms.checkbox :name="'slots['.$priority.'][permissions][]'" :value="$permission->value" :label="$labels[$permission->value]" :checked="in_array($permission->value, $selectedPermissions, true)" />
                         @endforeach
                         </div>
-                    </x-modern.feedback.disclosure>
+                        </x-modern.feedback.disclosure>
+                    </div>
                 </fieldset>
             @endforeach
             </div>
@@ -70,7 +73,7 @@
                 <noscript><x-modern.ui.button type="submit">ذخیره ترکیب کاپیتان‌ها</x-modern.ui.button></noscript>
             </x-modern.ui.card>
         </form>
-        <x-modern.feedback.dialog id="captains-confirm" title="تأیید ترکیب کاپیتان‌ها" size="sm">
+        <x-modern.feedback.dialog id="captains-confirm" title="تأیید ترکیب کاپیتان‌ها" presentation="responsive" size="sm">
             <x-modern.feedback.confirm-panel title="تغییر اختیارات نمایندگان تیم" description="قبل از تأیید نهایی، به‌ویژه اختیارات برداشت و پرداخت ورودی را بررسی کنید." />
             <x-slot:actions>
                 <x-modern.ui.button variant="secondary" data-ui-kit-close>بازگشت</x-modern.ui.button>
