@@ -26,7 +26,7 @@
             <x-modern.ui.section-heading title="وضعیت حضور تیم‌های من" />
         @endif
         <div class="ui-team-operational-grid">
-        @foreach($mine as $participant)
+        @foreach($selectedTeam ? $mine->where('participant_id',$selectedTeam->id) : $mine as $participant)
             <x-modern.ui.card class="ui-team-operation-card">
                 <x-modern.ui.section-heading :title="$participant->displayName()" />
                 <p>وضعیت: {{ \App\Enums\ParticipantStatus::getStatusName((int) $participant->getRawOriginal('status')) }}</p>
