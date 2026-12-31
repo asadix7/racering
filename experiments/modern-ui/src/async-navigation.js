@@ -16,6 +16,7 @@ export function registerAsyncNavigation(Alpine) {
     Alpine.data('atoritAsyncNavigation', () => {
         const tracker = createRequestTracker();
         let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
+        let filterTimer, filterInput, filterChange;
         let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation, followChanged, followSettled, resumeFollowRefresh, followQueue;
         const eligible = target => ['http:', 'https:'].includes(target.protocol) && !target.username && !target.password && target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
         const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
@@ -78,6 +79,7 @@ export function registerAsyncNavigation(Alpine) {
             errorBox.hidden = false;
         };
         async function navigate(target, { push = true, preserveScroll = false, background = false } = {}) {
+            clearTimeout(filterTimer);
             target = withTheme(target);
             const id = ++serial;
             errorBox.hidden = true;
@@ -92,6 +94,10 @@ export function registerAsyncNavigation(Alpine) {
                 const next = nodes[0];
                 if (!validTheme(next.dataset.theme) || !next.dataset.title) throw new HttpError(HTTP_MESSAGES.invalid, {code:'invalid_response'});
                 if (background && (document.visibilityState==='hidden' || root.querySelector('dialog[open], [data-follow-pending="true"]') || root.dataset.asyncMutationPending==='true' || root.dataset.asyncDirty==='true')) return 'deferred';
+                const focusedFilter = document.activeElement?.matches('form[data-dashboard-filter] input[type="search"]') ? document.activeElement : null;
+                const restoreFilter = focusedFilter && new URL(location.href).pathname === target.pathname
+                    && target.searchParams.get(focusedFilter.name) === focusedFilter.value
+                    && new URL(location.href).searchParams.get('team') === target.searchParams.get('team');
                 for (const dialog of content.querySelectorAll('dialog[open]')) dialog.close();
                 // A theme toggle during a request must also win in the committed URL.
                 withTheme(target);
@@ -112,7 +118,10 @@ export function registerAsyncNavigation(Alpine) {
                 document.title = next.dataset.title;
                 syncHeader(next);
                 syncTheme();
-                if (!preserveScroll) next.focus({preventScroll:true});
+                if (restoreFilter) {
+                    const replacement = [...content.querySelectorAll('form[data-dashboard-filter] input[type="search"]')].find(field => field.name === focusedFilter.name);
+                    replacement?.focus({preventScroll:true});
+                } else if (!preserveScroll) next.focus({preventScroll:true});
                 if (!preserveScroll && !matchMedia('(prefers-reduced-motion: reduce)').matches && next.animate) next.animate([{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});
                 notify('after',{replaced:true,background});
                 return true;
@@ -239,6 +248,27 @@ export function registerAsyncNavigation(Alpine) {
                     }
                 };
                 retryClick = () => { if (failed && root.dataset.asyncMutationPending !== 'true') navigate(failed); };
+                const scheduleFilter = (event, delay) => {
+                    const field = event.target;
+                    const form = field.closest?.('form[data-dashboard-filter]');
+                    if (!form || !content.contains(form) || event.isComposing) return;
+                    clearTimeout(filterTimer);
+                    // Discard a pending response before a newer search can be replaced by it.
+                    if (tracker.isActive('navigation')) {
+                        ++serial;
+                        tracker.abort('navigation');
+                        loading.hidden = true;
+                        content.removeAttribute('aria-busy');
+                    }
+                    filterTimer = setTimeout(() => {
+                        if (form.isConnected && root.dataset.asyncMutationPending !== 'true') form.requestSubmit();
+                    }, delay);
+                };
+                filterInput = event => { if (event.target.matches?.('input[type="search"], input[name="q"], input[name="member_q"]')) scheduleFilter(event,500); };
+                filterChange = event => { if (event.target.matches?.('select')) scheduleFilter(event,0); };
+                root.addEventListener('input',filterInput);
+                root.addEventListener('compositionend',filterInput);
+                root.addEventListener('change',filterChange);
                 root.addEventListener('click',click);
                 root.addEventListener('submit',submit);
                 retry.addEventListener('click',retryClick);
@@ -270,6 +300,10 @@ export function registerAsyncNavigation(Alpine) {
             },
             destroy() {
                 destroyed = true;
+                clearTimeout(filterTimer);
+                root.removeEventListener('input',filterInput);
+                root.removeEventListener('compositionend',filterInput);
+                root.removeEventListener('change',filterChange);
                 tracker.abortAll();
                 forms?.destroy();
                 stopInvalidation?.();

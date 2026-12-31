@@ -91,9 +91,11 @@
             </form>
             </x-modern.feedback.dialog>
             <h3 class="tw:mt-4 tw:font-semibold">مدیریت اعضا</h3>
+            @include('modern.teams.partials.roster-filters', ['filterAction'=>route('dashboard.teams.membership.index'),'filterSection'=>$membershipSection])
+            @if ($members->isEmpty())<x-modern.feedback.empty-state title="عضوی مطابق فیلترها یافت نشد." />@endif
             @foreach ($members as $member)
                 <x-modern.ui.member-card :name="$member->username" class="tw:my-2">
-                    @if ((int) $member->id !== (int) $team->owner_id && (int) $member->id !== (int) $actor->id && ($isMember || $members->total() > 1))
+                    @if ((int) $member->id !== (int) $team->owner_id && (int) $member->id !== (int) $actor->id && ($isMember || $rosterTotal > 1))
                         <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-member-'.$member->id" :aria-controls="'remove-member-'.$member->id" aria-haspopup="dialog">حذف عضو</x-modern.ui.button>
                         <x-modern.feedback.dialog :id="'remove-member-'.$member->id" title="حذف عضو" presentation="responsive" size="sm">
                         <x-modern.feedback.confirm-panel :title="$member->username" description="این عملیات عضویت فرد در تیم را پایان می‌دهد." />
