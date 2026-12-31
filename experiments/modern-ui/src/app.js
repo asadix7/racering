@@ -1,4 +1,5 @@
 import './app.css';
+import './competition-calendar.css';
 import Alpine from 'alpinejs';
 import { registerGlassSelect } from './glass-select.js';
 import { mediaUpload } from './media-upload.js';

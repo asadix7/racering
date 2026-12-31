@@ -119,7 +119,7 @@ class TeamDashboardTest extends TestCase
 
     public function test_team_calendar_is_bounded_and_scoped_to_registered_teams(): void
     {
-        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $owner = User::findOrFail(Seeded::MEMBER_ID);
         $other = User::findOrFail(Seeded::VERIFIED_ID);
         $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
         $team = Team::factory()->for($owner,'owner')->for($game)->create();
@@ -138,7 +138,9 @@ class TeamDashboardTest extends TestCase
                 ->assertViewHas('calendar',fn ($c)=>count($c['days'])===7 && $c['days'][0]['date']==='2027-01-02'
                     && collect($c['days'])->flatMap(fn ($d)=>$d['events'])->contains(fn ($e)=>$e['competition_id']===$event->id)
                     && !collect($c['days'])->flatMap(fn ($d)=>$d['events'])->contains(fn ($e)=>$e['competition_id']===$hidden->id))
-                ->assertSee('data-team-calendar',false);
+                ->assertSee('data-team-calendar',false)
+                ->assertSee('data-calendar-day="2027-01-03"',false)
+                ->assertSee('ui-calendar-agenda',false);
             $this->get($url.'?calendar=month&date=2027-01-03',$headers)->assertOk()
                 ->assertViewHas('calendar',fn ($c)=>count($c['days'])>=29 && count($c['days'])<=31 && $c['mode']==='month');
             $this->get($url.'?calendar=week&date=2027-01-03&team='.$foreign->public_id,$headers)->assertNotFound();

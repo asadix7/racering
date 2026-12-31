@@ -55,6 +55,18 @@
                     </div>
                     @include('modern.gallery.usage', ['groupId'=>'foundation'])
                 </section>
+        <section id="competition-calendar">
+            @php
+                $sampleStart = now()->startOfWeek(\Illuminate\Support\Carbon::SATURDAY);
+                $sampleDays = collect(range(0,6))->map(function ($i) use ($sampleStart) {
+                    $day = $sampleStart->copy()->addDays($i);
+                    return ['date'=>$day->toDateString(),'label'=>\Morilog\Jalali\Jalalian::fromCarbon($day)->format('j'),'weekday'=>$day->dayOfWeek,'today'=>$day->isToday(),
+                        'events'=>collect(in_array($i,[1,3,5]) ? [['kind'=>$i===1?'competition':'league','competition_id'=>1,'title'=>'مسابقه آزمایشی آتوریت','start_at'=>$day->copy()->setTime(18,30)->toDateTimeString()]] : [])];
+                })->all();
+                $sampleCalendar = ['mode'=>'week','date'=>$sampleStart->toDateString(),'days'=>$sampleDays,'offset'=>0,'label'=>\Morilog\Jalali\Jalalian::fromCarbon($sampleStart)->format('Y/m/d'),'previous'=>$sampleStart->copy()->subWeek()->toDateString(),'next'=>$sampleStart->copy()->addWeek()->toDateString(),'truncated'=>false];
+            @endphp
+            <x-modern.ui.competition-calendar :calendar="$sampleCalendar" :preview="true" />
+        </section>
         <x-modern.ui.card id="glass-filters" class="tw:mb-4">
             <x-modern.ui.section-heading title="فیلتر شیشه‌ای — نمونه مسابقات" />
             <x-modern.ui.glass-filter-bar data-gallery-glass-filters>
