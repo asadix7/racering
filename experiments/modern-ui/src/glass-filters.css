@@ -75,3 +75,19 @@
 .modern-shell .ui-glass-filter-select .ts-dropdown .selected {font-weight:700;}
 .modern-shell .ui-glass-filter-select .ts-wrapper.disabled {opacity:.6;pointer-events:none;}
 .modern-shell .ui-glass-filter-select:has(.dropdown-active) {z-index:41;}
+
+/* Focus belongs to the glass shell, not its inner search input. */
+.modern-shell .ui-glass-filter-search input:focus-visible,
+.modern-shell .ui-glass-filter-select .ts-control input:focus-visible {outline:none;box-shadow:none;}
+.modern-shell .ui-glass-filter-search:focus-within {border-color:var(--ui-focus);box-shadow:var(--gf-shadow),0 0 0 2px color-mix(in srgb,var(--ui-focus) 20%,transparent);}
+.modern-shell .ui-glass-filter-select .ts-control {color:var(--ui-text);transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;}
+.modern-shell .ui-glass-filter-select .ts-wrapper.multi .item {display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:8px;background:var(--gf-bg);color:var(--ui-text);font-weight:450;font-size:14px;line-height:24px;}
+.modern-shell .ui-glass-filter-select .ts-wrapper.multi .item .remove {display:inline-grid;place-items:center;min-width:22px;min-height:24px;border-inline-start:1px solid var(--gf-border);padding-inline-start:4px;color:inherit;text-decoration:none;font-size:19px;line-height:1;cursor:pointer;}
+.modern-shell .ui-glass-filter-select .ts-wrapper.multi .item .remove:hover {color:#c92c4d;}
+.modern-shell .ui-glass-filter-select .ts-wrapper.multi.has-items .ts-control {padding-inline-end:70px;}
+.modern-shell .ui-glass-filter-select .clear-button {position:absolute;inset-inline-end:36px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:7px;background:transparent;color:var(--gf-text);font-size:21px;cursor:pointer;}
+.modern-shell .ui-glass-filter-select .clear-button:hover {background:var(--gf-hover);color:var(--ui-text);}
+.modern-shell .ui-glass-filter-select .ts-wrapper:not(.has-items) .clear-button {display:none;}
+.modern-shell .ui-glass-filter-select .ts-dropdown .option {transition:background .12s ease;}
+.modern-shell .ui-glass-filter-select .ts-dropdown .active {background:color-mix(in srgb,var(--ui-text) 8%,transparent);}
+@media(prefers-reduced-motion:reduce) {.modern-shell .ui-glass-filter-select :is(.ts-control,.option) {transition:none;}}
