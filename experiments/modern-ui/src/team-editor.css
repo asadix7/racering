@@ -69,3 +69,9 @@
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-cover img[hidden] { display:none; }
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-cover::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,transparent 55%,var(--glass-dense,var(--ui-surface)) 100%); }
 .modern-shell [data-team-create-wizard] .ui-team-create-preview-identity { margin-block-start:-1rem; }
+
+.modern-shell.modern-glass .ui-team-editor .ui-section-heading h2 { font-size:var(--ui-type-name); }
+.modern-shell.modern-glass :is(.ui-team-editor-url,.ui-editor-check) { font-size:var(--ui-type-body); }
+.modern-shell.modern-glass .ui-team-member-option strong { font-size:var(--ui-type-nav); font-weight:var(--ui-weight-bold); }
+.modern-shell.modern-glass .ui-team-member-option small { font-size:var(--ui-type-caption); }
+.modern-shell.modern-glass [data-team-create-wizard] .ui-team-game-label { font-size:var(--ui-type-nav); font-weight:var(--ui-weight-semibold); }
