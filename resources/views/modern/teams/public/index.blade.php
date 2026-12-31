@@ -20,26 +20,41 @@
                     @endif
                 @endauth
             </x-slot:actions>
-            <x-modern.public.discovery-filters :action="route('teams.public.index')" label="جستجوی تیم‌ها" role="search" x-on:submit.prevent="applyFilters()">
-                <div class="ui-discovery-search">
-                    <x-modern.forms.input name="q" label="نام، نام کاربری یا شناسه عمومی تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام یا شناسه تیم…" x-model="query" x-on:input="scheduleSearch($event.target.value)" />
-                    <x-modern.ui.icon name="search" />
-                </div>
-                <x-modern.forms.select name="game" label="بازی" x-model="game" x-on:change="game = $event.target.value; applyFilters()">
-                    <option value="">همه بازی‌ها</option>
-                    @foreach ($games as $item)
-                        <option value="{{ $item->id }}" @selected($game === (string) $item->id)>{{ $item->faName ?: $item->name }}</option>
+            @php
+                $selectedGames = $filters['games'] !== [] ? $filters['games'] : ($game !== '' ? [$game] : []);
+                $filterOptions = [
+                    'fee' => ['حق عضویت', ['free'=>'رایگان','paid'=>'پولی']],
+                    'admission' => ['نوع پذیرش', ['open'=>'آزاد','approval'=>'نیازمند تأیید']],
+                    'capacity' => ['ظرفیت', ['available'=>'دارای ظرفیت','full'=>'تکمیل ظرفیت']],
+                    'competition' => ['مسابقات', ['active'=>'مسابقه فعال','none'=>'بدون مسابقه فعال']],
+                    'sort' => ['مرتب‌سازی', ['name'=>'نام تیم','popularity'=>'محبوبیت','members'=>'تعداد اعضا','honors'=>'افتخارات']],
+                ];
+            @endphp
+            <form method="GET" action="{{ route('teams.public.index') }}" class="ui-directory-glass-form" role="search" aria-label="جستجوی تیم‌ها">
+                <input type="hidden" name="game" value="" disabled>
+                <x-modern.ui.glass-filter-bar>
+                    <x-slot:search>
+                        <x-modern.ui.glass-filter-search name="q" :value="$search" label="نام، نام کاربری یا شناسه عمومی تیم" placeholder="جستجوی تیم..." maxlength="100" />
+                    </x-slot:search>
+                    <x-modern.ui.glass-filter-select name="games[]" label="بازی‌ها" :enhanced="true" multiple placeholder="همه بازی‌ها">
+                        @foreach ($games as $item)
+                            <option value="{{ $item->id }}" @selected(in_array((string) $item->id, $selectedGames, true))>{{ $item->faName ?: $item->name }}</option>
+                        @endforeach
+                    </x-modern.ui.glass-filter-select>
+                    @foreach ($filterOptions as $key => [$label, $options])
+                        <x-modern.ui.glass-filter-select :name="$key" :label="$label" :enhanced="true" :searchable="false">
+                            <option value="">{{ $label }}</option>
+                            @foreach ($options as $value => $title)
+                                <option value="{{ $value }}" @selected($filters[$key] === $value)>{{ $title }}</option>
+                            @endforeach
+                        </x-modern.ui.glass-filter-select>
                     @endforeach
-                </x-modern.forms.select>
-                <div class="ui-discovery-filter-actions">
-                    <x-modern.ui.button variant="secondary" size="md" type="submit" x-bind:disabled="loading">جستجو</x-modern.ui.button>
-                    @if ($search === '' && $game === '')
-                        <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')" x-show="query.trim() !== '' || game !== ''" x-cloak x-on:click.prevent="clearFilters()">پاک‌کردن</x-modern.ui.button>
-                    @else
-                        <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')" x-show="query.trim() !== '' || game !== ''" x-on:click.prevent="clearFilters()">پاک‌کردن</x-modern.ui.button>
-                    @endif
+                </x-modern.ui.glass-filter-bar>
+                <div class="ui-directory-glass-actions">
+                    <x-modern.ui.button variant="secondary" size="sm" type="submit">اعمال فیلترها</x-modern.ui.button>
+                    <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.index')">پاک کردن فیلترها</x-modern.ui.button>
                 </div>
-            </x-modern.public.discovery-filters>
+            </form>
         </x-modern.public.discovery-header>
         <div class="ui-public-directory-feedback" aria-live="polite">
             <span class="ui-sr-only" x-text="announcement"></span>
@@ -51,7 +66,7 @@
                 </div>
             </x-modern.feedback.alert>
         </div>
-        <div data-public-async-region data-directory-results class="ui-public-directory-results" x-ref="results" x-on:click="handleResultsClick($event)" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
+        <div data-public-async-region data-directory-results class="ui-public-directory-results" x-ref="results" x-bind:aria-busy="loading ? 'true' : 'false'" tabindex="-1">
             @include('modern.teams.public.partials.results')
         </div>
     </div>
