@@ -212,6 +212,18 @@ class PublicTeamDirectoryAsyncTest extends TestCase
             ->assertSee('ارتقا به پرو')
             ->assertDontSee('مدیریت اشتراک');
         $this->actingAs($viewer);
+        $directory = $this->get(route('teams.public.index'))->assertOk()
+            ->assertSee('data-public-backdrop="arena"', false);
+        // Verify the exact shared foreground structure that the browser
+        // regression exercises, rather than only testing the presence of classes.
+        $document = new \DOMDocument();
+        @$document->loadHTML('<?xml encoding="UTF-8">'.$directory->getContent());
+        $xpath = new \DOMXPath($document);
+        $shell = '//div[contains(concat(" ",normalize-space(@class)," ")," ui-public-shell ")]';
+        $layout = $shell.'/div[contains(concat(" ",normalize-space(@class)," ")," ui-public-account-layout ")]';
+        $this->assertSame(1,$xpath->query($layout.'/aside[@data-public-account-sidebar]')->length);
+        $this->assertSame(1,$xpath->query($layout.'/main[@id="public-content"]')->length);
+        $this->assertSame(1,$xpath->query($shell.'/div[contains(concat(" ",normalize-space(@class)," ")," ui-public-backdrop ")]')->length);
         $this->get($url, ['X-Public-Page' => '1'])->assertOk()
             ->assertDontSee('data-public-account-sidebar', false)
             ->assertDontSee('87,654,321')

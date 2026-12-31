@@ -7,7 +7,11 @@
     z-index:0; pointer-events:none; overflow:hidden; display:none;
 }
 .modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-backdrop { display:block; }
+/* Authenticated pages wrap the main and account rail together. Elevate the
+   whole foreground grid, not the sidebar alone, above the decorative arena.
+   Keep the topbar (40), skip link (30) and native dialogs above this layer. */
 .modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-main,
+.modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-account-layout,
 .modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-footer { position:relative; z-index:1; }
 .modern-shell .ui-public-backdrop > div {
     position:absolute; inset:0;
