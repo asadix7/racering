@@ -54,7 +54,7 @@
                 </div>
             </form>
         </x-modern.public.discovery-header>
-        <div x-show="!loading && !$refs.filters.querySelector('input[name=q]').value.trim() && !Array.from($refs.filters.querySelectorAll('select')).some(el => Array.from(el.selectedOptions).some(option => option.value !== ''))">
+        <div x-show="!loading && !String(query || '').trim() && !game && page === '1' && !Object.values(advanced).some(value => value.length > 0)">
             <x-modern.ui.team-recommendations :items="$recommendations" :theme="request()->query('theme') === 'dark' ? 'dark' : 'light'" />
         </div>
         <div class="ui-public-directory-feedback" aria-live="polite">
