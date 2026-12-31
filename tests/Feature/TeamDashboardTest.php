@@ -237,7 +237,8 @@ class TeamDashboardTest extends TestCase
         $input = ['reason'=>'Owner decision','confirm_team'=>$team->public_id,'consent'=>1,'theme'=>'dark'];
         $this->actingAs($member)->get($page)->assertOk()->assertDontSee('data-team-dissolution',false);
         $this->postJson($action,$input)->assertNotFound();
-        $this->actingAs($owner)->get($page)->assertOk()->assertSee('data-team-dissolution',false);
+        $this->actingAs($owner)->get($page)->assertOk()->assertDontSee('data-team-dissolution',false);
+        $this->get($page.'&section=settings')->assertOk()->assertSee('data-team-dissolution',false);
         $this->postJson($action,array_merge($input,['consent'=>0]))->assertUnprocessable();
         $this->assertDatabaseHas('teams',['id'=>$team->id,'lifecycle_status'=>'active']);
         $this->post($action,$input)->assertRedirect(route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>'dark']));
@@ -463,7 +464,7 @@ class TeamDashboardTest extends TestCase
         $this->actingAs($user)->get(route('dashboard.teams.index'))
             ->assertOk()->assertSee('Owned unique')->assertSee('Joined unique')->assertDontSee('Foreign unique')
             ->assertSee('modern-glass')->assertSee('ui-team-panel-tabs')->assertSee('team-panel-guide');
-        $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))
+        $this->get(route('dashboard.teams.index', ['team' => $joined->public_id,'section'=>'members']))
             ->assertOk()->assertSee('نقش شما: عضو')->assertSee($user->username);
         $this->get(route('dashboard.teams.index', ['team' => $owned->public_id]))
             ->assertOk()->assertSee('نقش شما: مالک')->assertSee('data-hero-variant="compact"', false)
@@ -475,6 +476,29 @@ class TeamDashboardTest extends TestCase
         $this->assertFalse(Gate::forUser($user)->allows('update', $joined));
         $joined->members()->detach($user->id);
         $this->get(route('dashboard.teams.index', ['team' => $joined->public_id]))->assertNotFound();
+    }
+
+    public function test_workspace_sections_preserve_scope_and_sensitive_actions(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner,'owner')->create();
+        $team->members()->attach($member->id,['game_id'=>$team->game_id]);
+        $url = route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>'dark']);
+        foreach ([[],['X-Team-Fragment'=>'1'],['X-Async-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url,$headers)->assertOk()
+                ->assertSee('data-team-management-actions',false)->assertDontSee('id="team-roster"',false);
+            $this->get($url.'&section=members',$headers)->assertOk()->assertSee('id="team-roster"',false)
+                ->assertSee($member->username)->assertDontSee('data-team-management-actions',false);
+            $this->get($url.'&section=performance',$headers)->assertOk()->assertSee('آمار رسمی تیم');
+            $this->get($url.'&section=honors',$headers)->assertOk()->assertSee('افتخارات رسمی تیم');
+            $this->get($url.'&section=settings',$headers)->assertOk()->assertSee('data-team-dissolution',false);
+            $this->actingAs($member)->get($url.'&section=settings',$headers)->assertOk()
+                ->assertDontSee('data-team-dissolution',false);
+        }
+        $this->actingAs($owner)->get(route('dashboard.teams.captains.index',['team'=>$team->public_id]))
+            ->assertOk()->assertSee('data-captain-permissions',false)->assertSee('id="captains-form"',false)
+            ->assertSee('name="revision"',false)->assertSee('form="captains-form"',false);
     }
 
     public function test_selected_team_workspace_scopes_actions_and_switcher_to_current_roles(): void
