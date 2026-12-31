@@ -98,6 +98,28 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_advanced_directory_filters_preserve_public_boundary(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = Game::factory()->teamsEnabled()->create();
+        $other = Game::factory()->teamsEnabled()->create();
+        $first = Team::factory()->for($owner, 'owner')->for($game)->create(['name'=>'Advanced Filter Alpha']);
+        $second = Team::factory()->for($owner, 'owner')->for($other)->create(['name'=>'Advanced Filter Beta']);
+        $hidden = Team::factory()->for($owner, 'owner')->for($game)->create(['name'=>'Advanced Filter Hidden','lifecycle_status'=>'suspended']);
+        $first->forceFill(['membership_mode'=>'open'])->save();
+        $second->forceFill(['membership_mode'=>'approval'])->save();
+        foreach ([[], ['X-Async-Fragment'=>'1']] as $headers) {
+            $this->get(route('teams.public.index',['q'=>'Advanced Filter','games'=>[$game->id,$other->id],'fee'=>'free','admission'=>'open','capacity'=>'available','competition'=>'none','sort'=>'popularity']),$headers)
+                ->assertOk()->assertSee($first->name)->assertDontSee($second->name)->assertDontSee($hidden->name);
+            $this->get(route('teams.public.index',['q'=>'Advanced Filter','games'=>[$game->id,$other->id],'sort'=>'honors']),$headers)
+                ->assertOk()->assertSee($first->name)->assertSee($second->name)->assertDontSee($hidden->name);
+            foreach ([['games'=>'bad'],['games'=>['0']],['fee'=>'invalid'],['sort'=>['members']],['capacity'=>'invalid'],['competition'=>'invalid'],['admission'=>'invalid']] as $invalid) {
+                $this->get(route('teams.public.index',$invalid),$headers)->assertNotFound();
+            }
+        }
+    }
+
     public function test_comparison_links_to_public_rankings(): void
     {
         config(['teams.public_enabled' => true]);
