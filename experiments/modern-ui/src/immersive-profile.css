@@ -420,3 +420,8 @@
     .modern-shell .ui-team-cinematic-hero .ui-public-profile-membership > .ui-button { max-width:100%; white-space:normal; }
     .modern-shell .ui-team-cinematic-hero .ui-profile-social-actions { flex-wrap:wrap; }
 }
+
+/* Retain cinematic title scale; normalize secondary team information. */
+.modern-shell.modern-glass .ui-team-cinematic-hero .ui-profile-title { font-weight:var(--ui-weight-bold); }
+.modern-shell.modern-glass .ui-team-cinematic-hero .ui-public-profile-identity-meta { font-size:var(--ui-type-caption); }
+.modern-shell.modern-glass .ui-team-cinematic-hero .ui-profile-scoreboard .ui-kit-stat-head .ui-muted { font-size:var(--ui-type-caption); overflow-wrap:anywhere; }
