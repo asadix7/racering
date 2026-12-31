@@ -82,7 +82,7 @@
         @endcan
         @if ($canManage)
             <x-modern.ui.button data-ui-kit-open="invite-member" aria-controls="invite-member" aria-haspopup="dialog" class="tw:my-3"><x-modern.ui.icon name="users" />دعوت عضو جدید</x-modern.ui.button>
-            <x-modern.feedback.dialog id="invite-member" title="دعوت عضو جدید" size="sm" :open="$inviteRetry">
+            <x-modern.feedback.dialog id="invite-member" title="دعوت عضو جدید" presentation="responsive" size="sm" :open="$inviteRetry">
             <form data-async-form data-clear-field-errors method="POST" action="{{ route('dashboard.teams.membership.invite') }}" class="tw:my-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
@@ -95,7 +95,7 @@
                 <x-modern.ui.member-card :name="$member->username" class="tw:my-2">
                     @if ((int) $member->id !== (int) $team->owner_id && (int) $member->id !== (int) $actor->id && ($isMember || $members->total() > 1))
                         <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-member-'.$member->id" :aria-controls="'remove-member-'.$member->id" aria-haspopup="dialog">حذف عضو</x-modern.ui.button>
-                        <x-modern.feedback.dialog :id="'remove-member-'.$member->id" title="حذف عضو" size="sm">
+                        <x-modern.feedback.dialog :id="'remove-member-'.$member->id" title="حذف عضو" presentation="responsive" size="sm">
                         <x-modern.feedback.confirm-panel :title="$member->username" description="این عملیات عضویت فرد در تیم را پایان می‌دهد." />
                         <form data-async-form data-clear-field-errors method="POST" action="{{ route('dashboard.teams.membership.kick') }}" class="tw:grid tw:gap-3">
                             @csrf
@@ -126,7 +126,7 @@
                     @endif
                     @if ((int) $team->owner_id === (int) $actor->id && $team->lifecycle_status !== 'dissolved')
                         @can('dissolve', $team)
-                            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>$theme]).'#team-dissolution'">بررسی شرایط انحلال تیم</x-modern.ui.button>
+                            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>$theme,'section'=>'settings']).'#team-dissolution'">بررسی شرایط انحلال تیم</x-modern.ui.button>
                         @endcan
                     @endif
                 </div>
@@ -136,7 +136,7 @@
             </div>
         @elseif ($isMember)
             <x-modern.ui.button variant="danger" data-ui-kit-open="leave-team" aria-controls="leave-team" aria-haspopup="dialog" class="tw:mt-4">خروج از تیم</x-modern.ui.button>
-            <x-modern.feedback.dialog id="leave-team" title="تأیید خروج از تیم" size="sm">
+            <x-modern.feedback.dialog id="leave-team" title="تأیید خروج از تیم" presentation="responsive" size="sm">
             <x-modern.feedback.confirm-panel :title="$team->name" :description="(int) $team->owner_id === (int) $actor->id ? 'با خروج، عضویت شما پایان می‌یابد اما مالکیت تیم حفظ می‌شود.' : 'با خروج، عضویت شما در این تیم پایان می‌یابد.'" />
             <form data-async-form data-clear-field-errors method="POST" action="{{ route('dashboard.teams.membership.leave') }}" class="tw:mt-4 tw:grid tw:gap-2">
                 @csrf
