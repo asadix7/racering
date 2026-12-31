@@ -93,11 +93,11 @@
             <h3 class="tw:mt-4 tw:font-semibold">مدیریت اعضا</h3>
             @foreach ($members as $member)
                 <x-modern.ui.member-card :name="$member->username" class="tw:my-2">
-                    @if ((int) $member->id !== (int) $team->owner_id && (int) $member->id !== (int) $actor->id)
+                    @if ((int) $member->id !== (int) $team->owner_id && (int) $member->id !== (int) $actor->id && ($isMember || $members->total() > 1))
                         <x-modern.ui.button variant="danger" :data-ui-kit-open="'remove-member-'.$member->id" :aria-controls="'remove-member-'.$member->id" aria-haspopup="dialog">حذف عضو</x-modern.ui.button>
                         <x-modern.feedback.dialog :id="'remove-member-'.$member->id" title="حذف عضو" size="sm">
                         <x-modern.feedback.confirm-panel :title="$member->username" description="این عملیات عضویت فرد در تیم را پایان می‌دهد." />
-                        <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.kick') }}" class="tw:grid tw:gap-3">
+                        <form data-async-form data-clear-field-errors method="POST" action="{{ route('dashboard.teams.membership.kick') }}" class="tw:grid tw:gap-3">
                             @csrf
                             <input type="hidden" name="team" value="{{ $team->public_id }}">
                             <input type="hidden" name="member_id" value="{{ $member->id }}">
@@ -110,11 +110,35 @@
             @endforeach
             {{ $members->links('modern.teams.pagination') }}
         @endif
-        @if ($isMember)
+        @if ($lastMember)
+            <div class="tw:mt-4 tw:grid tw:gap-3" data-team-last-member>
+                <x-modern.feedback.notice tone="warning">
+                    شما آخرین عضو این تیم هستید. خروج شما تا تعیین تکلیف وضعیت تیم امکان‌پذیر نیست.
+                    @if ($canManage)
+                        ابتدا عضو دیگری را دعوت کنید و منتظر عضویت او بمانید.
+                    @else
+                        از مالک تیم بخواهید عضو دیگری اضافه کند یا وضعیت انحلال تیم را بررسی کند.
+                    @endif
+                </x-modern.feedback.notice>
+                <div class="ui-kit-actions">
+                    @if ($canManage)
+                        <x-modern.ui.button variant="secondary" data-ui-kit-open="invite-member" aria-controls="invite-member" aria-haspopup="dialog">دعوت عضو جدید</x-modern.ui.button>
+                    @endif
+                    @if ((int) $team->owner_id === (int) $actor->id && $team->lifecycle_status !== 'dissolved')
+                        @can('dissolve', $team)
+                            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>$theme]).'#team-dissolution'">بررسی شرایط انحلال تیم</x-modern.ui.button>
+                        @endcan
+                    @endif
+                </div>
+                @if ((int) $team->owner_id === (int) $actor->id)
+                    <p class="ui-muted">انحلال تنها پس از تعیین تکلیف مسابقات، موجودی کیف پول و تعهدات مالی مجاز است.</p>
+                @endif
+            </div>
+        @elseif ($isMember)
             <x-modern.ui.button variant="danger" data-ui-kit-open="leave-team" aria-controls="leave-team" aria-haspopup="dialog" class="tw:mt-4">خروج از تیم</x-modern.ui.button>
             <x-modern.feedback.dialog id="leave-team" title="تأیید خروج از تیم" size="sm">
-            <x-modern.feedback.confirm-panel :title="$team->name" description="با خروج، عضویت شما در این تیم پایان می‌یابد." />
-            <form data-async-form method="POST" action="{{ route('dashboard.teams.membership.leave') }}" class="tw:mt-4 tw:grid tw:gap-2">
+            <x-modern.feedback.confirm-panel :title="$team->name" :description="(int) $team->owner_id === (int) $actor->id ? 'با خروج، عضویت شما پایان می‌یابد اما مالکیت تیم حفظ می‌شود.' : 'با خروج، عضویت شما در این تیم پایان می‌یابد.'" />
+            <form data-async-form data-clear-field-errors method="POST" action="{{ route('dashboard.teams.membership.leave') }}" class="tw:mt-4 tw:grid tw:gap-2">
                 @csrf
                 <input type="hidden" name="team" value="{{ $team->public_id }}">
                 <x-modern.forms.checkbox label="خروج از عضویت را تأیید می‌کنم." required />

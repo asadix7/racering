@@ -1,6 +1,6 @@
 @if ($dissolution !== null)
     @php($blocked = collect($dissolution)->contains(fn ($value) => $value !== 0))
-    <x-modern.ui.card class="ui-team-action-panel" data-glass="dense" data-team-dissolution>
+    <x-modern.ui.card class="ui-team-action-panel" id="team-dissolution" data-glass="dense" data-team-dissolution>
         <x-modern.ui.section-heading title="انحلال تیم" description="انحلال دائمی است؛ سوابق رسمی و مالی حذف نمی‌شوند." />
         <x-modern.ui.stat-grid :items="[
             ['label'=>'موجودی آزاد','value'=>number_format($dissolution['available']).' تومان'],

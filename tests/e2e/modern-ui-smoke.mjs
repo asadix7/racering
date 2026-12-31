@@ -219,8 +219,8 @@ try {
         const request = route.request();
         const data = request.postDataJSON();
         preflightRequests.push({ method: request.method(), token: request.headers()['x-csrf-token'], data });
-        if (data.first_member_username === 'ineligible-member') {
-            await route.fulfill({ status: 422, json: { errors: { first_member_username: ['عضو واجد شرایط نیست.'] } } });
+        if (data.check === 'membership' && data.game_id === '43') {
+            await route.fulfill({ status: 422, json: { errors: { game_id: ['در این بازی عضو تیم دیگری هستید. ابتدا وضعیت عضویت خود را تعیین کنید.'] } } });
             return;
         }
         await route.fulfill({ json: { ok: true, message: 'بررسی موفق بود.' } });
@@ -234,19 +234,16 @@ try {
         }
         meta.content = 'test-preflight-token';
         document.body.innerHTML = `
-            <form id="preflight-create" class="ui-team-editor" data-team-create-wizard x-data="teamEditor" data-editor-team="" data-member-mode="self" data-preflight-url="/dashboard/teams/preflight">
+            <form id="preflight-create" class="ui-team-editor" data-team-create-wizard x-data="teamEditor" data-editor-team="" data-preflight-url="/dashboard/teams/preflight">
                 <input name="username" x-model="username" x-on:input="schedule('username')">
                 <select name="game_id" x-model="selectedGame" x-on:change="schedule('membership')">
-                    <option value="">Select</option><option value="42">Test game</option><option value="43">Other game</option>
+                    <option value="">Select</option><option value="42">Test game</option><option value="43" data-membership-url="/dashboard/teams/membership?team=01ARZ3NDEKTSV4RRFFQ69G5FAV">Other game</option>
                 </select>
                 <div class="ui-team-game-selector"><div class="ui-team-game-choices">
                     <button type="button" class="ui-team-game-choice" data-game-choice="42" x-bind:aria-pressed="selectedGame === $el.dataset.gameChoice" x-on:click="chooseGame($el.dataset.gameChoice)"><span class="ui-team-game-art"><span class="ui-team-game-placeholder">Game</span></span><span class="ui-team-game-label">Test game</span></button>
                 </div></div>
-                <label><input type="radio" name="editor_member_mode" value="self" x-model="mode" x-on:change="schedule('membership')">Self</label>
-                <label><input type="radio" name="editor_member_mode" value="other" x-model="mode" x-on:change="schedule('membership')">Other</label>
-                <input name="first_member_username" x-show="mode === 'other'" x-on:input="schedule('membership')">
-                <p data-media-notice x-show="mode === 'other'">پس از پذیرش پیشنهاد ایجاد تیم، می‌توانید لوگو و کاور را اضافه کنید.</p>
-                <fieldset class="ui-team-editor-media-fieldset" x-show="mode !== 'other'" x-bind:disabled="mode === 'other'"><input type="file" name="avatar"><input type="file" name="cover"></fieldset>
+                <dialog id="create-membership-conflict"><p>در این بازی عضو تیم دیگری هستید.</p><a x-bind:href="membershipUrl">مشاهده عضویت فعلی</a><button type="button" onclick="this.closest('dialog').close()">انتخاب بازی دیگر</button></dialog>
+                <fieldset class="ui-team-editor-media-fieldset"><input type="file" name="avatar"><input type="file" name="cover"></fieldset>
                 <span data-check="username" x-bind:data-state="checks.username.state" x-text="checks.username.message"></span>
                 <span data-check="membership" x-bind:data-state="checks.membership.state" x-text="checks.membership.message"></span>
             </form>
@@ -258,13 +255,13 @@ try {
     const createEditor = page.locator('#preflight-create');
     const editEditor = page.locator('#preflight-edit');
     const membershipCheck = createEditor.locator('[data-check="membership"]');
-    await expect(createEditor.locator('input[value="self"]')).toBeChecked();
+    assert.equal(await createEditor.locator('[name="editor_member_mode"], [name="first_member_username"]').count(), 0);
     const gameCards = createEditor.locator('.ui-team-game-choices');
     const mediaFields = createEditor.locator('.ui-team-editor-media-fieldset');
-    const mediaNotice = createEditor.locator('[data-media-notice]');
+    const conflict = createEditor.locator('#create-membership-conflict');
     await expect(mediaFields.locator('[name="avatar"]')).toBeVisible();
     await expect(mediaFields.locator('[name="cover"]')).toBeEnabled();
-    await expect(mediaNotice).toBeHidden();
+    await expect(conflict).toBeHidden();
     assert.deepEqual(await createEditor.evaluate(form => [...new FormData(form).keys()].filter(name => ['avatar', 'cover'].includes(name))), ['avatar', 'cover']);
     // Single and multiple cards remain compact at every supported viewport and in both themes.
     for (const count of [1, 2]) {
@@ -298,37 +295,32 @@ try {
     await createEditor.locator('input[name="username"]').fill('new-team');
     await expect(createEditor.locator('[data-check="username"]')).toHaveAttribute('data-state', 'success');
     await createEditor.locator('select[name="game_id"]').selectOption('43');
-    await expect(membershipCheck).toHaveAttribute('data-state', 'success');
+    await expect(membershipCheck).toHaveAttribute('data-state', 'error');
+    await expect(membershipCheck).toHaveText('در این بازی عضو تیم دیگری هستید. ابتدا وضعیت عضویت خود را تعیین کنید.');
     await expect(gameCards.locator('[data-game-choice="43"]')).toHaveAttribute('aria-pressed', 'true');
     await gameCards.locator('[data-game-choice="42"]').click();
     await expect(gameCards.locator('[data-game-choice="42"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(membershipCheck).toHaveAttribute('data-state', 'success');
-    await createEditor.locator('input[value="other"]').check();
-    await expect(mediaFields).toBeHidden();
-    await expect(mediaFields.locator('[name="avatar"]')).toBeDisabled();
-    await expect(mediaFields.locator('[name="cover"]')).toBeDisabled();
-    await expect(mediaNotice).toBeVisible();
-    assert.deepEqual(await createEditor.evaluate(form => [...new FormData(form).keys()].filter(name => ['avatar', 'cover'].includes(name))), []);
-    await createEditor.locator('input[name="first_member_username"]').fill('ineligible-member');
+    await gameCards.locator('[data-game-choice="43"]').click();
+    await expect(conflict).toBeVisible();
+    await expect(conflict.locator('a')).toHaveAttribute('href', '/dashboard/teams/membership?team=01ARZ3NDEKTSV4RRFFQ69G5FAV');
     await expect(membershipCheck).toHaveAttribute('data-state', 'error');
-    await expect(membershipCheck).toHaveText('عضو واجد شرایط نیست.');
-    await createEditor.locator('input[name="first_member_username"]').fill('eligible-member');
+    await conflict.getByRole('button', {name:'انتخاب بازی دیگر'}).click();
+    await expect(conflict).toBeHidden();
+    await gameCards.locator('[data-game-choice="42"]').click();
     await expect(membershipCheck).toHaveAttribute('data-state', 'success');
-    await editEditor.locator('input[name="username"]').fill('renamed-team');
-    await expect(editEditor.locator('[data-check="username"]')).toHaveAttribute('data-state', 'success');
-    await createEditor.locator('input[value="self"]').check();
     await expect(mediaFields.locator('[name="avatar"]')).toBeVisible();
     await expect(mediaFields.locator('[name="cover"]')).toBeEnabled();
-    await expect(mediaNotice).toBeHidden();
-    await expect(membershipCheck).toHaveAttribute('data-state', 'success');
+    assert.deepEqual(await createEditor.evaluate(form => [...new FormData(form).keys()].filter(name => ['avatar','cover'].includes(name))), ['avatar','cover']);
+    await editEditor.locator('input[name="username"]').fill('renamed-team');
+    await expect(editEditor.locator('[data-check="username"]')).toHaveAttribute('data-state', 'success');
     assert.deepEqual(preflightRequests.map(request => request.data), [
         { check: 'username', team: null, username: 'new-team' },
-        { check: 'membership', team: null, game_id: '43', first_member_username: '' },
-        { check: 'membership', team: null, game_id: '42', first_member_username: '' },
-        { check: 'membership', team: null, game_id: '42', first_member_username: 'ineligible-member' },
-        { check: 'membership', team: null, game_id: '42', first_member_username: 'eligible-member' },
+        { check: 'membership', team: null, game_id: '43' },
+        { check: 'membership', team: null, game_id: '42' },
+        { check: 'membership', team: null, game_id: '43' },
+        { check: 'membership', team: null, game_id: '42' },
         { check: 'username', team: '01ARZ3NDEKTSV4RRFFQ69G5FAV', username: 'renamed-team' },
-        { check: 'membership', team: null, game_id: '42', first_member_username: '' },
     ]);
     assert.ok(preflightRequests.every(request => request.method === 'POST' && request.token === 'test-preflight-token'));
     assert.deepEqual(errors, []);

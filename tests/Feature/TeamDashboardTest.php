@@ -381,6 +381,38 @@ class TeamDashboardTest extends TestCase
             ->assertOk()->assertSee('data-async-form',false);
     }
 
+    public function test_last_member_departure_guidance_and_server_guard_are_role_scoped(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $member = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner,'owner')->create();
+        $team->members()->attach($owner->id,['game_id'=>$team->game_id]);
+        $page = route('dashboard.teams.membership.index',['team'=>$team->public_id,'theme'=>'dark']);
+        $action = route('dashboard.teams.membership.leave');
+        $message = \App\Services\Team\TeamMembershipDeparture::LAST_MEMBER_MESSAGE;
+        $this->actingAs($owner)->get($page)->assertOk()->assertSee('data-team-last-member',false)
+            ->assertSee('بررسی شرایط انحلال تیم')->assertSee('#team-dissolution')->assertDontSee('id="leave-team"',false);
+        $this->postJson($action,['team'=>$team->public_id],['X-Async-Form'=>'1'])
+            ->assertUnprocessable()->assertJsonPath('errors.membership.0',$message);
+        $this->from($page)->post($action,['team'=>$team->public_id])->assertRedirect($page)
+            ->assertSessionHasErrors(['membership'=>$message]);
+        $this->assertDatabaseHas('team_memberships',['team_id'=>$team->id,'user_id'=>$owner->id]);
+        $this->assertDatabaseHas('teams',['id'=>$team->id,'lifecycle_status'=>'active']);
+        $team->members()->attach($member->id,['game_id'=>$team->game_id]);
+        $this->get($page)->assertOk()->assertSee('id="leave-team"',false)->assertDontSee('data-team-last-member',false);
+        $this->post($action,['team'=>$team->public_id])->assertRedirect(route('dashboard.teams.index'));
+        $this->assertDatabaseMissing('team_memberships',['team_id'=>$team->id,'user_id'=>$owner->id]);
+        $this->assertDatabaseHas('teams',['id'=>$team->id,'owner_id'=>$owner->id,'lifecycle_status'=>'active']);
+        $this->actingAs($member)->get($page)->assertOk()->assertSee('data-team-last-member',false)
+            ->assertSee('از مالک تیم بخواهید')->assertDontSee('بررسی شرایط انحلال تیم')->assertDontSee('id="leave-team"',false);
+        $this->postJson($action,['team'=>$team->public_id])->assertUnprocessable()->assertJsonPath('errors.membership.0',$message);
+        $this->actingAs($owner)->get($page)->assertOk()->assertDontSee('حذف عضو');
+        $this->postJson(route('dashboard.teams.membership.kick'),['team'=>$team->public_id,'member_id'=>$member->id])
+            ->assertUnprocessable()->assertJsonPath('errors.membership.0',$message);
+        $this->assertDatabaseHas('team_memberships',['team_id'=>$team->id,'user_id'=>$member->id]);
+        $this->assertDatabaseMissing('team_membership_events',['team_id'=>$team->id,'user_id'=>$member->id,'event'=>'kicked']);
+    }
+
     public function test_guest_and_disabled_feature_cannot_open_dashboard(): void
     {
         $this->get(route('dashboard.teams.index'))->assertRedirect();

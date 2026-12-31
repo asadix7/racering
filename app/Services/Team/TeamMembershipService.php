@@ -45,7 +45,7 @@ class TeamMembershipService
     {
         $this->locked($member, $member, $team, function (User $actor, User $member, Team $team, int $capacity): void {
             if ($team->membership_mode !== 'open') {
-                $this->fail('Open membership is unavailable.');
+                $this->fail('عضویت آزاد در این تیم در دسترس نیست.');
             }
             $this->admit($actor, $member, $team, $capacity);
         });
@@ -61,7 +61,7 @@ class TeamMembershipService
                 return $periods->purchase($member, $team, $revision, $amount, 0, $key, true);
             }
             if ($team->membership_mode !== 'open') {
-                $this->fail('Open membership is unavailable.');
+                $this->fail('عضویت آزاد در این تیم در دسترس نیست.');
             }
             $this->admit($actor, $member, $team, $capacity, null, true);
 
@@ -85,7 +85,7 @@ class TeamMembershipService
             if ($kind === 'invite') {
                 $this->authorizeManager($actor, $team);
             } elseif ($team->membership_mode !== 'approval') {
-                $this->fail('Membership requests are unavailable.');
+                $this->fail('ارسال درخواست عضویت برای این تیم در دسترس نیست.');
             }
             $this->eligible($member, $team, $capacity, true);
             $query = DB::table('team_membership_requests')->where('team_id', $team->id)
@@ -95,7 +95,7 @@ class TeamMembershipService
                 $this->record($actor, $member, $team, 'expired', (int) $expired->id, ['source' => 'request_retry', 'reason' => 'deadline']);
             }
             if ($query->lockForUpdate()->first(['id'])) {
-                $this->fail('A pending membership request or invitation already exists.');
+                $this->fail('درخواست عضویت یا دعوت‌نامه‌ای در انتظار پاسخ وجود دارد.');
             }
             $id = DB::table('team_membership_requests')->insertGetId([
                 'team_id' => $team->id, 'user_id' => $member->id, 'actor_id' => $actor->id,
@@ -113,14 +113,14 @@ class TeamMembershipService
     {
         $request = DB::table('team_membership_requests')->where('id', $requestId)->first();
         if (!$request) {
-            $this->fail('Membership request not found.');
+            $this->fail('درخواست عضویت یافت نشد.');
         }
         $team = Team::query()->findOrFail($request->team_id);
         $member = User::query()->findOrFail($request->user_id);
         $this->locked($actor, $member, $team, function (User $actor, User $member, Team $team, int $capacity) use ($requestId, $accept): void {
             $request = DB::table('team_membership_requests')->where('id', $requestId)->lockForUpdate()->first();
             if (!$request || (int) $request->team_id !== (int) $team->id || (int) $request->user_id !== (int) $member->id) {
-                $this->fail('Membership request not found.');
+                $this->fail('درخواست عضویت یافت نشد.');
             }
             if ($request->kind === 'invite') {
                 if ((int) $actor->id !== (int) $member->id) {
@@ -130,7 +130,7 @@ class TeamMembershipService
                 $this->authorizeManager($actor, $team);
             }
             if ($request->status !== 'pending' || CarbonImmutable::parse($request->expires_at)->lte(now())) {
-                $this->fail('Membership request is no longer pending.');
+                $this->fail('این درخواست عضویت دیگر در انتظار پاسخ نیست.');
             }
             $status = $accept ? 'accepted' : 'rejected';
             if ($accept) {
@@ -162,7 +162,7 @@ class TeamMembershipService
             if ($request->kind !== 'request' || $team->membership_mode !== 'approval'
                 || $request->status !== 'pending' || CarbonImmutable::parse($request->expires_at)->lte(now())
                 || app(TeamMembershipTariff::class)->lockedQuote($team)['amount'] <= 0) {
-                $this->fail('Paid membership approval is unavailable.');
+                $this->fail('تأیید عضویت پولی در دسترس نیست.');
             }
             $this->eligible($member, $team, $capacity, true);
             $current = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)->lockForUpdate()->first(['team_id']);
@@ -198,25 +198,25 @@ class TeamMembershipService
                 $event = $this->paidRequestEvent($requestId, $member, $team, 'payment_accepted');
                 $details = $event ? json_decode($event->details ?? '', true) : null;
                 if (!is_array($details) || !is_string($key) || ($details['operation_key'] ?? null) !== $key) {
-                    $this->fail('This request has no matching paid acceptance.');
+                    $this->fail('پذیرش پولی مرتبط با این درخواست یافت نشد.');
                 }
                 $period = $periods->purchase($member, $team, $revision, $amount, 0, $key, true);
                 if (($details['period_id'] ?? null) !== (int) $period->id) {
-                    $this->fail('Paid acceptance history is inconsistent.');
+                    $this->fail('سوابق پذیرش پولی نیازمند بررسی است.');
                 }
 
                 return $period;
             }
             if ($request->status !== 'pending' || CarbonImmutable::parse($request->expires_at)->lte(now())) {
-                $this->fail('Membership request is no longer pending.');
+                $this->fail('این درخواست عضویت دیگر در انتظار پاسخ نیست.');
             }
             if ($request->kind === 'request') {
                 if ($team->membership_mode !== 'approval'
                     || !$this->paidRequestEvent($requestId, $member, $team, 'payment_approved')) {
-                    $this->fail('Destination approval is required.');
+                    $this->fail('تأیید عضویت در تیم مقصد لازم است.');
                 }
             } elseif ($request->kind !== 'invite') {
-                $this->fail('Invalid membership request kind.');
+                $this->fail('نوع درخواست عضویت معتبر نیست.');
             }
             // Existing memberships and transfers require separate workflows.
             // Admission rechecks eligibility, capacity and roster constraints.
@@ -242,7 +242,7 @@ class TeamMembershipService
     {
         $request = DB::table('team_membership_requests')->where('id', $requestId)->first();
         if (!$request) {
-            $this->fail('Membership request not found.');
+            $this->fail('درخواست عضویت یافت نشد.');
         }
 
         return $request;
@@ -252,7 +252,7 @@ class TeamMembershipService
     {
         $request = DB::table('team_membership_requests')->where('id', $requestId)->lockForUpdate()->first();
         if (!$request || (int) $request->team_id !== (int) $team->id || (int) $request->user_id !== (int) $member->id) {
-            $this->fail('Membership request not found.');
+            $this->fail('درخواست عضویت یافت نشد.');
         }
 
         return $request;
@@ -281,7 +281,7 @@ class TeamMembershipService
             }
             $team = Team::query()->lockForUpdate()->findOrFail($team->id);
             if (!$team->isActive() || !$game->teams_enabled || !$game->publish || (int) $team->game_id !== (int) $game->id) {
-                $this->fail('Team membership is unavailable.');
+                $this->fail('عضویت در این تیم در دسترس نیست.');
             }
 
             return $operation($actor, $member, $team, $context['settings']['max_members']);
@@ -296,7 +296,7 @@ class TeamMembershipService
     private function admit(User $actor, User $member, Team $team, int $capacity, ?int $requestId = null, bool $paid = false): void
     {
         if (!$paid && app(TeamMembershipTariff::class)->lockedQuote($team)['amount'] > 0) {
-            $this->fail('Paid membership requires explicit payment.');
+            $this->fail('عضویت پولی نیازمند تأیید و پرداخت صریح است.');
         }
         $this->eligible($member, $team, $capacity);
         $team->members()->attach($member->id, ['game_id' => $team->game_id]);
@@ -307,16 +307,16 @@ class TeamMembershipService
     private function eligible(User $member, Team $team, int $capacity, bool $allowTransfer = false): void
     {
         if ($member->inactive || $member->isFullyBlocked()) {
-            $this->fail('Member is not eligible.');
+            $this->fail('کاربر شرایط لازم برای عضویت را ندارد.');
         }
         $current = DB::table('team_memberships')->where('user_id', $member->id)->where('game_id', $team->game_id)
             ->lockForUpdate()->first(['id', 'team_id']);
         if ($current && (!$allowTransfer || (int) $current->team_id === (int) $team->id)) {
-            $this->fail('An active membership already exists in this game.');
+            $this->fail('کاربر در این بازی عضو تیم دیگری است.');
         }
         if (DB::table('team_memberships')->where('team_id', $team->id)->orderBy('id')
             ->offset($capacity - 1)->lockForUpdate()->first(['id'])) {
-            $this->fail('Team capacity reached.');
+            $this->fail('ظرفیت اعضای تیم تکمیل شده است.');
         }
         $this->rosterLocks->assertMayJoin($member, $team);
         $this->conditions->assertEligible($member, $team->game()->lockForUpdate()->firstOrFail(), $team);

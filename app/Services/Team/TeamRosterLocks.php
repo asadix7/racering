@@ -25,7 +25,7 @@ class TeamRosterLocks
         if (DB::table('team_roster_locks')->where('user_id', $member->id)
             ->where('game_id', $team->game_id)->where('team_id', '!=', $team->id)
             ->whereNull('released_at')->lockForUpdate()->first(['id'])) {
-            $this->fail('An official roster in another team prevents admission.');
+            $this->fail('حضور در ترکیب رسمی تیم دیگری مانع عضویت است.');
         }
     }
 
@@ -53,7 +53,7 @@ class TeamRosterLocks
     private function mutate(User $member, Team $team, string $reference, bool $release): void
     {
         if (!$member->exists || !$team->exists || trim($reference) === '' || strlen($reference) > 100) {
-            $this->fail('Invalid roster reference.');
+            $this->fail('شناسه ترکیب رسمی معتبر نیست.');
         }
 
         DB::transaction(function () use ($member, $team, $reference, $release): void {
@@ -63,11 +63,11 @@ class TeamRosterLocks
             $row = DB::table('team_roster_locks')->where('user_id', $member->id)
                 ->where('roster_reference', $reference)->lockForUpdate()->first();
             if ($row && (int) $row->team_id !== (int) $team->id) {
-                $this->fail('Roster reference belongs to another team.');
+                $this->fail('شناسه ترکیب رسمی متعلق به تیم دیگری است.');
             }
             if ($release) {
                 if (!$row) {
-                    $this->fail('Unknown roster reference.');
+                    $this->fail('شناسه ترکیب رسمی یافت نشد.');
                 }
                 if ($row->released_at === null) {
                     DB::table('team_roster_locks')->where('id', $row->id)
@@ -78,17 +78,17 @@ class TeamRosterLocks
             }
             if ($row) {
                 if ($row->released_at !== null) {
-                    $this->fail('A released roster reference cannot be reused.');
+                    $this->fail('شناسه ترکیب آزادشده قابل استفاده مجدد نیست.');
                 }
 
                 return;
             }
             if (!$team->isActive()) {
-                $this->fail('Only active teams may register new roster entries.');
+                $this->fail('فقط تیم‌های فعال می‌توانند ترکیب رسمی جدید ثبت کنند.');
             }
             $this->assertMayJoin($member, $team);
             if (!DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $member->id)->lockForUpdate()->first(['id'])) {
-                $this->fail('Only a current member can enter an official roster.');
+                $this->fail('فقط عضو فعلی تیم می‌تواند در ترکیب رسمی ثبت شود.');
             }
             DB::table('team_roster_locks')->insert([
                 'team_id' => $team->id, 'game_id' => $game->id, 'user_id' => $member->id,

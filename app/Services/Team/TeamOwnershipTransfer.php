@@ -31,7 +31,7 @@ class TeamOwnershipTransfer
                 || (clone $recent)->where('created_at', '>=', now()->subMinutes(15))->orderBy('id')->offset(2)->lockForUpdate()->first(['id'])
                 || DB::table('team_ownership_transfers')->where('recipient_id', $recipient->id)
                     ->where('created_at', '>=', now()->subMinutes(15))->orderBy('id')->offset(2)->lockForUpdate()->first(['id'])) {
-                $this->fail('Too many ownership transfer requests.');
+                $this->fail('تعداد درخواست‌های انتقال مالکیت بیش از حد مجاز است.');
             }
             $previous = DB::table('team_ownership_transfers')->where('team_id', $team->id)
                 ->whereIn('status', ['sending', 'pending'])->lockForUpdate()->get(['owner_id', 'recipient_id']);
@@ -63,11 +63,11 @@ class TeamOwnershipTransfer
                 'status' => 'send_failed', 'owner_code_digest' => null, 'recipient_code_digest' => null, 'updated_at' => now(),
             ]);
             app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $recipient->id]);
-            $this->fail('Ownership codes could not be sent.');
+            $this->fail('ارسال کدهای انتقال مالکیت انجام نشد.');
         }
         if (DB::table('team_ownership_transfers')->where('id', $id)->where('status', 'sending')
             ->where('expires_at', '>', now())->update(['status' => 'pending', 'updated_at' => now()]) !== 1) {
-            $this->fail('Ownership request is no longer available.');
+            $this->fail('درخواست انتقال مالکیت دیگر در دسترس نیست.');
         }
 
         app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $recipient->id]);
@@ -97,14 +97,14 @@ class TeamOwnershipTransfer
         $error = $this->locked($owner, $recipient, $team, function (User $owner, User $recipient, Team $team) use ($actor, $id, $code): ?string {
             $row = DB::table('team_ownership_transfers')->where('id', $id)->lockForUpdate()->first();
             if (!$row || $row->status !== 'pending') {
-                return 'Ownership request is no longer pending.';
+                return 'درخواست انتقال مالکیت دیگر در انتظار تأیید نیست.';
             }
             // Challenge state is private to the two participants.
             if (CarbonImmutable::parse($row->expires_at)->lte(now())) {
                 app(TeamRealtime::class)->usersChanged([(int) $owner->id, (int) $recipient->id]);
                 $this->finish($id, 'expired');
 
-                return 'Ownership request expired.';
+                return 'مهلت درخواست انتقال مالکیت پایان یافته است.';
             }
             $side = (int) $actor->id === (int) $owner->id ? 'owner' : 'recipient';
             $acting = $side === 'owner' ? $owner : $recipient;
@@ -122,20 +122,20 @@ class TeamOwnershipTransfer
             } catch (ValidationException $exception) {
                 $this->finish($id, 'superseded');
 
-                return 'Ownership request participants are no longer eligible.';
+                return 'طرفین انتقال مالکیت دیگر واجد شرایط نیستند.';
             }
             if ((int) $row->recipient_membership_id !== (int) $membership->id
                 || !hash_equals($row->owner_phone_digest, $this->digest('phone:'.$owner->phone))
                 || !hash_equals($row->recipient_phone_digest, $this->digest('phone:'.$recipient->phone))) {
                 $this->finish($id, 'superseded');
 
-                return 'Ownership request participants have changed.';
+                return 'طرفین درخواست انتقال مالکیت تغییر کرده‌اند.';
             }
             $confirmed = $side.'_confirmed_at';
             $digest = $side.'_code_digest';
             $attempts = $side.'_attempts';
             if ($row->{$confirmed} !== null) {
-                return 'This confirmation has already been used.';
+                return 'این تأیید قبلاً ثبت شده است.';
             }
             if (!preg_match('/^\d{6}$/D', $code) || !$row->{$digest} || !hash_equals($row->{$digest}, $this->digest($id.':'.$side.':'.$code))) {
                 DB::table('team_ownership_transfers')->where('id', $id)->update([$attempts => (int) $row->{$attempts} + 1, 'updated_at' => now()]);
@@ -143,7 +143,7 @@ class TeamOwnershipTransfer
                     $this->finish($id, 'locked');
                 }
 
-                return 'Invalid ownership code.';
+                return 'کد انتقال مالکیت معتبر نیست.';
             }
             DB::table('team_ownership_transfers')->where('id', $id)->update([$confirmed => now(), $digest => null, 'updated_at' => now()]);
             $other = $side === 'owner' ? 'recipient_confirmed_at' : 'owner_confirmed_at';
@@ -187,11 +187,11 @@ class TeamOwnershipTransfer
         if (!$team->isActive() || (int) $team->owner_id !== (int) $owner->id || $owner->trashed() || $recipient->trashed()
             || $owner->inactive || $recipient->inactive || $owner->isFullyBlocked() || $recipient->isFullyBlocked()
             || !$owner->hasVerifiedPhone() || !$recipient->hasVerifiedPhone() || (string) $owner->phone === (string) $recipient->phone) {
-            $this->fail('Eligible participants with distinct verified phones are required.');
+            $this->fail('طرفین واجد شرایط با شماره تلفن‌های تأییدشده متفاوت لازم‌اند.');
         }
         $membership = DB::table('team_memberships')->where('team_id', $team->id)->where('user_id', $recipient->id)->lockForUpdate()->first();
         if (!$membership || !app(\App\Services\Team\Finance\TeamMembershipValidity::class)->permits($team, (int) $recipient->id)) {
-            $this->fail('New owner must be a current member.');
+            $this->fail('مالک جدید باید عضو فعلی تیم باشد.');
         }
 
         return $membership;
