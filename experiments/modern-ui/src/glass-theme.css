@@ -25,13 +25,30 @@
     --glass-duration: 180ms;
     --glass-ease: cubic-bezier(.2,.8,.2,1);
     --glass-space: 8px;
+    /* Legacy panel reference: right-sidebar.scss and general.scss.
+       Consumer migration and computed-style parity are separate acceptance steps. */
+    --ui-font-family: AtoritGlass, Vazirmatn, Tahoma, sans-serif;
+    --ui-type-unit: .625rem;
+    --ui-type-caption: .75rem;
+    --ui-type-body: .8125rem;
+    --ui-type-nav: .875rem;
+    --ui-type-label: .9375rem;
+    --ui-type-name: 1rem;
+    --ui-type-value: 1.3125rem;
+    --ui-weight-regular: 400;
+    --ui-weight-medium: 500;
+    --ui-weight-semibold: 600;
+    --ui-weight-bold: 700;
+    --ui-weight-heavy: 725;
+    --ui-leading-body: 1.65;
+    --ui-leading-value: 1;
     --glass-blur: 24px;
     --glass-blur-floating: 24px;
     --glass-blur-dense: 16px;
     background: var(--ui-canvas);
     color: var(--ui-text);
-    font-family: AtoritGlass, Vazirmatn, Tahoma, sans-serif;
-    line-height: 1.65;
+    font-family: var(--ui-font-family);
+    line-height: var(--ui-leading-body);
 }
 .modern-shell.modern-glass[data-theme="dark"] {
     --ui-canvas: #0c0c0e;
@@ -59,14 +76,65 @@
 }
 @font-face {
     font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 01 Hairline.ttf?v=3') format('truetype');
+    font-style: normal;
+    font-weight: 100;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 02 Thin.ttf?v=3') format('truetype');
+    font-style: normal;
+    font-weight: 200;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=3') format('truetype');
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
     src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=3') format('truetype');
+    font-style: normal;
     font-weight: 400;
     font-display: swap;
 }
 @font-face {
     font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=3') format('truetype');
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 05 Medium.ttf?v=3') format('truetype');
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
     src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 06 Bold.ttf?v=3') format('truetype');
-    font-weight: 600 900;
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 07 Heavy.ttf?v=3') format('truetype');
+    font-style: normal;
+    font-weight: 725;
+    font-display: swap;
+}
+@font-face {
+    font-family: AtoritGlass;
+    src: url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 08 Fat.ttf?v=3') format('truetype');
+    font-style: normal;
+    font-weight: 900;
     font-display: swap;
 }
 .modern-shell.modern-glass .ui-page { max-width: 90rem; }
