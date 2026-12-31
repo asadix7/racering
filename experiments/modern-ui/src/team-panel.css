@@ -55,3 +55,38 @@
 }
 
 .modern-shell .ui-team-panel-header > .ui-theme-switch { flex:none; --topbar-rim:var(--glass-rim,var(--ui-border)); --topbar-control:var(--glass-control,var(--ui-surface)); --topbar-active:var(--ui-surface); --topbar-active-text:var(--ui-primary); }
+
+/* Shared site topbar, with the team fragment router remaining the sole navigation owner. */
+.modern-shell .ui-team-site-header { position:sticky; inset-block-start:0; z-index:100; min-width:0; }
+.modern-shell .ui-team-site-header .ui-public-topbar { position:relative; }
+.modern-shell.modern-public .ui-team-panel-header { padding:.75rem 1rem; border:0; }
+.modern-shell.modern-public .ui-team-panel { max-width:none; }
+.modern-shell.modern-public .ui-team-global-sidebar { padding:1rem; border:0; }
+.modern-shell.modern-public .ui-team-global-menu { padding:.75rem; border:1px solid var(--glass-rim,var(--ui-border)); border-radius:1.25rem; background:var(--glass-fill,var(--ui-surface)); }
+.modern-shell.modern-public .ui-team-global-menu .ui-sidebar-group ul { list-style:none; margin:0; padding:0; }
+.modern-shell.modern-public .ui-team-global-menu .ui-sidebar-group a[aria-current="page"] { color:var(--ui-primary); background:var(--ui-accent-soft); font-weight:700; }
+.modern-shell.modern-public .ui-team-global-menu .ui-sidebar-group a .ui-badge { margin-inline-start:auto; }
+.modern-shell.modern-public .ui-team-panel-skip { z-index:110; }
+@media (min-width:1200px) {
+    .modern-shell.modern-public .ui-team-panel { grid-template-columns:minmax(15rem,17rem) minmax(0,1fr); column-gap:clamp(1rem,2vw,2rem); }
+    .modern-shell .ui-team-site-header { grid-column:1/-1; grid-row:1; }
+    .modern-shell.modern-public .ui-team-panel-header { grid-column:2; grid-row:2; }
+    .modern-shell.modern-public .ui-team-global-sidebar { grid-column:1; grid-row:2 / span 4; padding-inline-start:clamp(1rem,2vw,2rem); padding-inline-end:0; }
+    .modern-shell.modern-public .ui-team-panel > [data-async-content] { grid-column:2; }
+}
+@media (max-width:1199px) {
+    .modern-shell.modern-public .ui-team-panel { display:block; }
+    .modern-shell.modern-public .ui-team-global-sidebar { padding:.5rem 1rem; }
+    .modern-shell.modern-public .ui-team-global-menu[open] .ui-grouped-sidebar { max-height:50vh; overflow:auto; }
+}
+
+/* Native drawer uses the same grouped navigation data, never a second router. */
+.modern-shell .ui-team-global-mobile { display:none; }
+.modern-shell.modern-public .ui-team-global-sidebar :is(.ui-sidebar-group ul) { list-style:none; margin:0; padding:0; }
+.modern-shell.modern-public .ui-team-global-sidebar .ui-sidebar-group a[aria-current="page"] { color:var(--ui-primary); background:var(--ui-accent-soft); font-weight:700; }
+.modern-shell.modern-public .ui-team-global-sidebar .ui-sidebar-group a .ui-badge { margin-inline-start:auto; }
+.modern-shell.modern-public #team-account-drawer .ui-sidebar-nav { margin-block:1rem; }
+@media (max-width:1199px) {
+    .modern-shell .ui-team-global-menu { display:none; }
+    .modern-shell .ui-team-global-mobile { display:block; }
+}

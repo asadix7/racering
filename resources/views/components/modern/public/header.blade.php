@@ -1,4 +1,4 @@
-@props(['compact'=>false])
+@props(['compact'=>false, 'theme'=>null])
 @if ($compact)
 <header class="ui-public-header ui-public-topbar">
     <div class="ui-public-container ui-public-header-inner">
@@ -20,7 +20,7 @@
             @else
                 <x-modern.ui.button class="ui-topbar-cta" size="sm" :href="route('login')">ورود / ثبت‌نام</x-modern.ui.button>
             @endauth
-            <x-modern.ui.theme-switch />
+            <x-modern.ui.theme-switch :theme="$theme" />
             @auth
                 <x-modern.public.notification-menu :unread="auth()->user()->unreadNotifications()->whereIn('type',config('app.dashboard.notificationTypes',[]))->count()" />
                 <noscript><a href="{{ route('dashboard.notifications') }}">اعلان‌ها</a> · <a href="{{ route('dashboard') }}">پیشخوان</a></noscript>
