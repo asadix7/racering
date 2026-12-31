@@ -1,4 +1,4 @@
-import TomSelect from 'tom-select/base';
+import TomSelect from 'tom-select';
 
 export function registerGlassSelect(Alpine) {
     Alpine.data('glassSelect', () => {
@@ -10,6 +10,7 @@ export function registerGlassSelect(Alpine) {
                 try {
                     instance = new TomSelect(select, {
                         create: false,
+                        plugins: select.multiple ? { remove_button: { title: 'حذف گزینه', label: '×' }, clear_button: { title: 'پاک کردن همه گزینه‌ها', html: (data) => '<button type="button" class="' + data.className + '" aria-label="پاک کردن همه گزینه‌ها" title="پاک کردن همه گزینه‌ها">×</button>' } } : {},
                         allowEmptyOption: true,
                         maxItems: select.multiple ? null : 1,
                         closeAfterSelect: !select.multiple,
