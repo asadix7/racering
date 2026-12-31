@@ -33,11 +33,10 @@ final class TeamCompetitionOperationsController extends Controller
         return $actor;
     }
 
-    public function index(Request $request, TeamCompetitionOperationsView $read)
+    public function index(Request $request)
     {
         $actor = $this->actor($request);
         $selectedTeam = null;
-        $query = $read->competitions($actor);
         $selected = $request->query('team');
         if ($selected !== null) {
             abort_unless(is_string($selected) && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $selected), 404);
@@ -45,11 +44,11 @@ final class TeamCompetitionOperationsController extends Controller
                 ->where(fn ($q) => $q->where('owner_id', $actor->id)
                     ->orWhereHas('members', fn ($members) => $members->where('users.id', $actor->id)))->firstOrFail();
             Gate::forUser($actor)->authorize('viewDashboard', $selectedTeam);
-            $query->whereHas('participants', fn ($p) => $p->where('participant_type', $selectedTeam->getMorphClass())
-                ->where('participant_id', $selectedTeam->id));
         }
-        $competitions = $query->orderByDesc('id')->paginate(15)->withQueryString();
-        return $this->page($request,'modern.teams.competitions.index',compact('competitions', 'selectedTeam'));
+        $filter = $request->query('status', 'all');
+        abort_unless(is_string($filter), 404);
+        $data = app(\App\Services\Competition\TeamCompetitionDashboard::class)->read($actor, $selectedTeam, $filter);
+        return $this->page($request,'modern.teams.competitions.index', $data + compact('selectedTeam'));
     }
 
     public function show(Request $request, int $competitionId, TeamCompetitionOperationsView $read)
