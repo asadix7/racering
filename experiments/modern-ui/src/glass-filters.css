@@ -44,7 +44,8 @@
     .modern-shell .ui-glass-filter-bar {gap:8px;}
     .modern-shell .ui-glass-filter-search {flex:1 1 0;width:auto;}
     .modern-shell .ui-glass-filter-toggle {display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;color:var(--ui-primary);cursor:pointer;}
-    .modern-shell .ui-glass-filter-options {display:none;flex-direction:column;gap:8px;}
+    .modern-shell .ui-glass-filter-options {display:flex;flex-direction:column;gap:8px;}
+    .modern-shell .ui-glass-filter-options.is-collapsed {display:none;}
     .modern-shell .ui-glass-filter-options.is-open {display:flex;}
     .modern-shell .ui-glass-filter-select {flex:none;width:100%;}
     .modern-shell .ui-glass-filter-apply {display:block;height:44px;border:0;border-radius:12px;background:var(--ui-text);color:var(--ui-canvas);font:inherit;font-weight:450;cursor:pointer;}
