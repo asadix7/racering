@@ -53,23 +53,55 @@
 
 .modern-shell .ui-team-panel-header > .ui-theme-switch { flex:none; --topbar-rim:var(--glass-rim,var(--ui-border)); --topbar-control:var(--glass-control,var(--ui-surface)); --topbar-active:var(--ui-surface); --topbar-active-text:var(--ui-primary); }
 
-/* Shared site topbar, with the team fragment router remaining the sole navigation owner. */
+/* Legacy dashboard geometry, scoped to the team shell.
+   The outer grid stays full width so sticky topbar/popovers are not clipped.
+   Two flexible outer tracks center the entire dashboard, not just its content. */
 .modern-shell .ui-team-site-header { position:sticky; inset-block-start:0; z-index:100; min-width:0; }
 .modern-shell .ui-team-site-header .ui-public-topbar { position:relative; }
-.modern-shell.modern-public .ui-team-panel-header { padding:.75rem 1rem; border:0; }
-.modern-shell.modern-public .ui-team-panel { max-width:none; }
-.modern-shell.modern-public .ui-team-global-sidebar { padding:0; border:0; }
-.modern-shell.modern-public .ui-team-panel-skip { z-index:110; }
-@media (min-width:1200px) {
-    .modern-shell.modern-public .ui-team-panel { grid-template-columns:minmax(calc(15rem + clamp(1rem,2vw,2rem)),calc(17rem + clamp(1rem,2vw,2rem))) minmax(0,1fr); column-gap:clamp(1rem,2vw,2rem); }
-    .modern-shell .ui-team-site-header { grid-column:1/-1; grid-row:1; }
-    .modern-shell.modern-public .ui-team-panel-header { grid-column:2; grid-row:2; }
-    .modern-shell.modern-public .ui-team-global-sidebar { grid-column:1; grid-row:2 / span 4; padding-inline-start:clamp(1rem,2vw,2rem); padding-inline-end:0; }
-    .modern-shell.modern-public .ui-team-panel > [data-async-content] { grid-column:2; }
+.modern-shell.modern-public .ui-team-panel {
+    --team-panel-container:100%;
+    --team-panel-gutter:16px;
+    --team-panel-inner:calc(var(--team-panel-container) - 2 * var(--team-panel-gutter));
+    display:grid;
+    width:100%; max-width:none; margin-inline:auto;
+    grid-template-columns:minmax(var(--team-panel-gutter),1fr) minmax(0,var(--team-panel-inner)) minmax(var(--team-panel-gutter),1fr);
+    align-items:start;
 }
-@media (max-width:1199px) {
-    .modern-shell.modern-public .ui-team-panel { display:block; }
-    .modern-shell.modern-public .ui-team-global-sidebar { padding:0; }
+.modern-shell.modern-public .ui-team-panel > .ui-team-site-header { grid-column:1/-1; grid-row:1; }
+.modern-shell.modern-public .ui-team-panel > .ui-team-global-sidebar,
+.modern-shell.modern-public .ui-team-panel > .ui-team-panel-header,
+.modern-shell.modern-public .ui-team-panel > :is([data-async-content],[data-async-loading],[data-async-error]) {
+    grid-column:2; min-width:0;
+}
+.modern-shell.modern-public .ui-team-panel-header { width:100%; max-width:none; margin:0; padding:.75rem 0; border:0; }
+.modern-shell.modern-public .ui-team-global-sidebar { padding:0; border:0; grid-row:auto; }
+.modern-shell.modern-public .ui-team-panel-skip { z-index:110; }
+.modern-shell .ui-team-panel #team-panel-content > .ui-page:not([data-size="compact"]) { max-width:none; padding-inline:0; }
+@media (min-width:576px) {
+    .modern-shell.modern-public .ui-team-panel { --team-panel-container:540px; --team-panel-gutter:28px; }
+}
+@media (min-width:768px) {
+    .modern-shell.modern-public .ui-team-panel { --team-panel-container:720px; --team-panel-gutter:36px; }
+}
+@media (min-width:992px) {
+    .modern-shell.modern-public .ui-team-panel { --team-panel-container:960px; }
+}
+@media (min-width:1200px) {
+    .modern-shell.modern-public .ui-team-panel {
+        --team-panel-container:1140px;
+        --team-panel-gutter:52px;
+        /* 256px legacy sidebar + 24px legacy column gap. */
+        grid-template-columns:minmax(var(--team-panel-gutter),1fr) 256px 24px minmax(0,calc(var(--team-panel-inner) - 280px)) minmax(var(--team-panel-gutter),1fr);
+    }
+    .modern-shell.modern-public .ui-team-panel > .ui-team-global-sidebar { grid-column:2; grid-row:2 / span 4; }
+    .modern-shell.modern-public .ui-team-panel > .ui-team-panel-header { grid-column:4; grid-row:2; }
+    .modern-shell.modern-public .ui-team-panel > :is([data-async-content],[data-async-loading],[data-async-error]) { grid-column:4; }
+}
+@media (min-width:1400px) {
+    .modern-shell.modern-public .ui-team-panel { --team-panel-container:1320px; }
+}
+@media (min-width:1550px) {
+    .modern-shell.modern-public .ui-team-panel { --team-panel-container:1500px; }
 }
 
 /* Native drawer uses the same grouped navigation data, never a second router. */
