@@ -29,24 +29,10 @@ export function registerGlassSelect(Alpine) {
                         summary.className = 'gf-selection-summary';
                         summary.setAttribute('aria-hidden', 'true');
                         instance.control.prepend(summary);
-                        const clear = document.createElement('button');
-                        clear.type = 'button';
-                        clear.className = 'gf-summary-clear';
-                        clear.textContent = 'پاک کردن انتخاب‌ها';
-                        clear.addEventListener('click', event => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            instance.clear();
-                            instance.refreshOptions(false);
-                            instance.focus();
-                        });
-                        clear.addEventListener('mousedown', event => event.stopPropagation());
-                        instance.dropdown.append(clear);
                         const update = () => {
                             const names = instance.items.map(value => instance.options[value]?.text ?? value);
                             summary.textContent = names.length > 1 ? names.length.toLocaleString('fa-IR') + ' گزینه منتخب' : names[0] ?? '';
                             summary.title = names.join('، ');
-                            clear.hidden = !names.length;
                             instance.focus_node.setAttribute('aria-label', [select.getAttribute('aria-label'), summary.title].filter(Boolean).join(': '));
                         };
                         const originalSelect = instance.onOptionSelect.bind(instance);
