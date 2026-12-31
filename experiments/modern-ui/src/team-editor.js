@@ -1,7 +1,16 @@
 import {createHttpClient,createRequestTracker,isAbortError} from './http.js';
 export function teamEditor() {
     const client=createHttpClient(), tracker=createRequestTracker(), timers={}, serial={username:0,membership:0};
-    let form, reviewListener, errorListener;
+    let form, reviewListener, errorListener, invalidListener, clearInvalidListener;
+    const nativeErrors = new Map();
+    const clearNativeError = control => {
+        const node = nativeErrors.get(control);
+        if (!node) return;
+        control.setCustomValidity('');
+        const ids = (control.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== node.id);
+        if (ids.length) control.setAttribute('aria-describedby', ids.join(' ')); else control.removeAttribute('aria-describedby');
+        node.remove(); nativeErrors.delete(control);
+    };
     const previews = {avatar: null, cover: null};
     return {
         gameCardsReady:false, gameSelectError:false, selectedGame:'', gameLabel:'', gameCover:'', review:{}, avatarFile:'', coverFile:'',
@@ -13,6 +22,30 @@ export function teamEditor() {
             form=this.$el;
             if (!form.dataset.editorTeam) {
                 this.selectedGame=form.elements.namedItem('game_id')?.value || '';
+                invalidListener = event => {
+                    const control = event.target;
+                    if (!control.validity || !control.name) return;
+                    const label = control.closest('.ui-field')?.querySelector('label')?.textContent.trim().replace(/\s*\*\s*$/, '') || 'این فیلد';
+                    const message = control.name === 'game_id' ? 'بازی مورد نظر را انتخاب کنید.'
+                        : control.validity.valueMissing ? label + ' الزامی است.'
+                        : control.validity.tooLong ? 'طول ' + label + ' بیش از حد مجاز است.'
+                        : 'مقدار ' + label + ' معتبر نیست.';
+                    control.setCustomValidity(message);
+                    let node = nativeErrors.get(control);
+                    if (!node) {
+                        node = document.createElement('span');
+                        node.className = 'ui-error'; node.id = 'team-native-error-' + control.name;
+                        node.setAttribute('role','alert');
+                        (control.closest('.ui-field') || control.parentElement).append(node);
+                        control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), node.id].filter(Boolean).join(' '));
+                        nativeErrors.set(control,node);
+                    }
+                    node.textContent = message;
+                };
+                clearInvalidListener = event => clearNativeError(event.target);
+                form.addEventListener('invalid', invalidListener, true);
+                form.addEventListener('input', clearInvalidListener);
+                form.addEventListener('change', clearInvalidListener);
                 reviewListener=()=>this.refreshReview();
                 form.addEventListener('input',reviewListener);
                 form.addEventListener('change',reviewListener);
@@ -82,6 +115,6 @@ export function teamEditor() {
                 },350);
             });
         },
-        destroy(){if(reviewListener){form?.removeEventListener('input',reviewListener);form?.removeEventListener('change',reviewListener);form?.removeEventListener('atorit:media-changed',reviewListener);form?.removeEventListener('atorit:form-errors',errorListener);for(const item of Object.values(previews)){if(item?.url)URL.revokeObjectURL(item.url);}}for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
+        destroy(){if(invalidListener){form?.removeEventListener('invalid',invalidListener,true);form?.removeEventListener('input',clearInvalidListener);form?.removeEventListener('change',clearInvalidListener);for(const control of nativeErrors.keys())clearNativeError(control);}if(reviewListener){form?.removeEventListener('input',reviewListener);form?.removeEventListener('change',reviewListener);form?.removeEventListener('atorit:media-changed',reviewListener);form?.removeEventListener('atorit:form-errors',errorListener);for(const item of Object.values(previews)){if(item?.url)URL.revokeObjectURL(item.url);}}for(const key of Object.keys(serial)){serial[key]++;clearTimeout(timers[key]);}tracker.abortAll();},
     };
 }
