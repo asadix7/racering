@@ -362,6 +362,12 @@ test('@page-contract @PUB-09 selected team workspace preserves context', async (
         await cards.first().click();
         await expect(page.locator('[data-selected-team]')).toHaveAttribute('data-selected-team',selected!);
         await expect(page.locator('.ui-team-summary-grid')).toHaveCount(0);
+        const indicator=page.locator('[data-team-connection]');
+        await expect(indicator).toBeVisible();
+        await expect(indicator).toHaveAttribute('aria-label',/.+/);
+        await expect(page.locator('[data-team-status]')).toHaveClass(/ui-sr-only/);
+        const gap=await page.locator('[data-team-management-actions]').evaluate(el=>getComputedStyle(el).rowGap);
+        expect(parseFloat(gap)).toBeGreaterThanOrEqual(12);
         await page.locator('[data-team-management-actions]').getByRole('link',{name:'عضویت و اعضای تیم',exact:true}).click();
         await expect(page).toHaveURL(/membership/);
         expect(new URL(page.url()).searchParams.get('team')).toBe(selected);
