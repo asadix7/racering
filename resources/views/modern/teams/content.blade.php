@@ -1,4 +1,6 @@
-@php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
+@php
+    $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
+@endphp
 <div class="ui-team-overview">
 @if (!$team)
 <div class="ui-team-summary-grid" aria-label="خلاصه تیم‌های من">
@@ -46,7 +48,9 @@
                 <x-modern.ui.badge>{{ $items->total() }}</x-modern.ui.badge>
             </x-modern.ui.section-heading>
             @forelse ($items as $item)
-                @php($facts = $overview['cards'][$item->id])
+                @php
+                    $facts = $overview['cards'][$item->id];
+                @endphp
                 <a data-async-key="team-{{ $item->public_id }}" class="ui-choice-card ui-team-choice" @if ($team?->id === $item->id) aria-current="true" @endif
                    href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme,'q'=>$search,'sort'=>$sort]) }}">
                     <div class="ui-team-choice-identity">
