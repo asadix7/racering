@@ -131,3 +131,10 @@
 .modern-shell [data-team-competition-list] .ui-team-result-row:last-child { border-block-end:0; }
 .modern-shell [data-team-competition-list] .ui-team-participation-row { display:grid; gap:.5rem; padding:.65rem 0; border-block-start:1px solid var(--ui-border); min-width:0; }
 .modern-shell [data-team-competition-list] .ui-team-participation-row > .ui-button { justify-self:start; }
+
+/* Preserve compact operation controls while aligning text roles. */
+.modern-shell.modern-glass .ui-team-action-grid > .ui-button { font-size:var(--ui-type-nav); }
+.modern-shell.modern-glass :is(.ui-team-results,.ui-team-operations .ui-kit-match p) { font-size:var(--ui-type-body); }
+.modern-shell.modern-glass .ui-team-operations .ui-kit-member > .ui-button { font-size:var(--ui-type-body); }
+.modern-shell.modern-glass .ui-team-operations .ui-team-captain-slot legend { font-size:var(--ui-type-nav); }
+.modern-shell.modern-glass .ui-team-operations .ui-kit-score strong { font-size:var(--ui-type-label); font-weight:var(--ui-weight-bold); }

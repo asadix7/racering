@@ -80,10 +80,11 @@
 .modern-shell.modern-public.modern-glass .ui-sidebar-identity strong { font-size:var(--ui-type-name); font-weight:var(--ui-weight-bold); }
 .modern-shell.modern-public.modern-glass .ui-sidebar-identity small { font-size:var(--ui-type-caption); font-weight:var(--ui-weight-regular); }
 .modern-shell.modern-public.modern-glass .ui-sidebar-metrics dt { font-size:var(--ui-type-label); font-weight:var(--ui-weight-bold); min-width:0; overflow-wrap:anywhere; }
-.modern-shell.modern-public.modern-glass .ui-sidebar-metrics dd { font-size:var(--ui-type-value); font-weight:var(--ui-weight-bold); line-height:1.3; min-width:0; }
-.modern-shell.modern-public.modern-glass .ui-sidebar-metrics > div { grid-template-columns:minmax(0,1fr) minmax(0,auto); }
+.modern-shell.modern-public.modern-glass .ui-sidebar-metrics dd { font-size:var(--ui-type-value); font-weight:var(--ui-weight-bold); line-height:1.3; min-width:0; overflow-wrap:anywhere; }
+.modern-shell.modern-public.modern-glass .ui-sidebar-metrics > div { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
 .modern-shell.modern-public.modern-glass .ui-sidebar-metrics dd small { font-size:var(--ui-type-unit); font-weight:var(--ui-weight-bold); line-height:var(--ui-leading-body); }
 .modern-shell.modern-public.modern-glass .ui-sidebar-wallet-link { font-size:var(--ui-type-caption); }
 .modern-shell.modern-public.modern-glass .ui-sidebar-group summary { font-size:var(--ui-type-nav); font-weight:var(--ui-weight-bold); }
 .modern-shell.modern-public.modern-glass :is(.ui-sidebar-group a,.ui-sidebar-logout) { font-size:var(--ui-type-nav); font-weight:var(--ui-weight-bold); overflow-wrap:anywhere; }
 .modern-shell.modern-public.modern-glass .ui-sidebar-metrics .ui-kit-icon { flex:none; }
+.modern-shell.modern-public.modern-glass .ui-sidebar-metrics dt a { min-width:0; overflow-wrap:anywhere; }

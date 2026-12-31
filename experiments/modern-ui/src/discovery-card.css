@@ -114,3 +114,9 @@
     .modern-shell .ui-public-team-card .ui-team-card-people,
     .modern-shell .ui-public-team-card .ui-team-card-sporting { grid-template-columns:minmax(0,1fr); }
 }
+
+/* Team directory: shared typography without changing card geometry. */
+.modern-shell.modern-glass .ui-public-team-card .ui-discovery-card-identity h3 { font-size:var(--ui-type-name); font-weight:var(--ui-weight-bold); overflow-wrap:anywhere; }
+.modern-shell.modern-glass .ui-public-team-card :is(.ui-discovery-card-meta,.ui-discovery-card-tagline,.ui-discovery-card-link) { font-size:var(--ui-type-body); }
+.modern-shell.modern-glass .ui-public-team-card .ui-public-team-name > span { font-size:var(--ui-type-caption); }
+.modern-shell.modern-glass .ui-public-team-card .ui-discovery-card-footer [data-membership-price] { font-size:var(--ui-type-body); }
