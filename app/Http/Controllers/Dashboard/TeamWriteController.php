@@ -128,7 +128,8 @@ public function store(Request $request, TeamService $service): RedirectResponse|
 
     return AsyncFormResponse::success($request, redirect()->route('dashboard.teams.index', [
         'team' => $team->public_id,
-    ])->with('team_notice', 'تیم شما ایجاد شد. اکنون می‌توانید اعضا را دعوت کنید.'));
+    ])->with('team_notice', 'تیم شما ایجاد شد. اکنون می‌توانید اعضا را دعوت کنید.'),
+        relativeUrl: route('dashboard.teams.index', ['team' => $team->public_id], false));
 }
 
 
@@ -222,13 +223,17 @@ public function store(Request $request, TeamService $service): RedirectResponse|
             'description' => 'توضیحات تیم', 'tagline' => 'شعار تیم', 'region' => 'منطقه جغرافیایی',
             'avatar' => 'لوگوی تیم', 'cover' => 'کاور تیم',
             'remove_avatar' => 'حذف لوگو', 'remove_cover' => 'حذف کاور',
+            'team' => 'شناسه تیم', 'check' => 'نوع بررسی',
         ];
     }
 
     private function validationMessages(): array
     {
         return [
+            'game_id.required' => 'بازی مورد نظر را انتخاب کنید.',
             'required' => 'وارد کردن :attribute الزامی است.',
+            'size.string' => 'طول :attribute باید :size نویسه باشد.',
+            'in' => 'مقدار :attribute معتبر نیست.',
             'first_member_username.prohibited' => 'ابتدا تیم خود را ایجاد کنید و سپس اعضا را دعوت کنید.',
             'string' => ':attribute باید متن معتبر باشد.',
             'integer' => ':attribute معتبر نیست.',

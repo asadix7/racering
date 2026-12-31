@@ -159,9 +159,16 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
         // Preserve file/text input and FormData; block all enabled submit controls, including image submitters.
         const controls = Array.from(new Set([...form.elements, ...(submitter ? [submitter] : [])])).filter(el=>!el.disabled && (el.type==='submit' || el.type==='button' || el.type==='image'));
         controls.forEach(el=>{el.disabled=true;});
+        const creatingTeam = form.hasAttribute('data-team-create-wizard');
+        const status = creatingTeam ? form.querySelector('[data-team-create-status]') : null;
+        const label = creatingTeam ? form.querySelector('[data-team-create-submit="true"] [data-submit-label]') : null;
+        const initialLabel = label?.textContent;
+        if (status) status.hidden = false;
+        if (label) label.textContent = 'در حال ایجاد تیم…';
         let committed = false;
+        let confirmed = false;
         try {
-            const result = await client.post(target.href,data,{headers:{'X-Async-Form':'1'}});
+            const result = await client.post(target.href,data,{headers:{'X-Async-Form':'1'}, ...(creatingTeam ? {timeout:60000} : {})});
             committed = true;
             if (disposed) return;
             if (typeof result?.notice !== 'string' || typeof result?.url !== 'string') throw new HttpError(HTTP_MESSAGES.invalid,{code:'invalid_response'});
@@ -169,6 +176,7 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
             const hash = destination.hash;
             destination.hash = '';
             if (!eligible(destination)) throw new HttpError(HTTP_MESSAGES.invalid,{code:'invalid_response'});
+            confirmed = true;
             // Do not POST again if the subsequent read fails.
             form.dataset.asyncOutcomeUnknown = 'true';
             const dialog = submitter?.closest('dialog[open]') || form.closest('dialog[open]');
@@ -188,10 +196,19 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
                 announce(normalized.message,'error');
             } else if (normalized.isValidationError && !committed) {
                 renderErrors(form,normalized,submitter,submittedRevisions);
+            } else if (creatingTeam && !committed && [413,429].includes(normalized.status)) {
+                renderErrors(form,new HttpError(normalized.status === 413 ? 'حجم فایل‌های ارسالی بیش از حد مجاز است. تصاویر کوچک‌تر انتخاب کنید.' : HTTP_MESSAGES[429]),submitter);
             } else {
                 // Transport failures may occur after a successful write. Never auto-retry.
                 form.dataset.asyncOutcomeUnknown = 'true';
-                renderErrors(form,new HttpError('نتیجه عملیات قطعی نیست. پیش از ارسال مجدد، صفحه را بازخوانی کنید.'),submitter);
+                const detail = creatingTeam
+                    ? confirmed ? 'تیم ایجاد شد، اما نمایش داشبورد ناموفق بود. از بخش تیم‌های من وضعیت تیم را بررسی کنید.'
+                        : normalized.code === 'timeout' ? 'زمان پاسخ ایجاد تیم به پایان رسید. پیش از ثبت مجدد، وجود تیم را در بخش تیم‌های من بررسی کنید.'
+                        : normalized.code === 'network_error' ? 'ارتباط هنگام ایجاد تیم قطع شد. پیش از ثبت مجدد، وجود تیم را در بخش تیم‌های من بررسی کنید.'
+                        : normalized.status >= 500 ? 'سرور هنگام ایجاد تیم با خطا مواجه شد. پیش از ثبت مجدد، وجود تیم را در بخش تیم‌های من بررسی کنید.'
+                        : 'پاسخ ایجاد تیم قابل تأیید نبود. پیش از ثبت مجدد، وجود تیم را در بخش تیم‌های من بررسی کنید.'
+                    : 'نتیجه عملیات قطعی نیست. پیش از ارسال مجدد، صفحه را بازخوانی کنید.';
+                renderErrors(form,new HttpError(detail),submitter);
                 announce('وضعیت عملیات را با بازخوانی بررسی کنید.','warning');
             }
         } finally {
@@ -199,6 +216,8 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
             delete root.dataset.asyncMutationPending;
             root.dispatchEvent(new CustomEvent('atorit:mutation:after',{bubbles:true}));
             form.removeAttribute('aria-busy');
+            if (status) status.hidden = true;
+            if (label) label.textContent = initialLabel;
             if (form.dataset.asyncOutcomeUnknown !== 'true') controls.forEach(el=>{el.disabled=false;});
         }
     }
