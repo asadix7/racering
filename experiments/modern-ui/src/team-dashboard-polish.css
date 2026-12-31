@@ -174,3 +174,11 @@
 @media(prefers-reduced-transparency:reduce),(forced-colors:active) {
     .modern-shell.modern-glass .ui-team-overview :is(.ui-team-action-panel,.ui-team-list-panel,[data-team-management-actions] > .ui-card) { background:var(--ui-surface); backdrop-filter:none; }
 }
+
+/* Carry the existing public glass halo through the team workspace, not just the topbar. */
+.modern-shell.modern-public.modern-glass .ui-team-panel {
+    background:radial-gradient(ellipse at 85% 12%,var(--glass-accent-halo),transparent 42rem);
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active) {
+    .modern-shell.modern-public.modern-glass .ui-team-panel { background:none; }
+}
