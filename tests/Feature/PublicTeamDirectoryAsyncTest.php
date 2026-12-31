@@ -120,6 +120,27 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_directory_paid_filter_uses_latest_tariff_and_preserves_legacy_game(): void
+    {
+        config(['teams.public_enabled' => true]);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = Game::factory()->teamsEnabled()->create();
+        $paid = Team::factory()->for($owner,'owner')->for($game)->create(['name'=>'Tariff Filter Paid']);
+        $free = Team::factory()->for($owner,'owner')->for($game)->create(['name'=>'Tariff Filter Free']);
+        foreach ([[$paid,0],[$paid,100000],[$free,100000],[$free,0]] as [$team,$amount]) {
+            \Illuminate\Support\Facades\DB::table('team_setting_revisions')->insert([
+                'scope'=>'teams.membership.tariff.'.$team->id,'actor_id'=>$owner->id,
+                'old_values'=>json_encode(['annual_fee'=>0]),'new_values'=>json_encode(['annual_fee'=>$amount]),'created_at'=>now(),
+            ]);
+        }
+        foreach ([[], ['X-Async-Fragment'=>'1']] as $headers) {
+            $this->get(route('teams.public.index',['q'=>'Tariff Filter','game'=>$game->id,'fee'=>'paid']),$headers)
+                ->assertOk()->assertSee($paid->name)->assertDontSee($free->name);
+            $this->get(route('teams.public.index',['q'=>'Tariff Filter','games'=>[$game->id],'fee'=>'free']),$headers)
+                ->assertOk()->assertSee($free->name)->assertDontSee($paid->name);
+        }
+    }
+
     public function test_comparison_links_to_public_rankings(): void
     {
         config(['teams.public_enabled' => true]);
