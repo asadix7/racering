@@ -216,3 +216,61 @@ for (const width of [320,1440]) {
         } finally {await context.close();}
     });
 }
+
+
+// H.7.5a-3a: the real authenticated team shell must retain one router and one topbar.
+for (const width of [320,375,1199,1200,1440]) {
+    test(`@page-contract @PUB-09 shared team dashboard shell ${width}`, async ({browser},testInfo) => {
+        const {context,page}=await as(browser,'member');
+        try {
+            await context.addInitScript(()=>localStorage.setItem('site_theme','dark'));
+            await page.setViewportSize({width,height:900});
+            await context.route('**/dashboard/notifications/menu',route=>route.fulfill({json:{
+                ok:true,unreadCount:1,unreadPersonalCount:1,unreadAnnouncementCount:0,
+                personal:[{id:'one',title:'اعلان نمونه',markedAsRead:false,createdAt:{friendly:'امروز'},url:'/dashboard/notifications'}],announcements:[]
+            }}));
+            expect((await page.goto('/dashboard/teams?theme=dark'))?.status()).toBe(200);
+            const header=page.locator('.ui-public-topbar');
+            await expect(header).toHaveCount(1);
+            await expect(header).toBeVisible();
+            await expect(page.locator('.ui-team-site-header')).toHaveCSS('position','sticky');
+            await expect(page.locator('[data-public-navigation]')).toHaveCount(0);
+            await header.getByRole('link',{name:'حالت روشن',exact:true}).click();
+            await expect(page.locator('body')).toHaveAttribute('data-theme','light');
+            expect(await page.evaluate(()=>localStorage.getItem('site_theme'))).toBe('light');
+            await header.getByRole('link',{name:'حالت تاریک',exact:true}).click();
+            await expect(page.locator('body')).toHaveAttribute('data-theme','dark');
+            const bell=header.getByRole('button',{name:'اعلان‌ها',exact:true});
+            await bell.click();
+            await expect(header.getByText('اعلان نمونه',{exact:true})).toBeVisible();
+            await bell.press('Escape');
+            await expect(header.locator('.ui-notification-menu')).toBeHidden();
+            const account=header.getByRole('button',{name:'حساب کاربری',exact:true});
+            await account.click();
+            await expect(header.locator('.ui-account-menu')).toBeVisible();
+            await account.press('Escape');
+            await expect(header.locator('.ui-account-menu')).toBeHidden();
+            await page.evaluate(()=>{document.body.dataset.navigationProbe='original';});
+            const drawer=page.locator('#team-account-drawer');
+            if(width<1200) {
+                await expect(page.locator('.ui-team-global-menu')).toBeHidden();
+                await page.getByRole('button',{name:'پنل کاربری',exact:true}).click();
+                await expect(drawer).toBeVisible();
+                await drawer.locator('[data-dashboard-route="dashboard.teams.membership.index"]').click();
+                await expect(drawer).toBeHidden();
+            } else {
+                await expect(page.locator('.ui-team-global-menu')).toBeVisible();
+                await page.locator('.ui-team-global-menu [data-dashboard-route="dashboard.teams.membership.index"]').click();
+            }
+            await expect(page).toHaveURL(/\/dashboard\/teams\/membership/);
+            await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
+            await expect(header).toHaveCount(1);
+            await page.goBack();
+            await expect(page).toHaveURL(/\/dashboard\/teams\?theme=dark/);
+            await expect(page.locator('body')).toHaveAttribute('data-navigation-probe','original');
+            await expect(page.locator('[data-async-content]')).toBeVisible();
+            expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+            await testInfo.attach('team-shell-'+width,{body:await page.screenshot(),contentType:'image/png'});
+        } finally {await context.close();}
+    });
+}
