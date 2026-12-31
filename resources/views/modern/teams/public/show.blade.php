@@ -27,7 +27,7 @@
             @include('modern.teams.public.partials.header')
         </div>
         <div class="ui-public-contained ui-team-tab-container">
-            <x-modern.ui.dynamic-tabs id="team-profile" :url="route('teams.public.show', $team->username)" :active="$activeTab" :tabs="['overview'=>'معرفی','membership-terms'=>'عضویت','members'=>'اعضا','posts'=>'محتوا','honors'=>'افتخارات','history'=>'نتایج']" label="بخش‌های پروفایل تیم">
+            <x-modern.ui.dynamic-tabs id="team-profile" :url="route('teams.public.show', $team->username)" :active="$activeTab" :tabs="['overview'=>'معرفی','membership-terms'=>'عضویت','members'=>'اعضا','posts'=>'محتوا','honors'=>'افتخارات','competitions'=>'مسابقات','history'=>'نتایج']" label="بخش‌های پروفایل تیم">
                 <div x-ref="tabPanel" data-team-tab-content="{{ $activeTab }}" x-bind:data-team-tab-content="displayedTab" x-on:click="paginateTab($event)" tabindex="-1">
                     @include('modern.teams.public.partials.'.$activeTab)
                 </div>

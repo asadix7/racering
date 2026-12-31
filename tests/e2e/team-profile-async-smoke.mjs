@@ -36,6 +36,33 @@ export async function runTeamProfileChecks(browser, base) {
     await profile.fetchPanel('posts', 'https://app.test/teams/test-profile?posts_page=3');
     assert.equal(panel.replacements, 2);
 
+    // Independent competitions tab must keep its own pagination, native URL
+    // and back/forward history without mixing the results page parameter.
+    const tabWindow = {
+        location: {href:'https://app.test/teams/test-profile?tab=overview&results_page=3'},
+        history: {state:null,pushState(_s,_t,url){tabWindow.location.href=String(url);}},
+        addEventListener(){},removeEventListener(){},
+    };
+    const tabCalls=[];
+    const tabProfile=createTeamProfile({window:tabWindow,client:{
+        get(url){tabCalls.push(new URL(url));return Promise.resolve({cloneNode(){return this;}});}
+    }});
+    const tabPanel={replaceChildren(){this.rendered=true;}};
+    tabProfile.$root={dataset:{profileUrl:'/teams/test-profile',activeTab:'overview'},querySelector(){return null;}};
+    tabProfile.$refs={tabPanel};
+    tabProfile.init();
+    await tabProfile.loadTab('competitions',new URL(tabWindow.location.href),{push:true});
+    assert.equal(tabProfile.displayedTab,'competitions');
+    assert.equal(tabCalls[0].searchParams.get('section'),'competitions');
+    const next={href:'https://app.test/teams/test-profile?tab=competitions&competitions_page=2',closest(){return this;},hasAttribute(){return false;}};
+    await tabProfile.paginateTab({button:0,target:{closest(){return next;}},preventDefault(){}});
+    assert.equal(tabCalls[1].searchParams.get('competitions_page'),'2');
+    assert.equal(tabCalls[1].searchParams.get('results_page'),'3');
+    tabWindow.location.href='https://app.test/teams/test-profile?tab=overview&results_page=3';
+    await tabProfile.restoreTab();
+    assert.equal(tabProfile.displayedTab,'overview');
+    tabProfile.destroy();
+
     // Real compiled Alpine, native Fetch and native browser navigation.
     const context = await browser.newContext();
     const page = await context.newPage();
