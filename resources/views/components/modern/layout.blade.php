@@ -5,7 +5,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }}</title>
+    <title>{{ ($title === 'آتوریت' || str_starts_with($title, 'آتوریت - ')) ? $title : 'آتوریت - '.$title }}</title>
+    <link rel="shortcut icon" href="{{ asset('assets/admin/img/brand/favicon.ico') }}" type="image/x-icon" />
     @if ($canonical)
         <link rel="canonical" href="{{ $canonical }}">
     @endif
