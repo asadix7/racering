@@ -5,7 +5,7 @@
             $context = array_filter(['team'=>$selectedTeam?->public_id,'theme'=>$theme]);
             $tabs = [];
             foreach ($filters as $key=>$label) {
-                $tabs[] = ['label'=>$label,'count'=>$counts[$key],'href'=>route('dashboard.teams.competitions.index',$context+['status'=>$key]),'active'=>$filter===$key];
+                $tabs[] = ['label'=>$label,'count'=>$counts[$key],'href'=>route('dashboard.teams.competitions.index',$context+['status'=>$key,'calendar'=>$calendar['mode'],'date'=>$calendar['date']]),'active'=>$filter===$key];
             }
             $competitionLabels = [1=>'عضوگیری',2=>'وقفه مسابقه',3=>'در حال برگزاری',4=>'پایان‌یافته',5=>'لغوشده',6=>'پیش‌نویس'];
             $competitionTones = [1=>'info',2=>'warning',3=>'success',4=>'neutral',5=>'error',6=>'neutral'];
@@ -49,6 +49,7 @@
                 @endforelse
             </x-modern.ui.card>
         </div>
+        <x-modern.ui.competition-calendar :calendar="$calendar" :context="$context" :status="$filter" />
         <x-modern.ui.section-heading title="فهرست مسابقات" description="وضعیت مسابقه و ثبت‌نام تیم مستقل‌اند؛ یک مسابقه می‌تواند در چند دسته قرار بگیرد." />
         <x-modern.navigation.tabs :items="$tabs" variant="segmented" label="فیلتر مسابقات تیمی" class="tw:mb-4" />
         <div class="ui-team-operational-grid" data-team-competition-cards>
