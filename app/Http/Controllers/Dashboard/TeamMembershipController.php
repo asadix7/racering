@@ -53,6 +53,7 @@ class TeamMembershipController extends Controller
         $lastMember = false;
         $hasOtherMembers = false;
         $members = collect();
+        $rosterTotal = 0;
         $selected = $request->query('team');
         if ($selected !== null && $selected !== '') {
             abort_unless(is_string($selected), 404);
@@ -65,6 +66,7 @@ class TeamMembershipController extends Controller
                 ->where('user_id', '!=', $actor->id)->exists();
             $lastMember = $isMember && !$hasOtherMembers;
             if ($canManage) {
+                $rosterTotal = $team->members()->count();
                 $members = $filterService->roster($team->members()->getQuery(), $dashboardFilters)->paginate(30, ['users.id', 'users.username'], 'members_page')->withQueryString();
             }
         }
@@ -169,7 +171,7 @@ class TeamMembershipController extends Controller
 
         $history = !$team && $membershipSection === 'personal' ? app(\App\Services\Team\Finance\MembershipHistoryView::class)->personal($actor) : null;
 
-        return response()->view('modern.teams.membership', compact('dashboardFilters', 'actor', 'membershipSection', 'team', 'canManage', 'isMember', 'lastMember', 'hasOtherMembers', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods', 'history'))
+        return response()->view('modern.teams.membership', compact('rosterTotal', 'dashboardFilters', 'actor', 'membershipSection', 'team', 'canManage', 'isMember', 'lastMember', 'hasOtherMembers', 'members', 'requests', 'manageableTeams', 'incomingCount', 'invitations', 'consents', 'conditions', 'creationOffers', 'outgoing', 'hasPendingTransfer', 'countries', 'provinces', 'levels', 'levelsUnavailable', 'tariff', 'tariffLimits', 'paymentQuotes', 'approvedRequests', 'paymentBlocked', 'walletBalance', 'renewal', 'refundPeriods', 'history'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Async-Fragment')
             ->header('X-Async-Fragment', $request->header('X-Async-Fragment') === '1' ? '1' : '0');
