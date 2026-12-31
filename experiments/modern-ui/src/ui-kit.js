@@ -20,6 +20,28 @@ export function mountUiKit(root = document) {
         };
         animation.finished.then(finish, finish);
     }
+    // Native details provide a no-JS fallback. Close on outside interaction
+    // without intercepting links, forms, or the existing navigation router.
+    root.addEventListener('click', event => {
+        if (!(event.target instanceof Element)) return;
+        for (const menu of root.querySelectorAll('.modern-shell [data-ui-action-menu][open]')) {
+            if (!menu.contains(event.target)) menu.open = false;
+        }
+        const action = event.target.closest('[data-ui-action-menu-panel] a, [data-ui-action-menu-panel] button, .ui-kit-action-menu-panel a, .ui-kit-action-menu-panel button');
+        const menu = action?.closest('[data-ui-action-menu]');
+        if (menu && action.hasAttribute('data-ui-kit-open')) {
+            // Dialog openers keep their native focus restoration target visible.
+            menu.open = true;
+        }
+    });
+    root.addEventListener('keydown', event => {
+        if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+        const menu = event.target.closest('[data-ui-action-menu][open]');
+        if (!menu || event.target.closest('dialog[open]')) return;
+        event.preventDefault();
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+    });
     root.addEventListener('click', event => {
         if (!(event.target instanceof Element)) return;
         const opener = event.target.closest('[data-ui-kit-open]');
