@@ -428,3 +428,28 @@ for (const theme of ['light','dark']) {
         });
     }
 }
+
+
+test('@page-contract team workspace section navigation preserves selected team', async ({browser}) => {
+    const {context,page}=await as(browser,'member');
+    try {
+        await noMatchReminder(context);
+        await page.goto('/dashboard/teams?theme=dark');
+        const cards=page.locator('a.ui-team-choice');
+        if(await cards.count()===0) return;
+        await cards.first().click();
+        const team=new URL(page.url()).searchParams.get('team');
+        const tabs=page.getByRole('navigation',{name:'بخش‌های تیم منتخب'});
+        await tabs.getByRole('link',{name:'اعضا',exact:true}).click();
+        await expect(page.locator('#team-roster')).toBeVisible();
+        expect(new URL(page.url()).searchParams.get('team')).toBe(team);
+        await tabs.getByRole('link',{name:'عملکرد',exact:true}).click();
+        await expect(page.locator('#team-sporting')).toBeVisible();
+        await page.goBack();
+        await expect(page.locator('#team-roster')).toBeVisible();
+        await page.goForward();
+        await expect(page.locator('#team-sporting')).toBeVisible();
+        await tabs.getByRole('link',{name:'نمای کلی',exact:true}).click();
+        await expect(page.locator('[data-team-management-actions]')).toBeVisible();
+    } finally {await context.close();}
+});
