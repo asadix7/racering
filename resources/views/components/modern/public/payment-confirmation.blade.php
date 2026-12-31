@@ -1,11 +1,11 @@
-@props(['id','teamPublicId','teamName','quote','balance','operation'=>'accept','requestId'=>null,'previous'=>null,'nextStart'=>null,'nextEnd'=>null])
+@props(['id','teamPublicId','teamName','quote','balance','operation'=>'accept','requestId'=>null,'previous'=>null,'nextStart'=>null,'nextEnd'=>null,'presentation'=>'modal'])
 @php
     $amount = $quote['amount'];
     $operationKey = (string) \Illuminate\Support\Str::uuid();
     $sufficient = $balance >= $amount;
 @endphp
 <x-modern.ui.button :data-ui-kit-open="$id" :aria-controls="$id" aria-haspopup="dialog">{{ $operation === 'renew' ? 'بررسی و تمدید عضویت' : 'بررسی و پرداخت عضویت' }}</x-modern.ui.button>
-<x-modern.feedback.dialog :id="$id" title="تأیید پرداخت عضویت" size="sm">
+<x-modern.feedback.dialog :id="$id" title="تأیید پرداخت عضویت" size="sm" :presentation="$presentation">
     <x-modern.feedback.confirm-panel :title="$teamName" description="پرداخت از موجودی نقدی کیف پول شخصی شما انجام می‌شود.">
         <x-modern.ui.stat-card label="مبلغ قابل پرداخت" :value="number_format($amount).' تومان'" icon="wallet" />
         <p>موجودی فعلی: {{ number_format($balance) }} تومان</p>
