@@ -18,7 +18,6 @@ final class TeamRecommendations
     private const CANDIDATE_LIMIT = 120;
 
     public function __construct(
-        private TeamSettings $settings,
         private TeamMembershipConditions $conditions,
         private PublicTeamDirectoryFilters $filters,
     ) {}
@@ -52,7 +51,7 @@ final class TeamRecommendations
             })
             ->whereNotIn('teams.id', DB::table('team_membership_requests')->where('user_id', $actor->id)
                 ->whereIn('status', ['pending', 'transfer_ready'])->where('expires_at', '>', now())->select('team_id'))
-            ->select('teams.*')->with('game')
+            ->select('teams.*')->with('game:id,name,faName,team_membership_conditions')
             ->selectSub(DB::table('team_memberships')->whereColumn('team_id', 'teams.id')->selectRaw('COUNT(*)'), 'roster_count')
             ->selectSub(DB::table('participants as p')->join('competitions as c', 'c.id', '=', 'p.competition_id')
                 ->whereColumn('p.participant_id', 'teams.id')->whereColumn('c.game_id', 'teams.game_id')
@@ -60,7 +59,7 @@ final class TeamRecommendations
                 ->whereIn('p.status', [ParticipantStatus::IN_PROGRESS, ParticipantStatus::FINISHED])
                 ->where('c.is_team', 1)->where('c.is_fake', 0)->where('c.is_public', 1)->where('c.publish', 1)
                 ->where('c.approval_status', 1)->whereIn('c.status', [CompetitionStatus::IN_PROGRESS, CompetitionStatus::FINISHED])
-                ->where('c.start_at', '>=', now()->subDays(90))->selectRaw('COUNT(DISTINCT c.id)'), 'recent_activity')
+                ->whereBetween('c.start_at', [now()->subDays(90), now()])->selectRaw('COUNT(DISTINCT c.id)'), 'recent_activity')
             ->selectRaw('CASE WHEN teams.id IN ('.$followed->toSql().') THEN 1 ELSE 0 END AS followed_by_actor', $followed->getBindings());
 
         $this->filters->apply($query, ['games'=>[], 'fee'=>'', 'admission'=>'', 'capacity'=>'available', 'competition'=>'', 'sort'=>''], $games);
@@ -84,13 +83,16 @@ final class TeamRecommendations
             } catch (ValidationException) {
                 continue;
             }
+            $followedByActor = (int) $team->getAttribute('followed_by_actor');
+            $recentActivity = (int) $team->getAttribute('recent_activity');
+            $preferenceScore = (int) $team->getAttribute('preference_score');
             $reasons = [];
             if (in_array((int) $team->game_id, $favorite, false)) $reasons[] = 'favorite_game';
             if (in_array((int) $team->game_id, $history, false)) $reasons[] = 'competition_history';
-            if ($team->followed_by_actor) $reasons[] = 'followed_team';
-            if ($team->recent_activity > 0) $reasons[] = 'recent_activity';
+            if ($followedByActor) $reasons[] = 'followed_team';
+            if ($recentActivity > 0) $reasons[] = 'recent_activity';
             $reasons[] = 'available_capacity';
-            $results->push(['team'=>$team, 'score'=>(int)$team->preference_score + 15*(int)$team->followed_by_actor + min(10, (int)$team->recent_activity*2),
+            $results->push(['team'=>$team, 'score'=>$preferenceScore + 15 * $followedByActor + min(10, $recentActivity * 2),
                 'reasons'=>$reasons]);
         }
 
