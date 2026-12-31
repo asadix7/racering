@@ -4,6 +4,7 @@ namespace App\Services\Competition;
 
 use App\Enums\CompetitionAdminPermission;
 use App\Enums\CompetitionStatus;
+use App\Enums\MatchStatus;
 use App\Enums\TeamCaptainPermission;
 use App\Enums\UserRestrictionType;
 use App\Models\Competition\Competition;
@@ -83,7 +84,7 @@ final class TeamCompetitionOperationsView
         ];
     }
 
-    public function detail(User $actor,Competition $competition): array
+    public function detail(User $actor,Competition $competition, string $matchFilter = 'all', ?Team $selectedTeam = null): array
     {
         $permissions = $this->permissions($actor,$competition);
         $participants = $competition->participants()->where('participant_type',(new Team())->getMorphClass())->with('team')->get();
@@ -100,6 +101,17 @@ final class TeamCompetitionOperationsView
                 $ids = $mine->pluck('id')->all();
                 $query->where(fn ($q)=>$q->whereIn('host_id',$ids)->orWhereIn('guest_id',$ids));
             }
+            if ($selectedTeam) {
+                $selectedIds = $mine->where('participant_id', $selectedTeam->id)->pluck('id')->all();
+                $query->where(fn ($q) => $q->whereIn('host_id', $selectedIds)->orWhereIn('guest_id', $selectedIds));
+            }
+            match ($matchFilter) {
+                'upcoming' => $query->whereNull('end_at')->where('start_at', '>', now())
+                    ->whereIn('status', [MatchStatus::SCHEDULE_PENDING->value, MatchStatus::STARTING->value, MatchStatus::WAITING_TO_START->value]),
+                'results' => $query->where('status', MatchStatus::FINISHED->value)->whereNotNull('end_at'),
+                'pending' => $query->where('status', MatchStatus::RESULT_PENDING->value),
+                default => $query,
+            };
             $page = $query->with(['host.participant','guest.participant'])->orderBy('start_at')->orderBy('id')->paginate(15,['*'],$kind.'_page')->withQueryString();
             $matchPages[$kind] = $page;
             foreach ($page as $match) {
