@@ -119,8 +119,8 @@
             <x-modern.ui.section-heading title="اعضا و عضویت" />
             <nav aria-label="اعضا و عضویت" class="ui-team-action-grid">
                 <x-modern.ui.button variant="secondary" href="#team-roster">اعضای فعلی</x-modern.ui.button>
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', $context)">عضویت و اعضای تیم</x-modern.ui.button>
                 @if ($team->isActive())
-                    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', $context)">عضویت و اعضای تیم</x-modern.ui.button>
                     @if ($canManageMembership)
                         <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index', $context + ['section'=>'management'])">دعوت و بررسی درخواست‌ها</x-modern.ui.button>
                     @endif
@@ -176,7 +176,6 @@
             @endunless
         </x-modern.ui.card>
     </div>
-    @include('modern.teams.partials.dissolution')
     <div id="team-sporting" class="ui-sporting-section">
         <x-modern.ui.section-heading title="عملکرد و افتخارات" />
     <x-modern.ui.card class="tw:mt-3">
@@ -234,6 +233,7 @@
         </div>
         <x-modern.navigation.pagination :paginator="$members" label="صفحه‌بندی اعضای تیم" />
     </x-modern.ui.card>
+    @include('modern.teams.partials.dissolution')
     </div>
 @endif
 
