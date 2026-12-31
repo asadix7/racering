@@ -32,6 +32,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
         const startedAt = revision;
         pending = false;
         busy = true;
+        manual.setAttribute('aria-busy','true');
         controller = new AbortController();
         setStatus('در حال به‌روزرسانی', 'checking');
         const timeout = setTimeout(() => controller?.abort(), 10000);
@@ -82,6 +83,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
             clearTimeout(timeout);
             controller = null;
             busy = false;
+            manual.removeAttribute('aria-busy');
             if (pending && !stopped) schedule();
         }
     }
@@ -97,6 +99,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     function destroy(event) {
         if (stopped) return;
         stopped = true;
+        manual.removeAttribute('aria-busy');
         clearTimeout(timer);
         controller?.abort();
         channel?.unbind('teams.updated', onEvent);
