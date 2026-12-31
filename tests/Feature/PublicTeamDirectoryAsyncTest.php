@@ -98,6 +98,15 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         }
     }
 
+    public function test_comparison_links_to_public_rankings(): void
+    {
+        config(['teams.public_enabled' => true]);
+        foreach ([[], ['X-Public-Page' => '1']] as $headers) {
+            $this->get(route('teams.public.compare'), $headers)->assertOk()
+                ->assertSee(route('teams.public.rankings'));
+        }
+    }
+
     public function test_public_navigation_returns_nonempty_page_fragments(): void
     {
         config(['teams.public_enabled' => true]);
