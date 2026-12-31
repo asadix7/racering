@@ -48,7 +48,10 @@ final class TeamCompetitionOperationsController extends Controller
         $filter = $request->query('status', 'all');
         abort_unless(is_string($filter), 404);
         $data = app(\App\Services\Competition\TeamCompetitionDashboard::class)->read($actor, $selectedTeam, $filter);
-        return $this->page($request,'modern.teams.competitions.index', $data + compact('selectedTeam'));
+        $calendarMode = $request->query('calendar', 'week');
+        $calendarDate = $request->query('date', now()->toDateString());
+        $calendar = app(\App\Services\Competition\TeamCompetitionCalendar::class)->read($actor,$selectedTeam,$calendarMode,$calendarDate);
+        return $this->page($request,'modern.teams.competitions.index', $data + compact('selectedTeam','calendar'));
     }
 
     public function show(Request $request, int $competitionId, TeamCompetitionOperationsView $read)
