@@ -27,6 +27,7 @@
 @import "./immersive-profile.css";
 @import "./public-account-sidebar.css";
 @import "./dynamic-tabs.css";
+@import "./glass-filters.css";
 @source "../index.html";
 @source "../../../resources/views/components/modern";
 @source "../../../resources/views/modern";

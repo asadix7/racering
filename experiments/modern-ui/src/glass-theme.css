@@ -224,3 +224,7 @@
 .modern-shell.modern-glass .ui-metric dt { font-size:var(--ui-type-nav); }
 .modern-shell.modern-glass :is(.ui-metric dd,.ui-kit-value) { font-weight:var(--ui-weight-bold); }
 .modern-shell.modern-glass .ui-player-score strong { font-size:var(--ui-type-label); }
+
+/* Legacy static font aliases for exact filter typography. */
+@font-face {font-family:AtoritGlass;src:url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 03 Light.ttf?v=3') format('truetype');font-style:normal;font-weight:325;font-display:swap;}
+@font-face {font-family:AtoritGlass;src:url('/assets/fonts/yekanbakh/Yekan Bakh FaNum 04 Regular.ttf?v=3') format('truetype');font-style:normal;font-weight:450;font-display:swap;}
