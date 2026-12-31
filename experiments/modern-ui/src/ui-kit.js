@@ -25,13 +25,7 @@ export function mountUiKit(root = document) {
     root.addEventListener('click', event => {
         if (!(event.target instanceof Element)) return;
         for (const menu of root.querySelectorAll('.modern-shell [data-ui-action-menu][open]')) {
-            if (!menu.contains(event.target)) menu.open = false;
-        }
-        const action = event.target.closest('[data-ui-action-menu-panel] a, [data-ui-action-menu-panel] button, .ui-kit-action-menu-panel a, .ui-kit-action-menu-panel button');
-        const menu = action?.closest('[data-ui-action-menu]');
-        if (menu && action.hasAttribute('data-ui-kit-open')) {
-            // Dialog openers keep their native focus restoration target visible.
-            menu.open = true;
+            if (!menu.contains(event.target) && !event.target.closest('dialog[open]')) menu.open = false;
         }
     });
     root.addEventListener('keydown', event => {
@@ -59,7 +53,10 @@ export function mountUiKit(root = document) {
                 });
                 dialog.addEventListener('close', () => {
                     const previous = openers.get(dialog);
-                    if (previous?.isConnected) previous.focus();
+                    if (previous?.isConnected) {
+                        const menu = previous.closest('[data-ui-action-menu]');
+                        (menu && !menu.open ? menu.querySelector('summary') : previous)?.focus();
+                    }
                     openers.delete(dialog);
                 });
             }
