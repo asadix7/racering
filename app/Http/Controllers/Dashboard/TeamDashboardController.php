@@ -48,7 +48,7 @@ class TeamDashboardController extends Controller
         if ($selected !== null) {
             abort_unless(is_string($selected) && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $selected), 404);
         }
-        $search = $request->query('q','');
+        $search = $request->query('q') ?? '';
         $sort = $request->query('sort','oldest');
         abort_unless(is_string($search) && mb_strlen($search)<=100 && in_array($sort,['oldest','newest','name'],true),404);
         $search = trim($search);
@@ -113,10 +113,9 @@ class TeamDashboardController extends Controller
                 ->join('users', 'users.id', '=', 'team_memberships.user_id')
                 ->where('team_memberships.team_id', $team->id)
                 ->whereNull('users.deleted_at')
-                ->select(['users.username', 'team_memberships.user_id', 'team_memberships.captain_priority'])
-                ;
+                ->select(['users.username', 'team_memberships.user_id', 'team_memberships.captain_priority']);
             $rosterTotal = (clone $members)->count();
-            $members = $filterService->roster($members, $dashboardFilters)->paginate(30, ['*'], 'members_page')->withQueryString();
+            $members = $filterService->roster($members, $dashboardFilters, $team)->paginate(30, ['*'], 'members_page')->withQueryString();
         }
 
         $sporting = $team ? app(\App\Services\Competition\TeamSportingRead::class)->team($user,$team) : null;
