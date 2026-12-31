@@ -10,7 +10,15 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
     if (index.origin !== window.location.origin) return;
     const name = 'private-App.Models.User.' + user;
     let channel, timer, busy = false, pending = false, stopped = false, online = false, controller, revision = 0;
-    const setStatus = text => { status.textContent = text; };
+    const indicator = root.querySelector('[data-team-connection]');
+    const setStatus = (text, state) => {
+        status.textContent = text;
+        if (indicator) {
+            indicator.dataset.teamConnection = state;
+            indicator.setAttribute('title', text);
+            indicator.setAttribute('aria-label', text);
+        }
+    };
     const schedule = () => {
         if (stopped) return;
         pending = true;
@@ -25,7 +33,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
         pending = false;
         busy = true;
         controller = new AbortController();
-        setStatus('در حال به‌روزرسانی');
+        setStatus('در حال به‌روزرسانی', 'checking');
         const timeout = setTimeout(() => controller?.abort(), 10000);
         try {
             const url = new URL(window.location.href);
@@ -47,7 +55,7 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
             }
             if (response.status === 401 || response.status === 403 || response.status === 419 || response.status === 404 || response.type === 'opaqueredirect' || response.redirected) {
                 content.replaceChildren();
-                setStatus('دسترسی پایان یافته؛ صفحه را دوباره باز کنید.');
+                setStatus('دسترسی پایان یافته؛ صفحه را دوباره باز کنید.', 'error');
                 destroy();
                 return;
             }
@@ -67,9 +75,9 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
                 const equivalent = [...content.querySelectorAll('a[href]')].find(link => link.href === focusHref);
                 (equivalent ?? manual).focus({ preventScroll: true });
             }
-            setStatus(online ? 'متصل؛ اطلاعات به‌روز است' : 'اطلاعات به‌روز است؛ اتصال بلادرنگ برقرار نیست');
+            setStatus(online ? 'متصل؛ اطلاعات به‌روز است' : 'اطلاعات به‌روز است؛ اتصال بلادرنگ برقرار نیست', online ? 'online' : 'offline');
         } catch {
-            if (!stopped) setStatus('به‌روزرسانی ناموفق؛ دوباره تلاش کنید.');
+            if (!stopped) setStatus('به‌روزرسانی ناموفق؛ دوباره تلاش کنید.', 'error');
         } finally {
             clearTimeout(timeout);
             controller = null;
@@ -78,8 +86,8 @@ export function mountTeamLive(root, { client = window.atoritRealtime?.get(), req
         }
     }
     const onEvent = data => { if (data?.refresh === true) schedule(); };
-    const onSubscribed = () => { online = true; setStatus('متصل'); schedule(); };
-    const onDisconnected = () => { online = false; setStatus('اتصال بلادرنگ قطع است؛ به‌روزرسانی دستی در دسترس است.'); };
+    const onSubscribed = () => { online = true; setStatus('متصل', 'online'); schedule(); };
+    const onDisconnected = () => { online = false; setStatus('اتصال بلادرنگ قطع است؛ به‌روزرسانی دستی در دسترس است.', 'offline'); };
     const onState = state => { if (state.current !== 'connected') onDisconnected(); };
     const onManual = event => { event.preventDefault(); schedule(); };
     const onVisible = () => { if (document.visibilityState === 'visible') schedule(); };
