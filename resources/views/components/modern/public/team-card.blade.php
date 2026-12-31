@@ -4,7 +4,7 @@
         <x-slot:overlay><x-modern.public.membership-status :mode="$team->membership_mode" /></x-slot:overlay>
         <x-slot:identity>
             <div class="ui-discovery-card-identity">
-                <x-modern.public.team-identity :team="$team" :href="route('teams.public.show',$team->username)" />
+                <x-modern.public.team-identity :team="$team" :href="route('teams.public.show',$team->username)" :stretched="true" />
                 @if ($followState !== null)<x-modern.public.team-follow :team="$team" :state="$followState" :can-follow="$canFollow" :guest="$followGuest" size="sm" idle-variant="quiet" presentation="heart" />@endif
             </div>
         </x-slot:identity>
@@ -28,7 +28,7 @@
         @endif
         <x-slot:footer>
             @if ($annualFee !== null)<x-modern.public.membership-price :amount="$annualFee" />@endif
-            <a class="ui-discovery-card-link" href="{{ route('teams.public.show',$team->username) }}" aria-label="مشاهده تیم {{ $team->name }}">مشاهده تیم <x-modern.ui.icon name="chevron-left" /></a>
+            <span class="ui-discovery-card-link" aria-hidden="true">مشاهده تیم <x-modern.ui.icon name="chevron-left" /></span>
             @if ($membershipLink)
                 <a class="ui-discovery-card-link ui-team-membership-link" data-team-membership-link href="{{ route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']) }}" aria-label="شرایط عضویت تیم {{ $team->name }}">شرایط عضویت{{ $team->membership_mode === 'invite' ? ' (فقط دعوت)' : '' }}</a>
             @endif

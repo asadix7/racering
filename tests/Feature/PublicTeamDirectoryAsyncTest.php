@@ -59,6 +59,7 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         foreach ([[], ['X-Public-Page'=>'1'], ['X-Async-Fragment'=>'1']] as $headers) {
             $this->get(route('teams.public.index',['q'=>$team->public_id]),$headers)->assertOk()
                 ->assertSee($team->name)->assertSee('data-team-membership-link',false)
+                ->assertSee('ui-card-stretched-link',false)
                 ->assertSee(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))
                 ->assertSee('data-public-sporting-facts',false)->assertSee('سقف اعضا در بازی')
                 ->assertSee($owner->username)->assertSee($captain->username)->assertSee('کاپیتان اول')
