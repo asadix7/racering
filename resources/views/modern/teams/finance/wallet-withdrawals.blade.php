@@ -35,7 +35,7 @@
                     <x-modern.feedback.alert tone="info">پس از ثبت، وجه رزرو می‌شود. تأیید مدیریت به معنای انتقال بانکی نیست.</x-modern.feedback.alert>
                     <x-modern.ui.button data-ui-kit-open="withdrawal-request" aria-haspopup="dialog" aria-controls="withdrawal-request" class="tw:mt-3">ثبت درخواست برداشت</x-modern.ui.button>
                     <x-modern.feedback.dialog id="withdrawal-request" title="ثبت و تأیید برداشت" size="md">
-                        <form method="POST" action="{{ route('dashboard.teams.finance.wallet.withdrawals.store',$team->public_id) }}" class="tw:grid tw:gap-3" x-data="{ sending:false, amount: @js(is_scalar(old('amount')) ? (string) old('amount') : '') }" x-on:submit="if (sending) { $event.preventDefault(); } else { sending=true; }">
+                        <form method="POST" action="{{ route('dashboard.teams.finance.wallet.withdrawals.store',$team->public_id) }}" class="tw:grid tw:gap-3" x-data="{ sending:false, amount: '' }" x-on:submit="if (sending) { $event.preventDefault(); } else { sending=true; }">
                             @csrf
                             <input type="hidden" name="theme" value="{{ $theme }}">
                             <input type="hidden" name="key" value="{{ $key }}">
@@ -51,11 +51,11 @@
                             @endphp
                             <div class="ui-team-wallet-filter-tabs" role="group" aria-label="انتخاب سریع مبلغ برداشت" x-cloak>
                                 @foreach ($presets as $preset)
-                                    <x-modern.ui.button variant="secondary" size="sm" data-wallet-amount="{{ $preset }}" x-on:click="amount = $el.dataset.walletAmount" x-bind:aria-pressed="String(amount) === $el.dataset.walletAmount">{{ number_format($preset) }} تومان</x-modern.ui.button>
+                                    <x-modern.ui.button variant="secondary" size="sm" type="button" data-wallet-amount="{{ $preset }}" x-on:click="amount = $el.dataset.walletAmount" x-bind:aria-pressed="String(amount) === $el.dataset.walletAmount">{{ number_format($preset) }} تومان</x-modern.ui.button>
                                 @endforeach
-                                <x-modern.ui.button variant="secondary" size="sm" data-wallet-amount="{{ $ceiling }}" x-on:click="amount = $el.dataset.walletAmount" x-bind:aria-pressed="String(amount) === $el.dataset.walletAmount">حداکثر مجاز ({{ number_format($ceiling) }})</x-modern.ui.button>
+                                <x-modern.ui.button variant="secondary" size="sm" type="button" data-wallet-amount="{{ $ceiling }}" x-on:click="amount = $el.dataset.walletAmount" x-bind:aria-pressed="String(amount) === $el.dataset.walletAmount">حداکثر مجاز ({{ number_format($ceiling) }})</x-modern.ui.button>
                             </div>
-                            <x-modern.forms.input name="amount" label="مبلغ برداشت (تومان)" type="number" :min="$min" :max="$ceiling" step="1" :value="old('amount')" x-model="amount" inputmode="numeric" required />
+                            <x-modern.forms.input name="amount" label="مبلغ برداشت (تومان)" type="number" :min="$min" :max="$ceiling" step="1" :value="old('amount')" x-model="amount" x-init="amount = $el.value" inputmode="numeric" required />
                             <x-modern.feedback.alert tone="warning">مبلغ واردشده از موجودی قابل استفاده به موجودی رزرو منتقل می‌شود و فقط پس از تعیین تکلیف آزاد یا تسویه خواهد شد.</x-modern.feedback.alert>
                             <x-modern.forms.checkbox name="confirmed" label="مبلغ و مقصد برداشت را تأیید می‌کنم." value="1" required />
                             <x-modern.ui.button type="submit" x-bind:disabled="sending"><span x-show="!sending">تأیید و ثبت درخواست</span><span x-cloak x-show="sending" role="status">در حال ثبت درخواست…</span></x-modern.ui.button>
