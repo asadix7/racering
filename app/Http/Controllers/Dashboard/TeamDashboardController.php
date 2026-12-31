@@ -71,6 +71,8 @@ class TeamDashboardController extends Controller
 
         $team = null;
         $members = collect();
+        $selectedRole = null;
+        $teamChoices = collect();
         if ($selected !== null) {
             $team = Team::query()->where('public_id', $selected)
                 ->where(fn ($q) => $q->where('owner_id', $user->id)
@@ -78,6 +80,15 @@ class TeamDashboardController extends Controller
                 ->with('game:id,name,faName,teams_enabled,publish,gamePictures')->firstOrFail();
             Gate::authorize('viewDashboard', $team);
             $usernames->ensure($team);
+            $membership = DB::table('team_memberships')->where('team_id', $team->id)
+                ->where('user_id', $user->id)->first(['captain_priority']);
+            $selectedRole = (int) $team->owner_id === (int) $user->id
+                ? ($membership ? 'مالک و عضو' : 'مالک (بدون عضویت)')
+                : ($membership?->captain_priority ? 'کاپیتان '.$membership->captain_priority : 'عضو');
+            // Independent of search/pagination; only the current user's related teams.
+            $teamChoices = Team::query()->where(fn ($q) => $q->where('owner_id', $user->id)
+                ->orWhereHas('members', fn ($q) => $q->where('users.id', $user->id)))
+                ->orderBy('name')->orderBy('id')->get(['id', 'public_id', 'name']);
             $members = DB::table('team_memberships')
                 ->join('users', 'users.id', '=', 'team_memberships.user_id')
                 ->where('team_memberships.team_id', $team->id)
@@ -97,7 +108,7 @@ class TeamDashboardController extends Controller
             ? app(\App\Services\Team\TeamDissolutionGuard::class)->preview($team) : null;
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
+        return response()->view($view, compact('selectedRole','teamChoices','overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')

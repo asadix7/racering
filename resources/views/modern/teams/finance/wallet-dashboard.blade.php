@@ -19,7 +19,7 @@
             <x-modern.navigation.tabs :async="true" variant="segmented" label="بخش‌های کیف پول" :items="[
                 ['label'=>'نمای کلی','href'=>'#wallet-overview','active'=>true,'icon'=>'wallet'],
                 ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'credit-card'],
-                ['label'=>'برداشت وجه','href'=>route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'wallet'],
+                ['label'=>'سوابق برداشت','href'=>route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'wallet'],
                 ['label'=>'راهنما','href'=>'#wallet-help','icon'=>'shield'],
             ]" />
         </div>
@@ -30,7 +30,9 @@
             <div class="ui-team-operational-grid ui-team-operational-grid--three">
                 <x-modern.ui.wallet-card data-glass="medium" :available="number_format($available)" :reserved="number_format($reserved)">
                     <x-slot:actions>
+                        @can('hasCaptainCapability', [$team, \App\Enums\TeamCaptainPermission::RequestWithdrawal])
                         <x-modern.ui.button :href="route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme])">برداشت وجه</x-modern.ui.button>
+                        @endcan
                         <x-modern.ui.button variant="secondary" data-ui-kit-open="wallet-balance-help" aria-haspopup="dialog" aria-controls="wallet-balance-help">راهنمای موجودی</x-modern.ui.button>
                     </x-slot:actions>
                 </x-modern.ui.wallet-card>

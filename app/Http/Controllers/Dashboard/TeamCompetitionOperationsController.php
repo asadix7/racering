@@ -36,8 +36,20 @@ final class TeamCompetitionOperationsController extends Controller
     public function index(Request $request, TeamCompetitionOperationsView $read)
     {
         $actor = $this->actor($request);
-        $competitions = $read->competitions($actor)->orderByDesc('id')->paginate(15)->withQueryString();
-        return $this->page($request,'modern.teams.competitions.index',compact('competitions'));
+        $selectedTeam = null;
+        $query = $read->competitions($actor);
+        $selected = $request->query('team');
+        if ($selected !== null) {
+            abort_unless(is_string($selected) && preg_match('/^[0-9A-HJKMNP-TV-Z]{26}$/iD', $selected), 404);
+            $selectedTeam = Team::query()->where('public_id', $selected)
+                ->where(fn ($q) => $q->where('owner_id', $actor->id)
+                    ->orWhereHas('members', fn ($members) => $members->where('users.id', $actor->id)))->firstOrFail();
+            Gate::forUser($actor)->authorize('viewDashboard', $selectedTeam);
+            $query->whereHas('participants', fn ($p) => $p->where('participant_type', $selectedTeam->getMorphClass())
+                ->where('participant_id', $selectedTeam->id));
+        }
+        $competitions = $query->orderByDesc('id')->paginate(15)->withQueryString();
+        return $this->page($request,'modern.teams.competitions.index',compact('competitions', 'selectedTeam'));
     }
 
     public function show(Request $request, int $competitionId, TeamCompetitionOperationsView $read)
@@ -45,6 +57,14 @@ final class TeamCompetitionOperationsController extends Controller
         $actor = $this->actor($request);
         $competition = $read->competitions($actor)->findOrFail($competitionId);
         $data = $read->detail($actor,$competition);
+        $contextId = $request->query('team');
+        $data['selectedTeam'] = null;
+        if ($contextId !== null) {
+            abort_unless(is_string($contextId),404);
+            $data['selectedTeam'] = $data['myTeams']->first(fn (Team $candidate) => $candidate->public_id === $contextId);
+            abort_unless($data['selectedTeam'] instanceof Team,404);
+            Gate::forUser($actor)->authorize('viewDashboard', $data['selectedTeam']);
+        }
         $data['exceptionTeams'] = null;
         $data['exceptionRoster'] = null;
         $selected = $request->query('roster');
