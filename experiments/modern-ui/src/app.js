@@ -1,5 +1,6 @@
 import './app.css';
 import Alpine from 'alpinejs';
+import { registerGlassSelect } from './glass-select.js';
 import { mediaUpload } from './media-upload.js';
 import { teamEditor } from './team-editor.js';
 import { registerAsyncNavigation } from './async-navigation.js';
@@ -43,6 +44,7 @@ registerShareControl(Alpine);
 registerDataComponents(Alpine);
 registerMotionSystem(Alpine);
 registerAsyncNavigation(Alpine);
+registerGlassSelect(Alpine);
 Alpine.start();
 mountUiInteractions();
 mountUiKit();

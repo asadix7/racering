@@ -52,3 +52,26 @@
 }
 @media(prefers-reduced-motion:reduce) {.modern-shell :is(.ui-glass-filter-search,.ui-glass-filter-select) {transition:none;}}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active) {.modern-shell :is(.ui-glass-filter-search,.ui-glass-filter-select) {background:var(--ui-surface);backdrop-filter:none;}}
+
+/* Tom Select structure, scoped to opt-in glass controls. */
+.modern-shell .ui-glass-filter-select.is-enhanced {height:auto;min-height:44px;display:block;backdrop-filter:none;-webkit-backdrop-filter:none;background:transparent;border:0;box-shadow:none;}
+.modern-shell .ui-glass-filter-select.is-enhanced::after {display:none;}
+.modern-shell .ui-glass-filter-select .tomselected.ts-hidden-accessible {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+.modern-shell .ui-glass-filter-select .ts-wrapper {position:relative;width:100%;min-width:0;direction:rtl;}
+.modern-shell .ui-glass-filter-select .ts-control {position:relative;box-sizing:border-box;display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:44px;padding:8px 16px 8px 40px;border:1px solid var(--gf-border);border-radius:12px;background:var(--gf-bg);box-shadow:var(--gf-shadow);backdrop-filter:blur(12px) saturate(180%);font-size:16px;font-weight:325;line-height:24px;color:var(--gf-text);cursor:pointer;}
+.modern-shell .ui-glass-filter-select .ts-control::after {content:"";position:absolute;left:8px;top:9px;width:24px;height:24px;background:var(--gf-text);mask:url('/assets/img/icons/filter-arrow-down.svg') center/contain no-repeat;pointer-events:none;}
+.modern-shell .ui-glass-filter-select .ts-wrapper:is(.focus,.dropdown-active) .ts-control {border-color:var(--gf-border-hover);background:var(--gf-hover);box-shadow:var(--gf-shadow-hover);}
+.modern-shell .ui-glass-filter-select .ts-wrapper.focus .ts-control {outline:2px solid var(--ui-focus);outline-offset:2px;}
+.modern-shell .ui-glass-filter-select .ts-control input {flex:1 1 1ch;width:1ch;min-width:0;max-width:100%;padding:0;outline:none;border:0;background:transparent;color:var(--ui-text);}
+.modern-shell .ui-glass-filter-select .ts-wrapper.single.has-items:not(.input-active) .ts-control input {position:absolute;opacity:0;pointer-events:none;}
+.modern-shell .ui-glass-filter-select .ts-control .item {min-width:0;overflow-wrap:anywhere;}
+.modern-shell .ui-glass-filter-select .ts-wrapper.multi .item {border-radius:6px;padding:0 6px;background:var(--glass-light);border:1px solid var(--gf-border);}
+.modern-shell .ui-glass-filter-select .ts-dropdown {position:absolute;z-index:40;top:calc(100% + 4px);inset-inline:0;border:1px solid var(--gf-border);border-radius:14px;background:rgba(255,255,255,.99);box-shadow:0 12px 32px #0002;backdrop-filter:blur(20px);color:var(--ui-text);font-size:16px;font-weight:325;line-height:24px;overflow:hidden;}
+.modern-shell[data-theme="dark"] .ui-glass-filter-select .ts-dropdown {background:rgba(24,25,28,.98);box-shadow:0 12px 32px #0006;}
+.modern-shell .ui-glass-filter-select .ts-dropdown-content {max-height:240px;overflow:auto;padding:4px;overscroll-behavior:contain;}
+.modern-shell .ui-glass-filter-select .ts-dropdown :is(.option,.no-results) {padding:8px 12px;border-radius:8px;overflow-wrap:anywhere;}
+.modern-shell .ui-glass-filter-select .ts-dropdown .option {cursor:pointer;}
+.modern-shell .ui-glass-filter-select .ts-dropdown .active {background:var(--glass-accent-halo);color:var(--ui-text);}
+.modern-shell .ui-glass-filter-select .ts-dropdown .selected {font-weight:700;}
+.modern-shell .ui-glass-filter-select .ts-wrapper.disabled {opacity:.6;pointer-events:none;}
+.modern-shell .ui-glass-filter-select:has(.dropdown-active) {z-index:41;}
