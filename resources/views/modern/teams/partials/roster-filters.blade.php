@@ -5,7 +5,7 @@
     <x-modern.ui.glass-filter-bar>
         <x-slot:search><x-modern.ui.glass-filter-search name="member_q" label="جستجوی اعضا" placeholder="نام کاربری عضو..." :value="$dashboardFilters['member_q']" maxlength="100" /></x-slot:search>
         <x-modern.ui.glass-filter-select name="member_role" label="نقش عضو" :enhanced="true" :searchable="false">
-            @foreach ([''=>'همه نقش‌ها','captain'=>'کاپیتان','member'=>'عضو'] as $value=>$label)
+            @foreach ([''=>'همه نقش‌ها','owner'=>'مالک','captain'=>'کاپیتان','member'=>'عضو'] as $value=>$label)
                 <option value="{{ $value }}" @selected($dashboardFilters['member_role']===$value)>{{ $label }}</option>
             @endforeach
         </x-modern.ui.glass-filter-select>
