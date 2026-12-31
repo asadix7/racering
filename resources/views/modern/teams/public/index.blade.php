@@ -24,19 +24,18 @@
                 $selectedGames = $filters['games'] !== [] ? $filters['games'] : ($game !== '' ? [$game] : []);
                 $filterOptions = [
                     'fee' => ['حق عضویت', ['free'=>'رایگان','paid'=>'پولی']],
-                    'admission' => ['نوع پذیرش', ['open'=>'آزاد','approval'=>'نیازمند تأیید']],
+                    'admission' => ['نوع پذیرش', ['open'=>'آزاد','approval'=>'نیازمند تأیید','invite'=>'فقط دعوت']],
                     'capacity' => ['ظرفیت', ['available'=>'دارای ظرفیت','full'=>'تکمیل ظرفیت']],
                     'competition' => ['مسابقات', ['active'=>'مسابقه فعال','none'=>'بدون مسابقه فعال']],
                     'sort' => ['مرتب‌سازی', ['name'=>'نام تیم','popularity'=>'محبوبیت','members'=>'تعداد اعضا','honors'=>'افتخارات']],
                 ];
             @endphp
             <form method="GET" action="{{ route('teams.public.index') }}" class="ui-directory-glass-form" x-ref="filters" x-on:submit.prevent="applyFilters()" x-on:change="if ($event.target.matches('select')) applyFilters()" role="search" aria-label="جستجوی تیم‌ها">
-                <input type="hidden" name="game" value="" disabled>
                 <x-modern.ui.glass-filter-bar>
                     <x-slot:search>
                         <x-modern.ui.glass-filter-search name="q" :value="$search" label="نام، نام کاربری یا شناسه عمومی تیم" placeholder="جستجوی تیم..." maxlength="100" x-on:input="readFilters(); scheduleSearch($event.target.value, { push: true })" />
                     </x-slot:search>
-                    <x-modern.ui.glass-filter-select name="games[]" label="بازی‌ها" :enhanced="true" multiple placeholder="همه بازی‌ها">
+                    <x-modern.ui.glass-filter-select name="games[]" label="بازی‌ها" :enhanced="true" multiple data-max-items="30" placeholder="همه بازی‌ها">
                         @foreach ($games as $item)
                             <option value="{{ $item->id }}" @selected(in_array((string) $item->id, $selectedGames, true))>{{ $item->faName ?: $item->name }}</option>
                         @endforeach
