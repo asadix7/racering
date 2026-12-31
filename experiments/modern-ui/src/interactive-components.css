@@ -81,3 +81,17 @@
     .modern-shell .ui-kit-dialog[data-presentation="responsive"] { width:100%; max-width:100%; margin:auto 0 0; max-height:90dvh; border-radius:16px 16px 0 0; padding-block-end:max(1rem,env(safe-area-inset-bottom)); }
     .modern-shell.modern-glass .ui-kit-dialog[data-presentation="responsive"] { border-radius:22px 22px 0 0; }
 }
+
+/* Shared member follow feedback: restrained motion, no layout shift. */
+.modern-shell [data-player-follow] .ui-player-follow-heart {
+    display:inline-flex; align-items:center; justify-content:center;
+    transition:color 160ms ease, transform 160ms ease;
+}
+.modern-shell [data-player-follow-visual="following"] .ui-player-follow-heart { color:#c92c4d; transform:scale(1.06); }
+.modern-shell[data-theme="dark"] [data-player-follow-visual="following"] .ui-player-follow-heart { color:#ff718c; }
+.modern-shell [data-player-follow-visual="following"] .ui-player-follow-heart svg { fill:currentColor; }
+.modern-shell [data-player-follow-visual="requested"] .ui-player-follow-heart { color:#98600c; }
+.modern-shell[data-theme="dark"] [data-player-follow-visual="requested"] .ui-player-follow-heart { color:#e9b65e; }
+@media (prefers-reduced-motion:reduce) {
+    .modern-shell [data-player-follow] .ui-player-follow-heart { transition:none; transform:none; }
+}
