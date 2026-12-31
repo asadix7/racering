@@ -1,9 +1,4 @@
-import TomSelect from 'tom-select/base';
-import removeButton from 'tom-select/plugins/remove_button.js';
-import clearButton from 'tom-select/plugins/clear_button.js';
-
-TomSelect.define('remove_button', removeButton);
-TomSelect.define('clear_button', clearButton);
+import TomSelect from 'tom-select';
 
 export function registerGlassSelect(Alpine) {
     Alpine.data('glassSelect', () => {
