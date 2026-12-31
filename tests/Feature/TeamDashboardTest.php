@@ -524,6 +524,18 @@ class TeamDashboardTest extends TestCase
             ->assertOk()->assertDontSee('Private fragment team');
     }
 
+    public function test_team_live_connection_icon_retains_accessible_status_and_manual_refresh(): void
+    {
+        $this->actingAs(User::findOrFail(Seeded::MEMBER_ID))
+            ->get(route('dashboard.teams.index'))->assertOk()
+            ->assertSee('data-team-connection="checking"', false)
+            ->assertSee('data-atorit-icon="cloud"', false)
+            ->assertSee('data-atorit-icon="cloud-off"', false)
+            ->assertSee('data-atorit-icon="refresh-cw"', false)
+            ->assertSee('data-team-status role="status" class="ui-sr-only"', false)
+            ->assertSee('data-team-refresh', false);
+    }
+
     public function test_realtime_settings_do_not_expose_server_secret(): void
     {
         config(['broadcasting.default' => 'pusher', 'broadcasting.connections.pusher.key' => 'public-test-key',
