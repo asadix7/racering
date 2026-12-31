@@ -409,3 +409,14 @@
 .modern-shell .ui-profile-live-status:focus .ui-profile-live-hint { display:block; }
 .modern-shell .ui-invite-status { display:inline-flex; align-items:center; gap:.3rem; }
 .modern-shell .ui-invite-status .ui-kit-icon { width:1rem; height:1rem; }
+
+/* Keep public profile actions readable in narrow account-rail layouts. */
+.modern-shell .ui-team-cinematic-hero .ui-profile-title { overflow-wrap:anywhere; }
+.modern-shell .ui-team-cinematic-hero .ui-public-profile-identity-meta { flex-wrap:wrap; }
+.modern-shell .ui-team-cinematic-hero .ui-public-profile-identity-meta bdi { overflow-wrap:anywhere; }
+@container team-hero (max-width:480px) {
+    .modern-shell .ui-team-cinematic-hero .ui-kit-hero-body > .ui-kit-actions { min-width:0; width:100%; }
+    .modern-shell .ui-team-cinematic-hero .ui-public-profile-membership { width:100%; }
+    .modern-shell .ui-team-cinematic-hero .ui-public-profile-membership > .ui-button { max-width:100%; white-space:normal; }
+    .modern-shell .ui-team-cinematic-hero .ui-profile-social-actions { flex-wrap:wrap; }
+}
