@@ -116,6 +116,38 @@ class TeamDashboardTest extends TestCase
         $this->assertDatabaseHas('team_memberships',['team_id'=>$team->id,'user_id'=>$member->id]);
     }
 
+
+    public function test_team_calendar_is_bounded_and_scoped_to_registered_teams(): void
+    {
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $game = \App\Models\Game::findOrFail(Seeded::GAME_ID);
+        $team = Team::factory()->for($owner,'owner')->for($game)->create();
+        $foreign = Team::factory()->for($other,'owner')->for($game)->create();
+        $event = \App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_OPEN);
+        $event->forceFill(['game_id'=>$game->id,'is_team'=>1,'is_fake'=>0,'publish'=>1,'approval_status'=>1,
+            'status'=>1,'start_at'=>'2027-01-03 15:00:00','end_at'=>null])->saveQuietly();
+        $event->participants()->create(['participant_type'=>$team->getMorphClass(),'participant_id'=>$team->id,'status'=>1,'quota'=>1]);
+        $hidden = \App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_PRIVATE);
+        $hidden->forceFill(['game_id'=>$game->id,'is_team'=>1,'is_fake'=>0,'publish'=>1,'approval_status'=>1,
+            'status'=>1,'start_at'=>'2027-01-03 16:00:00','end_at'=>null])->saveQuietly();
+        $hidden->participants()->create(['participant_type'=>$foreign->getMorphClass(),'participant_id'=>$foreign->id,'status'=>1,'quota'=>1]);
+        $url = route('dashboard.teams.competitions.index');
+        foreach ([[],['X-Async-Fragment'=>'1']] as $headers) {
+            $this->actingAs($owner)->get($url.'?calendar=week&date=2027-01-03',$headers)->assertOk()
+                ->assertViewHas('calendar',fn ($c)=>count($c['days'])===7 && $c['days'][0]['date']==='2027-01-02'
+                    && collect($c['days'])->flatMap(fn ($d)=>$d['events'])->contains(fn ($e)=>$e['competition_id']===$event->id)
+                    && !collect($c['days'])->flatMap(fn ($d)=>$d['events'])->contains(fn ($e)=>$e['competition_id']===$hidden->id))
+                ->assertSee('data-team-calendar',false);
+            $this->get($url.'?calendar=month&date=2027-01-03',$headers)->assertOk()
+                ->assertViewHas('calendar',fn ($c)=>count($c['days'])>=29 && count($c['days'])<=31 && $c['mode']==='month');
+            $this->get($url.'?calendar=week&date=2027-01-03&team='.$foreign->public_id,$headers)->assertNotFound();
+        }
+        foreach (['calendar[]=week','calendar=year','date[]=2027-01-03','date=2027-02-30'] as $query) {
+            $this->get($url.'?'.$query)->assertNotFound();
+        }
+    }
+
     public function test_overview_counts_membership_independently_and_filters_without_changing_totals(): void
     {
         $owner = User::findOrFail(Seeded::ORGANIZER_ID);
