@@ -105,8 +105,6 @@
 .modern-shell .ui-glass-filter-select[data-display="compact"] .ts-wrapper.multi.has-items:not(.input-active) .ts-control input {position:absolute;opacity:0;width:1px;pointer-events:none;}
 .modern-shell .ui-glass-filter-select[data-display="compact"] .ts-dropdown {min-width:min(220px,80vw);inset-inline-end:auto;}
 .modern-shell .ui-glass-filter-select[data-display="compact"] .ts-dropdown .option.selected::after {content:"✓";float:left;}
-.modern-shell .ui-glass-filter-select .gf-summary-clear {width:100%;padding:8px;border:0;border-top:1px solid var(--gf-border);background:transparent;color:var(--ui-text);font:inherit;cursor:pointer;}
-.modern-shell .ui-glass-filter-select .gf-summary-clear[hidden] {display:none;}
 
 /* Empty compact selects use the same readable foreground as selected values. */
 .modern-shell .ui-glass-filter-select[data-display="compact"] .ts-control input::placeholder {
