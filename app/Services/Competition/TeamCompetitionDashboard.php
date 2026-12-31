@@ -3,11 +3,11 @@
 namespace App\Services\Competition;
 
 use App\Enums\CompetitionStatus;
+use App\Enums\MatchStatus;
 use App\Enums\ParticipantStatus;
 use App\Enums\TeamCaptainPermission;
 use App\Enums\UserRestrictionType;
 use App\Models\Competition\Competition;
-use App\Models\Enums\CompetitionApprovalStatus;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -57,7 +57,7 @@ final class TeamCompetitionDashboard
         foreach ($filters as $key => $label) {
             $counts[$key] = $apply(clone $base, $key)->count();
         }
-        $competitions = $apply(clone $base, $filter)->with(['gameRelation:id,name,faName', 'user:id,username'])
+        $competitions = $apply(clone $base, $filter)->with(['gameRelation', 'user:id,username'])
             ->orderByDesc('id')->paginate(15)->withQueryString();
 
         $upcoming = (clone $base)->visible()->where('status', CompetitionStatus::SIGNING_UP)
@@ -75,6 +75,36 @@ final class TeamCompetitionDashboard
             $canRegister[$team->id] = !$actor->hasActiveRestriction(UserRestrictionType::COMPETITION_BLOCK)
                 && Gate::forUser($actor)->allows('hasCaptainCapability', [$team, TeamCaptainPermission::RegisterCompetition]);
         }
-        return compact('competitions','filters','counts','filter','upcoming','participants','myTeams','canRegister');
+        // Each match source is bounded before merging. Only active registrations
+        // in the already-authorized competition scope may contribute to this schedule.
+        $participantIds = DB::table('participants')->where('participant_type', $morph)
+            ->whereIn('participant_id', clone $teamIds)
+            ->whereIn('competition_id', (clone $base)->visible()->whereIn('status', [
+                CompetitionStatus::SIGNING_UP, CompetitionStatus::BREAK_TIME, CompetitionStatus::IN_PROGRESS,
+            ])->select('competitions.id'))
+            ->whereIn('status', [ParticipantStatus::AWAITING, ParticipantStatus::IN_PROGRESS])
+            ->select('participants.id');
+        $schedule = collect();
+        foreach ([
+            'elimination' => new \App\Models\Competition\Elimination\Matches(),
+            'group' => new \App\Models\Competition\Grouping\GroupMatch(),
+            'league' => new \App\Models\Competition\Leauge\LeagueMatch(),
+        ] as $kind => $model) {
+            $rows = DB::table($model->getTable().' as m')->join('competitions as c','c.id','=','m.competition_id')
+                ->whereIn('m.competition_id', (clone $base)->visible()->whereIn('status', [
+                    CompetitionStatus::SIGNING_UP, CompetitionStatus::BREAK_TIME, CompetitionStatus::IN_PROGRESS,
+                ])->select('competitions.id'))
+                ->where(fn ($q) => $q->whereIn('m.host_id', clone $participantIds)->orWhereIn('m.guest_id', clone $participantIds))
+                ->whereNotNull('m.host_id')->whereNotNull('m.guest_id')
+                ->whereNull('m.end_at')->where('m.start_at','>',now())
+                ->whereIn('m.status', [MatchStatus::SCHEDULE_PENDING->value, MatchStatus::STARTING->value, MatchStatus::WAITING_TO_START->value])
+                ->orderBy('m.start_at')->orderBy('m.id')->limit(5)
+                ->get(['m.id','m.competition_id','m.start_at','c.title']);
+            foreach ($rows as $row) {
+                $schedule->push(['kind'=>$kind,'competition_id'=>$row->competition_id,'title'=>$row->title,'start_at'=>$row->start_at,'id'=>$row->id]);
+            }
+        }
+        $schedule = $schedule->sortBy([['start_at','asc'],['kind','asc'],['id','asc']])->take(5)->values();
+        return compact('competitions','filters','counts','filter','upcoming','participants','myTeams','canRegister','schedule');
     }
 }
