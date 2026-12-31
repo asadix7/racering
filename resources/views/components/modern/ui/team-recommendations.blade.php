@@ -11,7 +11,7 @@
         @foreach ($items as $item)
             @php
                 $candidate = $item['team'];
-                $href = $preview ? '#team-recommendations' : route('teams.public.show', [$candidate->public_id,'theme'=>$theme]);
+                $href = $preview ? '#team-recommendations' : route('teams.public.show', ['publicId'=>$candidate->username ?: $candidate->public_id,'theme'=>$theme]);
                 $reasons = array_values(array_intersect($item['reasons'], array_keys($labels)));
             @endphp
             <x-modern.ui.card data-glass="dense" class="ui-recommendation-card" :data-recommended-team="$candidate->public_id">
