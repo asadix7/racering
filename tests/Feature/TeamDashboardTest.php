@@ -1108,6 +1108,28 @@ class TeamDashboardTest extends TestCase
             ->assertSessionHasErrors(['game_id' => 'در این بازی عضو تیم دیگری هستید. ابتدا وضعیت عضویت خود را تعیین کنید.']);
     }
 
+    public function test_async_team_creation_returns_local_destination_and_localized_missing_game(): void
+    {
+        $actor = User::findOrFail(Seeded::ORGANIZER_ID);
+        $game = \App\Models\Game::query()->findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled' => true, 'publish' => 1])->save();
+        $url = route('dashboard.teams.store');
+        $this->actingAs($actor)->get(route('dashboard.teams.create'))->assertOk()
+            ->assertSee('data-team-create-status', false);
+        $this->withHeader('X-Async-Form', '1')->postJson($url, ['name' => 'Async feedback team'])
+            ->assertUnprocessable()->assertJsonPath('errors.game_id.0', 'بازی مورد نظر را انتخاب کنید.');
+        $this->assertDatabaseMissing('teams', ['name' => 'Async feedback team']);
+        $response = $this->postJson($url, ['game_id' => $game->id, 'name' => 'Async feedback team'])
+            ->assertOk()->assertHeader('X-Async-Form', '1')
+            ->assertJsonPath('notice', 'تیم شما ایجاد شد. اکنون می‌توانید اعضا را دعوت کنید.');
+        $team = Team::query()->where('name', 'Async feedback team')->firstOrFail();
+        $response->assertJsonPath('url', route('dashboard.teams.index', ['team' => $team->public_id], false));
+        $this->assertDatabaseHas('team_memberships', ['team_id' => $team->id, 'user_id' => $actor->id]);
+        $this->postJson($url, ['game_id' => $game->id, 'name' => 'Async feedback duplicate'])
+            ->assertUnprocessable()->assertJsonValidationErrors('game_id');
+        $this->assertDatabaseMissing('teams', ['name' => 'Async feedback duplicate']);
+    }
+
     public function test_creation_uses_existing_service_and_checks_pro(): void
     {
         $actor = User::findOrFail(Seeded::ORGANIZER_ID);
