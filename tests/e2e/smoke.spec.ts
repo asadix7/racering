@@ -311,3 +311,37 @@ for (const width of [375,1440]) {
         });
     }
 }
+
+
+// Team dashboard content is centered like the legacy dashboard; the topbar remains full bleed.
+for (const width of [320,768,1199,1200,1440,1550,1920]) {
+    test(`@page-contract @PUB-09 contained team dashboard ${width}`, async ({browser}) => {
+        const {context,page}=await as(browser,'member');
+        try {
+            await page.setViewportSize({width,height:900});
+            expect((await page.goto('/dashboard/teams/content?theme=dark'))?.status()).toBe(200);
+            const geometry=await page.evaluate(()=>{
+                const rect=(selector:string)=>document.querySelector(selector)!.getBoundingClientRect();
+                const header=rect('.ui-team-site-header'), body=rect('[data-async-content]'),
+                    sidebar=rect('.ui-team-global-sidebar'), tabs=rect('.ui-team-panel-header');
+                const viewport=document.documentElement.clientWidth;
+                return {viewport,headerLeft:header.left,headerRight:header.right,bodyLeft:body.left,bodyRight:body.right,
+                    sidebarLeft:sidebar.left,sidebarRight:sidebar.right,sidebarWidth:sidebar.width,
+                    tabsLeft:tabs.left,tabsRight:tabs.right,scrollWidth:document.documentElement.scrollWidth};
+            });
+            expect(Math.abs(geometry.headerLeft)).toBeLessThan(2);
+            expect(Math.abs(geometry.headerRight-geometry.viewport)).toBeLessThan(2);
+            const right=width>=1200?geometry.sidebarRight:geometry.bodyRight;
+            expect(Math.abs(geometry.bodyLeft-(geometry.viewport-right))).toBeLessThan(2);
+            expect(Math.abs(geometry.tabsLeft-geometry.bodyLeft)).toBeLessThan(2);
+            expect(Math.abs(geometry.tabsRight-geometry.bodyRight)).toBeLessThan(2);
+            expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.viewport+1);
+            if(width>=1200) {
+                expect(Math.abs(geometry.sidebarWidth-256)).toBeLessThan(2);
+                expect(Math.abs(geometry.sidebarLeft-geometry.bodyRight-24)).toBeLessThan(2);
+                const container=width>=1550?1500:width>=1400?1320:1140;
+                expect(Math.abs(right-geometry.bodyLeft-(container-104))).toBeLessThan(2);
+            }
+        } finally {await context.close();}
+    });
+}
