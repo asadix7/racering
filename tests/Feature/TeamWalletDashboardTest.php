@@ -29,6 +29,8 @@ class TeamWalletDashboardTest extends TestCase
 
         $response = $this->actingAs($owner)->get(route('dashboard.teams.finance.wallet.dashboard', ['publicId' => $team->public_id, 'theme' => 'dark']));
         $response->assertOk()->assertSee('400,000')->assertSee('100,000')->assertSee('500,000')
+            ->assertSee('data-team-wallet-summary', false)->assertSee('data-team-wallet-brand', false)
+            ->assertSee('Team Wallet')->assertSee('برداشت و تسویه')
             ->assertDontSee('987,654')->assertDontSee('test-credit')->assertSee('modern-glass')->assertSee('data-theme="dark"', false);
         $this->assertSame(2, DB::table('team_wallet_entries')->where('team_id', $team->id)->count());
     }
