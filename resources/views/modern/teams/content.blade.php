@@ -88,6 +88,7 @@
         </x-modern.ui.card>
     @endforeach
 </div>
+<x-modern.ui.team-recommendations :items="$recommendations" :theme="$theme" />
 @else
     <div data-selected-team="{{ $team->public_id }}" class="tw:grid tw:gap-3">
     <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>$team->name]]" />
