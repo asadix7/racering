@@ -1,5 +1,7 @@
 # Team UI — approved execution baseline (2026-12-27)
 
+> **مرجع جاری (2026-12-31)**: [وضعیت جاری و برنامه مصوب](trello-1-current-status.md) · [درخواست‌های تکمیلی کارفرما](trello-1-client-feedback-h7.md). هر تاریخ، درصد، وضعیت باز/انتظار یا ترتیب اجرای قدیمی در ادامه این فایل، سابقه تاریخی است؛ وضعیت ادغام و پذیرش فعلی فقط طبق این مرجع تعیین شود.
+
 Status: approved plan; implementation and acceptance tracked separately. Supersedes the execution order of C/D, not historical evidence or domain requirements. Existing C.1.9a–c merged; C.1.9d maps to UI-00. No production acceptance claimed.
 
 ## Client design requirements
@@ -253,3 +255,6 @@ Surface PHP 76/76 passed; browser switch blocked by decorative track, fixed poin
 
 ### Package 06 CI #354 correction
 All other jobs passed, including PHPStan and dependency audit. Surface failure 1: exact package snapshot diff for the intentional CommonMark security update, update only that version. Failure 2: gallery search immediately read visibility before Alpine's reactive DOM update; wait for actual filtered result count, assert matching wallet entry, empty-state visibility and exact restoration of initial count. No arbitrary sleeps, forced clicks, removed assertions or suppressed checks. Browser rerun required to confirm timing diagnosis.
+
+## H.7 release checkpoint — 2026-12-31
+Merged #290 (45ead288) includes #266 baseline and H.5.2–H.7.5a-2. Historical pending UI tasks above must not trigger duplicate implementation. See [current status](trello-1-current-status.md) and [client feedback](trello-1-client-feedback-h7.md). Integrated CI 52926550798 passed including Surface; standalone Modern 52926550822 failed checkbox assertion; Playwright skipped. Post-merge targeted CI 52927444937 passed. Earlier nightly 52865996521 failed 16 browser tests. Visual review before new work, then a-3/a-4, scoped glass polish and final acceptance. No financial or permission policy changes implied.
