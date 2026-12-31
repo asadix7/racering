@@ -75,13 +75,12 @@ final class TeamRecommendations
             }
         }
         $query->selectRaw('('.$score.') AS preference_score', $bindings);
-        $candidates = $query->orderByDesc('preference_score')->orderByDesc('followed_by_actor')
-            ->orderByDesc('recent_activity')->orderBy('teams.id')->limit(self::CANDIDATE_LIMIT)->get();
+        $candidates = $query->orderByDesc('preference_score')->orderByDesc('followed_by_actor')->orderByDesc('recent_activity')->orderBy('teams.id')->limit(self::CANDIDATE_LIMIT)->get();
 
         $results = collect();
         foreach ($candidates as $team) {
             try {
-                $this->conditions->assertEligible($actor, $team->game, $team);
+                $this->conditions->assertEligible($actor, $team->game, $team, false);
             } catch (ValidationException) {
                 continue;
             }
