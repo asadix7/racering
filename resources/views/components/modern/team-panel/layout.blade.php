@@ -50,5 +50,6 @@
         </x-slot:header>
         <div id="team-panel-content" tabindex="-1">{{ $slot }}</div>
     </x-modern.layouts.async-region>
+    <x-modern.public.footer />
 </x-modern.layout>
 @endif
