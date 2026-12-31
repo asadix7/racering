@@ -90,6 +90,7 @@ class TeamDashboardController extends Controller
 
         $team = null;
         $members = collect();
+        $rosterTotal = 0;
         $selectedRole = null;
         $teamChoices = collect();
         if ($selected !== null) {
@@ -114,6 +115,7 @@ class TeamDashboardController extends Controller
                 ->whereNull('users.deleted_at')
                 ->select(['users.username', 'team_memberships.user_id', 'team_memberships.captain_priority'])
                 ;
+            $rosterTotal = (clone $members)->count();
             $members = $filterService->roster($members, $dashboardFilters)->paginate(30, ['*'], 'members_page')->withQueryString();
         }
 
@@ -127,7 +129,7 @@ class TeamDashboardController extends Controller
             ? app(\App\Services\Team\TeamDissolutionGuard::class)->preview($team) : null;
         $view = $request->header('X-Team-Fragment') === '1' ? 'modern.teams.content' : 'modern.teams.index';
 
-        return response()->view($view, compact('dashboardFilters','gameChoices','selectedRole','teamChoices','overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
+        return response()->view($view, compact('rosterTotal','dashboardFilters','gameChoices','selectedRole','teamChoices','overview','ownedTotal','search','sort','owned', 'joined', 'team', 'members', 'user', 'renewal', 'sporting', 'teamTrend', 'playerSporting', 'playerTrend', 'dissolution'))
             ->header('Cache-Control', 'private, no-store')
             ->header('Vary', 'X-Team-Fragment, X-Async-Fragment')
             ->header('X-Async-Fragment', $view !== 'modern.teams.content' && $request->header('X-Async-Fragment') === '1' ? '1' : '0')
