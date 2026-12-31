@@ -36,9 +36,7 @@ class TeamWalletWithdrawalTest extends TestCase
             ->assertSee('data-wallet-amount="150000"', false)
             ->assertDontSee('data-wallet-amount="200000"', false)
             ->assertDontSee($card->iban);
-        $this->actingAs($member)->get($url)->assertOk()
-            ->assertDontSee('data-wallet-amount', false)
-            ->assertDontSee($card->iban);
+        $this->actingAs($member)->get($url)->assertForbidden();
         $this->assertDatabaseHas('team_wallets', ['team_id'=>$team->id,'available'=>150000,'reserved'=>0]);
     }
 
