@@ -19,7 +19,7 @@ final class TeamRecommendations
 
     public function __construct(
         private TeamMembershipConditions $conditions,
-        private PublicTeamDirectoryFilters $filters,
+        private TeamSettings $settings,
     ) {}
 
     /** Advisory only: admission must still run the transactional membership service. */
@@ -42,15 +42,14 @@ final class TeamRecommendations
         $followed = $actor->liked()->where('likeable_type', (new Team())->getMorphClass())
             ->where('action', 'follow')->select('likeable_id');
 
+        $limits = $this->settings->publicMemberLimits($games);
+        $memberGames = DB::table('team_memberships')->where('user_id', $actor->id)->pluck('game_id')->map(fn ($id) => (int) $id)->all();
+        $lockedGames = DB::table('team_roster_locks')->where('user_id', $actor->id)->whereNull('released_at')->pluck('game_id')->map(fn ($id) => (int) $id)->all();
+        $pendingTeams = DB::table('team_membership_requests')->where('user_id', $actor->id)
+            ->whereIn('status', ['pending', 'transfer_ready'])->where('expires_at', '>', now())->pluck('team_id')->map(fn ($id) => (int) $id)->all();
+
         $query = Team::query()->publiclyVisible()->where('teams.owner_id', '!=', $actor->id)
-            ->whereIn('teams.membership_mode', ['open', 'approval'])
-            ->whereNotIn('teams.game_id', DB::table('team_memberships')->where('user_id', $actor->id)->select('game_id'))
-            ->whereNotExists(function ($q) use ($actor) {
-                $q->selectRaw('1')->from('team_roster_locks')->where('user_id', $actor->id)
-                    ->whereColumn('game_id', 'teams.game_id')->whereColumn('team_id', '!=', 'teams.id')->whereNull('released_at');
-            })
-            ->whereNotIn('teams.id', DB::table('team_membership_requests')->where('user_id', $actor->id)
-                ->whereIn('status', ['pending', 'transfer_ready'])->where('expires_at', '>', now())->select('team_id'))
+            ->whereNotIn('teams.id', DB::table('team_memberships')->where('user_id', $actor->id)->select('team_id'))
             ->select('teams.*')->with('game:id,name,faName,team_membership_conditions')
             ->selectSub(DB::table('team_memberships')->whereColumn('team_id', 'teams.id')->selectRaw('COUNT(*)'), 'roster_count')
             ->selectSub(DB::table('participants as p')->join('competitions as c', 'c.id', '=', 'p.competition_id')
@@ -62,8 +61,6 @@ final class TeamRecommendations
                 ->whereBetween('c.start_at', [now()->subDays(90), now()])->selectRaw('COUNT(DISTINCT c.id)'), 'recent_activity')
             ->selectRaw('CASE WHEN teams.id IN ('.$followed->toSql().') THEN 1 ELSE 0 END AS followed_by_actor', $followed->getBindings());
 
-        $this->filters->apply($query, ['games'=>[], 'fee'=>'', 'admission'=>'', 'capacity'=>'available', 'competition'=>'', 'sort'=>''], $games);
-
         // Rank in SQL before the bounded eligibility pass; never load the entire directory.
         $score = 'CASE WHEN teams.membership_mode = ? THEN 5 ELSE 0 END';
         $bindings = ['open'];
@@ -74,14 +71,25 @@ final class TeamRecommendations
             }
         }
         $query->selectRaw('('.$score.') AS preference_score', $bindings);
-        $candidates = $query->orderByDesc('preference_score')->orderByDesc('followed_by_actor')->orderByDesc('recent_activity')->orderBy('teams.id')->limit(self::CANDIDATE_LIMIT)->get();
+        // Use the same score for SQL candidate selection and presentation.
+        $candidates = Team::query()->fromSub($query->toBase(), 'teams')
+            ->with('game:id,name,faName,team_membership_conditions')
+            ->orderByRaw('preference_score + 15 * followed_by_actor + CASE WHEN recent_activity >= 5 THEN 10 ELSE recent_activity * 2 END DESC')
+            ->orderBy('teams.id')->limit(self::CANDIDATE_LIMIT)->get();
 
         $results = collect();
         foreach ($candidates as $team) {
-            try {
-                $this->conditions->assertEligible($actor, $team->game, $team, false);
-            } catch (ValidationException) {
-                continue;
+            $gameId = (int) $team->game_id;
+            $hasCapacity = (int) $team->getAttribute('roster_count') < ($limits[$gameId] ?? 0);
+            $joinable = $hasCapacity && in_array($team->membership_mode, ['open', 'approval'], true)
+                && !in_array($gameId, $memberGames, true) && !in_array($gameId, $lockedGames, true)
+                && !in_array((int) $team->id, $pendingTeams, true);
+            if ($joinable) {
+                try {
+                    $this->conditions->assertEligible($actor, $team->game, $team, false);
+                } catch (ValidationException | \JsonException | \TypeError) {
+                    $joinable = false;
+                }
             }
             $followedByActor = (int) $team->getAttribute('followed_by_actor');
             $recentActivity = (int) $team->getAttribute('recent_activity');
@@ -91,11 +99,12 @@ final class TeamRecommendations
             if (in_array((int) $team->game_id, $history, false)) $reasons[] = 'competition_history';
             if ($followedByActor) $reasons[] = 'followed_team';
             if ($recentActivity > 0) $reasons[] = 'recent_activity';
-            $reasons[] = 'available_capacity';
+            if ($hasCapacity) $reasons[] = 'available_capacity';
+            if ($reasons === []) $reasons[] = 'public_team';
             $results->push(['team'=>$team, 'score'=>$preferenceScore + 15 * $followedByActor + min(10, $recentActivity * 2),
-                'reasons'=>$reasons]);
+                'reasons'=>$reasons, 'joinable'=>$joinable]);
         }
 
-        return $results->sortBy([['score','desc'],['team.id','asc']])->take($limit)->values();
+        return $results->sortBy([['joinable','desc'],['score','desc'],['team.id','asc']])->take($limit)->values();
     }
 }
