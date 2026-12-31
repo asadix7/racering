@@ -3,6 +3,23 @@
         @php
             $theme = request()->query('theme') === 'dark' ? 'dark' : 'light';
         @endphp
+        @if (isset($teams))
+            <x-modern.layouts.page-header title="مدیریت محتوای تیم" description="تیمی را برای مشاهده و مدیریت محتوای آن انتخاب کنید.">
+                <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['theme'=>$theme])">تیم‌های من</x-modern.ui.button>
+            </x-modern.layouts.page-header>
+            <x-modern.ui.card data-glass="dense">
+                <x-modern.ui.section-heading title="انتخاب تیم" />
+                @forelse ($teams as $candidate)
+                    <a class="ui-choice-card" href="{{ route('dashboard.teams.content.index', ['team'=>$candidate->public_id,'theme'=>$theme]) }}">
+                        <strong><bdi>{{ $candidate->name }}</bdi></strong>
+                        <span class="ui-muted">مشاهده محتوا <x-modern.ui.icon name="chevron-left" /></span>
+                    </a>
+                @empty
+                    <x-modern.feedback.empty-state title="تیم فعالی برای مشاهده محتوا ندارید." description="پس از ایجاد تیم یا عضویت در یک تیم فعال، از این بخش به محتوای آن دسترسی خواهید داشت." />
+                @endforelse
+                <x-modern.navigation.pagination :paginator="$teams" label="تیم‌ها" />
+            </x-modern.ui.card>
+        @else
         <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['team'=>$team->public_id,'theme'=>$theme])],['label'=>'محتوای تیم']]" />
         <x-modern.layouts.page-header title="مدیریت محتوای تیم" description="انتشار عمومی و مدیریت مجوز اعضا">
             <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index', ['team' => $team->public_id,'theme'=>$theme])">بازگشت به تیم</x-modern.ui.button>
@@ -79,5 +96,6 @@
             {{ $posts->links('modern.teams.pagination') }}
         </x-modern.ui.card>
         </div>
+        @endif
     </x-modern.layouts.page>
 </x-modern.team-panel.layout>

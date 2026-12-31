@@ -44,18 +44,9 @@
         <div class="ui-team-panel-header">
             <x-modern.navigation.tabs :items="$items" :async="true" data-async-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
         </div>
-        <aside class="ui-team-global-sidebar">
-            <div class="ui-team-global-menu">
-                <x-modern.navigation.grouped-sidebar :groups="$dashboardGroups" data-async-dashboard-nav class="ui-sidebar-nav" />
-            </div>
-            <div class="ui-team-global-mobile">
-                <x-modern.ui.button variant="secondary" size="sm" data-ui-kit-open="team-account-drawer" aria-controls="team-account-drawer" aria-haspopup="dialog"><x-modern.ui.icon name="menu" /> پنل کاربری</x-modern.ui.button>
-                <noscript><a href="{{ route('dashboard') }}">پیشخوان</a></noscript>
-                <x-modern.feedback.dialog id="team-account-drawer" title="پنل کاربری" presentation="drawer">
-                    <x-modern.navigation.grouped-sidebar :groups="$dashboardGroups" data-async-dashboard-nav class="ui-sidebar-nav" />
-                </x-modern.feedback.dialog>
-            </div>
-        </aside>
+        <div class="ui-team-global-sidebar">
+            <x-modern.public.account-sidebar :dashboard-groups="$dashboardGroups" drawer-id="team-account-drawer" />
+        </div>
         </x-slot:header>
         <div id="team-panel-content" tabindex="-1">{{ $slot }}</div>
     </x-modern.layouts.async-region>

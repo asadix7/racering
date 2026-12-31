@@ -56,7 +56,7 @@
     background:linear-gradient(180deg,#d80033,#a90028);
 }
 .modern-shell.modern-public .ui-sidebar-pro-cta .ui-kit-icon { width:1.2rem; height:1.2rem; flex:none; color:inherit; }
-.modern-shell.modern-public #public-account-drawer .ui-sidebar-nav { margin-block:1rem; }
+.modern-shell.modern-public :is(#public-account-drawer,#team-account-drawer) .ui-sidebar-nav { margin-block:1rem; }
 @media (min-width:1200px) {
     .modern-shell.modern-public .ui-public-account-layout:has(> .ui-public-sidebar) { grid-template-columns:minmax(15rem,17rem) minmax(0,1fr); gap:clamp(1rem,2vw,2rem); padding-inline-start:clamp(1rem,2vw,2rem); }
     .modern-shell.modern-public .ui-public-sidebar { display:grid; gap:1rem; margin-block:2rem; align-self:start; }

@@ -274,3 +274,40 @@ for (const width of [320,375,1199,1200,1440]) {
         } finally {await context.close();}
     });
 }
+
+
+// The shared rail must use the same account components and visual tokens on both surfaces.
+for (const width of [375,1440]) {
+    for (const theme of ['light','dark']) {
+        test(`@page-contract @PUB-09 team account sidebar parity ${width} ${theme}`, async ({browser},testInfo) => {
+            const {context,page}=await as(browser,'member');
+            try {
+                await context.addInitScript(value=>localStorage.setItem('site_theme',value),theme);
+                await page.setViewportSize({width,height:900});
+                const styles = async (selector:string) => page.locator(selector).evaluate(el=>{
+                    const css=getComputedStyle(el);
+                    return [css.padding,css.borderRadius,css.backgroundColor,css.borderColor];
+                });
+                const reference = width<1200?'#public-account-drawer':'.ui-public-sidebar';
+                expect((await page.goto('/teams'))?.status()).toBe(200);
+                if(width<1200) await page.getByRole('button',{name:'پنل کاربری',exact:true}).click();
+                await expect(page.locator(reference+' .ui-public-account-summary')).toBeVisible();
+                const referenceStyle=await styles(reference+' .ui-public-account-summary');
+                const referencePro=await styles(reference+' .ui-sidebar-pro');
+                expect((await page.goto('/dashboard/teams/content?theme='+theme))?.status()).toBe(200);
+                await expect(page.getByRole('heading',{name:'مدیریت محتوای تیم',exact:true})).toBeVisible();
+                await expect(page.getByText('انتخاب تیم',{exact:true})).toBeVisible();
+                const rail=width<1200?'#team-account-drawer':'.ui-team-global-menu';
+                if(width<1200) await page.getByRole('button',{name:'پنل کاربری',exact:true}).click();
+                await expect(page.locator(rail+' .ui-public-account-summary')).toBeVisible();
+                expect(await styles(rail+' .ui-public-account-summary')).toEqual(referenceStyle);
+                expect(await styles(rail+' .ui-sidebar-pro')).toEqual(referencePro);
+                await expect(page.locator(rail+' [data-wallet-link="cash"]')).toHaveAttribute('href',/\\/dashboard\\/wallet$/);
+                await expect(page.locator(rail+' [data-wallet-link="gift"]')).toHaveAttribute('href',/gift=1$/);
+                await expect(page.locator(rail+' .ui-sidebar-logout')).toBeVisible();
+                expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
+                await testInfo.attach('team-sidebar-parity-'+width+'-'+theme,{body:await page.screenshot(),contentType:'image/png'});
+            } finally {await context.close();}
+        });
+    }
+}
