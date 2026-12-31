@@ -2,7 +2,10 @@
     <x-modern.layouts.page size="wide" class="ui-team-polish-page ui-team-operations" data-team-competition-operations>
         @php($theme = request()->query('theme') === 'dark' ? 'dark' : 'light')
         <x-modern.layouts.page-header :title="$competition->title" description="برنامه بازی‌ها، نتایج و وضعیت مسابقه تیمی">
-            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index',['theme'=>$theme])">مسابقات تیمی</x-modern.ui.button>
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index',array_filter(['team'=>$selectedTeam?->public_id,'theme'=>$theme]))">مسابقات تیمی</x-modern.ui.button>
+            @if ($selectedTeam)
+                <x-modern.ui.button variant="quiet" :href="route('dashboard.teams.index',['team'=>$selectedTeam->public_id,'theme'=>$theme])">بازگشت به تیم</x-modern.ui.button>
+            @endif
         </x-modern.layouts.page-header>
         <x-modern.feedback.form-notices :notice="session('team_notice')" :messages="$errors->all()" />
         <div class="ui-team-operational-grid">
