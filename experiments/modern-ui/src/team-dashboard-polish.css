@@ -120,3 +120,7 @@
 @media(prefers-reduced-motion:reduce) {
     .modern-shell .ui-team-panel :is(.ui-team-choice,.ui-team-operation-card,.ui-discovery-card--arena) { transition:none; transform:none; }
 }
+
+/* Selected team management cards: keep the existing full-row layout with explicit spacing. */
+.modern-shell .ui-team-overview [data-team-management-actions] { display:grid; grid-template-columns:minmax(0,1fr); gap:1rem; min-width:0; }
+.modern-shell .ui-team-overview [data-team-management-actions] > .ui-card { margin:0; min-width:0; }

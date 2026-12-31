@@ -53,7 +53,7 @@
                     </div>
                     </x-modern.feedback.disclosure>
                     <x-modern.feedback.disclosure title="اختیارات مالی" :open="true" class="tw:mt-3">
-                        <x-modern.feedback.notice tone="warning">این دسترسی‌ها حساس‌اند و به‌صورت پیش‌فرض فعال نیستند.</x-modern.feedback.notice>
+                        <x-modern.feedback.notice tone="warning">اختیارات مالی به‌صورت پیش‌فرض به کاپیتان داده نمی‌شوند. برای واگذاری، مالک تیم باید گزینه موردنظر را انتخاب و ذخیره کند. انجام عملیات همچنان تابع شرایط و تنظیمات مالی سیستم است.</x-modern.feedback.notice>
                         <div class="tw:grid tw:gap-2 tw:mt-2">
                         @foreach ($permissions as $permission)
                             @continue(!in_array($permission->value, ['spend_competition_wallet','request_withdrawal'], true))
