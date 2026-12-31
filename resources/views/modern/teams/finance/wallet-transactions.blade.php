@@ -16,11 +16,12 @@
         <x-modern.layouts.page-header title="تراکنش‌های کیف پول" :description="$team->name">
             <x-modern.ui.button variant="secondary" :href="$walletUrl">بازگشت به کیف پول</x-modern.ui.button>
         </x-modern.layouts.page-header>
-        <x-modern.navigation.tabs :async="true" variant="segmented" label="بخش‌های کیف پول" :items="[
-            ['label'=>'نمای کلی','href'=>$walletUrl,'icon'=>'wallet'],
-            ['label'=>'تراکنش‌ها','href'=>route('dashboard.teams.finance.wallet.transactions', ['publicId'=>$team->public_id,'theme'=>$theme]),'active'=>true,'icon'=>'credit-card'],
-                ['label'=>'برداشت وجه','href'=>route('dashboard.teams.finance.wallet.withdrawals', ['publicId'=>$team->public_id,'theme'=>$theme]),'icon'=>'wallet'],
-        ]" />
+        <x-modern.team-panel.wallet-nav :team="$team" :theme="$theme" active="transactions" />
+        <nav class="ui-team-wallet-filter-tabs" aria-label="نوع گردش مالی">
+            @foreach ([''=>'همه'] + $labels as $value=>$label)
+                <x-modern.ui.button variant="secondary" size="sm" :href="route('dashboard.teams.finance.wallet.transactions',['publicId'=>$team->public_id,'theme'=>$theme,'kind'=>$value,'q'=>$q])" :aria-current="$kind === $value ? 'page' : null">{{ $label }}</x-modern.ui.button>
+            @endforeach
+        </nav>
         <x-modern.ui.card data-glass="dense" class="tw:my-4">
             <x-modern.ui.section-heading title="جستجو و فیلتر تراکنش‌ها">
                 <x-modern.ui.badge>{{ number_format($entries->total()) }} نتیجه</x-modern.ui.badge>
