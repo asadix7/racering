@@ -10,6 +10,9 @@ on:
       - 'feature/trello-1-teams-phase-*'
       - 'fix/teams-membership-ux-phase-*'
       - 'feature/h5-2*-team-*'
+      - 'feature/h7-*-team-*'
+      - 'feature/h7-*-public-team-*'
+      - 'fix/h7-*-public-*'
   schedule:
     - cron: '30 23 * * *' # 03:00 Asia/Tehran, following calendar day
   workflow_dispatch:
