@@ -3,7 +3,7 @@
     <x-modern.ui.sporting-medals :counts="$publicHonors['counts']" />
     @forelse($publicHonors['history'] as $honor)
         <div class="ui-sporting-honor-row">
-            <strong><bdi>{{ $honor->title }}</bdi></strong>
+            <strong><a href="{{ route('competitions.single',$honor->slug) }}"><bdi>{{ $honor->title }}</bdi></a></strong>
             <x-modern.ui.badge>رتبه {{ $honor->placement }}</x-modern.ui.badge>
             <span class="ui-muted">{{ $honor->created_at ? verta($honor->created_at)->format('Y/n/j') : '—' }}</span>
         </div>

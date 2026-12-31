@@ -48,6 +48,24 @@ class PublicTeamDirectoryAsyncTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_directory_public_identifier_and_membership_link_respect_visibility(): void
+    {
+        config(['teams.public_enabled'=>true,'teams.dashboard_enabled'=>true]);
+        $team = Team::factory()->create(['membership_mode'=>'invite']);
+        $hidden = Team::factory()->create(['lifecycle_status'=>'suspended']);
+        foreach ([[], ['X-Public-Page'=>'1'], ['X-Async-Fragment'=>'1']] as $headers) {
+            $this->get(route('teams.public.index',['q'=>$team->public_id]),$headers)->assertOk()
+                ->assertSee($team->name)->assertSee('data-team-membership-link',false)
+                ->assertSee(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))
+                ->assertSee('data-public-sporting-facts',false)
+                ->assertSee('فقط دعوت')->assertDontSee($hidden->name);
+            $this->get(route('teams.public.index',['q'=>$hidden->public_id]),$headers)->assertOk()
+                ->assertDontSee($hidden->name);
+        }
+        $this->get(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))->assertOk()
+            ->assertSee('عضویت در این تیم فقط با دعوت مدیر تیم امکان‌پذیر است.');
+    }
+
     public function test_public_navigation_returns_nonempty_page_fragments(): void
     {
         config(['teams.public_enabled' => true]);

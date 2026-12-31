@@ -4,7 +4,7 @@
         data-directory-url="{{ route('teams.public.index') }}"
         data-game="{{ $game }}"
         data-page="{{ $teams->currentPage() }}">
-        <x-modern.public.discovery-header title="تیم‌های آتوریت" description="تیم‌های بازی مورد علاقه‌تان را پیدا کنید و دنبال کنید.">
+        <x-modern.public.discovery-header title="تیم‌های آتوریت" description="تیم‌های بازی مورد علاقه‌تان را پیدا کنید، شرایط عضویت را ببینید و وارد جامعه رقابتی آتوریت شوید.">
             <x-slot:actions>
                 <span class="ui-discovery-current" aria-current="page">همه تیم‌ها</span>
                 <x-modern.ui.button variant="quiet" size="sm" :href="route('teams.public.rankings')">رتبه‌بندی</x-modern.ui.button>
@@ -13,13 +13,16 @@
                     @if (config('teams.dashboard_enabled'))
                         @can('accessDashboard', \App\Models\Team::class)
                             <x-modern.ui.button variant="quiet" size="sm" :href="route('dashboard.teams.index')">تیم‌های من</x-modern.ui.button>
+                            @can('create', \App\Models\Team::class)
+                                <x-modern.ui.button size="sm" :href="route('dashboard.teams.create')">ایجاد تیم</x-modern.ui.button>
+                            @endcan
                         @endcan
                     @endif
                 @endauth
             </x-slot:actions>
             <x-modern.public.discovery-filters :action="route('teams.public.index')" label="جستجوی تیم‌ها" role="search" x-on:submit.prevent="applyFilters()">
                 <div class="ui-discovery-search">
-                    <x-modern.forms.input name="q" label="نام یا نام کاربری تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="جستجوی تیم…" x-model="query" x-on:input="scheduleSearch($event.target.value)" />
+                    <x-modern.forms.input name="q" label="نام، نام کاربری یا شناسه عمومی تیم" :value="$search" maxlength="100" type="search" dir="auto" placeholder="نام یا شناسه تیم…" x-model="query" x-on:input="scheduleSearch($event.target.value)" />
                     <x-modern.ui.icon name="search" />
                 </div>
                 <x-modern.forms.select name="game" label="بازی" x-model="game" x-on:change="game = $event.target.value; applyFilters()">

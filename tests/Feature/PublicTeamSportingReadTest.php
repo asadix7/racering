@@ -39,6 +39,11 @@ final class PublicTeamSportingReadTest extends TestCase
         foreach ([Seeded::COMPETITION_OPEN,Seeded::COMPETITION_PRIVATE] as $id) {
             DB::table('team_sporting_honors')->insert(['competition_id'=>$id,'team_id'=>$home->id,'subject_kind'=>'team','subject_id'=>$home->id,'placement'=>1,'medal'=>'gold','created_at'=>now()]);
         }
+        foreach ([Seeded::COMPETITION_OPEN,Seeded::COMPETITION_PRIVATE] as $id) {
+            Competition::findOrFail($id)->participants()->create(['participant_type'=>$home->getMorphClass(),'participant_id'=>$home->id,'status'=>3,'quota'=>1]);
+        }
+        $this->assertSame(1,$read->competitions($home)->total());
+        $this->assertSame(['competitions'=>1,'honors'=>1],$read->directoryFacts([$home])[$home->id]);
         $this->assertSame(1,(int) $read->honors($home)['counts']['gold']);
         $this->assertSame(1,$read->honors($home)['history']->total());
         $comparison = $read->compare($home,$away);
