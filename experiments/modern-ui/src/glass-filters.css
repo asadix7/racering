@@ -91,3 +91,19 @@
 .modern-shell .ui-glass-filter-select .ts-dropdown .option {transition:background .12s ease;}
 .modern-shell .ui-glass-filter-select .ts-dropdown .active {background:color-mix(in srgb,var(--ui-text) 8%,transparent);}
 @media(prefers-reduced-motion:reduce) {.modern-shell .ui-glass-filter-select :is(.ts-control,.option) {transition:none;}}
+
+/* Compact filters keep the same geometry regardless of selection count. */
+.modern-shell .ui-glass-filter-select[data-display="compact"].is-enhanced {height:44px;min-height:44px;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-control {height:44px;min-height:44px;flex-wrap:nowrap;padding:8px 10px 8px 34px;gap:0;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-control .item,
+.modern-shell .ui-glass-filter-select[data-display="compact"] .gf-selection-summary {min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-wrapper.multi.has-items .ts-control {padding-inline-end:34px;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-wrapper.multi .ts-control .item {display:none;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .gf-selection-summary {flex:1 1 auto;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .gf-selection-summary:empty,
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-wrapper.multi.input-active .gf-selection-summary {display:none;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-wrapper.multi.has-items:not(.input-active) .ts-control input {position:absolute;opacity:0;width:1px;pointer-events:none;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-dropdown {min-width:min(220px,80vw);inset-inline-end:auto;}
+.modern-shell .ui-glass-filter-select[data-display="compact"] .ts-dropdown .option.selected::after {content:"✓";float:left;}
+.modern-shell .ui-glass-filter-select .gf-summary-clear {width:100%;padding:8px;border:0;border-top:1px solid var(--gf-border);background:transparent;color:var(--ui-text);font:inherit;cursor:pointer;}
+.modern-shell .ui-glass-filter-select .gf-summary-clear[hidden] {display:none;}

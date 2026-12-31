@@ -54,12 +54,21 @@
 }
 .modern-shell .ui-discovery-copy { min-width:0; flex:1 1 17rem; }
 .modern-shell .ui-discovery-copy h1 {
-    margin:0; font-size:clamp(2rem,4.2vw,4rem); line-height:1.35;
-    font-weight:800; letter-spacing:-.035em; color:var(--ui-text);
+    /* Match legacy tournament heading: its VF family resolves weight 800 to Heavy (725). */
+    margin:0; font-size:64px; line-height:99px;
+    font-weight:725; letter-spacing:normal; color:var(--ui-text);
+    text-align:right;
+    background:linear-gradient(90deg,#626262bf,#2b2b2b);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
 }
 .modern-shell[data-theme="dark"] .ui-discovery-copy h1 {
-    background:linear-gradient(100deg,#aeb0b6,#fff 85%);
-    background-clip:text; -webkit-text-fill-color:transparent;
+    background-image:linear-gradient(90deg,#fff,#868686);
+}
+@media(max-width:1279.98px) {
+    .modern-shell .ui-discovery-copy h1 { font-size:48px; }
+}
+@media(max-width:767.98px) {
+    .modern-shell .ui-discovery-copy h1 { font-size:30px; line-height:38px; text-align:center; }
 }
 .modern-shell .ui-discovery-copy p {
     margin:.5rem 0 0; color:var(--ui-muted); font-size:.875rem; line-height:1.8;
@@ -119,7 +128,6 @@
     .modern-shell .ui-discovery-header { gap:1rem; padding-block-start:.5rem; }
     .modern-shell .ui-discovery-heading { gap:.8rem; }
     .modern-shell .ui-discovery-copy { flex-basis:100%; }
-    .modern-shell .ui-discovery-copy h1 { font-size:2rem; }
     .modern-shell.modern-public .ui-discovery-filters,
     .modern-shell .ui-discovery-header .ui-discovery-filters { grid-template-columns:minmax(0,1fr); gap:.6rem; }
     .modern-shell .ui-discovery-navigation { width:100%; }
@@ -128,7 +136,7 @@
     .modern-shell .ui-public-shell[data-public-backdrop="arena"] > .ui-public-backdrop { display:none; }
     .modern-shell .ui-discovery-header { --discovery-field:var(--ui-surface); --discovery-hover:var(--ui-surface); }
     .modern-shell .ui-discovery-filters .ui-control,.modern-shell .ui-discovery-navigation { backdrop-filter:none; }
-    .modern-shell[data-theme="dark"] .ui-discovery-copy h1 { background:none; -webkit-text-fill-color:currentColor; }
+    .modern-shell .ui-discovery-copy h1 { background:none; -webkit-text-fill-color:currentColor; }
 }
 
 /* Native game selectors retain keyboard and no-JS form behavior. */
