@@ -36,11 +36,14 @@ class TeamSettingsTest extends TestCase
         $settings->setGameOverrides($actor, $game, ['max_members' => '48']);
         $settings->updateDefaults($actor, ['max_members' => 40, 'renewal_grace_days' => 10]);
         $this->assertSame(48, $settings->forGame($game)['max_members']);
+        $this->assertSame([$game->id=>48,$other->id=>40],$settings->publicMemberLimits([$game,$other,$game]));
+        $this->assertSame([],$settings->publicMemberLimits([]));
         $this->assertSame(40, $settings->forGame($other)['max_members']);
         $this->assertSame(10, $settings->forGame($game)['renewal_grace_days']);
 
         $settings->setGameOverrides($actor, $game, []);
         $this->assertSame(40, $settings->forGame($game)['max_members']);
+        $this->assertSame([$game->id=>40],$settings->publicMemberLimits([$game]));
         $this->assertDatabaseCount('team_setting_revisions', 3);
     }
 

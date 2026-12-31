@@ -51,19 +51,49 @@ class PublicTeamDirectoryAsyncTest extends TestCase
     public function test_directory_public_identifier_and_membership_link_respect_visibility(): void
     {
         config(['teams.public_enabled'=>true,'teams.dashboard_enabled'=>true]);
-        $team = Team::factory()->create(['membership_mode'=>'invite']);
-        $hidden = Team::factory()->create(['lifecycle_status'=>'suspended']);
+        $owner = User::findOrFail(Seeded::ORGANIZER_ID);
+        $captain = User::findOrFail(Seeded::MEMBER_ID);
+        $team = Team::factory()->for($owner,'owner')->create(['name'=>'Public identifier visible','membership_mode'=>'invite']);
+        $team->members()->attach($captain->id,['game_id'=>$team->game_id,'captain_priority'=>1]);
+        $hidden = Team::factory()->create(['name'=>'Public identifier hidden','lifecycle_status'=>'suspended']);
         foreach ([[], ['X-Public-Page'=>'1'], ['X-Async-Fragment'=>'1']] as $headers) {
             $this->get(route('teams.public.index',['q'=>$team->public_id]),$headers)->assertOk()
                 ->assertSee($team->name)->assertSee('data-team-membership-link',false)
                 ->assertSee(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))
                 ->assertSee('data-public-sporting-facts',false)->assertSee('سقف اعضا در بازی')
+                ->assertSee($owner->username)->assertSee($captain->username)->assertSee('کاپیتان اول')
                 ->assertSee('فقط دعوت')->assertDontSee($hidden->name);
             $this->get(route('teams.public.index',['q'=>$hidden->public_id]),$headers)->assertOk()
                 ->assertDontSee($hidden->name);
         }
         $this->get(route('teams.public.show',['publicId'=>$team->username,'tab'=>'membership-terms']))->assertOk()
             ->assertSee('عضویت در این تیم فقط با دعوت مدیر تیم امکان‌پذیر است.');
+    }
+
+    public function test_public_competition_tab_and_card_counts_exclude_private_and_canceled_registrations(): void
+    {
+        config(['teams.public_enabled'=>true]);
+        $game = Game::findOrFail(Seeded::GAME_ID);
+        $game->forceFill(['teams_enabled'=>true,'publish'=>1])->saveQuietly();
+        $team = Team::factory()->for(User::findOrFail(Seeded::ORGANIZER_ID),'owner')->for($game)->create();
+        foreach ([
+            Seeded::COMPETITION_OPEN=>[1,3,'Public event visible'],
+            Seeded::COMPETITION_PRIVATE=>[0,3,'Private event hidden'],
+            Seeded::COMPETITION_DRAFT=>[1,4,'Withdrawn event hidden'],
+        ] as $id=>[$public,$participantStatus,$title]) {
+            $competition = \App\Models\Competition\Competition::findOrFail($id);
+            $competition->forceFill(['game_id'=>$game->id,'title'=>$title,'is_team'=>1,'is_fake'=>0,'is_public'=>$public,'publish'=>1,'approval_status'=>1,'status'=>3])->saveQuietly();
+            $competition->participants()->create(['participant_type'=>$team->getMorphClass(),'participant_id'=>$team->id,'status'=>$participantStatus,'quota'=>1]);
+        }
+        $this->get(route('teams.public.index',['q'=>$team->public_id]),['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertViewHas('publicFacts',fn ($facts)=>$facts[$team->id]['competitions']===1)
+            ->assertDontSee('Private event hidden');
+        $url = route('teams.public.show',['publicId'=>$team->username,'tab'=>'competitions']);
+        foreach ([[$url,[]],[$url.'&section=competitions',['X-Async-Fragment'=>'1']],[$url.'&section=snapshot',['X-Async-Fragment'=>'1']]] as [$page,$headers]) {
+            $this->get($page,$headers)->assertOk()->assertSee('Public event visible')
+                ->assertSee(route('competitions.single',\App\Models\Competition\Competition::findOrFail(Seeded::COMPETITION_OPEN)->slug))
+                ->assertDontSee('Private event hidden')->assertDontSee('Withdrawn event hidden');
+        }
     }
 
     public function test_public_navigation_returns_nonempty_page_fragments(): void

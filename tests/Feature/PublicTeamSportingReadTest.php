@@ -44,6 +44,8 @@ final class PublicTeamSportingReadTest extends TestCase
         }
         $this->assertSame(1,$read->competitions($home)->total());
         $this->assertSame(['competitions'=>1,'honors'=>1],$read->directoryFacts([$home])[$home->id]);
+        $this->assertSame([],$read->directoryFacts([]));
+        $this->assertSame(Seeded::COMPETITION_OPEN,(int)$read->competitions($home)->items()[0]->id);
         $this->assertSame(1,(int) $read->honors($home)['counts']['gold']);
         $this->assertSame(1,$read->honors($home)['history']->total());
         $comparison = $read->compare($home,$away);
