@@ -245,7 +245,7 @@
                 <x-modern.ui.card>
                     <x-modern.ui.section-heading title="فرم چندمرحله‌ای نمونه" />
                     <form id="gallery-wizard-form" action="/gallery-submit" method="POST" enctype="multipart/form-data">
-                    <x-modern.forms.wizard id="demo-wizard" :items="['اطلاعات','تأیید','پایان']" :optional-steps="[1]" :polished="true">
+                    <x-modern.forms.wizard id="demo-wizard" :items="['اطلاعات','تأیید','پایان']" :optional-steps="[1]" :conditional-steps="[1]" :polished="true">
                         <x-slot:panel0><x-modern.forms.input name="demo_title" id="demo-wizard-title" label="عنوان نمونه" required /></x-slot:panel0>
                         <x-slot:panel1><x-modern.forms.switch name="demo_enabled" id="demo-switch" label="اعلان مسابقات" /><x-modern.forms.file-upload name="demo_file" id="demo-file" label="تصویر نمونه" accept="image/*" hint="انتخاب محلی؛ فایلی ارسال نمی‌شود." /></x-slot:panel1>
                         <x-slot:panel2><p>مرور اطلاعات؛ هیچ عملیات واقعی انجام نمی‌شود.</p></x-slot:panel2>
