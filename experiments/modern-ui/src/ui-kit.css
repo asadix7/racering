@@ -105,3 +105,10 @@
 .modern-shell .ui-player-social { min-width:0; max-width:100%; }
 .modern-shell .ui-player-social-buttons { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
 .modern-shell .ui-player-social p { margin:.25rem 0 0; font-size:.75rem; overflow-wrap:anywhere; }
+
+/* Opt-in bounded body: header/actions stay available without clipping existing popovers. */
+.modern-shell .ui-kit-dialog[open][data-scroll-body="true"] { display:flex; flex-direction:column; overflow:hidden; }
+.modern-shell .ui-kit-dialog[data-scroll-body="true"] > :not(.ui-kit-dialog-body) { flex-shrink:0; }
+.modern-shell .ui-kit-dialog[data-scroll-body="true"] > .ui-kit-dialog-body { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; }
+.modern-shell .ui-kit-dialog-close-status { margin-block:.5rem; }
+.modern-shell .ui-kit-dialog-close-status[hidden] { display:none; }

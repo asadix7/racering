@@ -197,6 +197,50 @@ try {
             await page.keyboard.press('Escape');
             await dialog.waitFor({state:'hidden'});
             assert.ok(await opener.evaluate(el => document.activeElement===el));
+            // Pending user dismissal is guarded for Escape, close controls and external forms.
+            await opener.click();
+            await dialog.waitFor({state:'visible'});
+            await dialog.evaluate(el => { el.dataset.uiKitPending='true'; });
+            await page.keyboard.press('Escape');
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            await dialog.getByRole('button',{name:'بستن',exact:true}).click();
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            await dialog.locator('[data-ui-kit-close-status]').waitFor({state:'visible'});
+            await dialog.evaluate(el=>{ delete el.dataset.uiKitPending; });
+            await page.keyboard.press('Escape');
+            await dialog.waitFor({state:'hidden'});
+            assert.ok(await opener.evaluate(el=>document.activeElement===el));
+
+            await opener.click();
+            await dialog.waitFor({state:'visible'});
+            await dialog.evaluate(el=>{
+                const form=document.createElement('form');
+                form.id='gallery-external-pending-form';
+                form.setAttribute('aria-busy','true');
+                el.after(form);
+                const button=document.createElement('button');
+                button.type='submit'; button.setAttribute('form',form.id); button.textContent='external';
+                el.append(button);
+            });
+            await page.keyboard.press('Escape');
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            await dialog.evaluate(el=>{
+                document.getElementById('gallery-external-pending-form').remove();
+                el.querySelector('[form="gallery-external-pending-form"]').remove();
+                el.dataset.uiKitDirty='true';
+            });
+            page.once('dialog',prompt=>prompt.dismiss());
+            await page.keyboard.press('Escape');
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            page.once('dialog',prompt=>prompt.accept());
+            await page.keyboard.press('Escape');
+            await dialog.waitFor({state:'hidden'});
+            await dialog.evaluate(el=>{delete el.dataset.uiKitDirty;});
+            await opener.click();
+            await dialog.waitFor({state:'visible'});
+            await dialog.evaluate(el=>{el.dataset.uiKitPending='true';el.close();delete el.dataset.uiKitPending;});
+            await dialog.waitFor({state:'hidden'});
+
             const drawerOpener = page.getByRole('button',{name:'جزئیات نمونه',exact:true});
             await drawerOpener.click();
             const drawer = page.getByRole('dialog',{name:'جزئیات نمونه'});

@@ -3,20 +3,48 @@
 export function mountUiKit(root = document) {
     const openers = new WeakMap();
     const bound = new WeakSet();
-    const closing = new WeakSet();
-    function closeDialog(dialog) {
+    const closing = new WeakMap();
+    // Existing async controllers expose these markers on the region/form.
+    // The form may live outside the dialog (footer submit button with form="…").
+    function isPending(dialog) {
+        if (dialog.closest('[data-async-mutation-pending="true"],[data-public-mutation="true"],[data-ui-kit-pending="true"]')
+            || dialog.querySelector('[aria-busy="true"][data-async-form],form[aria-busy="true"],[data-ui-kit-pending="true"]')) return true;
+        if (dialog.closest('form[aria-busy="true"]')) return true;
+        return Array.from(dialog.querySelectorAll('button,input')).some(control =>
+            control.form?.getAttribute('aria-busy') === 'true');
+    }
+    function announceBlocked(dialog) {
+        const status = dialog.querySelector('[data-ui-kit-close-status]');
+        if (status) {
+            status.hidden = false;
+            status.textContent = 'عملیات در حال ثبت است؛ تا مشخص شدن نتیجه، پنجره را نبندید.';
+        }
+    }
+    function clearStatus(dialog) {
+        const status = dialog.querySelector('[data-ui-kit-close-status]');
+        if (status) { status.hidden = true; status.textContent = ''; }
+    }
+    function requestClose(dialog, returnValue) {
         if (!dialog.open || closing.has(dialog)) return;
+        if (isPending(dialog)) { announceBlocked(dialog); return; }
+        clearStatus(dialog);
+        // Consumers opt in explicitly; do not infer dirty state from payment/consent fields.
+        if (dialog.dataset.uiKitDirty === 'true' && !window.confirm('تغییرات ذخیره نشده‌اند. از بستن پنجره مطمئن هستید؟')) return;
+        const close = () => returnValue === undefined ? dialog.close() : dialog.close(returnValue);
         if (!dialog.closest('.modern-glass') || matchMedia('(prefers-reduced-motion: reduce)').matches || !dialog.animate) {
-            dialog.close();
+            close();
             return;
         }
-        closing.add(dialog);
-        // Keep native modal focus/inertness until the exit completes.
+        // Keep native focus/inertness until exit finishes. Recheck if a submission starts during exit.
         const animation = dialog.animate([{opacity:1},{opacity:0}], {duration:160,easing:'ease-in',fill:'forwards'});
+        closing.set(dialog, animation);
         const finish = () => {
+            if (closing.get(dialog) !== animation) return;
             closing.delete(dialog);
-            if (dialog.open) dialog.close();
             animation.cancel();
+            if (!dialog.open) return;
+            if (isPending(dialog)) { announceBlocked(dialog); return; }
+            close();
         };
         animation.finished.then(finish, finish);
     }
@@ -41,23 +69,41 @@ export function mountUiKit(root = document) {
         const opener = event.target.closest('[data-ui-kit-open]');
         if (opener && opener.closest('.modern-shell')) {
             const dialog = root.getElementById(opener.dataset.uiKitOpen);
-            if (!(dialog instanceof HTMLDialogElement) || !dialog.matches('[data-ui-kit-dialog]') || !dialog.closest('.modern-shell') || dialog.open || opener.matches(':disabled,[aria-disabled="true"]')) return;
+            if (!(dialog instanceof HTMLDialogElement) || !dialog.matches('[data-ui-kit-dialog]') || !dialog.closest('.modern-shell') || dialog.open || closing.has(dialog) || opener.matches(':disabled,[aria-disabled="true"]')) return;
             event.preventDefault();
+            // The UI kit owns a single modal at a time; unrelated native dialogs are not intercepted.
+            if (root.querySelector('dialog[data-ui-kit-dialog][open]')) return;
+            clearStatus(dialog);
             openers.set(dialog, opener);
             if (!bound.has(dialog)) {
                 bound.add(dialog);
                 dialog.addEventListener('cancel', event => {
-                    if (!dialog.closest('.modern-glass') || event.defaultPrevented) return;
+                    if (event.defaultPrevented) return;
                     event.preventDefault();
-                    closeDialog(dialog);
+                    requestClose(dialog);
+                });
+                // A native method="dialog" submit is a dismissal, not a server mutation.
+                dialog.addEventListener('submit', event => {
+                    if (event.defaultPrevented || !(event.target instanceof HTMLFormElement)) return;
+                    const method = event.submitter?.getAttribute('formmethod') || event.target.getAttribute('method');
+                    if (method?.toLowerCase() !== 'dialog') return;
+                    event.preventDefault();
+                    requestClose(dialog, event.submitter?.value);
                 });
                 dialog.addEventListener('close', () => {
+                    // Programmatic success/security closes deliberately bypass the user guard.
+                    const animation = closing.get(dialog);
+                    closing.delete(dialog);
+                    animation?.cancel();
+                    if (dialog.open) return;
+                    clearStatus(dialog);
                     const previous = openers.get(dialog);
-                    if (previous?.isConnected) {
-                        const menu = previous.closest('[data-ui-action-menu]');
-                        (menu && !menu.open ? menu.querySelector('summary') : previous)?.focus();
-                    }
                     openers.delete(dialog);
+                    if (previous?.isConnected && !previous.matches(':disabled,[aria-disabled="true"]') &&
+                        !root.querySelector('dialog[open]')) {
+                        const menu = previous.closest('[data-ui-action-menu]');
+                        (menu && !menu.open ? menu.querySelector('summary') : previous)?.focus({preventScroll:true});
+                    }
                 });
             }
             dialog.showModal();
@@ -67,7 +113,7 @@ export function mountUiKit(root = document) {
         const dialog = close?.closest('dialog[data-ui-kit-dialog]');
         if (dialog instanceof HTMLDialogElement && dialog.open) {
             event.preventDefault();
-            closeDialog(dialog);
+            requestClose(dialog);
         }
     });
     let pending = false;

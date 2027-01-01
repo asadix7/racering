@@ -229,7 +229,7 @@
                         <x-modern.ui.button variant="ghost" href="#forms">مشاهده فرم‌ها</x-modern.ui.button>
                         <x-modern.ui.button variant="secondary" data-ui-kit-open="gallery-responsive-dialog" aria-haspopup="dialog" aria-controls="gallery-responsive-dialog">تنظیمات نمونه</x-modern.ui.button>
                     </x-modern.feedback.action-menu>
-                    <x-modern.feedback.dialog id="gallery-responsive-dialog" title="مودال واکنش‌گرا" presentation="responsive" size="md" description="در موبایل از پایین صفحه باز می‌شود؛ داده‌ها آزمایشی هستند.">
+                    <x-modern.feedback.dialog id="gallery-responsive-dialog" title="مودال واکنش‌گرا" presentation="responsive" size="md" :scroll-body="true" description="در موبایل از پایین صفحه باز می‌شود؛ داده‌ها آزمایشی هستند.">
                         <x-modern.forms.input name="preview_title" id="gallery-responsive-input" label="عنوان نمونه" />
                         <x-slot:actions><x-modern.ui.button data-ui-kit-close>بستن نمونه</x-modern.ui.button></x-slot:actions>
                     </x-modern.feedback.dialog>
