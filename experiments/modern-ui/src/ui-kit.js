@@ -1,9 +1,12 @@
 // Scoped native dialogs; no HTML injection, global selectors or form interception.
 // Native showModal provides focus trapping and inert background; restore opener on close.
+import { mountDialogLifecycle } from './dialog-lifecycle.js';
+
 export function mountUiKit(root = document) {
     const openers = new WeakMap();
     const bound = new WeakSet();
     const closing = new WeakMap();
+    const lifecycle = mountDialogLifecycle(root, { requestClose, isPending });
     // Existing async controllers expose these markers on the region/form.
     // The form may live outside the dialog (footer submit button with form="…").
     function isPending(dialog) {
@@ -24,16 +27,19 @@ export function mountUiKit(root = document) {
         const status = dialog.querySelector('[data-ui-kit-close-status]');
         if (status) { status.hidden = true; status.textContent = ''; }
     }
-    function requestClose(dialog, returnValue) {
-        if (!dialog.open || closing.has(dialog)) return;
-        if (isPending(dialog)) { announceBlocked(dialog); return; }
+    function requestClose(dialog, returnValue, { immediate = false, fromHistory = false } = {}) {
+        if (!dialog.open || closing.has(dialog)) return false;
+        if (isPending(dialog)) { announceBlocked(dialog); return false; }
         clearStatus(dialog);
         // Consumers opt in explicitly; do not infer dirty state from payment/consent fields.
-        if (dialog.dataset.uiKitDirty === 'true' && !window.confirm('تغییرات ذخیره نشده‌اند. از بستن پنجره مطمئن هستید؟')) return;
-        const close = () => returnValue === undefined ? dialog.close() : dialog.close(returnValue);
-        if (!dialog.closest('.modern-glass') || matchMedia('(prefers-reduced-motion: reduce)').matches || !dialog.animate) {
+        if (dialog.dataset.uiKitDirty === 'true' && !window.confirm('تغییرات ذخیره نشده‌اند. از بستن پنجره مطمئن هستید؟')) return false;
+        const close = () => {
+            lifecycle.userClosing(dialog, fromHistory);
+            returnValue === undefined ? dialog.close() : dialog.close(returnValue);
+        };
+        if (immediate || !dialog.closest('.modern-glass') || matchMedia('(prefers-reduced-motion: reduce)').matches || !dialog.animate) {
             close();
-            return;
+            return true;
         }
         // Keep native focus/inertness until exit finishes. Recheck if a submission starts during exit.
         const animation = dialog.animate([{opacity:1},{opacity:0}], {duration:160,easing:'ease-in',fill:'forwards'});
@@ -47,6 +53,7 @@ export function mountUiKit(root = document) {
             close();
         };
         animation.finished.then(finish, finish);
+        return true;
     }
     // Native details provide a no-JS fallback. Close on outside interaction
     // without intercepting links, forms, or the existing navigation router.
@@ -97,6 +104,7 @@ export function mountUiKit(root = document) {
                     animation?.cancel();
                     if (dialog.open) return;
                     clearStatus(dialog);
+                    lifecycle.closed(dialog);
                     const previous = openers.get(dialog);
                     openers.delete(dialog);
                     if (previous?.isConnected && !previous.matches(':disabled,[aria-disabled="true"]') &&
@@ -107,6 +115,7 @@ export function mountUiKit(root = document) {
                 });
             }
             dialog.showModal();
+            lifecycle.opened(dialog, opener);
             return;
         }
         const close = event.target.closest('[data-ui-kit-close]');

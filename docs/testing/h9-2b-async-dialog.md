@@ -1,0 +1,5 @@
+# H.9.2b — Async dialog lifecycle
+
+Refs #344. Stacked on H.9.2a. Opt-in Blade props: track-dirty, history, content-url. Dirty snapshots exist in memory only; hidden/password fields excluded. Consumers can dispatch at the dialog `atorit:dialog:reset-dirty` after intentional replacement. No automatic submission or persistence. History entries contain an opaque token and current same-page URL; reopen only connected owned dialogs, no deep-link URL contract. User Back closes owned dialogs with pending/dirty guards. Programmatic success/security closes remove the marker without forcing navigation.
+
+Async GET uses the existing same-origin sanitized fragment client and X-Async-Fragment contract. A single data-ui-kit-fragment root is required. Read abort on close; no POST cancellation/replay. Error/retry and native fallback; clear private dialog content on access loss and notify enclosing async region. No production endpoint added; browser fixture exercises the contract. Existing read-only keyed island refresh remains the fallback, not a new targeted server API. 413/429 handling extended to existing async forms. No domain or financial rule changes. CI required.

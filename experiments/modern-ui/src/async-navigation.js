@@ -16,7 +16,7 @@ export function registerAsyncNavigation(Alpine) {
     Alpine.data('atoritAsyncNavigation', () => {
         const tracker = createRequestTracker();
         let root, content, loading, errorBox, message, retry, native, paths, current, failed, client, persistTheme, theme;
-        let filterTimer, filterInput, filterChange;
+        let filterTimer, filterInput, filterChange, accessLost;
         let serial = 0, destroyed = false, pop, click, submit, retryClick, forms, stopInvalidation, followChanged, followSettled, resumeFollowRefresh, followQueue;
         const eligible = target => ['http:', 'https:'].includes(target.protocol) && !target.username && !target.password && target.origin === location.origin && paths.some(pattern => pattern.test(target.pathname)) && !target.hash;
         const notify = (name, detail = {}) => root.dispatchEvent(new CustomEvent('atorit:navigation:'+name, {bubbles:true,detail}));
@@ -78,6 +78,15 @@ export function registerAsyncNavigation(Alpine) {
             native.href = target.href;
             errorBox.hidden = false;
         };
+        const mayLeave = () => root.dataset.asyncMutationPending !== 'true' && (!content.querySelector('dialog[open][data-ui-kit-dirty="true"]') || window.confirm('تغییرات ذخیره نشده‌اند. از ادامه مطمئن هستید؟'));
+        function clearPrivate() {
+            ++serial; tracker.abort('navigation');
+            loading.hidden=true;content.removeAttribute('aria-busy');
+            notify('before');
+            for(const dialog of content.querySelectorAll('dialog[open]')) dialog.close();
+            Alpine.mutateDom(()=>{for(const child of content.children) Alpine.destroyTree(child);content.replaceChildren();});
+            notify('after');
+        }
         async function navigate(target, { push = true, preserveScroll = false, background = false } = {}) {
             clearTimeout(filterTimer);
             target = withTheme(target);
@@ -193,7 +202,7 @@ export function registerAsyncNavigation(Alpine) {
                     if (!persistTheme && !content.contains(link)) return;
                     const target = new URL(link.href,location.href);
                     if (!eligible(target)) return;
-                    if (root.dataset.asyncMutationPending === 'true') { event.preventDefault(); return; }
+                    if (!mayLeave()) { event.preventDefault(); return; }
                     withTheme(target);
                     event.preventDefault();
                     const drawer = link.closest('#team-account-drawer[open]');
@@ -206,14 +215,14 @@ export function registerAsyncNavigation(Alpine) {
                     if (event.defaultPrevented || !(form instanceof HTMLFormElement) || !content.contains(form) || form.method.toLowerCase() !== 'get' || (form.target && form.target !== '_self')) return;
                     const target = new URL(form.action,location.href);
                     if (!eligible(target)) return;
-                    if (root.dataset.asyncMutationPending === 'true') { event.preventDefault(); return; }
+                    if (!mayLeave()) { event.preventDefault(); return; }
                     const data = new FormData(form, event.submitter || undefined);
                     target.search = new URLSearchParams(data).toString();
                     event.preventDefault();
                     navigate(target);
                 };
                 pop = () => {
-                    if (root.dataset.asyncMutationPending === 'true') {
+                    if (!mayLeave()) {
                         history.pushState(history.state,'',current);
                         return;
                     }
@@ -296,7 +305,9 @@ export function registerAsyncNavigation(Alpine) {
                 root.addEventListener('atorit:mutation:after',resumeFollowRefresh);
                 root.addEventListener('atorit:navigation:idle',resumeFollowRefresh);
                 stopInvalidation = mountPanelInvalidation(root,{busy:()=>tracker.isActive('navigation') || Boolean(root.querySelector('[data-follow-pending="true"]')) || root.dataset.asyncMutationPending==='true',refresh:()=>{const url=new URL(location.href);url.hash='';return navigate(url,{push:false,preserveScroll:true,background:true});}});
-                forms = mountAsyncForms(root, {client, eligible, busy:()=>tracker.isActive('navigation'), refresh:target=>navigate(target,{preserveScroll:target.pathname===new URL(current).pathname && target.searchParams.get('team')===new URL(current).searchParams.get('team')}), clearPrivate:()=>{ notify('before'); for(const dialog of content.querySelectorAll('dialog[open]')) dialog.close(); Alpine.mutateDom(()=>{for(const child of content.children) Alpine.destroyTree(child); content.replaceChildren();}); }});
+                accessLost = () => { clearPrivate();showError(new HttpError(HTTP_MESSAGES[403],{status:403}),new URL(current)); };
+                root.addEventListener('atorit:dialog:access-lost',accessLost);
+                forms = mountAsyncForms(root, {client, eligible, busy:()=>tracker.isActive('navigation'), refresh:target=>navigate(target,{preserveScroll:target.pathname===new URL(current).pathname && target.searchParams.get('team')===new URL(current).searchParams.get('team')}), clearPrivate});
             },
             destroy() {
                 destroyed = true;
@@ -306,6 +317,7 @@ export function registerAsyncNavigation(Alpine) {
                 root.removeEventListener('change',filterChange);
                 tracker.abortAll();
                 forms?.destroy();
+                if(accessLost) root.removeEventListener('atorit:dialog:access-lost',accessLost);
                 stopInvalidation?.();
                 if (click) root.removeEventListener('click',click);
                 if (submit) root.removeEventListener('submit',submit);
