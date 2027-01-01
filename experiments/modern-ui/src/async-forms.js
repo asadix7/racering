@@ -196,8 +196,8 @@ export function mountAsyncForms(root, { client, refresh, eligible, clearPrivate,
                 announce(normalized.message,'error');
             } else if (normalized.isValidationError && !committed) {
                 renderErrors(form,normalized,submitter,submittedRevisions);
-            } else if (creatingTeam && !committed && [413,429].includes(normalized.status)) {
-                renderErrors(form,new HttpError(normalized.status === 413 ? 'حجم فایل‌های ارسالی بیش از حد مجاز است. تصاویر کوچک‌تر انتخاب کنید.' : HTTP_MESSAGES[429]),submitter);
+            } else if (!committed && [413,429].includes(normalized.status)) {
+                renderErrors(form,new HttpError(normalized.status === 413 ? (creatingTeam ? 'حجم فایل‌های ارسالی بیش از حد مجاز است. تصاویر کوچک‌تر انتخاب کنید.' : 'حجم داده‌های ارسالی بیش از حد مجاز است.') : HTTP_MESSAGES[429]),submitter);
             } else {
                 // Transport failures may occur after a successful write. Never auto-retry.
                 form.dataset.asyncOutcomeUnknown = 'true';
