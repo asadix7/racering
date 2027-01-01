@@ -1,5 +1,9 @@
-@props(['team','annualFee'=>null,'followState'=>null,'canFollow'=>false,'followGuest'=>false,'discovery'=>false,'memberCount'=>null,'publicFacts'=>null,'membershipLink'=>false,'memberLimit'=>null,'publicOwner'=>null,'publicCaptain'=>null])
-@if ($discovery)
+@props(['team','annualFee'=>null,'followState'=>null,'canFollow'=>false,'followGuest'=>false,'discovery'=>false,'memberCount'=>null,'publicFacts'=>null,'membershipLink'=>false,'memberLimit'=>null,'publicOwner'=>null,'publicCaptain'=>null,'variant'=>null,'contextHref'=>null,'contextRole'=>null,'contextSelected'=>false])
+@if (in_array($variant, ['compact','selected'], true))
+    <x-modern.team-panel.team-context-card :name="$team->name" :game="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null" :href="$contextHref" :role="$contextRole" :member-count="$memberCount" :selected="$variant === 'selected' || $contextSelected">
+        {{ $slot }}
+    </x-modern.team-panel.team-context-card>
+@elseif ($discovery)
     <x-modern.public.discovery-card class="ui-public-team-card" :title="$team->name" :image="$team->displayCoverUrl()" :href="route('teams.public.show',$team->username)">
         <x-slot:overlay><x-modern.public.membership-status :mode="$team->membership_mode" /></x-slot:overlay>
         <x-slot:identity>

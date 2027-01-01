@@ -229,7 +229,7 @@
                         <x-modern.ui.button variant="ghost" href="#forms">مشاهده فرم‌ها</x-modern.ui.button>
                         <x-modern.ui.button variant="secondary" data-ui-kit-open="gallery-responsive-dialog" aria-haspopup="dialog" aria-controls="gallery-responsive-dialog">تنظیمات نمونه</x-modern.ui.button>
                     </x-modern.feedback.action-menu>
-                    <x-modern.feedback.dialog id="gallery-responsive-dialog" title="مودال واکنش‌گرا" presentation="responsive" size="md" :scroll-body="true" description="در موبایل از پایین صفحه باز می‌شود؛ داده‌ها آزمایشی هستند.">
+                    <x-modern.feedback.dialog id="gallery-responsive-dialog" title="مودال واکنش‌گرا" presentation="responsive" size="md" :scroll-body="true" :track-dirty="true" :history="true" description="در موبایل از پایین صفحه باز می‌شود؛ داده‌ها آزمایشی هستند.">
                         <x-modern.forms.input name="preview_title" id="gallery-responsive-input" label="عنوان نمونه" />
                         <x-slot:actions><x-modern.ui.button data-ui-kit-close>بستن نمونه</x-modern.ui.button></x-slot:actions>
                     </x-modern.feedback.dialog>
@@ -268,9 +268,13 @@
                 <x-slot:toolbar><x-modern.forms.filter-bar action="#data-components" id="demo-filter" label="جستجوی نمونه" x-data x-on:submit.prevent>
                     <x-modern.forms.select name="demo_status" label="وضعیت"><option value="">همه</option><option value="paid">موفق</option></x-modern.forms.select>
                 </x-modern.forms.filter-bar></x-slot:toolbar>
-                <x-slot:head><tr><th scope="col">شرح</th><th scope="col">مبلغ</th><th scope="col">وضعیت</th></tr></x-slot:head>
-                <tr><th scope="row">عضویت نمونه</th><td><bdi>۲۵۰٬۰۰۰</bdi></td><td><x-modern.ui.badge tone="success">موفق</x-modern.ui.badge></td></tr>
+                <x-slot:head><tr><th scope="col">شرح</th><th scope="col">مبلغ</th><th scope="col">وضعیت</th><th scope="col">جزئیات</th></tr></x-slot:head>
+                <tr><th scope="row">عضویت نمونه</th><td><bdi>۲۵۰٬۰۰۰</bdi></td><td><x-modern.ui.badge tone="success">موفق</x-modern.ui.badge></td><td><x-modern.ui.button variant="secondary" size="sm" data-ui-kit-open="gallery-record-detail" aria-haspopup="dialog" aria-controls="gallery-record-detail">جزئیات تراکنش نمونه</x-modern.ui.button></td></tr>
             </x-modern.ui.data-table>
+            <x-modern.feedback.dialog id="gallery-record-detail" title="جزئیات تراکنش نمونه" presentation="drawer" size="md" :scroll-body="true">
+                <dl class="ui-key-grid"><x-modern.ui.key-value label="مبلغ"><bdi>۲۵۰٬۰۰۰ تومان</bdi></x-modern.ui.key-value><x-modern.ui.key-value label="وضعیت">موفق</x-modern.ui.key-value></dl>
+                <x-slot:actions><x-modern.ui.button data-ui-kit-close>بستن جزئیات</x-modern.ui.button></x-slot:actions>
+            </x-modern.feedback.dialog>
             @include('modern.gallery.usage', ['groupId'=>'data-components'])
         </x-modern.ui.card>
             @include('modern.gallery.public-compositions')
