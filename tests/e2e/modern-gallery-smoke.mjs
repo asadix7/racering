@@ -442,6 +442,25 @@ try {
             await page.waitForFunction(()=>document.querySelector('#gallery-team-first').closest('.ui-team-picker').querySelector('input[type="hidden"]').value==='');
             await picker.press('Escape');
             assert.equal(await picker.getAttribute('aria-expanded'),'false');
+            const context = page.locator('#gallery-team-context [data-team-context-picker]');
+            await context.locator('summary').click();
+            const contextOptions=context.locator('#gallery-context-picker-options');
+            await contextOptions.waitFor({state:'visible'});
+            assert.equal(await contextOptions.locator('[aria-current="true"]').count(),1);
+            assert.equal(await contextOptions.locator('a[href="#gallery-context-pars"]').count(),1);
+            await page.keyboard.press('Escape');
+            assert.equal(await context.locator('details').evaluate(el=>el.open),false);
+            assert.equal(await context.locator('summary').evaluate(el=>document.activeElement===el),true);
+            assert.equal(await page.locator('#gallery-context-aria').getAttribute('data-selected'),'true');
+            assert.equal(await page.locator('#gallery-context-pars').getAttribute('data-selected'),'false');
+            assert.equal(await page.locator('#gallery-context-pars').getByText('نقش شما:',{exact:false}).count(),0);
+            const detailTrigger=page.getByRole('button',{name:'جزئیات تراکنش نمونه',exact:true});
+            await detailTrigger.click();
+            const detail=page.locator('#gallery-record-detail');
+            await detail.waitFor({state:'visible'});
+            await detail.getByRole('button',{name:'بستن جزئیات',exact:true}).click();
+            await detail.waitFor({state:'hidden'});
+            assert.ok(await detailTrigger.evaluate(el=>document.activeElement===el));
             // Exercise the actual shared hero with abstract and high-contrast artwork.
             const cinematic = page.locator('#gallery-cinematic-profile');
             const heroState = await cinematic.evaluate(root => {

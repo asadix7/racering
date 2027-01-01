@@ -65,6 +65,16 @@
                 <x-modern.ui.card><h3>محتوای نمونه</h3><p>نمایش پایدار محتوا هنگام بارگذاری تب دیگر.</p><button type="button" class="ui-button" data-variant="secondary">اقدام نمونه</button></x-modern.ui.card>
             </x-modern.ui.dynamic-tabs>
         </div>
+        <x-modern.ui.card id="gallery-team-context">
+            <x-modern.ui.section-heading title="انتخاب تیم و کارت زمینه‌ای" description="لینک‌های نمونه؛ بدون عملیات واقعی یا اطلاعات خصوصی" />
+            <x-modern.team-panel.context-picker id="gallery-context-picker" selected="aria" all-href="#public-compositions" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone','href'=>'#gallery-context-aria'],['value'=>'pars','label'=>'پارس','game'=>'Warzone','href'=>'#gallery-context-pars']]" />
+            <div class="tw:grid tw:gap-3 tw:sm:grid-cols-2">
+                <x-modern.team-panel.team-context-card id="gallery-context-aria" name="آریا" game="Warzone" role="مالک" :member-count="0" :selected="true" href="#gallery-context-aria" />
+                <x-modern.team-panel.team-context-card id="gallery-context-pars" name="پارس" game="Warzone" href="#gallery-context-pars" />
+            </div>
+            <x-modern.feedback.empty-state title="هنوز تیمی انتخاب نشده است." />
+        </x-modern.ui.card>
+        @include('modern.gallery.usage', ['groupId'=>'public-compositions'])
         <div class="ui-compare-controls">
             <x-modern.forms.team-picker id="gallery-team-first" name="first" label="تیم اول" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
             <x-modern.forms.team-picker id="gallery-team-second" name="second" label="تیم دوم" :items="[['value'=>'aria','label'=>'آریا','game'=>'Warzone'],['value'=>'pars','label'=>'پارس','game'=>'Warzone']]" />
