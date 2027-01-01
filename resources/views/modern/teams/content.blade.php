@@ -64,7 +64,7 @@
                     $facts = $overview['cards'][$item->id];
                 @endphp
                 <a data-async-key="team-{{ $item->public_id }}" class="ui-choice-card ui-team-choice" @if ($team?->id === $item->id) aria-current="true" @endif
-                   href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme,'q'=>$search,'sort'=>$sort]) }}">
+                   href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme,'q'=>$search,'sort'=>$sort,'game'=>$dashboardFilters['game'],'role'=>$dashboardFilters['role']]) }}">
                     <div class="ui-team-choice-identity">
                         @if ($item->avatar_path)
                             <img class="ui-team-choice-avatar" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->avatar_path) }}" alt="" loading="lazy">
@@ -93,18 +93,7 @@
     <div data-selected-team="{{ $team->public_id }}" class="ui-team-selected-workspace">
     <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>$team->name]]" />
     <x-modern.ui.card data-glass="dense">
-        <form method="GET" action="{{ route('dashboard.teams.index') }}" data-async-native class="ui-team-filter">
-            <input type="hidden" name="theme" value="{{ $theme }}">
-            <x-modern.forms.select name="team" label="تیم منتخب">
-                @foreach ($teamChoices as $choice)
-                    <option value="{{ $choice->public_id }}" @selected($choice->id === $team->id)>{{ $choice->name }}</option>
-                @endforeach
-            </x-modern.forms.select>
-            <div class="ui-kit-actions">
-                <x-modern.ui.button type="submit" variant="secondary">تغییر تیم</x-modern.ui.button>
-                <x-modern.ui.button variant="quiet" :href="route('dashboard.teams.index',['theme'=>$theme])">همه تیم‌های من</x-modern.ui.button>
-            </div>
-        </form>
+        <x-modern.team-panel.context-picker id="dashboard-team-context" :selected="$team->public_id" :items="$teamChoices->map(fn ($choice) => ['value'=>$choice->public_id,'label'=>$choice->name,'href'=>route('dashboard.teams.index',['team'=>$choice->public_id,'theme'=>$theme])])->all()" :all-href="route('dashboard.teams.index',['theme'=>$theme])" />
     </x-modern.ui.card>
     <x-modern.ui.profile-hero :variant="$team->displayCoverUrl() ? 'cover' : 'compact'" cover-ratio="profile" :image="$team->displayCoverUrl()" class="ui-team-selected-hero" :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null">
         <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />

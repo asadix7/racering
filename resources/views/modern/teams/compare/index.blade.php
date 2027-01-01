@@ -1,5 +1,6 @@
 <x-modern.public.layout title="مقایسه تیم‌ها" :glass="true">
     <section class="ui-page ui-public-sporting" data-size="wide" x-data="teamComparison" data-comparison-url="{{ route('teams.public.compare') }}">
+        <x-modern.team-panel.public-navigation />
         <x-modern.layouts.page-header title="مقایسه رودررو" description="مقایسه آمار عمومی و نتایج مستقیم دو تیم از یک بازی">
             <x-modern.ui.button variant="secondary" size="sm" :href="route('teams.public.index')">همه تیم‌ها</x-modern.ui.button>
             <x-modern.ui.button variant="secondary" size="sm" :href="route('teams.public.rankings')">رتبه‌بندی</x-modern.ui.button>
