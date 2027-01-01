@@ -197,6 +197,50 @@ try {
             await page.keyboard.press('Escape');
             await dialog.waitFor({state:'hidden'});
             assert.ok(await opener.evaluate(el => document.activeElement===el));
+            // Pending user dismissal is guarded for Escape, close controls and external forms.
+            await opener.click();
+            await dialog.waitFor({state:'visible'});
+            await dialog.evaluate(el => { el.dataset.uiKitPending='true'; });
+            await page.keyboard.press('Escape');
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            await dialog.getByRole('button',{name:'بستن',exact:true}).click();
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            await dialog.locator('[data-ui-kit-close-status]').waitFor({state:'visible'});
+            await dialog.evaluate(el=>{ delete el.dataset.uiKitPending; });
+            await page.keyboard.press('Escape');
+            await dialog.waitFor({state:'hidden'});
+            assert.ok(await opener.evaluate(el=>document.activeElement===el));
+
+            await opener.click();
+            await dialog.waitFor({state:'visible'});
+            await dialog.evaluate(el=>{
+                const form=document.createElement('form');
+                form.id='gallery-external-pending-form';
+                form.setAttribute('aria-busy','true');
+                el.after(form);
+                const button=document.createElement('button');
+                button.type='submit'; button.setAttribute('form',form.id); button.textContent='external';
+                el.append(button);
+            });
+            await page.keyboard.press('Escape');
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            await dialog.evaluate(el=>{
+                document.getElementById('gallery-external-pending-form').remove();
+                el.querySelector('[form="gallery-external-pending-form"]').remove();
+                el.dataset.uiKitDirty='true';
+            });
+            page.once('dialog',prompt=>prompt.dismiss());
+            await page.keyboard.press('Escape');
+            assert.equal(await dialog.evaluate(el=>el.open),true);
+            page.once('dialog',prompt=>prompt.accept());
+            await page.keyboard.press('Escape');
+            await dialog.waitFor({state:'hidden'});
+            await dialog.evaluate(el=>{delete el.dataset.uiKitDirty;});
+            await opener.click();
+            await dialog.waitFor({state:'visible'});
+            await dialog.evaluate(el=>{el.dataset.uiKitPending='true';el.close();delete el.dataset.uiKitPending;});
+            await dialog.waitFor({state:'hidden'});
+
             const drawerOpener = page.getByRole('button',{name:'جزئیات نمونه',exact:true});
             await drawerOpener.click();
             const drawer = page.getByRole('dialog',{name:'جزئیات نمونه'});
@@ -274,6 +318,25 @@ try {
             await page.locator('#demo-wizard-title').evaluate(el=>el.removeAttribute('aria-invalid'));
             await nextStep.click();
             await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
+            await nextStep.click();
+            await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
+            // A branch excludes only declared steps and removes their values from submission.
+            await wizard.evaluate(el=>el.dispatchEvent(new CustomEvent('atorit:wizard:branch',{detail:{excluded:[1,2,99]}})));
+            assert.equal(await page.locator('#demo-file').isDisabled(),true);
+            assert.equal(await page.locator('#gallery-wizard-form').evaluate(form=>new FormData(form).has('demo_file')),false);
+            await wizard.getByRole('button',{name:'مرحله قبل',exact:true}).click();
+            await page.locator('#demo-wizard-step-0').waitFor({state:'visible'});
+            await nextStep.click();
+            await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
+            await wizard.evaluate(el=>el.dispatchEvent(new CustomEvent('atorit:wizard:branch',{detail:{excluded:[]}})));
+            assert.equal(await page.locator('#demo-file').isDisabled(),false);
+            assert.equal(await page.locator('#demo-file').evaluate(el=>el.files[0]?.name),'sample.png');
+            await wizard.getByRole('button',{name:'مرحله قبل',exact:true}).click();
+            await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
+            await page.locator('#gallery-wizard-form').evaluate(form=>form.setAttribute('aria-busy','true'));
+            await nextStep.click();
+            assert.equal(await page.locator('#demo-wizard-step-1').isVisible(),true);
+            await page.locator('#gallery-wizard-form').evaluate(form=>form.removeAttribute('aria-busy'));
             await nextStep.click();
             await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
             await wizard.screenshot({path:resolve(gallery,theme+'-'+width+'-wizard.png')});
@@ -379,6 +442,25 @@ try {
             await page.waitForFunction(()=>document.querySelector('#gallery-team-first').closest('.ui-team-picker').querySelector('input[type="hidden"]').value==='');
             await picker.press('Escape');
             assert.equal(await picker.getAttribute('aria-expanded'),'false');
+            const context = page.locator('#gallery-team-context [data-team-context-picker]');
+            await context.locator('summary').click();
+            const contextOptions=context.locator('#gallery-context-picker-options');
+            await contextOptions.waitFor({state:'visible'});
+            assert.equal(await contextOptions.locator('[aria-current="true"]').count(),1);
+            assert.equal(await contextOptions.locator('a[href="#gallery-context-pars"]').count(),1);
+            await page.keyboard.press('Escape');
+            assert.equal(await context.locator('details').evaluate(el=>el.open),false);
+            assert.equal(await context.locator('summary').evaluate(el=>document.activeElement===el),true);
+            assert.equal(await page.locator('#gallery-context-aria').getAttribute('data-selected'),'true');
+            assert.equal(await page.locator('#gallery-context-pars').getAttribute('data-selected'),'false');
+            assert.equal(await page.locator('#gallery-context-pars').getByText('نقش شما:',{exact:false}).count(),0);
+            const detailTrigger=page.getByRole('button',{name:'جزئیات تراکنش نمونه',exact:true});
+            await detailTrigger.click();
+            const detail=page.locator('#gallery-record-detail');
+            await detail.waitFor({state:'visible'});
+            await detail.getByRole('button',{name:'بستن جزئیات',exact:true}).click();
+            await detail.waitFor({state:'hidden'});
+            assert.ok(await detailTrigger.evaluate(el=>document.activeElement===el));
             // Exercise the actual shared hero with abstract and high-contrast artwork.
             const cinematic = page.locator('#gallery-cinematic-profile');
             const heroState = await cinematic.evaluate(root => {

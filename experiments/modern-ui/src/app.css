@@ -291,3 +291,16 @@
 .modern-shell .ui-admin-team-workspace .ui-confirm-panel { margin-block:.75rem; }
 .modern-shell .ui-admin-team-workspace .ui-card[id] { scroll-margin-block-start:1rem; }
 @media(max-width:479px){.modern-shell .ui-admin-team-tabs a { flex:1 1 42%; justify-content:center; }}
+
+/* Shared team context, deliberately separate from the form-field team picker. */
+.modern-shell .ui-team-context-picker { min-width:0; max-width:100%; margin-block:.5rem; }
+.modern-shell .ui-team-context-picker summary { max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.modern-shell .ui-team-context-options { min-width:min(18rem,100%); max-width:min(24rem,calc(100vw - 3rem)); max-height: min(60dvh,24rem); overflow:auto; }
+.modern-shell .ui-team-context-options .ui-choice-card { min-width:0; margin-block:.25rem; }
+.modern-shell .ui-team-context-options .ui-choice-card small { display:block; }
+.modern-shell .ui-team-context-card { display:grid; align-content:start; gap:.75rem; min-width:0; }
+.modern-shell .ui-team-context-card[data-selected="true"] { border-color:var(--ui-primary); }
+.modern-shell .ui-team-context-identity { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; min-width:0; }
+.modern-shell .ui-team-context-identity > img { width:48px; height:48px; object-fit:cover; border-radius:var(--ui-radius); }
+.modern-shell .ui-team-context-text { min-width:0; flex:1 1 8rem; overflow-wrap:anywhere; }
+.modern-shell .ui-team-context-text h3,.modern-shell .ui-team-context-text p { margin:0; }

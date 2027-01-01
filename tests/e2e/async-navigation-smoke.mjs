@@ -135,5 +135,34 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await uncertain.evaluate(form=>form.requestSubmit());
     assert.equal(uncertainWrites,1);
     assert.deepEqual(errors,[]);
+    // Opt-in modal reads use the same sanitized fragment transport and history stays on this page.
+    await page.evaluate(()=>{
+        document.querySelector('[data-async-fragment]').insertAdjacentHTML('beforeend','<button data-ui-kit-open="async-demo">Open async demo</button><dialog id="async-demo" data-ui-kit-dialog data-ui-kit-history data-ui-kit-track-dirty data-ui-kit-content-url="/wallet/modal-demo"><button data-ui-kit-close>Close demo</button><div class="ui-kit-dialog-body"></div><p data-ui-kit-content-status hidden></p><button data-ui-kit-content-retry hidden>Retry demo</button></dialog>');
+    });
+    let modalReads=0;
+    await page.route('**/wallet/modal-demo',async route=>{
+        modalReads++;
+        if(modalReads===1) return route.fulfill({status:500,body:'failed'});
+        return route.fulfill({status:200,headers:{'content-type':'text/html','x-async-fragment':'1'},body:'<div data-ui-kit-fragment><input name="demo" value="initial"><script>window.navigationSentinel=3</script></div>'});
+    });
+    await page.getByRole('button',{name:'Open async demo'}).click();
+    const demo=page.locator('#async-demo');
+    await expect(demo.getByRole('button',{name:'Retry demo'})).toBeVisible();
+    await demo.getByRole('button',{name:'Retry demo'}).click();
+    await expect(demo.locator('input')).toHaveValue('initial');
+    assert.equal(await page.evaluate(()=>window.navigationSentinel),1);
+    await demo.locator('input').fill('edited');
+    await expect(demo).toHaveAttribute('data-ui-kit-dirty','true');
+    await demo.locator('input').fill('initial');
+    await expect(demo).not.toHaveAttribute('data-ui-kit-dirty','true');
+    await page.goBack();
+    await expect(demo).toBeHidden();
+    await page.goForward();
+    await expect(demo).toBeVisible();
+    await expect(demo.locator('input')).toHaveValue('initial');
+    await demo.getByRole('button',{name:'Close demo'}).click();
+    await expect(demo).toBeHidden();
+    assert.ok(modalReads>=3);
+    assert.deepEqual(errors,[]);
     await page.close();
 }

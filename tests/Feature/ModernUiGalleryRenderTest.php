@@ -39,6 +39,42 @@ class ModernUiGalleryRenderTest extends TestCase
         }
     }
 
+    public function test_dialog_keeps_native_semantics_and_optional_bounded_body(): void
+    {
+        $html = Blade::render('<x-modern.feedback.dialog id="test-dialog" title="نمونه" description="توضیح" presentation="responsive" size="lg" :scroll-body="true">محتوا</x-modern.feedback.dialog>');
+        $this->assertStringContainsString('aria-labelledby="test-dialog-title"', $html);
+        $this->assertStringContainsString('aria-describedby="test-dialog-description"', $html);
+        $this->assertStringContainsString('data-presentation="responsive"', $html);
+        $this->assertStringContainsString('data-size="lg"', $html);
+        $this->assertStringContainsString('data-scroll-body="true"', $html);
+        $this->assertStringContainsString('data-ui-kit-close-status', $html);
+        $legacy = Blade::render('<x-modern.feedback.dialog id="legacy-dialog" title="نمونه">محتوا</x-modern.feedback.dialog>');
+        $this->assertStringNotContainsString('data-scroll-body="true"', $legacy);
+    }
+
+    public function test_wizard_preserves_server_rendered_panels_and_opt_in_branch_contract(): void
+    {
+        $html = Blade::render('<x-modern.forms.wizard id="test-wizard" :items="[\'اول\',\'اختیاری\',\'آخر\']" :conditional-steps="[1]" :excluded-steps="[1]"><x-slot:panel1>محتوای شرطی</x-slot:panel1></x-modern.forms.wizard>');
+        $this->assertStringContainsString('data-conditional-steps="[1]"', $html);
+        $this->assertStringContainsString('data-excluded-steps="[1]"', $html);
+        $this->assertStringContainsString('id="test-wizard-step-1"', $html);
+        $this->assertStringContainsString('محتوای شرطی', $html);
+        $this->assertStringContainsString('<noscript>', $html);
+    }
+
+    public function test_team_context_components_keep_links_and_explicit_facts(): void
+    {
+        $html = Blade::render('<x-modern.team-panel.context-picker id="context-test" :items="$items" selected="a" />', ['items'=>[['value'=>'a','label'=>'آریا','href'=>'/dashboard/teams?team=a']]]);
+        $this->assertStringContainsString('href="/dashboard/teams?team=a"', $html);
+        $this->assertStringContainsString('aria-current="true"', $html);
+        $this->assertStringContainsString('data-ui-action-menu', $html);
+        $card = Blade::render('<x-modern.team-panel.team-context-card name="آریا" :member-count="0" :selected="true" />');
+        $this->assertStringContainsString('data-selected="true"', $card);
+        $this->assertStringContainsString('<bdi>0</bdi>', $card);
+        $this->assertStringNotContainsString('نقش شما:', $card);
+        $this->assertStringNotContainsString('مشاهده تیم', $card);
+    }
+
     public function test_shared_gallery_renders_in_both_themes(): void
     {
         $this->withoutVite();
@@ -61,6 +97,8 @@ class ModernUiGalleryRenderTest extends TestCase
             $this->assertStringContainsString('data-follow-preview="1"', $html);
             $this->assertStringContainsString('data-follow-initial="1"', $html);
             $this->assertStringContainsString('id="gallery-share-dialog"', $html);
+            $this->assertStringContainsString('id="gallery-context-picker-options"', $html);
+            $this->assertStringContainsString('id="gallery-record-detail"', $html);
             $this->assertStringContainsString('data-share-url="https://example.com/teams/sample"', $html);
         }
     }

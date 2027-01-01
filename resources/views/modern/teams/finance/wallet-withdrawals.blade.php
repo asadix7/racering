@@ -35,7 +35,7 @@
                     <x-modern.feedback.alert tone="info">پس از ثبت، وجه رزرو می‌شود. تأیید مدیریت به معنای انتقال بانکی نیست.</x-modern.feedback.alert>
                     <x-modern.ui.button data-ui-kit-open="withdrawal-request" aria-haspopup="dialog" aria-controls="withdrawal-request" class="tw:mt-3">ثبت درخواست برداشت</x-modern.ui.button>
                     <x-modern.feedback.dialog id="withdrawal-request" title="ثبت و تأیید برداشت" size="md">
-                        <form method="POST" action="{{ route('dashboard.teams.finance.wallet.withdrawals.store',$team->public_id) }}" class="tw:grid tw:gap-3" x-data="{ sending:false, amount: '' }" x-on:submit="if (sending) { $event.preventDefault(); } else { sending=true; }">
+                        <form method="POST" action="{{ route('dashboard.teams.finance.wallet.withdrawals.store',$team->public_id) }}" class="tw:grid tw:gap-3" x-data="{ sending:false, amount: '' }" x-bind:aria-busy="sending ? 'true' : 'false'" x-on:submit="if (sending) { $event.preventDefault(); } else { sending=true; }">
                             @csrf
                             <input type="hidden" name="theme" value="{{ $theme }}">
                             <input type="hidden" name="key" value="{{ $key }}">

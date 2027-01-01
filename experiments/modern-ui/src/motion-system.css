@@ -51,3 +51,7 @@
 @media (prefers-reduced-motion:no-preference) {
     .modern-shell.modern-glass [data-async-form] { transition:opacity var(--motion-fast) var(--motion-ease); }
 }
+
+@media (max-width:639px) and (prefers-reduced-motion:no-preference) {
+    .modern-shell.modern-glass .ui-kit-dialog[open][data-presentation="responsive"] { animation:atorit-sheet-in var(--motion-sheet) var(--motion-ease) both; }
+}
