@@ -52,6 +52,16 @@ class ModernUiGalleryRenderTest extends TestCase
         $this->assertStringNotContainsString('data-scroll-body="true"', $legacy);
     }
 
+    public function test_wizard_preserves_server_rendered_panels_and_opt_in_branch_contract(): void
+    {
+        $html = Blade::render('<x-modern.forms.wizard id="test-wizard" :items="[\'اول\',\'اختیاری\',\'آخر\']" :conditional-steps="[1]" :excluded-steps="[1]"><x-slot:panel1>محتوای شرطی</x-slot:panel1></x-modern.forms.wizard>');
+        $this->assertStringContainsString('data-conditional-steps="[1]"', $html);
+        $this->assertStringContainsString('data-excluded-steps="[1]"', $html);
+        $this->assertStringContainsString('id="test-wizard-step-1"', $html);
+        $this->assertStringContainsString('محتوای شرطی', $html);
+        $this->assertStringContainsString('<noscript>', $html);
+    }
+
     public function test_shared_gallery_renders_in_both_themes(): void
     {
         $this->withoutVite();

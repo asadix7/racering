@@ -320,6 +320,25 @@ try {
             await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
             await nextStep.click();
             await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
+            // A branch excludes only declared steps and removes their values from submission.
+            await wizard.evaluate(el=>el.dispatchEvent(new CustomEvent('atorit:wizard:branch',{detail:{excluded:[1,2,99]}})));
+            assert.equal(await page.locator('#demo-file').isDisabled(),true);
+            assert.equal(await page.locator('#gallery-wizard-form').evaluate(form=>new FormData(form).has('demo_file')),false);
+            await wizard.getByRole('button',{name:'مرحله قبل',exact:true}).click();
+            await page.locator('#demo-wizard-step-0').waitFor({state:'visible'});
+            await nextStep.click();
+            await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
+            await wizard.evaluate(el=>el.dispatchEvent(new CustomEvent('atorit:wizard:branch',{detail:{excluded:[]}})));
+            assert.equal(await page.locator('#demo-file').isDisabled(),false);
+            assert.equal(await page.locator('#demo-file').evaluate(el=>el.files[0]?.name),'sample.png');
+            await wizard.getByRole('button',{name:'مرحله قبل',exact:true}).click();
+            await page.locator('#demo-wizard-step-1').waitFor({state:'visible'});
+            await page.locator('#gallery-wizard-form').evaluate(form=>form.setAttribute('aria-busy','true'));
+            await nextStep.click();
+            assert.equal(await page.locator('#demo-wizard-step-1').isVisible(),true);
+            await page.locator('#gallery-wizard-form').evaluate(form=>form.removeAttribute('aria-busy'));
+            await nextStep.click();
+            await page.locator('#demo-wizard-step-2').waitFor({state:'visible'});
             await wizard.screenshot({path:resolve(gallery,theme+'-'+width+'-wizard.png')});
             await wizard.getByRole('button',{name:'پایان نمونه',exact:true}).click();
             await page.locator('.ui-kit-toast').waitFor({state:'visible'});
