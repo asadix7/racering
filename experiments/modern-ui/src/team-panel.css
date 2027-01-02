@@ -135,3 +135,21 @@
     .modern-shell .ui-team-primary-nav > a { flex-direction:column; gap:.25rem; padding:.375rem .25rem; font-size:.75rem; min-height:56px; }
     .modern-shell .ui-team-secondary-nav { order:1; overflow-x:auto; }
 }
+
+/* H.9.3b: personal team hub, scoped to the unselected workspace. */
+.modern-shell .ui-team-home-hero { position:relative; isolation:isolate; overflow:hidden; display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:clamp(1rem,3vw,2rem); min-height:12rem; background:radial-gradient(ellipse at 12% 25%,var(--ui-accent-soft),transparent 65%),var(--ui-surface); }
+.modern-shell .ui-team-home-copy { min-width:0; flex:1; }
+.modern-shell .ui-team-home-copy h2 { font-size:clamp(1.25rem,2.4vw,1.9rem); line-height:1.6; margin:.25rem 0; }
+.modern-shell .ui-team-home-kicker { color:var(--ui-primary); font-weight:700; font-size:.8rem; }
+.modern-shell .ui-team-home-cta { display:flex; flex-wrap:wrap; gap:.5rem; margin-block-start:1rem; }
+.modern-shell .ui-team-home-emblem { display:grid; place-items:center; flex:none; width:clamp(4rem,12vw,8rem); aspect-ratio:1; border-radius:28%; border:1px solid var(--glass-rim,var(--ui-border)); background:var(--ui-accent-soft); color:var(--ui-primary); transform:rotate(-8deg); }
+.modern-shell .ui-team-home-emblem .ui-kit-icon { width:55%; height:55%; }
+.modern-shell .ui-team-home-layout,.modern-shell .ui-team-home-main,.modern-shell .ui-team-home-aside { display:grid; gap:1rem; min-width:0; align-content:start; }
+.modern-shell .ui-team-home-layout .ui-team-list-grid { grid-template-columns:minmax(0,1fr); }
+.modern-shell .ui-team-home-aside .ui-team-summary-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.modern-shell .ui-team-home-aside .ui-team-action-grid { grid-template-columns:minmax(0,1fr); }
+.modern-shell .ui-team-home-card { min-width:0; gap:.75rem; }
+.modern-shell .ui-team-home-card-facts { border-block-start:1px solid var(--glass-rim,var(--ui-border)); padding-block-start:.625rem; display:grid; gap:.375rem; }
+.modern-shell .ui-team-home-card-facts p { margin:0; font-size:.8125rem; }
+@media(min-width:1200px) { .modern-shell .ui-team-home-layout { grid-template-columns:minmax(0,1fr) minmax(15rem,.58fr); } }
+@media(max-width:480px) { .modern-shell .ui-team-home-emblem { width:3.5rem; } .modern-shell .ui-team-home-hero { align-items:flex-start; } }

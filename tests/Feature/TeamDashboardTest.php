@@ -705,7 +705,7 @@ class TeamDashboardTest extends TestCase
         $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Unique owner roster']);
         $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
         $response = $this->actingAs($owner)->get(route('dashboard.teams.index'))->assertOk();
-        $this->assertSame(1, substr_count($response->getContent(), 'Unique owner roster'));
+        $this->assertSame(1, substr_count($response->getContent(), '<h3><bdi>Unique owner roster</bdi></h3>'));
         $response->assertSee('عضویت در سایر تیم‌ها');
     }
 
@@ -876,6 +876,19 @@ class TeamDashboardTest extends TestCase
         $this->assertContains('dashboard.logout', $routes);
         $this->assertNotContains('dashboard.teams.index', $routes);
         $this->assertNotContains('teams.public.index', $routes);
+    }
+
+    public function test_my_teams_home_uses_shared_cards_and_preserves_create_permission(): void
+    {
+        config(['teams.public_enabled'=>true]);
+        $actor = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($actor,'owner')->create(['name'=>'Home card fixture']);
+        $this->actingAs($actor)->get(route('dashboard.teams.index'))->assertOk()
+            ->assertSee('ui-team-home-hero',false)->assertSee('ui-team-home-layout',false)
+            ->assertSee('data-team-context-card',false)->assertSee($team->name)
+            ->assertSee('خلاصه تیم‌های من')->assertSee('دسترسی سریع');
+        $this->get(route('dashboard.teams.index',['team'=>$team->public_id]))->assertOk()
+            ->assertDontSee('ui-team-home-hero',false);
     }
 
     public function test_team_module_primary_navigation_and_context_links_are_scoped(): void

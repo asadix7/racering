@@ -3,33 +3,24 @@
 @endphp
 <div class="ui-team-overview">
 @if (!$team)
-<div class="ui-team-summary-grid" aria-label="خلاصه تیم‌های من">
-    <x-modern.ui.stat-card data-async-key="owned-count" label="تیم‌های تحت مالکیت" :value="$ownedTotal" icon="crown" data-glass="medium" />
-    <x-modern.ui.stat-card data-async-key="joined-count" label="عضویت‌های من" :value="$overview['stats']['memberships']" hint="شامل عضویت در تیم‌های تحت مالکیت" icon="users" data-glass="medium" />
-    <x-modern.ui.stat-card label="اعضای یکتای تیم‌های تحت مالکیت" :value="$overview['stats']['owned_members']" />
-    <x-modern.ui.stat-card label="مسابقات در حال برگزاری" :value="$overview['stats']['active']" />
-    <x-modern.ui.stat-card label="مسابقات پیش رو" :value="$overview['stats']['upcoming']" />
-    <x-modern.ui.stat-card label="افتخارات تیم‌ها" :value="$overview['stats']['honors']" :hint="'قهرمانی: '.$overview['stats']['championships']" />
-    <x-modern.ui.stat-card label="درخواست‌های در انتظار بررسی" :value="$overview['stats']['incoming']" />
-    <x-modern.ui.stat-card label="دعوت‌های دریافتی" :value="$overview['stats']['invites']" />
-</div>
-<x-modern.ui.card class="ui-team-action-panel" data-glass="dense">
-    <x-modern.ui.section-heading title="دسترسی سریع" />
-    <nav aria-label="عملیات تیم‌ها" class="ui-team-action-grid">
-    @can('create', \App\Models\Team::class)
-        <x-modern.ui.button :href="route('dashboard.teams.create',['theme'=>$theme])"><x-modern.ui.icon name="users" />ایجاد تیم</x-modern.ui.button>
-    @endcan
-
-    @if (config('teams.public_enabled'))
-        <x-modern.ui.button variant="ghost" :href="route('teams.public.index')">جستجوی تیم‌ها</x-modern.ui.button>
-    @endif
-    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index',['theme'=>$theme])">مسابقات تیم‌های من</x-modern.ui.button>
-    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['theme'=>$theme])">دعوت‌ها و عضویت‌های من</x-modern.ui.button>
-    @if ($overview['can_manage'])
-        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['section'=>'management','theme'=>$theme])">بررسی درخواست‌های عضویت</x-modern.ui.button>
-    @endif
-    </nav>
-</x-modern.ui.card>
+<section class="ui-team-home-hero ui-card" data-glass="dense" aria-labelledby="team-home-heading">
+    <div class="ui-team-home-copy">
+        <p class="ui-team-home-kicker">باشگاه تیم‌های آتوریت</p>
+        <h2 id="team-home-heading">تیم خودت، مسیر قهرمانی خودت</h2>
+        <p>تیم‌هایت را مدیریت کن، هم‌تیمی پیدا کن و برای مسابقات آماده شو.</p>
+        <div class="ui-team-home-cta">
+            @can('create', \App\Models\Team::class)
+                <x-modern.ui.button :href="route('dashboard.teams.create',['theme'=>$theme])"><x-modern.ui.icon name="plus" />ایجاد تیم</x-modern.ui.button>
+            @endcan
+            @if(config('teams.public_enabled'))
+                <x-modern.ui.button variant="secondary" :href="route('teams.public.index',['theme'=>$theme])">کشف تیم‌ها</x-modern.ui.button>
+            @endif
+        </div>
+    </div>
+    <div class="ui-team-home-emblem" aria-hidden="true"><x-modern.ui.icon name="trophy" /></div>
+</section>
+<div class="ui-team-home-layout">
+    <div class="ui-team-home-main">
 <form method="GET" action="{{ route('dashboard.teams.index') }}" data-dashboard-filter class="ui-team-overview-filter">
     <input type="hidden" name="theme" value="{{ $theme }}">
     <x-modern.ui.glass-filter-bar>
@@ -63,24 +54,16 @@
                 @php
                     $facts = $overview['cards'][$item->id];
                 @endphp
-                <a data-async-key="team-{{ $item->public_id }}" class="ui-choice-card ui-team-choice" @if ($team?->id === $item->id) aria-current="true" @endif
-                   href="{{ route('dashboard.teams.index', ['team' => $item->public_id, 'theme'=>$theme,'q'=>$search,'sort'=>$sort,'game'=>$dashboardFilters['game'],'role'=>$dashboardFilters['role']]) }}">
-                    <div class="ui-team-choice-identity">
-                        @if ($item->avatar_path)
-                            <img class="ui-team-choice-avatar" src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->avatar_path) }}" alt="" loading="lazy">
-                        @else
-                            <x-modern.ui.avatar :name="$item->name" />
-                        @endif
-                        <div class="tw:min-w-0"><strong><bdi>{{ $item->name }}</bdi></strong><p class="ui-muted"><bdi>{{ $item->game?->faName ?: $item->game?->name }}</bdi> · {{ $item->members_count }} عضو</p>
-                        <p class="ui-muted">{{ $facts['role'] }} · {{ $facts['fee'] > 0 ? 'عضویت پولی' : 'عضویت رایگان' }} · {{ $facts['active'] }} مسابقه در حال برگزاری</p>
+                <x-modern.team-panel.team-context-card class="ui-team-home-card" :name="$item->name" :game="$item->game?->faName ?: $item->game?->name" :avatar="$item->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($item->avatar_path) : null" :role="$facts['role']" :member-count="$item->members_count" :href="route('dashboard.teams.index', ['team'=>$item->public_id,'theme'=>$theme,'q'=>$search,'sort'=>$sort,'game'=>$dashboardFilters['game'],'role'=>$dashboardFilters['role']])">
+                    <div class="ui-team-home-card-facts">
+                        <p class="ui-muted">{{ $facts['fee'] > 0 ? 'عضویت پولی' : 'عضویت رایگان' }} · {{ $facts['active'] }} مسابقه در حال برگزاری</p>
                         @if ($facts['state'])
                             <p class="ui-muted">{{ ['free'=>'بدون دوره پولی فعال','active'=>'دارای اعتبار','scheduled'=>'دوره آتی','grace'=>'مهلت تمدید','expired'=>'منقضی'][$facts['state']] }}
                             @if($facts['ends_at'] && $facts['state'] !== 'free') · <x-modern.ui.date-time :value="$facts['ends_at']" />@endif</p>
                         @endif
-                        <span class="ui-muted">{{ (int)$item->owner_id === (int)$user->id ? 'مدیریت تیم' : 'مشاهده تیم و عضویت' }}</span></div>
-                    </div>
                     <x-modern.ui.status :value="$item->lifecycle_status" :labels="['active' => 'فعال', 'suspended' => 'معلق', 'dissolved' => 'منحل‌شده']" :tones="['active' => 'success', 'suspended' => 'warning', 'dissolved' => 'error']" />
-                </a>
+                    </div>
+                </x-modern.team-panel.team-context-card>
             @empty
                 <x-modern.feedback.empty-state title="تیمی در این بخش وجود ندارد." description="از ایجاد تیم یا دعوت‌های عضویت برای شروع استفاده کنید." />
             @endforelse
@@ -89,6 +72,31 @@
     @endforeach
 </div>
 <x-modern.ui.team-recommendations :items="$recommendations" :theme="$theme" />
+    </div>
+    <aside class="ui-team-home-aside" aria-label="خلاصه و دسترسی سریع">
+<x-modern.ui.card class="ui-team-action-panel" data-glass="dense">
+    <x-modern.ui.section-heading title="دسترسی سریع" />
+    <nav aria-label="عملیات تیم‌ها" class="ui-team-action-grid">
+
+    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.competitions.index',['theme'=>$theme])">مسابقات تیم‌های من</x-modern.ui.button>
+    <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['theme'=>$theme])">دعوت‌ها و عضویت‌های من</x-modern.ui.button>
+    @if ($overview['can_manage'])
+        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.membership.index',['section'=>'management','theme'=>$theme])">بررسی درخواست‌های عضویت</x-modern.ui.button>
+    @endif
+    </nav>
+</x-modern.ui.card>
+<div class="ui-team-summary-grid" aria-label="خلاصه تیم‌های من">
+    <x-modern.ui.stat-card data-async-key="owned-count" label="تیم‌های تحت مالکیت" :value="$ownedTotal" icon="crown" data-glass="medium" />
+    <x-modern.ui.stat-card data-async-key="joined-count" label="عضویت‌های من" :value="$overview['stats']['memberships']" hint="شامل عضویت در تیم‌های تحت مالکیت" icon="users" data-glass="medium" />
+    <x-modern.ui.stat-card label="اعضای یکتای تیم‌های تحت مالکیت" :value="$overview['stats']['owned_members']" />
+    <x-modern.ui.stat-card label="مسابقات در حال برگزاری" :value="$overview['stats']['active']" />
+    <x-modern.ui.stat-card label="مسابقات پیش رو" :value="$overview['stats']['upcoming']" />
+    <x-modern.ui.stat-card label="افتخارات تیم‌ها" :value="$overview['stats']['honors']" :hint="'قهرمانی: '.$overview['stats']['championships']" />
+    <x-modern.ui.stat-card label="درخواست‌های در انتظار بررسی" :value="$overview['stats']['incoming']" />
+    <x-modern.ui.stat-card label="دعوت‌های دریافتی" :value="$overview['stats']['invites']" />
+</div>
+    </aside>
+</div>
 @else
     <div data-selected-team="{{ $team->public_id }}" class="ui-team-selected-workspace">
     <x-modern.navigation.breadcrumb :items="[['label'=>'تیم‌های من','href'=>route('dashboard.teams.index',['theme'=>$theme])],['label'=>$team->name]]" />
