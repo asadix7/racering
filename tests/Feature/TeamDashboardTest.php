@@ -893,7 +893,7 @@ class TeamDashboardTest extends TestCase
             ->assertSee('id="dashboard-team-context-options"',false)
             ->assertSee(e(route('dashboard.teams.index',['team'=>$second->public_id,'theme'=>'dark'])),false)
             ->assertDontSee($foreign->name);
-        $this->assertMatchesRegularExpression('/<a href="[^"]*dashboard\/teams\?theme=dark" aria-current="page"/', $response->getContent());
+        $this->assertMatchesRegularExpression('/<a href="[^"]*dashboard\/teams\?theme=dark"\s+aria-current="page"/', $response->getContent());
         $this->get($url,['X-Async-Fragment'=>'1'])->assertOk()
             ->assertSee('id="dashboard-team-context-options"',false)->assertDontSee('data-team-primary-nav',false);
         $this->get(route('dashboard.teams.followed',['theme'=>'dark']))->assertOk()
