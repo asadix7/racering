@@ -705,7 +705,7 @@ class TeamDashboardTest extends TestCase
         $team = Team::factory()->for($owner, 'owner')->create(['name' => 'Unique owner roster']);
         $team->members()->attach($owner->id, ['game_id' => $team->game_id]);
         $response = $this->actingAs($owner)->get(route('dashboard.teams.index'))->assertOk();
-        $this->assertSame(1, substr_count($response->getContent(), 'Unique owner roster'));
+        $this->assertSame(1, substr_count($response->getContent(), '<h3><bdi>Unique owner roster</bdi></h3>'));
         $response->assertSee('عضویت در سایر تیم‌ها');
     }
 
