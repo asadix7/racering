@@ -122,3 +122,16 @@
 .modern-shell.modern-public .ui-team-global-sidebar .ui-sidebar-group a .ui-badge { margin-inline-start:auto; }
 
 .modern-shell.modern-public .ui-team-global-sidebar .ui-sidebar-label { min-width:0; overflow-wrap:anywhere; }
+
+/* Three stable module destinations, with existing secondary routes preserved. */
+.modern-shell .ui-team-primary-nav { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); width:100%; min-width:0; gap:.5rem; }
+.modern-shell .ui-team-primary-nav > a { justify-content:center; min-width:0; min-height:48px; padding:.5rem .625rem; text-align:center; white-space:normal; }
+.modern-shell .ui-team-primary-nav > a > span:not(.ui-kit-icon) { overflow-wrap:anywhere; }
+.modern-shell .ui-team-primary-nav > a[aria-current="page"] { background:var(--ui-primary); color:var(--ui-on-primary,#fff); font-weight:700; }
+.modern-shell .ui-team-secondary-nav { flex:1 1 100%; min-width:0; margin:0; }
+.modern-shell .ui-team-public-nav { margin-block-end:1rem; }
+@media (max-width:639px) {
+    .modern-shell .ui-team-primary-nav { order:0; gap:.25rem; }
+    .modern-shell .ui-team-primary-nav > a { flex-direction:column; gap:.25rem; padding:.375rem .25rem; font-size:.75rem; min-height:56px; }
+    .modern-shell .ui-team-secondary-nav { order:1; overflow-x:auto; }
+}

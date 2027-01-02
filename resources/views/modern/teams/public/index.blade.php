@@ -4,6 +4,7 @@
         data-directory-url="{{ route('teams.public.index') }}"
         data-game="{{ $game }}"
         data-page="{{ $teams->currentPage() }}">
+        <x-modern.team-panel.public-navigation />
         <x-modern.public.discovery-header title="تیم‌های آتوریت" description="تیم‌های بازی مورد علاقه‌تان را پیدا کنید، شرایط عضویت را ببینید و وارد جامعه رقابتی آتوریت شوید.">
             <x-slot:actions>
                 <span class="ui-discovery-current" aria-current="page">همه تیم‌ها</span>
@@ -12,7 +13,6 @@
                 @auth
                     @if (config('teams.dashboard_enabled'))
                         @can('accessDashboard', \App\Models\Team::class)
-                            <x-modern.ui.button variant="quiet" size="sm" :href="route('dashboard.teams.index')">تیم‌های من</x-modern.ui.button>
                             @can('create', \App\Models\Team::class)
                                 <x-modern.ui.button size="sm" :href="route('dashboard.teams.create')">ایجاد تیم</x-modern.ui.button>
                             @endcan

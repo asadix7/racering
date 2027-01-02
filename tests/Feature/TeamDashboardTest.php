@@ -878,6 +878,32 @@ class TeamDashboardTest extends TestCase
         $this->assertNotContains('teams.public.index', $routes);
     }
 
+    public function test_team_module_primary_navigation_and_context_links_are_scoped(): void
+    {
+        config(['teams.public_enabled'=>true]);
+        $actor = User::findOrFail(Seeded::ORGANIZER_ID);
+        $other = User::findOrFail(Seeded::VERIFIED_ID);
+        $first = Team::factory()->for($actor,'owner')->create(['name'=>'Navigation first']);
+        $second = Team::factory()->for($actor,'owner')->create(['name'=>'Navigation second']);
+        $foreign = Team::factory()->for($other,'owner')->create(['name'=>'Navigation foreign']);
+        $url = route('dashboard.teams.index',['team'=>$first->public_id,'theme'=>'dark']);
+        $response = $this->actingAs($actor)->get($url)->assertOk()
+            ->assertSee('data-team-primary-nav',false)->assertSee('کشف تیم‌ها')
+            ->assertSee('دعوت‌ها و درخواست‌ها')->assertSee('data-async-secondary-nav',false)
+            ->assertSee('id="dashboard-team-context-options"',false)
+            ->assertSee(e(route('dashboard.teams.index',['team'=>$second->public_id,'theme'=>'dark'])),false)
+            ->assertDontSee($foreign->name);
+        $this->assertMatchesRegularExpression('/<a href="[^"]*dashboard\/teams\?theme=dark"\s+aria-current="page"/', $response->getContent());
+        $this->get($url,['X-Async-Fragment'=>'1'])->assertOk()
+            ->assertSee('id="dashboard-team-context-options"',false)->assertDontSee('data-team-primary-nav',false);
+        $this->get(route('dashboard.teams.followed',['theme'=>'dark']))->assertOk()
+            ->assertSee('data-team-cross-shell',false);
+        $this->get(route('teams.public.index'))->assertOk()->assertSee('ui-team-public-nav',false);
+        config(['teams.public_enabled'=>false]);
+        $this->get($url)->assertOk()->assertDontSee('data-team-cross-shell',false);
+        $this->get(route('dashboard.teams.index',['team'=>$foreign->public_id]))->assertNotFound();
+    }
+
     public function test_team_panel_shared_topbar_is_unique_and_not_in_fragments(): void
     {
         $viewer = User::findOrFail(Seeded::ORGANIZER_ID);

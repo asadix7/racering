@@ -51,23 +51,32 @@ export function registerAsyncNavigation(Alpine) {
                 // Preserve theme for native same-page anchors as well as intercepted GET links.
                 const candidate = new URL(url.href);
                 candidate.hash = '';
-                if (eligible(candidate)) link.href = withTheme(url).href;
+                if (eligible(candidate) || (link.hasAttribute('data-team-cross-shell') && candidate.origin === location.origin)) link.href = withTheme(url).href;
             }
             for (const field of root.querySelectorAll('form input[name="theme"]')) field.value = theme;
         }
         function syncHeader(fragment) {
             if (!persistTheme) return;
             const active = fragment?.dataset.activePath ? new URL(fragment.dataset.activePath,location.href).pathname : '';
-            for (const link of root.querySelectorAll('[data-async-primary-nav] a[href]')) {
-                if (new URL(link.href).pathname === active) link.setAttribute('aria-current','page');
+            const matchesActive = link => {
+                let aliases = [];
+                try { aliases = JSON.parse(link.dataset.asyncActivePaths || '[]'); } catch {}
+                return [link.href, ...(Array.isArray(aliases) ? aliases : [])].some(href => new URL(href,location.href).pathname === active);
+            };
+            for (const link of root.querySelectorAll('[data-async-primary-nav] a[href], [data-async-secondary-nav] a[href]')) {
+                if (matchesActive(link)) link.setAttribute('aria-current','page');
                 else link.removeAttribute('aria-current');
             }
             const primary = [...root.querySelectorAll('[data-async-primary-nav] a[href]')];
-            const activeIndex = primary.findIndex(link => new URL(link.href).pathname === active);
+            const activeIndex = primary.findIndex(matchesActive);
+            const grouped = root.querySelector('[data-team-primary-nav]');
+            const groupedPath = activeIndex >= 0 ? new URL(primary[activeIndex].href,location.href).pathname : '';
             for (const link of root.querySelectorAll('[data-async-dashboard-nav] a[data-dashboard-route]')) {
                 const route = link.dataset.dashboardRoute;
                 const exact = new URL(link.href,location.href).pathname === active;
-                const current = exact || (route === 'dashboard.teams.index' && activeIndex >= 0 && activeIndex !== 1 && !active.endsWith('/teams/followed'));
+                const current = grouped
+                    ? exact || (new URL(link.href,location.href).pathname === groupedPath && !active.endsWith('/teams/followed'))
+                    : exact || (route === 'dashboard.teams.index' && activeIndex >= 0 && activeIndex !== 1 && !active.endsWith('/teams/followed'));
                 if (current) link.setAttribute('aria-current','page');
                 else link.removeAttribute('aria-current');
             }
@@ -201,6 +210,11 @@ export function registerAsyncNavigation(Alpine) {
                     if (link.hasAttribute('data-async-native') || link.hasAttribute('data-team-refresh')) return;
                     if (!persistTheme && !content.contains(link)) return;
                     const target = new URL(link.href,location.href);
+                    if (link.hasAttribute('data-team-cross-shell') && target.origin === location.origin) {
+                        if (!mayLeave()) { event.preventDefault(); return; }
+                        link.href = withTheme(target).href;
+                        return; // Public pages use a separate shell and fragment protocol.
+                    }
                     if (!eligible(target)) return;
                     if (!mayLeave()) { event.preventDefault(); return; }
                     withTheme(target);

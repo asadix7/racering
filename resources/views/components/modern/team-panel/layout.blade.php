@@ -13,6 +13,8 @@
         'active'=>request()->routeIs(...$item['active']),
     ])->all();
     $activePath = collect($items)->firstWhere('active', true)['href'] ?? '';
+    $groups = \App\Support\TeamNavigation::primary($theme);
+    $secondary = collect($items)->filter(fn ($item) => in_array($item['label'], ['مسابقات تیمی','انتقال مالکیت','انتقال عضویت','دنبال‌شده‌ها'], true))->values()->all();
     $paths = array_merge(array_column($items, 'href'), [
         route('dashboard.teams.create'),
         route('dashboard.teams.competitions.operations',['competitionId'=>'__segment__']),
@@ -42,7 +44,8 @@
             <x-modern.public.header :compact="true" :theme="$theme" />
         </div>
         <div class="ui-team-panel-header">
-            <x-modern.navigation.tabs :items="$items" :async="true" data-async-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs" />
+            <x-modern.navigation.tabs :items="$groups" :async="true" data-async-primary-nav data-team-primary-nav variant="segmented" label="ناوبری پنل تیم‌ها" class="ui-team-panel-tabs ui-team-primary-nav" />
+            <x-modern.navigation.tabs :items="$secondary" :async="true" data-async-secondary-nav variant="pill" label="سایر مسیرهای تیم‌ها" class="ui-team-secondary-nav" />
         </div>
         <div class="ui-team-global-sidebar">
             <x-modern.public.account-sidebar :dashboard-groups="$dashboardGroups" drawer-id="team-account-drawer" />

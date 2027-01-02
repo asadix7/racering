@@ -164,5 +164,22 @@ export async function runAsyncNavigationChecks(browser, origin) {
     await expect(demo).toBeHidden();
     assert.ok(modalReads>=3);
     assert.deepEqual(errors,[]);
+    // Group active state is derived from server fragment paths, not link position.
+    await page.evaluate(()=>{
+        history.replaceState(null,'','/wallet/overview?theme=dark');
+        const host=document.createElement('main');
+        host.setAttribute('x-data','atoritAsyncNavigation');
+        host.setAttribute('data-async-persist-theme','');
+        host.dataset.asyncPaths=JSON.stringify(['/wallet/overview','/wallet/transfer']);
+        host.innerHTML='<nav data-async-primary-nav data-team-primary-nav><a href="/wallet/overview" aria-current="page">My teams</a><a href="/teams" data-team-cross-shell>Discover</a><a href="/wallet/inbox" data-async-active-paths="[&quot;/wallet/transfer&quot;]">Inbox</a></nav><nav data-async-secondary-nav><a href="/wallet/transfer">Transfer</a></nav><div data-async-loading hidden>Loading</div><div data-async-error hidden><span data-async-message></span><button data-async-retry>Retry</button><a data-async-native href="/">Open</a></div><div data-async-content><section data-async-fragment data-title="Overview" data-theme="dark" data-active-path="/wallet/overview" tabindex="-1"><h1>Overview</h1></section></div>';
+        document.body.replaceChildren(host);
+    });
+    await page.route('**/wallet/transfer?*',route=>route.fulfill({status:200,headers:{'content-type':'text/html','x-async-fragment':'1'},body:'<section data-async-fragment data-title="Transfer" data-theme="dark" data-active-path="/wallet/transfer" tabindex="-1"><h1>Transfer</h1></section>'}));
+    await page.getByRole('link',{name:'Transfer'}).click();
+    await expect(page.getByRole('link',{name:'Inbox'})).toHaveAttribute('aria-current','page');
+    await expect(page.getByRole('link',{name:'My teams'})).not.toHaveAttribute('aria-current','page');
+    await expect(page.getByRole('link',{name:'Transfer'})).toHaveAttribute('aria-current','page');
+    await expect(page.getByRole('link',{name:'Discover'})).toHaveAttribute('href',/theme=dark/);
+    assert.deepEqual(errors,[]);
     await page.close();
 }
