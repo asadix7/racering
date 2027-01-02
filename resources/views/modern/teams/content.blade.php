@@ -106,9 +106,6 @@
     <x-modern.ui.profile-hero :variant="$team->displayCoverUrl() ? 'cover' : 'compact'" cover-ratio="profile" :image="$team->displayCoverUrl()" class="ui-team-selected-hero" :title="$team->name" :subtitle="$team->game?->faName ?: $team->game?->name" :avatar="$team->avatar_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($team->avatar_path) : null">
         <x-modern.ui.status :value="$team->lifecycle_status" :labels="['active'=>'فعال','suspended'=>'معلق','dissolved'=>'منحل‌شده']" :tones="['active'=>'success','suspended'=>'warning','dissolved'=>'error']" />
     </x-modern.ui.profile-hero>
-    @if ($renewal !== null)
-        <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
-    @endif
     @php
         $activeGame = $team->isActive() && $team->game?->teams_enabled && $team->game?->publish;
         $publicTeamAvailable = config('teams.public_enabled') && $activeGame;
@@ -116,7 +113,7 @@
         $walletContext = ['publicId'=>$team->public_id,'theme'=>$theme];
         $canManageMembership = $team->isActive() && \Illuminate\Support\Facades\Gate::allows('hasCaptainCapability', [$team, \App\Enums\TeamCaptainPermission::ManageMembership]);
     @endphp
-    <x-modern.ui.card class="ui-team-action-panel" data-glass="dense">
+    <x-modern.ui.card class="ui-team-workspace-identity" data-glass="dense">
         <x-modern.ui.section-heading title="مدیریت تیم انتخاب‌شده" />
         <p data-selected-team-role class="ui-muted">نقش شما: {{ $selectedRole }}</p>
         @if ($team->tagline)<p dir="auto" class="tw:font-semibold">{{ $team->tagline }}</p>@endif
@@ -137,8 +134,37 @@
         }
     @endphp
     <x-modern.navigation.tabs :items="$workspaceTabs" variant="segmented" label="بخش‌های تیم منتخب" />
+    @if ($workspaceSection !== 'overview' && $renewal !== null)
+        <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
+    @endif
     @if ($workspaceSection === 'overview')
+    <div class="ui-team-workspace-layout" data-team-workspace-overview>
+        <div class="ui-team-workspace-main">
     <x-modern.ui.stat-grid :items="[['label'=>'تعداد اعضا','value'=>$rosterTotal,'icon'=>'users'],['label'=>'امتیاز مهارتی','value'=>$sporting['rating'] ? number_format((float)$sporting['rating']->rating,2) : '—','icon'=>'trophy'],['label'=>'بازی‌های رسمی','value'=>$sporting['rating']?->played ?? 0,'icon'=>'gamepad-2']]" />
+    <x-modern.ui.card class="ui-team-workspace-content" data-glass="dense">
+        <x-modern.ui.section-heading title="فعالیت‌های تیم" description="محتوا و اطلاعیه‌های تیم را از فضای اختصاصی آن دنبال کنید." />
+        @if ($activeGame)
+            <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.content.index', $context)"><x-modern.ui.icon name="message-square" />محتوای تیم</x-modern.ui.button>
+        @else
+            <p class="ui-muted">محتوای تیم در حال حاضر در دسترس نیست.</p>
+        @endif
+    </x-modern.ui.card>
+    <x-modern.ui.card data-glass="dense">
+        <x-modern.ui.section-heading title="اعضای فعلی" />
+        <div class="ui-team-workspace-members">
+            @foreach ($members->take(4) as $member)
+                <x-modern.ui.member-card :name="$member->username">
+                    <x-modern.ui.badge>{{ (int) $member->user_id === (int) $team->owner_id ? 'مالک' : ($member->captain_priority ? 'کاپیتان '.$member->captain_priority : 'عضو') }}</x-modern.ui.badge>
+                </x-modern.ui.member-card>
+            @endforeach
+        </div>
+        <x-modern.ui.button variant="secondary" :href="route('dashboard.teams.index',$context+['section'=>'members'])">مشاهده همه اعضا</x-modern.ui.button>
+    </x-modern.ui.card>
+        </div>
+        <aside class="ui-team-workspace-aside" aria-label="دسترسی سریع تیم">
+        @if ($renewal !== null)
+            <x-modern.team-panel.membership-validity :team="$team" :renewal="$renewal" />
+        @endif
     <div class="ui-team-operational-grid" data-team-management-actions>
         <x-modern.ui.card data-glass="dense">
             <x-modern.ui.section-heading title="اعضا و عضویت" />
@@ -203,6 +229,8 @@
                 <p class="ui-muted">برخی عملیات تا فعال‌شدن تیم یا بازی در دسترس نیستند.</p>
             @endunless
         </x-modern.ui.card>
+    </div>
+        </aside>
     </div>
     @elseif ($workspaceSection === 'performance')
     <div id="team-sporting" class="ui-sporting-section">

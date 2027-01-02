@@ -153,3 +153,11 @@
 .modern-shell .ui-team-home-card-facts p { margin:0; font-size:.8125rem; }
 @media(min-width:1200px) { .modern-shell .ui-team-home-layout { grid-template-columns:minmax(0,1fr) minmax(15rem,.58fr); } }
 @media(max-width:480px) { .modern-shell .ui-team-home-emblem { width:3.5rem; } .modern-shell .ui-team-home-hero { align-items:flex-start; } }
+
+/* Selected team workspace: main activity and contextual actions, no new data access. */
+.modern-shell .ui-team-workspace-layout,.modern-shell .ui-team-workspace-main,.modern-shell .ui-team-workspace-aside { display:grid; gap:1rem; min-width:0; align-content:start; }
+.modern-shell .ui-team-workspace-aside .ui-team-operational-grid,.modern-shell .ui-team-workspace-aside .ui-team-action-grid { grid-template-columns:minmax(0,1fr); }
+.modern-shell .ui-team-workspace-members { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.5rem; margin-block:.75rem; }
+.modern-shell .ui-team-workspace-identity { display:grid; gap:.5rem; }
+.modern-shell .ui-team-workspace-content { min-width:0; }
+@media(min-width:1200px) { .modern-shell .ui-team-workspace-layout { grid-template-columns:minmax(0,1fr) minmax(15rem,.58fr); } }
