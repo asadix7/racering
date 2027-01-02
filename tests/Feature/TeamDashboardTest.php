@@ -878,6 +878,19 @@ class TeamDashboardTest extends TestCase
         $this->assertNotContains('teams.public.index', $routes);
     }
 
+    public function test_selected_workspace_has_contextual_overview_without_changing_sections(): void
+    {
+        $actor = User::findOrFail(Seeded::ORGANIZER_ID);
+        $team = Team::factory()->for($actor,'owner')->create(['name'=>'Workspace fixture']);
+        $context = ['team'=>$team->public_id,'theme'=>'dark'];
+        $this->actingAs($actor)->get(route('dashboard.teams.index',$context))->assertOk()
+            ->assertSee('data-team-workspace-overview',false)
+            ->assertSee('فعالیت‌های تیم')->assertSee('مشاهده همه اعضا')
+            ->assertSee('data-team-management-actions',false);
+        $this->get(route('dashboard.teams.index',$context+['section'=>'members']))->assertOk()
+            ->assertDontSee('data-team-workspace-overview',false)->assertSee('اعضای فعلی');
+    }
+
     public function test_my_teams_home_uses_shared_cards_and_preserves_create_permission(): void
     {
         config(['teams.public_enabled'=>true]);
